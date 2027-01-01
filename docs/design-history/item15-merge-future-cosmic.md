@@ -471,8 +471,8 @@ for the Samurai Age at index 3; another pick changes only the place).
   a Fleet-and-Moon variant for the War Path's Moon levels (5.4). The procedural commanders draw from the larger pool as
   they do now. The AI book reads the age order from content, and the counter matrix regenerates for a 40-card age (780
   pairs). New age: a loadout for every General; its boss (A18.7.6 already names one for this age: Lady Kaede, "ambush
-  on Anti-armor, counter-times your evolve"); the Draw in the book (answer it with chaff and shooters; from tier V,
-  bait the draw before the big hitter goes in).
+  on Anti-armor, counter-times your evolve"); the Draw in the book (answer it with chaff and shooters; a bait-first
+  rule for the bots was tried and dropped, item 15 4.8).
 
 ### 5.2 Content
 

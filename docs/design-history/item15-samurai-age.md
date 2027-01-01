@@ -639,23 +639,18 @@ Same commands and public information (A7.1); every General labelled AI.
 - **Estimates:** a ready enemy Draw troop counts ×1.5 against the bot's melee Heavies, chargers, leapers, Epics and
   Legendaries in the counter sample (the charger's ×2 pattern); army totals keep card values, so the balance levers stay
   put.
-- **Against the First Cut: bait before the hit** (tier V and up, as item 15 5.1 approved it). Everything goes through
-  the player's command set: stance is side-wide (`{ t: 'stance'; side; mode; holdP? }`, no per-unit order), and a bot
-  sees only the Observation, no sim events. When the bot's next Heavy, charger, leaper or Legendary would meet ready
-  enemy Draw troops (`units[].ready` on the troops in front of it), it trains its bait first, picked as the bait check
-  picks it (4.10, the orchestrator's ruling 3 on push 34's review: the cheapest Common melee troop with a cost and an
-  attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id), and delays that big
-  hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3 s pass. There is no Hold
-  for a big hitter already on the lane: the sim's Hold walks every troop of the side except levies back to the flag
-  (`movement.ts`, the stance pass), so a bait cannot walk in first, and train order is the only per-troop order a side
-  has (the orchestrator's ruling 1 on push 37's review; push 37's rows are under "As built"). Tiers 0-IV never bait:
-  their Heavies are cut, which is what War Path L1 shows a new player. **The bait train is off at every tier until it
-  passes its firing rows after the A2.7 fix** (ruling 2 on push 37's review; below).
+- **Against the First Cut: bait before the hit. Tried, measured, dropped** (ruling 1 on push 42). A bot whose next big
+  hitter would meet ready Draw troops trained a cheap bait first and held the big hitter's train for up to 3 s. It
+  helped the player wherever it fired, before and after A2.7 (the proxy mono_draw against tier V: +36.5 and +42.5
+  points), also against a mixed army (random_spam +8.5 at V), and with no wait at all; train order is the only
+  per-troop order a side has, so the bot has no better way to put a bait in front. The rule and its tools are deleted
+  (the numbers are in decisions.md, push 43). The player keeps the lesson through War Path L1's hint, and the scripted
+  bait check (4.10) shows it works for a player: +12.5 points with the cut, +8.3 without. Tiers 0-IV never baited.
 - **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. Tier VII
   and up prefer Hold (side-wide) while two or more enemy chargers or leapers are scouted, so their samurai stay ready for
   the charge (A18.4's "Hold, then let them come").
 - **As built (push 37, the orchestrator's ruling 6 on push 36's review, and push 38; `firstCut.ts`, `brain.ts`, tier
-  flags `cutBait` (off; V+ under `first-cut-bait`), `cutHold` VII+ and `cutHints`):**
+  flags `cutHold` VII+ and `cutHints`; the bait pick and train below were deleted in push 43 and are kept as history):**
   - *The bait pick* reads a card's rarity (`UnitCard.common`, set only where the First Cut is in play) and also leaves
     out big hitters: the Stirrup Spear is a Common melee troop within the cut's reach, and a Heavy as its own bait gains
     nothing. Against the Foot Samurai the pick is the Bamboo Bearer (the Horo Rider is as cheap, but a raider).

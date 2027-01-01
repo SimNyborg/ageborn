@@ -10,8 +10,7 @@
  *
  * Scores in bp.
  */
-import type { CardId } from '@/contracts';
-import { BP, TICKS_PER_SECOND } from '@/core';
+import { BP } from '@/core';
 import type { CardBook, UnitCard } from './book';
 import type { SeenUnit } from './view';
 
@@ -54,10 +53,6 @@ export function drawCell(cell: number, ready: boolean, card: UnitCard | undefine
   return ready && bigHitter(card) ? Math.trunc((cell * BP) / READY_DRAW_CUT_BP) : cell;
 }
 
-/** Bait before the hit (4.8, tier V+): the longest the bot delays a big hitter's train for the bait, ticks (3 s). */
-export const CUT_BAIT_WAIT_TICKS = 3 * TICKS_PER_SECOND;
-/** After a bait episode ends, the rule rests this long before it starts again, ticks. */
-export const CUT_REST_TICKS = 6 * TICKS_PER_SECOND;
 /** Playing the First Cut (4.8, tier VII+): Hold while this many enemy chargers or leapers are scouted. */
 export const CUT_HOLD_CHARGERS = 2;
 
@@ -67,81 +62,11 @@ export interface CutSlot {
   card: UnitCard;
 }
 
-/**
- * The bait (4.8, as the bait check picks it, 4.10): the cheapest Common melee troop with a cost and an attack-0 reach no
- * longer than the ready Draw troops' (`reach`, milli-lu), neither a raider, a Draw troop nor a big hitter, ties by id. Null when the
- * tray has none (or the book has no rarities: `UnitCard.common` is set only where the First Cut is in play). Pure.
- */
-export function cutBaitSlot<T extends CutSlot>(tray: readonly T[], reach: number): T | null {
-  let best: T | null = null;
-  for (const x of tray) {
-    const c = x.card;
-    if (c.common !== true || c.cost <= 0 || !c.melee || c.air || c.levy || c.fort !== null || c.range > reach) continue;
-    // nor a big hitter: the bait takes the cut so a big hitter does not (with a Heavy as its own bait, nothing is gained)
-    if (c.sig?.raider === true || c.sig?.draw === true || bigHitter(c)) continue;
-    if (!best || c.cost < best.card.cost || (c.cost === best.card.cost && c.id < best.card.id)) best = x;
-  }
-  return best;
-}
-
 /** A ground melee charger (Momentum) or leaper (a diver): what the Hold of 4.8's "Playing the First Cut" waits for. */
 export function chargerOrLeaper(c: UnitCard | undefined): boolean {
   return !!c && c.melee && !c.air && ((c.sig?.momentum ?? null) !== null || c.diver);
 }
 
-/** The seen enemies that are ready Draw troops (own frame order kept). */
-export function readyDraws<U extends Pick<SeenUnit, 'ready' | 'def'>>(foes: readonly U[]): U[] {
-  return foes.filter(readyDraw);
-}
-
-/**
- * The state of bait before the hit (4.8): an episode starts when the bot's best train is a big hitter while enemy
- * Draw troops are ready; it remembers those troops, the bait and how many of the bait card the bot had, and ends when
- * one of them is seen drawn (`ready` false while it lives), none is ready any more, or {@link CUT_BAIT_WAIT_TICKS} pass.
- */
-export interface CutBaitState {
-  since: number;
-  ids: readonly number[];
-  bait: CardId;
-  /** The bait card's units on the lane plus in the queue when the episode began: one more means it was trained. */
-  baitCount: number;
-}
-
-/** The bait card's units on the lane and in the queue. Pure. */
-export function baitCountOf(mine: readonly Pick<SeenUnit, 'card'>[], queue: readonly CardId[], bait: CardId): number {
-  return mine.filter((u) => u.card === bait).length + queue.filter((c) => c === bait).length;
-}
-
-/** How a bait episode ended (the firing rows count each, ruling 4 on push 37's review). */
-export type CutBaitEnd = 'drawn' | 'none' | 'wait';
-
-/**
- * How the episode ends now, or null while it runs: a remembered Draw troop is seen drawn (`drawn`), else none is ready
- * (`none`), else the wait ran out (`wait`). Pure.
- */
-export function cutBaitEnd(st: CutBaitState, foes: readonly Pick<SeenUnit, 'id' | 'ready' | 'def'>[], now: number): CutBaitEnd | null {
-  if (foes.some((u) => st.ids.includes(u.id) && u.ready !== true)) return 'drawn';
-  if (!foes.some(readyDraw)) return 'none';
-  return now - st.since >= CUT_BAIT_WAIT_TICKS ? 'wait' : null;
-}
-
-/** The episode is over: a remembered Draw troop is seen drawn, none is ready, or the wait ran out. Pure. */
-export function cutBaitOver(st: CutBaitState, foes: readonly Pick<SeenUnit, 'id' | 'ready' | 'def'>[], now: number): boolean {
-  return cutBaitEnd(st, foes, now) !== null;
-}
-
-/**
- * A bot's bait episodes and how they ended, for the tools (behaviour never reads it). `cut`: cut short by an urgent,
- * siege, all-in or age-uncertain decision. An episode still running when the match ends has no ending, so
- * episodes = drawn + none + wait + cut + (0 or 1).
- */
-export interface CutBaitTally {
-  episodes: number;
-  drawn: number;
-  none: number;
-  wait: number;
-  cut: number;
-}
 
 /** The enemy chargers and leapers scouted on the lane (4.8 "Playing the First Cut"). Pure. */
 export function scoutedChargers(foes: readonly Pick<SeenUnit, 'def' | 'summoned' | 'levy'>[]): number {

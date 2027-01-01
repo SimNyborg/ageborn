@@ -186,14 +186,13 @@ export interface TierParams {
    * The First Cut (the Samurai Age, item15-samurai-age.md 4.8; `firstCut.ts`). They act only on the `draw` ability and
    * the sim's `ready` report, so every content without the age is unchanged at every tier.
    *
-   * - `cutBait`: bait before the hit. The next big hitter waits for a cheap bait to take the ready cuts. Off at every tier
-   *   (the orchestrator's ruling 2 on push 37's review: it helped the player where it fired); the `first-cut-bait`
-   *   experiment rule (`rules.ts`) turns it on from tier V. The Hold of a big hitter already on the lane is dropped.
+   * - Bait before the hit (a big hitter waiting for a cheap bait to take the ready cuts) was tried and deleted (ruling 1
+   *   on push 42: it helped the player in every measurement, before and after A2.7). The Hold of a big hitter already on
+   *   the lane is dropped too.
    * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
    * - `cutHints` (every tier): a ready enemy Draw troop counts ×1.5 against big hitters in the counter term, and a drop of
    *   a Draw troop is valued at its cut. The `first-cut-off` experiment rule turns these and `cutHold` off (4d's rows).
    */
-  cutBait: boolean;
   cutHold: boolean;
   cutHints: boolean;
 }
@@ -251,8 +250,7 @@ const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
-/** The First Cut's rules (item 15 4.8): bait before the hit from tier V (only under `first-cut-bait`), Hold against scouted chargers from tier VII. */
-export const CUT_BAIT_FROM = 5;
+/** The First Cut's rule (item 15 4.8): Hold against scouted chargers from tier VII. */
 const CUT_HOLD_FROM = 7;
 const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
@@ -353,7 +351,6 @@ export function tierParams(tier: number): TierParams {
     sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
-    cutBait: false,
     cutHold: t >= CUT_HOLD_FROM * 100,
     cutHints: true,
   };
