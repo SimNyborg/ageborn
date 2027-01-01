@@ -8222,8 +8222,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 ## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
 
 - **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
-- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button and the clock in a Quick Battle and in Ranked from 667x375 to 1440x900 with the longest age names. At 667x375 it covers 4 px of the foe's marker for its 2.6 s.
-- `simple-hud.spec.ts` measures both kinds of battle at seven sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
+- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
 - Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
 
 ## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
