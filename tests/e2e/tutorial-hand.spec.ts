@@ -38,6 +38,8 @@ async function overlapsOf(page: Page): Promise<{ list: string[]; shown: number }
       await frame();
       const bub = document.querySelector('[data-testid="tutorial-bubble"]')?.getBoundingClientRect();
       const handEl = document.querySelector<HTMLElement>('[data-testid="tutorial-hand"]');
+      // a target on screen keeps its hand: no bubble placement here needs the hand left out
+      if (bub && !handEl && document.querySelector('[data-testid="tutorial-ring"]')) list.push(`${p.id} (${p.target}): no hand`);
       if (!bub || !handEl) continue;
       shown += 1;
       // measure the hand through its motion: the tap (1.2 s: rest, down-right at 0 %, pressed at 50 %, the rebound) and the

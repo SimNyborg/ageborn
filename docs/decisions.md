@@ -8221,3 +8221,13 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
 - **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
+
+## R6-LEFTOVERS, 2027-01-01: R6 review leftovers and R7's three tutorial fixes (merges after R7 ships)
+
+- **Quote tiles** in the capsule summary wrap whole words with no hyphens. On landscape phones the picture grows to the bubble and shows up to 4 lines, rather than going under the 10.5 px floor. All 40 quotes fit at 667x375, 844x390 and 1280x720.
+- **Escape.** An open card tip takes the first Escape, as anchored toasts already did. The app's own battle screen (training, onboarding, `?quick=`) toggles its Pause on Escape, like P. It does not do this under the meta flow's Pause, under Settings or in a live match.
+- **Tutorial hand and bubble.** The bubble keeps clear of the tap hand's whole swing and of the power drag's path, and moves away along its side's axis when it has to. Where nothing fits, the hand is left out and the ring alone points; no real target at 844x390, 844x340, 667x375 or 1280x720 needs that.
+- **Match 2's Economy beat** shows by 1:15 at the latest (`latestTick`). A player who cannot pay sees the ring on the pick's "Need N", with no hand, and the beat lets go after 12 s (`poorTicks`). The full 30 s apply once the player can pay.
+- **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
+- **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
+- **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.

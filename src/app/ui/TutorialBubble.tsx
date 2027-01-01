@@ -312,10 +312,11 @@ export function handRect(tipX: number, tipY: number, flip: boolean): Rect {
   return { x: flip ? tipX - (48 - TIP.x) - 4 : tipX - TIP.x + 4, y: tipY - TIP.y + 6, w: 48, h: 48 };
 }
 
-/** The drag hand's path (`ab-drag`: from its box at (`x`, `y`) by (`dx`, `dy`)), as nine boxes along the way. */
+/** The drag hand's path (`ab-drag`: from its box at (`x`, `y`) by (`dx`, `dy`)), as boxes at most 16 px apart. */
 export function dragPath(x: number, y: number, dx: number, dy: number): Rect[] {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 16));
   const out: Rect[] = [];
-  for (let k = 0; k <= 8; k += 1) out.push({ x: x + (dx * k) / 8 - 2, y: y + (dy * k) / 8 - 2, w: 52, h: 56 });
+  for (let k = 0; k <= n; k += 1) out.push({ x: x + (dx * k) / n - 2, y: y + (dy * k) / n - 2, w: 52, h: 56 });
   return out;
 }
 
