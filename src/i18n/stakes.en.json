@@ -54,11 +54,11 @@
         "drawArmy": {
           "me": {
             "fell": "Your army led; both bases fell",
-            "even": "Your army led; it ended even"
+            "even": "Your army led to the Final Bell"
           },
           "foe": {
             "fell": "Their army led; both bases fell",
-            "even": "Their army led; it ended even"
+            "even": "Their army led to the Final Bell"
           }
         },
         "turned": {
@@ -124,7 +124,11 @@
       "note": {
         "ahead": "Evolved {s} s ahead",
         "behind": "Evolved {s} s behind",
-        "level": "Evolved side by side"
+        "level": "Evolved side by side",
+        "low": {
+          "me": "Your base was down to {pct}%",
+          "foe": "Their base was down to {pct}%"
+        }
       }
     }
   }

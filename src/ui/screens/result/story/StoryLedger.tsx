@@ -33,8 +33,6 @@ const K = 'stakes.story';
 /** The sheet's axis: the turning point's time keeps this far (% of the width) from the ends, and hides an end label within `AXIS_CLEAR`. */
 const AXIS_EDGE = 4;
 const AXIS_CLEAR = 10;
-/** An age band shows its glyph only when it is at least this wide (% of the match). */
-const BAND_GLYPH = 12;
 /** The Siege tag sits left of its line in the last part of the match, so it is never cut at the right edge. */
 const SIEGE_FLIP = 80;
 
@@ -99,8 +97,7 @@ export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: '
         <span class="ledger-chart__plot">
           {v.ageBands.map((b, i) => (
             <span key={`${b.age}-${b.fromPct}`} class={`ledger-band${i % 2 ? ' is-odd' : ''}`} data-testid="ledger-band" style={{ left: `${b.fromPct}%`, width: `${b.toPct - b.fromPct}%` }}>
-              {b.toPct - b.fromPct >= BAND_GLYPH ? <AgeGlyph age={b.age} size={sheet ? 16 : 12} /> : null}
-            </span>
+              </span>
           ))}
           {sheet ? (
             <svg class="ledger-chart__under" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none">
@@ -191,8 +188,7 @@ export function StoryRecap(p: { story: LedgerStory; colors: LedgerColors; play: 
   const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 7 }), [p.story]);
   const [open, setOpen] = useState(false);
   const hint = useId('ledger-hint');
-  const a = v.numbers.ageRace;
-  const note = v.noteKey ? t(v.noteKey, a.kind === 'ahead' || a.kind === 'behind' ? { s: a.s } : {}) : null;
+  const note = v.noteKey ? t(v.noteKey, v.noteParams) : null;
   return (
     <>
       <button

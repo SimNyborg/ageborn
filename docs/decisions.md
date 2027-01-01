@@ -8501,3 +8501,12 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - The live wallet chip plays in the Result's right column (the Rewards panel scrolls and clipped it) and rides the
   panel's top edge whole, 11 px above the first reward row; chosen over the heading row, where it would have had to
   shrink below a readable size at 667x375.
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
