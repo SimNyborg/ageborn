@@ -8233,3 +8233,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - `boardRunSetup` fills both sides' Home and Field from the Generals' plans (starter fallback) and the Fort from `botFortCard` (opponent at its tier, Today's army at tier VIII); `BOARD_RULES_VERSION` 2 is part of the run's game version (`<hash>.<SIM_VERSION>.b2`) and six pinned runs guard it.
 - Today's army and counted runs open with the Field and Fort slots (`boardRunsOpen`); before that the Daily is the one players have today, with one line on the Daily card.
 - On the real builder: sweep 56 of 56 inside (Warlord 10-90%), the skill gate passes (74% a day, 100% a season), the check costs the same CPU. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BOARD-SLOTS-2, 2027-01-01: one answer for when leaderboard runs open (item 41)
+
+- `BoardService.runsOpen()` is the one answer (meta's `boardRunsOpen`); `chance()` says `slots` first. Before both slots are open the Daily card is today's card, and only the Leaderboard screen says "Leaderboard runs open at War Path Bronze 4 or 400 trophies."; no Join, no Today's army, no local placing.
+- The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
+- A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.

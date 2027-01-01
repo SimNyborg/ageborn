@@ -12,7 +12,7 @@
 import { computed, signal, type ReadonlySignal } from '@preact/signals';
 import type { BoardDifficulty, BoardOutboxEntry, BoardRunRecord, BoardSave, Command, MatchOutcome, ReplayDoc, SaveDoc } from '@/contracts';
 import { CALL_SIGN_FIRST, CALL_SIGN_SECOND, type Content } from '@/content';
-import { boardDay, dayResult, seasonOf, BOARD_DIFFICULTIES } from '@/meta/board';
+import { boardDay, boardRunsOpen, dayResult, seasonOf, BOARD_DIFFICULTIES } from '@/meta/board';
 import {
   boardKeyId,
   type BoardActionResult,
@@ -41,7 +41,7 @@ const OUTBOX_MAX = 3;
 export interface BoardServiceOptions {
   client: BoardClient;
   content: Content;
-  /** The game version runs are checked against: `<contentHash>.<SIM_VERSION>`. */
+  /** The game version runs are checked against: `<contentHash>.<SIM_VERSION>.b<BOARD_RULES_VERSION>`. */
   version: string;
   save: ReadonlySignal<SaveDoc | null>;
   commit(next: SaveDoc): void;
@@ -161,7 +161,7 @@ export class BoardService implements BoardUi {
     const id = boardKeyId(key);
     const have = this.viewSig.peek()[id];
     if (!o.force && have?.status === 'loading') return;
-    if (!o.force && have?.status === 'ready' && have.fetchedAt !== null && this.o.now() - have.fetchedAt < VIEW_FRESH_MS) return;
+    if (!o.force && have?.status === 'ready' && !have.stale && have.fetchedAt !== null && this.o.now() - have.fetchedAt < VIEW_FRESH_MS) return;
     this.setView(id, { ...(have ?? this.blankView()), status: 'loading' });
     void this.fetchView(key, id).catch(() => {
       // never left spinning: an unexpected failure reads as a server error
@@ -289,7 +289,12 @@ export class BoardService implements BoardUi {
 
   // ---- runs ------------------------------------------------------------------------------------------------
 
+  runsOpen(): boolean {
+    return boardRunsOpen(this.o.save.peek());
+  }
+
   chance(difficulty: BoardDifficulty): RunChance {
+    if (!this.runsOpen()) return { kind: 'practice', why: 'slots' };
     const st = this.state.peek();
     if (!st.joined)
       return {
@@ -298,7 +303,9 @@ export class BoardService implements BoardUi {
       };
     if (st.needsReload) return { kind: 'practice', why: 'update' };
     if (st.full?.runs && this.o.now() < st.full.resetsAt) return { kind: 'practice', why: 'full' };
-    if (st.online === false || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { kind: 'practice', why: 'offline' };
+    // the browser's own answer, not a remembered failure: one dropped request must not turn every later Daily into
+    // practice (the next Play asks the server again, and a failed start plays as practice then)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { kind: 'practice', why: 'offline' };
     const date = this.o.dateKey();
     const mine = this.runs.peek().filter((r) => r.date === date && r.difficulty === difficulty);
     const done = mine.find((r) => r.status !== 'started');
@@ -435,7 +442,7 @@ export class BoardService implements BoardUi {
     // the boards this run is on are stale now
     for (const id of [`day:${e.date}:${e.difficulty}`, `season:${e.date.slice(0, 7)}`]) {
       const v = this.viewSig.peek()[id];
-      if (v) this.setView(id, { ...v, fetchedAt: 0 });
+      if (v) this.setView(id, { ...v, stale: true });
     }
   }
 
@@ -628,7 +635,8 @@ export class BoardService implements BoardUi {
 
   private invalidateViews(): void {
     const next: Record<string, BoardViewState> = {};
-    for (const [id, v] of Object.entries(this.viewSig.peek())) next[id] = { ...v, fetchedAt: v.fetchedAt === null ? null : 0 };
+    // keep the fetch time ("Updated 3 min ago" stays true); the open screen reloads a stale copy
+    for (const [id, v] of Object.entries(this.viewSig.peek())) next[id] = v.fetchedAt === null ? v : { ...v, stale: true };
     this.viewSig.value = next;
   }
 

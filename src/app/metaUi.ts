@@ -18,7 +18,7 @@ import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, ArtProvider, CosmeticKey, OpponentSpec, ReplayDoc, SaveDoc, SkinId } from '@/contracts';
 import { ageOrder, baseSkinsOf, cardVisual, sideAgeCards, type HeldVisual } from '@/render';
 import type { MetaRules } from '@/meta';
-import { boardRunsOpen, boardVersionId } from '@/meta/board';
+import { boardVersionId } from '@/meta/board';
 import { isFirstWin, persist, type SaveFile } from '@/save';
 import { createRouter, createToastStore, visibleEntries, type DailyDifficulty, type ToastStore, type MatchRequest, type PauseInfo, type Router, type UiServices } from '@/ui/screens';
 import type { BattleHandle } from './battle';
@@ -243,7 +243,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   };
   /** The setup a request builds (the battle's own, and VS's warm-up). */
   const setupFor = (req: MatchRequest, opponent: OpponentSpec): MatchSetup => {
-    if (req.mode === 'daily' && board && boardRunsOpen(controller.save.peek())) {
+    if (req.mode === 'daily' && board && board.runsOpen()) {
       // With the leaderboard on, every Daily leads Today's army (design 4.2) once the Field and Fort slots are open (the
       // BOARD-SLOTS ruling; before that the Daily plays as it always has); a leaderboard run is the server's match
       const label = displayName(opponent.displayName, services.i18n);
@@ -407,7 +407,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       // only notes its points on the device, for the "You (not listed)" row
       const boardTicket = r.result.battle?.setup.board ?? null;
       if (board && boardTicket) board.endRun(boardTicket, r.result.replay);
-      else if (board && input.mode === 'daily')
+      else if (board && board.runsOpen() && input.mode === 'daily')
         board.noteLocal(dailyDateKey(now, challenge?.resetHour ?? 4), dailyDifficultyOf(request, input.opponent.tier, challenge?.difficulties), input.outcome);
       const modifier = input.mode === 'daily' ? meta.dailyModifier(services.content, services.clock) : null;
       const modName = modifier ? services.i18n.t(`modifier.${modifier}.name`) : '';
