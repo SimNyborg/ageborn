@@ -210,7 +210,7 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "crystal_guard.sig.x.png",
+  "image": "crystal_guard.sig3.x.png",
   "format": "RGBA8888",
   "size": {
    "w": 320,
@@ -285,8 +285,8 @@
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
    },
-   "poseSheet": "sig",
-   "drop": null
+   "poseSheet": "sig3",
+   "drop": 3
   }
  }
 }

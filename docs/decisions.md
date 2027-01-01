@@ -8409,3 +8409,43 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
 - **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
 - **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+
+## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
+
+- **The Tankette's Momentum keeps `idleResetMs` 2,000**, not the design's 0: the schema's `pos` refuses 0 and the field
+  is unused by a charger that only charges after a clear run; every drop-1 and drop-2 charger carries 2,000.
+- **No Modern plan swap.** Every General's Modern plan keeps the cards drop 3 reshapes (Kettle's Commando and Tankette,
+  Moss's Sandbag Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber); each is still a collectable card, so the
+  drop's `meta` stays empty. A test holds it.
+- **The Conscript follows the Trench Raider's 49 → 48** (17 → 16): a camp's levy is built from the age's Infantry
+  Common at compile time (A16.14.3), so the shovel's change reaches it; `plainLevy` strips the cleave and every other
+  field of both Modern levies stays as drop 2 plays it. The Rifle Levy keeps its slow.
+- **A Flying variant has no chip key of its own** (D3-LEAD ruling 14.1, CONTENT-3 3, replacing round 0's
+  `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
+  `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
+  variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The order of overlays is drops 1 and 2, the merge, then drop 3** (PLAN-3 7a; item 15's answer 1): `buildTables`
+  applies drops 1 to `min(drop, 2)` (`DROPS_BEFORE_MERGE15`), `applyMerge15` when asked, then every later overlay one by
+  one through `applyOverlay` (the single-overlay step of `raw/signatures`, now exported). Modern's rows are not touched
+  by the merge, so no hash moves; `signatures.drop3.order.test.ts` wraps `applyMerge15` and pins what reaches it.
+- **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
+  drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
+  `signatures.drop1.test.ts` drop 3 changes.
+- **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
+  and every later card each carry a variant and the variants differ.
+- **C3b: drop 3 is always merged** (2027-01-01). `isMerged` is true for drop 3 and later, and the overlay itself refuses
+  unmerged tables (`mergedRows`), so neither a tool nor a preview can build the Future's patches on the wrong rows.
+- **C3b: the Future's patches are a function of the merged rows** (`futurePatches`), so the patch-only test rebuilds them over
+  perturbed rows. The deck drones' gun is a ratio of the Attack Drone's (three quarters), not the design's typed 6.
+- **C3b: a small overrunner may pass small troops.** Drop 2's schema rule said "smaller than itself"; the Board Bandit is small
+  and skates over small troops (A18.17.18). Every larger size keeps drop 2's rule.
+- **C3b: overrunners block each other** (the review's question 9). Two Board Bandits rode through each other and traded bases;
+  now they meet. No drop 1 or drop 2 overrunner could pass another, so nothing earlier moves.
+- **C3b: the Board Bandit does half damage to bases** (35, a ratio of its hit), where A18.17.18 only drops its bonus. Its rush won
+  80-87% against tier VII, and 14% at half (360 matches, the review).
+- **C3b: Burn is one number, 4% a second,** on the Lance Corporal too, not A18.17.18's 15%: a keyword is one rule to the player.
+- **C3b: the Rock Candy's named counters are the Moon Rock and the Crab Mech,** not A18.17.18's Long Shot and Needle Gunner, who win
+  13% and 8% against it at equal gold. The two win 61-63% and 60-61% (scenario and duel).
+- **C3b: Rook gives up the Lance Corporal, Kettle the Walker Mech.** Rook keeps an Anti-heavy that hits air and one with
+  reach; Kettle's plan is raiders and chargers, and the Walker Mech became a slow Phalanx spear.
+- **C3b: no other number was tuned.** G4, G2 and the Night Light's row wait for T3 (report, "Smoke reads").

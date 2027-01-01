@@ -264,7 +264,7 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "graviton_halberdier.sig.x.png",
+  "image": "graviton_halberdier.sig3.x.png",
   "format": "RGBA8888",
   "size": {
    "w": 448,
@@ -295,8 +295,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "biped",
    "extrasOf": "graviton_halberdier",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "spear_set": {
      "frames": 5,

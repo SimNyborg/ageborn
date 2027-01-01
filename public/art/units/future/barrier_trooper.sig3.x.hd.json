@@ -3,21 +3,21 @@
   "barrier_trooper_shield_lock_00": {
    "frame": {
     "x": 2,
-    "y": 104,
-    "w": 92,
-    "h": 80
+    "y": 201,
+    "w": 182,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 110,
-    "w": 92,
-    "h": 80
+    "x": 181,
+    "y": 221,
+    "w": 182,
+    "h": 159
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -26,22 +26,22 @@
   },
   "barrier_trooper_shield_lock_00_team": {
    "frame": {
-    "x": 291,
-    "y": 104,
-    "w": 62,
-    "h": 79
+    "x": 2,
+    "y": 364,
+    "w": 124,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 106,
-    "w": 62,
-    "h": 79
+    "x": 224,
+    "y": 213,
+    "w": 124,
+    "h": 157
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -50,22 +50,22 @@
   },
   "barrier_trooper_shield_lock_01": {
    "frame": {
-    "x": 194,
-    "y": 104,
-    "w": 93,
-    "h": 79
+    "x": 374,
+    "y": 201,
+    "w": 185,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 111,
-    "w": 93,
-    "h": 79
+    "x": 181,
+    "y": 222,
+    "w": 185,
+    "h": 158
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -74,22 +74,22 @@
   },
   "barrier_trooper_shield_lock_01_team": {
    "frame": {
-    "x": 134,
-    "y": 188,
-    "w": 62,
-    "h": 78
+    "x": 258,
+    "y": 364,
+    "w": 124,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 107,
-    "w": 62,
-    "h": 78
+    "x": 224,
+    "y": 214,
+    "w": 124,
+    "h": 156
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -98,22 +98,22 @@
   },
   "barrier_trooper_shield_lock_02": {
    "frame": {
-    "x": 98,
-    "y": 104,
-    "w": 92,
-    "h": 80
+    "x": 188,
+    "y": 201,
+    "w": 182,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 110,
-    "w": 92,
-    "h": 80
+    "x": 181,
+    "y": 221,
+    "w": 182,
+    "h": 159
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -122,22 +122,22 @@
   },
   "barrier_trooper_shield_lock_02_team": {
    "frame": {
-    "x": 2,
-    "y": 188,
-    "w": 62,
-    "h": 79
+    "x": 130,
+    "y": 364,
+    "w": 124,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 106,
-    "w": 62,
-    "h": 79
+    "x": 224,
+    "y": 213,
+    "w": 124,
+    "h": 157
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -146,22 +146,22 @@
   },
   "barrier_trooper_shield_lock_03": {
    "frame": {
-    "x": 272,
+    "x": 522,
     "y": 2,
-    "w": 93,
-    "h": 80
+    "w": 185,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 90,
-    "y": 110,
-    "w": 93,
-    "h": 80
+    "x": 181,
+    "y": 220,
+    "w": 185,
+    "h": 160
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -170,22 +170,22 @@
   },
   "barrier_trooper_shield_lock_03_team": {
    "frame": {
-    "x": 68,
-    "y": 188,
-    "w": 62,
-    "h": 79
+    "x": 563,
+    "y": 201,
+    "w": 124,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 106,
-    "w": 62,
-    "h": 79
+    "x": 224,
+    "y": 212,
+    "w": 124,
+    "h": 158
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -196,20 +196,20 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 60,
-    "h": 98
+    "w": 119,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
-    "y": 99,
-    "w": 60,
-    "h": 98
+    "x": 207,
+    "y": 199,
+    "w": 119,
+    "h": 195
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -218,22 +218,22 @@
   },
   "barrier_trooper_shield_lock_04_team": {
    "frame": {
-    "x": 66,
+    "x": 125,
     "y": 2,
-    "w": 50,
-    "h": 86
+    "w": 99,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 95,
-    "w": 50,
-    "h": 86
+    "x": 212,
+    "y": 191,
+    "w": 99,
+    "h": 170
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -242,22 +242,22 @@
   },
   "barrier_trooper_shield_lock_05": {
    "frame": {
-    "x": 200,
-    "y": 188,
-    "w": 99,
-    "h": 75
+    "x": 386,
+    "y": 364,
+    "w": 198,
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
-    "y": 115,
-    "w": 99,
-    "h": 75
+    "x": 178,
+    "y": 231,
+    "w": 198,
+    "h": 149
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -266,22 +266,22 @@
   },
   "barrier_trooper_shield_lock_05_team": {
    "frame": {
-    "x": 303,
-    "y": 188,
-    "w": 65,
-    "h": 74
+    "x": 588,
+    "y": 364,
+    "w": 129,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 111,
-    "w": 65,
-    "h": 74
+    "x": 229,
+    "y": 223,
+    "w": 129,
+    "h": 147
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -290,22 +290,22 @@
   },
   "barrier_trooper_shield_lock_06": {
    "frame": {
-    "x": 120,
+    "x": 228,
     "y": 2,
-    "w": 86,
-    "h": 85
+    "w": 171,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 106,
-    "w": 86,
-    "h": 85
+    "x": 187,
+    "y": 213,
+    "w": 171,
+    "h": 168
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -314,22 +314,22 @@
   },
   "barrier_trooper_shield_lock_06_team": {
    "frame": {
-    "x": 210,
+    "x": 403,
     "y": 2,
-    "w": 58,
-    "h": 83
+    "w": 115,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 102,
-    "w": 58,
-    "h": 83
+    "x": 228,
+    "y": 205,
+    "w": 115,
+    "h": 165
    },
    "sourceSize": {
-    "w": 257,
-    "h": 215
+    "w": 514,
+    "h": 430
    },
    "anchor": {
     "x": 0.50584,
@@ -360,22 +360,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "barrier_trooper.sig.x.png",
+  "image": "barrier_trooper.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 384,
-   "h": 272
+   "w": 768,
+   "h": 524
   },
-  "scale": "1.5",
+  "scale": "3",
   "ageborn": {
    "visualId": "unit.barrier_trooper",
    "name": "Barrier Trooper",
    "heightLu": 70,
    "widthLu": 48.0,
-   "pxPerLu": 1.23,
+   "pxPerLu": 2.46,
    "feetPx": [
-    130.0,
-    182.0
+    260,
+    364
    ],
    "anchorsLu": {
     "head": [
@@ -391,8 +391,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "biped",
    "extrasOf": "barrier_trooper",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "shield_lock": {
      "frames": 7,

@@ -2,22 +2,22 @@
  "frames": {
   "star_fighter_strafe_04": {
    "frame": {
-    "x": 138,
-    "y": 116,
-    "w": 148,
-    "h": 93
+    "x": 73,
+    "y": 62,
+    "w": 75,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 179,
-    "w": 148,
-    "h": 93
+    "x": 93,
+    "y": 89,
+    "w": 75,
+    "h": 47
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -27,21 +27,21 @@
   "star_fighter_strafe_04_team": {
    "frame": {
     "x": 2,
-    "y": 121,
-    "w": 80,
-    "h": 83
+    "y": 64,
+    "w": 40,
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 172,
-    "w": 80,
-    "h": 83
+    "x": 112,
+    "y": 86,
+    "w": 40,
+    "h": 42
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -50,22 +50,22 @@
   },
   "star_fighter_strafe_05": {
    "frame": {
-    "x": 138,
+    "x": 73,
     "y": 2,
-    "w": 141,
-    "h": 110
+    "w": 71,
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 179,
-    "w": 141,
-    "h": 110
+    "x": 97,
+    "y": 89,
+    "w": 71,
+    "h": 56
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -74,22 +74,22 @@
   },
   "star_fighter_strafe_05_team": {
    "frame": {
-    "x": 290,
-    "y": 99,
-    "w": 73,
-    "h": 90
+    "x": 152,
+    "y": 53,
+    "w": 37,
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
-    "y": 172,
-    "w": 73,
-    "h": 90
+    "x": 116,
+    "y": 86,
+    "w": 37,
+    "h": 45
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -100,20 +100,20 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 132,
-    "h": 115
+    "w": 67,
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 174,
-    "w": 132,
-    "h": 115
+    "x": 100,
+    "y": 87,
+    "w": 67,
+    "h": 58
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -122,22 +122,22 @@
   },
   "star_fighter_strafe_06_team": {
    "frame": {
-    "x": 283,
+    "x": 152,
     "y": 2,
-    "w": 66,
-    "h": 93
+    "w": 34,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 239,
-    "y": 166,
-    "w": 66,
-    "h": 93
+    "x": 119,
+    "y": 83,
+    "w": 34,
+    "h": 47
    },
    "sourceSize": {
-    "w": 514,
-    "h": 370
+    "w": 257,
+    "h": 185
    },
    "anchor": {
     "x": 0.53307,
@@ -180,22 +180,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "star_fighter.sig.x.hd.png",
+  "image": "star_fighter.sig3.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 384,
-   "h": 212
+   "w": 192,
+   "h": 112
   },
-  "scale": "3",
+  "scale": "1.5",
   "ageborn": {
    "visualId": "unit.star_fighter",
    "name": "Star Fighter",
    "heightLu": 46,
    "widthLu": 56.1,
-   "pxPerLu": 2.46,
+   "pxPerLu": 1.23,
    "feetPx": [
-    274,
-    290
+    137.0,
+    145.0
    ],
    "anchorsLu": {
     "head": [
@@ -215,8 +215,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "fly",
    "extrasOf": "star_fighter",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "strafe": {
      "frames": 13,

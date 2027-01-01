@@ -7,11 +7,12 @@
  * exists: `drop3AgeGroups` reads one group per drop-3 age from the content, so the same code reads the merged age
  * once the overlay compiles it as one.
  */
+import type { CounterFile } from '../../src/content/types';
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 import { unitsOfAge } from '../lib/plans';
 import { changedCards } from './cards';
 import { type Drop3Counts, eventRows, sumDrop3Counts } from './drop3Events';
-import { isFighter, matrixBp, pearson } from './static';
+import { isFighter, pearson } from './static';
 
 /** G4's hard threshold (no same-age fighting pair at or above it). */
 export const G4_HARD_R = 0.92;
@@ -61,15 +62,19 @@ export interface G4Row3 {
 /**
  * Every fighting pair of each drop-3 age group with its duel-profile correlation (`static.ts`'s method: a card's
  * profile is its scores against every other card of the group and theirs against it), over the merged group.
+ *
+ * `matrix` is drop 3's own counter file (`npx tsx tools/counters.ts --signatures 3`), never `content.counters`: until X3
+ * drop 3 compiles with drop 2's matrix, whose duels hold none of drop 3's changes. Another drop's file is refused.
  */
-export function drop3G4(content: CompiledContent, reference: CompiledContent): G4Row3[] {
+export function drop3G4(content: CompiledContent, reference: CompiledContent, matrix: Pick<CounterFile, 'inputHash' | 'matrixBp'>): G4Row3[] {
+  if (!/(^|-)sig3-/.test(matrix.inputHash)) throw new Error(`G4 on drop 3 needs drop 3's own matrix, got "${matrix.inputHash}" (npx tsx tools/counters.ts --signatures 3)`);
   const changed = new Set(changedCards(reference, content).map((c) => c.card));
   const watch = new Set(G4_WATCH.map(([a, b]) => [a, b].sort().join('|')));
   const rows: G4Row3[] = [];
   for (const g of drop3AgeGroups(content)) {
-    const all = g.ages.flatMap((a) => unitsOfAge(content, a)).filter((u) => u.hidden !== true && content.counters[u.id] !== undefined);
+    const all = g.ages.flatMap((a) => unitsOfAge(content, a)).filter((u) => u.hidden !== true && matrix.matrixBp[u.id] !== undefined);
     const pool = all.filter(isFighter);
-    const m = (p: CardId, q: CardId): number => matrixBp(content, p, q) ?? 5000;
+    const m = (p: CardId, q: CardId): number => matrix.matrixBp[p]?.[q] ?? 5000;
     for (let i = 0; i < pool.length; i += 1) {
       for (let j = i + 1; j < pool.length; j += 1) {
         const a = (pool[i] as UnitDef).id;

@@ -360,7 +360,7 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "void_skimmer.sig.x.png",
+  "image": "void_skimmer.sig3.x.png",
   "format": "RGBA8888",
   "size": {
    "w": 512,
@@ -391,8 +391,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "hover",
    "extrasOf": "void_skimmer",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "board_hop": {
      "frames": 7,
