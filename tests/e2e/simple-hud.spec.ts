@@ -135,3 +135,40 @@ for (const size of SIZES) {
     });
   });
 }
+
+// R7 screens review, finding 1: the foe's age-up banner hung over the follow button for 2.6 s at every foe age-up
+for (const size of [
+  { width: 844, height: 390 },
+  { width: 800, height: 360 },
+  { width: 844, height: 340 },
+  { width: 667, height: 375 },
+]) {
+  test(`the foe's age-up banner stays clear of the follow button at ${size.width}x${size.height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(size);
+    await profile(page, 4, 30);
+    await page.goto('./?dev=1&game=1&quick=short');
+    await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 40_000 });
+    const banner = page.locator('.hud-banner-foe');
+    for (let i = 0; i < 60 && (await banner.count()) === 0; i++) {
+      await fastForward(page, 60);
+      await page.waitForTimeout(60);
+    }
+    await expect(banner, 'the foe reached a new age').toHaveCount(1);
+    // the age on screen, then the longest names in its place (the banner lasts 2.6 s, the foe's later ages many minutes)
+    const gaps = await page.evaluate(() => {
+      const banner = document.querySelector('.hud-banner-foe')!;
+      const shown = banner.textContent!;
+      return [shown, 'Gunpowder Age', 'Industrial Age'].map((name) => {
+        banner.textContent = name;
+        const [b, f, c] = [banner, document.querySelector('[data-testid="hud-mm-front"]')!, document.querySelector('[data-testid="hud-clock"]')!].map((e) => e.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
+        const apart = (o: DOMRect) => Math.max(o.left - b.right, b.left - o.right, o.top - b.bottom, b.top - o.bottom);
+        return { name, follow: Math.round(apart(f)), clock: Math.round(apart(c)) };
+      });
+    });
+    for (const g of gaps) {
+      expect(g.follow, `px from the follow button: ${g.name}`).toBeGreaterThanOrEqual(3);
+      expect(g.clock, `px from the clock: ${g.name}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+}

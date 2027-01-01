@@ -55,8 +55,7 @@
       "ended": "Match over"
     },
     "emote": "Emotes",
-    "scoutedTitle": "Cards the AI has played",
-    "scoutedTitleOnline": "Cards they have played",
+    "scoutedTitle": "Enemy cards seen",
     "scoutedNone": "Nothing yet",
     "pause": "Pause",
     "resume": "Resume",
