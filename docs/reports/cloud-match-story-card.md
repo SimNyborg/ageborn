@@ -82,4 +82,73 @@ attention, rise: state). 9 Plain: sentence case, no em dash, no exclamation. One
 - The owner-preview link row for `?dev=1&story=1&stakes=1&game=1` is package 3's (`ownerPreviewLinks.tsx`); nothing
   needed from me.
 
-READY FOR REVIEW 0ea1c37f
+## Round 2 (review of 0ea1c37f): FIX, answered
+
+Dansk kort: kortet siger nu langt mindre og ligner en side af spillets egen krigsbog (pergament, banen mellem de to
+baser, tidsalder-bånd, vimpler og mønten); linjen og ordene siger det samme, og et comeback bliver nævnt som
+vendepunktet. Resten står i arket. Den lille live-rettelse af tegnebogs-chippen ligger i sin egen commit.
+
+- **1. Say less.** The card holds the headline, one inked line over the lane, your age bands, the pennants, the coin
+  and one short line (the age race). The base line, the moment, the army time and the bounty are in the sheet.
+- **2. Ours.** Parchment with an ink rim; the lane strip is the zero line between the two bases (the minimap's caps,
+  each with its side's last age); your ink above, theirs below, in the team colours darkened toward ink; pale bands
+  per age with the age glyph at the foot instead of grid rules and minutes; no legend, tiles or area fill on the card.
+  Two variants drawn (`cloud-match-story-card/r2-variants-a-b.jpg`): A, the headline at the top left; B, the headline
+  as a tag beside the coin. **A chosen:** at card size B covered the line and the lane and left the page's top empty;
+  A reads in order (headline, then the picture) and keeps the chart uncovered.
+- **3. The line and the words agree.** Part a's `armyShown` lies on the lane while neither army leads by the lead
+  rule, and `armyAheadMs` counts the time it spends on each side; the sheet states that time. Tests: the recorder
+  (time on each side of the drawn line equals `armyAheadMs`) and the model (time above the lane equals the stated time
+  within one sample, both seats). A zero never prints: "Their army led for 2:18 of 2:21. Yours never did."
+- **4. The comeback.** Rule in part a (`comebackTick`): the winner was behind on the base by at least a decisive lead
+  (15%) and its base lead turned positive for good in the last third. Unit tests for the rule and for the model.
+  **SK14 part 1** (`tools/matchStory.ts --losses 0`, 200 tier VII mirrors, 200 decisive pairs): the turning-point
+  leader wins 96.0% to 97.0% of mirrors and 99.5% to 99.5% of pairs; 21% of mirror turning points are now comebacks (a
+  comeback's leader is the winner by definition, so part of the rise is by construction). A 5% floor marked 32%, too
+  many small swings, so the floor is the decisive lead.
+- **5-7.** The side chips are gone (the bases say who is who). The Siege tag flips to the left of its line after 80%
+  of the match. The card has no `aria-label`: its text is read, and "Opens the war's ledger" is its description.
+- **8-9.** "No race" is gone from the card (no line when no age was raced by both). Idle gold reads as the gold
+  ("Over 400 gold waited behind your flag for 1:22 (at most 895)."). The sheet is "The war's ledger" in its title
+  only; the card has no name. The model test uses `LedgerStory` fixtures only. `story.css` went from 775 to about 560
+  lines (one Reduce-motion rule set per source, one block per size). The MVP rule lives in `result.css`.
+- **10, live, own commit (ef91c05).** The wallet chip plays inside the Rewards panel (the collect root), in the
+  heading row's empty end, scaled to clear the first row at all four sizes:
+  `cloud-match-story-card/wallet-chip-before-after.jpg` (left before, right after: 844x390, 844x340, 667x375,
+  1280x720). It merges only after R7.
+
+### Fifteen real matches from Home (natural endings, Ranked, dev autopilot on your side unless noted)
+
+Each row: what my 10-second log of the sim said (base HP, ages), and what the card and sheet said. The autopilot won
+every match it played, so the three losses are matches where nobody played for you (n10-n12); I tried stopping the
+autopilot mid-match (n13-n15) and it kept winning.
+
+| Match | What happened (log) | Card headline / short line | Sheet army line |
+| --- | --- | --- | --- |
+| n1 win 4:38 | Even to 2:00, then my army cleared theirs; their base fell from 2:44 | You took the lead at 1:57 / Evolved 8 s ahead | Your army led for 2:42 of 4:38. |
+| n2 win 6:39 | Long even war; my base slipped to 92% at 3:46; my push from 5:40 broke them | You took the lead at 4:08 / Evolved 11 s ahead | Your army led for 2:55 of 6:39. |
+| n3 win 5:01 | I was pressed early (93%), turned it at about 2:45 and won on the base | You took the lead at 2:42 / Evolved 1 s ahead | Your army led for 2:20 of 5:01. |
+| n4 win 3:49 | My army led from under a minute; their base fell from 2:13 | You took the lead at 0:46 / Evolved 26 s ahead | Your army led for 3:05 of 3:49. |
+| n5 win 4:45 | Even, then mine from about 1:40; their base fell from 2:13 | You took the lead at 1:39 / Evolved 30 s ahead | Your army led for 3:12 of 4:45. |
+| n6 win 5:10 | Bases even to 3:45; my army was the larger from about 2:25 and its push broke their base | You took the lead at 2:25 / Evolved 2 s ahead | Your army led for 2:22 of 5:10. |
+| n7 win 6:43 | Bases even to 5:47; a big wave of mine at about 3:20 gave me the larger army, which broke them late | You took the lead at 3:32 / Evolved 12 s ahead | Your army led for 2:50 of 6:43. |
+| n8 win 5:08 | Bases even to about 3:10; my army the larger from about 2:20 | You took the lead at 2:22 / Evolved 14 s ahead | Your army led for 2:47 of 5:08. |
+| n9 win 5:51 | Their army crushed mine to 23% base by 3:46; I came back and broke their base from 4:47 | **You came back at 5:31** / Evolved 17 s behind | Your army led for 2:08 of 5:51. |
+| n10 loss 2:21 | Nobody played for me; their army took my base | They took the lead at 0:04 | Their army led for 2:18 of 2:21. Yours never did. |
+| n11 loss 2:09 | The same | They took the lead at 0:04 | Their army led for 2:06 of 2:09. Yours never did. |
+| n12 loss 2:21 | The same | They took the lead at 0:04 | Their army led for 2:18 of 2:21. Yours never did. |
+| n13 win 7:15 | My base fell to 19% by 3:16; I held and wore theirs down from 4:18 | **You came back at 7:03** / Evolved 19 s behind | Your army led for 3:44 of 7:15. |
+| n14 win 6:38 | Even, my army the larger from about 2:20; their base broke late | You took the lead at 2:19 / Evolved 23 s ahead | Your army led for 4:15 of 6:38. |
+| n15 win 3:38 | Even to about 1:40, then my army, and their base fell from 2:10 | You took the lead at 1:41 / Evolved 7 s ahead | Your army led for 2:04 of 3:38. |
+
+All fifteen agree with the log. The two comebacks (n9, n13) are named. In n2 my base was behind by 8% until the end
+push; below the 15% floor, so the army change stays the turning point, which is also what the log shows deciding it.
+
+### Gates (round 2)
+
+typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.test.ts tests/integrity` pass (265
+tests); e2e `matchStory`, `ui-budget`, `overlap`, `simple-result` 431 passed against the production build (so `npm run
+build` passes). Screenshots: `cloud-match-story-card/` (win 844x390, the ledger, 844x340, desktop draw, the two
+variants, the card beside Trophy Road and the Card Album). The minimap strip is not in the neighbours sheet (it needs a
+battle on screen); the card's base caps copy its look.
+

@@ -8230,3 +8230,24 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## MATCH-STORY-CARD round 2, 2027-01-01: the review's FIX (say less, ours, agree, comeback)
+
+- **The card says less.** Headline, one inked line over the lane, your age bands, the pennants, the coin and one short
+  line (the age race, "Evolved 8 s ahead"). The base line, the moment, the army time and the bounty are in the sheet.
+- **A page of the ledger.** Parchment with an ink rim; the lane strip is the zero line between the two bases (the
+  minimap's caps with each side's last age); your ink above the lane, theirs below, in the team colours darkened
+  toward ink, with a soft bleed; pale bands per age instead of grid rules and minutes. No legend on the card.
+- **Variant A over B.** B set the headline as a tag beside the coin; at card size it covered the line and the lane
+  and left the page's top empty. A keeps the headline in the reading position (top left) and the chart uncovered.
+- **The line and the words agree.** Part a adds `armyShown` (0 while neither army leads by the lead rule's ratio and
+  minimum gold) and `armyAheadMs` (the time each side's army led by that rule, no hold time): the ledger states the
+  time the drawn line spends on your side. `armyLeadMs` (with the 5 s hold) stays for SK14 and the turning point.
+  A zero time never prints: "Their army led for ... Yours never did." or "Neither army ever led by much."
+- **The comeback.** The turning point is the winner's base turn when the winner was behind by at least a decisive
+  lead (`decisiveBaseLeadBp`, 15%) and its base lead turned positive for good in the last third; else the last army
+  change as before. A 5% floor marked 32% of tier VII mirrors as comebacks; 15% marks 21% and keeps small swings out.
+  SK14 part 1 before and after: mirrors 96.0% to 97.0%, the decisive pair 99.5% to 99.5% (a comeback's leader is the
+  winner by definition, so part of the rise is by construction).
+- **Live nit (finding 10), its own commit.** The wallet chip plays inside the Rewards panel (the collect root), in the
+  heading row's empty end, scaled 0.7 (0.62 on tall screens) so it clears the first row.
