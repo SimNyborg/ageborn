@@ -270,4 +270,9 @@ export interface HudModel {
   speed: 1 | 1.5 | 2;
   paused: boolean;
   canRetreat: boolean;
+  /**
+   * Signatures drop 2 (A18.17.17, docs/requests/drop2fix-hud-tells.md 1-2): an enemy tunneler is surfacing at my gate
+   * now (the 1.5 s warning before it comes up). Present only while one is; absent on content without Tunnel.
+   */
+  tunnelWarning?: true;
 }

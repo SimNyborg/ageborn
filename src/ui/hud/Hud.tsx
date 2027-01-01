@@ -78,6 +78,7 @@ import { TopBar, type Banner, type Bubble } from './TopBar';
 import { Tray } from './Tray';
 import type { PortraitFn } from './usePortrait';
 import './hud.css';
+import './tells.css';
 
 /** Screens at least this wide (and not phone-short) use the desktop HUD sizes (ui-plan 4.7). */
 export const WIDE_HUD_PX = 900;

@@ -110,10 +110,13 @@ describe('DROP2-FIX: a Backstep squad stands in echelon (art review S3-1)', () =
     const { o, state } = overlay(s);
     state.backstep(4);
     o.update(16);
-    const landed = (): number => s.art.calls.filter((c) => c.method === 'createEffect' && c.args[0] === 'fx.backstep_dust' && (c.args[1] as Record<string, number>)['land'] === 1).length;
-    expect(landed()).toBe(0);
+    const landed = (puff: boolean): number =>
+      s.art.calls.filter((c) => c.method === 'createEffect' && c.args[0] === 'fx.backstep_dust' && (c.args[1] as Record<string, number>)['land'] === 1 && ((c.args[1] as Record<string, number>)['puff'] === 1) === puff).length;
+    expect(landed(false) + landed(true)).toBe(0);
     for (let t = 0; t < 400; t += 20) o.update(20);
-    expect(landed()).toBe(1);
+    // signature-polish (review N10): the skid on the ground and the puff over the bodies, once each
+    expect(landed(false)).toBe(1);
+    expect(landed(true)).toBe(1);
     o.destroy();
   });
 });
