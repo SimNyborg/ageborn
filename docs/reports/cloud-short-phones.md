@@ -226,3 +226,13 @@ is measured in the layout effect.
 pool shows a card fewer (5 instead of 6 at 800 x 360). The guard also covers `army/maxed` (many long names, MAX bars).
 
 **Verification (round 3)**, after one merge of `origin/main-ipy06f` (b3e43dd0):
+
+- (The usage limit stopped this round on 2026-12-28; it was finished on 2027-01-01 after one more merge of
+  `origin/main-ipy06f`, a7cbcc1e, which touched only `tests/e2e/announcer.spec.ts` near my files.)
+- `npm run lint` and `npm run typecheck` (both configs): clean. `npx vitest run src/ui src/app tests/integrity`: 182
+  files, 2062 tests passed (2 skipped). `npm run build`: clean.
+- Playwright, Chromium, `short-phones` (24) + `overlap` + `ui-budget` in full: **425 passed, 0 failed**. I checked the
+  whole log for failures this time, not its last line.
+- **WebKit: not run.** This container has Chromium only, and `playwright install` is not allowed. The CI WebKit run is
+  the only WebKit evidence; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
+
