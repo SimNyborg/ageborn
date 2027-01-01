@@ -8198,6 +8198,19 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
 
+## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
+
+- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree, pooled over two independent rating runs
+  (seeds 1 and 10001, 15,200 matches), adjacent tiers measure 81, 52, 314, 98, 206, 42, 87, 7, 4 and 13 points (0-I to
+  IX-X). Criterion 2 (60-140 a tier) fails on seven pairs, four of them above tier V. As item 58 change 3 step 6 says,
+  criterion 3 with the level step gates the rating instead: 12 of 12 with the pooled table (59.7-61.5%).
+- **The stored level-step table is stale.** Against the pooled fit, `LEVEL_STEP_LADDER` passes criterion 3 only 6 of
+  12 (ratings settle 62 points low to 41 high); tiers III and VII and L1-L4's 170 points a level are outside their
+  intervals. The pooled block for LEVEL-STEP is in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays:
+  SK10 at L5 +1 is 66.9% (Short) and 69.7% (Standard).
+- **A second rating seed is 10001, not 2.** `tools/rating.ts` seeds a cell's matches `seed + i`, so `--seed 2`
+  replays 99 of seed 1's 100 seeds a cell.
+
 ## Orchestrator, 2027-01-01: R7's CI run on 7e9d507a (announcer.spec and WebKit)
 
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
