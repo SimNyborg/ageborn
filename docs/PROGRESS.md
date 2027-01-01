@@ -2,6 +2,25 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2027-01-01: R7 is live (a simpler first battle and HUD; troops that pick a new target when the old one is out of reach; softer deaths; faster bots)
+
+**Released.** `main` was fast-forwarded from `cf00f0c9` to `af76cfbe` at 22:57 UTC; Pages run 53212812499 deployed the live game and the owner preview. Five cloud release reviews said SHIP on `7e9d507a` (code, screens, battle, flows, parity). The orchestrator fixed the screens review's findings (the foe's age-up banner, "Leave battle?" in red, one name for the enemy); the first banner fix was still wrong in Ranked and on wide screens, which the delta review caught, and the banner now hangs on the minimap strip and is measured at eight sizes in a Quick Battle and in Ranked. Saves stay v18; replays recorded on R6 are refused with a clear message, because battles follow new rules (SIM 10.1.0).
+
+**What players get in R7:**
+- **Battles (A2.7):** a troop whose target leaves its reach picks a new one instead of swinging at nothing. This is the one change to live balance; it was measured against R6 and reviewed on its own.
+- **Item 61, part 1:** a simpler first battle, HUD and Pause menu: one prompt at a time, fewer controls, Leave battle in red with a question first.
+- **Motion:** no troop hangs in the air on a killing blow; soft landing dust; motion v2 for the Future and Cosmic Rares to Legendaries; the Bulldozer's wreck, the Friar and the Medic.
+- **Speed:** the bots think about 55% faster with the same choices (160 of 160 matches identical).
+
+**Off behind switches (no change for players):** the match story, the announcer's late-age swings, the Samurai Age and the merged Future (merge15 to push 40), the upgrade paths' pace step, drop 2's play-review fixes.
+
+**Four days were lost to the weekly usage limit** (2026-12-28 09:02 UTC to 2027-01-01 19:08 UTC): every session stopped at once, and the one-shot check-in did not survive it. An hourly recurring check-in now restarts stopped work.
+
+**CI.** Run 53197875768 on `af76cfbe`: 1,309 passed, 1 flaky (a WebKit page that closed in `flagAtlas.spec`, passed on retry). The first candidate `fc4c6d98` (run 53193617063) failed on one Chromium test, the foe's age-up banner: the banner left the page between the test's look and its copy. `af76cfbe` already copied it inside the page.
+
+**What the owner said on release night:** they cannot hear the narrator. The narrator speaks only in a profile's first five matches, and the announcer they chose (voice B) was still off. She goes on in the next version, with one voice switch in Settings (branch `announcer-on`).
+
+
 ## 2026-12-28: R6 is live (item 61: simpler screens everywhere; the death fling; album fixes); a wave of packages merged behind switches for R7
 
 **Released.** `main` was fast-forwarded from `81a8eb12` to `cf00f0c9` at 07:21 UTC; Pages run 52247038283 deployed the live game and the owner preview at 07:24. Five cloud release reviews (live parity, screens, flows, code, battle) said SHIP on `4acc4b59`; the orchestrator fixed their two findings (the Army age line's 2 px clip, `44851fa9`; a 30 s unit-test timeout for loaded CI runners). CI on `44851fa9` then failed one WebKit test: on an 844 x 390 phone the first row of Customize > Battlefield > Backdrops ran under the tab bar, because scene items took the generic card window and stood taller than the classic scene beside them. `cf00f0c9` gives every tile of a backdrops row the one wide window (Chromium margin 3.9 px -> 15.6 px). A WebKit probe ran all 78 Customize tests twice green, and the full CI run on `aee6a84a` (the fix merged on `main-ipy06f`) passed every R6 test; its only failures were in `founder.spec.ts`, which is not in R6 (fixed on `main-ipy06f`, `d23f7ac8`).
