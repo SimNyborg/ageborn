@@ -14,7 +14,12 @@ const fx = drop3Fixture();
 const ref = contentFor({ signatures: 2 });
 
 describe('G4 on drop 3', () => {
-  const rows = drop3G4(fx, ref);
+  // the fixture's own matrix, labelled as drop 3's: these tests read the method, not the numbers
+  const rows = drop3G4(fx, ref, { inputHash: 'sig3-fixture', matrixBp: fx.counters });
+  it('refuses a matrix that is not drop 3\'s (the C3b review: drop 2\'s duels hide every change)', () => {
+    for (const inputHash of ['sig2-0c', 'm15-sig2-0c', '0c', 'sig31-0c']) expect(() => drop3G4(fx, ref, { inputHash, matrixBp: fx.counters }), inputHash).toThrow(/drop 3's own matrix/);
+    expect(() => drop3G4(fx, ref, { inputHash: 'm15-sig3-0c', matrixBp: fx.counters })).not.toThrow();
+  });
   it('reads Modern and the merged Future (the fixture Future and Cosmic as one group)', () => {
     expect(drop3AgeGroups(fx)).toEqual([
       { name: 'modern', ages: ['modern'] },

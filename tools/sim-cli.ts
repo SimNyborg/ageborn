@@ -3,7 +3,7 @@
  *
  *   npx tsx tools/sim-cli.ts balance   [--mode smoke|full] [--matches N] [--mirror N] [--cards a,b] [--formats short,standard,full]
  *                                      [--tier 5] [--level 7] [--seed 1] [--workers N]
- *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json] [--upgrades 1 [--upgrades-bot calm|gap]]
+ *                                      [--no-mirror] [--no-scenarios] [--no-gate] [--patch file.json] [--upgrades 1 [--upgrades-bot calm|gap] [--upgrades-pace fullWar]]
  *   npx tsx tools/sim-cli.ts exploits  [--mode smoke|full] [--matches N] [--proxies a,b] [--formats short,standard] [--tier 7] [--workers N] [--no-a18] [--no-power-rows] [--no-lane] [--lane-matches N] [--no-gate] [--patch file.json]
  *   npx tsx tools/sim-cli.ts strength  [--mode smoke|full] [--matches N] [--pairs N] [--tiers 2,4,6,8,10] [--proxies a,b]
  *                                      [--formats short,standard,full] [--general echo] [--level 7] [--workers N] [--no-gate]
@@ -56,7 +56,7 @@ import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { parseUpgrades, parseUpgradesBot, setUpgrades, setUpgradesBot, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
+import { parseUpgrades, parseUpgradesBot, parseUpgradesPace, setUpgrades, setUpgradesBot, setUpgradesPace, upgradesOn, upgradesParams, upgradesReportDir, upgradesTitle } from './lib/upgrades';
 import { dropParams, dropReportDir, dropTitle, isDropRun, merge15Run, parseDrop, referenceContent, referenceDrop, setMerge15, setShogun, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
@@ -221,7 +221,7 @@ Future on top of the drop; AGEBORN_MERGE15), --shogun (item 15's phase 3: the Sa
 or later; AGEBORN_SHOGUN; the reports go to <dir>/sig<n>-shogun/). Unknown flags are refused.`;
 
 /** Flags every command takes. */
-const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'shogun', 'upgrades', 'upgrades-bot'];
+const COMMON_FLAGS = ['out', 'gate', 'workers', 'merge15', 'shogun', 'upgrades', 'upgrades-bot', 'upgrades-pace'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
@@ -403,6 +403,11 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (a.flags['upgrades-bot'] !== undefined) {
     if (!upgradesOn()) throw new Error('--upgrades-bot needs --upgrades 1');
     setUpgradesBot(parseUpgradesBot(String(a.flags['upgrades-bot'])));
+  }
+  // `--upgrades-pace fullWar|none`: a pace step of the overlay (UPGRADE_PACE_STEPS); workers inherit the env.
+  if (a.flags['upgrades-pace'] !== undefined) {
+    if (!upgradesOn()) throw new Error('--upgrades-pace needs --upgrades 1');
+    setUpgradesPace(parseUpgradesPace(String(a.flags['upgrades-pace']), '--upgrades-pace'));
   }
   switch (command) {
     case 'lead': {

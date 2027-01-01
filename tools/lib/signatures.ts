@@ -19,7 +19,7 @@
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import { LIVE_SIGNATURE_DROP, content as liveContent } from '../../src/content';
-import { SIGNATURE_DROP_IDS, contentFor, merge15CounterDrop, shogunCounterDrop } from '../../src/content/drops';
+import { DROPS_BEFORE_MERGE15, SIGNATURE_DROP_IDS, contentFor, merge15CounterDrop, shogunCounterDrop } from '../../src/content/drops';
 import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 import { SHOGUN_LIVE, SHOGUN_MIN_DROP } from '../../src/content/raw/shogun';
 
@@ -38,9 +38,12 @@ export const MERGE15_ENV = 'AGEBORN_MERGE15';
  */
 export const SHOGUN_ENV = 'AGEBORN_SHOGUN';
 
-/** Whether the tools play item 15's merged content (the env's `--merge15` or `--shogun`; nothing to add once live). */
+/**
+ * Whether the tools play item 15's merged content: the env's `--merge15` or `--shogun`, or a drop that implies the
+ * merge (drop 3 and later, `isMerged` in `src/content/drops.ts`). Nothing to add once it is live.
+ */
 export function merge15Run(env: NodeJS.ProcessEnv = process.env): boolean {
-  return !MERGE15_LIVE && (env[MERGE15_ENV] === '1' || shogunRun(env));
+  return !MERGE15_LIVE && (env[MERGE15_ENV] === '1' || shogunRun(env) || signatureDrop(env) > DROPS_BEFORE_MERGE15);
 }
 
 /** Whether the tools play the Samurai Age (the env's `--shogun`; nothing to add once it is live). */
@@ -111,6 +114,8 @@ export function referenceDrop(drop: number): number {
 export function referenceContent(drop: number): CompiledContent {
   // A run with the Samurai Age is read against the same merged drop without it: what the age itself changes.
   if (shogunRun()) return dropContent(drop, true, false);
+  // Drop 3 always has the merge, which ships before it: it is read against the drop below it, merged (A18.17.18).
+  if (drop > DROPS_BEFORE_MERGE15 && !MERGE15_LIVE) return dropContent(referenceDrop(drop), true, false);
   // A merged run is read against the same drop unmerged: what the merge itself changes (item 15 5.10).
   if (merge15Run()) return dropContent(drop, false);
   return drop <= LIVE_SIGNATURE_DROP ? liveContent : dropContent(referenceDrop(drop), false);

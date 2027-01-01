@@ -8,21 +8,24 @@
  * reading of the public state and the events: no sim, contract or save change, so it never touches balance.
  */
 
-/** The release switch: true records the match story for every player. */
+/** The release switch: true records the match story and shows the war's ledger on the Result for every player. */
 export const MATCH_STORY_RELEASED = false;
 
 /** The URL flag (with `dev=1`). */
 export const MATCH_STORY_PARAM = 'story';
 
-/** Is the match story on for this page? Released, or `?dev=1&story=1` (`?dev=1&story=0` turns it off). */
-export function matchStoryOn(search: string): boolean {
+/**
+ * Is the match story on for this page? Released, or `?dev=1&story=1` (`?dev=1&story=0` turns it off). `released` is
+ * the switch (a parameter only so the tests can cover both of its values).
+ */
+export function matchStoryOn(search: string, released: boolean = MATCH_STORY_RELEASED): boolean {
   const q = new URLSearchParams(search);
   if (q.get('dev') === '1') {
     const v = q.get(MATCH_STORY_PARAM);
     if (v === '1') return true;
     if (v === '0') return false;
   }
-  return MATCH_STORY_RELEASED;
+  return released;
 }
 
 /** `matchStoryOn` for this page's URL (false where there is no page, as in tests and headless tools). */

@@ -286,6 +286,11 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
         if (el.closest('svg')) continue;
         const px = parseFloat(getComputedStyle(el).fontSize);
         const tag = el.closest('[data-tag]') !== null;
+        // The one exception (orchestrator's ruling, docs/feedback/short-phones.md round 2; docs/decisions.md "SHORT-PHONES
+        // round 3"): on a short phone an Army pool name too wide for its one line steps down to 0.88x (10.56 px), so the
+        // full name shows instead of an ellipsis. Only that element, and never under 10.5 px (short-phones.spec.ts holds
+        // the floor); every other text, unstepped pool names included, keeps the 11/12 px rule.
+        if (px >= 10.5 && el.matches('.army-pool .army-cell--long .ui-card__name')) continue;
         if (px < 11 || (px < 12 && !tag)) v.push({ check: 'text', detail: `${px}px "${n.textContent.trim().slice(0, 24)}" at ${path(el)}` });
       }
       // Small targets
@@ -306,6 +311,15 @@ async function measure(page: Page, spec: PageSpec): Promise<Violation[]> {
       for (const el of root.querySelectorAll<HTMLElement>(['[data-clip-check]', ...clipSel].join(', '))) {
         if (!visible(el)) continue;
         const label = `"${(el.textContent ?? '').trim().slice(0, 24)}"`;
+        // The same ruling's last resort (docs/feedback/short-phones.md rounds 1 and 2): a stepped pool name that still
+        // does not fit its one line ends in an ellipsis, and its card's accessible label carries the full name. Only
+        // a sideways overflow of that element with a visible ellipsis; short-phones.spec.ts pins the names it may hit.
+        const ellipsized =
+          el.matches('.army-pool .army-cell--long .ui-card__name') &&
+          getComputedStyle(el).textOverflow === 'ellipsis' &&
+          el.scrollHeight <= el.clientHeight + 1 &&
+          (el.closest('[aria-label]')?.getAttribute('aria-label') ?? '').includes((el.textContent ?? '').trim());
+        if (ellipsized) continue;
         if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) v.push({ check: 'clip', detail: `${label} ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight} at ${path(el)}` });
         // the layout height (`clientHeight`, so a running scale animation does not count); an inline box or
         // a `normal` line height (font metrics) has no line to compare. `clientHeight` is whole pixels:

@@ -19,7 +19,7 @@
 import type { CardId, RoleGroup, SimEvent } from '@/contracts';
 import { heavyThreat } from '@/core/cardClass';
 import { ADAPTIVE, ADAPTIVE_HINTS, TICKS_PER_SEC, sec, type AdaptiveHintDef, type AdaptiveHintId, type PromptTarget } from './scripts';
-import { LANE_MILLI, PPM_FULL, evolveReady, goldOf, loadoutUnits, other, pOf, trayCard, type TickInput } from './view';
+import { LANE_MILLI, PPM_FULL, evolveReady, goldOf, other, pOf, trayCard, type TickInput } from './view';
 
 interface Death {
   tick: number;
@@ -89,6 +89,12 @@ export class AdaptiveHints {
         const nameKey = card ? i.config.content.units[card]?.nameKey : undefined;
         return { ...def, target: slot !== null && slot <= 6 ? (`card${slot}` as PromptTarget) : null, ...(nameKey ? { varKeys: { card: nameKey } } : {}) };
       }
+      // "Try ranged troops" points at the player's first ranged card in this age's tray (R7 flows review, finding 3:
+      // it always pointed at card 2, next to a card it did not name)
+      if (def.id === 'turretShredsMelee') {
+        const slot = trayRoleSlot(i, (c) => i.config.content.units[c]?.tags.includes('ranged') === true);
+        return { ...def, target: slot !== null && slot <= 6 ? (`card${slot}` as PromptTarget) : null };
+      }
       return def;
     }
     return null;
@@ -130,7 +136,8 @@ export class AdaptiveHints {
       case 'crumbling':
         return this.crumbles.length >= ADAPTIVE.crumbleBeats;
       case 'turretShredsMelee': {
-        const hasRanged = loadoutUnits(i).some((c) => units[c]?.tags.includes('ranged'));
+        // a ranged card in this age's tray, so the hint can point at it
+        const hasRanged = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true) !== null;
         const n = this.deaths.filter((d) => d.killerKind === 'turret' && units[d.card]?.tags.includes('melee')).length;
         return hasRanged && n >= ADAPTIVE.deaths;
       }
@@ -220,12 +227,17 @@ function currentAgeIndex(i: TickInput): number {
  * null. A slot a scripted tray keeps locked (match 1) does not count.
  */
 function antiHeavySlot(i: TickInput): number | null {
+  return trayRoleSlot(i, (c) => i.config.content.units[c]?.group === 'antiArmor');
+}
+
+/** The first tray slot in the current age whose card passes `fits`, or null; a slot a scripted tray keeps locked does not count. */
+function trayRoleSlot(i: TickInput, fits: (card: string) => boolean): number | null {
   const age = i.config.content.formats[i.config.format]?.ages[i.state.sides[i.side].ageIndex];
   const units = i.config.sides[i.side].loadouts[age ?? 'stone']?.units ?? [];
   const tray = age ? i.config.training?.trays?.[age] : undefined;
   for (let slot = 0; slot < units.length; slot += 1) {
     const c = units[slot];
-    if (!c || i.config.content.units[c]?.group !== 'antiArmor') continue;
+    if (!c || !fits(c)) continue;
     if (tray && !tray.includes(slot)) continue;
     return slot;
   }

@@ -1,0 +1,537 @@
+{
+  "tool": "sigrows",
+  "title": "Signature rows: the new-player raid report and the Heavy share (DESIGN A18.17.12, A18.17.14 G8), signatures drop 2",
+  "createdAt": "2027-01-01T21:27:44.681Z",
+  "durationMs": 887621,
+  "params": {
+    "mode": "smoke",
+    "shortSeeds": 0,
+    "tiers": [
+      2,
+      3,
+      4
+    ],
+    "levelSeeds": 0,
+    "regions": [
+      "stone",
+      "bronze"
+    ],
+    "mirrorMatches": 0,
+    "wpRegions": [
+      "gunpowder",
+      "industrial"
+    ],
+    "wpLevels": 10,
+    "wpSeeds": 200,
+    "wpIds": [
+      "wp.gunpowder.l02",
+      "wp.gunpowder.l07",
+      "wp.gunpowder.l08",
+      "wp.industrial.l02",
+      "wp.industrial.l07",
+      "wp.industrial.l09"
+    ],
+    "level": 7,
+    "seed": 1,
+    "workers": 3,
+    "contentHash": "a6c6e5b2",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 9600",
+      "verdict": "pass"
+    },
+    {
+      "id": "warpath.wp.gunpowder.l02",
+      "metric": "War Path wp.gunpowder.l02 (w2.medieval, ledger at tier 3, level 4): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 62.9% [58.0, 67.5]; live 57.4% [52.5, 62.1]; drop − live 5.5 pts [-0.7, 11.7]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.gunpowder.l02",
+      "metric": "War Path wp.gunpowder.l02 (w2.medieval, ledger at tier 3, level 4): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 63.4% [58.5, 67.9]; live 59.0% [54.1, 63.7]; drop − live 4.4 pts [-1.3, 10.1]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.gunpowder.l07",
+      "metric": "War Path wp.gunpowder.l07 (w2.medieval, ledger at tier 3, level 4): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 62.9% [58.0, 67.5]; live 57.4% [52.5, 62.1]; drop − live 5.5 pts [-0.7, 11.7]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.gunpowder.l07",
+      "metric": "War Path wp.gunpowder.l07 (w2.medieval, ledger at tier 3, level 4): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 63.4% [58.5, 67.9]; live 59.0% [54.1, 63.7]; drop − live 4.4 pts [-1.3, 10.1]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.gunpowder.l08",
+      "metric": "War Path wp.gunpowder.l08 (w2.medieval, twins at tier 4, level 4): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 64.0% [59.2, 68.6]; live 59.8% [54.9, 64.4]; drop − live 4.3 pts [-1.5, 10.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.gunpowder.l08",
+      "metric": "War Path wp.gunpowder.l08 (w2.medieval, twins at tier 4, level 4): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 57.9% [53.0, 62.6]; live 50.1% [45.2, 55.0]; drop − live 7.8 pts [1.4, 14.1]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.industrial.l02",
+      "metric": "War Path wp.industrial.l02 (w2.gunpowder, ledger at tier 4, the bot at level 6, the player at 5): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 41.4% [36.7, 46.3]; live 39.6% [35.0, 44.5]; drop − live 1.8 pts [-5.4, 8.9]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.industrial.l02",
+      "metric": "War Path wp.industrial.l02 (w2.gunpowder, ledger at tier 4, the bot at level 6, the player at 5): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 42.0% [37.3, 46.9]; live 38.5% [33.9, 43.4]; drop − live 3.5 pts [-3.3, 10.3]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.industrial.l07",
+      "metric": "War Path wp.industrial.l07 (w2.gunpowder, boomsworth at tier 4, level 5): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 16.3% [13.0, 20.2]; live 20.1% [16.5, 24.3]; drop − live -3.9 pts [-9.2, 1.5]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.industrial.l07",
+      "metric": "War Path wp.industrial.l07 (w2.gunpowder, boomsworth at tier 4, level 5): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 17.4% [14.0, 21.4]; live 24.6% [20.7, 29.1]; drop − live -7.2 pts [-12.6, -1.9]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.wp.industrial.l09",
+      "metric": "War Path wp.industrial.l09 (w2.gunpowder, ledger at tier 5, the bot at level 7, the player at 5): the new player's win rate with GATES' stand-in, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 11.9% [9.1, 15.4]; live 13.3% [10.3, 16.9]; drop − live -1.4 pts [-5.7, 3.0]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "warpath.starter.wp.industrial.l09",
+      "metric": "War Path wp.industrial.l09 (w2.gunpowder, ledger at tier 5, the bot at level 7, the player at 5): the new player's win rate with the starter deck, drop against live",
+      "target": "reported, not gated",
+      "value": "drop 13.1% [10.2, 16.8]; live 12.9% [9.9, 16.5]; drop − live 0.3 pts [-4.3, 4.8]",
+      "verdict": "info",
+      "note": "reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)"
+    },
+    {
+      "id": "item13.heavyShare.short",
+      "metric": "Heavy share of winning armies, tier VII mirror (short)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    },
+    {
+      "id": "item13.heavyShare.standard",
+      "metric": "Heavy share of winning armies, tier VII mirror (standard)",
+      "target": "reported, not gated",
+      "value": "- over 0 matches",
+      "verdict": "info",
+      "note": "G8: reported (28.5-31.2% before the drop)"
+    }
+  ],
+  "notes": [
+    "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9)."
+  ],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "raids": [],
+    "warPath": [
+      {
+        "id": "wp.gunpowder.l02",
+        "deck": "standin",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "ledger",
+        "tier": 3,
+        "matches": 400,
+        "drop": {
+          "value": 62.875,
+          "lo": 58.03883389630793,
+          "hi": 67.46622452458395,
+          "n": 400
+        },
+        "live": {
+          "value": 57.375,
+          "lo": 52.481126515141504,
+          "hi": 62.12856714342762,
+          "n": 400
+        },
+        "diff": {
+          "value": 5.5,
+          "lo": -0.6761100073242625,
+          "hi": 11.676110007324262,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.gunpowder.l02",
+        "deck": "starter",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "ledger",
+        "tier": 3,
+        "matches": 400,
+        "drop": {
+          "value": 63.375,
+          "lo": 58.54721328272898,
+          "hi": 67.9483328438286,
+          "n": 400
+        },
+        "live": {
+          "value": 59,
+          "lo": 54.116726463929865,
+          "hi": 63.712052238052785,
+          "n": 400
+        },
+        "diff": {
+          "value": 4.375,
+          "lo": -1.3476407732502151,
+          "hi": 10.097640773250216,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.gunpowder.l07",
+        "deck": "standin",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "ledger",
+        "tier": 3,
+        "matches": 400,
+        "drop": {
+          "value": 62.875,
+          "lo": 58.03883389630793,
+          "hi": 67.46622452458395,
+          "n": 400
+        },
+        "live": {
+          "value": 57.375,
+          "lo": 52.481126515141504,
+          "hi": 62.12856714342762,
+          "n": 400
+        },
+        "diff": {
+          "value": 5.5,
+          "lo": -0.6761100073242625,
+          "hi": 11.676110007324262,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.gunpowder.l07",
+        "deck": "starter",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "ledger",
+        "tier": 3,
+        "matches": 400,
+        "drop": {
+          "value": 63.375,
+          "lo": 58.54721328272898,
+          "hi": 67.9483328438286,
+          "n": 400
+        },
+        "live": {
+          "value": 59,
+          "lo": 54.116726463929865,
+          "hi": 63.712052238052785,
+          "n": 400
+        },
+        "diff": {
+          "value": 4.375,
+          "lo": -1.3476407732502151,
+          "hi": 10.097640773250216,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.gunpowder.l08",
+        "deck": "standin",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "twins",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 64,
+          "lo": 59.1834465196668,
+          "hi": 68.5502092389729,
+          "n": 400
+        },
+        "live": {
+          "value": 59.75,
+          "lo": 54.87342037489486,
+          "hi": 64.44108988558636,
+          "n": 400
+        },
+        "diff": {
+          "value": 4.25,
+          "lo": -1.4797254523574859,
+          "hi": 9.979725452357485,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.gunpowder.l08",
+        "deck": "starter",
+        "botLevel": 4,
+        "playerLevel": 4,
+        "region": "gunpowder",
+        "format": "w2.medieval",
+        "general": "twins",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 57.875,
+          "lo": 52.983822794704835,
+          "hi": 62.616358569529986,
+          "n": 400
+        },
+        "live": {
+          "value": 50.125,
+          "lo": 45.24727647446,
+          "hi": 55.00034545195642,
+          "n": 400
+        },
+        "diff": {
+          "value": 7.75,
+          "lo": 1.398325965892945,
+          "hi": 14.101674034107056,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l02",
+        "deck": "standin",
+        "botLevel": 6,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "ledger",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 41.375,
+          "lo": 36.65289517942744,
+          "hi": 46.26119189783918,
+          "n": 400
+        },
+        "live": {
+          "value": 39.625,
+          "lo": 34.95225774725975,
+          "hi": 44.4951223601769,
+          "n": 400
+        },
+        "diff": {
+          "value": 1.7500000000000002,
+          "lo": -5.415004161581215,
+          "hi": 8.915004161581216,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l02",
+        "deck": "starter",
+        "botLevel": 6,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "ledger",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 42,
+          "lo": 37.26177182254857,
+          "hi": 46.89042488680017,
+          "n": 400
+        },
+        "live": {
+          "value": 38.5,
+          "lo": 33.86231845670135,
+          "hi": 43.35646431298747,
+          "n": 400
+        },
+        "diff": {
+          "value": 3.5000000000000004,
+          "lo": -3.3334415967781834,
+          "hi": 10.333441596778185,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l07",
+        "deck": "standin",
+        "botLevel": 5,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "boomsworth",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 16.25,
+          "lo": 12.958740844606098,
+          "hi": 20.18333902295892,
+          "n": 400
+        },
+        "live": {
+          "value": 20.125,
+          "lo": 16.48851369323995,
+          "hi": 24.32984589323427,
+          "n": 400
+        },
+        "diff": {
+          "value": -3.875,
+          "lo": -9.245924890818861,
+          "hi": 1.495924890818861,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l07",
+        "deck": "starter",
+        "botLevel": 5,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "boomsworth",
+        "tier": 4,
+        "matches": 400,
+        "drop": {
+          "value": 17.375,
+          "lo": 13.976936120134575,
+          "hi": 21.39374108517827,
+          "n": 400
+        },
+        "live": {
+          "value": 24.625,
+          "lo": 20.65755987008351,
+          "hi": 29.075189067382034,
+          "n": 400
+        },
+        "diff": {
+          "value": -7.249999999999999,
+          "lo": -12.61522179414991,
+          "hi": -1.8847782058500888,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l09",
+        "deck": "standin",
+        "botLevel": 7,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "ledger",
+        "tier": 5,
+        "matches": 400,
+        "drop": {
+          "value": 11.875,
+          "lo": 9.061811935918163,
+          "hi": 15.413500507071944,
+          "n": 400
+        },
+        "live": {
+          "value": 13.25,
+          "lo": 10.274521663902703,
+          "hi": 16.92463196966809,
+          "n": 400
+        },
+        "diff": {
+          "value": -1.375,
+          "lo": -5.729962091313013,
+          "hi": 2.9799620913130127,
+          "n": 200
+        }
+      },
+      {
+        "id": "wp.industrial.l09",
+        "deck": "starter",
+        "botLevel": 7,
+        "playerLevel": 5,
+        "region": "industrial",
+        "format": "w2.gunpowder",
+        "general": "ledger",
+        "tier": 5,
+        "matches": 400,
+        "drop": {
+          "value": 13.125,
+          "lo": 10.163775263445874,
+          "hi": 16.787756443708496,
+          "n": 400
+        },
+        "live": {
+          "value": 12.875,
+          "lo": 9.94257271758568,
+          "hi": 16.51371513673584,
+          "n": 400
+        },
+        "diff": {
+          "value": 0.25,
+          "lo": -4.291997780314809,
+          "hi": 4.791997780314809,
+          "n": 200
+        }
+      }
+    ],
+    "heavy": [
+      {
+        "format": "short",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      },
+      {
+        "format": "standard",
+        "matches": 0,
+        "winnersHeavySharePct": null
+      }
+    ],
+    "notes": [
+      "War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9)."
+    ],
+    "matches": 9600
+  }
+}

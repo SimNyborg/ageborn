@@ -18,7 +18,7 @@ import { fnv1a32 } from '../../src/core';
 import { mintContentFor } from '../../src/content/mint';
 import { isMintRun } from './mint';
 import { dropContent, merge15Run, signatureDrop } from './signatures';
-import { upgradesBot, upgradesOn, withUpgrades } from './upgrades';
+import { upgradesBot, upgradesOn, upgradesPace, withUpgrades } from './upgrades';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -58,7 +58,8 @@ export function patchedGameContent(): CompiledContent {
   const base = withUpgrades(mint ? mintContentFor({ signatures: drop }) : dropContent(drop, merged), paths, bot);
   const file = process.env[PATCH_ENV];
   if (!file) return base;
-  const key = `${drop}|${merged ? 'm15' : ''}|${mint ? 'mint' : ''}|${paths ? 1 : 0}|${bot ?? ''}|${file}`;
+  // the key names everything the patched content depends on, the pace step included (econ-measure-patch-cache-pace)
+  const key = `${drop}|${merged ? 'm15' : ''}|${mint ? 'mint' : ''}|${paths ? 1 : 0}|${bot ?? ''}|${upgradesPace() ?? ''}|${file}`;
   if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
   const content = applyPatch(base, patch, path.basename(file, path.extname(file)));

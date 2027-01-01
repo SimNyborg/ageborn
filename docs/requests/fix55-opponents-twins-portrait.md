@@ -2,7 +2,7 @@
 
 **From:** FIX55-OPPONENTS (item 55 P5, design-4; `docs/design-history/item55-audit-2.md` section 5.5, audit D2-04).
 **To:** the HUD owner (`src/ui/hud/EmoteWheel.tsx`).
-**Status:** open. A description; the HUD owner builds it and checks it with screenshots.
+**Status:** built behind the framing switch, off (BATTLE-FRAME, 2027-01-01). A description; the HUD owner builds it and checks it with screenshots.
 
 ## What is built already
 

@@ -191,7 +191,9 @@
       "troopsII": "Troops research now has rank II.",
       "command": "Try the Command research track.",
       "holdFlag": "Drag the Hold flag; Fall back when losing.",
-      "firstCut": "First cut: a ready samurai strikes first. Let a cheap troop take it."
+      "firstCut": "First cut: a ready samurai strikes first. Let a cheap troop take it.",
+      "firingLine": "Send two line troops together: side by side they kneel and fire harder.",
+      "square": "Their cavalry charges: keep two line troops together and they close into a Square."
     },
     "disclosure": {
       "boss": "Boss base: +50% HP and one extra turret"

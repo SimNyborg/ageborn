@@ -179,6 +179,69 @@
   font-weight: 800;
   color: var(--ui-muted);
 }
+/* SHORT-PHONES: on a phone (480 px tall and less) a skin tile lies on its side, the portrait at the left and the
+   name, the troop, the rarity and Craft (or Equipped) stacked at its right. Upright, a tile stood 248 px tall, so even at
+   844 x 390 the first row's Craft ran under the tab bar (Customize > Troops) or off the screen (Album > Skins). */
+@container ui-root (max-height: 480px) {
+  .col-skins {
+    /* the portrait's width: the words' column and Equipped's offset follow it */
+    --skin-art: 88px;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 10px;
+  }
+  .col-skin:not(.is-owned),
+  .col-skin__hit {
+    display: grid;
+    grid-template-columns: var(--skin-art) minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 3px 8px;
+    padding: 8px 10px 8px 8px;
+    text-align: left;
+  }
+  .col-skin.is-owned {
+    position: relative;
+    display: block;
+  }
+  .col-skin__art {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: var(--skin-art);
+    margin-right: 4px;
+  }
+  .col-skin__name,
+  .col-skin__target,
+  .col-skin__rarity {
+    grid-column: 2;
+    line-height: 1.2;
+  }
+  .col-skin > .ui-btn,
+  .col-skin__crate {
+    grid-column: 2;
+    margin-top: 2px;
+  }
+  /* an owned tile's words start at the top, so Equipped has its room under them */
+  .col-skin__hit {
+    align-content: start;
+  }
+  /* an owned tile's button fills its tile when a taller neighbour stretches the row, so the whole tile is the target */
+  .col-skin.is-owned .col-skin__hit {
+    height: 100%;
+  }
+  .col-skin__crate {
+    min-height: 44px;
+  }
+  /* an equipped tile says so under its name, inside the tile (the tile itself is the button) */
+  .col-skin__on {
+    position: absolute;
+    /* lines up with the name: the tile's 8 px padding and the 8 px column gap */
+    left: calc(var(--skin-art) + 16px);
+    bottom: 12px;
+    margin: 0;
+    pointer-events: none;
+  }
+}
 @media (max-height: 480px) {
   .col-grid {
     --card-w: 80px;

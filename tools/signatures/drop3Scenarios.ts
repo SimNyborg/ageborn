@@ -409,7 +409,7 @@ function healRows(content: CompiledContent, healer: UnitDef): Scenario3Row[] {
   ];
 }
 
-function deathBlastRows(content: CompiledContent, guard: UnitDef): Scenario3Row[] {
+export function deathBlastRows(content: CompiledContent, guard: UnitDef): Scenario3Row[] {
   const rows: Scenario3Row[] = [];
   const squad = first(content, guard.age, (u) => isChaff(u) && isMelee(u) && !isAir(u));
   const gold = 4 * guard.cost;
@@ -426,6 +426,17 @@ function deathBlastRows(content: CompiledContent, guard: UnitDef): Scenario3Row[
     const score = mean(runs.map((r) => r.scoreBp));
     const deaths = total(runs, (_c, r) => r.deaths[guard.id] ?? 0);
     rows.push(judged({ scenario: 'death_blast', sub: `shooters, ${s.id}`, threat: guard.id, answer: `${s.id} ×${countFor(s, gold)}`, ok: score >= SCENARIO_PASS_BP, value: score, target: `≥ ${pct(SCENARIO_PASS_BP)}`, fired: deaths, note: '' }));
+  }
+  // The card's own "Weak:" line: each named counter at equal gold, unless it is one of the shooters above
+  const named = (guard.signature?.counters ?? []).map((id) => content.units[id]).filter((u): u is UnitDef => u !== undefined && !shooters.includes(u));
+  for (const s of named) {
+    // exactly equal gold, at least the four guards of the other rows
+    let guards = 4;
+    while ((guards * guard.cost) % s.cost !== 0) guards += 1;
+    const n = (guards * guard.cost) / s.cost;
+    const runs = seeded(content, (seed) => ({ groups: [[G(s.id, n, 700)], [G(guard.id, guards, 700)]], hold: [null, null], seconds: 60, seed }));
+    const score = mean(runs.map((r) => r.scoreBp));
+    rows.push(judged({ scenario: 'death_blast', sub: `named counter, ${s.id}`, threat: guard.id, answer: `${s.id} ×${n} against ${guards}`, ok: score >= SCENARIO_PASS_BP, value: score, target: `≥ ${pct(SCENARIO_PASS_BP)}`, fired: total(runs, (_c, r) => r.deaths[guard.id] ?? 0), note: '' }));
   }
   const mirror = seeded(content, (seed) => ({ groups: [[G(guard.id, 4, 760)], [G(guard.id, 4, 760)]], hold: [null, null], seconds: 40, seed }));
   const chains = total(mirror, (_c, r) => r.chainKills);

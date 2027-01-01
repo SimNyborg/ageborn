@@ -207,6 +207,35 @@
 .hud-bubble--head .emo-v {
   display: block;
 }
+/* Ada & Ivo's bubble hands over from one twin to the other at an evolve (item 55, D2-04). */
+.hud-twins-head {
+  display: grid;
+}
+.hud-twins-head > span {
+  grid-area: 1 / 1;
+  display: block;
+}
+.hud-twins-in {
+  animation: hud-twins-in var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+.hud-twins-out {
+  animation: hud-twins-out var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+@keyframes hud-twins-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+}
+@keyframes hud-twins-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+}
+.hud[data-reduce-motion='true'] :is(.hud-twins-in, .hud-twins-out) {
+  animation-duration: 150ms;
+}
 @media (prefers-reduced-motion: reduce) {
   .hud-wheel,
   .hud-wheel .hud-emote-pick,

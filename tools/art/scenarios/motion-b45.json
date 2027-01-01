@@ -1942,5 +1942,537 @@
     10
    ]
   ]
+ },
+ "mn_bulldozer_infantry_phone": {
+  "query": "left=modern&right=modern&seed=57",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   348,
+   444
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ],
+   [
+    1,
+    "rifle_grenadier",
+    800,
+    8,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    785,
+    12,
+    10
+   ]
+  ]
+ },
+ "mn_bulldozer_infantry_desktop": {
+  "query": "left=modern&right=modern&seed=57",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   348,
+   444
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "bulldozer",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ],
+   [
+    1,
+    "rifle_grenadier",
+    800,
+    8,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    785,
+    12,
+    10
+   ]
+  ]
+ },
+ "mn_combat_medic_phone": {
+  "query": "left=modern&right=modern&seed=58",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   200,
+   266
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "combat_medic",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_combat_medic_desktop": {
+  "query": "left=modern&right=modern&seed=58",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   200,
+   266
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "combat_medic",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_radio_operator_phone": {
+  "query": "left=modern&right=modern&seed=59",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   200,
+   266
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_radio_operator_desktop": {
+  "query": "left=modern&right=modern&seed=59",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   200,
+   266
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "radio_operator",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "rifleman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "smg_squad",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_herald_phone": {
+  "query": "left=medieval&right=medieval&seed=58",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   140,
+   206
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "herald",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "pikeman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "yeoman_archer",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_herald_desktop": {
+  "query": "left=medieval&right=medieval&seed=58",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   140,
+   206
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "herald",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "pikeman",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "yeoman_archer",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_drum_shaman_phone": {
+  "query": "left=stone&right=stone&seed=58",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   160,
+   226
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "drum_shaman",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "bonker",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "spear_hunter",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_drum_shaman_desktop": {
+  "query": "left=stone&right=stone&seed=58",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   160,
+   226
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "drum_shaman",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "bonker",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "spear_hunter",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_drummer_boy_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=58",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   240,
+   306
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "drummer_boy",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "fusilier",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "grenadier",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_drummer_boy_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=58",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   240,
+   306
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "drummer_boy",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "fusilier",
+    830,
+    0,
+    10
+   ],
+   [
+    1,
+    "grenadier",
+    815,
+    4,
+    10
+   ]
+  ]
+ },
+ "mn_aulos_piper_phone": {
+  "query": "left=bronze&right=bronze&seed=58",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   160,
+   226
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "aulos_piper",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "minotaur",
+    830,
+    0,
+    10
+   ]
+  ]
+ },
+ "mn_aulos_piper_desktop": {
+  "query": "left=bronze&right=bronze&seed=58",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   160,
+   226
+  ],
+  "every": 3,
+  "spawns": [
+   [
+    0,
+    "aulos_piper",
+    800,
+    0,
+    1
+   ],
+   [
+    1,
+    "minotaur",
+    830,
+    0,
+    10
+   ]
+  ]
  }
 }
