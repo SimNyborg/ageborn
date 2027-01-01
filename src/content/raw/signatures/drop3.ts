@@ -173,6 +173,12 @@ export const drop3Modern: SignatureOverlay = {
   drop: 3,
   units: modernPatches,
   newUnits: [],
+  meta: {
+    // PLAN-3 6.8's teaching node (UI-3; the D3 lead's ruling on docs/requests/d3-ui-warpath-dive-node.md): Modern L2's
+    // tip teaches the Dive, where Boomsworth fields the Dive Bomber (AI-3's change on d3-ai; until it merges the bot
+    // never trains one, so the switch-on waits for it)
+    warPathLevels: { 'wp.modern.l02': { teaches: 'dive' } },
+  },
 };
 
 /** Dive, strafe (A18.17.18): every 8 s, a 2 s telegraph, a 120 lu strip, 70 to at most 4 troops on it; no escort (it obeys its stance). */
@@ -399,4 +405,5 @@ export const drop3Future: SignatureOverlay = {
 export const drop3: SignatureOverlay = {
   ...drop3Future,
   units: { ...drop3Modern.units, ...drop3Future.units },
+  meta: { ...drop3Future.meta, warPathLevels: { ...drop3Modern.meta?.warPathLevels, ...drop3Future.meta?.warPathLevels } },
 };

@@ -3,6 +3,10 @@
 From UI-3 (signatures drop 3, PLAN-3 6.8). For the lead, at the switch-on commit. Not applied anywhere: the live War
 Path rows stay frozen until then (PLAN-3 section 7, the owners table).
 
+**Superseded (2027-01-01):** the lead ruled that Boomsworth fields the Dive Bomber (AI-3, `d3-ai`). The node is now
+drop 3's own meta patch (`drop3Modern.meta.warPathLevels`, with the tip in `warpath.en.json`), not a change to the live
+rows; it merges after AI-3. The patch below is kept for the record.
+
 ## What it does
 
 PLAN-3 6.8 asks for two teaching nodes: Dive in early Modern, and the EMP switch in the Future's City half. This patch

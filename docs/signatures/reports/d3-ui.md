@@ -1,12 +1,69 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** phases 1-4 pushed; fix round 3 passed (REVIEW-D3V), and both `src/app` requests are applied on
-`main-ipy06f`. This push: the PASS's nit N1, and the War Path's Dive teaching node as a dev patch, with a finding that
-blocks it (Boomsworth never fields the Dive Bomber). Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with
-`main-ipy06f` brought in seven times (9f9bc0c; ab0539ad with the lead's rulings round 1; b4be0cc0; f2ba3e4e with C3a;
-b02b03f6; 63e2e18e; e698c8bf, a fast-forward that carries the applied requests).
-Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched, so no
-migration and no save-version bump.
+**Status:** READY FOR REVIEW. This push answers the orchestrator's message after C3b landed (`main-ipy06f` 86d38206,
+merged as a fast-forward): drop 1's Stagger line, the Future on its real cards, the dev page's `sig` switch and the Dive
+node behind drop 3. Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` brought in eight times (the
+last 86d38206). Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched,
+so no migration and no save-version bump. Live play, drop 1's rules, every golden and SIM_VERSION are unchanged.
+
+## After C3b: the Future on its real cards
+
+**1. Drop 1's Stagger claim (its own commit, 44b9b427, pushed first).** The caption "Big troops shrug it off" had
+already gone with R2F ("Heavies outlast it", which claims no resistance), but two drop-1 Weak lines still said it: the
+Bonker's and the Hoplite's "Heavies that shrug off a spoiled swing: ...". Size and Brace resist only the push, never
+the spoiled swing, so both now read "Heavies that lose a swing and still win the trade: ...". Nothing else repeats the
+claim: the Stagger keyword rule ("Every third blow staggers the target and spoils its swing or aim") and every card line
+are true. `signatures.drop1.test.ts` now asserts the new words and keeps "shrug(s) it / the stagger / a spoiled" and
+"big troops" out of every string. The line fits the card detail at 667x375 in two lines
+(`d3-ui/stagger-weak-hoplite-667.webp`, `-bonker-667.webp`). That file is CONTENT's; the change is text and its test only.
+
+**2. The Future on its real cards.** The two test fixtures (`drop3Fixture.ts`, `drop3Show.ts`) are now the real overlay
+(`contentFor({ signatures: 3 })`); a new test checks the real cards against the table the UI was built on and finds
+every variant or primed card in it. The real data matches the fixture in every field the chips and captions read. One
+beat changed with it:
+
+- **The Barrier Trooper is also a Shield Wall** on the real cards, so its move ran Cover, the EMP scene and the
+  formation for 10.1 s, past the 8.5 s every beat keeps, and the stage cut it before it ended. A hardlight wall with a
+  formation after it now plays tight: one glance (with the arc) before the EMP, the partner pops in beside it instead of
+  walking in, and the formation holds 1.4 s. It lasts under 8.5 s and ends in idle, in both motion modes. A wall without
+  a formation keeps its three glances (a test), and no drop-1 or drop-2 beat changes (`tight` needs the hardlight).
+- The real bomb is 50 lu either side; the stage draws at most 34, as it always did (the test expected 30).
+
+Seen at 667x375, 844x390 and 1280x720 on `?dev=1&sig=3` (`d3-ui/future-cards-<size>.webp`): the Barrier Trooper (Cover
+and the EMP scene, then Forms: Shield Wall; `d3-ui/future-hardlight-shieldwall-844.webp` frame by frame), the Repair Drone
+and the Tendril Nurse (the Repair and Mend chips and beats), the EMP Saboteur and the Sky Hermit (the glint and the bait;
+the Sky Hermit plays its Sunder pulse), the Projectionist and the Bug Nanny (the Decoys and Brood chips; Summon variants
+have no beat, by design). Every chip shows CONTENT-3's strings (`kw.heal.repair.name` and so on). Nothing is clipped; at
+667 and 844 the stats need a scroll, as on every card.
+
+**The Future's captions** (Cover on hardlight, Sunder, the glint) were set into the real battle bubble on a real
+`?dev=1&sig=3` match at all three sizes: each fits in three lines, none overflows (`d3-ui/future-captions-667.webp`,
+`future-caption-844.webp`, `-1280.webp`). Their triggers are tested on the real content (`sigCaptions3.test.ts`). I did
+not play a Future match until each fires on its own: that needs a Future battle set up by hand.
+
+**3. The dev page follows `?sig=`** (review d3-c3b-r1 finding 9). `src/dev/screens/page.tsx` builds its content as the
+app does (`previewFromUrl`, then `contentFor({ signatures, merge15 })`), so `?dev=1&sig=3#screens/card-...` shows drop
+3's texts and stats. Any card now has a page, listed or not: `#screens/card-<id>` and `#screens/card-<id>-l<level>`
+(the 40 Future cards included). `&merge=1` and `&shogun=1` work as before.
+
+**4. The Dive node, behind drop 3.** Drop 3's Modern half now carries the meta patch `warPathLevels: { 'wp.modern.l02':
+{ teaches: 'dive' } }` (the same way drops 1 and 2 place theirs), `drop3` merges both halves' meta, and
+`warpath.en.json` has the tip "The Dive Bomber marks a shadow: move off it, or shoot it down." (seen before in
+`d3-ui/warpath-dive-tip-844.webp`, `-1280.webp`; same string, same sheet). Live and drops 1-2 are unchanged.
+**It merges after AI-3**: until Boomsworth fields the Dive Bomber (AI-3 on `d3-ai`), the level teaches a card the bot
+never trains. The Samurai build (`shogun=1`) rebuilt the War Path and dropped the tip, so `shogunWarPath` now keeps a
+teaching node set by the tables below it (three lines in `raw/shogun/index.ts`, another track's file; the Samurai test
+that compares the builds caught it).
+
+**A finding for the lead (not fixed; not mine).** On any merged build (`merge=1`, drop 3) drop 1's and drop 2's teaching
+nodes are gone: `applyMerge15` rebuilds the War Path after drops 1-2 are applied, so Stone L2 teaches the live `stance`
+instead of drop 1's `runUp`, and Gunpowder L2 and L8 teach nothing instead of the Firing Line and the Square. Once item
+15 is live the merge no longer runs there, so it bites only the previews and drop 3's switch-on if it comes first. The
+fix is the same as the Samurai one, in `applyMerge15`.
+
+**5. The Fuse beat on the Tankette:** kept, as ruled.
+
+The Future's EMP node still waits for item 15's region rework.
 
 ## Fix round 3 (REVIEW-D3V): PASS; N1 and the next phase
 
@@ -361,26 +418,19 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 
 ## Waiting on others
 
-- **The Future** (the hardlight wall, the Heal variants, the bait on the Sky Hermit and the EMP Saboteur, the Summon
-  variants' chips on screen): C3b (item 15's `ArtAge` is on `main-ipy06f` since b4be0cc0). The beats and captions are built and tested on the fixture.
-- **The strings** `kw.heal.repair`, `kw.heal.mend`, `kw.summon.decoys`, `kw.summon.brood` (name and rule): CONTENT-3,
-  with C3b. Until then a variant chip would show its key; no live screen shows one.
+- **The Future** and **the variant strings**: done with C3b and CONTENT-3 (see "After C3b").
 - **The effects** (the charge, the shadow, the strip, the wall's flicker, the glint): VIEW-3.
-- **The War Path teaching nodes:** the Dive node is a dev patch in `docs/requests/d3-ui-warpath-dive-node.md`, blocked
-  until Boomsworth fields the Dive Bomber (or cut). The Future's EMP node waits for item 15's region rework.
+- **The War Path teaching nodes:** the Dive node is in drop 3 and merges after AI-3 (Boomsworth's Dive Bomber on
+  `d3-ai`). The Future's EMP node waits for item 15's region rework.
 
 ## Questions for the lead
 
 1. Answered in PLAN-3 14.1 (CONTENT-3 point 3): the key goes, and the choice moves into `kwChipKeys`. See above.
-2. The Fuse beat stages the charge on the Tankette (the age's first armored mech troop), which widens the showcase's
-   stage while it plays (the hull is long). The alternative is the training dummy, which keeps the frame but hides the
-   ×3 against hulls the card is about. I kept the tank; say if the frame matters more.
-3. The War Path nodes (PLAN-3 6.8: Dive in early Modern; the EMP switch in the Future's City half). I wrote the Dive
-   node as a patch file in `docs/requests/` (my reading of "a dev patch"), not on a branch; say if you want it
-   otherwise. It also needs your choice in that request: the AI fields the Dive Bomber on that level, or the node goes.
-4. Drop 1's Stagger line says "Big troops shrug it off", but the sim's size and Brace resist only the push, never the
-   spoiled swing (`stagger` in the sim). Drop 1's text must not change here, so I only flag it: should a later drop
-   reword it?
+2. Answered: keep the Fuse beat on the Tankette.
+3. Answered: Boomsworth fields the Dive Bomber on `wp.modern.l02` (AI-3); the node is in drop 3 and merges after AI-3.
+4. Answered: reworded in drop 1's own strings (the two Weak lines; see "After C3b", item 1).
+5. New: drop 1's and drop 2's teaching nodes are lost on merged builds (`applyMerge15`; see "After C3b"). Fix it there,
+   or leave it for item 15's switch-on?
 
 ## Commits
 
@@ -406,6 +456,10 @@ gives the same three. UI-3 touches no file under `sim`, `ai`, `meta` or `content
 - `c591d9b3` fix round 3's N1: the safe-area insets read in a layout effect; then this report, the Dive node request
   and three screenshots.
 
+- `44b9b427` drop 1's Stagger Weak lines (on its own, pushed first).
+- the next commit: the Future on its real cards (the fixtures now the real overlay, the tight hardlight wall), the dev
+  page's `sig` switch and any-card pages, the Dive node behind drop 3 (merges after AI-3), this report and its screenshots.
+
 Note for the orchestrator's 18:56 check-in: every item it lists is on `d3-ui` (the Repair glyph and the captions in
 `1bc9237e`, both requests in `0e0fa34b`); the review it quotes was made on 1b699f3, before those were pushed.
 
@@ -425,5 +479,8 @@ running battle), the bubble's edge slots keep clear of a notch (checked with a 4
 done. Fix round 3 passed, and both requests are on `main-ipy06f`. This push takes N1 (the inset probe moved into a
 layout effect, checked in the browser) and writes the Dive teaching node as a dev patch, but the node is blocked: in 16
 headless matches Boomsworth never fields the Dive Bomber, so the lead must choose between an AI change and the cut.
-Remaining: the review of this push; the lead's answer on the Dive node; the Future's node after item 15's region
-rework; the Future's checks on C3b.
+After C3b: drop 1's Weak lines no longer claim heavies shrug off a stagger (its own commit); the Future plays on its real
+cards, checked at three sizes, with the Barrier Trooper's wall and Shield Wall tightened to fit the beat window; the dev
+page follows `?sig=` and opens any card; the Dive node is in drop 3's Modern half and merges after AI-3. Remaining: the
+review of this push; the Future's EMP node after item 15's region rework; the lead's view on the lost drop-1 and drop-2
+teaching nodes on merged builds.

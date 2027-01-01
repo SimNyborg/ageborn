@@ -481,23 +481,26 @@ export function signatureMove(p: TroopPlan, ctx: MoveContext): MoveScript {
   const wedgeInCharge = s.beat?.k === 'momentum' && s.formation?.kind === 'wedge';
   // a Firing Line that a Square follows stays formed for it: the threat turns the line into the Square (drop 2)
   const lineToSquare = s.beat?.k === 'firingLine' && s.formation?.kind === 'square';
-  if (s.beat) t = familyBeats(p, s.beat, beats, 0, reduce, wedgeInCharge ? s.formation : null, lineToSquare);
+  // a hardlight wall that a formation follows (drop 3: the Barrier Trooper's Shield Wall) plays both parts tighter, so
+  // the EMP scene and the formation fit the window every beat keeps (one glance first, the partner steps in beside)
+  const tight = !reduce && s.beat?.k === 'cover' && s.beat.hardlight !== null && s.formation !== null;
+  if (s.beat) t = familyBeats(p, s.beat, beats, 0, reduce, wedgeInCharge ? s.formation : null, lineToSquare, tight);
   if (s.formation?.kind === 'square') {
     t = square(p, s.formation, beats, t, reduce, { line: lineToSquare, part: s.beat !== null });
   } else if (s.formation && !wedgeInCharge) {
     if (s.beat) beats.push({ at: t, k: 'part', index: 2 });
-    t = formationBeats(p, s.formation, beats, t, reduce);
+    t = formationBeats(p, s.formation, beats, t, reduce, tight);
   }
   return { move: 'signature', beats, ms: t };
 }
 
-function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce: boolean, wedge: SigFormationShow | null, keepLine = false): number {
+function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce: boolean, wedge: SigFormationShow | null, keepLine = false, tight = false): number {
   switch (b.k) {
     case 'momentum':
       return momentum(p, b, beats, t0, reduce, wedge);
     case 'cover':
       if (reduce) return b.hardlight ? d3().hardlightHold(b.hardlight, beats, t0) : t0 + HOLD_MS;
-      return cover(p, b, beats, t0);
+      return cover(p, b, beats, t0, tight ? 1 : 3);
     case 'hardened':
       return reduce ? t0 + HOLD_MS : hardened(p, beats, t0);
     case 'shatter':
@@ -619,9 +622,10 @@ function momentum(p: TroopPlan, b: Extract<SigBeat, { k: 'momentum' }>, beats: B
 
 /**
  * Cover: the training dummy steps off and a friendly one stands behind the shield; three straight shots glance off
- * the shield, and the faint arc shows the dummy it covers (the coverage rule, A18.17.4).
+ * the shield, and the faint arc shows the dummy it covers (the coverage rule, A18.17.4). A tight beat (a hardlight
+ * wall with a formation after it) fires one shot, with the arc.
  */
-function cover(p: TroopPlan, b: Extract<SigBeat, { k: 'cover' }>, beats: Beat[], t0: number): number {
+function cover(p: TroopPlan, b: Extract<SigBeat, { k: 'cover' }>, beats: Beat[], t0: number, shots = 3): number {
   const L = p.layout;
   const shot = b.shot;
   if (!shot) return t0 + HOLD_MS;
@@ -630,11 +634,11 @@ function cover(p: TroopPlan, b: Extract<SigBeat, { k: 'cover' }>, beats: Beat[],
   beats.push({ at: t0, k: 'spawn', id: SIG_ALLY, card: DUMMY_CARD_ID, side: 0, x: L.heroX - behind, y: -10, pop: false });
   const travel = flightMs(ENTER_LU + Math.abs(L.heroX) + 40, shot.speed);
   let last = t0;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < shots; i++) {
     const at = t0 + 420 + i * 380;
     beats.push({ at, k: 'shot', from: SHOOTER_ID, target: HERO_ID, index: 0, visualId: shot.visualId, travelMs: travel, arc: false });
     // the shield takes it; from the second shot on it also says whom it covers (the arc over the friendly dummy)
-    beats.push({ at: at + travel, k: 'hit', target: HERO_ID, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit', glance: { by: HERO_ID, kind: 'cover', ...(i > 0 ? { covered: SIG_ALLY } : {}) } });
+    beats.push({ at: at + travel, k: 'hit', target: HERO_ID, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit', glance: { by: HERO_ID, kind: 'cover', ...(i > 0 || shots === 1 ? { covered: SIG_ALLY } : {}) } });
     last = at + travel;
   }
   const end = b.hardlight ? d3().hardlightScene(p, shot, b.hardlight, beats, last + 450) : last + 650;
@@ -1245,7 +1249,7 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
  * A formation: its partners take their places beside, in front of or behind the hero; linked, they lock into the
  * formation's pose (the clack, the band under them and the glyph over the front), hold, and step away.
  */
-function formationBeats(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, reduce: boolean): number {
+function formationBeats(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, reduce: boolean, tight = false): number {
   const L = p.layout;
   const partners = Array.from({ length: f.partners }, (_, i) => PARTNER + i);
   const spot = (i: number): { x: number; y: number } =>
@@ -1257,6 +1261,10 @@ function formationBeats(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: nu
   if (reduce) {
     partners.forEach((id, i) => beats.push({ at: t0, k: 'spawn', id, card: f.partner, side: 0, x: spot(i).x, y: spot(i).y, pop: false }));
     t = t0 + (partners.length > 0 ? 300 : 0);
+  } else if (tight && partners.length > 0) {
+    // a tight beat: the partners pop in beside the hero and the formation locks at once
+    partners.forEach((id, i) => beats.push({ at: t0 + i * 110, k: 'spawn', id, card: f.partner, side: 0, x: spot(i).x, y: spot(i).y, pop: true }));
+    t = t0 + (partners.length - 1) * 110 + 380;
   } else if (partners.length > 0) {
     partners.forEach((id, i) => {
       const s = spot(i);
@@ -1273,7 +1281,7 @@ function formationBeats(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: nu
     t = t0 + 250;
   }
   beats.push({ at: t, k: 'events', evs: [ev('formed', { side: 0, kind: f.kind, ids })] });
-  t += reduce ? HOLD_MS : 1700;
+  t += reduce ? HOLD_MS : tight ? 1400 : 1700;
   beats.push({ at: t, k: 'events', evs: [ev('unformed', { side: 0, kind: f.kind, ids })] });
   partners.forEach((id, i) => beats.push({ at: t + 150 + i * 90, k: 'vanish', id }));
   return t + 150 + partners.length * 90 + 350;
