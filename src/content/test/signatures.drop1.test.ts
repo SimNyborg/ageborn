@@ -11,23 +11,16 @@ import tutorial from '@/i18n/tutorial.en.json';
 import { ALBUM } from '../album';
 import { compileContent } from '../compile';
 import { ageFlavourKeyFor, albumFor, albumNoFor, applySignatures, contentFor, signatureStringKeys } from '../drops';
-import {
-  ageFlavourKey,
-  content,
-  counterFile,
-  formationsIn,
-  formationsOfRole,
-  kwNameKey,
-  kwRuleKey,
-  metaTables,
-  type SignatureOverlay,
-} from '../index';
+import { ageFlavourKey, baseMetaTables, counterFile, formationsIn, formationsOfRole, kwNameKey, kwRuleKey, type SignatureOverlay } from '../index';
 import { raw } from '../raw';
 import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';
 import { stripPresentation } from '../util';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const c = contentFor({ signatures: 1 });
 const table = flattenStrings(strings);
@@ -161,7 +154,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   it('holds a raider back with one change: today\'s row and text under its Raider chip (A18.17.12)', () => {
     for (const id of ['torch_runner', 'thracian_raider', 'brigand']) {
       const held: SignatureOverlay = { ...drop1, units: { ...drop1.units, [id]: { signature: drop1.units[id]?.signature } } };
-      const t = applyOverlays(raw, metaTables, 1, [held]);
+      const t = applyOverlays(raw, baseMetaTables, 1, [held]);
       const hc = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFile });
       expect(validateContent(hc), id).toEqual([]);
       expect(stripPresentation(hc.units[id]), id).toEqual(stripPresentation(live(id)));
@@ -236,11 +229,11 @@ describe('the Legion (A18.17.6)', () => {
   });
 
   it('joins Kettle and Rook (A18.17.11); the gate refills their slot while it is held back', () => {
-    const tables = applySignatures(raw, metaTables, 1);
+    const tables = applySignatures(raw, baseMetaTables, 1);
     const kettle = tables.meta.generals.list.kettle.warPlan?.bronze?.units ?? [];
     const rook = tables.meta.generals.list.rook.warPlan?.bronze?.units ?? [];
-    expect(kettle).toEqual((metaTables.generals.list.kettle.warPlan?.bronze?.units ?? []).map((x) => (x === 'amazon_rider' ? 'legion' : x)));
-    expect(rook).toEqual((metaTables.generals.list.rook.warPlan?.bronze?.units ?? []).map((x) => (x === 'discus_thrower' ? 'legion' : x)));
+    expect(kettle).toEqual((baseMetaTables.generals.list.kettle.warPlan?.bronze?.units ?? []).map((x) => (x === 'amazon_rider' ? 'legion' : x)));
+    expect(rook).toEqual((baseMetaTables.generals.list.rook.warPlan?.bronze?.units ?? []).map((x) => (x === 'discus_thrower' ? 'legion' : x)));
     for (const g of ['kettle', 'rook'] as const) {
       const plan = c.generals.list[g].warPlan?.bronze?.units ?? [];
       expect(plan, g).not.toContain('legion');

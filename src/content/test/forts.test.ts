@@ -8,9 +8,12 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId, FortDef, UnitDef } from '@/contracts';
 import { carriesStructureMod } from '@/core/forts';
 import { AGE_ORDER } from '../ages';
-import { content } from '../index';
 import { validateContent } from '../schema';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import { contentFor } from '../drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const f = content.economy.fort;
 if (!f) throw new Error('content has no economy.fort');

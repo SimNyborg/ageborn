@@ -7,12 +7,15 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, AttackDef, FormationLinkRules, SignatureDef, UnitDef } from '@/contracts/content';
 import { compileContent } from '../compile';
 import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
-import { content, counterFile, metaTables } from '../index';
+import { baseMetaTables, counterFile } from '../index';
 import { raw } from '../raw';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';
 import type { Content } from '../types';
 import { cloneData } from '../util';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const LINKS: FormationLinkRules = {
   linkLu: 48,
@@ -179,13 +182,13 @@ describe('presentation fields never move a content hash (B3, B15.3)', () => {
     const bonker = r.ages[0]?.units.find((u) => u.id === 'bonker') as UnitDef;
     bonker.signature = sig('bonker', 'shove', ['tuskback']);
     (bonker.attacks[0] as AttackDef).aim = true;
-    const c = compileContent({ raw: r, meta: metaTables, skins: skinList, counters: counterFile });
+    const c = compileContent({ raw: r, meta: baseMetaTables, skins: skinList, counters: counterFile });
     expect(c.hash).toBe(content.hash);
   });
 
   it('a formation role is battle data and moves it', () => {
     const r = cloneData(raw);
     (r.ages[0]?.units.find((u) => u.id === 'bonker') as UnitDef).formation = 'shove';
-    expect(compileContent({ raw: r, meta: metaTables, skins: skinList, counters: counterFile }).hash).not.toBe(content.hash);
+    expect(compileContent({ raw: r, meta: baseMetaTables, skins: skinList, counters: counterFile }).hash).not.toBe(content.hash);
   });
 });

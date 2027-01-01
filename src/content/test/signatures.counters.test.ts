@@ -13,15 +13,24 @@ import { describe, expect, it } from 'vitest';
 import { BP } from '@/core/fixed';
 import { counterInputHash, SIM_DUEL_ENGINE } from '../counters/matrix';
 import { applySignatures, contentFor, counterFileFor } from '../drops';
-import { counterFile, metaTables } from '../index';
+import { baseMetaTables, counterFile } from '../index';
 import { raw } from '../raw';
 import { SIM_VERSION } from '@/sim/replay';
+import { LIVE_SIGNATURE_DROP } from '../index';
+
+/**
+ * Tests of drop 1 as a drop above the live game (its own counter matrix file). They run while the live game
+ * plays drop 0; once drop 1 is live (R4) counters.json is drop 1's matrix and drop 2's tests cover the drop files
+ * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ */
+const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+
 
 const file = counterFileFor(1);
 const drop1 = contentFor({ signatures: 1 });
 
 describe('generated/counters.sig1.json (A18.17.13)', () => {
-  it('is drop 1\'s own file and names its drop', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('is drop 1\'s own file and names its drop', () => {
     expect(file).not.toBe(counterFile);
     expect(file.inputHash).toMatch(/^sig1-[0-9a-f]{8}$/);
     expect(file.engine).toBe(SIM_DUEL_ENGINE);
@@ -29,7 +38,7 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
   });
 
   it('covers every collectable unit of drop 1, released or held back, in content order', () => {
-    const units = applySignatures(raw, metaTables, 1).raw.ages.flatMap((t) => t.units).filter((u) => !u.hidden).map((u) => u.id);
+    const units = applySignatures(raw, baseMetaTables, 1).raw.ages.flatMap((t) => t.units).filter((u) => !u.hidden).map((u) => u.id);
     expect(file.units).toEqual(units);
     expect(file.units).toContain('legion');
   });
@@ -83,8 +92,8 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
     }
   });
 
-  it('records the hash of the drop-1 duel inputs it was made from (stale only by a later content change)', () => {
-    const t = applySignatures(raw, metaTables, 1).raw;
+  it.runIf(DROP1_ABOVE_LIVE)('records the hash of the drop-1 duel inputs it was made from (stale only by a later content change)', () => {
+    const t = applySignatures(raw, baseMetaTables, 1).raw;
     const now = `sig1-${counterInputHash(t.ages.flatMap((x) => x.units), t.economy, t.battle, SIM_VERSION)}`;
     // Informational: a mismatch means drop1.ts changed since the last regeneration (not a failure, see above).
     if (file.inputHash !== now) console.info(`counters.sig1.json is stale (${file.inputHash} vs ${now}): npx tsx tools/counters.ts --signatures 1`);

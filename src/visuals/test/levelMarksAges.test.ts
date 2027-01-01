@@ -5,6 +5,7 @@
  * none, though they draw with a marked Common's sheet. Each age is a row of AGES; Stone has its own tests.
  */
 import { Texture } from 'pixi.js';
+import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import type { AgeId } from '@/contracts/ids';
