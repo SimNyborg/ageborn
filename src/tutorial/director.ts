@@ -181,6 +181,9 @@ export class TutorialDirector {
       // took over the screen while the Council beat waited for its taps): a beat whose turn comes while
       // another prompt shows waits until that one is over.
       if (!this.sequential && r.status === 'pending' && !r.beat.jumpQueue && this.runs.some((o) => o !== r && o.status === 'shown' && o.beat.textKey !== null)) continue;
+      // nor over an adaptive hint still on screen (R7 flows review, finding 2: the Economy beat at 1:15 could cut the
+      // Evolve hint): it waits the hint's few seconds out
+      if (!this.sequential && r.status === 'pending' && !r.beat.jumpQueue && this.promptValue?.kind === 'hint' && tick < this.hintUntil) continue;
       if (!r.beat.jumpQueue) this.step(r, i);
       // `step` may have changed the status (TS keeps the narrowing from above).
       const status = r.status as BeatStatus;
@@ -227,6 +230,28 @@ export class TutorialDirector {
     }
     if (this.done(r, i)) this.finish(r, 'beatDone', tick);
     else if (b.timeoutTicks !== undefined && tick - r.shownAt >= b.timeoutTicks) this.finish(r, 'beatTimeout', tick);
+    // the Economy beat shown to a player who cannot pay yet lets go sooner (R7 flows review, finding 2)
+    else if (b.trigger.k === 'treasuryAffordable' && b.trigger.poorTicks !== undefined && tick - r.shownAt >= b.trigger.poorTicks && !this.incomeAffordable(i))
+      this.finish(r, 'beatTimeout', tick);
+  }
+
+  /** The next Economy income research exists and the player can pay for it now. */
+  private incomeAffordable(i: TickInput): boolean {
+    const pick = this.nextIncome(i);
+    return pick !== null && goldOf(i) >= researchCost(i.config.content, pick);
+  }
+
+  private nextIncome(i: TickInput): ReturnType<typeof nextIncomePick> {
+    // The Economy income research (Granary, then Market) replaced the Treasury (A18.5.4).
+    const picks = i.config.content.research.picks;
+    const r = i.state.sides[this.side].research;
+    const view = {
+      owned: r.owned.map((x) => picks[x]?.id ?? ''),
+      current: r.cur >= 0 ? (picks[r.cur]?.id ?? null) : null,
+      progressBp: 0,
+      ranksOpen: 1,
+    };
+    return nextIncomePick(i.config.content, view);
   }
 
   private finish(r: BeatRun, kind: DirectorLogKind, tick: number): void {
@@ -260,17 +285,9 @@ export class TutorialDirector {
       case 'ageUp':
         return this.agesReached.has(t.age);
       case 'treasuryAffordable': {
-        // The Economy income research (Granary, then Market) replaced the Treasury (A18.5.4).
-        const picks = i.config.content.research.picks;
-        const r = me.research;
-        const view = {
-          owned: r.owned.map((x) => picks[x]?.id ?? ''),
-          current: r.cur >= 0 ? (picks[r.cur]?.id ?? null) : null,
-          progressBp: 0,
-          ranksOpen: 1,
-        };
-        const pick = nextIncomePick(i.config.content, view);
-        return i.state.tick >= t.afterTick && pick !== null && goldOf(i) >= researchCost(i.config.content, pick);
+        const pick = this.nextIncome(i);
+        if (i.state.tick < t.afterTick || pick === null) return false;
+        return goldOf(i) >= researchCost(i.config.content, pick) || (t.latestTick !== undefined && i.state.tick >= t.latestTick);
       }
       case 'mountAffordable': {
         const cost = eco.mountCosts[me.mountsOwned];

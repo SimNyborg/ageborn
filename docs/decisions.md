@@ -8222,33 +8222,12 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
 - **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
 
-## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
+## R6-LEFTOVERS, 2027-01-01: R6 review leftovers and R7's three tutorial fixes (merges after R7 ships)
 
-- Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder
-  matchmaking picks tier and card level with `pickTierAndLevel`, and Ladder MMR moves with `updateMmrVsRating` against
-  `opponentRating`. The step's level also reaches the found player's `recruit` (the request's diff named only the
-  labelled paths; fix55's note asks for it there too), where the per-card spread stays on top of it. Section 6 stays
-  on hold: the skill tier keeps A6.8's formula (a test in `tools/test/depthB.test.ts` holds it).
-- **VS, reconciled with item 61 (P3a).** The request's "Cards Lv +n" pill predates item 61, which already shows a
-  labelled AI's gap to the arena's level on its card ("Tier III · Level 5 · 1 above the arena", both ways) and retired
-  "Lv" on VS (a test checks no "Lv " shows). So the labelled AI card needs nothing new, and the found player's card takes
-  the same words on its level line: "Average level 5.9 · 2 above the arena". The gap is the true mean's, rounded (as
-  fix55's note asks), so it never contradicts the decimal beside it, and only a gap upward is named (item 58 3.3). The
-  strings are `ui.vs.avgLevelAbove`/`avgLevelAboveOne`; `ui.vs.cardsLift` is not added.
-- Settings › About gets `ui.ai.levelStep` with the design's wording, behind the switch.
-- Proof the switch off changes nothing: 1,000 seeded Ladder calls (every arena, MMR 500-2,000, card levels 1-10, both
-  presentations, warm-ups, first match), the MMR after a win, loss and draw against each, and 500 picks of the other
-  modes match fingerprints taken on f3e0b07c before the change. No content, golden, save or `SIM_VERSION` change.
-- For the rating package (critic's note): criterion 2 (60-140 points per tier) still fails above tier V (V-VI 23,
-  VI-VII 28, VIII-IX 26, IX-X 3; cloud-depth-b round 4); item 58 makes criterion 3 the gate instead.
-
-## Item 58 phase B part 8a, round 1 (LEVEL-STEP, 2027-01-01)
-
-- **The found player's gap takes its own line where the half is narrow.** At 667x375 the one-line pill ran into the VS
-  emblem. The pill is now two spans, the level and the gap ("2 above the arena", `ui.vs.gapAbove`/`gapAboveOne`,
-  replacing `avgLevelAbove`/`avgLevelAboveOne`); below 1,000 px of width or 480 px of height the gap sits on a second
-  line in gold at 82% size and the " · " hides. `tests/e2e/level-step-vs.spec.ts` holds at least 8 px of clearance
-  at 667x375, 844x340, 844x390 and 1280x720 with the widest text ("Average level 10.0").
-- **Two edge cases kept as they are (review nits 2 and 3):** at L1 and L10 a found player's card spread is clamped,
-  so its mean sits a little off its level (the gap reads the mean, so VS stays true); and a warm-up opponent keeps the
-  step's level after its tier drops, so a downward lift makes it a little weaker still. Both only favour the player.
+- **Quote tiles** in the capsule summary wrap whole words with no hyphens. On landscape phones the picture grows to the bubble and shows up to 4 lines, rather than going under the 10.5 px floor. All 40 quotes fit at 667x375, 844x390 and 1280x720.
+- **Escape.** An open card tip takes the first Escape, as anchored toasts already did. The app's own battle screen (training, onboarding, `?quick=`) toggles its Pause on Escape, like P. It does not do this under the meta flow's Pause, under Settings or in a live match.
+- **Tutorial hand and bubble.** The bubble keeps clear of the tap hand's whole swing and of the power drag's path, and moves away along its side's axis when it has to. Where nothing fits, the hand is left out and the ring alone points; no real target at 844x390, 844x340, 667x375 or 1280x720 needs that.
+- **Match 2's Economy beat** shows by 1:15 at the latest (`latestTick`). A player who cannot pay sees the ring on the pick's "Need N", with no hand, and the beat lets go after 12 s (`poorTicks`). The full 30 s apply once the player can pay.
+- **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
+- **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
+- **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.

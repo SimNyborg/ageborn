@@ -131,6 +131,38 @@ describe('the battle screen while its art loads (G7)', () => {
     c.dispose();
   }, 30_000);
 
+  it('Escape pauses and resumes like P (R7 code review, nit 2); a claimed Escape and an ended battle are left alone', async () => {
+    const { c, b, q, tap } = await mount({ training: true });
+    // the HUD's own key handler asks `instanceof HTMLElement`, which Node lacks
+    const g = globalThis as { HTMLElement?: unknown };
+    const hadElement = 'HTMLElement' in g;
+    if (!hadElement) g.HTMLElement = FakeElement;
+    const esc = (claimed = false): Event => {
+      const e = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', repeat: false });
+      if (claimed) e.preventDefault();
+      act(() => {
+        (globalThis as unknown as { window: EventTarget }).window.dispatchEvent(e);
+      });
+      return e;
+    };
+    expect(q('pause')).toBeNull();
+    expect(esc().defaultPrevented).toBe(true);
+    expect(b.session.status.value).toBe('paused');
+    expect(q('pause')).not.toBeNull();
+    esc();
+    expect(b.session.status.value).not.toBe('paused');
+    expect(q('pause')).toBeNull();
+    // an Escape something else claimed first (a confirm, a toast, a chip, the HUD's aiming) does not pause
+    esc(true);
+    expect(q('pause')).toBeNull();
+    // a battle that is over ignores it
+    tap('hud-pause');
+    expect(q('pause')).not.toBeNull();
+    c.dispose();
+    expect(esc().defaultPrevented).toBe(false);
+    if (!hadElement) delete g.HTMLElement;
+  }, 30_000);
+
   it('a training match leaves by Leave battle: asks once, no result, back to the title', async () => {
     const { c, b, q, tap } = await mount({ training: true });
     tap('hud-pause');

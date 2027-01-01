@@ -1,0 +1,89 @@
+/**
+ * R7 flows review, finding 1 (docs/feedback/r6-leftovers.md, item 6): the tutorial hand never covers the bubble's
+ * text. Every beat and hint with a target (both onboarding scripts and the adaptive hints) is shown with its real
+ * line over a running Quick Battle at each of four screens, with the Council sheet closed and open, and the bubble's
+ * box must stay clear of the hand's. Hints show no hand; they are shown here as beats, which is stricter.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { ADAPTIVE_HINTS, MATCH1, MATCH2, match2Script } from '../../src/tutorial/scripts';
+import { pastOnboarding, watchPage } from './helpers';
+
+type Shown = { id: string; textKey: string; target: string; hand: string | null };
+const PROMPTS: Shown[] = [];
+for (const b of [...MATCH1.beats, ...MATCH2.beats, ...match2Script(2).beats]) {
+  if (b.target && b.textKey && !PROMPTS.some((p) => p.id === b.id)) PROMPTS.push({ id: b.id, textKey: b.textKey, target: b.target, hand: b.hand ?? null });
+}
+for (const h of ADAPTIVE_HINTS) if (h.target) PROMPTS.push({ id: `hint.${h.id}`, textKey: h.textKey, target: h.target, hand: null });
+
+const SCREENS = [
+  { width: 844, height: 390 },
+  { width: 844, height: 340 },
+  { width: 667, height: 375 },
+  { width: 1280, height: 720 },
+];
+
+/** Shows each prompt and returns the ones whose bubble and hand overlap (with their boxes). */
+async function overlapsOf(page: Page): Promise<{ list: string[]; shown: number }> {
+  return page.evaluate(async (prompts) => {
+    type Sig = { value: unknown };
+    const c = (window as unknown as { __agebornDev: { controller: { route: { peek(): { id: string; battle?: { prompt: Sig } } } } } }).__agebornDev.controller;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const list: string[] = [];
+    let shown = 0;
+    for (const p of prompts) {
+      const b = c.route.peek().battle;
+      if (!b) break;
+      b.prompt.value = { id: p.id, textKey: p.textKey, target: p.target, hand: p.hand, kind: 'beat', sinceTick: 0 };
+      await frame();
+      await frame();
+      const bub = document.querySelector('[data-testid="tutorial-bubble"]')?.getBoundingClientRect();
+      const handEl = document.querySelector<HTMLElement>('[data-testid="tutorial-hand"]');
+      // a target on screen keeps its hand: no bubble placement here needs the hand left out
+      if (bub && !handEl && document.querySelector('[data-testid="tutorial-ring"]')) list.push(`${p.id} (${p.target}): no hand`);
+      if (!bub || !handEl) continue;
+      shown += 1;
+      // measure the hand through its motion: the tap (1.2 s: rest, down-right at 0 %, pressed at 50 %, the rebound) and the
+      // power drag (1.8 s: from the button at 0-12 % to the drop point at 70 %)
+      const anims = handEl.getAnimations();
+      for (const ms of [0, 300, 480, 600, 744, 900, 1100, 1260, 1500]) {
+        for (const a of anims) {
+          a.pause();
+          a.currentTime = ms;
+        }
+        const hand = handEl.getBoundingClientRect();
+        const hit = bub.left < hand.right && hand.left < bub.right && bub.top < hand.bottom && hand.top < bub.bottom;
+        if (hit) {
+          list.push(`${p.id} (${p.target}) at ${ms} ms: bubble ${Math.round(bub.left)},${Math.round(bub.top)} ${Math.round(bub.width)}x${Math.round(bub.height)} hand ${Math.round(hand.left)},${Math.round(hand.top)} ${Math.round(hand.width)}x${Math.round(hand.height)}`);
+          break;
+        }
+      }
+      for (const a of anims) a.play();
+    }
+    const b = c.route.peek().battle;
+    if (b) b.prompt.value = null;
+    return { list, shown };
+  }, PROMPTS);
+}
+
+for (const vp of SCREENS) {
+  test(`the tutorial hand never covers the bubble's text at ${vp.width}x${vp.height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchPage(page);
+    await page.setViewportSize(vp);
+    await pastOnboarding(page);
+    await page.goto('./?dev=1&game=1&quick=short');
+    await expect(page.getByTestId('battle')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('hud-card-0')).toBeVisible({ timeout: 30_000 });
+    const closed = await overlapsOf(page);
+    expect(closed.list).toEqual([]);
+    expect(closed.shown).toBeGreaterThan(8);
+    // the Council beat follows the player into the sheet: the Economy track and its picks
+    const council = page.getByTestId('hud-council');
+    if (await council.isVisible()) {
+      await council.click();
+      const open = await overlapsOf(page);
+      expect(open.list).toEqual([]);
+    }
+    expect(problems.errors).toEqual([]);
+  });
+}
