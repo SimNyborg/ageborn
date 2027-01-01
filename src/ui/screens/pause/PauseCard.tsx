@@ -105,7 +105,7 @@ export function PauseCard(p: PauseCardProps) {
       </div>
         {confirm ? (
           <Modal
-            title={training ? t('ui.pause.leaveTraining') : t('ui.pause.retreatTitle')}
+            title={training ? t('ui.pause.leaveTrainingTitle') : t('ui.pause.retreatTitle')}
             {...(training ? {} : { tone: 'danger' as const })}
             size="sm"
             onClose={() => setConfirm(false)}
@@ -115,8 +115,9 @@ export function PauseCard(p: PauseCardProps) {
                 <Button kind="secondary" onClick={() => setConfirm(false)} autofocus>
                   {t('ui.common.cancel')}
                 </Button>
+                {/* leaving looks the same in both: never the gold primary (R7 screens review, finding 3) */}
                 <Button
-                  kind={training ? 'primary' : 'destructive'}
+                  kind="destructive"
                   testid={training ? 'quit-yes' : 'retreat-yes'}
                   onClick={() => {
                     setConfirm(false);
