@@ -8432,6 +8432,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
 - **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
 - **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+- **Push 2 (review round 1).** A card prompt waits while the War Council's sheet covers the tray. An Economy beat followed to its pick (the UI reports it with `TutorialDirector.follow`) keeps its 30 s and says "Granary: tap it when you can pay." (a new voiced line). A tap hand that would hang off the bottom edge comes in from above.
 
 ## MOTION-NITS (2027-01-01)
 - fallFromStep for the three d3.rock troops was already shipped by motion-b45 push B; not re-rendered.

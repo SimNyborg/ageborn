@@ -116,3 +116,52 @@ describe('item 7: the Economy beat never cuts a hint on screen', () => {
     expect(d.prompt?.id).toBe('m2.treasury');
   });
 });
+
+describe('the Economy beat followed to the pick (R6 leftovers review, findings 2 and 3)', () => {
+  it('keeps its full 30 s once followed, says the pick line (its own prompt id), and research ends it', () => {
+    const h = new Harness();
+    const treasuryOnly = { ...MATCH2, beats: MATCH2.beats.filter((b) => b.id === 'm2.treasury') };
+    const d = new TutorialDirector(treasuryOnly, { adaptive: false });
+    h.gold(20);
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d.update(h.input());
+    expect(d.prompt).toMatchObject({ id: 'm2.treasury', textKey: 'tutorial.m2.treasury' });
+    // the player opens the Council and the Economy line by 1:19: the UI reports the pick step
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(4);
+    d.follow('m2.treasury');
+    d.update(h.input());
+    expect(d.prompt).toMatchObject({ id: 'm2.treasury.pick', textKey: 'tutorial.m2.treasuryPick', target: 'council' });
+    expect(i18n.t('tutorial.m2.treasuryPick')).toBe('Granary: tap it when you can pay.');
+    // past the 12 s that let go of a player who did not follow
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(20);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.treasury.pick');
+    h.gold(150);
+    h.advance();
+    d.update(h.input([{ e: 'researchStarted', side: 0, pick: 'economy.granary', cost: 150, endTick: h.state.tick + 200 }]));
+    expect(d.prompt).toBeNull();
+  });
+
+  it('without research it ends at its own 30 s, and a follow for another prompt changes nothing', () => {
+    const h = new Harness();
+    const treasuryOnly = { ...MATCH2, beats: MATCH2.beats.filter((b) => b.id === 'm2.treasury') };
+    const d = new TutorialDirector(treasuryOnly, { adaptive: false });
+    h.gold(20);
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d.update(h.input());
+    d.follow('m2.scroll');
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(12);
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    const d2 = new TutorialDirector(treasuryOnly, { adaptive: false });
+    h.state.tick = MATCH2_TREASURY_LATEST;
+    d2.update(h.input());
+    d2.follow('m2.treasury.pick');
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(29);
+    d2.update(h.input());
+    expect(d2.prompt?.id).toBe('m2.treasury.pick');
+    h.state.tick = MATCH2_TREASURY_LATEST + sec(30);
+    d2.update(h.input());
+    expect(d2.prompt).toBeNull();
+  });
+});

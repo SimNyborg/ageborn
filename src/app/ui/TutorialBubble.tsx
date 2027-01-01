@@ -43,6 +43,8 @@ export interface Rect {
   h: number;
   /** A target to look at, not to tap (no hand). */
   look?: boolean;
+  /** Where the hand's fingertip lands, when not the centre (a part of the target that leaves its label free). */
+  tip?: { x: number; y: number };
 }
 
 export type Placement = 'above' | 'below' | 'right' | 'left' | 'center';
@@ -60,8 +62,9 @@ export interface BubblePos {
  * the sheet was open): the selected Economy pick (tap again), else its first ready pick, else Back
  * (another line is open), else the Economy track (the overview), else the Council button.
  */
-const COUNCIL_STEPS: readonly { q: string; look?: true }[] = [
-  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-selected' },
+const COUNCIL_STEPS: readonly { q: string; look?: true; aim?: string }[] = [
+  // the hand taps the pick's badge, so its "Tap again to research" stays readable (R6 leftovers review round 2, finding 2)
+  { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-selected', aim: '.hud-pick-badge' },
   { q: '[data-testid="hud-council-line-economy"] .hud-pick.is-ready' },
   // A player who cannot pay yet (the beat shows by 1:15 whatever the gold; R7 flows review, finding 2): the ring frames
   // the pick's "Need N more gold" with no hand, since a tap on it does nothing, and the beat lets go after 12 s.
@@ -76,8 +79,12 @@ function targetRect(root: HTMLElement, target: PromptTarget | null, view: Battle
   const box = root.getBoundingClientRect();
   if (target === 'council') {
     for (const step of COUNCIL_STEPS) {
-      const r = root.querySelector<HTMLElement>(step.q)?.getBoundingClientRect();
-      if (r && r.width > 0) return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, ...(step.look ? { look: true } : {}) };
+      const el = root.querySelector<HTMLElement>(step.q);
+      const r = el?.getBoundingClientRect();
+      if (!el || !r || r.width <= 0) continue;
+      const a = step.aim ? el.querySelector<HTMLElement>(step.aim)?.getBoundingClientRect() : undefined;
+      const tip = a && a.width > 0 ? { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top } : undefined;
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, ...(step.look ? { look: true } : {}), ...(tip ? { tip } : {}) };
     }
     return null;
   }
@@ -189,11 +196,12 @@ export function placeWithHand(
   topLimit: number,
   avoid: readonly Rect[],
   flipFirst: boolean,
-): { pos: BubblePos; hand: Rect | null; flip: boolean } {
-  const tipX = t.x + t.w / 2;
-  const tipY = t.y + t.h / 2;
+): { pos: BubblePos; hand: HandBox | null; flip: boolean } {
+  const tipX = t.tip?.x ?? t.x + t.w / 2;
+  const tipY = t.tip?.y ?? t.y + t.h / 2;
+  const down = handOffBottom(tipY, H);
   for (const flip of [flipFirst, !flipFirst]) {
-    const hand = handRect(tipX, tipY, flip);
+    const hand = handRect(tipX, tipY, flip, down);
     const pos = placeBubble(t, bw, bh, W, H, topLimit, avoid, [handSweep(hand)]);
     if (!overlaps({ x: pos.left, y: pos.top, w: bw, h: bh }, handSweep(hand))) return { pos, hand, flip };
   }
@@ -307,9 +315,26 @@ function Hand() {
 /** Fingertip offset inside the hand box, so the tip lands on the target. */
 const TIP = { x: 19, y: 3 };
 
-/** The tap hand's box for a fingertip at (`tipX`, `tipY`): hanging down and right of it, or left when `flip`. */
-export function handRect(tipX: number, tipY: number, flip: boolean): Rect {
-  return { x: flip ? tipX - (48 - TIP.x) - 4 : tipX - TIP.x + 4, y: tipY - TIP.y + 6, w: 48, h: 48 };
+/** The tap hand's box, and whether it comes in from above (`down`: its fingertip at the bottom of the box). */
+export type HandBox = Rect & { down?: boolean };
+
+/**
+ * The tap hand's box for a fingertip at (`tipX`, `tipY`): hanging down and right of it, or left when `flip`. With `down`
+ * it comes in from above instead, pointing down (a target at the bottom edge, where a hanging hand would be off the
+ * screen: R6 leftovers review, finding 4).
+ */
+export function handRect(tipX: number, tipY: number, flip: boolean, down = false): HandBox {
+  const x = flip ? tipX - (48 - TIP.x) - 4 : tipX - TIP.x + 4;
+  return down ? { x, y: tipY - (48 - TIP.y) - 6, w: 48, h: 48, down: true } : { x, y: tipY - TIP.y + 6, w: 48, h: 48 };
+}
+
+/**
+ * Whether a hanging hand at (`tipX`, `tipY`) would run off the bottom of an `H` tall screen: more than 10 px of it at the
+ * low point of its tap (14 px under its box).
+ */
+export function handOffBottom(tipY: number, H: number): boolean {
+  const h = handRect(0, tipY, false);
+  return h.y + h.h + 14 > H + 10;
 }
 
 /** The drag hand's path (`ab-drag`: from its box at (`x`, `y`) by (`dx`, `dy`)), as boxes at most 16 px apart. */
@@ -324,8 +349,9 @@ export function dragPath(x: number, y: number, dx: number, dy: number): Rect[] {
  * Everything the tap hand covers while it taps (`ab-tap` in app.css: up to 10 px right and 14 px down, a -8° tilt about
  * the fingertip, a 4 px drop shadow), with a 2 px margin.
  */
-export function handSweep(h: Rect): Rect {
-  return { x: h.x - 2, y: h.y - 2, w: h.w + 21, h: h.h + 22 };
+export function handSweep(h: HandBox): Rect {
+  // from above (`ab-tap-down`) it rises 14 px instead of sinking, and its shadow falls on its own box
+  return h.down ? { x: h.x - 2, y: h.y - 16, w: h.w + 21, h: h.h + 22 } : { x: h.x - 2, y: h.y - 2, w: h.w + 21, h: h.h + 22 };
 }
 
 export function TutorialBubble(p: {
@@ -335,6 +361,8 @@ export function TutorialBubble(p: {
   mountsOwned: number;
   t: (key: string, vars?: Record<string, string | number>) => string;
   onDismiss: () => void;
+  /** The player followed a beat to its pick step (the Economy beat's ring is on the pick): the director's `follow`. */
+  onFollow?: (id: string) => void;
   /** What an untargeted caption is about (a drop-3 warning's troops and road): the bubble keeps clear of it. */
   subject?: CaptionSubject | null;
 }) {
@@ -413,6 +441,9 @@ export function TutorialBubble(p: {
     return () => view.cameraHold('tutorial', false);
   }, [dragBeat, view, prompt?.id]);
 
+  // A card's prompt waits while the War Council's sheet covers the tray (R6 leftovers review, finding 1: the ring
+  // framed a research card under the words "Try ranged troops"); it shows again when the sheet closes, if still current.
+  const [held, setHeld] = useState(false);
   // Follow the target (HUD layout and the camera move); cheap, and only while a prompt shows.
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -423,8 +454,12 @@ export function TutorialBubble(p: {
     }
     let raf = 0;
     const tick = (): void => {
+      const covers = prompt.target !== null && prompt.target.startsWith('card') && root.querySelector('[data-testid="hud-council-sheet"]') !== null;
+      setHeld(covers);
       const r = targetRect(root, prompt.target, view, mountsOwned);
-      setRect((old) => (old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h && old.look === r.look ? old : r));
+      setRect((old) =>
+        old && r && Math.abs(old.x - r.x) < 0.5 && Math.abs(old.y - r.y) < 0.5 && old.w === r.w && old.h === r.h && old.look === r.look && old.tip?.x === r.tip?.x && old.tip?.y === r.tip?.y ? old : r,
+      );
       if (prompt.hand === 'powerDrag') {
         const a = view ? view.powerAimScreen('home') : null;
         setAim((old) => (old && a && Math.abs(old.x - a.x) < 2 && Math.abs(old.y - a.y) < 2 ? old : a));
@@ -444,7 +479,14 @@ export function TutorialBubble(p: {
     return () => cancelAnimationFrame(raf);
   }, [prompt, root, view, mountsOwned, subject]);
 
-  if (!prompt) return null;
+  // the Economy beat followed to its pick (the ring frames the pick's "Need N"): the director keeps it up, with its pick line
+  const onFollow = p.onFollow;
+  const followedStep = prompt?.kind === 'beat' && prompt.target === 'council' && rect?.look === true;
+  useEffect(() => {
+    if (followedStep && prompt) onFollow?.(prompt.id);
+  }, [followedStep, prompt?.id, onFollow]);
+
+  if (!prompt || held) return null;
   const box = root?.getBoundingClientRect();
   const W = box?.width ?? 800;
   const H = box?.height ?? 600;
@@ -469,12 +511,12 @@ export function TutorialBubble(p: {
   const tapHand = prompt.kind === 'beat' && rect !== null && !rect.look && prompt.hand !== 'powerDrag';
   // The hand hangs down and to the right of the fingertip; where that would cover the minimap (the
   // Evolve button sits beside its base button), it is mirrored to hang to the left instead.
-  const tipX = rect ? rect.x + rect.w / 2 : 0;
-  const tipY = rect ? rect.y + rect.h / 2 : 0;
-  const handAt = (flip: boolean): Rect => handRect(tipX, tipY, flip);
+  const tipX = rect ? (rect.tip?.x ?? rect.x + rect.w / 2) : 0;
+  const tipY = rect ? (rect.tip?.y ?? rect.y + rect.h / 2) : 0;
+  const handAt = (flip: boolean): HandBox => handRect(tipX, tipY, flip, handOffBottom(tipY, H));
   const covered = (h: Rect): number => avoid.reduce((sum, a) => sum + Math.max(0, Math.min(h.x + h.w, a.x + a.w) - Math.max(h.x, a.x)) * Math.max(0, Math.min(h.y + h.h, a.y + a.h) - Math.max(h.y, a.y)), 0);
   let flipHand = tapHand && covered(handAt(true)) < covered(handAt(false));
-  let hand: Rect | null = tapHand ? handAt(flipHand) : null;
+  let hand: HandBox | null = tapHand ? handAt(flipHand) : null;
   // the bubble's text never sits under the hand (R7 flows review, finding 1)
   if (!pos && tapHand && rect) {
     const both = placeWithHand(rect, size.w, size.h, W, H, H * 0.12, avoid, flipHand);
@@ -521,7 +563,7 @@ export function TutorialBubble(p: {
       </div>
       {tapHand && rect && hand ? (
         <div
-          class={`ab-hand ab-hand--tap${flipHand ? ' ab-hand--flip' : ''}`}
+          class={`ab-hand ab-hand--tap${flipHand ? ' ab-hand--flip' : ''}${hand.down ? ' ab-hand--down' : ''}`}
           data-testid="tutorial-hand"
           aria-hidden="true"
           style={{ left: `${Math.round(hand.x)}px`, top: `${Math.round(hand.y)}px` }}

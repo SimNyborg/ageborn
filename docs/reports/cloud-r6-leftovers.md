@@ -149,4 +149,56 @@ close-ups), m2.scroll at 844x390 before and after, the Economy beat's three step
 Items 1-3 and 5-8 are ready for review. Item 4a follows in a later push once SHORT-PHONES has merged (I watch the
 feedback file for it).
 
-READY FOR REVIEW a3b69e14
+READY FOR REVIEW a3b69e14 (push 1)
+
+## Push 2: the review's findings (docs/reviews/r6-leftovers-r1.md, feedback round 1)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A card hint points into the Council sheet when the sheet covers the tray | The bubble holds a prompt with a `card*` target while `hud-council-sheet` is open: no bubble, ring or hand. It shows again when the sheet closes, if the prompt is still current. The director never learns about the sheet, so a hint whose 4 s run out while the sheet is open is dropped, not held longer. `tutorial-hand.spec.ts` now asserts that no card prompt shows over the open sheet. |
+| 2 | The Economy beat lets go just before a follower can pay | The bubble reports the pick step (the ring on the Economy pick) through a new `onFollow` prop, which calls the director's new `follow`. `poorTicks` then no longer applies, and the beat ends on research or at its own 30 s. This is a one-line change in `BattleScreen.tsx` outside "the Escape key only": it passes the callback, next to `onDismiss`. |
+| 3 | The second step has its own words | New line `tutorial.m2.treasuryPick`: "Granary: tap it when you can pay." It follows the copy guide's keyword-then-colon shape. The key lives on the trigger (`pickTextKey`). Once followed, the prompt's id becomes `m2.treasury.pick`, so the narrator voices it once. The line is in `lines.json` and was rendered with the same Kokoro recipe (2.41 s, -16.4 LUFS, TP -1.5 dBFS). I could not listen to it here. |
+| 4 | Hand and tail at a bottom-corner target | A hand that would hang more than 10 px off the bottom edge at the low point of its tap now comes in from above, pointing down, still to the right of the fingertip (`handRect(..., down)`, `ab-hand--down`, keyframes `ab-tap-down`). Its sweep is taken into account. The bubble's tail points at the ring's centre (as before, clamped to the bubble); above the Council button it now points down onto the hand and the ring. At phone sizes this also applies to the tray's cards and the stance buttons. The spec checks that at least 72% of the hand is on screen through its motion. The tip failed this for Evolve at every size. |
+| 5 | Item 4a | Not done: SHORT-PHONES is not on `main-ipy06f` yet. |
+
+The hand above the Council button covers part of the gold counter while it taps. The button sits in the corner, under
+the counter, so a hand that comes from above has nowhere else to go.
+
+Measured: real-time match 2 at 844x390 with a spender who follows the beat. The beat showed at 1:16 and the player
+opened the Council and the Economy line. The ring went onto "Need N" with no hand, and the bubble said "Granary: tap it
+when you can pay." The beat stayed up after the 12 s and ended at its 30 s timeout (the probe never taps the research).
+Before this push it let go at 1:27. `tests/e2e/tutorial-hand.spec.ts` passes at all four sizes.
+
+Tests added: `r6Leftovers.test.ts` adds two cases (followed: the pick line, past 12 s, ended by research; not followed
+or followed for another prompt: 12 s or 30 s).
+
+Checks for push 2:
+- typecheck and lint pass.
+- vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,076 passed, 2 skipped.
+- `render.py --check`: 56 of 56 lines up to date.
+- e2e Chromium: `flows`, `onboarding`, `simple-hud`, `tutorial-hand` and `capsule-card-back`, 25 passed.
+
+READY FOR REVIEW 8fe28ca6 (push 2; item 4a not in it: SHORT-PHONES is not on main-ipy06f yet)
+
+## Push 3: review round 2 (docs/reviews/r6-leftovers-r2.md)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | FIX: in match 2, Escape with the War Council open closes it and also pauses | Item 5's `onKey` now decides in a `setTimeout(0)`, after every other listener has had the key, and pauses only if `e.defaultPrevented` is still false. The order in which listeners registered no longer matters. The mount popover, which closes without claiming the key, is still checked at keydown time, before it leaves the DOM. New `battleScreen.test.tsx` case: Council open, Escape closes it, no pause; the next Escape pauses. (In the tiny DOM the HUD registers first, so the old code passed this case too.) New `tests/e2e/escape-council.spec.ts`: a real match 2 at 844x390 and 1280x720, where Escape closes the Council, the next pauses and the next resumes. It fails on push 2's build and passes now. |
+| 2 | The hand covers "Tap again to research" | Once the pick is selected, the fingertip lands on the pick's badge, at its left (a `tip` on the target; the ring still frames the whole pick). Probe at 844x390 and 1280x720: the hand no longer touches `hud-pick-confirm`. |
+| 3 | Reduce motion does not stop the tap hand | `[data-reduce-motion] .ab-hand.ab-hand--tap, [data-reduce-motion] .ab-hand--down.ab-hand--tap { animation: none }`, and the same two selectors plus the ripple inside `@media (prefers-reduced-motion: reduce)`. Both outrank the `--down` rule. Probe: the computed `animation-name` is `none` and the hand rests on its target. |
+| 4 | The hand from above hides the gold counter | Not taken. The gold readout lives in the HUD's tree (`src/ui/hud/**`, not mine), so raising it over the hand is not one line here. Fading the hand where it crosses `hud-gold` would need a new measurement each frame. It stays a nit. |
+| 5 | A bubble can draw over the Pause card | Not asked for. Finding 1's fix removes the way it was seen. |
+
+Each HUD consumer of Escape keeps its Escape with the deferred check:
+- mount popover: checked at keydown time.
+- emote wheel: `preventDefault` and `stopPropagation` in capture.
+- card info (card tip, keyword chip): capture on the document, `stopPropagation`, and the tip also calls `preventDefault`.
+- Hold flag drag (`drag.ts`): `preventDefault` and `stopPropagation`.
+- Fort and power aiming, the live menu, the Council: `preventDefault`.
+I drove the Council, the pause, the mount popover (in unit tests) and the card tip in a browser. The others I checked by reading the code.
+
+Checks for push 3: typecheck and lint pass. vitest `src/app/test src/tutorial`: 609 passed, 1 skipped. e2e Chromium
+`escape-council`, `tutorial-hand`, `onboarding` and `simple-hud`: 16 passed.
+
+READY FOR REVIEW 56a48179 (push 3; item 4a still waits for SHORT-PHONES)

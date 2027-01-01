@@ -74,6 +74,29 @@ async function mount(o: { training?: boolean; onSettings?: () => void } = {}) {
   return { c, b, art, q, tap };
 }
 
+/** Dispatches Escape on the window and waits for the screen's deferred decision; `done` removes the Node stub. */
+async function escKey() {
+  // the HUD's own key handler asks `instanceof HTMLElement`, which Node lacks
+  const g = globalThis as { HTMLElement?: unknown };
+  const had = 'HTMLElement' in g;
+  if (!had) g.HTMLElement = FakeElement;
+  const fn = async (claimed = false): Promise<void> => {
+    const e = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', repeat: false });
+    if (claimed) e.preventDefault();
+    act(() => {
+      (globalThis as unknown as { window: EventTarget }).window.dispatchEvent(e);
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+    });
+  };
+  return Object.assign(fn, {
+    done: () => {
+      if (!had) delete g.HTMLElement;
+    },
+  });
+}
+
 // (building the services and rendering the whole HUD: well under the 5 s default alone, past it on a loaded machine)
 describe('the battle screen while its art loads (G7)', () => {
   it("the HUD's Pause opens the pause card at once; Resume closes it and the battle waits for its art", async () => {
@@ -133,34 +156,43 @@ describe('the battle screen while its art loads (G7)', () => {
 
   it('Escape pauses and resumes like P (R7 code review, nit 2); a claimed Escape and an ended battle are left alone', async () => {
     const { c, b, q, tap } = await mount({ training: true });
-    // the HUD's own key handler asks `instanceof HTMLElement`, which Node lacks
-    const g = globalThis as { HTMLElement?: unknown };
-    const hadElement = 'HTMLElement' in g;
-    if (!hadElement) g.HTMLElement = FakeElement;
-    const esc = (claimed = false): Event => {
-      const e = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', repeat: false });
-      if (claimed) e.preventDefault();
-      act(() => {
-        (globalThis as unknown as { window: EventTarget }).window.dispatchEvent(e);
-      });
-      return e;
-    };
+    const esc = await escKey();
     expect(q('pause')).toBeNull();
-    expect(esc().defaultPrevented).toBe(true);
+    await esc();
     expect(b.session.status.value).toBe('paused');
     expect(q('pause')).not.toBeNull();
-    esc();
+    await esc();
     expect(b.session.status.value).not.toBe('paused');
     expect(q('pause')).toBeNull();
     // an Escape something else claimed first (a confirm, a toast, a chip, the HUD's aiming) does not pause
-    esc(true);
+    await esc(true);
     expect(q('pause')).toBeNull();
     // a battle that is over ignores it
     tap('hud-pause');
     expect(q('pause')).not.toBeNull();
     c.dispose();
-    expect(esc().defaultPrevented).toBe(false);
-    if (!hadElement) delete g.HTMLElement;
+    await esc();
+    expect(b.session.status.value).toBe('disposed');
+    esc.done();
+  }, 30_000);
+
+  it('Escape with the War Council open closes it and does not pause; the next Escape pauses (R6 leftovers r2, finding 1)', async () => {
+    const { c, b, q, tap } = await mount();
+    const esc = await escKey();
+    tap('hud-council');
+    expect(q('hud-council-sheet')).not.toBeNull();
+    await esc();
+    expect(b.session.status.value).not.toBe('paused');
+    expect(q('pause')).toBeNull();
+    // the sheet slides away
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 600));
+    });
+    expect(q('hud-council-sheet')).toBeNull();
+    await esc();
+    expect(q('pause')).not.toBeNull();
+    c.dispose();
+    esc.done();
   }, 30_000);
 
   it('a training match leaves by Leave battle: asks once, no result, back to the title', async () => {
