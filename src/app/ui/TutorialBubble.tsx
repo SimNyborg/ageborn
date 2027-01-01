@@ -118,7 +118,16 @@ function overlaps(a: Rect, b: Rect): boolean {
  * buttons and the gold counter, each unless it is the target) is skipped while another side fits; if
  * none does, the first side with room is used anyway.
  */
-export function placeBubble(t: Rect | null, bw: number, bh: number, W: number, H: number, topLimit = 0, avoid: readonly Rect[] = []): BubblePos {
+export function placeBubble(
+  t: Rect | null,
+  bw: number,
+  bh: number,
+  W: number,
+  H: number,
+  topLimit = 0,
+  avoid: readonly Rect[] = [],
+  hard: readonly Rect[] = [],
+): BubblePos {
   if (!t) return { placement: 'center', left: (W - bw) / 2, top: H * 0.38 - bh / 2, arrow: 0 };
   const cx = t.x + t.w / 2;
   const cy = t.y + t.h / 2;
@@ -145,8 +154,54 @@ export function placeBubble(t: Rect | null, bw: number, bh: number, W: number, H
     const top = clampY(cy - bh / 2);
     options.push({ placement: 'left', left: Math.max(EDGE, leftLeft), top, arrow: cy - top });
   }
-  const clear = options.find((o) => !avoid.some((a) => overlaps({ x: o.left, y: o.top, w: bw, h: bh }, a)));
-  return clear ?? (options[0] as BubblePos);
+  // `hard` rects (the tutorial hand) may never be covered: a side whose bubble would sit on one moves away from its
+  // target, along its own axis, until it is clear, if the screen has room (R7 flows review, finding 1: the hand on the
+  // minimap hid "or t" of the line under it); a side that cannot clear them drops out
+  const fitted = hard.length === 0 ? options : options.map((o) => clearOf(o, bw, bh, W, H, topLimit, hard)).filter((o): o is BubblePos => o !== null);
+  const pool = fitted.length > 0 ? fitted : options;
+  const clear = pool.find((o) => !avoid.some((a) => overlaps({ x: o.left, y: o.top, w: bw, h: bh }, a)));
+  return clear ?? (pool[0] as BubblePos);
+}
+
+/**
+ * The bubble and the tap hand together: the bubble never covers any part of the hand's swing (its `handSweep`). The
+ * hand hangs on its preferred side first, then on the other; where neither leaves room for the bubble, the hand is left
+ * out (`hand` null) and the ring alone points.
+ */
+export function placeWithHand(
+  t: Rect,
+  bw: number,
+  bh: number,
+  W: number,
+  H: number,
+  topLimit: number,
+  avoid: readonly Rect[],
+  flipFirst: boolean,
+): { pos: BubblePos; hand: Rect | null; flip: boolean } {
+  const tipX = t.x + t.w / 2;
+  const tipY = t.y + t.h / 2;
+  for (const flip of [flipFirst, !flipFirst]) {
+    const hand = handRect(tipX, tipY, flip);
+    const pos = placeBubble(t, bw, bh, W, H, topLimit, avoid, [handSweep(hand)]);
+    if (!overlaps({ x: pos.left, y: pos.top, w: bw, h: bh }, handSweep(hand))) return { pos, hand, flip };
+  }
+  return { pos: placeBubble(t, bw, bh, W, H, topLimit, avoid), hand: null, flip: flipFirst };
+}
+
+/** `o` moved along its side's axis until its box is clear of every `hard` rect, or null when the screen runs out. */
+function clearOf(o: BubblePos, bw: number, bh: number, W: number, H: number, topLimit: number, hard: readonly Rect[]): BubblePos | null {
+  const at = { ...o };
+  for (let pass = 0; pass < hard.length + 1; pass += 1) {
+    const hit = hard.find((h) => overlaps({ x: at.left, y: at.top, w: bw, h: bh }, h));
+    if (!hit) return at;
+    if (at.placement === 'below') at.top = hit.y + hit.h + 4;
+    else if (at.placement === 'above') at.top = hit.y - 4 - bh;
+    else if (at.placement === 'right') at.left = hit.x + hit.w + 4;
+    else if (at.placement === 'left') at.left = hit.x - 4 - bw;
+    else return null;
+  }
+  const inside = at.left >= EDGE && at.left + bw <= W - EDGE && at.top >= topLimit + EDGE && at.top + bh <= H - EDGE;
+  return inside && !hard.some((h) => overlaps({ x: at.left, y: at.top, w: bw, h: bh }, h)) ? at : null;
 }
 
 /** The screen's left and right safe-area insets in px (`env(safe-area-inset-*)`). */
@@ -239,6 +294,26 @@ function Hand() {
 
 /** Fingertip offset inside the hand box, so the tip lands on the target. */
 const TIP = { x: 19, y: 3 };
+
+/** The tap hand's box for a fingertip at (`tipX`, `tipY`): hanging down and right of it, or left when `flip`. */
+export function handRect(tipX: number, tipY: number, flip: boolean): Rect {
+  return { x: flip ? tipX - (48 - TIP.x) - 4 : tipX - TIP.x + 4, y: tipY - TIP.y + 6, w: 48, h: 48 };
+}
+
+/** The drag hand's path (`ab-drag`: from its box at (`x`, `y`) by (`dx`, `dy`)), as nine boxes along the way. */
+export function dragPath(x: number, y: number, dx: number, dy: number): Rect[] {
+  const out: Rect[] = [];
+  for (let k = 0; k <= 8; k += 1) out.push({ x: x + (dx * k) / 8 - 2, y: y + (dy * k) / 8 - 2, w: 52, h: 56 });
+  return out;
+}
+
+/**
+ * Everything the tap hand covers while it taps (`ab-tap` in app.css: up to 10 px right and 14 px down, a -8° tilt about
+ * the fingertip, a 4 px drop shadow), with a 2 px margin.
+ */
+export function handSweep(h: Rect): Rect {
+  return { x: h.x - 2, y: h.y - 2, w: h.w + 21, h: h.h + 22 };
+}
 
 export function TutorialBubble(p: {
   prompt: TutorialPrompt | null;
@@ -333,13 +408,13 @@ export function TutorialBubble(p: {
   // Never cover the minimap strip (its base and front buttons) unless the target is the strip itself, nor the gold
   // counter unless it is the target (item 59: the Evolve beat's bubble sat on it; it now goes beside the button).
   const avoid = [...(prompt.target === 'minimap' ? [] : stripRects(root)), ...(prompt.target === 'gold' ? [] : rectOf(root, '[data-testid="hud-gold"]'))];
-  let pos: BubblePos;
+  let pos: BubblePos | null = null;
   if (!rect && subjectRects.length > 0) {
     const prefer = freeSlot.current.id === prompt.id ? freeSlot.current.slot : -1;
     const free = placeFree(size.w, size.h, W, H, H * 0.12, avoid, subjectRects, prefer, insets);
     freeSlot.current = { id: prompt.id, slot: free.slot };
     pos = free;
-  } else pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid);
+  }
   const isMount = (prompt.target === 'mount0' || prompt.target === 'mount1' || prompt.target === 'mountBuy') && rect !== null && rect.w === MOUNT_RING_PX && rect.h === MOUNT_RING_PX;
   // Beats ask for an action: a hand shows it. Hints only point.
   const tapHand = prompt.kind === 'beat' && rect !== null && prompt.hand !== 'powerDrag';
@@ -347,10 +422,28 @@ export function TutorialBubble(p: {
   // Evolve button sits beside its base button), it is mirrored to hang to the left instead.
   const tipX = rect ? rect.x + rect.w / 2 : 0;
   const tipY = rect ? rect.y + rect.h / 2 : 0;
-  const handAt = (flip: boolean): Rect => ({ x: flip ? tipX - (48 - TIP.x) - 4 : tipX - TIP.x + 4, y: tipY - TIP.y + 6, w: 48, h: 48 });
+  const handAt = (flip: boolean): Rect => handRect(tipX, tipY, flip);
   const covered = (h: Rect): number => avoid.reduce((sum, a) => sum + Math.max(0, Math.min(h.x + h.w, a.x + a.w) - Math.max(h.x, a.x)) * Math.max(0, Math.min(h.y + h.h, a.y + a.h) - Math.max(h.y, a.y)), 0);
-  const flipHand = tapHand && covered(handAt(true)) < covered(handAt(false));
-  const hand = handAt(flipHand);
+  let flipHand = tapHand && covered(handAt(true)) < covered(handAt(false));
+  let hand: Rect | null = tapHand ? handAt(flipHand) : null;
+  // the bubble's text never sits under the hand (R7 flows review, finding 1)
+  if (!pos && tapHand && rect) {
+    const both = placeWithHand(rect, size.w, size.h, W, H, H * 0.12, avoid, flipHand);
+    pos = both.pos;
+    hand = both.hand;
+    flipHand = both.flip;
+  }
+  // the power drag's hand travels from the button to the drop point: the bubble keeps off its whole path
+  const drag =
+    prompt.hand === 'powerDrag' && rect
+      ? {
+          x: rect.x + rect.w / 2 - TIP.x,
+          y: rect.y + rect.h / 2 - TIP.y,
+          dx: Math.round((aim ? Math.max(24, Math.min(W - 24, aim.x)) : W * 0.4) - (rect.x + rect.w / 2)),
+          dy: Math.round((aim ? aim.y : H * 0.55) - (rect.y + rect.h / 2)),
+        }
+      : null;
+  if (!pos) pos = placeBubble(rect, size.w, size.h, W, H, H * 0.12, avoid, drag ? dragPath(drag.x, drag.y, drag.dx, drag.dy) : []);
   return (
     <>
       {rect ? (
@@ -377,7 +470,7 @@ export function TutorialBubble(p: {
           ? p.t(prompt.textKey, Object.fromEntries(Object.entries(prompt.varKeys).map(([k, key]) => [k, p.t(key)])))
           : p.t(prompt.textKey)}
       </div>
-      {tapHand && rect ? (
+      {tapHand && rect && hand ? (
         <div
           class={`ab-hand ab-hand--tap${flipHand ? ' ab-hand--flip' : ''}`}
           data-testid="tutorial-hand"
@@ -394,10 +487,10 @@ export function TutorialBubble(p: {
           data-testid="tutorial-hand"
           aria-hidden="true"
           style={{
-            left: `${Math.round(rect.x + rect.w / 2 - TIP.x)}px`,
-            top: `${Math.round(rect.y + rect.h / 2 - TIP.y)}px`,
-            ['--ab-dx' as string]: `${Math.round((aim ? Math.max(24, Math.min(W - 24, aim.x)) : W * 0.4) - (rect.x + rect.w / 2))}px`,
-            ['--ab-dy' as string]: `${Math.round((aim ? aim.y : H * 0.55) - (rect.y + rect.h / 2))}px`,
+            left: `${Math.round(drag?.x ?? 0)}px`,
+            top: `${Math.round(drag?.y ?? 0)}px`,
+            ['--ab-dx' as string]: `${drag?.dx ?? 0}px`,
+            ['--ab-dy' as string]: `${drag?.dy ?? 0}px`,
           }}
         >
           <Hand />
