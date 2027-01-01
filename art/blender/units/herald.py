@@ -362,7 +362,9 @@ def _hit(k):
 DIE_NAME = "d1.reel"
 DIE_CZ, DIE_LIE = 26.0, 9.0
 #        struck spun  turn  face  sway  over  CONTACT lie
-D_TPT = [(6, 22, 80), (9, 28, 40), (10, 30, 45), (8, 26, 35), (6, 22, 10), (8, 24, -40), (10, 20, -84),
+# Item 57 (REV-MOTION nit): on "over" (key 5) the trumpet swings on past her hip toward the viewer, bell low by her
+# knees, instead of pointing straight down, where its bell ran off the bottom of the canvas
+D_TPT = [(6, 22, 80), (9, 28, 40), (10, 30, 45), (8, 26, 35), (6, 22, 10), (10, 30, -130), (10, 20, -84),
          (10, 20, -86)]
 D_BAN = [6, 30, 40, 20, 10, -10, -20, -20]
 
