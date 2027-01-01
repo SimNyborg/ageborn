@@ -1,30 +1,46 @@
 /**
- * War Council III marks in the battle (queue item 12 prototype, behind `upgradePaths`; item 12 addendum A.6),
- * drawn in code through the provider (`ArtProvider.createCouncilMarks`):
+ * War Council III marks in the battle (queue item 12, behind `upgradePaths`; item 12 addendum A.6), drawn in code
+ * through the provider (`ArtProvider.createCouncilMarks`), in the look of the age (`councilLooks.ts`):
  *
  * - **Council pips** at a troop's feet: one per rank its class line had when it was trained, a flat round boss in
- *   the team colour with a lighter rim and one highlight, centred under the role glyph and clear of the ground ring
- *   and the level trim (A.6 states the gap). Never faceted, never bronze, silver or gold.
- * - **A turret's path**: three pips on the mount plate under the turret (filled for the ranks owned, an ink ring
- *   for the rest) and, at rank III, the branch's part beside the turret's foot: a dark iron cap (Heavy Shot) or a
- *   smoking tar pot (Tar Shot). A new rank stamps in: the turret dips, a puff, the new pip pops 1.6 to 1 with an
- *   overshoot; Reduce motion cross-fades instead.
+ *   the team colour with a lighter rim, a cel-shaded lower crescent and one highlight, outlined in the team colour
+ *   darkened (A11), centred under the role glyph and clear of the ground ring and the level trim (A.6 states the gap).
+ *   Never faceted, never bronze, silver or gold. The pips are one vocabulary with the tray and the popover, so they
+ *   look the same in every age; the age shows in what carries them.
+ * - **A turret's path**: the age's mount plate under the turret with three pip sockets (filled for the ranks owned),
+ *   a band of the age's metal (or lashing) round the turret's foot per rank, and at rank III the branch's part beside
+ *   the foot on the lane side: the age's heavy shot (Heavy Shot) or its tar vessel (Tar Shot, smoking where it is
+ *   open).
+ * - **A base's walls** (`kind: 'base'`): a wall course of the age along the base's foot per wall pick (Thick Walls,
+ *   then Keep Walls on top of it).
  *
- * Every visual here is a prototype placeholder (`COUNCIL_MARK_VISUALS`, tagged `proto-item12`): a release check
- * fails while the switch is on and any of them is still tagged.
+ * A new rank lands (phase 3 review N3, final look): the turret squashes and springs back, the new band drops onto it
+ * and clanks, the new pip pops from 1.6 with an overshoot, a light ring opens round the plate and dust kicks out; at
+ * rank III the part pops up beside the foot. A wall course rises out of the ground with a line of dust. Reduce motion
+ * cross-fades the new piece instead. Lite keeps the stamp and drops most of the dust.
  */
 import { Container, Graphics } from 'pixi.js';
 import type { CouncilMarksView } from '@/contracts/art';
 import type { Side, TeamPreset } from '@/contracts/ids';
 import { teamColor } from './palette';
-import { DEFAULT_MOTION, easeOutBack, type ViewMotion } from './adapters/world/upgradeFx';
+import { councilLook, darken, drawBand, drawPlate, drawWall, lighten, WALL, type CouncilLook } from './councilLooks';
+import { Bits, DEFAULT_MOTION, easeOutBack, easeOutCubic, type ViewMotion } from './adapters/world/upgradeFx';
 
-/** The marks' manifest ids and their placeholder tags (A.6): each must be replaced or untagged before a release. */
+/**
+ * The marks' manifest ids (A.6). `placeholder` tags a stand-in look: a release check fails while the switch is on
+ * and any id is still tagged. Since P3 every id has its final look in every age.
+ */
 export const COUNCIL_MARK_VISUALS: Readonly<Record<string, { placeholder: 'proto-item12' | null; what: string }>> = {
-  'fx.council_pip': { placeholder: 'proto-item12', what: 'a Council pip (troops, turret plates)' },
-  'turret.path.heavy': { placeholder: 'proto-item12', what: 'Heavy Shot: the iron cap beside the turret' },
-  'turret.path.tar': { placeholder: 'proto-item12', what: 'Tar Shot: the smoking pot beside the turret' },
+  'fx.council_pip': { placeholder: null, what: 'a Council pip (troops; the sockets of a turret mount plate of the age)' },
+  'turret.path.band': { placeholder: null, what: "a path rank's band round the turret's foot, in the age's metal or lashing" },
+  'turret.path.heavy': { placeholder: null, what: "Heavy Shot: the age's heavy shot stacked beside the turret" },
+  'turret.path.tar': { placeholder: null, what: "Tar Shot: the age's tar vessel beside the turret" },
+  'base.walls.1': { placeholder: null, what: "Thick Walls: a wall course of the age along the base's foot" },
+  'base.walls.2': { placeholder: null, what: 'Keep Walls: a second, crowned course on top of the first' },
 };
+
+/** What a set of marks belongs to. */
+export type CouncilMarkKind = 'unit' | 'turret' | 'base';
 
 /** Geometry in lu (part-local, feet at y 0). */
 export const PIP = {
@@ -41,79 +57,49 @@ export const PIP = {
   troopGap: 4.2,
   /** A turret's plate row: its centre this far below the turret's foot. */
   plateY: 6.5,
+  /** The mount plate's width. */
+  plateW: 29,
 } as const;
 
-const INK = 0x0b0e14;
+/** Where the rank III part stands: beside the turret's foot on the lane side. */
+const PART = { x: 27, y: PIP.plateY + 3.6 } as const;
 
-function lighten(c: number, k: number): number {
-  const r = (c >> 16) & 255;
-  const g = (c >> 8) & 255;
-  const b = c & 255;
-  const f = (v: number): number => Math.round(v + (255 - v) * k);
-  return (f(r) << 16) | (f(g) << 8) | f(b);
-}
+/** A band's width bounds, and the share of the turret's narrower half it spans. */
+const BAND_W = { min: 18, max: 40, k: 0.78, fallback: 26 } as const;
 
-function darken(c: number, k: number): number {
-  const r = (c >> 16) & 255;
-  const g = (c >> 8) & 255;
-  const b = c & 255;
-  const f = (v: number): number => Math.round(v * (1 - k));
-  return (f(r) << 16) | (f(g) << 8) | f(b);
-}
-
-/** One pip: an ink outline, the team colour with a darker lower crescent and a lighter rim, one highlight. */
-export function drawPip(g: Graphics, x: number, y: number, team: number, on: boolean): void {
+/** One pip: an outline in the team colour darkened, a lighter rim, a cel-shaded lower crescent, one highlight. */
+export function drawPip(g: Graphics, x: number, y: number, team: number, on: boolean, socket = 0x1c1f26): void {
   const { r, line } = PIP;
   if (!on) {
-    g.circle(x, y, r).fill({ color: INK, alpha: 0.55 }).stroke({ color: INK, width: line });
-    g.circle(x, y, r - line * 0.9).stroke({ color: 0xffffff, width: 0.6, alpha: 0.22 });
+    // an empty socket: a recess in what carries it, its lower lip catching the light
+    g.circle(x, y, r).fill({ color: darken(socket, 0.6) });
+    g.circle(x, y + 0.4, r - 0.75).fill({ color: lighten(socket, 0.28) });
+    g.circle(x, y - 0.2, r - 1.05).fill({ color: darken(socket, 0.42) });
     return;
   }
-  g.circle(x, y, r + line * 0.5).fill({ color: INK });
+  g.circle(x, y, r + line * 0.5).fill({ color: darken(team, 0.55) });
   g.circle(x, y, r - line * 0.15).fill({ color: lighten(team, 0.38) });
   g.circle(x, y, r - line * 0.75).fill({ color: team });
   // the cel shadow: the lower crescent
-  g.ellipse(x + r * 0.12, y + r * 0.34, r * 0.66, r * 0.42).fill({ color: darken(team, 0.28), alpha: 0.9 });
-  g.circle(x - r * 0.34, y - r * 0.36, r * 0.26).fill({ color: 0xffffff, alpha: 0.85 });
+  g.ellipse(x + r * 0.12, y + r * 0.34, r * 0.66, r * 0.42).fill({ color: darken(team, 0.24), alpha: 0.95 });
+  g.circle(x - r * 0.34, y - r * 0.36, r * 0.26).fill({ color: 0xffffff, alpha: 0.88 });
 }
 
-/** The Heavy Shot part: a dark iron cap with a riveted band and a bright rim light, 18 lu wide. */
-function drawHeavyCap(g: Graphics, x: number, y: number): void {
-  g.roundRect(x - 9.4, y - 11.6, 18.8, 13, 6.6).fill({ color: INK });
-  g.roundRect(x - 7.8, y - 10.2, 15.6, 10.6, 5.4).fill({ color: 0x5d6370 });
-  g.roundRect(x - 7.8, y - 5.2, 15.6, 5.4, 2.4).fill({ color: 0x3a3e47 });
-  g.roundRect(x - 8.8, y - 4.6, 17.6, 3.2, 1.2).fill({ color: INK });
-  g.roundRect(x - 8, y - 4, 16, 2, 0.8).fill({ color: 0x80868f });
-  g.ellipse(x - 2.6, y - 8, 3.6, 1.6).fill({ color: 0xffffff, alpha: 0.55 });
-  for (const dx of [-5, 0, 5]) g.circle(x + dx, y - 3, 0.9).fill({ color: 0xd8dde4 });
-}
-
-/** The Tar Shot part: a squat copper pot with a wooden rim, black tar and a warm glint, 18 lu wide. */
-function drawTarPot(g: Graphics, x: number, y: number): void {
-  g.roundRect(x - 9, y - 10.8, 18, 12, 5.4).fill({ color: INK });
-  g.roundRect(x - 7.6, y - 9, 15.2, 9.2, 4.2).fill({ color: 0x9a5a2c });
-  g.ellipse(x + 1.4, y - 2.6, 5.8, 2.6).fill({ color: 0x6b3b1c, alpha: 0.9 });
-  g.roundRect(x - 9.4, y - 12, 18.8, 3.8, 1.8).fill({ color: INK });
-  g.roundRect(x - 8.4, y - 11.2, 16.8, 2.2, 1).fill({ color: 0xb98a52 });
-  g.ellipse(x, y - 10.2, 6, 1.2).fill({ color: 0x15100c });
-  g.ellipse(x - 3.4, y - 6.4, 1.6, 1.1).fill({ color: 0xffd9a8, alpha: 0.6 });
-}
-
-interface Puff {
-  g: Graphics;
-  vx: number;
-  vy: number;
-  age: number;
-  life: number;
-}
-
-/** The marks of one troop or one turret. */
+/** The marks of one troop, one turret or one base. */
 export class CouncilMarks implements CouncilMarksView {
   readonly root = new Container();
-  private readonly pips = new Graphics();
+  /** Turret: the bands round the foot, one Graphics each so a new one can drop on its own. */
+  private readonly bands: Graphics[] = [];
+  private readonly plate = new Graphics();
   private readonly part = new Graphics();
-  private readonly smoke = new Container();
+  /** Base: one Graphics per wall course, so a new one can rise on its own. */
+  private readonly walls: Graphics[] = [];
+  private readonly fxLayer = new Container();
+  private readonly ring = new Graphics();
+  private readonly pips = new Graphics();
+  private readonly bits = new Bits(this.fxLayer, 28);
   private readonly team: number;
+  private look: CouncilLook;
   private ranks = 0;
   private branch = -1;
   private motion: ViewMotion = DEFAULT_MOTION;
@@ -121,19 +107,31 @@ export class CouncilMarks implements CouncilMarksView {
   private stampT = -1;
   private stampRank = 0;
   private smokeT = 0;
-  private readonly puffs: Puff[] = [];
+  /** A band's width once measured from the turret it sits on (0 until then). */
+  private bandW = 0;
+  private measureTries = 0;
   private destroyed = false;
 
   constructor(
-    private readonly kind: 'unit' | 'turret',
+    private readonly kind: CouncilMarkKind,
     side: Side,
     preset: TeamPreset,
+    private age: string = 'stone',
   ) {
     this.team = teamColor(side, preset);
+    this.look = councilLook(age);
     this.root.label = `council.${kind}`;
-    this.root.addChild(this.part, this.smoke, this.pips);
-    // the branch part stands on the lane side of the turret's foot (the turret's root mirrors side 1)
-    this.part.position.set(21, PIP.plateY + 3);
+    if (kind === 'turret') {
+      for (let i = 0; i < 3; i++) this.bands.push(new Graphics());
+      this.root.addChild(...this.bands, this.plate, this.part);
+    } else if (kind === 'base') {
+      for (let i = 0; i < 2; i++) this.walls.push(new Graphics());
+      this.root.addChild(...this.walls);
+      // the base's root is not mirrored (its art is): the courses run back from the gate on either side
+      this.root.scale.x = side === 1 ? -1 : 1;
+    }
+    this.root.addChild(this.fxLayer, this.ring, this.pips);
+    this.part.position.set(PART.x, PART.y);
     this.draw();
   }
 
@@ -141,20 +139,27 @@ export class CouncilMarks implements CouncilMarksView {
     this.motion = m;
   }
 
+  /** The age whose look the marks take (a turret's own age, a base's age): redrawn when it changes. */
+  setAge(age: string): void {
+    if (this.destroyed || age === this.age) return;
+    this.age = age;
+    this.look = councilLook(age);
+    this.bandW = 0;
+    this.measureTries = 0;
+    this.draw();
+  }
+
   set(o: { ranks: number; branch?: number; animate?: boolean }): void {
     if (this.destroyed) return;
-    const ranks = Math.max(0, Math.min(3, Math.trunc(o.ranks)));
+    const max = this.kind === 'base' ? 2 : 3;
+    const ranks = Math.max(0, Math.min(max, Math.trunc(o.ranks)));
     const branch = o.branch ?? -1;
     if (ranks === this.ranks && branch === this.branch) return;
     const up = ranks > this.ranks;
     this.ranks = ranks;
     this.branch = branch;
     this.draw();
-    if (o.animate && up) {
-      this.stampT = 0;
-      this.stampRank = ranks;
-      if (!this.motion.reduce) this.puff();
-    }
+    if (o.animate && up) this.startStamp(ranks);
   }
 
   private draw(): void {
@@ -167,25 +172,84 @@ export class CouncilMarks implements CouncilMarksView {
       for (let i = 0; i < this.ranks; i++) drawPip(g, x0 + i * PIP.step, y, this.team, true);
       return;
     }
-    // a turret's plate always shows its three places once it has paths
-    for (let i = 0; i < 3; i++) drawPip(g, (i - 1) * PIP.step, PIP.plateY, this.team, i < this.ranks);
+    if (this.kind === 'base') {
+      this.walls.forEach((w, i) => {
+        w.clear();
+        if (i < this.ranks) drawWall(w, this.look, i);
+      });
+      return;
+    }
+    // a turret's plate always shows its three sockets once it has paths
+    this.plate.clear();
+    drawPlate(this.plate, this.look, 0, PIP.plateY, PIP.plateW);
+    for (let i = 0; i < 3; i++) drawPip(g, (i - 1) * PIP.step, PIP.plateY, this.team, i < this.ranks, this.look.plate.fill);
+    this.drawBands();
     this.part.clear();
-    if (this.ranks >= 3 && this.branch === 0) drawHeavyCap(this.part, 0, 0);
-    if (this.ranks >= 3 && this.branch === 1) drawTarPot(this.part, 0, 0);
+    if (this.ranks >= 3 && this.branch === 0) this.look.heavy(this.part, 0, 0);
+    if (this.ranks >= 3 && this.branch === 1) this.look.tar(this.part, 0, 0);
   }
 
-  private puff(): void {
-    // a ring of dust kicked out from the plate as the turret lands (phase 3 review N3: bigger and wider, so it reads
-    // on a phone as more than the pip filling)
+  private drawBands(): void {
+    const w = this.bandW > 0 ? this.bandW : BAND_W.fallback;
+    this.bands.forEach((b, i) => {
+      b.clear();
+      if (i < this.ranks) drawBand(b, this.look, i, w);
+    });
+  }
+
+  /**
+   * A band spans the turret's foot: the narrower of its two halves about the mount (a barrel or an arm reaches out
+   * on one side only), so it never hangs past the body. Measured once the turret's art is in (its first frames may
+   * still be loading), with the marks hidden so they do not count.
+   */
+  private measure(): void {
+    const host = this.root.parent;
+    if (!host || this.ranks === 0 || this.bandW > 0) return;
+    this.root.visible = false;
+    const b = host.getLocalBounds();
+    this.root.visible = true;
+    this.measureTries++;
+    const half = Math.min(-b.minX, b.maxX);
+    if (b.maxX - b.minX < 8 || half <= 0) {
+      if (this.measureTries > 90) this.bandW = BAND_W.fallback;
+      return;
+    }
+    this.bandW = Math.max(BAND_W.min, Math.min(BAND_W.max, 2 * half * BAND_W.k));
+    this.drawBands();
+  }
+
+  private startStamp(rank: number): void {
+    this.stampT = 0;
+    this.stampRank = rank;
+    if (this.motion.reduce) return;
+    if (this.kind === 'base') {
+      // a line of dust along the new course as it rises
+      const n = this.motion.lite ? 4 : 9;
+      const y = rank === 1 ? -1 : -WALL.h1;
+      for (let i = 0; i < n; i++) {
+        const x = WALL.from + ((i + 0.5) / n) * (WALL.to - WALL.from);
+        this.dust(x, y, (i % 2 === 0 ? -1 : 1) * 10, -20 - (i % 3) * 8, 3.4 + (i % 3) * 1.2, 620);
+      }
+      return;
+    }
+    if (this.kind !== 'turret') return;
+    // a ring of dust kicked out from the plate as the turret lands (phase 3 review N3: wide enough to read on a phone)
     const n = this.motion.lite ? 4 : 8;
     for (let i = 0; i < n; i++) {
-      const g = new Graphics();
-      g.circle(0, 0, 3 + (i % 3) * 1.2).fill({ color: 0xd9cfbd, alpha: 0.9 });
       const a = (i / n) * Math.PI * 2;
-      g.position.set(Math.cos(a) * 8, PIP.plateY + Math.sin(a) * 2.5);
-      this.smoke.addChild(g);
-      this.puffs.push({ g, vx: Math.cos(a) * 44, vy: -18 - (i % 2) * 12, age: 0, life: 520 });
+      this.dust(Math.cos(a) * 8, PIP.plateY + Math.sin(a) * 2.5, Math.cos(a) * 44, -18 - (i % 2) * 12, 3 + (i % 3) * 1.2, 520, 100);
     }
+    if (rank === 3 && !this.motion.lite) {
+      for (let i = 0; i < 4; i++) this.dust(PART.x + (i - 1.5) * 4, PART.y - 2, (i - 1.5) * 16, -26, 2.6, 460, 120);
+    }
+  }
+
+  private dust(x: number, y: number, vx: number, vy: number, r: number, life: number, delay = 0): void {
+    const g = new Graphics();
+    g.circle(0, 0, r).fill({ color: 0xd9cfbd, alpha: 0.9 });
+    g.circle(-r * 0.3, -r * 0.3, r * 0.45).fill({ color: 0xf4eee2, alpha: 0.7 });
+    g.position.set(x, y);
+    this.bits.add(g, { vx, vy, drag: 2.4, life, delay, s0: 0.8, s1: 1.8 });
   }
 
   /** -1 when the turret's or troop's root is mirrored (side 1 faces left): the pips still fill left to right. */
@@ -196,77 +260,139 @@ export class CouncilMarks implements CouncilMarksView {
 
   update(dtMs: number): void {
     if (this.destroyed) return;
-    if (this.stampT < 0) this.pips.scale.x = this.mirror();
-    for (let i = this.puffs.length - 1; i >= 0; i--) {
-      const p = this.puffs[i]!;
-      p.age += dtMs;
-      const t = Math.min(1, p.age / p.life);
-      p.g.x += (p.vx * dtMs) / 1000;
-      p.g.y += (p.vy * dtMs) / 1000;
-      p.g.scale.set(1 + t * 0.8);
-      p.g.alpha = 1 - t * t;
-      if (t >= 1) {
-        p.g.destroy();
-        this.puffs.splice(i, 1);
-      }
-    }
+    if (this.kind === 'turret') this.measure();
+    if (this.stampT < 0 && this.kind !== 'base') this.pips.scale.x = this.mirror();
+    this.bits.update(dtMs);
     this.updateStamp(dtMs);
     this.updateTar(dtMs);
   }
 
   /**
-   * The rank-up: the turret dips 100 ms (squashed 14%), springs back past its height and settles over 200 ms, while the
-   * new pip pops from 1.6 with an overshoot over 260 ms (phase 3 review N3: the earlier 8% dip and 1.35 pop read on a
-   * phone as the pip filling, not a stamp).
+   * The rank-up: the turret dips 100 ms (squashed 14%), springs back past its height and settles over 200 ms; the
+   * new band drops onto the foot as the turret lands; the new pip pops from 1.6 with an overshoot over 260 ms while a
+   * light ring opens round the plate; at rank III the part pops beside the foot. A wall course rises out of the ground
+   * over 280 ms past its height and settles. Reduce motion fades the new piece in instead.
    */
   private updateStamp(dtMs: number): void {
     if (this.stampT < 0) return;
     this.stampT += dtMs;
+    if (this.kind === 'base') return this.updateWallStamp();
     const parent = this.root.parent;
     const reduce = this.motion.reduce;
     const DIP = 100;
     const BACK = 200;
     const POP = 260;
+    const RING = 340;
     const SQUASH = 0.14;
-    if (!reduce && parent && this.kind === 'turret') {
+    const turret = this.kind === 'turret';
+    if (!reduce && parent && turret) {
       // squash the turret's foot-anchored root, keeping its facing (scale.x sign), then spring back past 1 and settle
       if (this.stampT < DIP) parent.scale.y = 1 - SQUASH * Math.sin(((this.stampT / DIP) * Math.PI) / 2);
       else parent.scale.y = 1 - SQUASH * (1 - easeOutBack(Math.min(1, (this.stampT - DIP) / BACK), 2.4));
     }
     const t = Math.max(0, this.stampT - DIP) / POP;
-    const s = reduce ? 1 : 1.6 - 0.6 * easeOutBack(t, 2.2);
-    this.pips.alpha = reduce ? Math.min(1, 0.3 + t) : 1;
+    const e = easeOutBack(t, 2.2);
+    const s = reduce ? 1 : 1.6 - 0.6 * e;
+    const fade = Math.min(1, 0.3 + t);
+    this.pips.alpha = reduce ? fade : 1;
     // scale about the new pip's centre
-    const cx = this.kind === 'turret' ? (this.stampRank - 2) * PIP.step : 0;
-    const cy = this.kind === 'turret' ? PIP.plateY : 0;
+    const cx = turret ? (this.stampRank - 2) * PIP.step : 0;
+    const cy = turret ? PIP.plateY : 0;
     this.pips.pivot.set(cx, cy);
     this.pips.position.set(cx * this.mirror(), cy);
     this.pips.scale.set((t >= 1 ? 1 : s) * this.mirror(), t >= 1 ? 1 : s);
-    this.part.scale.set(this.stampRank === 3 ? (t >= 1 ? 1 : s) : 1);
-    if (t >= 1) {
+    if (turret) {
+      // the new band drops from above onto the foot and lands with the turret (DIP), then settles with it
+      const band = this.bands[this.stampRank - 1];
+      if (band) {
+        const u = Math.min(1, this.stampT / (DIP + 60));
+        band.alpha = reduce ? fade : 1;
+        band.y = reduce ? 0 : -7 * (1 - easeOutCubic(u));
+        band.scale.x = reduce ? 1 : 1.18 - 0.18 * easeOutBack(u, 2);
+      }
+      const p = this.stampRank === 3 ? (reduce ? 1 : Math.max(0, e)) : 1;
+      this.part.scale.set(t >= 1 ? 1 : p);
+      this.part.alpha = this.stampRank === 3 && reduce ? fade : 1;
+      this.drawRing(reduce ? 1 : Math.min(1, Math.max(0, this.stampT - DIP) / RING));
+    }
+    const done = t >= 1 && (!turret || reduce || this.stampT - DIP >= RING);
+    if (done) {
       this.stampT = -1;
-      if (parent && this.kind === 'turret') parent.scale.y = 1;
+      if (parent && turret) parent.scale.y = 1;
       this.pips.scale.set(this.mirror(), 1);
+      this.pips.position.set(0, 0);
+      this.pips.pivot.set(0, 0);
       this.pips.alpha = 1;
+      this.part.scale.set(1);
+      this.part.alpha = 1;
+      for (const b of this.bands) {
+        b.y = 0;
+        b.scale.x = 1;
+        b.alpha = 1;
+      }
+      this.ring.clear();
     }
   }
 
-  /** Tar Shot's pot smokes: a slow wisp every 0.9 s (none in Lite or Reduce motion). */
+  /** A light ring in the team colour opening round the plate (`u` 0-1); none at 1 or with Reduce motion. */
+  private drawRing(u: number): void {
+    const g = this.ring;
+    g.clear();
+    if (u <= 0 || u >= 1 || this.motion.reduce) return;
+    const k = easeOutCubic(u);
+    g.ellipse(0, PIP.plateY, 10 + 16 * k, 3.4 + 5 * k).stroke({ color: lighten(this.team, 0.55), width: 2.2 * (1 - u) + 0.4, alpha: 0.9 * (1 - u) });
+  }
+
+  private updateWallStamp(): void {
+    const course = this.walls[this.stampRank - 1];
+    const RISE = 280;
+    const SETTLE = 160;
+    const u = Math.min(1, this.stampT / (RISE + SETTLE));
+    if (course) {
+      if (this.motion.reduce) {
+        course.alpha = Math.min(1, this.stampT / 220);
+      } else {
+        // rise from its foot (scale about the ground line of its own course), past its height, and settle
+        const foot = this.stampRank === 1 ? 0 : -WALL.h1 + 0.6;
+        const sy = this.stampT < RISE ? easeOutBack(this.stampT / RISE, 1.8) * 1.04 : 1 + 0.04 * (1 - (this.stampT - RISE) / SETTLE);
+        course.pivot.y = foot;
+        course.y = foot;
+        course.scale.y = Math.max(0.02, sy);
+      }
+    }
+    if (u >= 1 || (this.motion.reduce && this.stampT >= 220)) {
+      this.stampT = -1;
+      for (const w of this.walls) {
+        w.alpha = 1;
+        w.scale.y = 1;
+        w.pivot.y = 0;
+        w.y = 0;
+      }
+    }
+  }
+
+  /** Tar Shot's open vessels smoke: a slow wisp every 0.9 s (none in Lite or Reduce motion, none on sealed ones). */
   private updateTar(dtMs: number): void {
-    if (this.branch !== 1 || this.ranks < 3 || this.motion.lite || this.motion.reduce) return;
+    const smoke = this.look.smoke;
+    if (smoke === null || this.branch !== 1 || this.ranks < 3 || this.motion.lite || this.motion.reduce) return;
     this.smokeT += dtMs;
     if (this.smokeT < 900) return;
     this.smokeT = 0;
     const g = new Graphics();
-    g.circle(0, 0, 2.2).fill({ color: 0x6c6864, alpha: 0.7 });
-    g.position.set(this.part.x, this.part.y - 12);
-    this.smoke.addChild(g);
-    this.puffs.push({ g, vx: 3, vy: -16, age: 0, life: 1300 });
+    g.circle(0, 0, 2.2).fill({ color: smoke, alpha: 0.7 });
+    g.position.set(this.part.x, this.part.y - 14);
+    this.bits.add(g, { vx: 3, vy: -16, life: 1300, s0: 1, s1: 2.2, a0: 0.8 });
+  }
+
+  /** The band width in use (lu), for tests and the contact sheet. */
+  get bandWidth(): number {
+    return this.bandW > 0 ? this.bandW : BAND_W.fallback;
   }
 
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.bits.clear();
     this.root.destroy({ children: true });
   }
 }

@@ -10,8 +10,15 @@ import { COUNCIL_MARK_VISUALS, CouncilMarks } from '../councilMarks';
 describe('Council marks', () => {
   it('blocks a release while the switch is on and a mark is still a placeholder', () => {
     const tagged = Object.entries(COUNCIL_MARK_VISUALS).filter(([, v]) => v.placeholder !== null);
-    if (LIVE_UPGRADE_PATHS) expect(tagged.map(([k]) => k)).toEqual([]);
-    else expect(tagged.length).toBeGreaterThan(0);
+    // P3 replaced every proto-item12 look, so the check passes whichever way the switch stands
+    expect(tagged.map(([k]) => k)).toEqual([]);
+    void LIVE_UPGRADE_PATHS;
+  });
+
+  it('lists every manifest id of addendum A.6', () => {
+    expect(Object.keys(COUNCIL_MARK_VISUALS).sort()).toEqual(
+      ['base.walls.1', 'base.walls.2', 'fx.council_pip', 'turret.path.band', 'turret.path.heavy', 'turret.path.tar'].sort(),
+    );
   });
 
   it('settles the rank-up stamp and restores the turret', () => {
