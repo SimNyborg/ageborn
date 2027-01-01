@@ -14,6 +14,7 @@ import { ALBUM, ALBUM_NO } from './album';
 import { ageFlavourKey } from './ages';
 import { compileContent } from './compile';
 import { parseCounterFile } from './counters/matrix';
+import countersSig0Json from './generated/counters.sig0.json';
 import countersSig1Json from './generated/counters.sig1.json';
 import countersSig2Json from './generated/counters.sig2.json';
 import countersM15Sig2Json from './generated/counters.m15.sig2.json';
@@ -67,7 +68,9 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
  * 2's file until X3 writes `generated/counters.sig3.json` (PLAN-3 section 4: fine for building and smoke runs, not for
  * tuning).
  */
-const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json, 2: countersSig2Json };
+// Drop 0's own file (the game before the drops): the same matrix as `counters.json` while drop 0 is live (a test holds
+// them equal), and the one drop 0 keeps once drop 1 is live (PLAN 9 R4 step 4 regenerates it at the switch-on).
+const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 0: countersSig0Json, 1: countersSig1Json, 2: countersSig2Json };
 
 /**
  * The counter matrices of item 15's merged builds, by drop: `generated/counters.m15.sig<drop>.json`, written by
@@ -119,9 +122,13 @@ export function counterFileFor(drop: number, merged = false, shogun = false): Co
     const json = SIGNATURE_COUNTERS[d];
     if (json !== undefined) return parseCounterFile(json);
   }
-  // A drop below the live one (drop 0 once drop 1 is live, R4) reads its own file when one is registered here
-  // (`npx tsx tools/counters.ts --signatures 0` writes `counters.sig0.json`); without one it shares the live matrix.
-  if (drop < LIVE_SIGNATURE_DROP && SIGNATURE_COUNTERS[drop] !== undefined) return parseCounterFile(SIGNATURE_COUNTERS[drop]);
+  // A drop below the live one (drop 0 once drop 1 is live, R4) reads its own file: the live matrix is another drop's,
+  // and the content hash does not cover the matrix, so a wrong one would pass unseen.
+  if (drop < LIVE_SIGNATURE_DROP) {
+    const json = SIGNATURE_COUNTERS[drop];
+    if (json === undefined) throw new Error(`drop ${drop} is below the live drop ${LIVE_SIGNATURE_DROP} and has no counter matrix of its own: run \`npx tsx tools/counters.ts --signatures ${drop}\` and register the file in SIGNATURE_COUNTERS (src/content/drops.ts)`);
+    return parseCounterFile(json);
+  }
   return counterFile;
 }
 

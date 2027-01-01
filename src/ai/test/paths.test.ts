@@ -3,6 +3,7 @@
  * turret ranks beside Modernise by tier and General, the Heavy Shot / Tar Shot choice, rank III research timing, the
  * Guildhall queue, and whole matches on the overlay. On live content none of it appears.
  */
+import { contentFor } from '@/content/drops';
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, Observation, ResearchPickDef } from '@/contracts';
 import { MILLI, seedSfc32, sfc32Next } from '@/core';
@@ -284,6 +285,12 @@ describe('the gate 2 bot options (addendum A.7, phase 4)', () => {
   });
 
   it('whole matches: (a) ranks more turrets and (b) starts more research than the default overlay, deterministically', { timeout: 60000 }, () => {
+    // Drop 0 by name (item 12's paths are behind their own switch): on drop 1 the calm option ranks 11 turrets against the
+    // default's 12 or more over these seeds, so drop 1 is still to be read before the paths switch goes on (R4-PREP).
+    const d0 = contentFor({ signatures: 0 }) as Content;
+    const PATHS = withUpgradePaths(d0) as CompiledContent;
+    const CALM_PATHS = withUpgradePaths(d0, 'calm') as CompiledContent;
+    const GAP_PATHS = withUpgradePaths(d0, 'gap') as CompiledContent;
     const play = (c: CompiledContent, seed: number) => {
       const sim = createSim({ seed, format: 'standard', content: c, sides: [sideConfig(c), sideConfig(c)] });
       const seats = [0, 1].map((side) => ({ side: side as 0 | 1, controller: createBot(botProfile(c, { generalId: BALANCED_BRAIN_ID, tier: 5 }), side as 0 | 1, seed, c) }));

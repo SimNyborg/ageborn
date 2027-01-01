@@ -102,24 +102,27 @@ export interface FuzzCase {
   bonus: [number, number];
 }
 
-/** A random but reproducible match: Generals, tiers 0-X, plans, levels 1-10, formats and modifiers. */
-export function fuzzCase(i: number): FuzzCase {
+/**
+ * A random but reproducible match: Generals, tiers 0-X, plans, levels 1-10, formats and modifiers, on `c` (the live
+ * content unless a test names a drop).
+ */
+export function fuzzCase(i: number, c: MatchConfig['content'] = content): FuzzCase {
   const rng = seedSfc32(`ai-fuzz:${i}`);
-  const warPlans = (content.generals as { list: Record<string, { warPlan: Record<AgeId, Loadout> | null }> }).list;
+  const warPlans = (c.generals as { list: Record<string, { warPlan: Record<AgeId, Loadout> | null }> }).list;
   const generals = [pick(rng, GENERALS), pick(rng, GENERALS)] as [string, string];
   const sides = generals.map((g) => {
     const own = warPlans[g]?.warPlan;
     const plan = own && randInt(rng, 2) === 0 ? own : randomPlan(rng);
-    const base: SideConfig = sideConfig(content, { loadouts: plan });
+    const base: SideConfig = sideConfig(c as typeof content, { loadouts: plan });
     for (const id of Object.keys(base.levels)) base.levels[id] = 1 + randInt(rng, 10);
     return base;
   }) as [SideConfig, SideConfig];
-  const cfg = matchConfig({
+  const cfg: MatchConfig = { ...matchConfig({
     seed: i,
     format: pick(rng, FORMATS),
     sides,
     ...(randInt(rng, 3) === 0 ? { modifiers: [pick(rng, MODIFIERS)] } : {}),
-  });
+  }), content: c };
   return {
     cfg,
     generals,

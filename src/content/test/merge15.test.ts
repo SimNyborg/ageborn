@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
 import { i18n } from '@/i18n';
 import { ageFlavourKeyFor, ageMechanicKeyFor, buildTables, contentFor, merge15CounterDrop } from '../drops';
-import { baseMetaTables, content, metaTables } from '../index';
+import { LIVE_SIGNATURE_DROP, baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
   applyMerge15,
@@ -61,8 +61,8 @@ describe('the switch is off, and nothing outside the merged build moves', () => 
   it('keeps the live game on eight ages', () => {
     expect(MERGE15_LIVE).toBe(false);
     expect(live.order.ages).toEqual(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
-    expect(contentFor({ signatures: 0 })).toBe(live);
-    expect(contentFor({ signatures: 0, merge15: false })).toBe(live);
+    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP })).toBe(live);
+    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP, merge15: false })).toBe(live);
   });
 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {

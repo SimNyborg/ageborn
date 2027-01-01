@@ -45,12 +45,15 @@ describe('the release switch (A18.17.13)', () => {
   });
 
   it('compiles the live content from the live tables themselves', () => {
+    // the live tables are the tables before the drops with the live overlays applied (the tables themselves at drop 0)
     const live = applyOverlays(raw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
-    expect(live.raw).toBe(raw);
-    expect(live.meta).toBe(baseMetaTables);
-    expect(metaTables).toBe(baseMetaTables);
-    expect(applySignatures(raw, metaTables, LIVE_SIGNATURE_DROP).raw).toBe(raw);
-    expect(compileContent({ raw, meta: metaTables, skins: skinList, counters: counterFile }).hash).toBe(LIVE_HASH);
+    expect(live.meta).toEqual(metaTables);
+    expect(applySignatures(raw, baseMetaTables, LIVE_SIGNATURE_DROP).raw).toEqual(live.raw);
+    if ((LIVE_SIGNATURE_DROP as number) === 0) {
+      expect(live.raw).toBe(raw);
+      expect(metaTables).toBe(baseMetaTables);
+    }
+    expect(compileContent({ raw: live.raw, meta: metaTables, skins: skinList, counters: counterFile }).hash).toBe(LIVE_HASH);
   });
 
   it('plays exactly the drops up to the live one: LIVE_OVERLAYS are the first LIVE_SIGNATURE_DROP drops', () => {
@@ -60,7 +63,6 @@ describe('the release switch (A18.17.13)', () => {
   });
 
   it('contentFor the live drop is `content` itself', () => {
-    expect(contentFor({ signatures: 0 })).toBe(content);
     expect(contentFor({ signatures: LIVE_SIGNATURE_DROP })).toBe(content);
     expect(counterFileFor(LIVE_SIGNATURE_DROP)).toBe(counterFile);
   });
