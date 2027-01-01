@@ -290,3 +290,9 @@ One gravity word in the age (the Sky Hermit's heavy air), no shard word, no dash
 | Moon | Sky Hermit (`gravity_sage`) | Every 14 s the old hermit sighs and the air turns heavy: nearby enemies take 20% more damage for 4 s and can be shelled from further away. Stays behind the front line. | Crowds that come close: after the sigh, every gun behind him counts for more. | The Queue Jumper, who strikes between two sighs, and the Night Light, from much too far away to hear one. |
 | Moon | Bug Nanny (`swarm_matron`) | Summoner: hatches a Nipper every 7 s at no gold cost (up to 3 at a time) and spits globs at ground and air. Three Nippers side by side hunt as a Pack. Nippers use no population, pay no bounty and always march. | Guns that take one target at a time: there is always another Nipper. | The Lens Ranger and the Sunball Thrower, who clear a whole brood together. |
 | Moon | Moon Whale (`star_leviathan`) | Legendary void beast that swims just above the ground: its song hits the target and up to 4 enemies close behind it, while two Moonlings on its back spit at ground and air. When it falls the Moonlings hop off. *(kept)* | Troops in a file: its song carries on into the ones behind. | The Tank Popper, whose every shot bites harder than the last, and the Bug Nanny, who keeps feeding it Nippers. |
+
+### Final checks (round 2)
+
+On 53a1ac2b (origin/main-ipy06f merged): typecheck, lint and `npm run build` clean; the full suite is green: 12144 passed | 3 skipped (12147).
+
+READY FOR REVIEW 53a1ac2b
