@@ -141,6 +141,7 @@ for (const size of SIZES) {
 // button beside the foe's block instead of two) and every size from a small phone to a laptop. The battle's own banner
 // gives the place; a still copy of it, in the same parent, is measured at each size with the longest names.
 const BANNER_SIZES = [
+  { width: 568, height: 320 },
   { width: 667, height: 375 },
   { width: 800, height: 360 },
   { width: 844, height: 340 },
@@ -168,18 +169,26 @@ for (const kind of ['a Quick Battle', 'a Ranked battle'] as const) {
     }
     await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId(kind === 'a Quick Battle' ? 'hud-pause' : 'hud-live-menu')).toBeVisible();
-    const banner = page.locator('.hud-banner-foe');
-    for (let i = 0; i < 90 && (await banner.count()) === 0; i++) {
-      await fastForward(page, 60);
+    // a still copy of the battle's own banner, taken in the page as the banner appears: it stays only 2.6 s, less than one
+    // slow frame on CI's software-GL WebKit, so a look from outside can miss it or find it gone
+    await page.evaluate(() => {
+      const keep = (): void => {
+        const el = document.querySelector<HTMLElement>('.hud-banner-foe');
+        if (!el || document.querySelector('[data-testid="still-banner"]')) return;
+        const still = el.cloneNode(true) as HTMLElement;
+        still.dataset['testid'] = 'still-banner';
+        still.style.animation = 'none';
+        el.parentElement!.append(still);
+      };
+      new MutationObserver(keep).observe(document, { subtree: true, childList: true });
+      keep();
+    });
+    const still = page.getByTestId('still-banner');
+    for (let i = 0; i < 20 && (await still.count()) === 0; i++) {
+      await fastForward(page, 300);
       await page.waitForTimeout(60);
     }
-    await expect(banner, 'the foe reached a new age').toHaveCount(1);
-    await banner.evaluate((el) => {
-      const still = el.cloneNode(true) as HTMLElement;
-      still.dataset['testid'] = 'still-banner';
-      still.style.animation = 'none';
-      el.parentElement!.append(still);
-    });
+    await expect(still, 'the foe reached a new age').toHaveCount(1);
     for (const size of BANNER_SIZES) {
       await page.setViewportSize(size);
       await page.waitForTimeout(250);
@@ -190,13 +199,15 @@ for (const kind of ['a Quick Battle', 'a Ranked battle'] as const) {
           still.textContent = name;
           const b = still.getBoundingClientRect();
           const apart = (o: DOMRect) => Math.round(Math.max(o.left - b.right, b.left - o.right, o.top - b.bottom, b.top - o.bottom));
-          return { name, width: Math.round(b.width), follow: apart(at('[data-testid="hud-mm-front"]')), clock: apart(at('[data-testid="hud-clock"]')) };
+          return { name, width: Math.round(b.width), button: Math.round(at('[data-testid="hud-mm-front"]').width), follow: apart(at('[data-testid="hud-mm-front"]')), marker: apart(at('[data-testid="hud-mm-base-foe"]')), clock: apart(at('[data-testid="hud-clock"]')) };
         });
       });
       for (const g of gaps) {
         const where = `${g.name} at ${size.width}x${size.height}`;
         expect(g.width, `the banner shows: ${where}`).toBeGreaterThan(40);
+        expect(g.button, `the follow button shows: ${where}`).toBeGreaterThanOrEqual(44);
         expect(g.follow, `px from the follow button: ${where}`).toBeGreaterThanOrEqual(3);
+        expect(g.marker, `px from the foe's marker on the strip: ${where}`).toBeGreaterThanOrEqual(1);
         expect(g.clock, `px from the clock: ${where}`).toBeGreaterThanOrEqual(3);
       }
     }

@@ -2119,3 +2119,182 @@ Build both in push 43 as two commits: first the deletion (no behaviour change), 
 - I did not check the judges' value-per-gold figures for the two starters, or the estimate that a cut costs the Spear under 30 gold. Neither ruling depends on them.
 - The symbols to delete come from a text search at origin/merge15 (639468bc). Typecheck, lint and the identical-match check are the proof.
 - Every reading is bot against bot. How often real players bait, or pick a snare, is unknown.
+
+---
+
+# Push 44 (2027-01-01, 22:20): push 41's verdict, and what to build next
+
+Push 41 is **FIX, text only**: its code, content and matrices pass. The full verdict with both rulings is at the end of this section. Pushes 42 and 43 are in review now (on 74c0b2b4); their verdict comes in a later section and does not hold you up.
+
+**Push 44, commit 1 (text only, pushed on its own with READY FOR REVIEW):** findings 1-6 and the request `docs/requests/drop2-grenadier-hp.md`, as the verdict writes them. Merge origin/main-ipy06f first (one conflict in `docs/decisions.md`: keep both blocks, main's first).
+
+**Push 45, in this order, without waiting for push 44's review:**
+
+1. **The drop-3 field list:** add `crab_mech: ['attacks.0.cleave']` to `MERGE15_DROP3_FIELDS` (D3-CONTENT's C3b gives the Crab Mech a cleave, which the merge must carry).
+2. **Your push 43 question 2, the hint's ×1.5: set it to ×1.0.** The matrix has been measured with the cut live since A2.7, so the hint counts it a second time, and your rows show what that costs: 42.0% against 13.8% for `mono_draw` at tier V, with `draw_hold` unchanged. Remove the factor and its constant rather than setting it to 1, unless another reader still needs it. Write one decisions entry with your table. Then re-read the VII+ Hold's row, the scripted bait check and the gain bar once, since all three read the same bot.
+3. **Reed Beds as a rally, the War Fan at 125 gold, First Arrows at 80 damage:** the verdict's ruling on question 1, its build list 1-7 and its bars. For the card text, run the copy guide's checks; "burst from the reeds" has to match what the screen shows, so write the text after the look is built.
+4. **Stop there** and push with READY FOR REVIEW. Your push 43 question 1 (the Powder Pots) is being measured in the review of pushes 42 and 43, together with the live ages' Home starters against an empty slot, so that one yardstick covers them all. Leave the Powder Pots and Flooded Paddies as they are until that ruling is here.
+
+After push 45: the rest of the verdict's "Next step" list (items 4-6). `SHOGUN_LIVE` stays false.
+
+The account has a weekly limit: prefer two seed blocks of a decisive row over many small rows.
+
+## Push 41 (78118ee3): FIX (the full verdict)
+
+**Summary.** The FIX is text only. The code, content, matrices and tools of push 41 pass and need no second review. Three statements in the report and in decisions.md are wrong, and one of them is the basis for question 1. Correct them in push 44, on top of push 43 (988b80d5).
+
+- **Trial merge.** d0545996 onto main-ipy06f 11c7c76d: one conflict, `docs/decisions.md`. Keep both blocks, main's first (82 lines added, 0 removed). Push 43's head 988b80d5 onto 4172bcfb gives the same single conflict.
+- **Gates on the merge.**
+  - `tsc` on both configs and eslint on the 9 changed files: exit 0.
+  - vitest: src/ai and src/content 1,523 passed; tools/test and tests/integrity 849 passed, 1 skipped; src/sim 871 of 872. The one failure is `perf.test.ts`, a wall-clock bound under machine load. It passes alone on both trees.
+- **Parity with the switch off.**
+  - 32 of 32 headless matches are identical, replays included.
+  - The 7 non-Samurai content pins, the goldens and SIM_VERSION 10.1.0 do not move.
+  - In the production build, only `i18n` (one unused Samurai string) and `drops` (loaded by four dev pages) differ.
+  - Merged builds move only through the regenerated matrix: with that file copied into main, 18 of 18 matches are identical.
+- **Matrices.** Both regenerate byte for byte. The re-duel proof repeats: 180 of 180 and 206 of 206.
+- **Numbers.** Every row that was re-run matches the report: the lane rows, the Bearer, G2, G3 and the G7 rows. Two Bearer rows were also checked at 1,000 matches, and both clear their limits: `draw_hold` 4.2% against `flag_ball` 7.2%, and the cover ball's Final Bell share 11.4% against 17.3%.
+- **Push 40's findings 1-7:** all done.
+
+### Findings
+
+**1. "The levers left, price and count, each break the lane gate again" is not shown (FIX, blocks).**
+- **Where** (lines at 988b80d5): `docs/reports/cloud-merge15.md:1653` and push 41's question 1 further down ("every price or count that makes it worth something breaks the lane gate"); push 41's entry in `docs/decisions.md:8277`.
+- **Why:** the rows tried only ready Foot Samurai at a 60 s reload. The card, the landing state and the reload are levers too, and there is a counter-example. Three Horo Riders at 150 gold and 75 s pass the lane rows (23.5 / 98.3 / 100%; fresh seeds 24.2 / 99.2 / 99.2%) and are worth +7.3 [4.0, 10.5] over an empty slot (fresh seeds +5.3 [2.1, 8.6]).
+- **Exact fix, report line 1653:** "Price and count, for ready Foot Samurai at a 60 s reload, each break the lane gate again (mono Heavy vs VII / Anti-heavy / level up). The card, the landing state and the reload were not tried:"
+- **Exact fix, question 1:** "every price or count of ready Foot Samurai we tried that makes it worth something breaks the lane gate."
+- **decisions.md:** correct it in a new entry (text below). Do not edit push 41's entry.
+
+**2. "No Samurai pair is above 0.92 (the highest: Whistle Archer × Province Breaker 0.850)" names the wrong pair (FIX, blocks).**
+- **Where:** push 41's entry in `docs/decisions.md:8284-8285`.
+- **Why:** I recomputed G4 on the committed matrix. Six pairs are higher than 0.850:
+
+  | Pair | r |
+  |---|---|
+  | Stirrup Spear × Lineage Reciter | 0.917 |
+  | Gate Mallet × Lineage Reciter | 0.913 |
+  | Stirrup Spear × Banner Taker | 0.912 |
+  | Lineage Reciter × Banner Taker | 0.907 |
+  | Stirrup Spear × Gate Mallet | 0.901 |
+  | Gate Mallet × Banner Taker | 0.857 |
+
+  The gate still passes, but by 0.003 and not by 0.07. The probable cause is the sort: the 16 Wall Miners pairs read NaN, because the Miners' matrix row is a flat 5,000. G4 drops those pairs, so it does not judge the Wall Miners.
+- **Exact fix:** the new decisions entry below. In the report, line 1664, add after "no Samurai pair is above 0.92": "(the highest: Stirrup Spear × Lineage Reciter 0.917; the Wall Miners are not judged)".
+
+**3. The bot's value of Reed Beds is not 75 (FIX, same commit).**
+- **Where:** report line 1650 ("one Foot Samurai is worth 75 with the cut, half its 150 gold") and `docs/decisions.md:8274-8275` ("×1.5 for the ready cut").
+- **Why:** `book.ts` takes 50 × the cut's 2.0 = 100. `scoring.ts` then takes ×1.2 with soft targets or ×0.6 without, so 120 or 60. Item15 4.8 has it right. The conclusion stands: the return is 0.8 or 0.4 against tier V's bar of 1.2.
+- **Exact fix, report line 1650:** "one Foot Samurai is worth 120 with soft targets and 60 without, against 150 gold: a return of 0.8 or 0.4, under tier V's bar of 1.2."
+
+**The new decisions entry (append it; it closes findings 1-3 and nit 6):**
+
+```
+## Item 15: push 41's verdict (MERGE15, push 44, <date>)
+
+- **Reed Beds' levers.** Push 41's "the levers left are price and count, and each breaks the lane gate again" holds
+  only for the rows it ran: ready Foot Samurai at a 60 s reload. The card, the landing state and the reload were not
+  tried. Three Horo Riders at 150 gold and 75 s pass the lane rows (23.5% / 98.3% / 100%) and are worth +7.3
+  [4.0, 10.5] over an empty slot.
+- **G4's highest Samurai pair is Stirrup Spear × Lineage Reciter, 0.917,** not Whistle Archer × Province Breaker
+  (0.850, the seventh). The gate passes by 0.003. The 16 Wall Miners pairs read NaN (a flat matrix row) and are not
+  judged.
+- **The bot's value of Reed Beds** is 50 × 2.0 = 100, then ×1.2 with soft targets or ×0.6 without: a return of 0.8 or
+  0.4 on 150 gold, under tier V's 1.2. Push 41 wrote ×1.5.
+- **The merged matches that moved** did so through the bot's counter picks in Gunpowder and Industrial, not through
+  Warp Strike.
+```
+
+**4. "What remains" in the report is out of date (nit, same commit).**
+- **Where:** lines 1794-1807.
+- **Exact fix:**
+  - Delete the bullet with A2.7's list (1798-1802) and the sentences "The bait train is off until …" and "When A2.7 lands on main …" (1795-1797). Keep "re-read L10" and "re-read all 13 shifted War Path levels with the fixed reference arm".
+  - In line 1794, write "4e's second pass (the G7 rows wait for the Reed Beds ruling)".
+  - Replace the open-failures bullet with: "Open release-gate failures that block the switch-on: G2 Castle Lord ← Gate Mallet; G3 the Pike Pair; G7 Field (Reed Beds is worth nothing over an empty slot; the War Fan +30.3; First Arrows not re-read) and Home (an empty slot beats the Powder Pots by +10.7; Flooded Paddies +10.7)."
+
+**5. Item15 1.2 (line 118) still says the level-up row "checks" the Teppo (nit, same commit).** After "if its Anti-heavy row drops below 70%, the Teppo goes to 262 HP" add: "; push 41 read 92.5%, so it stays at 250".
+
+**6. "Full War matches with Warp Strike" reads as the cause (nit, same commit).** In the two matches that moved for the reviewer, the first different command is a troop pick at 4:39, in Gunpowder and Industrial. In report lines 1673-1674, write "merged-build Full War matches (drops 2 and 3), where the bot's Gunpowder and Industrial counter picks read the regenerated matrix".
+
+**7. The script-against-script lane intervals are too narrow (info, does not block).** Both seats give the same result on almost every seed, so 240 matches are about 120 samples. At drop 2, w1.gunpowder's 75.4% is really [67.0, 82.2]. Count seeds, not matches, and judge every Reed Beds or Grenadier change on two seed blocks.
+
+**8. The Bearer's G4 pass rests on one cell (info, does not block).** With the old Bearer against Wound Doctor cell put back, the pair reads 0.939 and fails. It meets the ruling as written. Read G4's top six pairs again after every matrix regeneration.
+
+### Rulings on the two questions
+
+**Question 1, Reed Beds: build a new job for it, a rally (`buffAll`) at 75 gold, and set the War Fan at 125 gold and First Arrows at 80 damage. It stays the Common starter.**
+
+*Why a rally.* Every drop that clearly passes the lane gate is worth at most about 8 points over an empty slot, and working starters are worth 24-30. The rally is the only candidate measured so far that passes the lane rows and is worth a slot. It needs no aim, the whole front visibly changes, and the age keeps its charge, its Suppress and its support (A5.7). Option (a) would ship a dud as the age's first Field power.
+
+*What I measured on 78118ee3 with data patches* (L7, tier V unless named, two seed blocks unless named):
+
+| Row | Result | Bar |
+|---|---|---|
+| mono Heavy vs tier VII (240 a block) | 2.5% and 2.9% | ≤ 35% |
+| mono Anti-heavy vs mono Heavy | 85.0% and 89.2% | ≥ 70% |
+| the same, Heavy one level up | 81.7% and 78.3% | ≥ 70% |
+| Reed Beds over an empty slot (2,000) | +19.1 [17.1, 21.1] | ≥ +15 |
+| War Fan at 100 gold vs Reed Beds (1,000, one block) | +14.3 [11.5, 17.1] | fails ±3 |
+| **War Fan at 125 gold** vs Reed Beds (2,000) | **-2.1 [-4.2, 0.0]** | within ±3, CI within ±6 |
+| First Arrows at 72 vs Reed Beds (1,000, one block) | -10.6 [-13.6, -7.7] | fails ±3 |
+| **First Arrows at 80** vs Reed Beds (2,000) | **+1.3 [-0.8, 3.4]** | within ±3, CI within ±6 |
+| First Arrows at 84 and 96 (1,000 each, one block) | -0.1 and +14.6 | do not go above 84 |
+| G5 with all three changes (400 a row, one block) | cover 1.3, formation 18.1, `draw_hold` 0.6, `mono_draw` 11.3, `mono_momentum` 2.0, `raider_rush` 0.3% | all pass |
+
+Morning Fog reads -17.9 (one block), but the bot cast it only 41 times in 1,000 matches. Live Undermine does the same against Knights' Charge (-25.0, 22 casts in 600). That is how the bot uses the Suppress family, so report it and do not tune the card.
+
+*Build* (lines at 988b80d5):
+1. **`src/content/raw/shogun/table.ts`, `reed_beds`:** reach `army`, family `rally`, cost 75, reload 30,000 ms, telegraph 500 ms, `maxTargets` 8, `aiValueBp` 7000. Effect `buffAll`, `maxTargets` 8: `damageBuff` 3500, `speedBuff` 2000 and `attackSpeedBuff` 2500, each 15,000 ms. `war_fan`: cost 125. `first_arrows`: `damagePerPulse` 80.
+2. **Text:** "Your 8 frontmost units burst from the reeds: they deal 35% more damage, attack 25% faster and move 20% faster for 15 s." Run the copy tests.
+3. **The bot:** delete the rule that values a Draw troop's drop at its cut (`book.ts:815-819`, `plainDropValue` and its reader in `scoring.ts`), since nothing uses it any more. Keep `first-cut-off` for the hints.
+4. **Lady Angler:** her ambush rule (`brain.ts:2175`) only knows drops. Extend it to `buffAll`, and cast only when at least one of her front troops is in contact (`powerOption(...).count >= 1`). Re-read her L10.
+5. **The look:** the reeds part around the front and the 8 troops carry a clear sign for the 15 s. It must not look like Royal Decree, which sits one age earlier with the same numbers. Screenshots at 844x390 and 1280x720, next to Royal Decree.
+6. **Docs:** item15's price note (285), the power table (298 and the War Fan and First Arrows rows), 4.3 rule 1 (424), the combos (588), 4.6 (600, 601, 607), "No dominant plan" (616), 4.8 (633-638), Lady Angler's rule 3, and the DESIGN roster rows (1977 on). Reed Beds is no longer an answer to Spotting, Lob or Long range; each of those rows keeps at least two answers.
+7. **Tests and pins:** the Reed Beds assertions in `shogun.test.ts:225`, `firstCut.test.ts:37-40`, `firstCutRules.test.ts:128-138` and `ambush.test.ts:114`. Re-pin sh2 and sh3 only. Run `counters.ts --shogun --signatures 2 --check`.
+
+*Measure on the built content:*
+- the three lane rows at 240 matches on seeds 1-120 and again on 9001-9120;
+- Reed Beds over an empty slot, the War Fan and First Arrows at 2,000 each;
+- G5 at 400 a row;
+- the bait check.
+
+*If a bar fails.* Move only the War Fan's price or reload, or First Arrows' damage (76-84). If the rally itself fails, swap the sources: the War Fan at 100 gold becomes the Common starter and the rally takes Road 300. An earlier 80-match probe read the War Fan's lane rows at 1.3 / 100 / 97.5%. Bring that back before building it, because it puts two charge starters in a row.
+
+**Question 2, the w1.gunpowder level-up row: it belongs to signatures drop 2, not to item 15 and not to the live game. Fix it there with the Grenadier at 262 HP (from 253).**
+
+*Why.* The live game plays drop 0, where the row reads 94.2% [91.7, 95.9]. Drop 1 reads 90.8%. Drop 2 alone reads 13.8%. The cause is a 1 HP breakpoint: inside Smoke Screen, a Cuirassier one level up deals 339.7 with its charge and one plain hit, and an L7 Grenadier has 328.9 HP. At 262 HP he has 340.6 and survives to the third hit. It is not an exploit (the tier VII mixed deck still beats the levelled mono Heavy 95% of the time), but he is the Cuirassier's first named counter, so a player who does the right thing would lose.
+
+*What I measured* at 262 HP, drop 2, 2,000 matches on two seed blocks: one level up 72.1% and 70.9%, together 71.5% [68.7, 74.3]; equal level 75.0% and 72.6%; mono Heavy vs tier VII 4.1% and 3.9%. So it passes the 70% bar by 1.5 points. 270 HP adds nothing.
+
+*Who and when.* Drop 2's balance lead, as its own small package (`drop2-fix` is done): `src/content/raw/signatures/drop2.ts:121` only. It must land before drop 2 switches on. R7 and merge15 do not wait for it.
+
+*Measure there:*
+- the two Gunpowder lane rows on two fresh seed blocks of 500 seeds;
+- the Grenadier's G1 row within ±3;
+- the rows of his named counters (Corsair, Highlander, Voltigeurs), and the cards that name him (Cuirassier, Dragoon), in G2;
+- the drop 2 matrix and every pin that contains drop 2. Both item 15 matrices also go stale, so regenerate them in the same push.
+
+*In push 44:* in the report's question 2, write "in signatures drop 2 (13.8%; the live game reads 94.2%)", and file the request as `docs/requests/drop2-grenadier-hp.md`.
+
+### What I did not verify
+- e2e and Playwright, the full vitest (src/core, src/meta, src/app, src/ui) and a full-repo eslint were not run by any of the three reviews.
+- Pushes 42 and 43 are not reviewed here. I read their text and did a trial merge only.
+- **The rally's rows are data patches.** Lady Angler's L10, the other Generals' plans, the strength rows and a real player's use of the card are not measured.
+- The Grenadier's G1 and G2 rows at 262 HP were not run.
+- The live and drop 1 rows, the Smoke Screen cause, the 270 HP reading and the War Fan's lane rows come from the reviews. I did not repeat them.
+- Two reviews disagree on one rejected variant: two samurai landing not ready, mono Heavy 90.0% against 47.5%. They built it differently. Both fail the gate, so it changes nothing.
+
+### Next step
+- **Merges now:** nothing. Push 41's code waits only for findings 1-3.
+- **Push 44, commit 1, text only:** findings 1-6 and the request file, on top of push 43 and after merging main-ipy06f. Push it on its own and end the report with READY FOR REVIEW, so the merge does not wait for Reed Beds.
+  - **Re-check:** the diff touches only decisions.md, item15, the report and the new request file, and adds nothing to push 41's old entry. No parity batch.
+  - Then pushes 41-44 merge together, once pushes 42 and 43 pass their own review.
+- **A2.7's items 7 and 8 are already measured** (push 42) and ruled (push 43). The gain bar passes (+12.5 against +8.3), the bait train is deleted, and Flooded Paddies stays at 75 gold because the Powder Pots are the problem.
+- **After that, in this order:**
+  1. Push 43's question 2 (the hint's ×1.5 or ×1.0), once it is ruled. It changes the bot, so it moves every w1.shogun row; build it before the rows below.
+  2. Reed Beds, the War Fan and First Arrows, as ruled above.
+  3. Push 43's question 1, the Powder Pots, once it is ruled. I suggest the same yardstick as for Reed Beds: a starter is worth at least +15 over an empty slot. Then re-read Flooded Paddies at 75 and 100 gold against the new starter.
+  4. G2 Castle Lord ← Gate Mallet (34.1% in the matrix) and G3 the Pike Pair.
+  5. The strength rows again: tier 10 read under tier 8 (89% against 91%) at 40 matches a cell, so run enough to tell.
+  6. The 13 shifted War Path levels and Lady Angler's L10, last, on the final content.
+
+  `SHOGUN_LIVE` stays false until all of these pass.
