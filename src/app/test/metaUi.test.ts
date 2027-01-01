@@ -591,6 +591,18 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
     expect(volumes).toContainEqual(['music', 0.25]);
     ui.dispose();
   });
+
+  it('the voice switch reaches the announcer at once, once a change, and the save keeps it', async () => {
+    const { c, ui, services } = await app();
+    const switched: boolean[] = [];
+    Object.assign(services.audio, { setAnnouncer: (on: boolean) => switched.push(on) });
+    ui.services.updateSettings({ narrator: false });
+    expect(switched).toEqual([false]);
+    expect(c.save.value!.settings.narrator).toBe(false);
+    ui.services.updateSettings({ narrator: true });
+    expect(switched).toEqual([false, true]);
+    ui.dispose();
+  });
 });
 
 describe('Daily helpers', () => {

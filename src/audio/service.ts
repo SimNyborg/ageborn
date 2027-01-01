@@ -331,7 +331,7 @@ export class WebAudioService implements AudioService {
   /** The announcer's lines: loads in flight and decoded buffers (P7), and whether a battle asked to warm them. */
   private readonly announcerLoads = new Map<string, Promise<AudioBuffer>>();
   private readonly announcerBuffers = new Map<string, AudioBuffer>();
-  /** The lines a caller asked to warm before the context existed (loaded at unlock). */
+  /** The lines a caller asked to warm that could not load yet: before unlock, or while the voices are off. */
   private readonly announcerWarm = new Set<string>();
   /** Lines the announcer stands down from, with how many holders (`holdAnnouncer`). */
   private readonly announcerHolds = new Map<string, number>();
@@ -341,6 +341,10 @@ export class WebAudioService implements AudioService {
   private lastStingerStart: { at: number; known: number } | null = null;
   private readonly announcerFiles: Readonly<Record<string, AnnouncerFile>>;
   private readonly announcerLive: boolean;
+  /** The player's switch for the voices (Settings, `setAnnouncer`). */
+  private announcerWanted = true;
+  /** The line said last, so that switching the voices off ends it. */
+  private announcerVoice: VoiceHandle | null = null;
   /** The language the last `warmAnnouncer(locale)` named. */
   private announcerLocale: string | undefined = undefined;
   private readonly volumes: Record<Bus, number> = { master: 1, music: 1, sfx: 1, ui: 1, voice: 1 };
@@ -1039,12 +1043,28 @@ export class WebAudioService implements AudioService {
 
   /**
    * Whether the announcer says `line` here (P7): the release switch is on (`ANNOUNCER_LIVE`, or `?dev=1&announcer=1`),
-   * the line ships, it is in the game's language (the English-only guard until a Danish set is rendered) and nobody
-   * holds it (`holdAnnouncer`: a narrator moment due for the same beat, the tutorial). Every hook asks this before it
-   * calls `announce`. Duck-typed: not part of the contract.
+   * the player has the voices on (`setAnnouncer`), the line ships, it is in the game's language (the English-only guard
+   * until a Danish set is rendered) and nobody holds it (`holdAnnouncer`: a narrator moment due for the same beat, the
+   * tutorial). Every hook asks this before it calls `announce`. Duck-typed: not part of the contract.
    */
   announcerOn(line: string): boolean {
-    return this.announcerLive && !this.announcerHolds.has(line) && announcerSpeaks(this.announcerFiles, line, this.gameLocale());
+    return this.announcerLive && this.announcerWanted && !this.announcerHolds.has(line) && announcerSpeaks(this.announcerFiles, line, this.gameLocale());
+  }
+
+  /**
+   * The player's voice switch (Settings › Voices, which covers the narrator too; `app/boot.ts` applies it). Off, no line
+   * is said or fetched, and one being said or waiting for its stinger ends. On again, also in the middle of a battle,
+   * the lines asked for meanwhile load at once, so the next one is said. Duck-typed: not part of the contract.
+   */
+  setAnnouncer(on: boolean): void {
+    this.announcerWanted = on;
+    if (on) {
+      this.loadWarmLines();
+      return;
+    }
+    this.pendingResultLine = null;
+    if (this.announcerVoice && this.ctx) this.stopVoice(this.announcerVoice, this.ctx.currentTime);
+    this.announcerVoice = null;
   }
 
   /**
@@ -1071,8 +1091,8 @@ export class WebAudioService implements AudioService {
    * its countdown and result, the capsule show "legendary". `locale` is the game's language: only lines in it load, and
    * without the service's `locale` option the guard (`announcerOn`) uses it until the next warm; a warm that names none
    * (the capsule show's) leaves the guard with no language, so it says nothing there unless the app passes `locale`
-   * (docs/requests/audio-announcer-services-locale.md). With the announcer off it loads nothing, so a player's page
-   * fetches no line. Duck-typed: not part of the contract.
+   * (`app/services.ts` does). With the release switch off it loads nothing; with the player's voices off it remembers the
+   * lines until they are on (`setAnnouncer`). Duck-typed: not part of the contract.
    */
   warmAnnouncer(locale?: string, lines: readonly string[] = ANNOUNCER_LINES): void {
     // a warm that names no language (the capsule show's) forgets the last battle's: the guard fails closed
@@ -1082,9 +1102,9 @@ export class WebAudioService implements AudioService {
     this.loadWarmLines();
   }
 
-  /** Loads the lines asked to warm, once the context exists (`warmAnnouncer`, and at unlock). */
+  /** Loads the lines asked to warm, once the context exists and the voices are on (`warmAnnouncer`, unlock, `setAnnouncer`). */
   private loadWarmLines(): void {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.announcerWanted) return;
     for (const line of this.announcerWarm) if (this.announcerOn(line)) void this.loadAnnouncerLine(line).catch(() => undefined);
     this.announcerWarm.clear();
   }
@@ -1107,9 +1127,12 @@ export class WebAudioService implements AudioService {
     }
     const at = Math.max(ctx.currentTime, when ?? 0);
     const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
     src.buffer = buffer;
-    src.connect(mixer.input('voice'));
+    src.connect(gain);
+    gain.connect(mixer.input('voice'));
     src.start(at);
+    this.announcerVoice = { src, gain };
     mixer.duckMusic(ANNOUNCER_DUCK_DB, Math.round((at - ctx.currentTime + buffer.duration) * 1000) + 200);
     return true;
   }

@@ -1,7 +1,7 @@
 /**
  * The narrator in the app (queue item 39): which on-screen lines are voiced, the tutorial prompt's line (cut by
  * the next prompt, stopped when the prompt goes, by a pause or by leaving), live matches left silent, the
- * once-per-profile moments with their subtitle, Settings › Narrator, and the eager stub that loads the
+ * once-per-profile moments with their subtitle, Settings › Voices, and the eager stub that loads the
  * director only when a line can be due.
  */
 import { signal, type Signal } from '@preact/signals';
@@ -460,7 +460,7 @@ describe('screens and settings', () => {
     r.d.dispose();
   });
 
-  it('Settings › Narrator off stops the line at once and silences the rest', async () => {
+  it('Settings › Voices off stops the line at once and silences the rest', async () => {
     const r = rig();
     r.d.voice('avatar.ui.make');
     await flush();
@@ -613,13 +613,39 @@ describe('the eager stub', () => {
     s.n.dispose();
   });
 
-  it('with the narrator off a screen’s line loads nothing', async () => {
+  it('with the voices off a screen’s line loads nothing', async () => {
     const s = stub({ ...fakeSaveDoc(), settings: { ...fakeSaveDoc().settings, narrator: false } });
     s.n.voice('avatar.ui.make')();
     const t = battle();
     s.c.route.value = { id: 'battle', battle: t.b };
     await flush();
     expect(s.loads()).toBe(0);
+    s.n.dispose();
+  });
+
+  it('the voices switched on in the middle of a battle: its next prompts are read', async () => {
+    const save = fakeSaveDoc();
+    const s = playingStub({ ...save, settings: { ...save.settings, narrator: false } });
+    const t = battle();
+    const set = (narrator: boolean): void => void (s.c.save.value = { ...s.c.save.value!, settings: { ...s.c.save.value!.settings, narrator } });
+    s.c.route.value = { id: 'battle', battle: t.b };
+    await flush();
+    t.show('m1.sendBonker', 'tutorial.m1.sendBonker');
+    await flush();
+    expect(s.current()).toBeNull();
+    set(true);
+    await flush();
+    t.show('m1.pebbler', 'tutorial.m1.pebbler');
+    await flush();
+    expect(s.current()).toBe('en/tutorial.m1.pebbler');
+    // off again cuts it; on once more, the battle is not attached a second time (each prompt is logged once)
+    set(false);
+    expect(s.current()).toBeNull();
+    set(true);
+    await flush();
+    t.show('m1.killsEarnGold', 'tutorial.m1.killsEarnGold');
+    await flush();
+    expect(s.n.log()?.filter((e) => e.kind === 'prompt' && e.id === 'm1.killsEarnGold')).toHaveLength(1);
     s.n.dispose();
   });
 });
@@ -754,8 +780,8 @@ describe('one voice names a moment: the announcer stands down for the narrator (
     expect(held.size).toBe(0);
   });
 
-  it('does not hold "victory" once the first win is behind the player, or with the narrator off', () => {
-    for (const save of [{ ...fakeSaveDoc(), stats: { ...fakeSaveDoc().stats, wins: 1 } }, { ...fakeSaveDoc(), flags: { [momentFlag('firstVictory')]: true } }, { ...fakeSaveDoc(), settings: { ...fakeSaveDoc().settings, narrator: false } }]) {
+  it('does not hold "victory" once the first win is behind the player', () => {
+    for (const save of [{ ...fakeSaveDoc(), stats: { ...fakeSaveDoc().stats, wins: 1 } }, { ...fakeSaveDoc(), flags: { [momentFlag('firstVictory')]: true } }]) {
       const { audio, held } = holdingAudio();
       const c = controllerFor(save);
       const n = createNarration({ services: { audio, i18n, content }, controller: c, load: () => Promise.resolve(directorModule) });
@@ -763,6 +789,19 @@ describe('one voice names a moment: the announcer stands down for the narrator (
       expect(held.size).toBe(0);
       n.dispose();
     }
+  });
+
+  it('holds "victory" over a first win with the voices off too: switched on mid-battle, the narrator alone names it', async () => {
+    const { audio, held } = holdingAudio();
+    const c = controllerFor({ ...fakeSaveDoc(), settings: { ...fakeSaveDoc().settings, narrator: false } });
+    const n = createNarration({ services: { audio, i18n, content }, controller: c, load: () => Promise.resolve(directorModule) });
+    c.route.value = { id: 'battle', battle: battle({ mode: 'ladder', matchNumber: 9, script: null }).b };
+    expect(held.get('victory')).toBe(1);
+    c.save.value = { ...c.save.value!, settings: { ...c.save.value!.settings, narrator: true } };
+    expect(held.get('victory')).toBe(1);
+    c.route.value = { id: 'title', battle: null };
+    expect(held.size).toBe(0);
+    n.dispose();
   });
 
   it('holds "legendary" through a show whose NEW Legendary is the player\'s first, until the show ends', () => {
@@ -774,12 +813,11 @@ describe('one voice names a moment: the announcer stands down for the narrator (
     expect(held.get('legendary')).toBe(1);
     show.end();
     expect(held.size).toBe(0);
-    // not the first Legendary, said already, a copy, or the narrator off: the announcer says it
+    // not the first Legendary, said already, or a copy: the announcer says it
     for (const [rec, save] of [
       [record([{ card: a, isNew: true }]), owning([a, b])],
       [record([{ card: a, isNew: true }]), owning([a], { flags: { [momentFlag('firstLegendary')]: true } })],
       [record([{ card: a, isNew: false }]), owning([a])],
-      [record([{ card: a, isNew: true }]), owning([a], { settings: { ...fakeSaveDoc().settings, narrator: false } })],
     ] as const) {
       const other = n.capsule(rec, save);
       expect(held.size).toBe(0);

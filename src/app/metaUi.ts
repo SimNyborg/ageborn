@@ -438,7 +438,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     }
   });
 
-  // Settings apply at once (A9 #15): volumes and language now; graphics at the next battle view.
+  // Settings apply at once (A9 #15): volumes, the voice switch and language now; graphics at the next battle view.
   let appliedSettings: SaveDoc['settings'] | null = controller.save.peek()?.settings ?? null;
   const stopSettings = effect(() => {
     const st = controller.save.value?.settings;

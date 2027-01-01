@@ -1,11 +1,13 @@
 /**
  * The announcer's release switch (P7, the owner's voice B; docs/requests/p7-announcer-hooks.md). The announcer says
  * "three, two, one, fight" on the countdown, "victory" or "defeat" on the result's stinger and "legendary" on a
- * Legendary card's first walkout. It ships behind {@link ANNOUNCER_LIVE} until REVIEW and the owner have heard it at
- * its beats; `?dev=1&announcer=1` turns it on for one page (the dev server, serveTree pages and production builds
- * alike), as `visuals/levelMarks/switch.ts` does for the level marks.
+ * Legendary card's first walkout. {@link ANNOUNCER_LIVE} is on since 2027-01-01: the owner could not hear a voice in
+ * the game and asked for it. Should it have to go off again, `?dev=1&announcer=1` still turns it on for one page.
  *
- * Off, nothing changes for a player: no line is fetched or decoded and none is said. The countdown (`app/controller.ts`)
+ * Players have one switch for both voices, the narrator's and this one (Settings › Voices, `settings.narrator`):
+ * `app/boot.ts` passes it on (`WebAudioService.setAnnouncer`), at boot and whenever it changes.
+ *
+ * Off by either switch, no line is fetched or decoded and none is said. The countdown (`app/controller.ts`)
  * asks the service's `announcerOn` before it calls `announce`; the result's stinger (`render/battleView.ts`) and the
  * capsule's Legendary walkout (`capsule/plan.ts`) send the line as the cue `announce_<line>` through `play`, and the
  * service applies the same gate (the battle view's audio is wrapped for a live match's silent catch-up, and the show
@@ -27,8 +29,8 @@ function pageSearch(): string {
   return typeof s === 'string' ? s : '';
 }
 
-/** The release switch: false until REVIEW and the owner pass the lines at their beats. */
-export const ANNOUNCER_LIVE = false;
+/** The release switch: on for every player (the owner, 2027-01-01). */
+export const ANNOUNCER_LIVE = true;
 
 /** The dev override in a page's query: `?dev=1&announcer=1` turns the announcer on for that page. */
 export function announcerOverride(search: string): boolean {
