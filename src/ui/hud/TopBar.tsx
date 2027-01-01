@@ -203,8 +203,8 @@ function FoeSeenList(p: { c: HudCtx }) {
   const research = (c.m.foe.research?.owned ?? []).flatMap((id) => picks.filter((x) => x.id === id));
   return (
     <div class="hud-dropdown hud-foe-drop" data-testid="hud-scouted-list">
-      {/* "Cards the AI has played"; "Cards they have played" for the online player of Home's Battle. */}
-      <div class="hud-dropdown-title">{c.t(c.config.sides[c.side === 0 ? 1 : 0].online ? 'hud.scoutedTitleOnline' : 'hud.scoutedTitle')}</div>
+      {/* One name for the list everywhere: the block's label, this title and Pause (R7 screens review, finding 4). */}
+      <div class="hud-dropdown-title">{c.t('hud.scoutedTitle')}</div>
       {list.length === 0 ? <div class="hud-dropdown-empty">{c.t('hud.scoutedNone')}</div> : <ul>{list.map((card) => <ScoutedItem key={card} c={c} card={card} />)}</ul>}
       {research.length > 0 ? (
         <>
