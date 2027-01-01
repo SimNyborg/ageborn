@@ -185,8 +185,11 @@ export interface SignatureTuning {
    * over its point across the last `diveDrawShare` of the telegraph, back over `diveReturnMs` after the strike (view
    * only: the sim x, the minimap and the camera keep the plane where the sim has it). `sandCovers`: the Cover cards
    * whose glance is sand (it needs the drop-3 Cover on the card, so the live Sandbag Carrier glances as before).
+   * `overrunRigs`: what the drop-3 Overrun troops run a troop over with (the Mammoth's feet are drop 2's); for at
+   * least `rideMs` from each pass, and until it is clear of the body (`rideMaxMs` at most), such a troop is drawn over
+   * the ones it runs down, and they go down behind it.
    */
-  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[] };
+  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[]; overrunRigs: Record<string, 'blade' | 'board'>; rideMs: number; rideMaxMs: number };
 }
 
 export const SIGNATURE_DEFAULTS: SignatureTuning = {
@@ -216,7 +219,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   clinkSound: 'armour_clink',
   clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, surfaceReturnMs: 300, backstepEchelonPct: 75, backstepSpreadLu: 18 },
-  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
+  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'], overrunRigs: { bulldozer: 'blade', void_skimmer: 'board' }, rideMs: 420, rideMaxMs: 2400 },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -398,6 +401,8 @@ export class SignatureState {
   readonly tunnels = new Map<number, { phase: TunnelPhase; tick: number }>();
   /** Troops an Overrun troop ran over: they tumble aside (view only), with the tick and the trampler. */
   readonly tumbles = new Map<number, { tick: number; by: number }>();
+  /** Overrun troops, with the tick of their last trample and whom it ran down (drop 3 draws its rigs over whom they run down). */
+  readonly rides = new Map<number, { tick: number; over: number }>();
   /** Rampage stacks by troop, with the tick of the last stack gained. */
   readonly rampage = new Map<number, { stacks: number; tick: number }>();
   /** Spotted shots in flight (Spotting). */
@@ -466,6 +471,7 @@ export class SignatureState {
 
   trampled(id: number, by: number, tick: number): void {
     this.tumbles.set(id, { tick, by });
+    this.rides.set(by, { tick, over: id });
     this.kicks.add(by);
   }
 
@@ -614,6 +620,7 @@ export class SignatureState {
     this.burning.delete(id);
     this.tunnels.delete(id);
     this.tumbles.delete(id);
+    this.rides.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
     this.kicks.delete(id);
@@ -931,7 +938,8 @@ export class SignatureOverlay {
     // a quick shove out (the first third), then the slower recovery
     const k = v < 0.3 ? Math.sin((v / 0.3) * (Math.PI / 2)) : Math.cos(((v - 0.3) / 0.7) * (Math.PI / 2));
     const by = this.host.unit(tm.by);
-    const away = by && by.y > u.y + 0.5 ? -1 : 1;
+    // a drop-3 rig passes in front (`ridesOver`), so whom it runs down always goes away from the viewer
+    const away = by && (by.y > u.y + 0.5 || this.rigOf(by)) ? -1 : 1;
     const reduce = this.host.motion().reduce;
     if (!reduce) {
       const run = by ? facingOf(by.side) : -facingOf(u.side);
@@ -939,6 +947,27 @@ export class SignatureOverlay {
       this.tilted.add(u.id);
     }
     return { dy: away * d2.tumbleLu * k * (reduce ? 0.5 : 1), duck: k };
+  }
+
+  /** What a drop-3 Overrun troop runs troops over with (undefined: no Overrun, or the Mammoth's feet). */
+  private rigOf(u: SigUnit): 'blade' | 'board' | undefined {
+    const rig = u.def ? this.tuning.drop3.overrunRigs[u.def.id] : undefined;
+    return rig && abilityOf(u.def, 'overrun') ? rig : undefined;
+  }
+
+  /** Is this drop-3 Overrun troop running a troop down now (the view draws it in front of everyone it passes)? */
+  ridesOver(u: SigUnit): boolean {
+    const r = this.state.rides.get(u.id);
+    if (!r) return false;
+    if (this.rigOf(u) === undefined) return false;
+    const d3 = this.tuning.drop3;
+    const ms = (this.host.tick() - r.tick + this.host.alpha()) * 50;
+    if (ms < d3.rideMs) return true;
+    // a slow blade is still driving over its victim: it stays in front until it is clear of the body
+    const v = ms < d3.rideMaxMs ? this.host.unit(r.over) : undefined;
+    if (v && !v.dying && (u.x - v.x) * facingOf(u.side) < (u.sizeLu + v.sizeLu) * 0.7) return true;
+    this.state.rides.delete(u.id);
+    return false;
   }
 
   /** Is this unit charging now (the view leans or swaps its walk)? */

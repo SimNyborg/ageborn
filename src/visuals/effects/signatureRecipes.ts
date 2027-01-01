@@ -2758,7 +2758,23 @@ part('fx.sig.p.primed', [
 /** A screen's glass (10 x 10 lu, rounded), white, tinted and scaled per use: a hardlight screen's flicker and dead glass. */
 part('fx.sig.p.glass', [{ d: rrect(-5, -5, 10, 10, 1.4), zone: 'white', line: 0, shade: false, light: false }]);
 
-export const SIGNATURE_PARTS_3: readonly string[] = ['fx.sig.p.charge', 'fx.sig.p.panel', 'fx.sig.p.zap', 'fx.sig.p.dash', 'fx.sig.p.strip', 'fx.sig.p.shade', 'fx.sig.p.shadeSoft', 'fx.sig.p.primed', 'fx.sig.p.glass'];
+/** Repair (the Repair Drone, drop 3): a fat open spanner, 26 lu long, its jaw up; the heals' pale mint in an ink rim. */
+part('fx.sig.p.spanner', [
+  { d: poly([-3.2, 13, 3.2, 13, 3.2, -1, 8.4, -5, 8.4, -13, 3.6, -15, 3.6, -8.4, -3.6, -8.4, -3.6, -15, -8.4, -13, -8.4, -5, -3.2, -1]), zone: '#1E2B2A', line: 5, shade: false, light: false },
+  { d: poly([-3.2, 13, 3.2, 13, 3.2, -1, 8.4, -5, 8.4, -13, 3.6, -15, 3.6, -8.4, -3.6, -8.4, -3.6, -15, -8.4, -13, -8.4, -5, -3.2, -1]), zone: '#E6FBEF', line: 0, shade: false, light: false },
+  { d: poly([-1.1, 10.4, 1.1, 10.4, 1.1, -0.6, -1.1, -0.6]), zone: '#9AA6A8', line: 0, shade: false, light: false },
+]);
+/** Mend (the Tendril Nurse, drop 3): a tendril's curl with two leaves, 26 lu tall, rooted at its foot (the origin). */
+part('fx.sig.p.sprout', [
+  { d: join(limb(0, 0, 3.4, 0, -20, 2.4), arcBand(-4.6, -20, 3.2, 5.8, -180, 0)), zone: '#1E2B2A', line: 4, shade: false, light: false },
+  { d: blob([0, -7, 5, -14, 13, -15, 12, -8, 6, -4], 0.8), zone: '#1E2B2A', line: 4, shade: false, light: false },
+  { d: blob([0, -4, -5, -10, -13, -10, -12, -4, -6, -0.5], 0.8), zone: '#1E2B2A', line: 4, shade: false, light: false },
+  { d: join(limb(0, 0, 3.4, 0, -20, 2.4), arcBand(-4.6, -20, 3.2, 5.8, -180, 0)), zone: '#DDF3DF', line: 1.8, shade: false, light: false },
+  { d: blob([0, -7, 5, -14, 13, -15, 12, -8, 6, -4], 0.8), zone: '#CDEFD2', line: 1.8, shade: false },
+  { d: blob([0, -4, -5, -10, -13, -10, -12, -4, -6, -0.5], 0.8), zone: '#CDEFD2', line: 1.8, shade: false },
+]);
+
+export const SIGNATURE_PARTS_3: readonly string[] = ['fx.sig.p.charge', 'fx.sig.p.panel', 'fx.sig.p.zap', 'fx.sig.p.dash', 'fx.sig.p.strip', 'fx.sig.p.shade', 'fx.sig.p.shadeSoft', 'fx.sig.p.primed', 'fx.sig.p.glass', 'fx.sig.p.spanner', 'fx.sig.p.sprout'];
 
 /** The most parts a face is drawn as (its glass, a blade or an arm splitting it, the lit rim's and highlight's parts). */
 export const GLASS_MAX_PARTS = 8;
@@ -2784,6 +2800,8 @@ export const SIGNATURE_FX_IDS_3 = [
   'fx.hardlight_on',
   'fx.emp_switch',
   'fx.primed',
+  'fx.overrun_kick',
+  'fx.mend',
 ] as const;
 
 /**
@@ -2808,6 +2826,8 @@ const DROP3_FX_HEADS: readonly (readonly [id: (typeof SIGNATURE_FX_IDS_3)[number
   ['fx.hardlight_on', 300, false],
   ['fx.emp_switch', 300, false],
   ['fx.primed', 600_000, true],
+  ['fx.overrun_kick', 480, false],
+  ['fx.mend', 760, false],
 ];
 
 /**

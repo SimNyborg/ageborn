@@ -103,6 +103,8 @@ const SLOW_MARK_RENEW_TICKS = 10;
 const BRACE_GAP_TICKS = 24;
 /** A silent healer's heal gesture (its attack clip, 0.8 s) starts at most every 1.2 s, not every 0.5 s pulse. */
 export const HEAL_GESTURE_GAP_TICKS = 24;
+/** Repair and Mend (drop 3): their tool shows on a healed body at most once in this many ticks (1 s). */
+const MEND_SHOW_TICKS = 20;
 /** Where the heal gesture's impact frame lands (about the Repair Drone sheet's natural 0.29 s). */
 export const HEAL_GESTURE_IMPACT_MS = 300;
 /** Semitones per Last Base Standing escalation step (Siege I-III, Crumble I-II...): the horn climbs. */
@@ -358,6 +360,10 @@ export class EventMapper {
    * as the heal gesture (`healGesture`).
    */
   private readonly silentHealerCards = new Map<CardId, number>();
+  /** Drop 3's tagged healers (Repair, Mend): whom each heals and its radius (lu). Empty on live and drops 1-2. */
+  private readonly taggedHealers = new Map<CardId, { tags: readonly string[]; radius: number }>();
+  /** Per healed unit, when its last Repair or Mend showed (one a second on a body, whatever the pulse). */
+  private readonly mendShownAt = new Map<number, number>();
   /** Per silent healer, the tick its last heal gesture started. */
   private readonly healGestureAt = new Map<number, number>();
   /** The live units of the current `map` call, when the view passes them (the heal gesture looks for healers). */
@@ -408,6 +414,7 @@ export class EventMapper {
     for (const def of Object.values(o.content.units)) {
       const heal = def.attacks.length === 0 ? def.abilities.find((ab) => ab.kind === 'heal') : undefined;
       if (heal?.kind === 'heal') this.silentHealerCards.set(def.id, heal.radius);
+      for (const ab of def.abilities) if (ab.kind === 'heal' && ab.tags) this.taggedHealers.set(def.id, { tags: ab.tags, radius: ab.radius });
     }
   }
 
@@ -839,7 +846,9 @@ export class EventMapper {
         return;
       }
       case 'healed': {
-        this.rule('heal', { at: { k: 'unit', id: ev.id, part: 'head' }, follow: true }, out);
+        const mend = this.mendOf(ev.id, unit);
+        if (!mend) this.rule('heal', { at: { k: 'unit', id: ev.id, part: 'head' }, follow: true }, out);
+        else this.sigMend(ev.id, mend, unit, out);
         out.push({ a: 'number', kind: 'heal', value: ev.amount / 100, at: { k: 'unit', id: ev.id, part: 'head' }, important: false, key: `h${ev.id}` });
         this.healGesture(ev.id, unit, out);
         return;
@@ -1646,7 +1655,38 @@ export class EventMapper {
     this.sig.trampled(ev.id, ev.by, ev.tick);
     const by = unit(ev.by);
     const run = by ? dirOf(by.side) : dirOf(v.side) === 1 ? -1 : 1;
-    this.rule('sig.trample', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: run, size: SIZE_CODE[bodySizeOf(this.content.units[v.card])] }, x: v.x, gapKey: String(ev.by) }, out);
+    const size = SIZE_CODE[bodySizeOf(this.content.units[v.card])];
+    // drop 3's rigs (a blade, a board) leave no hoof-print: their own kick, on the body
+    const rig = by && this.content.units[by.card]?.abilities.some((a) => a.kind === 'overrun') ? signatureTuning(this.feel).drop3.overrunRigs[by.card] : undefined;
+    this.rule(rig ? 'sig.trample.rig' : 'sig.trample', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: run, size, ...(rig ? { rig: rig === 'board' ? 1 : 0 } : {}) }, x: v.x, gapKey: String(ev.by) }, out);
+  }
+
+  /** Drop 3: which tagged healer heals this unit (the nearest of its side that may), or null: a plain heal. */
+  private mendOf(healedId: number, unit: (id: number) => UnitInfo | undefined): 'repair' | 'mend' | null {
+    if (this.taggedHealers.size === 0 || !this.liveUnits) return null;
+    const target = unit(healedId);
+    const tags = target ? this.content.units[target.card]?.tags : undefined;
+    if (!target || !tags) return null;
+    let best: 'repair' | 'mend' | null = null;
+    let bestD = Infinity;
+    for (const [id, u] of this.liveUnits()) {
+      const h = id !== healedId && u.side === target.side ? this.taggedHealers.get(u.card) : undefined;
+      if (!h || !h.tags.some((t) => (tags as readonly string[]).includes(t))) continue;
+      const d = Math.abs(u.x - target.x);
+      if (d > h.radius || d >= bestD) continue;
+      bestD = d;
+      best = h.tags.includes('bio') ? 'mend' : 'repair';
+    }
+    return best;
+  }
+
+  /** Repair or Mend at work on a body: its tool on the body once a second; the pulses between show their number. */
+  private sigMend(id: number, kind: 'repair' | 'mend', unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const last = this.mendShownAt.get(id);
+    if (last !== undefined && this.tick - last < MEND_SHOW_TICKS) return;
+    if (this.mendShownAt.size > 256) this.mendShownAt.clear();
+    this.mendShownAt.set(id, this.tick);
+    this.rule('heal.tagged', { at: { k: 'unit', id, part: 'hit' }, follow: true, opts: { bio: kind === 'mend' ? 1 : 0, dir: dirOf(unit(id)?.side ?? 0) } }, out);
   }
 
   // ------------------------------------------------------------------------------------------
