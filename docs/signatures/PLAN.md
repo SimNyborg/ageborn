@@ -231,53 +231,55 @@ words. Exit: the owner says go, or the owner's changes go back to R1 or R2.
 **R4. The switch-on commit** (the lead's, one commit on `sig`, merged to `main` by the orchestrator; the Pages deploy
 ships it). Rewritten as exact steps by DROP1-RECHECK's R4-PREP (2027-01-01, `docs/reports/cloud-drop1-recheck.md`,
 "R4-PREP"): everything else the switch-on needs is already on the tree behind the switch, so the commit changes two
-constants, the version, one generated file and the pins in step 5. The dry run of these steps on drop1-recheck left only
-step 5's pins and step 6's four readings failing.
+constants, the version, the generated files and the pins in step 5. The rehearsal of these steps on drop1-recheck
+(round 2) left only step 5's pins failing. The War Path's drop-against-live table on SIM 10.1.0 is in the report (14 of
+15 levels within ±10; Stone L4 easier); R4 needs no new War Path run unless content moved since.
 
-1. **Start from green.** A checkout of the tree REVIEW passed, with `main-ipy06f` merged: `npm ci`, `npm run typecheck`,
-   `npm run lint`, `npx vitest run`, all green with `LIVE_SIGNATURE_DROP` 0.
+1. **Start from green, and record the smoke table's first half.** A checkout of the tree REVIEW passed, with
+   `main-ipy06f` merged: `npm ci`, `npm run typecheck`, `npm run lint`, `npx vitest run`, all green with
+   `LIVE_SIGNATURE_DROP` 0. Every counter matrix must be fresh before the switch:
+   `for a in "" "--signatures 0" "--signatures 2" "--merge15 --signatures 2" "--shogun --signatures 2"; do npx tsx
+   tools/counters.ts $a --check; done` prints no stale file (a stale one is a content change of its own: regenerate it in
+   a commit before R4, never in it). Then the smoke table's first half: `npx tsx tools/sim-cli.ts balance --signatures 1
+   --cards torch_runner,woolly_rhino --card-format w1.stone --no-mirror --no-scenarios --matches 60 --out /tmp/pre
+   --no-gate`.
 2. **The constants** (`src/content/raw/signatures/index.ts`):
    - `export const LIVE_SIGNATURE_DROP = 1;`
    - `export const LIVE_OVERLAYS: readonly SignatureOverlay[] = [drop1];` with `import { drop1 } from './drop1';` next to
      the file's other imports. Without this line every test file fails at import ("Unknown signature drop 1").
 3. **The version** (`src/sim/replay.ts`): `export const SIM_VERSION = '11.0.0';`. Stored replays then read "Recorded on
    an older build" (D8: the hash and the version differ); nothing else reads the version.
-4. **The generated files** (the counter input hash carries `SIM_VERSION`, so every matrix goes stale):
-   - `npx tsx tools/counters.ts` (about 2.5 minutes): `counters.json` becomes drop 1's matrix.
-   - `npx tsx tools/counters.ts --signatures 2`, `--merge15 --signatures 2` and `--shogun --signatures 2`: the later
-     drops' files, then `for a in "" "--signatures 2" "--merge15 --signatures 2" "--shogun --signatures 2"; do npx tsx
-     tools/counters.ts $a --check; done` prints no stale file.
-   - `counters.sig1.json` stays as it is: no build reads it while drop 1 is live (`counterFileFor` reads only drops
-     above the live one), and its two tests run only while drop 1 is above live. Its removal, with its import in
+4. **The generated files.** The counter input hash carries `SIM_VERSION`, so every matrix goes stale at 11.0.0 by its
+   hash alone:
+   `for a in "" "--signatures 0" "--signatures 2" "--merge15 --signatures 2" "--shogun --signatures 2"; do npx tsx
+   tools/counters.ts $a & done; wait` (about 15 minutes on 4 cores), then the `--check` loop of step 1 prints no stale
+   file.
+   - `counters.json` becomes drop 1's matrix; `counters.sig0.json` stays drop 0's own (`contentFor({ signatures: 0 })`
+     and the tools' "before the drop" read it; `counterFileFor` throws for a drop below the live one without a file).
+     Both are mandatory.
+   - `counters.sig1.json` stays as it is: no build reads it while drop 1 is live (`counterFileFor` reads only drops above
+     the live one), and its two tests run only while drop 1 is above live. Its removal, with its import in
      `src/content/drops.ts`, is a cleanup commit after the switch-on.
-   - Optional, to keep drop 0 measurable with its own matrix: `npx tsx tools/counters.ts --signatures 0` writes
-     `counters.sig0.json`; register it as `0:` in `SIGNATURE_COUNTERS` (`src/content/drops.ts`). Without it
-     `contentFor({ signatures: 0 })` compiles with the live (drop 1) matrix.
    - Goldens 01-19 need no re-record: their files keep the version they were recorded on (01-18 read 10.0.0 today) and
-     the golden test compares the play, not the version string. Run `npx vitest run src/sim/test/golden.test.ts` to
-     confirm.
-5. **The pins that move** (each takes the new value the failing test prints; nothing else may fail):
-   - live content hash `ae96420f` → drop 1's (`d4973043` on today's tree): `src/content/test/signatures.test.ts` (its
-     switch block: the constant, the live hash, "compiles the live content from the live tables", "contentFor the live
-     drop is `content`"), `merge15.test.ts` (2), `shogun.test.ts`, `signatures.drop3.test.ts`, `upgradePaths.test.ts`
-     (the default overlay's hash).
-   - the recorded live matches: `src/ai/test/signatures.live.test.ts` (10 matches and the fuzz case),
-     `src/ai/test/signatures3.identity.test.ts` (drop 0's Future match now plays drop 1), `src/tutorial/test/ui3Inert.test.ts`
-     (2), `src/render/test/signatures3.hash.test.ts` (live and liveReachOff).
-6. **The four readings** (the dry run's, in the report): `src/tutorial/test/retime.test.ts` (match 1 is about 12 s
-   longer on drop 1; its beats keep their order, and `MATCH1_TIMING` takes the measured times if the lead accepts them),
-   `src/ai/test/paths.test.ts` and `tools/test/lead.test.ts` (prototypes behind their own switches: their owners
-   re-read them on drop 1), `src/app/test/modesReplay.test.ts` (a Standard War runs past the test's 12-minute budget on
-   drop 1: raise the budget).
-7. **Checks before the commit:** `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run test:e2e` (the onboarding
-   spec plays matches 1 and 2 on drop 1: green in the dry run), `npm run build`.
-8. **A smoke table that matches the drop's:** before step 2, `npx tsx tools/sim-cli.ts balance --signatures 1 --cards
-   torch_runner,crossbowman --card-format w1.stone --no-mirror --no-scenarios --matches 60 --out /tmp/pre --no-gate`;
-   after step 4 the same command without `--signatures 1` into `/tmp/post`. The two `balance.json` files match except
-   `createdAt`, `durationMs` and `avgMatchMs` (the content hash is the same; only the version string moved).
-   Not run end to end yet: the dry run used the same batch to prove the tree byte-identical at 0. The War Path's
-   drop-against-live table on SIM 10.1.0 is in the report (14 of 15 levels within ±10; Stone L4 easier); R4 needs no new
-   War Path run unless content moved since.
+     the golden test compares the play, not the version string. `npx vitest run src/sim/test/golden.test.ts` confirms.
+5. **The pins that move** (each takes the value the failing test prints; nothing else may fail): the live content hash
+   `ae96420f` → drop 1's (`d4973043` on today's tree) in `src/content/test/signatures.test.ts` ("keeps the live content
+   hash": `LIVE_HASH`; "is off": the constant, which R4 now expects at 1), `merge15.test.ts` ("leaves the live, drop 1
+   and drop 2 content hashes"), `shogun.test.ts`, `signatures.drop3.test.ts` (`PINS`' live line), `upgradePaths.test.ts`
+   (the default overlay's hash); and the live match recordings that play the live content: `src/tutorial/test/ui3Inert.test.ts`
+   (2) and `src/render/test/signatures3.hash.test.ts` (live and liveReachOff). The recorded drop-0 matches
+   (`src/ai/test/signatures.live.test.ts`, `signatures3.identity.test.ts`) do not move: they play drop 0 by name on its
+   own matrix.
+6. **Nothing to read by judgement.** Match 1's drop-1 beat times are in `MATCH1_TIMING_DROP1` (accepted 2027-01-01); the
+   paths and lead prototypes' tests read drop 0 by name until their owners read drop 1; `modesReplay.test.ts` gives its
+   Standard War 20 minutes.
+7. **Checks before the commit:** `npm run typecheck`, `npm run lint`, `npx vitest run` (green after step 5),
+   `npx playwright test tests/e2e/onboarding.spec.ts tests/e2e/boot.spec.ts tests/e2e/determinism.spec.ts --project
+   chromium --trace off` (matches 1 and 2 on drop 1, the boot, the replay determinism; the whole e2e suite is 688
+   Chromium tests and runs in CI), `npm run build`.
+8. **The smoke table's second half:** the command of step 1 without `--signatures 1`, into `/tmp/post`. The two
+   `balance.json` files hold the same results; they differ only in `createdAt`, `durationMs`, `avgMatchMs`, `title` and
+   `params.signatures` (the content hash is the same; only the version string moved).
 9. **In the browser** (`npm run play`, http://localhost:4173/ageborn/, 844 × 390 and 1280 × 720): a fresh save plays
    match 1 and match 2 (the Bonker staggers), the Stone, Bronze and Medieval cards show their chips and Strong and Weak
    lines in the card detail, Stone L2 shows the War Path tip, the Legion is in no tray, Collection or capsule, the drop's
