@@ -8231,3 +8231,56 @@ Behind `SHOGUN_LIVE`; main-ipy06f merged first, with A2.7 (SIM_VERSION 10.1.0).
   only from the content it plays, so the non-Samurai builds see no change: the parity batch is identical.
 - **Rulings 2 and 4 wait for A2.7's order** (the matrix with the re-duel proof, the lane rows with the level-up row,
   the G7 diagnostics and the Reed Beds decision, the Bearer for G4, G2 and G3, the cut-bait rows, the Home snares).
+
+## Item 15: push 40's FIX, and A2.7's list items 1-6 (MERGE15, push 41, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first (a7cbcc1e). Question numbers are the report's 1-4 (push 40's entry).
+
+- **The Rice Steward's Weak line (finding 1):** "Fire pots and long bows over the porters, and a sweep they only make
+  wider: the War Kite, the Far Shot and the Banner Taker." Ruling 3's "the copy names the cards only" meant these three
+  cards and no Powder Pots or back-banner flavour, not a line without a reason; push 40's entry read it the second way.
+- **Push 40's entry names the wrong table (finding 3):** "4.7's table" there is the A18.17.18 roster in "DESIGN text to
+  add"; 4.7 (the counter web against the neighbours) has no Steward row and did not change.
+- **Doc nits (findings 2, 4, 6):** 4.6's Summon row pairs each counter with its reason; 4.1's Steward note gives the
+  numbers and the reason for the third name; the report's "What remains" bullet is current. The sh2 pin is kept once
+  (finding 5).
+- **War Cry (finding 7):** 262 HP restores five hits only against a Spear one card level up; four War-Cried
+  equal-level hits fell a Teppo up to 285 HP, so covering it would take 286. No War Cry lane row (the review's ruling).
+- **A2.7 item 1, the matrices.** `counters.m15.sig2.json` (m15-sig2-58dcc875) and `counters.shogun.sig2.json`
+  regenerated on SIM_VERSION 10.1.0. `tools/retargetReduel.ts <old-dir> --item15` re-duels every moved pair with
+  `battle.reachRetarget` on and off: merged 180 of 180 both ways (unchanged sample 132 of 132), Samurai 206 of 206
+  (166 of 166). The merged matrix moves 4 of the parity batch's 100 matches (Full War with Warp Strike, merged drops 2
+  and 3, behind `MERGE15_LIVE`): the bot's counter picks read the new cells. With main's matrix copied in, 100 of 100
+  are identical, so nothing else moved.
+- **Item 2, the lane rows (240 matches a row), and the level-up row.** `exploits --lane-level-up` (off by default, so
+  A2.6's gate is unchanged) adds mono Anti-heavy against a mono Heavy one card level up. w1.shogun: mono Heavy vs tier
+  VII 26.3% [21.1, 32.2], mono Anti-heavy 83.3% [78.1, 87.5], one level up 92.5% [88.5, 95.2]. The Teppo stays at 250
+  HP: the 262 HP rule does not fire. Reported, outside item 15: the level-up row fails in w1.gunpowder (13.8% [10.0,
+  18.7]; equal level 75.4%); every other age passes it (73.8-100%).
+- **Item 3, the G7 diagnostics** (w1.shogun unless named, tier V Balanced, L7, 2,000 matches; the empty-slot rows ran
+  with a scratch change to `tools/lib/plans.ts` that empties the slot in the test plan, not committed):
+  - War Fan vs Reed Beds **+30.3 [28.7, 32.0]**; with `draw.off` **+34.3 [32.7, 35.8]**, so its value is not the Draw.
+  - An empty Field slot vs Reed Beds **+0.2 [-0.8, 1.1]**: after A2.7 Reed Beds still reads as an empty slot.
+  - For scale, an empty slot against a working starter: Knights' Charge (w1.medieval) **-24.1 [-25.9, -22.3]**,
+    Paratroopers (w1.modern) **-29.0 [-30.7, -27.3]**.
+  - **The Reed Beds decision, as ruled (first the cast rule, then the landing point): neither fixes it.** The bot casts
+    Reed Beds 1,831 times in 2,000 matches against 7,021 for Paratroopers, because its value (one Foot Samurai, 50
+    gold, ×1.5 for the ready cut) is under half its 150 gold and tier V's bar is 1.2. Forcing every cast makes it worse:
+    the empty slot then beats it by +14.3 [12.4, 16.3]. Landing points, with the bot's rule and forced: beyondFront 0
+    +1.6 and +12.3; 300 +1.4 and +19.9 (150 today: +0.2 and +14.3). The levers left are price and count, and each
+    breaks the lane gate again under A2.7 (mono Heavy vs VII / mono Anti-heavy / one level up): two samurai at 150:
+    Reed Beds worth +14.2 [12.3, 16.0] over an empty slot, lane 78.8% / 11.3% / 0.0%; one at 75: +5.8, lane 83.1% /
+    47.9% / 52.9%; one at 100: -0.2, lane 77.3% / 60.0% / 48.8% (the price and count rows ran on the Bearer of before
+    item 5). Nothing is changed; question 1 of push 41's report brings it back.
+- **Item 4:** nothing in item 3 changed content, so the lane rows stand as item 2 read them.
+- **Item 5, the Bamboo Bearer (ruling 2): 360 HP and 16 per 1.0 s** (was 265 and 22; cost 50 and reach 18 kept).
+  G4 Foot Samurai × Bamboo Bearer 0.944 → **0.762**; no Samurai pair is above 0.92 (the highest: Whistle Archer ×
+  Province Breaker 0.850). Sweep (G4 r): 300/19 0.952, 330/18 0.924, 340/16 pass, 345/17 0.861, 360/16 0.762, 380/15,
+  400/14 and 450/13 pass; 360/16 is the closest to today's HP × damage (5,760 against 5,830) inside the passing
+  range. Its rows (200 matches, against today's Bearer): cover_ball vs VII 10.8% (4.3%; ≤ 45%), at the Final Bell
+  15% (6%; ≤ 19%); formation_ball 25.3% (25.5%); draw_hold vs VII 5.8% (2.5%; ≤ 8.0% against the flag ball);
+  mono_draw 29.5% (29.5%); the bait check passes (100% unspoiled in the bait arm), its gain +12.5 with the cut
+  against +8.3 without (today +8.5 and +5.0); lane rows unchanged. sh2 7c714c7a → 7dd9021b, sh3 dcb51c1a → cf133821.
+- **Item 6, G2 and G3 with scenarios, on the final matrix:** G2 58 of 59 (the Rice Steward's rows pass, and the Bearer's
+  three, judged by G6's breaker cut; Castle Lord ← Gate Mallet is the one left), G3 19 of 20 (the Pike Pair).
+- Items 7 (the cut-bait gain bar, firing and strength rows) and 8 (the Home snares) come next.
