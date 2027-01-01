@@ -2587,6 +2587,27 @@ export class BattleView {
     return v ? this.contactPoint(v, c.from, c.dir) : this.anchor({ k: 'unit', id, part: 'hit' });
   }
 
+  /**
+   * DROP2-TELLS: a melee unit's own weapon tip now: along the lane its impact-frame reach less the lunge taken back, at
+   * the height its art holds the tool (the muzzle anchor); null for a unit with neither a reach nor a muzzle.
+   */
+  private weaponTip(id: number): Pt | null {
+    const att = this.units.get(id);
+    if (!att) return null;
+    const f = facingOf(att.side);
+    const m = att.view.anchors.muzzle;
+    const r = att.melee ? att.reach : null;
+    const muzzle = m.x !== 0 || m.y !== 0;
+    if (!r && !muzzle) return null;
+    // along the lane: the measured reach's tip (the impact frame's, less the lunge taken back); without one, the muzzle
+    // anchor's x, which the art places at the tool's far end
+    const x = r ? att.drawX + f * (r.tipLu - att.compSent * Math.max(0, r.lungeLu)) : att.drawX + f * m.x * 0.6;
+    // its height: the muzzle anchor, where the art holds the tool (the Steam Driller's drill at chest height; the
+    // impact frame's tip height sits low on a thrust, which drew the bit at the ground line), else the reach's
+    const y = muzzle ? att.y + m.y : att.y - (r?.tipYLu ?? -att.view.anchors.hitCenter.y);
+    return { x, y };
+  }
+
   private contactPoint(v: UnitEntry, from: number | undefined, dir: 1 | -1 | undefined): Pt {
     const an = v.view.anchors;
     const fv = facingOf(v.side);
@@ -2824,7 +2845,8 @@ export class BattleView {
         return;
       case 'fx': {
         // A5: a blow's effects play where it lands on the victim's drawn body
-        const at = a.contact && a.at.k === 'unit' ? this.contactAt(a.at.id, a.contact) : this.anchor(a.at);
+        const tipOf = a.contact?.tip && a.contact.from !== undefined ? this.weaponTip(a.contact.from) : null;
+        const at = tipOf ?? (a.contact && a.at.k === 'unit' ? this.contactAt(a.at.id, a.contact) : this.anchor(a.at));
         // Off-screen particles are not emitted (A17.7); zones and strikes still show when they matter.
         if (!this.nearView(at.x) && a.at.k !== 'base' && a.opts?.['durationMs'] === undefined) return;
         const handles: ParticleHandle[] = [];
@@ -2840,7 +2862,8 @@ export class BattleView {
           out: handles,
         });
         // a contact point (A5: an arrow stuck where it hit) follows the body at its offset from the anchor
-        if (a.follow && a.at.k === 'unit') this.follow(handles, a.at.id, a.at.part ?? 'hit', a.contact ? this.anchor(a.at) : at);
+        if (a.follow && tipOf && a.contact?.from !== undefined) this.follow(handles, a.contact.from, 'hit', this.anchor({ k: 'unit', id: a.contact.from, part: 'hit' }));
+        else if (a.follow && a.at.k === 'unit') this.follow(handles, a.at.id, a.at.part ?? 'hit', a.contact ? this.anchor(a.at) : at);
         // F1: over the bars and the glyphs (the pool returns the view to its own layer on its next emit)
         if (a.over) for (const h of handles) this.layers.bars.addChild(h.view.root);
         return;

@@ -100,6 +100,24 @@ export const REAL_SCENES: Record<string, RealScene> = {
     placements: [...file(0, 0, 'belly_bowman', 2, 700, 30), [0, 0, 'hoplite', 860], ...file(0, 1, 'hoplite', 2, 860)],
     ticks: 500,
   },
+  'r.mantlet': {
+    title: 'Real (drop 2): two Iron Mantlets lock a Shield Wall over Carbineers under fire, and break when Riveters close (the plate band)',
+    format: 'w1.industrial',
+    placements: [...file(0, 0, 'iron_mantlet', 2, 880, 26), ...file(0, 0, 'carbineer', 2, 800), ...file(0, 1, 'carbineer', 2, 780), ...file(140, 1, 'riveter', 3, 900)],
+    ticks: 700,
+  },
+  'r.driller': {
+    title: 'Real (drop 2): a Steam Driller runs a Focus on a Riveter, then a Steam Tractor comes in (the bit on the drill, the reset at the pip)',
+    format: 'w1.industrial',
+    placements: [[0, 0, 'steam_driller', 880], [0, 1, 'riveter', 900], [120, 1, 'steam_tractor', 960]],
+    ticks: 600,
+  },
+  'r.marshal': {
+    title: 'Real (drop 2): the Grand Marshal\'s War Cry over Fusiliers (the ring and its team rim, also in Lite)',
+    format: 'w1.gunpowder',
+    placements: [[0, 0, 'grand_marshal', 820], ...file(0, 0, 'fusilier', 3, 880), ...file(0, 1, 'fusilier', 3, 880)],
+    ticks: 500,
+  },
   'r.warcry': {
     title: 'Real: the Elk Chieftain\'s War Cry over Bonkers',
     format: 'w1.stone',

@@ -708,7 +708,13 @@ interface Shown {
   hi: number;
   front: number;
   on: boolean;
+  /** DROP2-TELLS: a plate Shield Wall's riveted band (drawn over the Cover zone it lies in). */
+  plate?: boolean;
 }
+
+/** DROP2-TELLS: a plate Shield Wall's band reaches this far past its end members (lu) and lies this far in front (lu). */
+const PLATE_BAND_REACH_LU = 24;
+const PLATE_BAND_FRONT_LU = 5;
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
 const BASE_AIM_Y = -44;
@@ -1440,13 +1446,16 @@ export class SignatureOverlay {
   private showFormation(f: SigFormation): Shown {
     const reduce = this.host.motion().reduce;
     const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-    const band = this.host.art.createEffect('fx.formation_band', o);
+    // DROP2-TELLS (drop-2 play review S3-3): a Shield Wall whose shields are all plate (the Iron Mantlet's) lays its
+    // own riveted band, so the wall reads as a wall when it forms and when it breaks
+    const plate = f.kind === 'shieldWall' && f.ids.length > 0 && f.ids.every((id) => shieldMatOf(this.host.unit(id)?.def, this.tuning) === SIG_MAT_CODE.metal);
+    const band = this.host.art.createEffect('fx.formation_band', plate ? { ...o, plate: 1 } : o);
     const glyph = this.host.art.createEffect('fx.formation_glyph', o);
     this.host.layers.ground.addChildAt(band.root, 0);
     this.host.layers.bars.addChild(glyph.root);
     band.playAt({ x: 0, y: 0 }, o);
     glyph.playAt({ x: 0, y: 0 }, o);
-    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false };
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false, ...(plate ? { plate: true } : {}) };
     this.shown.set(f.key, s);
     return s;
   }
@@ -1473,7 +1482,15 @@ export class SignatureOverlay {
     if (!on) return;
     // the band lies on the ground under the members' rows (its sprite is 100 lu long)
     s.band.root.position.set(mid, ySum / members.length + 1.5);
-    s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    // the riveted band lies over the wall's own Cover zone (made later, on the same layer), not under it
+    const gl = s.band.root.parent;
+    if (s.plate && gl && gl.children[gl.children.length - 1] !== s.band.root) gl.addChild(s.band.root);
+    if (s.plate) {
+      // the plate strip reaches 24 lu past the wall's end members both ways and lies a little in front of their feet,
+      // so it shows beside and below the bodies (a band only as wide as the line sat hidden under their boots)
+      s.band.root.position.set(mid, ySum / members.length + PLATE_BAND_FRONT_LU);
+      s.band.root.scale.set(Math.max(0.9, (hi - lo + 2 * PLATE_BAND_REACH_LU) / 100), 1);
+    } else s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
     s.band.update(gameDt);
     const front = members[0] as SigUnit;
     s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);

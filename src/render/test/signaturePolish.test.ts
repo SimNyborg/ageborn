@@ -247,3 +247,90 @@ describe('the HUD\'s Tunnel warning (drop2fix-hud-tells 1-2)', () => {
     expect(Object.values(D2.units).some((d) => d.abilities?.some((a) => a.kind === 'tunnel'))).toBe(true);
   });
 });
+
+describe('DROP2-TELLS (signature-polish review round 2)', () => {
+  const art = createArtProvider({ warn: () => {}, dpr: 1 });
+  const lit = (c: Container): Sprite[] => {
+    const out: Sprite[] = [];
+    for (const ch of c.children) {
+      if (ch instanceof Sprite) {
+        if (ch.visible && ch.alpha > 0.05) out.push(ch);
+      } else if (ch instanceof Container) out.push(...lit(ch));
+    }
+    return out;
+  };
+  const play = (layer: Container, id: string, o: Record<string, number>, x: number, y: number) => {
+    const e = art.createEffect(id, o);
+    layer.addChild(e.root);
+    e.playAt({ x, y }, o);
+    return e;
+  };
+
+  it('1: the broken pip starts where the live pip was last drawn, whatever the reset\'s own anchor', () => {
+    const layer = new Container();
+    const heat = play(layer, 'fx.focus_heat', { step: 5, dir: 1, durationMs: 400 }, 100, -60);
+    for (let t = 0; t < 600; t += 20) heat.update(20);
+    const live = (heat.root.children[0] as Container).children.filter((c) => c instanceof Sprite && c.visible).map((c) => ({ x: heat.root.x + c.x, y: heat.root.y + c.y }));
+    const livePip = live.reduce((a, b) => (b.y < a.y ? b : a));
+    // the reset lands 30 lu lower (another anchor): its pip still starts at the live pip's place
+    const reset = play(layer, 'fx.focus_heat', { step: 0, reset: 1, last: 5, dir: 1 }, 104, -30);
+    reset.update(1);
+    const pip = lit(reset.root).reduce((a, b) => (b.y < a.y ? b : a));
+    expect(reset.root.x + pip.x).toBeCloseTo(livePip.x, 0);
+    expect(reset.root.y + pip.y).toBeCloseTo(livePip.y, 0);
+    for (const e of [heat, reset]) e.destroy();
+  });
+
+  it('2: the heat and its reset sit on the Driller\'s own weapon tip and follow it', () => {
+    const m = mapper();
+    run(m, [swing(1)]);
+    const out = run(m, [swing(2)], T + 24);
+    const heat = out.find((a): a is Extract<ViewAction, { a: 'fx' }> => a.a === 'fx' && a.effectId === 'fx.focus_heat');
+    expect(heat?.contact).toEqual({ from: 1, tip: true });
+    expect(heat?.follow).toBe(true);
+    const reset = resets(run(m, [ev('statusApplied', { id: 1, kind: 'stun', ms: 1000, frozen: false })], T + 30));
+    expect(reset[0]?.contact).toEqual({ from: 1, tip: true });
+  });
+
+  it('3: the War Cry keeps its team rim in Lite', () => {
+    const tints = (o: Record<string, number>): number[] => {
+      const e = play(new Container(), 'fx.war_cry_ring', { side: 0, variant: 0, radius: 180, heightLu: 100, ...o }, 0, 0);
+      e.update(200);
+      const out = lit(e.root).map((x) => Number(x.tint));
+      e.destroy();
+      return out;
+    };
+    // the team rim is the ring in the side's colour (not the call's steel); Lite used to drop it
+    const steel = 0xe4e9ec;
+    const full = tints({}).filter((c) => c !== steel && c !== 0xffffff);
+    expect(full.length).toBeGreaterThan(0);
+    const team = full[0];
+    expect(tints({ lite: 1 })).toContain(team);
+    expect(tints({ reduce: 1 })).toContain(team);
+  });
+
+  it('4: a plate Shield Wall lays riveted halves that slam together and slide apart as it breaks; other bands do not', () => {
+    const plate = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1 }, 0, 0);
+    plate.update(300);
+    const standing = lit(plate.root);
+    expect(standing.length).toBe(4);
+    const halves = standing.filter((s) => Math.abs(s.x) < 1);
+    expect(halves.length).toBeGreaterThanOrEqual(2);
+    const out = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1 });
+    out.playAt({ x: 0, y: 0 }, { out: 1 });
+    out.update(150);
+    const xs = lit(out.root).map((s) => s.x).filter((x) => Math.abs(x) > 1);
+    expect(xs.some((x) => x < 0) && xs.some((x) => x > 0)).toBe(true);
+    out.update(200);
+    expect(out.done).toBe(true);
+    const plain = play(new Container(), 'fx.formation_band', { side: 0, kind: 1 }, 0, 0);
+    plain.update(300);
+    expect(lit(plain.root).length).toBe(2);
+    for (const e of [plate, out, plain]) e.destroy();
+  });
+
+  it('live content forms nothing, so none of these tells can draw on drop 0', () => {
+    for (const d of Object.values(content.units)) expect(d.formation, d.id).toBeUndefined();
+    expect(D2.units['iron_mantlet']?.formation).toBeDefined();
+  });
+});

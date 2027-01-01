@@ -53,3 +53,23 @@ Branch `signature-polish`, from `origin/main-ipy06f` at `f3e0b07c`, merged with 
 - Finding 4 (the bit at the ground line) is older than this branch and left for the next art round, as the review says.
 
 READY FOR REVIEW 28106e4
+
+## DROP2-TELLS (feedback push 2: four small faults in drop 2's tells)
+
+Same branch, behind the drop 2 switch. Paths: `src/visuals/effects/signatureRecipes.ts`, `src/render/{battleView,eventMapper,signatureFeel,types}.ts`, `src/dev/sigfx/real.ts`, tests. Three new real-sim scenes on the sigfx page stage the four: `r.driller` (a Steam Driller runs a Focus of five on a low Riveter, then turns to a tall Steam Tractor, which breaks the run while both live), `r.mantlet` (two Iron Mantlets lock a Shield Wall over Carbineers and break when Riveters close) and `r.marshal` (the Grand Marshal's War Cry over Fusiliers).
+
+1. **The grey pip no longer jumps.** The reset effect takes the live heat's last drawn pip position (the nearest heat at that bite, whether taken over or not) and tips and drops from there. It also uses the heat's anchor: both sit on the Driller's weapon tip (see 2), so when no live heat is found it starts from the same offset. Strip: `docs/reports/img/dt-1-focus-reset-pip.webp` (real sim, the break at ticks 141-145, at 844 and 1280, before and after: before, the grey 5 starts at the bite; after, where the live 5 stood).
+2. **The bit sits on the drill.** The heat now uses `contact: { from, tip: true }`, a new optional field on the `fx` action (`types.ts`). The view places it on the attacker's own weapon tip and it follows the attacker: along the lane at the measured reach's tip, and at the height where the art holds the tool (the muzzle anchor). The impact frame's tip height sat low on the thrust, and the old contact point clamped it into the victim's body, which put it at the ground line against a low target. Because the bit now stands at chest height, the pip comes down from 40 to 34 lu and stands at the Driller's head, clear of its HP bar. Strip: `dt-2-focus-bit.webp` (steps 2, 4 and 5 on the low Riveter and step 2 on the tall Tractor, 844 and 1280).
+3. **The War Cry keeps its rim in Lite.** The team ring sprite now plays in every mode (one sprite, 520 ms). Strip: `dt-3-warcry.webp` (844 default, Lite and Reduce motion, and 1280 Lite, before and after).
+4. **The Shield Wall has its own band.** A wall whose shields are all plate (`shieldMatOf` gives metal: the Iron Mantlet's) lays `fx.formation_band` with `plate: 1`: two riveted steel halves (new parts `fx.sig.p.bandPlateL`/`R`: an inked, rounded plate with a lit top edge, a seam and rivets), tinted steel with a little of the team, over the faint team band. As the wall locks, they slam together and settle with a short squash; as it breaks, they slide apart and fade. Reduce motion keeps only the fades. I found two reasons the old band never showed. It was only as wide as the line, so it sat under the troops' boots, and the wall's own Cover zone is added to the same layer later and covered it. So the plate strip reaches 24 lu past the end members and lies 5 lu in front of their feet, and it stays above the Cover zone. It is the same BandFx recipe with its own shape, and other formations keep their band. Strip: `dt-4-shieldwall.webp` (844 default, Lite and Reduce motion, and 1280: forming, standing, breaking).
+
+**Bars.** Before and after at 844x390 in real fights and at 1280x720 as above, with Lite and Reduce motion for 3 and 4. No draw call outlasts its tell: the plate halves live in the band, which ends with the formation, and the Lite rim lasts 520 ms. Effects tests in `src/render/test/signaturePolish.test.ts`:
+- the reset pip starts at the live pip's place when the reset lands at another anchor;
+- the heat and the reset carry `contact.tip`;
+- the Lite War Cry keeps the team rim (this test fails on the old recipe);
+- the plate band draws two halves that slide apart when it breaks, and a Phalanx band has none;
+- live content forms nothing (no unit has a formation role), so drop 0 draws none of this.
+
+Nothing touches `src/sim` or the art sheets.
+
+**Gates and limits.** Typecheck and lint are clean, and the whole vitest suite passed (633 files, 12,141 tests, 3 skipped). The `focus` scripted scene (round 2's stun beat) still plays. The 1280 crops follow the Driller and are small; the plate band at 1280 is in the last two rows of `dt-4-shieldwall.webp`.
