@@ -166,3 +166,202 @@ Whether 150 is the intended number is a question for the orchestrator (question 
    for item 58's changes to pass it?
 
 READY FOR REVIEW 4bffb463 (the report's own last edit follows it)
+
+
+---
+
+# BOARD-SLOTS (round 2): leaderboard runs play both slots
+
+Items 2-8 of the round 1 review's "Next step", on `board-l0` (main-ipy06f merged in first). The board stays off while
+`VITE_BOARD_URL` is not set. The round 1 text above is left as it was; the orchestrator corrects findings 1-3 in its
+merge commit.
+
+## What I did
+
+| Path | What |
+|---|---|
+| `src/meta/board.ts` | `boardRunSetup` no longer calls the power and fort match rules with a `null` save. Every age on both sides gets Home and Field from the General's plan (the age's starter when the plan has none, the card is of another age or slot, or unreleased) and the Fort from `botFortCard`: the opponent at its own tier, Today's army at tier VIII on every difficulty (`BOARD_ARMY_FORT_TIER`), the age's wall if the AI names none. The opponent's own Home powers are no longer swapped for starters. New: `BOARD_RULES_VERSION = 2`, `boardVersionId(hash, sim)` = `<hash>.<SIM_VERSION>.b2`, `boardRunsOpen(save)` (Field and Fort slots both open) |
+| `src/app/metaUi.ts`, `server/shared/engine.ts` | The version id through `boardVersionId` in both. In `metaUi` also one condition: the board's Daily (Today's army) only when `boardRunsOpen` (item 4 needs it; otherwise the Daily built there is the one players have today) |
+| `src/ui/screens/board/model.ts`, `shared/MatchStarter.tsx`, `home/plate.tsx` | `boardRunsOpen(save)` from the Army's own slot checks (`fieldSlotOpen`, `fortSlotOpen`; the UI may not import meta). Before the slots open: no counted run is asked for, the War Plan check stays, the Daily card shows the normal deck and one line instead of the board line and Today's army |
+| `src/i18n/ui.en.json` | `ui.board.opensWithSlots`: "Leaderboard runs open once your Field and Fort slots do." |
+| `src/app/test/boardRules.test.ts` (new) | No empty Home, Field or Fort on 60 dates × 3 difficulties, both sides; Today's army the same at every difficulty; `boardRunsOpen`; the version id; six pinned runs (two per difficulty, final hash, tick, points) and the points table, failing with "raise BOARD_RULES_VERSION" |
+| `src/ui/screens/test/board.test.tsx` | The two start tests get the slot flags; a new test for the closed state (the line, no switch, no army, the server never asked) |
+| `src/dev/screens/page.tsx` | The three Home board variants get the slot flags; a new variant `home-daily-board-later` |
+| `tools/boardDaily.ts` | Rebuilt as the review's gate: `--floor`, `--season best/days`, each script with its own dice, all three difficulties per date, raw runs in the JSON, seeded bootstrap over dates with the board's season rule (best 10 day values, a day's value its best run), the old paired gap reported without a bar |
+| `tools/boardSweep.ts` | Warlord also out under 10%; the keep floor `ceil(n × 40 / 56)` (finding 7); at least 4 armies per opponent; borderline banded cells replayed with 400 runs (`--replay`), the point estimate then decides |
+| `tests/e2e/boardParity.spec.ts` | `retries: 0` (finding 6) |
+| `docs/design-history/item41-…md` 4.2, 4.4; `item58-…md` 3.5 | The rulings written in (item 8) |
+
+The scripts I used are the two tools (commands below), `npm run l0 -- cpu|parity` in `server/`, and a Playwright script
+for the screenshots (it writes a `mid` fixture save with the two slot flags into localStorage, opens the game with
+`?boardUrl=http://127.0.0.1:9`, so the board is on but unreachable and every Daily is a practice run with Today's army,
+and presses Battle). No list of left-out pairings was needed, so `src/content` is untouched.
+
+## The Daily players have today does not change
+
+- `boardRunSetup` is called only from `app/board/setup.ts`, which `metaUi` reaches only while the board is switched on
+  (`board` exists only with `VITE_BOARD_URL`) and now also only with both slots open. The UI changes sit behind
+  `services.board`, which is absent without the switch.
+- Content hash ae96420f, `SIM_VERSION` 10.0.0 and `SAVE_VERSION` 18 are unchanged. The goldens, determinism and replay
+  tests pass in the whole suite: 12,134 passed, 3 skipped.
+
+## Measured, with the slots filled beside the old numbers
+
+### The pairings sweep (16,800 runs, 100 per cell, the same dates and nonces as round 1)
+
+**56 of 56 pairings inside the bands (Warlord now 10-90%); criterion 4 met; 7 armies left per opponent; no borderline
+cell, so nothing replayed.**
+
+| Cell | Slots empty (round 1): min / median / max | Both slots filled |
+|---|---|---|
+| Recruit, V vs II | 79 / 97 / 100% | 82 / 99 / 100% |
+| Veteran, V vs V | 10 / 47 / 84% | 17 / 52 / 83% |
+| Warlord, VIII vs VIII | 6 / 49 / 97% | 16 / 49 / 84% |
+| Pairings inside | 54 of 56 (Warlord 10% floor not yet in force) | 56 of 56 |
+
+boomsworth>moss went from 97% to 77% at Warlord, boomsworth>rook from 93% to 66%, moss>boomsworth from 6% to 25%.
+
+| General | As army: R / V / W | As opponent: R / V / W | Pairings outside (army / opponent) |
+| --- | --- | --- | --- |
+| pip | 99 / 41 / 35 | 99 / 61 / 61 | 0 / 0 |
+| kettle | 97 / 63 / 61 | 94 / 39 / 41 | 0 / 0 |
+| moss | 98 / 39 / 34 | 99 / 64 / 67 | 0 / 0 |
+| ledger | 97 / 55 / 59 | 98 / 48 / 45 | 0 / 0 |
+| boomsworth | 99 / 48 / 65 | 100 / 55 / 42 | 0 / 0 |
+| twins | 98 / 50 / 37 | 99 / 52 / 66 | 0 / 0 |
+| rook | 98 / 50 / 50 | 100 / 53 / 51 | 0 / 0 |
+| tempest | 100 / 64 / 65 | 98 / 37 / 32 | 0 / 0 |
+
+<details><summary>All 56 pairings</summary>
+
+| Army > opponent | Dates | Recruit win (V vs II) | Veteran win (V vs V) | Warlord win (VIII vs VIII) | Points R / V / W | Inside | Borderline |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| boomsworth>kettle | 12 | 99% (95-100) | 36% (27-46) | 41% (32-51) | 226 / 105 / 167 | yes |  |
+| boomsworth>ledger | 11 | 99% (95-100) | 55% (45-64) | 70% (60-78) | 216 / 156 / 269 | yes |  |
+| boomsworth>moss | 13 | 100% (96-100) | 57% (47-66) | 77% (68-84) | 218 / 172 / 306 | yes |  |
+| boomsworth>pip | 19 | 98% (93-99) | 52% (42-62) | 72% (63-80) | 220 / 151 / 281 | yes |  |
+| boomsworth>rook | 16 | 99% (95-100) | 42% (33-52) | 66% (56-75) | 233 / 123 / 260 | yes |  |
+| boomsworth>tempest | 9 | 99% (95-100) | 48% (38-58) | 55% (45-64) | 219 / 139 / 211 | yes |  |
+| boomsworth>twins | 13 | 99% (95-100) | 44% (35-54) | 71% (61-79) | 228 / 132 / 280 | yes |  |
+| kettle>boomsworth | 15 | 100% (96-100) | 60% (50-69) | 72% (63-80) | 240 / 179 / 283 | yes |  |
+| kettle>ledger | 13 | 91% (84-95) | 67% (57-75) | 55% (45-64) | 215 / 218 / 225 | yes |  |
+| kettle>moss | 8 | 97% (92-99) | 54% (44-63) | 75% (66-82) | 215 / 160 / 301 | yes |  |
+| kettle>pip | 11 | 99% (95-100) | 65% (55-74) | 46% (37-56) | 232 / 205 / 183 | yes |  |
+| kettle>rook | 14 | 100% (96-100) | 80% (71-87) | 53% (43-62) | 265 / 260 / 218 | yes |  |
+| kettle>tempest | 12 | 91% (84-95) | 32% (24-42) | 50% (40-60) | 191 / 94 / 188 | yes |  |
+| kettle>twins | 9 | 99% (95-100) | 80% (71-87) | 76% (67-83) | 258 / 270 / 320 | yes |  |
+| ledger>boomsworth | 15 | 100% (96-100) | 46% (37-56) | 34% (25-43) | 246 / 149 / 146 | yes |  |
+| ledger>kettle | 21 | 82% (73-88) | 37% (28-47) | 50% (40-60) | 185 / 110 / 204 | yes |  |
+| ledger>moss | 10 | 100% (96-100) | 83% (74-89) | 84% (76-90) | 234 / 269 / 349 | yes |  |
+| ledger>pip | 17 | 99% (95-100) | 61% (51-70) | 67% (57-75) | 243 / 190 / 267 | yes |  |
+| ledger>rook | 11 | 100% (96-100) | 61% (51-70) | 65% (55-74) | 250 / 182 / 259 | yes |  |
+| ledger>tempest | 9 | 100% (96-100) | 41% (32-51) | 43% (34-53) | 244 / 132 / 178 | yes |  |
+| ledger>twins | 21 | 97% (92-99) | 57% (47-66) | 69% (59-77) | 233 / 171 / 273 | yes |  |
+| moss>boomsworth | 12 | 98% (93-99) | 47% (38-57) | 40% (31-50) | 221 / 142 / 156 | yes |  |
+| moss>kettle | 12 | 97% (92-99) | 43% (34-53) | 25% (18-34) | 228 / 130 / 101 | yes |  |
+| moss>ledger | 19 | 97% (92-99) | 17% (11-26) | 31% (23-41) | 212 / 54 / 123 | yes |  |
+| moss>pip | 11 | 99% (95-100) | 45% (36-55) | 41% (32-51) | 231 / 131 / 161 | yes |  |
+| moss>rook | 11 | 100% (96-100) | 45% (36-55) | 42% (32-51) | 233 / 131 / 164 | yes |  |
+| moss>tempest | 8 | 99% (95-100) | 41% (32-51) | 17% (11-26) | 227 / 113 / 66 | yes |  |
+| moss>twins | 17 | 97% (92-99) | 32% (24-42) | 44% (35-54) | 225 / 90 / 170 | yes |  |
+| pip>boomsworth | 8 | 100% (96-100) | 51% (41-61) | 22% (15-31) | 243 / 166 / 98 | yes |  |
+| pip>kettle | 11 | 96% (90-98) | 45% (36-55) | 48% (38-58) | 233 / 135 / 194 | yes |  |
+| pip>ledger | 7 | 99% (95-100) | 44% (35-54) | 35% (26-45) | 242 / 148 / 145 | yes |  |
+| pip>moss | 15 | 100% (96-100) | 56% (46-65) | 46% (37-56) | 229 / 173 / 191 | yes |  |
+| pip>rook | 18 | 100% (96-100) | 24% (17-33) | 28% (20-37) | 255 / 74 / 119 | yes |  |
+| pip>tempest | 13 | 99% (95-100) | 26% (18-35) | 16% (10-24) | 245 / 86 / 68 | yes |  |
+| pip>twins | 21 | 99% (95-100) | 39% (30-49) | 53% (43-62) | 244 / 124 / 218 | yes |  |
+| rook>boomsworth | 8 | 100% (96-100) | 60% (50-69) | 45% (36-55) | 232 / 183 / 186 | yes |  |
+| rook>kettle | 17 | 92% (85-96) | 21% (14-30) | 39% (30-49) | 217 / 67 / 158 | yes |  |
+| rook>ledger | 7 | 99% (95-100) | 57% (47-66) | 43% (34-53) | 230 / 186 / 180 | yes |  |
+| rook>moss | 18 | 98% (93-99) | 55% (45-64) | 55% (45-64) | 222 / 172 / 225 | yes |  |
+| rook>pip | 19 | 100% (96-100) | 67% (57-75) | 71% (61-79) | 245 / 207 / 284 | yes |  |
+| rook>tempest | 11 | 99% (95-100) | 32% (24-42) | 24% (17-33) | 229 / 93 / 94 | yes |  |
+| rook>twins | 11 | 100% (96-100) | 59% (49-68) | 71% (61-79) | 249 / 184 / 290 | yes |  |
+| tempest>boomsworth | 15 | 100% (96-100) | 51% (41-61) | 46% (37-56) | 236 / 155 / 186 | yes |  |
+| tempest>kettle | 9 | 99% (95-100) | 64% (54-73) | 48% (38-58) | 241 / 193 / 194 | yes |  |
+| tempest>ledger | 9 | 100% (96-100) | 68% (58-76) | 66% (56-74) | 234 / 200 / 264 | yes |  |
+| tempest>moss | 12 | 100% (96-100) | 69% (59-77) | 72% (63-80) | 228 / 205 / 292 | yes |  |
+| tempest>pip | 14 | 100% (96-100) | 70% (60-78) | 78% (69-85) | 244 / 205 / 309 | yes |  |
+| tempest>rook | 9 | 100% (96-100) | 75% (65-82) | 71% (61-79) | 252 / 217 / 285 | yes |  |
+| tempest>twins | 11 | 100% (96-100) | 55% (45-64) | 75% (66-82) | 244 / 164 / 296 | yes |  |
+| twins>boomsworth | 16 | 100% (96-100) | 68% (58-76) | 37% (28-47) | 239 / 207 / 151 | yes |  |
+| twins>kettle | 13 | 90% (83-94) | 30% (22-40) | 39% (30-49) | 210 / 89 / 154 | yes |  |
+| twins>ledger | 16 | 100% (96-100) | 30% (22-40) | 18% (12-27) | 230 / 101 / 77 | yes |  |
+| twins>moss | 14 | 99% (95-100) | 71% (61-79) | 57% (47-66) | 228 / 213 / 224 | yes |  |
+| twins>pip | 15 | 99% (95-100) | 70% (60-78) | 54% (44-63) | 239 / 217 / 214 | yes |  |
+| twins>rook | 14 | 99% (95-100) | 43% (34-53) | 33% (25-43) | 250 / 127 / 137 | yes |  |
+| twins>tempest | 10 | 100% (96-100) | 36% (27-46) | 21% (14-30) | 237 / 107 / 83 | yes |  |
+
+</details>
+
+### The skill gate (`nice -n 19 npx tsx tools/boardDaily.ts --seeds 800 --from 2031-01-01 --days 800 --floor cheap_spam --season 10/30 --workers 1`)
+
+7,200 runs on dates nobody used before, 36 min. **Gate: pass.**
+
+| Row | Bar | Measured | Verdict |
+| --- | --- | --- | --- |
+| One day, pooled: a places above b | ≥ 60%, interval above 55%, no difficulty under 50% | 74% (72-76); R 64, V 79, W 78% | pass |
+| Season, best 10 of 30: a over b | ≥ 80%, lower bound ≥ 65% | 100% (99-100) | pass |
+| Season: a over cheap_spam | ≥ 95% | 100% (100-100) | pass |
+
+| Row | Slots empty (review, 300 dates) | Both slots filled (this run, 800 dates) |
+|---|---|---|
+| One day, pooled | 65% (±3) | 74% (72-76) |
+| One day at Warlord | 59% (±5) | 78% (75-81) |
+| Season, a over b | 76% (46-91) | 100% (99-100) |
+| Paired gap, pooled | +25.5 points | +74.5 (68.3 to 80.7) |
+| Paired gap, Warlord | −5.3 | +92.6 (79.1 to 106.2) |
+| Warlord win, a / b | 20 / 25% | 33 / 10% |
+
+| Difficulty | a − b points (95% CI) | a above b on the day | Win steady_ctrbank | Win steady | Win cheap_spam |
+| --- | --- | --- | --- | --- | --- |
+| recruit | 21.1 (16.8 to 25.5) | 64% (61-67) | 99% (97-99) | 94% (92-95) | 71% (68-74) |
+| veteran | 109.7 (98.5 to 121.0) | 79% (76-82) | 52% (49-55) | 15% (13-18) | 3% (2-4) |
+| warlord | 92.6 (79.1 to 106.2) | 78% (75-81) | 33% (29-36) | 10% (8-12) | 3% (2-4) |
+| all | 74.5 (68.3 to 80.7) | 74% (72-76) | 61% | 40% | 26% |
+
+The round 1 row (+22.4) and this gate differ in more than the slots: separate dice per script and new dates. The
+empty-slot column is the review's measurement, not rerun here.
+
+### The server's cost per check (`npm run l0 -- cpu --runs 100` in `server/`, same machine, back to back)
+
+| Tier | Slots empty: mean / p95 / max CPU ms | Both slots filled | µs per tick, empty / filled | 5 ms slices p95, empty / filled |
+|---|---|---|---|---|
+| II (Recruit) | 152 / 281 / 399 | 154 / 262 / 327 | 14.7 / 16.0 | 57 / 53 |
+| V (Veteran) | 218 / 415 / 616 | 220 / 325 / 391 | 17.1 / 16.8 | 83 / 65 |
+| VIII (Warlord) | 252 / 418 / 616 | 230 / 374 / 774 | 18.9 / 17.1 | 84 / 75 |
+
+No change beyond noise: Field powers and forts do not make a check dearer. The run's commands are the same size (about
+1 KB gzipped). This machine is faster than round 0's (Warlord mean 511 ms there), so only the pair compares.
+
+### Parity
+
+Chromium: the spec passes, and `npm run l0 -- parity --runs 50`: recordings identical 50/50, every check 50/50, 0
+mismatches. The recorded runs now contain `fort` commands, which round 1's never did, so this is the first parity run
+with forts in play. WebKit and Firefox need CI (item 7): this is the run that counts.
+
+## Screenshots
+
+`docs/reports/board-slots/`: `daily-before-slots-844.jpg` (the Daily card before the slots open: the one line, the
+normal deck), `daily-slots-open-844.jpg` (switch, rules line, Today's army), `board-practice-run-844.jpg` (a board run
+with the Fort card and the Home and Field buttons on the right). 1280x720 looked the same and was checked, not
+committed. The line uses the plate's existing description style; nothing new to animate.
+
+## Found, not fixed (not my files)
+
+- `server/` typecheck fails on main: `server/board/commands.ts:30` has no entry for the `turretRank` command that
+  item 12 added to the contract. The server's 38 tests still pass. If turret ranks reach live play, a board run that
+  uses one is not accepted by the whitelist. For the server's owner.
+
+## Not done
+
+- WebKit and Firefox parity (CI; e2e-probe for WebKit).
+- After merge15: the sweep, the gate and parity again.
+- The Cloudflare items (10-12).
+
+## Questions for the orchestrator
+
+None open: every ruling was measurable and holds on the real builder.
+
+READY FOR REVIEW <commit>

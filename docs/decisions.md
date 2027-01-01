@@ -8227,3 +8227,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
 - The pairings sweep (`tools/boardSweep.ts`) plays each pairing on the real dates the board deals it, through `boardRunSetup` unchanged; Veteran (V vs V) is reported without a band. Dry run: 54 of 56 inside, criterion 4 met; boomsworth>moss and boomsworth>rook are Warlord-trivial.
 - Item 58's Daily row (`tools/boardDaily.ts`) is judged pooled over the three difficulties with item 58 section 4's pass rule; measured +22.4 points (9.2 to 35.5) against 150: fail. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BOARD-SLOTS, 2027-01-01: leaderboard runs play Home, Field and Fort (item 41)
+
+- `boardRunSetup` fills both sides' Home and Field from the Generals' plans (starter fallback) and the Fort from `botFortCard` (opponent at its tier, Today's army at tier VIII); `BOARD_RULES_VERSION` 2 is part of the run's game version (`<hash>.<SIM_VERSION>.b2`) and six pinned runs guard it.
+- Today's army and counted runs open with the Field and Fort slots (`boardRunsOpen`); before that the Daily is the one players have today, with one line on the Daily card.
+- On the real builder: sweep 56 of 56 inside (Warlord 10-90%), the skill gate passes (74% a day, 100% a season), the check costs the same CPU. Report: `docs/reports/cloud-lb-l0.md`.
