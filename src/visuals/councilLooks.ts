@@ -42,11 +42,11 @@ export interface CouncilLook {
   /** The mount plate under a turret's pips. */
   plate: Mat & { shape: 'slab' | 'tablet' | 'plate' | 'plank' | 'panel' };
   /** A rank's band round the turret's foot. */
-  band: Mat & { kind: 'lash' | 'hoop' | 'riveted' | 'clamp' | 'glow' };
+  band: Mat & { kind: 'lash' | 'cast' | 'strap' | 'hoop' | 'boiler' | 'clamp' | 'glow'; low?: boolean };
   /** The smoke colour of the Tar Shot part (none for the sealed canisters of the last ages). */
   smoke: number | null;
   /** The base's wall courses. */
-  wall: Mat & { kind: 'drystone' | 'ashlar' | 'glacis' | 'brick' | 'sandbags' | 'panels' };
+  wall: Mat & { kind: 'drystone' | 'ashlar' | 'glacis' | 'brick' | 'sandbags' | 'panels'; runs: readonly (readonly [number, number])[] };
   heavy: (g: Graphics, x: number, y: number) => void;
   tar: (g: Graphics, x: number, y: number) => void;
 }
@@ -282,52 +282,55 @@ function tarCosmic(g: Graphics, x: number, y: number): void {
 
 // ------------------------------------------------------------------------------------------------ the ages
 
+/** The default wall run: from the gate's outer edge out toward the lane (lu from the gate; review r1 finding 2). */
+const RUN_FRONT = [[5, 46]] as const;
+
 export const COUNCIL_LOOKS: Readonly<Record<AgeId, CouncilLook>> = {
   stone: {
     plate: { fill: 0x8c7b68, accent: 0xede3c8, shape: 'slab' },
     band: { fill: 0x8a7456, accent: 0xede3c8, kind: 'lash' },
     smoke: 0x8a8680,
-    wall: { fill: 0x8c7b68, accent: 0x6e8b3d, kind: 'drystone' },
+    wall: { fill: 0x8c7b68, accent: 0x6e8b3d, kind: 'drystone', runs: RUN_FRONT },
     heavy: heavyStone,
     tar: tarStone,
   },
   bronze: {
     plate: { fill: 0x7a6c54, accent: 0xb8863b, shape: 'tablet' },
-    band: { fill: 0x8f7f60, accent: 0xb8863b, kind: 'hoop' },
+    band: { fill: 0x9a8762, accent: 0x4f8f7f, kind: 'cast' },
     smoke: 0x8a8680,
-    wall: { fill: 0xcdbe9e, accent: 0x4f8f7f, kind: 'ashlar' },
+    wall: { fill: 0xcdbe9e, accent: 0x4f8f7f, kind: 'ashlar', runs: RUN_FRONT },
     heavy: heavyBronze,
     tar: tarBronze,
   },
   medieval: {
     plate: { fill: 0x5d6570, accent: 0x9aa2ad, shape: 'plate' },
-    band: { fill: 0x555c66, accent: 0xa2a9b3, kind: 'riveted' },
+    band: { fill: 0x6a727d, accent: 0xb4bbc4, kind: 'strap' },
     smoke: 0x7c7874,
-    wall: { fill: 0x8a919a, accent: 0x6b7682, kind: 'ashlar' },
+    wall: { fill: 0x8a919a, accent: 0x6b7682, kind: 'ashlar', runs: RUN_FRONT },
     heavy: heavyMedieval,
     tar: tarMedieval,
   },
   gunpowder: {
     plate: { fill: 0x4a3b2e, accent: 0xc9a227, shape: 'plank' },
-    band: { fill: 0x34363b, accent: 0xc9a227, kind: 'hoop' },
+    band: { fill: 0x34363b, accent: 0xc9a227, kind: 'hoop', low: true },
     smoke: 0x8a8680,
-    wall: { fill: 0x9a9486, accent: 0x55664a, kind: 'glacis' },
+    wall: { fill: 0x9a9486, accent: 0x55664a, kind: 'glacis', runs: RUN_FRONT },
     heavy: heavyGunpowder,
     tar: tarGunpowder,
   },
   industrial: {
     plate: { fill: 0x5b6168, accent: 0xa8adb2, shape: 'plate' },
-    band: { fill: 0x5b6168, accent: 0xb0b5ba, kind: 'riveted' },
+    band: { fill: 0x5b6168, accent: 0xb0b5ba, kind: 'boiler', low: true },
     smoke: 0x9a958c,
-    wall: { fill: 0x7a5a52, accent: 0xb4b0a6, kind: 'brick' },
+    wall: { fill: 0x7a5a52, accent: 0xb4b0a6, kind: 'brick', runs: RUN_FRONT },
     heavy: heavyIndustrial,
     tar: tarIndustrial,
   },
   modern: {
     plate: { fill: 0x3a3f45, accent: 0x8a9096, shape: 'plate' },
-    band: { fill: 0x62664a, accent: 0x9a9e86, kind: 'clamp' },
+    band: { fill: 0x474d54, accent: 0x9aa1a8, kind: 'clamp', low: true },
     smoke: null,
-    wall: { fill: 0xb8a67a, accent: 0x8f805c, kind: 'sandbags' },
+    wall: { fill: 0xb8a67a, accent: 0x8f805c, kind: 'sandbags', runs: RUN_FRONT },
     heavy: heavyModern,
     tar: tarModern,
   },
@@ -335,7 +338,7 @@ export const COUNCIL_LOOKS: Readonly<Record<AgeId, CouncilLook>> = {
     plate: { fill: 0x2c3038, accent: 0x3af0b4, shape: 'panel' },
     band: { fill: 0x2c3038, accent: 0x3af0b4, kind: 'glow' },
     smoke: null,
-    wall: { fill: 0x3a3f4a, accent: 0x3af0b4, kind: 'panels' },
+    wall: { fill: 0x3a3f4a, accent: 0x3af0b4, kind: 'panels', runs: RUN_FRONT },
     heavy: heavyFuture,
     tar: tarFuture,
   },
@@ -343,7 +346,7 @@ export const COUNCIL_LOOKS: Readonly<Record<AgeId, CouncilLook>> = {
     plate: { fill: 0x33264c, accent: 0xc9b8f0, shape: 'panel' },
     band: { fill: 0x33264c, accent: 0xc9b8f0, kind: 'glow' },
     smoke: null,
-    wall: { fill: 0x3a2d58, accent: 0x8e44c8, kind: 'panels' },
+    wall: { fill: 0x3a2d58, accent: 0x8e44c8, kind: 'panels', runs: [[10, 48]] },
     heavy: heavyCosmic,
     tar: tarCosmic,
   },
@@ -382,55 +385,133 @@ export function drawPlate(g: Graphics, look: CouncilLook, x: number, y: number, 
   rivet(g, x + w / 2 - 2.2, y, accent, 0.75);
 }
 
-/** The height of one band, and the gap between stacked bands, in lu. */
-export const BAND = { h: 3.4, step: 5, footY: -3.4 } as const;
+/**
+ * Band geometry in lu: height, step between stacked bands and the first band's centre above the foot. A `low` band
+ * (Gunpowder, Industrial, Modern) is a collar of the plinth the turret stands on, under its foot and the team cloth
+ * those turrets wear there (review r1 finding 3): each rank adds one collar, a step lower and wider, like the stepped
+ * iron or concrete plinth of a gun emplacement.
+ */
+export const BAND = { h: 3.4, step: 5, footY: -3.4, lowH: 2.8, lowStep: 2.5, lowFootY: 1.9, lowWiden: 0.07, line: 1.4 } as const;
+
+/** The front face of a ring round the turret's foot, seen from a little above: its top or bottom edge at `dy`. */
+function ringEdge(w: number, yc: number, dy: number, depth: number, n = 10): number[] {
+  const pts: number[] = [];
+  for (let k = 0; k <= n; k++) {
+    const u = -1 + (2 * k) / n;
+    pts.push((u * w) / 2, yc + dy + depth * Math.sqrt(Math.max(0, 1 - u * u)));
+  }
+  return pts;
+}
+
+/** A point on the ring's front at `u` (-1 left end, 1 right end), `dy` from its centre line. */
+function ringAt(w: number, yc: number, dy: number, depth: number, u: number): [number, number] {
+  return [(u * w) / 2, yc + dy + depth * Math.sqrt(Math.max(0, 1 - u * u))];
+}
+
+/** The closed band between two ring edges. */
+function ringBand(w: number, yc: number, top: number, bottom: number, depth: number): number[] {
+  const t = ringEdge(w, yc, top, depth);
+  const b = ringEdge(w, yc, bottom, depth);
+  const back: number[] = [];
+  for (let k = b.length - 2; k >= 0; k -= 2) back.push(b[k]!, b[k + 1]!);
+  return [...t, ...back];
+}
 
 /**
- * Band `i` (0-2) round the turret's foot, `w` wide, centred on x 0: drawn like a strap that wraps the body (the ends
- * turn away into shadow), with the age's lashing, rivets, clamp or light strip.
+ * Band `i` (0-2) round the turret's foot, `w` wide, centred on x 0. The curved bands follow the foot as the front of
+ * a ring (an ellipse segment), with the A11 outline, one darker step on the lower third and a 1 px highlight along the
+ * top edge on the key light's side (upper left, as the sheets are lit); each age's band names its material. The Stone
+ * lashing and the light strips of the last two ages stay flat (review r1: they already belong).
  */
 export function drawBand(g: Graphics, look: CouncilLook, i: number, w: number): void {
+  const { fill, accent, kind, low } = look.band;
+  if (kind === 'lash' || kind === 'glow') return flatBand(g, look, i, w);
+  const h = low ? BAND.lowH : BAND.h;
+  const y = low ? BAND.lowFootY + i * BAND.lowStep : BAND.footY - i * BAND.step;
+  // a collar spans the whole foot (the caller's width is 78% of it) and shows past it at both ends
+  if (low) w *= 1.18 + BAND.lowWiden * i;
+  const d = Math.max(0.9, w * 0.05);
+  const line = BAND.line;
+  g.poly(ringBand(w, y, -h / 2, h / 2, d)).fill({ color: fill }).stroke({ color: edge(fill), width: line, join: 'round' });
+  g.poly(ringBand(w - line, y, h / 6, h / 2 - line * 0.35, d)).fill({ color: shade(fill) });
+  // the key light's highlight: the left two thirds of the top edge
+  const hl = ringEdge(w * 0.62, y, -h / 2 + line * 0.55, d * 0.62, 6).map((v, k) => (k % 2 === 0 ? v - w * 0.12 : v));
+  g.poly(hl, false).stroke({ color: lighten(fill, 0.55), width: 0.9, cap: 'round' });
+  if (kind === 'cast') {
+    // cast bronze: a raised bead along each edge and a verdigris bloom in the hollow
+    g.poly(ringEdge(w - 2, y, h / 2 - 0.8, d, 8), false).stroke({ color: darken(fill, 0.3), width: 0.5 });
+    const [vx, vy] = ringAt(w, y, 0.2, d, 0.35);
+    g.ellipse(vx, vy, 2.2, 0.8).fill({ color: accent, alpha: 0.8 });
+  } else if (kind === 'strap') {
+    // a forged strap: square nail heads, hammered dents catching the light
+    for (const u of [-0.7, 0, 0.7]) {
+      const [nx, ny] = ringAt(w, y, 0, d, u);
+      g.rect(nx - 0.8, ny - 0.8, 1.6, 1.6).fill({ color: accent }).stroke({ color: edge(fill), width: 0.4 });
+    }
+    for (const u of [-0.38, 0.36]) {
+      const [nx, ny] = ringAt(w, y, -0.5, d, u);
+      g.ellipse(nx, ny, 1.1, 0.45).fill({ color: lighten(fill, 0.3), alpha: 0.7 });
+    }
+  } else if (kind === 'hoop') {
+    // a barrel-cooper's iron hoop with brass studs where the ends are riveted
+    for (const u of [-0.45, 0.45]) {
+      const [nx, ny] = ringAt(w, y, 0, d, u);
+      g.circle(nx, ny, 0.75).fill({ color: accent });
+    }
+  } else if (kind === 'boiler') {
+    // boiler plate: a lapped seam and a close row of rivets
+    const [sx, sy] = ringAt(w, y, 0, d, 0.18);
+    g.moveTo(sx, sy - h / 2 + 0.3).lineTo(sx, sy + h / 2 - 0.3).stroke({ color: edge(fill), width: 0.6 });
+    for (let k = 0; k < 7; k++) {
+      const [nx, ny] = ringAt(w, y, 0, d, -0.8 + (1.6 * k) / 6);
+      g.circle(nx, ny, 0.5).fill({ color: accent });
+    }
+  } else {
+    // a steel clamp ring: the bolt lug standing off the front
+    const [cx, cy] = ringAt(w, y, 0, d, 0.25);
+    g.roundRect(cx - 1.6, cy - h / 2 - 0.5, 3.2, h + 1, 0.6).fill({ color: darken(fill, 0.15) }).stroke({ color: edge(fill), width: 0.6 });
+    g.circle(cx, cy, 0.7).fill({ color: accent });
+  }
+}
+
+/** The flat bands that already belong (Stone lashing, the Future and Cosmic light strips). */
+function flatBand(g: Graphics, look: CouncilLook, i: number, w: number): void {
   const { fill, accent, kind } = look.band;
   const y = BAND.footY - i * BAND.step;
   const h = BAND.h;
   const x0 = -w / 2;
-  // a soft contact shadow under the strap
   g.roundRect(x0 + 0.6, y + h / 2 - 0.2, w - 1.2, 1.2, 0.6).fill({ color: 0x000000, alpha: 0.22 });
   g.roundRect(x0, y - h / 2, w, h, h / 2).fill({ color: fill }).stroke({ color: edge(fill), width: 1 });
-  // the ends wrap round the body into shadow; the top catches the light
   g.roundRect(x0 + 0.5, y - h / 2 + 0.5, 3, h - 1, 1.2).fill({ color: shade(fill) });
   g.roundRect(x0 + w - 3.5, y - h / 2 + 0.5, 3, h - 1, 1.2).fill({ color: shade(fill) });
   g.roundRect(x0 + 3.4, y - h / 2 + 0.55, w * 0.45, 0.9, 0.45).fill({ color: lighten(fill, 0.45), alpha: 0.85 });
   if (kind === 'lash') {
     for (let x = x0 + 3.4; x < x0 + w - 3; x += 3.2) g.moveTo(x, y + h / 2 - 0.5).lineTo(x + 1.8, y - h / 2 + 0.5).stroke({ color: edge(fill), width: 0.6, alpha: 0.75 });
-    // a bone toggle where the lashing is tied off
     g.roundRect(-1.8, y - 1.1, 3.6, 2.2, 1.1).fill({ color: accent }).stroke({ color: edge(accent), width: 0.6 });
-  } else if (kind === 'hoop' || kind === 'riveted') {
-    const n = kind === 'riveted' ? Math.max(3, Math.round(w / 7)) : 2;
-    for (let k = 0; k < n; k++) rivet(g, x0 + 4.4 + ((w - 8.8) * k) / Math.max(1, n - 1), y + 0.2, accent, 0.7);
-  } else if (kind === 'clamp') {
-    g.roundRect(-2.4, y - h / 2 - 0.6, 4.8, h + 1.2, 0.8).fill({ color: darken(fill, 0.25) }).stroke({ color: edge(fill), width: 0.7 });
-    rivet(g, 0, y, accent, 0.8);
   } else {
     g.roundRect(x0 + 3.6, y - 0.45, w - 7.2, 0.9, 0.45).fill({ color: accent });
   }
 }
 
 /**
- * The wall courses' run along the base's foot (lu from the gate, negative x is into the base; the caller mirrors side
- * 1) and their heights: the first (Thick Walls) on the ground, the second (Keep Walls) on top of it, a little shorter
- * at each end. The run covers the base's lane-facing foot and stops short of its doorway and hearth further back.
+ * The wall courses' heights: the first (Thick Walls) on the ground, the second (Keep Walls) on top of it, `inset`
+ * shorter at each end. Where they run is the age's `wall.runs` (lu from the gate, positive x toward the lane; the
+ * caller mirrors side 1), chosen per base so the door the troops come out of is never covered (review r1 finding 2).
  */
-export const WALL = { from: -78, to: 20, h1: 15, h2: 11, inset: 5 } as const;
+export const WALL = { h1: 15, h2: 11, inset: 3 } as const;
 
 /** Slab widths of a dry or dressed course, repeated along it (no two neighbours alike, so it never reads as tiling). */
 const SLABS = [12, 8.5, 14, 10, 11.5, 9, 13] as const;
 
-/** Wall course `i` (0 Thick Walls, 1 Keep Walls) along the base's foot, on the ground at y 0. */
+/** Wall course `i` (0 Thick Walls, 1 Keep Walls) on every run of the age's base, on the ground at y 0. */
 export function drawWall(g: Graphics, look: CouncilLook, i: number): void {
+  for (const [from, to] of look.wall.runs) drawCourse(g, look, i, from, to);
+}
+
+function drawCourse(g: Graphics, look: CouncilLook, i: number, from: number, to: number): void {
   const { fill, accent, kind } = look.wall;
-  const x0 = WALL.from + (i === 1 ? WALL.inset : 0);
-  const x1 = WALL.to - (i === 1 ? WALL.inset : 0);
+  const x0 = from + (i === 1 ? WALL.inset : 0);
+  const x1 = to - (i === 1 ? WALL.inset : 0);
   const yb = i === 0 ? 0 : -WALL.h1 + 0.6;
   const h = i === 0 ? WALL.h1 : WALL.h2;
   const yt = yb - h;
@@ -455,9 +536,9 @@ export function drawWall(g: Graphics, look: CouncilLook, i: number): void {
         k++;
       }
     }
-    if (dry) for (let x = x0 + 8; x < x1 - 6; x += 23) g.ellipse(x, yt + 0.4, 3.6, 1.3).fill({ color: accent });
+    if (dry) for (let x = x0 + 7; x < x1 - 5; x += 19) g.ellipse(x, yt + 0.4, 3.6, 1.3).fill({ color: accent });
   } else if (kind === 'sandbags') {
-    const n = i === 0 ? 7 : 6;
+    const n = Math.max(2, Math.round((x1 - x0) / 13));
     const step = (x1 - x0) / n;
     for (let row = 0; row < 2; row++) {
       const rh = h / 2;
@@ -474,12 +555,12 @@ export function drawWall(g: Graphics, look: CouncilLook, i: number): void {
       }
     }
   } else if (kind === 'glacis') {
-    // the star fort's sloped earth bank under a dressed stone coping
-    const bank = accent;
-    g.poly([x0, yb, x0 + 5, yt + 3.2, x1 - 3, yt + 3.2, x1 + 2, yb]).fill({ color: bank }).stroke({ color: edge(bank), width: line });
-    g.poly([x0 + 2.4, yb - 0.6, x0 + 3.8, yb - h * 0.4, x1 - 1, yb - h * 0.4, x1, yb - 0.6]).fill({ color: shade(bank) });
-    for (let x = x0 + 10; x < x1 - 6; x += 17) g.ellipse(x, yt + 6.2, 2.6, 0.8).fill({ color: lighten(bank, 0.18) });
-    box(g, x0 + 4, yt, x1 - x0 - 7, 3.8, 1, fill, line);
+    // the star fort's battered revetment: a sloped stone face under a dressed coping
+    g.poly([x0, yb, x0 + 3.4, yt + 2.6, x1 - 3.4, yt + 2.6, x1, yb]).fill({ color: fill }).stroke({ color: edge(fill), width: line });
+    g.poly([x0 + 1.6, yb - 0.6, x0 + 2.6, yb - h * 0.36, x1 - 2.6, yb - h * 0.36, x1 - 1.6, yb - 0.6]).fill({ color: shade(fill) });
+    for (const k of [0.36, 0.66]) g.moveTo(x0 + 3, yb - h * k).lineTo(x1 - 3, yb - h * k).stroke({ color: edge(fill), width: 0.5, alpha: 0.75 });
+    g.ellipse(x0 + 8, yb - 1.4, 3.6, 1).fill({ color: accent, alpha: 0.8 });
+    box(g, x0 + 2.4, yt, x1 - x0 - 4.8, 3.6, 1, lighten(fill, 0.1), line);
   } else {
     // a solid course (dressed stone, brick, panels): its body with a cel-shaded lower half and a lit top, then joints
     box(g, x0, yt, x1 - x0, h, kind === 'panels' ? 2 : 1, fill, line);

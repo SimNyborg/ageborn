@@ -3,13 +3,48 @@
  * pips read left to right on a mirrored turret, and no placeholder ships once the switch is on.
  */
 import { Container, Graphics } from 'pixi.js';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { LIVE_UPGRADE_PATHS } from '@/content/upgradePaths';
-import { COUNCIL_MARK_VISUALS, CouncilMarks } from '../councilMarks';
+import { COUNCIL_MARK_VISUALS, CouncilMarks, loadCouncilMarks } from '../councilMarks';
 import { COUNCIL_LOOKS, councilLook } from '../councilLooks';
 import { AGES } from '../ages';
 
 describe('Council marks', () => {
+  beforeAll(async () => {
+    await loadCouncilMarks();
+  });
+
+  it('keeps the drawing out of the always-bundled module (review r1 finding 6)', () => {
+    const src = import.meta.glob<string>('../councilMarks.ts', { query: '?raw', import: 'default', eager: true })['../councilMarks.ts']!;
+    expect(src).not.toMatch(/^import [^;]*from '\.\/councilLooks'/m);
+    expect(src).not.toMatch(/^import \{[^}]*\} from '\.\/councilMarksArt'/m);
+    expect(src).toContain("import('./councilMarksArt')");
+  });
+
+  it('draws nothing on a turret at rank 0, and the plate with its pip from rank I (finding 7)', () => {
+    const turret = new Container();
+    const m = new CouncilMarks('turret', 0, 'default', 'medieval');
+    turret.addChild(m.root);
+    m.set({ ranks: 0 });
+    m.update(16);
+    const drawn = (): number => m.root.children.reduce((n, c) => n + c.getLocalBounds().width, 0);
+    expect(drawn()).toBe(0);
+    m.set({ ranks: 1 });
+    m.update(16);
+    expect(drawn()).toBeGreaterThan(20);
+    m.destroy();
+  });
+
+  it('kicks up no dust in Lite', () => {
+    const turret = new Container();
+    const m = new CouncilMarks('turret', 0, 'default', 'stone');
+    m.setMotion({ reduce: false, lite: true });
+    turret.addChild(m.root);
+    m.set({ ranks: 1, animate: true });
+    for (let i = 0; i < 20; i++) m.update(16);
+    expect(m.root.children[0]!.children.length).toBe(0);
+    m.destroy();
+  });
   it('blocks a release while the switch is on and a mark is still a placeholder', () => {
     const tagged = Object.entries(COUNCIL_MARK_VISUALS).filter(([, v]) => v.placeholder !== null);
     // P3 replaced every proto-item12 look, so the check passes whichever way the switch stands
@@ -53,7 +88,7 @@ describe('Council marks', () => {
       const w = new CouncilMarks('base', 1, 'default', age);
       w.set({ ranks: 2 });
       expect(w.root.scale.x).toBe(-1);
-      expect(w.root.getLocalBounds().width).toBeGreaterThan(50);
+      expect(w.root.getLocalBounds().width).toBeGreaterThan(30);
       t.destroy();
       w.destroy();
     }
@@ -65,7 +100,7 @@ describe('Council marks', () => {
       m.setMotion({ reduce, lite: false });
       m.set({ ranks: 1 });
       m.set({ ranks: 2, animate: true });
-      const course = m.root.children[1]!;
+      const course = m.root.children[2]!;
       m.update(40);
       if (reduce) expect(course.alpha).toBeLessThan(1);
       else expect(course.scale.y).toBeLessThan(1);

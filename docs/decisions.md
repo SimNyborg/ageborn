@@ -8251,3 +8251,14 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
 - **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
+
+## PATHS-ART round 2 (2027-01-01): the review's seven findings
+
+- Troop pips: one plate per line and side on the foremost living troop, 1.5x on a dark team pill, in the troops' layer
+  above every ground troop; it changes carrier only on death or a 40 lu lead, with a 160 ms fade. The carrier pick runs
+  from the plates' `onRender`, once a frame, so no battleView call is needed for it.
+- Wall runs start at the gate's outer edge (+5 to +46 lu; the Star Ark +10 to +48), so no door is covered.
+- Bands: curved ring segments (Bronze, Medieval) or stepped plinth collars under the foot (Gunpowder, Industrial,
+  Modern); Stone, Future and Cosmic unchanged.
+- Nothing at rank 0; the stamp's dust is behind the plate, 60 ms later, none in Lite; the ring twice as bright.
+- The drawing and the sync load on demand (their own chunks); live `provider` and `index` chunks are smaller than before.

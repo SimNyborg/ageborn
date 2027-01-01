@@ -5,7 +5,8 @@ import { withUpgradePaths } from '@/content/upgradePaths';
 import { describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { CouncilMarks } from '@/visuals/councilMarks';
-import { CouncilMarksSync, classRankAt, wallCourses } from '../councilMarks';
+import { CouncilMarksSync } from '../councilMarks';
+import { CARRIER_LEAD_LU, CouncilMarksSyncImpl, classRankAt, pickCarrier, wallCourses } from '../councilMarksSync';
 
 const PATHS = withUpgradePaths(live) as CompiledContent;
 
@@ -50,7 +51,7 @@ describe('Council marks sync', () => {
 
   it("draws a base's courses from state and raises a new one, hidden once the base falls", () => {
     const { art, made } = provider();
-    const sync = new CouncilMarksSync(art, PATHS, () => 'default');
+    const sync = new CouncilMarksSyncImpl(art, PATHS, () => 'default');
     const base = { root: new Container() };
     sync.base(base, 0, owned(PATHS, []), 'stone', 16);
     expect(made).toHaveLength(0);
@@ -67,7 +68,7 @@ describe('Council marks sync', () => {
 
   it("gives a turret its age's look and restyles it when it is modernised, without a stamp", () => {
     const { art, made } = provider();
-    const sync = new CouncilMarksSync(art, PATHS, () => 'default');
+    const sync = new CouncilMarksSyncImpl(art, PATHS, () => 'default');
     const turret = { root: new Container() };
     sync.turret(turret, 0, { age: 'stone', path: { rank: 2, branch: -1 } } as never, 16);
     const age = vi.spyOn(made[0]!, 'setAge');
@@ -77,5 +78,54 @@ describe('Council marks sync', () => {
     expect(set).not.toHaveBeenCalled();
     sync.turret(turret, 0, { age: 'medieval', path: { rank: 3, branch: 1 } } as never, 16);
     expect(set).toHaveBeenCalledWith({ ranks: 3, branch: 1, animate: true });
+  });
+
+  it("shows one plate per line and side, on the line's foremost troop (review r1 finding 1)", () => {
+    const { art } = provider();
+    const sync = new CouncilMarksSyncImpl(art, PATHS, () => 'default');
+    const layer = new Container();
+    const troop = (x: number) => {
+      const root = new Container();
+      root.x = x;
+      layer.addChild(root);
+      return { root, play: vi.fn() } as unknown as import('@/contracts').UnitView;
+    };
+    const research = owned(PATHS, ['troops.infantry.weapons', 'troops.ranged.weapons']);
+    const a = troop(100);
+    const b = troop(160);
+    const c = troop(120);
+    sync.unit(a, 0, 'bonker', research);
+    sync.unit(b, 0, 'bonker', research);
+    sync.unit(c, 0, 'pebbler', research);
+    for (let i = 0; i < 20; i++) sync.tick(i * 16);
+    const plates = layer.children.filter((ch) => ch.label === 'council.unit');
+    expect(plates).toHaveLength(3);
+    const shown = plates.filter((p) => p.alpha > 0.99);
+    // one for the infantry line (the troop at 160), one for the ranged line
+    expect(shown.map((p) => p.x).sort()).toEqual([120, 160]);
+    // the leader dies: the plate fades over to the next troop of its line
+    b.play('die');
+    for (let i = 20; i < 40; i++) sync.tick(i * 16);
+    expect(plates.filter((p) => p.alpha > 0.99).map((p) => p.x).sort()).toEqual([100, 120]);
+  });
+
+  it('keeps the plate on its carrier while two troops pass each other', () => {
+    const a = { root: { x: 100 }, dead: false };
+    const b = { root: { x: 90 }, dead: false };
+    const line = { side: 0 as const, troops: [a, b], carrier: null as unknown };
+    pickCarrier(line);
+    expect(line.carrier).toBe(a);
+    let swaps = 0;
+    for (let t = 0; t < 60; t++) {
+      // they trade the lead every few ticks, never by the carrier lead
+      b.root.x = 100 + (t % 6 < 3 ? -12 : 12);
+      const before = line.carrier;
+      pickCarrier(line);
+      if (line.carrier !== before) swaps++;
+    }
+    expect(swaps).toBe(0);
+    b.root.x = 100 + CARRIER_LEAD_LU + 1;
+    pickCarrier(line);
+    expect(line.carrier).toBe(b);
   });
 });

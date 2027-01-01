@@ -10,6 +10,8 @@
  *   ?dev=1#council/zoom=3                                      (a close look)
  *   ?dev=1#council/age=modern&stamp=1                          (replays every rank-up; `reduce=1` with Reduce motion)
  *   ?dev=1#council/only=bonker&turrets=rock_tosser&nobase      (fewer rows)
+ *   ?dev=1#council/sheet=bases&crumble                          (all eight bases with both courses, healthy and damaged)
+ *   ?dev=1#council/sheet=turrets                                (the first turret of every age at each path rank)
  *
  * `trim` draws everyone with a level trim (none, bronze, silver, gold) so the pips can be seen beside it; `t` freezes
  * the scene that many ms in (screenshots). Dev only (exempt from the i18n rule).
@@ -22,7 +24,8 @@ import { puppetBounds } from '@/visuals/draw';
 import { getPart } from '@/visuals/parts/registry';
 import { MANIFEST } from '@/visuals/manifest';
 import { createArtProvider } from '@/visuals/provider';
-import { CouncilMarks } from '@/visuals/councilMarks';
+import { CouncilMarks, loadCouncilMarks } from '@/visuals/councilMarks';
+import { AGES } from '@/visuals/ages';
 import { UnitCell } from '../gallery/cells';
 import { readParams } from '../gallery/state';
 import { gridVisuals } from '../gallery/units';
@@ -30,6 +33,79 @@ import { gridVisuals } from '../gallery/units';
 export const title = 'Council marks contact sheet';
 
 const LABEL = { fontFamily: 'monospace', fontSize: 10, fill: 0x2a2530 };
+
+/**
+ * `sheet=bases`: the eight bases, healthy and at crumble stage 2, each with both wall courses (review r1 finding 2:
+ * never over the door). `sheet=turrets`: the first turret of each age at 0, I, II, III Heavy Shot and III Tar Shot.
+ */
+function overview(
+  kind: 'bases' | 'turrets',
+  world: Container,
+  art: ReturnType<typeof createArtProvider>,
+  preset: TeamPreset,
+  zoom: number,
+  marks: CouncilMarks[],
+  crumbleToo: boolean | 'only',
+): number {
+  const label = (s: string, x: number, y: number): void => {
+    const t = new Text({ text: s, style: LABEL });
+    t.position.set(x, y);
+    t.scale.set(1 / zoom);
+    world.addChild(t);
+  };
+  let y = 16;
+  if (kind === 'bases') {
+    const stages: (0 | 2)[] = crumbleToo === 'only' ? [2] : crumbleToo ? [0, 2] : [0];
+    for (const stage of stages) {
+      let x = 12;
+      let rowH = 0;
+      for (const age of AGES) {
+        const base = art.createBase({ age, side: 0, teamPreset: preset });
+        const b = base.root.getLocalBounds();
+        rowH = Math.max(rowH, b.maxY - b.minY + 40);
+        base.root.position.set(x - b.minX, y + 20 - b.minY);
+        // the gate (the root's origin) as a tick under the ground line, to judge the runs against
+        world.addChild(new Graphics().rect(x - b.minX - 0.5, y + 20 - b.minY + 2, 1, 8).fill(0xc02060));
+        if (stage) base.setCrumble(stage);
+        world.addChild(base.root);
+        const m = new CouncilMarks('base', 0, preset, age);
+        m.set({ ranks: 2 });
+        base.root.addChild(m.root);
+        marks.push(m);
+        label(`${age}${stage ? ' · damaged' : ''}`, x, y);
+        x += b.maxX - b.minX + 60;
+      }
+      y += rowH;
+    }
+    return y;
+  }
+  const states: [number, number, string][] = [
+    [0, -1, '0'],
+    [1, -1, 'I'],
+    [2, -1, 'II'],
+    [3, 0, 'III heavy'],
+    [3, 1, 'III tar'],
+  ];
+  for (const age of AGES) {
+    const key = gridVisuals({ kind: 'turret', age, skins: false, only: null })[0]?.key;
+    if (!key) continue;
+    label(age, 12, y);
+    let x = 100;
+    for (const [r, br, l] of states) {
+      const v = art.createTurret({ visualId: key, side: 0, teamPreset: preset });
+      v.root.position.set(x, y + 110);
+      world.addChild(v.root);
+      const m = new CouncilMarks('turret', 0, preset, age);
+      m.set({ ranks: r, branch: br });
+      v.root.addChild(m.root);
+      marks.push(m);
+      label(l, x - 30, y + 122);
+      x += 130;
+    }
+    y += 140;
+  }
+  return y;
+}
 
 export default function CouncilSheet() {
   const host = useRef<HTMLDivElement>(null);
@@ -62,7 +138,9 @@ export default function CouncilSheet() {
       el.appendChild(app.canvas);
       app.canvas.setAttribute('data-testid', 'council-canvas');
       const art = createArtProvider({ manifest: MANIFEST, quality: 'high', teamPreset: preset, dpr, worldPxPerLu: zoom });
-      await art.preload([age]);
+      const sheet = p.get('sheet');
+      await loadCouncilMarks();
+      await art.preload(sheet ? [...AGES] : [age]);
       await Promise.race([art.atlas.unitSheetsReady([age]).catch(() => undefined), new Promise<void>((r) => setTimeout(r, 10_000))]);
       // P3's level marks load as a bundle of their own (`levelMarksReady` on the provider once P3 lands): wait for it,
       // so a frozen sheet (`t=`) shows P3's marks beside the Council pips (phase 3 review N1).
@@ -72,6 +150,14 @@ export default function CouncilSheet() {
       const world = new Container();
       world.scale.set(zoom);
       app.stage.addChild(world);
+      if (sheet === 'bases' || sheet === 'turrets') {
+        const h = overview(sheet, world, art, preset, zoom, marks, p.get('crumble') === 'only' ? 'only' : p.has('crumble'));
+        app.renderer.resize(app.screen.width, Math.ceil(h * zoom));
+        for (const m of marks) m.update(0);
+        app.render();
+        el.setAttribute('data-ready', '1');
+        return;
+      }
       const pad = 12;
       let y = pad + 14;
       const sides: Side[] = [0, 1];
