@@ -401,3 +401,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-31 evening: DV46 111 at 33 h; DV47 5 at 2 h on New Year's Eve (expected quiet). Followers 163, no new comments. No plan change.
 - 2027-01-01: daily run (batch 2 active: no new content). Token OK.
 - 2027-01-01 12:35: DV48 and story-dv48 posted.
+- 2027-01-01: owner decision on the voice for batch 3 onward: "Annika uden falske grin". Annika stays, but no [laughs]/[laughs softly]/[teasing]/flirty tags; natural delivery per docs/anti-slop.md. Replaces the 12-02 "let flirtende" direction.

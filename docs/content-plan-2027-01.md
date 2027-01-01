@@ -51,4 +51,4 @@ Exact matchups are chosen by scouting the sim; ideas whose result is dull are sw
 on the real-process days. Production: scripts and narration first, then record, render, frame, audio and survivor
 checks, as for batch 2. Library work first: openings and endings as options in lib/dilemma.mjs, no fixed end card.
 
-**Open with the owner:** the voice. See the evening status of 2026-12-27.
+**Voice (owner decision 2027-01-01):** Annika (j08RBkJwvXYv5AZ961JE, eleven_v4) without fake laughs or flirty emotion tags: plain, natural, short sentences, at most light pace directions.
