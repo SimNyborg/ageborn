@@ -2,7 +2,7 @@
 // what a player sees behind the HUD. Phone 844 x 390 with the HUD's safe-area insets, camera at the battle's view width
 // and ground line at zoom 1, panned to the left base, the middle and the right base (L/M/R); desktop 1280 x 720 at the
 // middle. DPR 2. Files: <out>/<tag>_p844{L,M,R}_<age>_<scene>.png and <out>/<tag>_deskM_<age>_<scene>.png.
-// usage: node tools/art/scene/real.mjs --base http://127.0.0.1:8211/ --scene <age.scene> --out <dir> [--tag after]
+// usage: node tools/art/scene/real.mjs --base http://127.0.0.1:8211/ --scene <age.scene> --out <dir> [--tag after] [--frame 2]
 // (PW_CHROMIUM_PATH points Playwright at a chromium when its own download is not installed.)
 /* global window */
 import fs from 'node:fs';
@@ -19,9 +19,19 @@ const tag = arg('tag', 'after');
 const out = arg('out', 'proof');
 const [age, sid] = arg('scene', 'gunpowder.windmill_polder').split('.');
 // the battle camera's view (lu) and ground line (share of the screen height) at zoom 1, measured in the live game
+// (docs/requests/polish-proof-framing.md: top band, tray and the war bar's drawn bottom). L and R show the world's ends;
+// --frame 2 takes the new framing's numbers (item 38: wider where a base stands, 1,100 lu on desktops).
+const frame2 = arg('frame', '1') === '2';
 const DEVICES = {
-  p844: { w: 844, h: 390, view: 942, ground: 0.744, insets: '69,88', at: { L: 471, M: 1000, R: 1529 } },
-  desk: { w: 1280, h: 720, view: 1400, ground: 0.632, insets: null, at: { M: 1000 } },
+  p844: { w: 844, h: 390, view: 942, endView: frame2 ? 1178 : 942, ground: 0.728, insets: '69,94,75', at: ['L', 'M', 'R'] },
+  desk: { w: 1280, h: 720, view: frame2 ? 1100 : 1400, endView: frame2 ? 1100 : 1400, ground: 0.632, insets: '96,128,102', at: ['M'] },
+};
+/** The world's ends (lu): src/render/layout.ts. */
+const WORLD = { left: -180, right: 2180 };
+const rangeAt = (D, pos) => {
+  if (pos === 'L') return [WORLD.left, WORLD.left + D.endView];
+  if (pos === 'R') return [WORLD.right - D.endView, WORLD.right];
+  return [1000 - D.view / 2, 1000 + D.view / 2];
 };
 fs.mkdirSync(out, { recursive: true });
 const exe = process.env.PW_CHROMIUM_PATH || undefined;
@@ -38,10 +48,11 @@ for (const [dv, D] of Object.entries(DEVICES)) {
     await page.goto(`${base}?dev=1&${q}&bars=0&numbers=off&hud=none&shake=0#capture`, { timeout: 180_000 });
     await page.waitForFunction(() => window.__capture && typeof window.__capture.whenReady === 'function', null, { timeout: 180_000 });
     await page.evaluate(() => window.__capture.whenReady());
-    for (const [pos, mid] of Object.entries(D.at)) {
+    for (const pos of D.at) {
+      const [x0, x1] = rangeAt(D, pos);
       await page.evaluate(([x0, x1, g]) => window.__capture.camera({ kind: 'range', x0, x1, ground: g, how: { move: 'cut' } }), [
-        mid - D.view / 2,
-        mid + D.view / 2,
+        x0,
+        x1,
         D.ground,
       ]);
       await page.evaluate(() => window.__capture.step(3));

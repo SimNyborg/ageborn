@@ -25,9 +25,14 @@
  *   only while it follows on its own and nothing else frames; any camera input eases it out at once.
  * - **Reduce motion:** no momentum, no rubber band, no lean-in, 150 ms eases and a 200 ms spring half-life.
  *
+ * - **Room over the bases** (item 38, off: `frameSwitch.ts`): where a base stands in view the scale eases down to the
+ *   layout's `baseScale`, so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
+ *   depends on the centre alone, so every pan, jump and follow passes through it smoothly and the clamps hold still.
+ *
  * Zoom keeps the ground line where it is, so units grow upward and stay in the lane band.
  */
 import type { Pt } from '@/contracts';
+import { frameV2Enabled } from './frameSwitch';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
 
 /** Camera numbers (A17.4). Times in ms, speeds in lu/s, distances in CSS px unless named lu. */
@@ -71,6 +76,11 @@ export const CAMERA = {
 
 /** A lean-in that camera input ends eases out this fast (ms, queue item 38 A6). */
 export const LEAN_RELEASE_MS = 300;
+
+/** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
+export const BASE_EASE_LU = 300;
+/** The step a drag's way is measured in (CSS px): the sum is within 0.1 lu of the exact way. */
+const TRAVEL_STEP_PX = 8;
 
 /** The lane's middle: where the camera sits when the whole world fits. */
 export const WORLD_MID_LU = WORLD_LEFT_LU + WORLD_WIDTH_LU / 2;
@@ -203,12 +213,19 @@ export class Camera {
   private dragging = false;
   /** Unclamped drag position (the rubber band shows a soft version of it). */
   private rawX = 0;
+  /** Where the drag began and how far the pointer has come since (CSS px), for the new framing (`dragBy`). */
+  private dragX0 = 0;
+  private dragPx = 0;
   /** A destroyed base holds the camera (no input, no follow) until the view is rebuilt. */
   private locked = false;
   /** Bumped on every manual input (the HUD's minimap and badges read it). */
   manualSeq = 0;
 
-  constructor(private maxZoom: number = CAMERA.zoomMax) {}
+  constructor(
+    private maxZoom: number = CAMERA.zoomMax,
+    /** The new framing (item 38): the layout's room over the bases and its desktop width. */
+    private readonly frame2: boolean = frameV2Enabled(),
+  ) {}
 
   /** Live tuning (dev feel page): the zoom cap. */
   setTuning(maxZoom: number): void {
@@ -220,7 +237,7 @@ export class Camera {
   private insets: HudInsets | null = null;
 
   resize(width: number, height: number): void {
-    this.layout = screenLayout(width, height, this.insets);
+    this.layout = screenLayout(width, height, this.insets, this.frame2);
     this.setZoom(this.zoom);
   }
 
@@ -240,7 +257,22 @@ export class Camera {
   }
 
   get scale(): number {
-    return this.layout.scale * this.zoom;
+    return this.scaleAt(this.centerX);
+  }
+
+  /** The scale with the centre at `x`: the layout's, easing to its `baseScale` toward either end of the lane. */
+  private scaleAt(x: number): number {
+    const L = this.layout;
+    if (L.baseScale >= L.scale) return L.scale * this.zoom;
+    const { lo, hi } = this.ends();
+    const k = easeInOut(Math.min(x - lo, hi - x) / BASE_EASE_LU);
+    return (L.baseScale + (L.scale - L.baseScale) * k) * this.zoom;
+  }
+
+  /** The centres that show the world's ends, at the scale used there (past each other when the whole world fits). */
+  private ends(): { lo: number; hi: number } {
+    const half = this.layout.width / (this.layout.baseScale * this.zoom) / 2;
+    return { lo: WORLD_LEFT_LU + half, hi: WORLD_RIGHT_LU - half };
   }
 
   /** Visible world width V (lu). */
@@ -250,9 +282,7 @@ export class Camera {
 
   /** The lowest and highest allowed centre (equal when the whole world fits). */
   bounds(): { lo: number; hi: number } {
-    const half = this.viewLu / 2;
-    const lo = WORLD_LEFT_LU + half;
-    const hi = WORLD_RIGHT_LU - half;
+    const { lo, hi } = this.ends();
     if (lo >= hi) return { lo: WORLD_MID_LU, hi: WORLD_MID_LU };
     return { lo, hi };
   }
@@ -392,6 +422,8 @@ export class Camera {
     this.fling = 0;
     this.dragging = true;
     this.rawX = this.centerX;
+    this.dragX0 = this.centerX;
+    this.dragPx = 0;
     this.hold('pointer', true);
   }
 
@@ -399,8 +431,23 @@ export class Camera {
   dragBy(dxPx: number): void {
     if (this.locked || !this.dragging) return;
     this.manual();
-    this.rawX -= dxPx / this.scale;
+    if (this.layout.baseScale < this.layout.scale) {
+      // The scale changes under the drag, so the centre comes from the pointer's whole way, not from a sum of steps:
+      // back where it started, the finger finds the same view, however fast it went or how few events it sent.
+      this.dragPx += dxPx;
+      this.rawX = this.travel(this.dragX0, -this.dragPx);
+    } else this.rawX -= dxPx / this.scale;
     this.centerX = this.rubber(this.rawX);
+  }
+
+  /** The centre after a pan of `px` of screen from `x`, with the scale of each place on the way (midpoint steps). */
+  private travel(x: number, px: number): number {
+    const dir = Math.sign(px);
+    for (let left = Math.abs(px); left > 0; left -= TRAVEL_STEP_PX) {
+      const step = dir * Math.min(TRAVEL_STEP_PX, left);
+      x += step / this.scaleAt(x + step / 2 / this.scaleAt(x));
+    }
+    return x;
   }
 
   /** The drag ended; `vPxPerSec` is the pointer's release velocity (0 for no swipe). */

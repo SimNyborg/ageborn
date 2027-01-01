@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Camera } from '../camera';
-import { GROUND_ABOVE_TRAY_PX, TALLEST_LU, screenLayout } from '../layout';
+import * as HUD from '@/ui/hud/frameSwitch';
+import { FRAME_V2_LIVE, frameV2Enabled } from '../frameSwitch';
+import { BASE_TOP_LU, CORNER_PHONE_PX, CORNER_PX, GROUND_ABOVE_TRAY_PX, TALLEST_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, screenLayout } from '../layout';
 
 /** The HUD's insets at the phone references: top band 44 + minimap row, the 94 px tray. */
 const PHONE = { top: 70, bottom: 94 };
@@ -75,5 +77,148 @@ describe('world framing under the HUD (3.1)', () => {
     // Resizing keeps the insets.
     cam.resize(844, 390);
     expect(cam.layout.groundY).toBeCloseTo(390 - PHONE.bottom - GROUND_ABOVE_TRAY_PX, 6);
+  });
+});
+
+describe('the new framing (item 38, behind the frame switch)', () => {
+  const DESKTOP = { top: 96, bottom: 128 };
+
+  it('is off by default, on with ?dev=1&frame=2 alone, and the HUD copy of the switch agrees', () => {
+    expect(FRAME_V2_LIVE).toBe(false);
+    expect(HUD.FRAME_V2_LIVE).toBe(FRAME_V2_LIVE);
+    for (const q of ['', '?dev=1', '?frame=2', '?dev=1&frame=1', '?dev=1&frame=2', '?dev=1&game=1&frame=2&quick=short'])
+      for (const live of [false, true]) {
+        expect(frameV2Enabled(q, live), q).toBe(live || (q.includes('dev=1') && q.includes('frame=2')));
+        expect(HUD.frameV2Enabled(q, live), q).toBe(frameV2Enabled(q, live));
+      }
+  });
+
+  it('off, the layout and the camera have one scale everywhere', () => {
+    for (const [w, h, i] of [[844, 390, PHONE], [1280, 720, DESKTOP], [800, 600, null]] as const) {
+      const L = screenLayout(w, h, i);
+      expect(L.baseScale).toBe(L.scale);
+    }
+    const cam = new Camera();
+    cam.resize(844, 390);
+    cam.setInsets(PHONE);
+    cam.setHome(0);
+    const home = cam.scale;
+    cam.scrubTo(1000);
+    expect(cam.scale).toBe(home);
+  });
+
+  for (const [w, h, i] of [
+    [844, 390, PHONE],
+    [844, 340, PHONE],
+    [750, 340, PHONE],
+    [667, 375, PHONE],
+    [932, 430, PHONE],
+    [800, 600, DESKTOP],
+    [1280, 600, DESKTOP],
+    [1280, 720, DESKTOP],
+    [1920, 1080, DESKTOP],
+  ] as const) {
+    it(`shows a base's top under the corner panels at ${w} x ${h}, and units keep their size mid-lane`, () => {
+      const L = screenLayout(w, h, i, true);
+      const corner = h < 500 ? CORNER_PHONE_PX : CORNER_PX;
+      expect(L.groundY - BASE_TOP_LU * L.baseScale).toBeGreaterThanOrEqual(corner - 1e-9);
+      expect(L.groundY - TALLEST_LU * L.scale).toBeGreaterThanOrEqual(i.top - 1e-9);
+      // the ease never costs more than about a fifth of the size
+      expect(L.baseScale / L.scale).toBeGreaterThan(0.79);
+      if (w < 1280) expect(L.scale).toBeCloseTo(screenLayout(w, h, i, false).scale, 9);
+    });
+  }
+
+  it('draws a desktop 27% larger', () => {
+    expect(screenLayout(1280, 720, DESKTOP, true).scale / screenLayout(1280, 720, DESKTOP, false).scale).toBeCloseTo(1400 / 1100, 6);
+  });
+
+  it('the camera eases between the two scales along the lane and never shows past the ends', () => {
+    for (const zoom of [0.8, 1, 1.25]) {
+      const cam = new Camera(1.25, true);
+      cam.resize(844, 390);
+      cam.setInsets(PHONE);
+      cam.setZoom(zoom);
+      cam.setHome(0);
+      const L = cam.layout;
+      expect(L.baseScale).toBeLessThan(L.scale);
+      expect(cam.scale).toBeCloseTo(L.baseScale * zoom, 9);
+      expect(cam.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
+      const { lo, hi } = cam.bounds();
+      let last = cam.scale;
+      let left = cam.viewRange().left;
+      for (let x = lo; x <= hi; x += 1) {
+        cam.scrubTo(x);
+        const r = cam.viewRange();
+        expect(r.left).toBeGreaterThanOrEqual(WORLD_LEFT_LU - 1e-6);
+        expect(r.right).toBeLessThanOrEqual(WORLD_RIGHT_LU + 1e-6);
+        // the view always moves with the pan, and the scale never jumps
+        expect(r.left).toBeGreaterThanOrEqual(left - 1e-9);
+        expect(Math.abs(cam.scale - last)).toBeLessThan(0.002);
+        last = cam.scale;
+        left = r.left;
+      }
+      cam.scrubTo(hi);
+      expect(cam.viewRange().right).toBeCloseTo(WORLD_RIGHT_LU, 6);
+      cam.scrubTo((lo + hi) / 2);
+      if (zoom >= 1) expect(cam.scale).toBeCloseTo(L.scale * zoom, 9);
+      const p = cam.worldToScreen(900, -50);
+      const back = cam.screenToWorld(p.x, p.y);
+      expect(back.x).toBeCloseTo(900, 6);
+    }
+  });
+
+  it('a fast drag back and forth over the ease ends where the finger does, whatever steps the events came in', () => {
+    const at = (steps: number[]): { x: number; scales: number[] } => {
+      const cam = new Camera(1, true);
+      cam.resize(844, 390);
+      cam.setInsets(PHONE);
+      cam.scrubTo(-180);
+      const scales: number[] = [];
+      cam.dragStart();
+      for (const dx of steps) {
+        cam.dragBy(dx);
+        scales.push(cam.scale);
+      }
+      return { x: cam.centerX, scales };
+    };
+    const split = (px: number, n: number): number[] => Array.from({ length: n }, () => px / n);
+    const home = at([0]).x;
+    const out = at(split(-400, 40));
+    // one way: a pointer that reports 3 times and one that reports 200 times agree
+    expect(Math.abs(at(split(-400, 3)).x - out.x)).toBeLessThan(0.5);
+    expect(Math.abs(at(split(-400, 200)).x - out.x)).toBeLessThan(0.5);
+    // five fast swings between the base and the lane: no drift
+    const swing = [...split(-400, 5), ...split(400, 7)];
+    expect(Math.abs(at([...swing, ...swing, ...swing, ...swing, ...swing]).x - home)).toBeLessThan(0.5);
+    // one way the scale only grows, in small steps: no wobble
+    for (let i = 1; i < out.scales.length; i++) {
+      expect(out.scales[i]!).toBeGreaterThanOrEqual(out.scales[i - 1]!);
+      expect(out.scales[i]! - out.scales[i - 1]!).toBeLessThan(0.012);
+    }
+  });
+
+  it('a tap lands on what is drawn at every point of the ease', () => {
+    const cam = new Camera(1, true);
+    cam.resize(844, 390);
+    cam.setInsets(PHONE);
+    for (let x = -180; x <= 2180; x += 20) {
+      cam.scrubTo(x);
+      const s = cam.worldToScreen(90, 120);
+      const w = cam.screenToWorld(s.x, s.y);
+      expect(w.x).toBeCloseTo(90, 6);
+      expect(w.y).toBeCloseTo(120, 6);
+    }
+  });
+
+  it('follows a front out of the base and settles', () => {
+    const cam = new Camera(1.25, true);
+    cam.resize(844, 390);
+    cam.setInsets(PHONE);
+    cam.setHome(0);
+    cam.follow(1000);
+    for (let t = 0; t < 4000; t += 16) cam.update(16);
+    expect(cam.centerX).toBeCloseTo(1000, 0);
+    expect(cam.scale).toBeCloseTo(cam.layout.scale, 9);
   });
 });

@@ -8352,3 +8352,14 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
 - The pairings sweep (`tools/boardSweep.ts`) plays each pairing on the real dates the board deals it, through `boardRunSetup` unchanged; Veteran (V vs V) is reported without a band. Dry run: 54 of 56 inside, criterion 4 met; boomsworth>moss and boomsworth>rook are Warlord-trivial.
 - Item 58's Daily row (`tools/boardDaily.ts`) is judged pooled over the three difficulties with item 58 section 4's pass rule; measured +22.4 points (9.2 to 35.5) against 150: fail. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BATTLE-FRAME, 2027-01-01: the new battle framing (item 38), behind a switch that is off
+
+- **Switch.** `FRAME_V2_LIVE` (false) in `src/render/frameSwitch.ts` and, because lint keeps `ui` from importing `render`, a copy in `src/ui/hud/frameSwitch.ts`; a test holds them equal. `?dev=1&frame=2` turns it on.
+- **Phones: a second scale at the bases, not a smaller battle.** Fitting the tallest signature (335 lu) at one scale would shrink every troop by 20% for the whole match. The camera instead eases to the smaller scale over the last 300 lu before a base and is at full size mid-lane. The scale depends on the camera's position alone, so a pan back gives the same picture.
+- **Desktops: 1,100 lu instead of 1,400.** Troops are 27% larger; about a fifth less of the lane shows at once, and the tallest backdrop tops reach behind the war bar. The value is the owner's to confirm (`docs/reports/battle-frame/README.md`).
+- **Tray: cards of 44 px first.** From 667 px up the other groups shrink within their own 44 px minimum; up to 785 px on phones and under 900 px on desktop-height windows the Fort and the powers stand in a row above the stance, each with a cell of its own (a power never shares its tap area).
+- **The Twins.** The foe block shows the twin whose weight set is in play, read from `generals.list.twins.ageWeights`, never from a list of ages in the UI.
+- **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
+- **A drag over the zoom** is computed from the finger's whole travel, not summed step by step, so it never drifts. The zoom is about the screen's middle, not the finger: anchoring it to the finger would make the camera race when the finger is far from the middle.
+- **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
