@@ -8198,6 +8198,11 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
 
+## Orchestrator, 2027-01-01: R7's CI run on 7e9d507a (announcer.spec and WebKit)
+
+- CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
+- The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
+
 ### SHORT-PHONES: lists fit an iPhone in Safari (844 x 340) and the short Androids (short-phones, 2026-12-28)
 
 - **Customize folds its head band on short phones** (`customize.css`, `CustomizeScreen.tsx`): at 380 px of height and less, as a tab root (the frame gets `cust-root`) and 600 px wide or more, the head band leaves the flow; its title stays for screen readers and focus, out of sight, and the found count stands at the right end of the group row. The list gets 40 px back, every group's first row clears the tab bar, and the card windows go back to the phones' 3:2 from the flatter 9:5 of the old 380 px rule. Chosen over moving the age chip onto the segment row (95 px free there at 844 px, not enough for the chip and its count without dropping the segment icons) because it fixes every group at once; Army already hides its title on phones for the same reason.
