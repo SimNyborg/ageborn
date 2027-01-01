@@ -8284,3 +8284,24 @@ Behind `SHOGUN_LIVE`; main-ipy06f merged first (a7cbcc1e). Question numbers are 
 - **Item 6, G2 and G3 with scenarios, on the final matrix:** G2 58 of 59 (the Rice Steward's rows pass, and the Bearer's
   three, judged by G6's breaker cut; Castle Lord ← Gate Mallet is the one left), G3 19 of 20 (the Pike Pair).
 - Items 7 (the cut-bait gain bar, firing and strength rows) and 8 (the Home snares) come next.
+
+## Item 15: A2.7's list items 7 and 8 (MERGE15, push 42, 2027-01-01)
+
+Measured on push 41's tip (the Bamboo Bearer at 360/16); nothing is changed.
+
+- **Item 7, the bait train's firing rows** (`cutbait`, 200 matches a cell, deck 7, w1.shogun). The bar (with the rule
+  on, the proxy wins no more than off + 2 points in every cell, and no more than off against `mono_draw` at tier V)
+  **fails in three of eight cells:** mono_draw at V 40.0% → 82.5% (+42.5; 6.8 episodes a match), random_spam at V
+  18.5% → 27.0% (+8.5), random_spam at VII 18.0% → 24.5% (+6.5). It holds for draw_hold (−1.0, −0.8), balanced
+  (−1.5, +2.0) and mono_draw at VII (−6.0). A2.7 did not close it: the bait train spends troops on baits that the
+  proxies punish. The rule stays off.
+- **Item 7, the strength rows** (smoke, 40 matches a cell, w1.shogun), with the First Cut hints and with
+  `--ai-rules first-cut-off`: mean AI win rate by tier 2/4/6/8/10: 35/56/82/91/89% with the hints, 35/57/86/91/92%
+  without. With the hints the "rises with every tier" row fails (tier 10 under 8) and tier 10 reads 3 points lower;
+  the adjacent-tier pairs fail in both (8 vs 6: 42.5% and 53.8%; 10 vs 8: 53.8% and 47.5%). Inside 40-match noise, in
+  the same direction as push 38's reading. Reported.
+- **Item 8, the snare family in the Home slot** (tier V, 2,000 matches, against the slot's starter): Flooded Paddies
+  (w1.shogun, against the Powder Pots) **+10.7 [8.6, 12.7]**; Caltrops (w1.medieval, live, against the Arrow Storm)
+  **+7.9 [5.9, 9.9]**. Both fail G7's ±3; both are 75-gold snares whose casts kill little (value per gold 0.37 and
+  0.35, 75-77% of casts kill nothing), so their worth is the slow. The live Caltrops fails the same way, so this is a
+  family question, not a Samurai one: question 2 of push 42.
