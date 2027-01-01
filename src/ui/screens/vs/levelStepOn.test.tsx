@@ -56,6 +56,20 @@ describe('the level step on VS and in About, with the switch on', () => {
     expect(lines).toEqual(['Average level 6.0 · 2 above the arena', 'Average level 5.0 · 1 above the arena', 'Average level 4.0', 'Average level 3.0']);
   });
 
+  it('puts the gap in its own span, the markup tests/e2e/level-step-vs.spec.ts measures', () => {
+    m = L.foundAt(L.content, 6);
+    const pill = m.q('[data-testid="vs-foe-level"]')!;
+    expect(pill.getAttribute('class')).toBe('vs__level vs__level--gap');
+    expect([...pill.children].map((c) => c.getAttribute('class'))).toEqual(['vs__level-n', 'vs__gap']);
+    const gap = pill.children[1]!;
+    expect(gap.children[0]?.getAttribute('class')).toBe('vs__gap-sep');
+    expect(gap.children[0]?.getAttribute('aria-hidden')).toBe('true');
+    m.unmount();
+    m = L.foundAt(L.content, 4);
+    expect(m.q('[data-testid="vs-foe-level"]')!.getAttribute('class')).toBe('vs__level');
+    expect(m.q('[data-testid="vs-foe-gap"]')).toBeNull();
+  });
+
   it("keeps item 61's line on a labelled AI, which already names its gap", () => {
     const save = { ...L.fixtureSave(L.content, 'mid'), arenaIndex: 3 };
     const ai = { ...L.fixtureOpponent(L.content, 'commander'), level: 6 };

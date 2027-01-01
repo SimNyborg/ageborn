@@ -119,15 +119,33 @@ export function aiLevelLine(t: Translate, tier: string | null, level: number, ar
 
 /**
  * A found player's level line (item 55 design-1; item 58 change 3 step 6): "Average level 5.4", and where the level
- * step put its cards above the arena's level, the gap in the AI card's words ("Average level 5.4 · 1 above the arena").
- * The gap is the true mean's, rounded, so it never contradicts the decimal beside it; `arenaLevel` null names none.
- * Only a gap upward is named (item 58 3.3: "a bot whose cards are above the arena's level").
+ * step put its cards above the arena's level, the gap in the AI card's words ("1 above the arena"), shown after a
+ * " · " or, where the card's half is narrow, on its own line (level-step round 1). The gap is the true mean's,
+ * rounded, so it never contradicts the decimal beside it; `arenaLevel` null names none. Only a gap upward is named
+ * (item 58 3.3: "a bot whose cards are above the arena's level").
  */
-export function foundLevelLine(t: Translate, mean: number, arenaLevel: number | null, locale: string): string {
-  const n = formatDec(mean, 1, locale);
+export function foundLevelParts(t: Translate, mean: number, arenaLevel: number | null, locale: string): { level: string; gap: string | null } {
+  const level = t('ui.vs.avgLevel', { n: formatDec(mean, 1, locale) });
   const d = arenaLevel === null ? 0 : Math.round(mean - arenaLevel);
-  if (d <= 0) return t('ui.vs.avgLevel', { n });
-  return d === 1 ? t('ui.vs.avgLevelAboveOne', { n }) : t('ui.vs.avgLevelAbove', { n, d });
+  if (d <= 0) return { level, gap: null };
+  return { level, gap: d === 1 ? t('ui.vs.gapAboveOne') : t('ui.vs.gapAbove', { d }) };
+}
+
+/** The found player's level pill: the level, and the gap in its own span (its separator hides when it wraps). */
+function FoundLevel(p: { level: string; gap: string | null }) {
+  return (
+    <span class={`vs__level${p.gap ? ' vs__level--gap' : ''}`} data-testid="vs-foe-level">
+      <span class="vs__level-n">{p.level}</span>
+      {p.gap ? (
+        <span class="vs__gap" data-testid="vs-foe-gap">
+          <span class="vs__gap-sep" aria-hidden="true">
+            {' · '}
+          </span>
+          {p.gap}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 /**
@@ -347,10 +365,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
                 <SignalIcon size={18} bars={online.bars} />
               </span>
             </span>
-            <span class="vs__level" data-testid="vs-foe-level">
-              {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours; item 58: any lift. */}
-              {foundLevelLine(t, opponentPlanLevel(o, formatAges(content, o.format)), foundArenaLevel, locale)}
-            </span>
+            {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours; item 58: any lift. */}
+            <FoundLevel {...foundLevelParts(t, opponentPlanLevel(o, formatAges(content, o.format)), foundArenaLevel, locale)} />
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>
         ) : (

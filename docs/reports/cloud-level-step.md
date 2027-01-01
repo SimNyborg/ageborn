@@ -51,4 +51,17 @@ widens from 149 to 247 px on phones and stays inside its half, clear of the VS s
   runtime flag) and the live build untouched.
 - The criterion 3 re-run belongs to the rating package after the SIM 10.1.0 refit (critic).
 
-READY FOR REVIEW 0e92a5f0
+
+## Round 1 (FIX, 2027-01-01)
+1. **Gap clear of the VS emblem.** The found player's pill is two spans; where the half is narrow (width < 1,000 px
+   or height < 480 px) "2 above the arena" takes a second line in gold and the separator hides; `max-width: 100%`
+   keeps the pill in its half. New `tests/e2e/level-step-vs.spec.ts` (chromium, 4 passed) measures >= 8 px clearance
+   and the pill inside the screen at 667x375, 844x340, 844x390 and 1280x720 with "Average level 10.0". The switch is
+   a build constant, so the spec gives the real pill the markup `FoundLevel` renders with the switch on;
+   `levelStepOn.test.tsx` checks that markup. Pictures: `cloud-level-step/r1-gap-667x375.jpg`, `r1-gap-844x390.jpg`.
+2. **Nit 1:** `levelStepOn.test.ts` checks that `opponentRating` at the result equals `pickTierAndLevel(...).shown` within
+   1 point for every non-warm-up pick (over 500 of the 1,000).
+3. **Nits 2 and 3:** one decisions entry, no code.
+- Note for the switch-on: with the gap on its own line the found player's VS card gains one text line on phones when
+  lifted; `tests/e2e/simple-vs.spec.ts` counts lines with the switch off only.
+- The pooled ladder numbers (DEPTH-B-RECHECK) stay for push 2, after that package has merged.

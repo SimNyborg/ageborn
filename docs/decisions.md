@@ -8241,3 +8241,14 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   modes match fingerprints taken on f3e0b07c before the change. No content, golden, save or `SIM_VERSION` change.
 - For the rating package (critic's note): criterion 2 (60-140 points per tier) still fails above tier V (V-VI 23,
   VI-VII 28, VIII-IX 26, IX-X 3; cloud-depth-b round 4); item 58 makes criterion 3 the gate instead.
+
+## Item 58 phase B part 8a, round 1 (LEVEL-STEP, 2027-01-01)
+
+- **The found player's gap takes its own line where the half is narrow.** At 667x375 the one-line pill ran into the VS
+  emblem. The pill is now two spans, the level and the gap ("2 above the arena", `ui.vs.gapAbove`/`gapAboveOne`,
+  replacing `avgLevelAbove`/`avgLevelAboveOne`); below 1,000 px of width or 480 px of height the gap sits on a second
+  line in gold at 82% size and the " · " hides. `tests/e2e/level-step-vs.spec.ts` holds at least 8 px of clearance
+  at 667x375, 844x340, 844x390 and 1280x720 with the widest text ("Average level 10.0").
+- **Two edge cases kept as they are (review nits 2 and 3):** at L1 and L10 a found player's card spread is clamped,
+  so its mean sits a little off its level (the gap reads the mean, so VS stays true); and a warm-up opponent keeps the
+  step's level after its tier drops, so a downward lift makes it a little weaker still. Both only favour the player.

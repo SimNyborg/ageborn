@@ -170,6 +170,22 @@ describe('the level step with the switch on', () => {
     expect(on.cases.fingerprint(on.cases.otherModePicks(on.M, on.C))).toBe('2713287:b68ec9f0');
   });
 
+  it("rates the opponent at the result as matchmaking showed it (round 1 nit 1: the two ends agree)", () => {
+    const { C, cases, levelStep, warplan } = on;
+    let checked = 0;
+    for (let i = 0; i < onPicks.length; i += 1) {
+      const o = onPicks[i] as OpponentSpec;
+      if (isWarden(o) || o.warmUp) continue;
+      const s = cases.ladderCase(C, i).save;
+      const arena = C.arenas.list[s.arenaIndex]!;
+      const avg = warplan.planAverageLevelCenti(s, C, o.format);
+      const step = levelStep.pickTierAndLevel(TABLE, { mmr: s.mmr, planAvgCenti: avg, ...levelStep.levelStepArena(C, arena) });
+      expect(Math.abs(levelStep.opponentRating(TABLE, o.tier, o.level, avg, arena.botLevel) - step.shown)).toBeLessThanOrEqual(1);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(500);
+  });
+
   it("moves MMR against the opponent's shown rating", () => {
     const { C, M, cases, levelStep, warplan, helpers } = on;
     let differ = 0;

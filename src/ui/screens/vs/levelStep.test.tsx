@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { DEPTH_B_LIVE } from '@/core';
 import { i18n } from '@/i18n';
-import { foundLevelLine } from './VsScreen';
+import { foundLevelParts } from './VsScreen';
 import { mount, type Mounted } from '../test/harness';
 import { foundAt, textOf } from './levelStepFixture';
 
@@ -22,13 +22,15 @@ afterEach(() => {
 
 describe("the found player's level line", () => {
   it("names a gap above the arena in the AI card's words, from the rounded true mean", () => {
-    expect(foundLevelLine(t, 3.875, null, 'en')).toBe('Average level 3.9');
-    expect(foundLevelLine(t, 5.4, null, 'en')).toBe('Average level 5.4');
-    expect(foundLevelLine(t, 4.4, 4, 'en')).toBe('Average level 4.4');
-    expect(foundLevelLine(t, 4.6, 4, 'en')).toBe('Average level 4.6 · 1 above the arena');
-    expect(foundLevelLine(t, 5.9, 4, 'en')).toBe('Average level 5.9 · 2 above the arena');
+    const line = (mean: number, arena: number | null) => foundLevelParts(t, mean, arena, 'en');
+    expect(line(3.875, null)).toEqual({ level: 'Average level 3.9', gap: null });
+    expect(line(5.4, null)).toEqual({ level: 'Average level 5.4', gap: null });
+    expect(line(4.4, 4)).toEqual({ level: 'Average level 4.4', gap: null });
+    expect(line(4.6, 4)).toEqual({ level: 'Average level 4.6', gap: '1 above the arena' });
+    expect(line(5.9, 4)).toEqual({ level: 'Average level 5.9', gap: '2 above the arena' });
+    expect(line(10, 8)).toEqual({ level: 'Average level 10.0', gap: '2 above the arena' });
     // below the arena: no gap (only cards above the arena's level are named, item 58 3.3)
-    expect(foundLevelLine(t, 2.1, 4, 'en')).toBe('Average level 2.1');
+    expect(line(2.1, 4)).toEqual({ level: 'Average level 2.1', gap: null });
   });
 });
 
