@@ -201,8 +201,6 @@
 }
 .result__rewards {
   cursor: pointer;
-  /* the wallet's collect layer plays inside the panel (the Result has no header bar for it, R7 review finding 10) */
-  position: relative;
 }
 .result__h {
   margin-bottom: var(--ui-s2);
@@ -1146,14 +1144,18 @@
   }
 }
 
-/* The wallet chip inside the Rewards panel: at the heading row's empty right end, riding the panel's top edge so it
-   keeps at least 4 px of air above the first reward row while the pieces land (about 1.5 s). */
-.result__rewards > .ui-collect {
+/* The wallet chip (R7 review finding 10): the Result has no header bar, so the collect layer plays in the right column
+   and the chip rides the Rewards panel's top edge at its right end, whole (the panel itself scrolls and would clip it),
+   clear of the first reward row while the pieces land (about 1.5 s). */
+.result__right {
+  position: relative;
+}
+.result__right > .ui-collect {
   overflow: visible;
 }
-.result__rewards > .ui-collect .ui-collect__wallet {
-  top: 4px;
-  right: var(--ui-s2);
+.result__right > .ui-collect .ui-collect__wallet {
+  top: 3px;
+  right: var(--ui-s3);
   transform: translateY(-50%) scale(0.7);
   transform-origin: right center;
 }

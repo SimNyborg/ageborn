@@ -200,3 +200,39 @@ test('with the switch off the Result keeps its stats rows and shows no ledger', 
   await expect(page.getByTestId('recap-time')).toBeVisible();
   await expect(page.getByTestId('recap-trained')).toBeVisible();
 });
+
+// R7 review finding 10 (live, not behind the switch): the wallet chip that drops in while the Amber lands rides the
+// Rewards panel's top edge whole, with nothing cutting its box, and clear of the first reward row.
+for (const [width, height] of [
+  [844, 390],
+  [844, 340],
+  [667, 375],
+  [1280, 720],
+] as const) {
+  test(`the wallet chip is whole and clear of the first reward at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('./?dev=1&hold=1#screens/result-win/mid/fill');
+    await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
+    await page.getByTestId('result-actions').waitFor({ state: 'visible', timeout: 30_000 });
+    const skip = page.getByTestId('result-skip');
+    if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
+    const wallet = page.locator('.ui-collect__wallet');
+    await wallet.waitFor({ state: 'attached', timeout: 10_000 });
+    await page.waitForTimeout(500);
+    const r = await wallet.evaluate((we) => {
+      const w = we.getBoundingClientRect();
+      const cut: string[] = [];
+      for (let a = we.parentElement; a; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const b = a.getBoundingClientRect();
+        if (w.top < b.top - 0.5 || w.bottom > b.bottom + 0.5 || w.left < b.left - 0.5 || w.right > b.right + 0.5) cut.push(a.className || a.tagName);
+      }
+      const row = document.querySelector('.result__list > *')?.getBoundingClientRect();
+      return { cut, air: row ? row.top - w.bottom : null, top: w.top };
+    });
+    expect(r.cut).toEqual([]);
+    expect(r.top).toBeGreaterThanOrEqual(0);
+    expect(r.air).toBeGreaterThanOrEqual(4);
+  });
+}

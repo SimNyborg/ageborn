@@ -1127,15 +1127,17 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     COLLECTED.add(info);
     const id = setTimeout(() => {
       const box = rewardsRef.current;
+      // the wallet plays in the right column, so it can ride the Rewards panel's top edge whole (the panel scrolls and clips)
+      const root = box?.parentElement ?? box;
       const wallet = save.peek().currencies;
       const at = (kind: 'amber' | 'dust') => (box ? Array.from(box.querySelectorAll(`[data-currency="${kind}"]`)) : []);
       if (earned.amber > 0) {
         const from = at('amber');
-        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber, root: box });
+        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber, root });
       }
       if (earned.dust > 0) {
         const from = at('dust');
-        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0, root: box });
+        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0, root });
       }
     }, RESULT_COLLECT_DELAY_MS);
     return () => clearTimeout(id);
