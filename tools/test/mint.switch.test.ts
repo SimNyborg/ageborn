@@ -14,12 +14,8 @@ import { SIGNATURES_ENV } from '../lib/signatures';
 import { COMMAND_FLAGS, HELP } from '../sim-cli';
 import { LIVE_SIGNATURE_DROP } from '../../src/content';
 
-/**
- * Tests of drop 1 as a drop above the live game (the release gate's tools and settings). They run while the live game
- * plays drop 0; once drop 1 is live (R4) drop 1 is the live drop and drop 2's tests cover the same tools
- * (`docs/requests/drop1-recheck-r4-checklist.md`).
- */
-const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+/** The drop above the live one: drop 1 while the live game plays drop 0, drop 2 once drop 1 is live (R4-PREP). */
+const ABOVE = LIVE_SIGNATURE_DROP + 1;
 
 
 const saved = { mint: process.env[MINT_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
@@ -48,7 +44,7 @@ describe('the Mint setting', () => {
     expect(fortsDefaults('smoke').kinds).toEqual(['wall', 'tower', 'camp', 'trap']);
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)('plays the Mint content with --mint (the same object mintContentFor gives), on top of a drop', () => {
+  it('plays the Mint content with --mint (the same object mintContentFor gives), on top of a drop', () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
     setMint(true);
@@ -57,8 +53,8 @@ describe('the Mint setting', () => {
     expect(patchedGameContent().hash).not.toBe(content.hash);
     expect(mintReportDir('reports')).toBe('reports/mint');
     expect(mintTitle('Fort gates')).toBe('Fort gates, with the Mint');
-    process.env[SIGNATURES_ENV] = '1';
-    expect(patchedGameContent()).toBe(mintContentFor({ signatures: 1 }));
+    process.env[SIGNATURES_ENV] = String(ABOVE);
+    expect(patchedGameContent()).toBe(mintContentFor({ signatures: ABOVE }));
     setMint(false);
     expect(isMintRun()).toBe(false);
   });

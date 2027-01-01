@@ -8,12 +8,8 @@ import { DEFAULT_CHOICE, FAKE_CHOICE, buildServices } from '../services';
 import { isPreview, merge15FromUrl, previewFromUrl, previewPrefix, previewStorage, seedPreviewSave, signatureDropFromUrl } from '../sigSwitch';
 import { LIVE_SIGNATURE_DROP } from '@/content';
 
-/**
- * Tests of drop 1 as a drop above the live game (the ?dev=1&sig=1 preview). They run while the live game
- * plays drop 0; once drop 1 is live (R4) the preview plays the live content and nothing reads it
- * (`docs/requests/drop1-recheck-r4-checklist.md`).
- */
-const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+/** The drop above the live one: drop 1 while the live game plays drop 0, drop 2 once drop 1 is live (R4-PREP). */
+const ABOVE = LIVE_SIGNATURE_DROP + 1;
 
 
 describe('the signatures dev switch (?dev=1&sig=1)', () => {
@@ -58,19 +54,19 @@ describe('the signatures dev switch (?dev=1&sig=1)', () => {
     expect(seedPreviewSave(base, 0, ['ageborn.save.A'])).toBe(false);
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)('builds the drop-1 content and meta bound to it; the live game is untouched', async () => {
+  it('builds the content of the drop above live and meta bound to it; the live game is untouched', async () => {
     const clock = new FixedClock();
     const choice = { ...DEFAULT_CHOICE, save: 'memory' as const, audio: 'fake' as const, art: 'fake' as const };
     const live = await buildServices({ choice, clock });
     expect(live.content).toBe(content);
-    const sig = await buildServices({ choice, clock, signatures: 1 });
-    expect(sig.content).toBe(contentFor({ signatures: 1 }));
+    const sig = await buildServices({ choice, clock, signatures: ABOVE });
+    expect(sig.content).toBe(contentFor({ signatures: ABOVE }));
     expect(sig.content.hash).not.toBe(content.hash);
     expect((sig.meta as { content?: unknown }).content).toBe(sig.content);
     expect(Object.values(sig.content.units).some((u) => u.signature !== undefined)).toBe(true);
-    expect(Object.values(live.content.units).some((u) => u.signature !== undefined)).toBe(false);
+    if (ABOVE === 1) expect(Object.values(live.content.units).some((u) => u.signature !== undefined)).toBe(false);
     // the fake content stays fake
-    const fake = await buildServices({ choice: FAKE_CHOICE, clock, signatures: 1 });
+    const fake = await buildServices({ choice: FAKE_CHOICE, clock, signatures: ABOVE });
     expect(fake.content.hash).toBe('fake-content-v1');
   }, 60_000);
 

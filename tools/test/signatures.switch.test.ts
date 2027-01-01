@@ -21,11 +21,13 @@ import { SIGNATURES_ENV, dropContent, dropParams, dropReportDir, dropTitle, isDr
 import { COMMAND_FLAGS, HELP, main } from '../sim-cli';
 
 /**
- * Tests of drop 1 as a drop above the live game (the release gate's tools and settings). They run while the live game
- * plays drop 0; once drop 1 is live (R4) drop 1 is the live drop and drop 2's tests cover the same tools
- * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ * The drop above the live one: drop 1 while the live game plays drop 0, drop 2 once drop 1 is live (R4-PREP, review
+ * round 1 finding 5), and a card and window it changes (drop 1: Stone's Woolly Rhino and Bronze's Minotaur; drop 2:
+ * Industrial's Steam Tractor).
  */
-const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+const ABOVE = LIVE_SIGNATURE_DROP + 1;
+const ABOVE_CARD = ABOVE === 1 ? { card: 'woolly_rhino', format: 'w1.stone' } : { card: 'steam_tractor', format: 'w1.industrial' };
+const ABOVE_ROW = ABOVE === 1 ? { card: 'minotaur', format: 'w1.bronze' } : { card: 'steam_tractor', format: 'w1.industrial' };
 
 
 const saved = { sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
@@ -44,14 +46,14 @@ function restoreEnv(): void {
 afterEach(restoreEnv);
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-/** Three short Stone matches: a melee rush (Tuskbacks) against cheap spam (Bonkers); drop 1 changes both cards. */
-function jobs(): MatchJob[] {
+/** Three short one-age matches in the drop's window: a melee rush against cheap spam (drop 1 changes Stone's Tuskback and Bonker). */
+function jobs(format: string = ABOVE_CARD.format): MatchJob[] {
   const plan = baselinePlan(content);
   return [11, 12, 13].map((seed, i) => ({
     id: i,
     tag: `t${i}`,
     seed,
-    format: 'w1.stone',
+    format,
     level: 7,
     plans: [plan, plan],
     seats: [
@@ -64,13 +66,13 @@ function jobs(): MatchJob[] {
 }
 
 describe('the drop setting', () => {
-  it.runIf(DROP1_ABOVE_LIVE)('reads the drop from AGEBORN_SIGNATURES; unset is the live drop', () => {
+  it('reads the drop from AGEBORN_SIGNATURES; unset is the live drop', () => {
     delete process.env[SIGNATURES_ENV];
     expect(signatureDrop()).toBe(LIVE_SIGNATURE_DROP);
     expect(isDropRun()).toBe(false);
-    setSignatureDrop(1);
-    expect(process.env[SIGNATURES_ENV]).toBe('1');
-    expect(signatureDrop()).toBe(1);
+    setSignatureDrop(ABOVE);
+    expect(process.env[SIGNATURES_ENV]).toBe(String(ABOVE));
+    expect(signatureDrop()).toBe(ABOVE);
     expect(isDropRun()).toBe(true);
     // the live drop clears the env, so the tools run exactly as without the flag
     setSignatureDrop(LIVE_SIGNATURE_DROP);
@@ -95,14 +97,17 @@ describe('the content the tools play', () => {
     expect(dropContent(LIVE_SIGNATURE_DROP)).toBe(content);
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)("is drop n's content with --signatures n (the same object contentFor gives)", () => {
+  it("is drop n's content with --signatures n (the same object contentFor gives)", () => {
     delete process.env[PATCH_ENV];
-    setSignatureDrop(1);
+    setSignatureDrop(ABOVE);
     const c = patchedGameContent();
-    expect(c).toBe(contentFor({ signatures: 1 }));
+    expect(c).toBe(contentFor({ signatures: ABOVE }));
     expect(c.hash).not.toBe(content.hash);
-    expect(c.units['woolly_rhino']?.abilities.some((a) => a.kind === 'hardened')).toBe(true);
-    expect(content.units['woolly_rhino']?.abilities.some((a) => a.kind === 'hardened')).toBe(false);
+    expect(c.units[ABOVE_CARD.card]).not.toEqual(content.units[ABOVE_CARD.card]);
+    if (ABOVE === 1) {
+      expect(c.units['woolly_rhino']?.abilities.some((a) => a.kind === 'hardened')).toBe(true);
+      expect(content.units['woolly_rhino']?.abilities.some((a) => a.kind === 'hardened')).toBe(false);
+    }
   });
 
   it('applies a --patch over the drop, and the hash names both', () => {
@@ -121,27 +126,27 @@ describe('the content the tools play', () => {
 });
 
 describe('reports of a drop run', () => {
-  it.runIf(DROP1_ABOVE_LIVE)('name the drop and the content hash; a live run adds nothing', () => {
-    const drop = contentFor({ signatures: 1 });
-    expect(dropParams(drop, 1)).toEqual({ signatures: 1, contentHash: drop.hash });
+  it('name the drop and the content hash; a live run adds nothing', () => {
+    const drop = contentFor({ signatures: ABOVE });
+    expect(dropParams(drop, ABOVE)).toEqual({ signatures: ABOVE, contentHash: drop.hash });
     expect(dropParams(content, LIVE_SIGNATURE_DROP)).toEqual({});
-    expect(dropTitle('Ageborn exploit proxies', 1)).toBe('Ageborn exploit proxies, signatures drop 1');
+    expect(dropTitle('Ageborn exploit proxies', ABOVE)).toBe(`Ageborn exploit proxies, signatures drop ${ABOVE}`);
     expect(dropTitle('Ageborn exploit proxies', LIVE_SIGNATURE_DROP)).toBe('Ageborn exploit proxies');
-    expect(dropReportDir('/r', 1)).toBe(path.join('/r', 'sig1'));
+    expect(dropReportDir('/r', ABOVE)).toBe(path.join('/r', `sig${ABOVE}`));
     expect(dropReportDir('/r', LIVE_SIGNATURE_DROP)).toBe('/r');
   });
 });
 
 describe('worker threads', () => {
-  it.runIf(DROP1_ABOVE_LIVE)('play the same drop content as the main thread (AGEBORN_SIGNATURES is inherited)', async () => {
+  it('play the same drop content as the main thread (AGEBORN_SIGNATURES is inherited)', async () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
     const live = await runJobs(jobs(), { workers: 0 });
-    setSignatureDrop(1);
+    setSignatureDrop(ABOVE);
     const inline = await runJobs(jobs(), { workers: 0 });
     const pooled = await runJobs(jobs(), { workers: 2 });
     expect(pooled.results.map((r) => r.summary)).toEqual(inline.results.map((r) => r.summary));
-    // drop 1's shoving Bonker and charging Tuskback change the state, so the hashes differ from the live run
+    // the drop's changed cards change the state, so the hashes differ from the live run
     expect(inline.results.map((r) => r.summary.hash)).not.toEqual(live.results.map((r) => r.summary.hash));
   }, 120_000);
 });
@@ -160,22 +165,22 @@ describe('sim-cli --signatures', () => {
     await expect(main(['balance', '--live-rows', '--matches', '2', '--no-mirror'])).rejects.toThrow(/--live-rows needs --signatures/);
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)('writes a report that names the drop and its content hash', async () => {
+  it('writes a report that names the drop and its content hash', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const err = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
       const out = path.join(tmp, 'balance');
-      const code = await main(['balance', '--signatures', '1', '--matches', '2', '--cards', 'woolly_rhino', '--card-format', 'w1.stone', '--no-mirror', '--no-scenarios', '--live-rows', '--workers', '0', '--out', out, '--no-gate']);
+      const code = await main(['balance', '--signatures', String(ABOVE), '--matches', '2', '--cards', ABOVE_CARD.card, '--card-format', ABOVE_CARD.format, '--no-mirror', '--no-scenarios', '--live-rows', '--workers', '0', '--out', out, '--no-gate']);
       expect(code).toBe(0);
-      expect(process.env[SIGNATURES_ENV]).toBe('1');
+      expect(process.env[SIGNATURES_ENV]).toBe(String(ABOVE));
       const r = JSON.parse(readFileSync(path.join(out, 'balance.json'), 'utf8')) as { title: string; params: Record<string, unknown>; data: { cards: { card: string; live?: unknown }[] } };
-      expect(r.params['signatures']).toBe(1);
+      expect(r.params['signatures']).toBe(ABOVE);
       // G1's reading: the card's live row beside its drop row
       expect(r.params['liveRows']).toBe(true);
-      expect(r.data.cards.find((c) => c.card === 'woolly_rhino')?.live).toBeDefined();
-      expect(r.params['contentHash']).toBe(contentFor({ signatures: 1 }).hash);
-      expect(r.title).toMatch(/signatures drop 1$/);
-      expect(readFileSync(path.join(out, 'balance.md'), 'utf8')).toContain('signatures drop 1');
+      expect(r.data.cards.find((c) => c.card === ABOVE_CARD.card)?.live).toBeDefined();
+      expect(r.params['contentHash']).toBe(contentFor({ signatures: ABOVE }).hash);
+      expect(r.title).toMatch(new RegExp(`signatures drop ${ABOVE}$`));
+      expect(readFileSync(path.join(out, 'balance.md'), 'utf8')).toContain(`signatures drop ${ABOVE}`);
     } finally {
       log.mockRestore();
       err.mockRestore();
@@ -225,19 +230,24 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
     expect(rowDiff(drop, live)).toMatchObject({ value: 75, n: 2 });
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)("plays each changed card's row on the live rules too (same window, seeds and plans); the Legion has none", () => {
-    const drop1 = contentFor({ signatures: 1 });
-    expect(content.units['legion' as CardId]).toBeUndefined();
-    const o = { ...balanceDefaults('smoke'), pairsPerCard: 3, mirror: false, cardFormat: 'w1.bronze' as FormatId, workers: 0 };
-    const tests = selectTests(drop1, ['minotaur', 'legion'] as CardId[]);
+  it("plays each changed card's row on the live rules too (same window, seeds and plans); the Legion has none", () => {
+    const drop1 = contentFor({ signatures: ABOVE });
+    const card = ABOVE_ROW.card;
+    // the new card without a live row: drop 1's Legion (a drop with no new card checks its changed card alone)
+    const fresh = ABOVE === 1 ? ['legion' as CardId] : [];
+    for (const id of fresh) expect(content.units[id]).toBeUndefined();
+    const o = { ...balanceDefaults('smoke'), pairsPerCard: 3, mirror: false, cardFormat: ABOVE_ROW.format as FormatId, workers: 0 };
+    const tests = selectTests(drop1, [card, ...fresh] as CardId[]);
     const jobs = balanceJobs(drop1, { ...o, liveRows: true }, tests);
     const rows = (tag: string) => jobs.filter((j) => j.tag === tag).map((j) => ({ seed: j.seed, format: j.format, plans: j.plans, seats: j.seats, subject: j.subject }));
-    expect(rows('live.card.minotaur')).toEqual(rows('card.minotaur'));
-    expect(rows('live.card.minotaur')).toHaveLength(6);
-    expect(jobs.filter((j) => j.tag === 'live.card.minotaur').every((j) => j.variant === 'live')).toBe(true);
-    expect(jobs.filter((j) => j.tag === 'card.minotaur').every((j) => j.variant === undefined)).toBe(true);
-    expect(rows('card.legion')).toHaveLength(6);
-    expect(rows('live.card.legion')).toHaveLength(0);
+    expect(rows(`live.card.${card}`)).toEqual(rows(`card.${card}`));
+    expect(rows(`live.card.${card}`)).toHaveLength(6);
+    expect(jobs.filter((j) => j.tag === `live.card.${card}`).every((j) => j.variant === 'live')).toBe(true);
+    expect(jobs.filter((j) => j.tag === `card.${card}`).every((j) => j.variant === undefined)).toBe(true);
+    for (const id of fresh) {
+      expect(rows(`card.${id}`)).toHaveLength(6);
+      expect(rows(`live.card.${id}`)).toHaveLength(0);
+    }
     // every card a live row fields is on the live content (an empty slot is null)
     for (const j of jobs.filter((x) => x.variant === 'live')) {
       for (const plan of j.plans) for (const l of Object.values(plan)) for (const u of l?.units ?? []) if (u !== null) expect(content.units[u], u).toBeDefined();
@@ -255,11 +265,11 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
     expect(COMMAND_FLAGS['balance']).toContain('variant');
   });
 
-  it.runIf(DROP1_ABOVE_LIVE)('plays the live variant under drop 1 exactly as the live game', async () => {
+  it('plays the live variant under the drop above live exactly as the live game', async () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
     const live = await runJobs(jobs(), { workers: 0 });
-    setSignatureDrop(1);
+    setSignatureDrop(ABOVE);
     const asLive = await runJobs(jobs().map((j) => ({ ...j, variant: 'live' })), { workers: 0 });
     expect(asLive.results.map((r) => r.summary.hash)).toEqual(live.results.map((r) => r.summary.hash));
     expect(asLive.results.map((r) => r.summary.winner)).toEqual(live.results.map((r) => r.summary.winner));
