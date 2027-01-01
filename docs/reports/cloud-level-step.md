@@ -50,3 +50,5 @@ widens from 149 to 247 px on phones and stays inside its half, clear of the VS s
   preview build at `/ageborn/preview/` ships with the switch on. That keeps determinism (a build constant, not a
   runtime flag) and the live build untouched.
 - The criterion 3 re-run belongs to the rating package after the SIM 10.1.0 refit (critic).
+
+READY FOR REVIEW 0e92a5f0
