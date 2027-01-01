@@ -60,18 +60,20 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // 30643b66, 49d39cb0, e5483d3d)
     expect(content.hash).toBe('ae96420f');
     expect(contentFor({ signatures: 1 }).hash).toBe('d4973043');
-    expect(contentFor({ signatures: 2 }).hash).toBe('401860da');
-    expect(merged2.hash).toBe('5bda8648');
+    expect(contentFor({ signatures: 2 }).hash).toBe('a6c6e5b2');
+    expect(merged2.hash).toBe('3a3149a0');
     expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('05fd3905');
     // the drop 3 and merged drop 3 builds, and the builds with the age (push 36's review, ruling 4), re-pinned at the
     // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the two builds with the age
     // moved again with merge15 push 39 part 2's Teppo Gunner and Banner Taker numbers (on its own branch, before
     // A2.7: e6f8a39a, e7b8abba; with both: 7c714c7a, dcb51c1a); the content hash
-    // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
-    expect(contentFor({ signatures: 3 }).hash).toBe('b3a996a0');
-    expect(contentFor({ signatures: 3, merge15: true }).hash).toBe('3801d534');
-    expect(s2.hash).toBe('7c714c7a');
-    expect(s3.hash).toBe('dcb51c1a');
+    // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here; all four moved again with
+    // DROP2-NUMBERS (2027-01-01: drop 2's Grenadier at HP 262 and its regenerated matrices; before: b3a996a0, 3801d534,
+    // 7c714c7a, dcb51c1a), and the drop 2 and merged drop 2 pins above with it (before: 401860da, 5bda8648)
+    expect(contentFor({ signatures: 3 }).hash).toBe('449f2134');
+    expect(contentFor({ signatures: 3, merge15: true }).hash).toBe('833fc720');
+    expect(s2.hash).toBe('60691516');
+    expect(s3.hash).toBe('9e287832');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 

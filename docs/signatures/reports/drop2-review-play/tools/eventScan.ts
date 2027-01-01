@@ -223,10 +223,21 @@ export const MECHANICS: { id: string; age: AgeId; cards: CardId[] }[] = [
   { id: 'stagger', age: 'industrial', cards: ['steam_tractor'] },
 ];
 
-function botJobs(content: CompiledContent, seeds: number, control = false): Job[] {
+function botJobs(content: CompiledContent, seeds: number, control = false, swap = false): Job[] {
   const jobs: Job[] = [];
   const base = baselinePlan(content);
   // the control: each age's baseline plan without the mechanic's card, same seats and seeds (the tier's own effect)
+  // the swap rows (DROP2-NUMBERS step 4): the card in place of the baseline card of its own group, not beside it
+  if (swap) {
+    const swaps: [string, CardId, CardId][] = [['swap-driller', 'harpoon_gunner', 'steam_driller'], ['swap-tractor', 'steam_golem', 'steam_tractor'], ['swap-sapper', 'steam_golem', 'sapper']];
+    for (const [id, out, inn] of swaps) {
+      const plan = clonePlan(base);
+      const l = plan['industrial'] as Loadout;
+      l.units = l.units.map((c) => (c === out ? inn : c));
+      for (const tier of [3, 5, 7]) for (let s = 1; s <= seeds; s += 1) both(jobs, { tag: `bots.${id}.t${tier}`, seed: s, format: 'w1.industrial' as FormatId, plans: [plan, base], seats: [{ kind: 'bot', general: 'echo', tier }, { kind: 'bot', general: 'echo', tier: 5 }], levels: [7, 7] });
+    }
+    return jobs;
+  }
   const rows = control ? [...new Set(MECHANICS.map((m) => m.age))].map((age) => ({ id: `control-${age}`, age, cards: [] as CardId[] })) : MECHANICS;
   for (const m of rows) {
     const plan = withCards(base, m.age, m.cards);
@@ -244,7 +255,7 @@ async function main(): Promise<void> {
   const seeds = Number(seedsArg ?? 20);
   const content = dropContent(2, false);
   const bots = await loadBots();
-  const jobs = mode === 'l02' ? levelJobs(content, seeds, ['wp.gunpowder.l02'], 'l02.') : mode === 'levels' ? levelJobs(content, seeds, null, 'wp:') : mode === 'bots' ? botJobs(content, seeds) : mode === 'control' ? botJobs(content, seeds, true) : [];
+  const jobs = mode === 'l02' ? levelJobs(content, seeds, ['wp.gunpowder.l02'], 'l02.') : mode === 'levels' ? levelJobs(content, seeds, null, 'wp:') : mode === 'bots' ? botJobs(content, seeds) : mode === 'control' ? botJobs(content, seeds, true) : mode === 'swap' ? botJobs(content, seeds, false, true) : [];
   if (jobs.length === 0) throw new Error('mode: l02 or bots');
   const started = Date.now();
   const results: (Omit<Job, 'plans'> & Tally)[] = [];

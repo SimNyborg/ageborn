@@ -194,3 +194,122 @@ seldom field the Driller, Sapper and Tractor; the War Cry ring in Lite; no own S
 debt; small fights at 1280).
 
 READY FOR REVIEW 500fcd3
+
+# DROP2-NUMBERS (2027-01-01)
+
+Brief: `docs/briefs/drop2-numbers.md` on `main-ipy06f` db33625+ (feedback of 2027-01-01: the review accepted, all
+three questions answered). Same branch, `main-ipy06f` merged first. Everything is behind the drop 2 switch: the live
+content hash (`ae96420f`), drop 1's (`d4973043`), SIM_VERSION, the live goldens and the save version do not move.
+Drop 2's hash moves `401860da` → `a6c6e5b2`.
+
+## What changed
+
+1. **The Grenadier at HP 262** (from 253), `src/content/raw/signatures/drop2.ts`, his row, with the reason in a comment.
+2. **Drop 2's `warPathLevels`** in the same file: `wp.industrial.l02` bot level 6, `wp.industrial.l09` bot level 7,
+   `wp.gunpowder.l02` teaches `firingLine`, `wp.gunpowder.l08` teaches `square`. Two new tips in
+   `src/i18n/warpath.en.json`: `warPath.teach.firingLine` "Send two line troops together: side by side they kneel and
+   fire harder." and `warPath.teach.square` "Their cavalry charges: keep two line troops together and they close into
+   a Square."
+3. **The three drop 2 counter files regenerated:** `counters.sig2.json` (sig2-4e2b6395 → sig2-35b1dc29),
+   `counters.m15.sig2.json` (m15-sig2-e562c30e → m15-sig2-b4ac4919), `counters.shogun.sig2.json`
+   (shogun-sig2-79f59a21 → shogun-sig2-46cbca12). All three `--check` clean.
+4. **Pins:** the drop 2 hash in `merge15.test.ts`, `signatures.drop3.test.ts` and `shogun.test.ts`. The builds on top of drop 2 in `shogun.test.ts`: merged drop 2 5bda8648 → 3a3149a0, drop 3 b3a996a0 → 449f2134, merged drop 3 3801d534 → 833fc720, drop 2 with the Samurai Age 7c714c7a → 60691516, drop 3 with it dcb51c1a → 9e287832. Two drop-2 rows of `src/ai/test/signatures3.identity.test.ts` re-recorded with the reason on each row, as its header asks (a test pin, not an AI change: that header names the track whose content change moves a row as the one that re-records it): `w1.gunpowder` Ledger V vs Tempest VII now ends the window with side 1 ahead (was side 0), and the Standard War Echo IX vs Warden VII ends at 13,217 ticks (was 13,840), same winner.
+
+## Step 1: the Grenadier at 262
+
+**Lane rows on two fresh seed blocks** (`tools/laneRows.ts`, `w1.gunpowder`, 500 seeds a block, each seed on both
+sides; the interval is over seeds):
+
+| Row | Block 40001 | Block 50001 | Bar |
+|---|---|---|---|
+| Mono Anti-heavy vs mono Heavy, equal level | 72.9% [69.0, 76.8] | 73.4% [69.5, 77.2] | ≥ 70 |
+| The same, Heavy one card level up | 70.4% [66.4, 74.4] | 70.0% [66.0, 73.9] | ≥ 70 |
+| Mono Heavy vs tier VII | 4.0% [2.7, 5.3] | 4.0% [2.7, 5.3] | ≤ 35 |
+
+At 253 HP the level-up row read 18.0% [10.4, 25.6] on a 100-seed block (30001), as the review found. Both bars pass,
+the level-up row by a thin margin (70.4 and 70.0), as the reviewer's 71.5 predicted; 270 HP adds nothing (their
+reading), so 262 stands.
+
+- **G1 (his self probe, `balance --today-self`, 2,000 matches):** −1.1 [−2.2, 0.1] against 0, within ±3: pass.
+- **G2 (the regenerated matrix, bar 6000):** Corsair 6969 → 6969, Highlander 6763 → 6703, Voltigeurs 6947 → 6947
+  against him; he scores 7967 → 7980 against the Cuirassier and 6693 → 6720 against the Dragoon. All pass.
+
+## Step 2: the War Path levels (after step 1)
+
+200 seeds × 2 sides a row, both decks, drop 2 against drop 1 (`numbers/wp-after/sigrows.md`, 9,600 matches, none
+crashed):
+
+| Level | Bot (player) | Stand-in: drop 2 − drop 1 | Starter: drop 2 − drop 1 |
+|---|---|---|---|
+| Gunpowder L2 (teaches the Firing Line) | 4 (4) | +5.5 [−0.7, 11.7] | +4.4 [−1.3, 10.1] |
+| Gunpowder L7 | 4 (4) | +5.5 [−0.7, 11.7] | +4.4 [−1.3, 10.1] |
+| Gunpowder L8 (teaches the Square) | 4 (4) | +4.3 [−1.5, 10.0] | +7.8 [1.4, 14.1] |
+| Industrial L2 | **6** (5) | +1.8 [−5.4, 8.9] | +3.5 [−3.3, 10.3] |
+| Industrial L7 | 5 (5) | −3.9 [−9.2, 1.5] | −7.2 [−12.6, −1.9] |
+| Industrial L9 | **7** (5) | −1.4 [−5.7, 3.0] | +0.3 [−4.3, 4.8] |
+
+**Every row is within ±10 on both decks.** Industrial L7 moved off the line (−10.0 → −7.2 on the starter deck): the
+Grenadier is in the player's Gunpowder decks. Both Level previews were checked at 844 × 390 and 1280 × 720: the tip
+fits on one or two lines under the star goals, nothing clips
+(`numbers/teach-gunpowder.l02-844.webp`, `-1280.webp`, and the same for L08).
+
+## Step 3: the matrices and the re-duel proof
+
+`tools/grenadierReduel.ts`: every pair whose cell moved is duelled again on today's content (it must give the new
+cell) and on the content with the Grenadier at 253 (the old cell); for the item 15 files also with A2.7's reach
+retarget off, since they were last made before A2.7. Plus an unchanged sample both ways.
+
+| File | Pairs changed | Of them with the Grenadier | New cell | Old cell | Unchanged sample |
+|---|---|---|---|---|---|
+| `counters.sig2.json` | 77 | 77 | 77/77 | 77/77 | 134/134 |
+| `counters.m15.sig2.json` | 257 | 77 | 257/257 | 257/257 | 131/131 |
+| `counters.shogun.sig2.json` | 297 | 91 | 297/297 | 297/297 | 165/165 |
+
+The m15 and Samurai cells without the Grenadier (180 and 206) are A2.7's reach retarget, which the file had not yet taken (the A2.7
+review's nit 5); they reproduce with the retarget off.
+
+## Step 4: why the bots seldom field the Steam Driller, the Sapper and the Steam Tractor (report only)
+
+**The cause is the same-group choice, not price.** The train score (`src/ai/brain.ts` `trainCandidates`) is, per
+card, the counter value f_counter against the seen army plus terms that are equal for cards of one group (the role
+term counts groups, the persona's group bias, push, the clock). So between two cards of the same group and similar
+cost the one with the higher matrix cell wins every time, and the other is never trained:
+
+| Card (group, cost) | f_counter vs the Balanced bot's Industrial army | Its same-group rival in the baseline tray |
+|---|---|---|
+| Steam Driller (Anti-heavy, 100) | 5365 | Harpoon Gunner (Anti-heavy, 100): 5411 |
+| Steam Tractor (Heavy, 150) | 5810 | Steam Golem (Heavy, 150): 6049 |
+| Sapper (Epic, 200) | 5000 on every foe (the duel matrix cannot measure a tunnel, so every cell is neutral) | none; but −6000 off Charge at V+ (`tunnelTrainBonus`) and the highest price in the tray |
+
+(`numbers/trainDiag.txt`, from `tools/trainDiag.ts`.) **The proof:** put the card in its rival's slot instead of beside
+it (tiers III, V, VII against V, 10 seeds × 2 sides each, `scans/scan-swap.json.gz`):
+
+| Row | Card trained | Its tell fired | Wins |
+|---|---|---|---|
+| Driller in the Harpoon Gunner's slot | 60 of 60 (6.4 a match) | Focus 4 in 58 of 60 | 18 of 60 |
+| Tractor in the Steam Golem's slot | 60 of 60 (5.6 a match) | a spoiled swing in 52 of 60 | 32 of 60 |
+| Sapper in the Steam Golem's slot | 37 of 60 (0.9 a match) | a surfacing in 34 of 60 | 20 of 60 |
+
+(Beside the rival: Driller 3 of 60, Tractor 15 of 60, Sapper 8 of 60; control wins 23 of 60.) So the matrix, not the
+price or the save-up rule, keeps the Driller and the Tractor out; the Sapper is held back by its neutral cells, its
+price and the off-Charge penalty. The same happens in the Generals' plans: Rook and the Twins field the Driller beside
+a Harpoon Gunner (Focus 4 in at most 1 of 120 War Path matches), while Rook's Tractor has no Golem beside it and
+staggers in 119-120 of 120.
+
+**Smallest change, for its own package (no AI file touched here):**
+1. **A repeat term in the train score:** a card trained in each of the last two trains scores about 1,000 bp less
+   (the idea of `shieldMixBonus`'s run, for every tray). The Driller's gap to the Harpoon Gunner is 46 bp of
+   f_counter (about 50 bp of score at counter weight 1), the Tractor's to the Golem 239 bp, so the rival's third
+   train in a row goes to the other card. Estimate: the Driller and the Tractor in most matches where they share a
+   tray, at roughly a third of their group's trains; the bots' G1 rows move little, because both rivals score within
+   a few points of each other in the matrix. It also helps every other same-group pair in the game, so it needs the
+   AI's own regression and the G5 rows.
+2. **The Sapper's value:** read the Tunnel in the hint instead of the flat cell (for example its cell against the
+   enemy's turrets and Hold, as `tunnelOpen` already reads them), and keep the off-Charge penalty. Estimate: from
+   8 to about 30 of 60 (the swap row's 37 is its ceiling with today's penalty).
+
+## Checks before push (DROP2-NUMBERS)
+
+`npm run typecheck` pass, `npm run lint` pass, `npm run build` pass. The whole vitest suite: 12,117 passed, 3 skipped, 1 failed (the four shogun.test.ts pins of the builds on top of drop 2, then re-pinned); after the re-pin `shogun.test.ts`, `merge15.test.ts` and `signatures.drop3.test.ts` pass (105 tests), and `src/content`, `src/ai`, `src/i18n` and `tests/integrity` passed in the run before (the identity rows re-recorded). No goldens, SIM_VERSION, live hash or save version moved.
+
+READY FOR REVIEW COMMIT_PLACEHOLDER
