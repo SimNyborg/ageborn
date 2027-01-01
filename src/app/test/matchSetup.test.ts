@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardId, SaveDoc, SideConfig } from '@/contracts';
 import { FixedClock } from '@/contracts/fakes/clock';
-import { content, type Content } from '@/content';
+import { type Content } from '@/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
@@ -10,6 +10,10 @@ import { createBot, liveBot, runHeadless } from '@/ai';
 import { createSim } from '@/sim';
 import { captionsQuiet } from '../battle';
 import { botProfileFor, difficultyTable, difficultyTier, generalOpponent, generalPlan, matchSetupFor, nextMatchNumber, playerSide, quickBattle, standardLevel, tutorialMatch1, tutorialMatch2, withBotForts } from '../matchSetup';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 describe('match 1 setup (A8)', () => {
   const s = tutorialMatch1(null, content, 'Old Grogg');
