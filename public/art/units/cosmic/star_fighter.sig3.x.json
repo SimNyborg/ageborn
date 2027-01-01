@@ -1,0 +1,328 @@
+{
+ "frames": {
+  "star_fighter_strafe_04": {
+   "frame": {
+    "x": 73,
+    "y": 62,
+    "w": 75,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 93,
+    "y": 89,
+    "w": 75,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  },
+  "star_fighter_strafe_04_team": {
+   "frame": {
+    "x": 2,
+    "y": 64,
+    "w": 40,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 112,
+    "y": 86,
+    "w": 40,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  },
+  "star_fighter_strafe_05": {
+   "frame": {
+    "x": 73,
+    "y": 2,
+    "w": 71,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 89,
+    "w": 71,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  },
+  "star_fighter_strafe_05_team": {
+   "frame": {
+    "x": 152,
+    "y": 53,
+    "w": 37,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 116,
+    "y": 86,
+    "w": 37,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  },
+  "star_fighter_strafe_06": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 67,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 100,
+    "y": 87,
+    "w": 67,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  },
+  "star_fighter_strafe_06_team": {
+   "frame": {
+    "x": 152,
+    "y": 2,
+    "w": 34,
+    "h": 47
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 119,
+    "y": 83,
+    "w": 34,
+    "h": 47
+   },
+   "sourceSize": {
+    "w": 257,
+    "h": 185
+   },
+   "anchor": {
+    "x": 0.53307,
+    "y": 0.78378
+   }
+  }
+ },
+ "animations": {
+  "strafe": [
+   "star_fighter_attack_00",
+   "star_fighter_attack_b_01",
+   "star_fighter_attack_b_02",
+   "star_fighter_attack_b_03",
+   "star_fighter_strafe_04",
+   "star_fighter_strafe_05",
+   "star_fighter_strafe_06",
+   "star_fighter_attack_02",
+   "star_fighter_attack_04",
+   "star_fighter_attack_03",
+   "star_fighter_attack_04",
+   "star_fighter_attack_05",
+   "star_fighter_attack_06"
+  ],
+  "strafe_team": [
+   "star_fighter_attack_00_team",
+   "star_fighter_attack_b_01_team",
+   "star_fighter_attack_b_02_team",
+   "star_fighter_attack_b_03_team",
+   "star_fighter_strafe_04_team",
+   "star_fighter_strafe_05_team",
+   "star_fighter_strafe_06_team",
+   "star_fighter_attack_02_team",
+   "star_fighter_attack_04_team",
+   "star_fighter_attack_03_team",
+   "star_fighter_attack_04_team",
+   "star_fighter_attack_05_team",
+   "star_fighter_attack_06_team"
+  ]
+ },
+ "meta": {
+  "app": "ageborn art/blender pipeline",
+  "version": "2",
+  "image": "star_fighter.sig3.x.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 192,
+   "h": 112
+  },
+  "scale": "1.5",
+  "ageborn": {
+   "visualId": "unit.star_fighter",
+   "name": "Star Fighter",
+   "heightLu": 46,
+   "widthLu": 56.1,
+   "pxPerLu": 1.23,
+   "feetPx": [
+    137.0,
+    145.0
+   ],
+   "anchorsLu": {
+    "head": [
+     0,
+     44
+    ],
+    "hitCenter": [
+     0,
+     22
+    ],
+    "muzzle": [
+     30,
+     18
+    ]
+   },
+   "facing": "right",
+   "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
+   "gait": "fly",
+   "extrasOf": "star_fighter",
+   "poseSheet": "sig3",
+   "drop": 3,
+   "clips": {
+    "strafe": {
+     "frames": 13,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "durationsMs": [
+      150,
+      200,
+      200,
+      200,
+      300,
+      350,
+      350,
+      250,
+      90,
+      60,
+      90,
+      90,
+      80
+     ],
+     "durationMs": 2410,
+     "impactFrame": 8,
+     "impactStep": 8,
+     "impactAt": 0.8299,
+     "holdStep": 5,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        20.2,
+        14.1
+       ],
+       [
+        25.8,
+        24.1
+       ],
+       [
+        23.3,
+        10.5
+       ],
+       [
+        19.9,
+        11.7
+       ],
+       [
+        19.2,
+        13.7
+       ],
+       [
+        18.5,
+        5.0
+       ],
+       [
+        18.0,
+        5.0
+       ],
+       [
+        20.5,
+        5.8
+       ],
+       [
+        17.7,
+        8.7
+       ],
+       [
+        20.5,
+        5.8
+       ],
+       [
+        17.7,
+        8.7
+       ],
+       [
+        18.2,
+        15.4
+       ],
+       [
+        19.4,
+        16.0
+       ]
+      ]
+     },
+     "muzzle": [
+      17.7,
+      8.7
+     ]
+    }
+   },
+   "team": {
+    "mode": "tint-underlay",
+    "frameSuffix": "_team",
+    "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
+   }
+  }
+ }
+}

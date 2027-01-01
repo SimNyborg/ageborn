@@ -1,6 +1,6 @@
 # Customize round 3 final → item 38 (battle camera and HUD): more headroom above the bases on phones (2026-10-25)
 
-Status: **open** (src/render/layout.ts and the battle HUD belong to item 38; nothing in round 3 depends on it).
+Status: **built behind the framing switch, off** (BATTLE-FRAME, 2027-01-01, `docs/reports/cloud-battle-frame.md`: the bases; the backdrop signatures of review 3b are not changed). Was: **open** (src/render/layout.ts and the battle HUD belong to item 38; nothing in round 3 depends on it).
 
 Review 3b (2026-10-26, NIT 4) adds the Epic scenes: the same top band hides some signatures of the backdrops that a
 player pays a crate, a capsule or 2,300/3,300 trophies for (Nebula Shipyard's swinging crane arm on the top girder,

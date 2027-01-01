@@ -1,6 +1,6 @@
 /**
  * Signature drop 3, part one (DESIGN A18.17.18, docs/signatures/PLAN-3.md 6.4, milestone C3a): Modern on top of drops 1
- * and 2. The Future and Cosmic stay live and unsigned until C3b. The rows follow the roster, every key the drop names
+ * and 2. The Future's half is in `signatures.drop3.future.test.ts` (C3b). The rows follow the roster, every key the drop names
  * exists, card texts that spell numbers match the data, the reworded shared rules hold for every card that uses them,
  * and nothing outside the drop moves: not the live content, not drop 1's or drop 2's.
  */
@@ -9,19 +9,22 @@ import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { compileContent } from '../compile';
-import { applySignatures, contentFor, counterFileFor, signatureStringKeys } from '../drops';
+import { buildTables, contentFor, counterFileFor, signatureStringKeys } from '../drops';
 import { baseMetaTables, content, kwChipKeys } from '../index';
 import { raw } from '../raw';
-import { applyOverlays } from '../raw/signatures';
+import { applyMerge15 } from '../raw/merge15';
+import { applyOverlay, applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
 import { drop2 } from '../raw/signatures/drop2';
-import { drop3Modern } from '../raw/signatures/drop3';
+import { drop3, drop3Modern } from '../raw/signatures/drop3';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';
 import { stripPresentation } from '../util';
 
 const c = contentFor({ signatures: 3 });
 const d2 = contentFor({ signatures: 2 });
+/** What drop 3 lands on: drop 2 with item 15's merge, which drop 3 implies. */
+const d2m = contentFor({ signatures: 2, merge15: true });
 const table = flattenStrings(strings);
 const s = (k: string): string => table[k] ?? `(missing ${k})`;
 const isCard = (u: UnitDef): boolean => !u.hidden && !u.fort && !u.levy;
@@ -41,7 +44,7 @@ function ability<K extends AbilityDef['kind']>(id: string, kind: K): Extract<Abi
 const a0 = (id: string) => unit(id).attacks[0];
 /** The card as drop 2 plays it (for Modern, today's row). */
 const before = (id: string): UnitDef => {
-  const u = d2.units[id];
+  const u = d2m.units[id];
   if (!u) throw new Error(id);
   return u;
 };
@@ -77,29 +80,21 @@ describe('drop 3 holds the Modern roster (A18.17.18)', () => {
     expect(drop3Modern.newUnits ?? []).toEqual([]);
   });
 
-  it('leaves the Future and Cosmic live and unsigned (C3b waits for I15)', () => {
-    for (const u of Object.values(c.units)) {
-      if (u.age !== 'future' && u.age !== 'cosmic') continue;
-      expect(u.signature, u.id).toBeUndefined();
-      expect(stripPresentation(u), u.id).toEqual(stripPresentation(before(u.id)));
-    }
-  });
-
-  it('keeps every card outside Modern, and every turret, power, fort and hidden summon, as drop 2 plays them', () => {
-    for (const u of Object.values(d2.units)) {
-      if ((u.age === 'modern' && isCard(u)) || u.id === 'conscript') continue;
+  it('keeps every card outside Modern and the Future, and every turret, power, fort and hidden summon, as the merged drop 2 plays them', () => {
+    expect(Object.keys(c.units)).toEqual(Object.keys(d2m.units));
+    for (const u of Object.values(d2m.units)) {
+      if ((u.age === 'modern' && isCard(u)) || u.id === 'conscript' || u.age === 'future') continue;
       expect(stripPresentation(c.units[u.id]), u.id).toEqual(stripPresentation(u));
       expect(c.units[u.id]?.signature, u.id).toEqual(u.signature);
       expect(c.units[u.id]?.descKey, u.id).toBe(u.descKey);
     }
-    expect(stripPresentation(c.turrets)).toEqual(stripPresentation(d2.turrets));
-    expect(stripPresentation(c.powers)).toEqual(stripPresentation(d2.powers));
-    expect(stripPresentation(c.forts)).toEqual(stripPresentation(d2.forts));
-    expect(c.order).toEqual(d2.order);
-    expect(c.rosterShape).toEqual(d2.rosterShape);
-    expect(c.cardArena).toEqual(d2.cardArena);
-    expect(c.generals).toEqual(d2.generals);
-    expect(c.economy).toEqual(d2.economy);
+    expect(stripPresentation(c.turrets)).toEqual(stripPresentation(d2m.turrets));
+    expect(stripPresentation(c.powers)).toEqual(stripPresentation(d2m.powers));
+    expect(stripPresentation(c.forts)).toEqual(stripPresentation(d2m.forts));
+    expect(c.order).toEqual(d2m.order);
+    expect(c.rosterShape).toEqual(d2m.rosterShape);
+    expect(c.cardArena).toEqual(d2m.cardArena);
+    expect(c.economy).toEqual(d2m.economy);
   });
 
   it('keeps every number the drop does not change (patches name only what changes)', () => {
@@ -211,7 +206,7 @@ describe('the drop-3 strings (A18.17.9, A18.17.18)', () => {
   });
 
   it('points exactly the changed cards at a new text, and keeps every name', () => {
-    const now = Object.values(c.units).filter((u) => u.descKey !== before(u.id).descKey).map((u) => u.id).sort();
+    const now = Object.values(c.units).filter((u) => u.age !== 'future' && u.descKey !== before(u.id).descKey).map((u) => u.id).sort();
     expect(now).toEqual([...CHANGED].sort());
     for (const id of CHANGED) expect(unit(id).descKey, id).toBe(`card.${id}.sig.desc`);
     for (const u of Object.values(c.units)) expect(u.nameKey, u.id).toBe(before(u.id).nameKey);
@@ -348,25 +343,28 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
   // Re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66).
-  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: '401860da' };
+  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: 'a6c6e5b2' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);
     for (const n of [1, 2]) expect(contentFor({ signatures: n }).hash, `drop ${n}`).toBe(PINS[n]);
   });
 
-  it('compiles drop 3 as drops 1 and 2 plus Modern, validated, on drop 2\'s matrix until X3', () => {
+  it('compiles drop 3 as the merged drop 2 plus both halves, validated, on the merged drop 2\'s matrix until X3', () => {
     expect(validateContent(c)).toEqual([]);
     expect(c.hash).not.toBe(d2.hash);
-    const t = applyOverlays(raw, baseMetaTables, 3, [drop1, drop2, drop3Modern]);
-    const alone = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFileFor(3) });
+    const t2 = applyOverlays(raw, baseMetaTables, 2, [drop1, drop2]);
+    const m = applyMerge15(t2.raw, t2.meta);
+    const t = applyOverlay(m.raw, m.meta, drop3);
+    const alone = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFileFor(3, true) });
     expect(alone.hash).toBe(c.hash);
-    expect(counterFileFor(3)).toBe(counterFileFor(2));
+    expect(counterFileFor(3, true)).toEqual(counterFileFor(2, true));
+    expect(contentFor({ signatures: 3, merge15: true })).toBe(c);
   });
 
   it('never mutates the raw tables or the earlier overlays', () => {
-    const snapshot = JSON.stringify([raw, drop1, drop2, drop3Modern]);
-    applySignatures(raw, baseMetaTables, 3);
-    expect(JSON.stringify([raw, drop1, drop2, drop3Modern])).toBe(snapshot);
+    const snapshot = JSON.stringify([raw, drop1, drop2, drop3]);
+    buildTables({ signatures: 3 });
+    expect(JSON.stringify([raw, drop1, drop2, drop3])).toBe(snapshot);
   });
 });

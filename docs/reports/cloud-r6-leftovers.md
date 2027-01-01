@@ -1,0 +1,204 @@
+# Cloud report: R6-LEFTOVERS
+
+Branch `r6-leftovers`, cut from `main-ipy06f` at f3e0b07c and merged with it again before each push. Brief:
+`docs/briefs/r6-leftovers.md`; extra items 6-8 from `docs/feedback/r6-leftovers.md` (R7's flows review).
+
+**This package changes what players see, so it merges only after R7 ships.** No switch, no sim, golden, content hash
+or save change.
+
+The session stopped on the weekly usage limit on 2026-12-28 at about 09:03 UTC and went on after the reset on
+2027-01-01.
+
+## What was still open
+
+The critic's note C says none of the R6 findings had a fix commit. That was not quite true: item61-wrap had already
+fixed four of them on 2026-12-28 (44ae48e5, d70f0302). So every item got a Playwright probe run against the reviewed
+R6 candidate (4acc4b59), the `main-ipy06f` tip I branched from, and this branch.
+
+| # | Finding | State at the tip | Done here |
+|---|---|---|---|
+| 1 | Back from a card opened in the capsule summary lands on the Result (r6-flows #5) | fixed by item61-wrap (d70f0302) | verified only |
+| 2 | Quote tiles in the summary break words (r6-screens #8) | half fixed: words hyphenated ("histori- / ans"), and one quote lost its last line at 844x390 | fixed |
+| 3 | Escape on an open tooltip also leaves the tab (r6-screens #7) | toasts fixed (44ae48e5); a card's tip (`CardTip`, role `tooltip`) still let Escape through | fixed |
+| 4 | Album's place after Card detail; Customize group tab's New dot | waits for SHORT-PHONES (not merged yet); the dot was fixed by d70f0302 | not started (item 4a) |
+| 5 | Escape does nothing in the onboarding battle on desktop (R7 code nit 2) | open | fixed |
+| 6 | The tutorial hand covers the bubble's text (R7 flows #1) | open, in 21 places | fixed |
+| 7 | Match 2's Economy beat comes too late, then covers the gold and prices (R7 flows #2) | open | fixed |
+| 8 | The turret hint names a card that is not in the tray (R7 flows #3) | open | fixed, voice rendered again |
+
+## What I did
+
+**2. Quote tiles** (`src/capsule/capsule.module.css`). No hyphens (`hyphens: manual`, `overflow-wrap: break-word` as a
+last resort for a word longer than a whole line, say in Danish later). The bubble takes the picture's width less 6 px
+and its padding is 7 px 5 px, so its corner rivets no longer touch the first and last letters. On landscape phones the
+picture grows to the bubble's height (min 56 px) and shows up to 4 lines, since 3 lines of whole words at 10.5 px do
+not fit "Future historians will argue about this." in a 108 px tile. I did not go under 10.5 px (the ui-budget floor).
+An earlier try that let the bubble reach into the tile's padding fitted 3 lines but cut its tail and its frame. I
+dropped it after the close-up shot.
+
+**3. Card tip and Escape** (`src/ui/components/ClassIcon.tsx`, `useCardTip`). An open tip takes the first Escape
+(capture phase, `preventDefault` and `stopPropagation`, as the anchored toasts do); the next Escape goes back.
+
+**5. Escape in the app's own battle** (`src/app/ui/BattleScreen.tsx`, the key only). Escape toggles Pause like P: it
+pauses a running battle and resumes a paused one. It listens in the bubble phase on `window` and ignores an Escape that
+something else has claimed (confirm, toast, chip, the HUD's aiming modes) and one that closes the HUD's mount popover.
+It does nothing under the meta flow's Pause (`externalPause`), while Settings covers the battle, in a live match (which
+never pauses) and once the battle is over.
+
+**6. Hand and bubble** (`src/app/ui/TutorialBubble.tsx`). The bubble now keeps clear of everything the hand covers
+while it moves, not only of its resting box. The tap (`handSweep`) swings 10 px right, 14 px down and tilts by 8°. The
+power drag (`dragPath`) travels from the button to the drop point. A side whose bubble would touch the hand moves away
+from its target along its axis while the screen has room, or drops out. `placeWithHand` tries the hand on its preferred
+side first, then on the other. Where neither leaves room, the hand is left out and the ring alone points: no real
+target needs that on the four screens.
+
+**7. Economy beat** (`src/tutorial/director.ts`; the `m2.treasury` line and its trigger type in `scripts.ts`).
+- The trigger gets `latestTick: sec(75)`. The beat still shows from 0:15 when the research is affordable, and by 1:15
+  whatever the gold. It is still one beat.
+- `poorTicks: sec(12)`. While the player cannot pay, the beat lets go 12 s after it showed, and it never comes back. If
+  the gold comes in time, the usual 30 s apply, and starting the research ends it.
+- A free-order beat now waits out an adaptive hint that is still on screen (at most `ADAPTIVE.showTicks`, 4 s) instead
+  of cutting it. This applies to every free-order beat in match 2 (scroll, Economy, second mount, Last Stand), not only
+  to this one, because "one prompt at a time" was the rule already.
+- The bubble: the card prices (`.hud-card-cost`) join the gold counter among the things it avoids, unless a card is the
+  target. When no side is clear where it stands, the first side that can move clear along its axis does. The Economy
+  bubble now rises over the gold counter. It also shrinks to its widest drawn line, because `text-wrap: balance` left
+  the box as wide as the longest line could have been. The measurement divides out the pop-in scale: the first try
+  measured the scaled box and gave a 5-line bubble.
+
+What a player with 20 gold sees, from the first ring to the last: at 1:15 the bubble "Open the Council: Economy research
+earns more gold" appears above the Council button, with the ring and the tapping hand on the button. A tap opens the
+Council, and the ring and hand move to the Economy track. A tap opens the Economy line. The ring now frames the Granary
+card's "Need N" note, with no hand, because tapping a pick the player cannot pay for only shakes it. 12 s after the
+bubble first showed, everything goes away and does not return. The Council button keeps its own ready glow once the
+player can pay.
+
+Real-time run of match 2 with a bot that keeps spending (it taps the first three cards every 0.5 s), 844x390 and
+1280x720: the scroll beat at 0:21, the Evolve hint at about 1:10 until about 1:14, the Economy beat at 1:15 (1:16 as
+sampled), gone by 1:27. The `main-ipy06f` tip never showed the Economy beat in the same run (checked to 2:45).
+
+**8. Turret hint** (`src/tutorial/hints.ts`, `tutorial.en.json`, the voice files). The line is now "Their turret shreds
+melee. Try ranged troops." (the wording the feedback proposed; it fits the copy guide: plain, names the role, no card).
+The hint points at the first ranged card in this age's tray (`trayRoleSlot`, shared with the Anti-heavy hint). It stays
+quiet when this age's tray holds no ranged card; it used to check the whole loadout. I rendered the narrator line again
+in this container with the tools/audio recipe: Kokoro's models downloaded from the kokoro-onnx release and matched
+`render.py`'s SHA-256. 3.46 s, -16.1 LUFS, TP -1.5 dBFS; `render.py --only` rewrote that one line's two files and its
+manifest entry. I could not listen to it here.
+
+## Measured
+
+Probes are plain Playwright scripts against `vite preview` builds of R6 (4acc4b59), the tip (f3e0b07c plus the later
+`main-ipy06f` merges) and this branch, at 844x390 and 1280x720.
+
+| Probe | R6 | tip | branch |
+|---|---|---|---|
+| 1: Result > Open capsule > tap a card > Back shows the summary (not the Result) | FAIL both | (as branch) | PASS both |
+| 2: the 40 quotes in the real summary tile, whole words, nothing cut | 39 bad at 844, 18 at 1280 | 5 bad at 844 and 667x375, 3 at 1280 | 0 bad at 667x375, 844x390, 1280x720 |
+| 3: Army, hover a card until its tip opens, Escape: the tip closes and Army stays | | FAIL both (went Home) | PASS both |
+| 5: fresh profile, match 1, Escape pauses, Escape resumes | | FAIL both | PASS both |
+| 6: `tests/e2e/tutorial-hand.spec.ts` (every targeted beat and hint, four screens, Council closed and open, hand measured through its motion) | | 4 of 4 fail, 21 overlaps | 4 of 4 pass |
+| 7: match 2 in real time, a spender | | no Economy beat by 2:45 | Economy beat at 1:15, let go at 1:27 |
+
+## Tests added
+
+- `src/app/test/battleScreen.test.tsx`: Escape pauses and resumes; a claimed Escape and an ended battle are left
+  alone. Fails without the fix.
+- `src/ui/components/test/cardTipEscape.test.tsx`: the open tip takes the first Escape, the next reaches the screen.
+  Fails without the fix.
+- `src/app/test/tutorialHand.test.ts`: placement (the minimap case, a grid of small targets over four screens, the
+  drag path).
+- `tests/e2e/tutorial-hand.spec.ts`: the rule over every targeted beat and hint at 844x390, 844x340, 667x375 and
+  1280x720. Fails on the tip.
+- `src/tutorial/test/r6Leftovers.test.ts`: item 8 (the string, the target at any slot, quiet without a ranged card) and
+  item 7 (0:15 when affordable, 1:15 otherwise, let go after 12 s and never again, the full 30 s once it can pay,
+  waits out a hint). The hint test fails without the guard.
+
+## Checks
+
+See the last section, updated for each push.
+
+## Screenshots
+
+In `/tmp` of the cloud container only (not committed): summary tiles before and after at 844x390 and 1280x720 (3x
+close-ups), m2.scroll at 844x390 before and after, the Economy beat's three steps in real time at both sizes.
+
+## Not done
+
+- **Item 4a, the Album's place after Card detail:** waits for SHORT-PHONES to merge (it owns `collection/**`). Item 4b
+  (the Customize dot) was fixed by d70f0302 (measured in its report); I did not check it again.
+- **The hand still covers the label "Council"** while it taps the Council button. Every tap hand covers what is under
+  its fingertip, and the Evolve button sits to the right. I left it: no feedback bullet asks for it.
+- The app's own Pause does not move focus to Resume (the orchestrator's note of 2027-01-01). It is outside this brief.
+
+## Questions for the orchestrator
+
+1. Item 7's answer for a player who cannot pay (a ring on "Need N" with no hand, let go after 12 s): is that the one
+   you want, or should the beat simply wait for 1:15 and point only at the Council button?
+2. The wait-out-a-hint rule now holds for all of match 2's free-order beats. Say if you want it on the Economy beat
+   only.
+
+## Checks (last push)
+
+- `npm run typecheck`, `npm run lint`, `npm run build`: pass.
+- vitest: `src/tutorial`, `src/app/test`, `src/audio`, `src/capsule`, `src/ui/components` pass; the whole suite: 634 files, 12,130 passed, 3 skipped.
+- e2e, Chromium, against a preview of this branch: `flows`, `capsule-card-back`, `simple-capsules`, `onboarding`,
+  `simple-hud`, `tutorial-hand` (34 passed), `overlap` (57 passed), `tutorial-hand` again after the drag-path fix (12 of
+  12 with `--repeat-each=3`). `src/app/test/narration.test.ts` passes with the new line.
+- Probes 1, 3 and 5 again on the final build, 844x390 and 1280x720: PASS.
+
+Items 1-3 and 5-8 are ready for review. Item 4a follows in a later push once SHORT-PHONES has merged (I watch the
+feedback file for it).
+
+READY FOR REVIEW a3b69e14 (push 1)
+
+## Push 2: the review's findings (docs/reviews/r6-leftovers-r1.md, feedback round 1)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A card hint points into the Council sheet when the sheet covers the tray | The bubble holds a prompt with a `card*` target while `hud-council-sheet` is open: no bubble, ring or hand. It shows again when the sheet closes, if the prompt is still current. The director never learns about the sheet, so a hint whose 4 s run out while the sheet is open is dropped, not held longer. `tutorial-hand.spec.ts` now asserts that no card prompt shows over the open sheet. |
+| 2 | The Economy beat lets go just before a follower can pay | The bubble reports the pick step (the ring on the Economy pick) through a new `onFollow` prop, which calls the director's new `follow`. `poorTicks` then no longer applies, and the beat ends on research or at its own 30 s. This is a one-line change in `BattleScreen.tsx` outside "the Escape key only": it passes the callback, next to `onDismiss`. |
+| 3 | The second step has its own words | New line `tutorial.m2.treasuryPick`: "Granary: tap it when you can pay." It follows the copy guide's keyword-then-colon shape. The key lives on the trigger (`pickTextKey`). Once followed, the prompt's id becomes `m2.treasury.pick`, so the narrator voices it once. The line is in `lines.json` and was rendered with the same Kokoro recipe (2.41 s, -16.4 LUFS, TP -1.5 dBFS). I could not listen to it here. |
+| 4 | Hand and tail at a bottom-corner target | A hand that would hang more than 10 px off the bottom edge at the low point of its tap now comes in from above, pointing down, still to the right of the fingertip (`handRect(..., down)`, `ab-hand--down`, keyframes `ab-tap-down`). Its sweep is taken into account. The bubble's tail points at the ring's centre (as before, clamped to the bubble); above the Council button it now points down onto the hand and the ring. At phone sizes this also applies to the tray's cards and the stance buttons. The spec checks that at least 72% of the hand is on screen through its motion. The tip failed this for Evolve at every size. |
+| 5 | Item 4a | Not done: SHORT-PHONES is not on `main-ipy06f` yet. |
+
+The hand above the Council button covers part of the gold counter while it taps. The button sits in the corner, under
+the counter, so a hand that comes from above has nowhere else to go.
+
+Measured: real-time match 2 at 844x390 with a spender who follows the beat. The beat showed at 1:16 and the player
+opened the Council and the Economy line. The ring went onto "Need N" with no hand, and the bubble said "Granary: tap it
+when you can pay." The beat stayed up after the 12 s and ended at its 30 s timeout (the probe never taps the research).
+Before this push it let go at 1:27. `tests/e2e/tutorial-hand.spec.ts` passes at all four sizes.
+
+Tests added: `r6Leftovers.test.ts` adds two cases (followed: the pick line, past 12 s, ended by research; not followed
+or followed for another prompt: 12 s or 30 s).
+
+Checks for push 2:
+- typecheck and lint pass.
+- vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,076 passed, 2 skipped.
+- `render.py --check`: 56 of 56 lines up to date.
+- e2e Chromium: `flows`, `onboarding`, `simple-hud`, `tutorial-hand` and `capsule-card-back`, 25 passed.
+
+READY FOR REVIEW 8fe28ca6 (push 2; item 4a not in it: SHORT-PHONES is not on main-ipy06f yet)
+
+## Push 3: review round 2 (docs/reviews/r6-leftovers-r2.md)
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | FIX: in match 2, Escape with the War Council open closes it and also pauses | Item 5's `onKey` now decides in a `setTimeout(0)`, after every other listener has had the key, and pauses only if `e.defaultPrevented` is still false. The order in which listeners registered no longer matters. The mount popover, which closes without claiming the key, is still checked at keydown time, before it leaves the DOM. New `battleScreen.test.tsx` case: Council open, Escape closes it, no pause; the next Escape pauses. (In the tiny DOM the HUD registers first, so the old code passed this case too.) New `tests/e2e/escape-council.spec.ts`: a real match 2 at 844x390 and 1280x720, where Escape closes the Council, the next pauses and the next resumes. It fails on push 2's build and passes now. |
+| 2 | The hand covers "Tap again to research" | Once the pick is selected, the fingertip lands on the pick's badge, at its left (a `tip` on the target; the ring still frames the whole pick). Probe at 844x390 and 1280x720: the hand no longer touches `hud-pick-confirm`. |
+| 3 | Reduce motion does not stop the tap hand | `[data-reduce-motion] .ab-hand.ab-hand--tap, [data-reduce-motion] .ab-hand--down.ab-hand--tap { animation: none }`, and the same two selectors plus the ripple inside `@media (prefers-reduced-motion: reduce)`. Both outrank the `--down` rule. Probe: the computed `animation-name` is `none` and the hand rests on its target. |
+| 4 | The hand from above hides the gold counter | Not taken. The gold readout lives in the HUD's tree (`src/ui/hud/**`, not mine), so raising it over the hand is not one line here. Fading the hand where it crosses `hud-gold` would need a new measurement each frame. It stays a nit. |
+| 5 | A bubble can draw over the Pause card | Not asked for. Finding 1's fix removes the way it was seen. |
+
+Each HUD consumer of Escape keeps its Escape with the deferred check:
+- mount popover: checked at keydown time.
+- emote wheel: `preventDefault` and `stopPropagation` in capture.
+- card info (card tip, keyword chip): capture on the document, `stopPropagation`, and the tip also calls `preventDefault`.
+- Hold flag drag (`drag.ts`): `preventDefault` and `stopPropagation`.
+- Fort and power aiming, the live menu, the Council: `preventDefault`.
+I drove the Council, the pause, the mount popover (in unit tests) and the card tip in a browser. The others I checked by reading the code.
+
+Checks for push 3: typecheck and lint pass. vitest `src/app/test src/tutorial`: 609 passed, 1 skipped. e2e Chromium
+`escape-council`, `tutorial-hand`, `onboarding` and `simple-hud`: 16 passed.
+
+READY FOR REVIEW 56a48179 (push 3; item 4a still waits for SHORT-PHONES)

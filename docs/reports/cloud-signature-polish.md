@@ -105,3 +105,5 @@ READY FOR REVIEW 830fb0689d
 - **Blind look at 844x390** (one frame, no caption): two Mantlets behind one tall, double-panelled tower shield under the shield glyph. A newcomer would say "a shield wall" or "a big shield": the wall reads as a wall, and nothing in the frame looks like a weapon now. Strip: `docs/reports/img/dt-4-shieldwall.webp` (844 default, Lite and Reduce motion, and 1280: forming, standing, breaking; before is round 1's base, after is this round).
 - **Tests.** `drop2TellsPlacement.test.ts`: the plate stands on the front bearer's shield (position, facing), with its top under both HP bars. `signaturePolish.test.ts`: it rises, lands with the squash and the seam light, stands still with no glow, tips and falls with a spark; Lite has no spark; Reduce motion fades without falling; other formations keep their band.
 - The Focus pip is unchanged since round 2 (the orchestrator called it done). The previous READY line named the merge commit (830fb068, which does exist on the branch) rather than round 2's own commit f91f6de3. This one names this round's own commit.
+
+READY FOR REVIEW 2093e1fe

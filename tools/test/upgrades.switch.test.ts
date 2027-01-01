@@ -3,6 +3,8 @@
  * addendum A.2 and A.7): `--upgrades 1` plays War Council III and the turret paths in the main thread and in every
  * worker thread, its reports name themselves, and without it every tool plays exactly as before.
  */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
@@ -18,13 +20,14 @@ import { STRATEGIES, rankGoalOf } from '../proxies';
 import { TURTLES } from '../exploits';
 import type { CompiledContent } from '../../src/contracts';
 
-const saved = { up: process.env[UPGRADES_ENV], bot: process.env[UPGRADES_BOT_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
+const saved = { up: process.env[UPGRADES_ENV], bot: process.env[UPGRADES_BOT_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV], pace: process.env[UPGRADES_PACE_ENV] };
 afterEach(() => {
   for (const [k, v] of [
     [UPGRADES_ENV, saved.up],
     [UPGRADES_BOT_ENV, saved.bot],
     [SIGNATURES_ENV, saved.sig],
     [PATCH_ENV, saved.patch],
+    [UPGRADES_PACE_ENV, saved.pace],
   ] as const) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
@@ -116,6 +119,37 @@ describe('the upgrades switch', () => {
     expect(process.env[UPGRADES_PACE_ENV]).toBeUndefined();
     expect(patchedGameContent()).toBe(withUpgradePaths(content));
     setUpgrades(false);
+  });
+
+  it('the patch cache key names the pace step: a --patch run with the step gets its own content and hash', () => {
+    delete process.env[SIGNATURES_ENV];
+    delete process.env[UPGRADES_PACE_ENV];
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'ageborn-pace-'));
+    try {
+      const file = path.join(dir, 'probe.json');
+      writeFileSync(file, JSON.stringify({ pacePatchProbe: 1 }));
+      process.env[PATCH_ENV] = file;
+      setUpgrades(true);
+      const plain = patchedGameContent();
+      expect(patchedGameContent()).toBe(plain); // cached while nothing changes
+      setUpgradesPace('fullWar');
+      const paced = patchedGameContent();
+      expect(paced).not.toBe(plain);
+      expect(paced.hash).not.toBe(plain.hash);
+      expect(paced.hash).toBe(`${withUpgradePaths(content, null, 'fullWar').hash}+probe`);
+      expect(plain.hash).toBe(`${withUpgradePaths(content).hash}+probe`);
+      setUpgradesPace(null);
+      expect(patchedGameContent().hash).toBe(plain.hash);
+    } finally {
+      setUpgrades(false);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('--upgrades-pace: a common sim-cli flag that needs --upgrades 1 and refuses a bad value', async () => {
+    delete process.env[UPGRADES_ENV];
+    await expect(main(['match', '--upgrades-pace', 'fullWar'])).rejects.toThrow(/--upgrades-pace needs --upgrades 1/);
+    await expect(main(['match', '--upgrades', '1', '--upgrades-pace', 'fast'])).rejects.toThrow(/--upgrades-pace wants fullWar, none/);
   });
 
   it('names its reports and keeps them apart', () => {

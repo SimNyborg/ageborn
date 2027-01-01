@@ -74,6 +74,7 @@ import { FortButton } from './FortButton';
 import { LeadBar, LeadPad, LeadPip } from './Lead';
 import { PowerDock } from './PowerButton';
 import { rimLabelAvail, useFitLabel } from './fit';
+import { frameV2Enabled } from './frameSwitch';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
@@ -730,13 +731,26 @@ export function Tray(p: {
   const [powerAiming, setPowerAiming] = useState(false);
   const lead = c.m.me.lead;
   const isLeading = lead?.led != null;
+  // The new framing (item 38, off): the HUD root carries the mark its rules in hud.css hang on. Set before the HUD
+  // measures itself for the camera; an attribute Hud.tsx does not render, so its updates never clear it.
+  const el = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (frameV2Enabled()) el.current?.closest<HTMLElement>('.hud')?.setAttribute('data-frame', '2');
+  }, []);
   const fortCol = hasFort ? (
     <div class="hud-fort-col">
       <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
     </div>
   ) : null;
   return (
-    <div class={`hud-tray${hasFort ? ' has-fort' : ''}`} data-testid="hud-tray" ref={p.trayRef}>
+    <div
+      class={`hud-tray${hasFort ? ' has-fort' : ''}`}
+      data-testid="hud-tray"
+      ref={(x) => {
+        el.current = x;
+        p.trayRef?.(x);
+      }}
+    >
       <div class="hud-cluster">
         <GoldCounter c={c} goldRef={p.goldRef} bump={p.goldBump} floats={floats} />
         <div class={cls('hud-cluster-row', lead && 'hud-lead-swap', isLeading && 'is-leading')}>

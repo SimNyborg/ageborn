@@ -15,6 +15,7 @@ import type { MatchRequest } from '../../router';
 import { fixtureBoard } from '../fixtures/board';
 import { fixtureOpponent, fixtureResult } from '../fixtures/matches';
 import { dailyDifficultyFlags, homeModeFlags } from '../model/homeMode';
+import { FIELD_SLOT_FLAG, FORT_SLOT_FLAG } from '../model/plan';
 import { boardCounts, chanceLine, ordinal } from '../board/model';
 import type { BoardUi } from '../board/types';
 import { text } from './dom';
@@ -240,11 +241,28 @@ describe('Settings › Leaderboard', () => {
 });
 
 describe('around the battle', () => {
-  const dailySave = () => {
+  // leaderboard runs open with the Field and Fort slots (BOARD-SLOTS)
+  const dailySave = (slots = true) => {
     const s = saveFor('mid');
-    const flags = { ...s.flags, ...homeModeFlags('daily'), ...dailyDifficultyFlags('recruit') };
+    const flags = { ...s.flags, ...homeModeFlags('daily'), ...dailyDifficultyFlags('recruit'), [FIELD_SLOT_FLAG]: slots, [FORT_SLOT_FLAG]: slots };
     return { ...s, flags, settings: { ...s.settings, reduceMotion: true } };
   };
+
+  it('before the Field and Fort slots open, the Daily plays as without the leaderboard and one line says when runs open', async () => {
+    const board = fixtureBoard(content, 'joined');
+    const asked: string[] = [];
+    board.startRun = (d) => {
+      asked.push(d);
+      return Promise.reject(new Error('not asked'));
+    };
+    m = mount({ save: dailySave(false), routes: [{ id: 'home' }], ...withBoard(board) });
+    expect(m.q('[data-testid="home-board-counts"]')).toBeNull();
+    expect(m.q('[data-testid="home-board-army"]')).toBeNull();
+    expect(text(m.q('[data-testid="home-board-later"]')!)).toBe(EN('ui.board.opensWithSlots'));
+    m.click('[data-testid="play"]');
+    await settle();
+    expect(asked).toEqual([]);
+  });
 
   it("deals a counting Daily from the server before VS, and plays practice when it cannot", async () => {
     // joined; today's veteran run is done, the recruit run is still to play

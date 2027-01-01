@@ -4872,6 +4872,22 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   `signatures.drop1.test.ts` drop 3 changes.
 - **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
   and every later card each carry a variant and the variants differ.
+- **C3b: drop 3 is always merged** (2027-01-01). `isMerged` is true for drop 3 and later, and the overlay itself refuses
+  unmerged tables (`mergedRows`), so neither a tool nor a preview can build the Future's patches on the wrong rows.
+- **C3b: the Future's patches are a function of the merged rows** (`futurePatches`), so the patch-only test rebuilds them over
+  perturbed rows. The deck drones' gun is a ratio of the Attack Drone's (three quarters), not the design's typed 6.
+- **C3b: a small overrunner may pass small troops.** Drop 2's schema rule said "smaller than itself"; the Board Bandit is small
+  and skates over small troops (A18.17.18). Every larger size keeps drop 2's rule.
+- **C3b: overrunners block each other** (the review's question 9). Two Board Bandits rode through each other and traded bases;
+  now they meet. No drop 1 or drop 2 overrunner could pass another, so nothing earlier moves.
+- **C3b: the Board Bandit does half damage to bases** (35, a ratio of its hit), where A18.17.18 only drops its bonus. Its rush won
+  80-87% against tier VII, and 14% at half (360 matches, the review).
+- **C3b: Burn is one number, 4% a second,** on the Lance Corporal too, not A18.17.18's 15%: a keyword is one rule to the player.
+- **C3b: the Rock Candy's named counters are the Moon Rock and the Crab Mech,** not A18.17.18's Long Shot and Needle Gunner, who win
+  13% and 8% against it at equal gold. The two win 61-63% and 60-61% (scenario and duel).
+- **C3b: Rook gives up the Lance Corporal, Kettle the Walker Mech.** Rook keeps an Anti-heavy that hits air and one with
+  reach; Kettle's plan is raiders and chargers, and the Walker Mech became a slow Phalanx spear.
+- **C3b: no other number was tuned.** G4, G2 and the Night Light's row wait for T3 (report, "Smoke reads").
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 
@@ -8222,6 +8238,126 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
 - **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
 
+## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
+
+- **One script, one sheet contract.** `art/blender/world/mints.py` builds all eight Mints with the fort toon look
+  (`fort_toon.FortBuilder`, outline v4, the world detail standard via `look_world.opt_in`). Each sheet has the clips
+  body (4 crumble stages), work (5: rest, three wind-up steps, strike), idle (6, looped), heap (5: empty to full), shutter,
+  scaffold and rubble; the Bank Vault adds the fort flag clip. All clips share one canvas and feet, so the view stacks
+  them as layers. The meta says whether work and idle draw in front of or behind the body and gives the coin, smoke and
+  glow points in lu.
+- **The sim still owns all timing.** The view picks the work frame from the purse's `nextPayoutInMs` (the wind-up during
+  `MINT_WINDUP_MS`, the strike for 55% of the strike time) and the heap stage from the purse, as the code stand-ins did.
+  The idle loop runs on the view clock (130-220 ms a frame) and stops under reduce motion, once closed, broken or still
+  building. No sim, content, golden, hash or save change; `LIVE_MINT` stays false.
+- **Sheet Mints use atlas defs.** `MINT_VISUALS` gains `sheet`; a sheet Mint's visual def is the fort atlas source
+  `art/forts/<age>/<id>.json` (height 88 lu, team mask `_team`). The per-age fort preload, the match holds and the card
+  portraits (`<id>.portrait(_team).png` stills through the normal still path) then work unchanged, and `mintPortrait.ts`
+  only serves Mints that have no sheet (none now).
+- **The provider hands the view its sheet** (outside MINT-ART's paths, `docs/requests/mint-art-provider.md`, kept as its
+  own commit). Without it the view could not reach the fort atlas and always drew the stand-in.
+- **The moving part reads at game scale.** Each Mint has one machine that strikes on a payout, sized to read beside its
+  age's wall and tower: the sluice's rocker cradle, the screw press platen, the trip hammer, the assay balance (its pans
+  counter-turned so they hang level), the three stamps, the vault wheel, the printer's tray and nozzle, and the comet
+  drill. The idle loops are the water, a brazier, a water wheel (eight paddles, a seamless 45° loop), the furnace fire,
+  the flywheel (60°), a panning security camera, a scan ring and pulsing ore veins.
+- **Gold stays an accent and stays yellow.** Gold uses the hue band 46-52° so it never reads as the orange team, and the
+  heap is the age's own container: a bark tray, a painted clay krater, an iron-bound strongbox, ingots on a counting
+  table, a mine tub of ore, bullion on a vault trolley, printed hex chips in a dispenser and ore floating in a gravity
+  cradle. There is no generic coin pile.
+- **Team zones face the camera.** Flat team areas facing up wash out in the team pass, so awnings tilt toward the
+  camera (58-62°) and banners, doors, shutters, bands and grips hang vertically.
+- **Thin glowing or detailed parts in their own layer get the layer's outer outline each,** which turns thin veins into
+  blobs. The Ore Crane therefore draws its comet in the idle layer too, so the outline runs round the rock. The printer's
+  scan ring draws only its camera half, because the idle layer draws over the body.
+
+### MINT-ART round 1 (answer to the FIX on 4ae58952)
+
+- **A Mint is one tall mass with one roof line, plus its machine,** 64-74 lu wide (pads are 70 lu apart) and 77-86 lu
+  drawn with its flag. Small props went, and the heap moved to the lane-front corner, filled with gold-band gold.
+- **Every Mint flies the fort flag clip** (meta `flag`, drawn first, behind everything) and carries team colour on two
+  or more parts.
+- **A broken Mint (crumble stage 2 or more) stops its idle;** the machine, idle part and heap darken and lean with the
+  body (`BROKEN_STAGE`).
+- **The scaffold has its own container outside the reveal mask,** each layer has its own flash sprite, and a sheet that
+  arrives after the stand-in fades in over 150 ms (`SWAP_MS`).
+- **Shutters close with the age's own device:** a lashed hide, cedar door leaves, plank shutters, iron window
+  shutters, a corrugated roller door, the steel roller, a blast panel and star petals.
+- **Motion is sized to the reviewer's metric** (body pixels changing by more than 40/255 between HD frames, about 3% to
+  read): strikes are 4.9-14.7% and wind-ups 3.0-14.3%. Idles are 2.3-10% over the loop, and the Stamp Mill's flywheel
+  is the one under 3%.
+- **The idle layer draws over the work layer,** so the Ore Crane's strike
+  chips fly out beside the comet, where the idle layer's redrawn rock does not cover them.
+- **Card stills are framed on the silhouette with a 4% margin.**
+
+### MINT-ART round 2 (answer to the FIX on fb714e0a)
+
+- **The code plank shutter belongs to the stand-in alone.** A sheet Mint closes with its own age shutter, and the code
+  shutter neither shows nor animates once a sheet is drawn.
+- **The first pose shows its crumble stage,** so a Mint view made mid-match at low HP starts on its crumbled body.
+
+### MINT-ART round 4 (answer to the FIX on 7988c27b)
+
+- **The Mint's flag follows the fort convention.** It flies only while the Mint is built and its crumble stage is at
+  or below the sheet meta's `flag.crumbleMax` (default 2), and it stays through the fall, as in `atlasFortView.ts`.
+
+### SHORT-PHONES: lists fit an iPhone in Safari (844 x 340) and the short Androids (short-phones, 2026-12-28)
+
+- **Customize folds its head band on short phones** (`customize.css`, `CustomizeScreen.tsx`): at 380 px of height and less, as a tab root (the frame gets `cust-root`) and 600 px wide or more, the head band leaves the flow; its title stays for screen readers and focus, out of sight, and the found count stands at the right end of the group row. The list gets 40 px back, every group's first row clears the tab bar, and the card windows go back to the phones' 3:2 from the flatter 9:5 of the old 380 px rule. Chosen over moving the age chip onto the segment row (95 px free there at 844 px, not enough for the chip and its count without dropping the segment icons) because it fixes every group at once; Army already hides its title on phones for the same reason.
+- **Skin tiles lie on their side on phones** (`collection.css`, 480 px and less): portrait left, name, troop, rarity and Craft or Equipped stacked right. Upright they stood 248 px tall and their first row's Craft was cut even at 844 x 390. Customize > Troops and Album > Skins share the tile.
+- **Army packs tighter at 370 px and less** (`warplan.css`): "Available · N" stands beside the class headings, the band's slots are 50 px (from 58), the paddings lose a few px; a narrow locked Fort slot drops its padlock so its trophy route shows. 667 x 375 keeps its layout. Open: a pool card with a two-line name and a copies bar is still cut at every phone height, 844 x 390 included (report, question 1).
+- New rules use `@container ui-root`, not `@media`, so the screens gallery's framed root sees the same height as the app. Guarded by `tests/e2e/short-phones.spec.ts` (first row at least 6 px above the tab bar or the pool's edge).
+
+### SHORT-PHONES round 2: Army's troop rows and one-line names on phones (short-phones, 2026-12-28)
+
+- **The copies bar lies over the frame's foot in Army's pool on phones** (`warplan.css`, 480 px and less, scoped to `.army-pool`; review r1 finding 1, the reviewer's fix). Under the frame it cost 26 px and cut the troop rows at every phone height, 844 x 390 included. The rarity gem gives way where the bar is (the frame's rim still reads rarity); the level and the ready arrow move up onto the bar's top edge. The Album and Card detail keep their bars.
+- **Pool names keep one line on phones** (orchestrator's answer). A name wider than its line steps down to 0.88x (`army-cell--long`, set by a measuring layout effect in `WarPlanScreen`, so each browser's own font metrics decide); only a name that still does not fit ends in an ellipsis. The tile's accessible label and Card detail carry the full name. Of 391 card names, 43 step down at 62 px cards and 3 still ellipsize: Mammoth Matriarch, Overclock Engineer, Warhammer Sergeant (Chromium, the same at 844 x 340, 800 x 360, 667 x 375 and 844 x 390). The step-down uses -0.045em tracking, which brings four more names that were 1 to 3 px over back inside. Open: 10.56 px is under `ui-budget`'s 11 px text floor (Army is a backlog page there, so it is listed, not failed); 11 px would keep the floor but ellipsize 10 names (report, question 3).
+- **No crown room over the pool's first row on phones**: the 12 px kept for a Legendary's crown served a mark the pool hides on phones (the class mark goes with the class line), so on phones it is 4 px like every other group row (2 px at 370 px and less).
+- **"Available · N" stays beside the class headings at 370 px and less**, now with its cost said: at 844 x 340 and 800 x 360 one class group fewer fits per row. On its own line the heading costs 17 px the first row does not have, even with the bar over the frame.
+- **Skin tiles**: the portrait width is `--skin-art`, which the words' column and Equipped's offset follow; Equipped now lines up with the name (it stood 8 px right of it), and an owned tile's button fills its tile.
+
+### SHORT-PHONES round 3: one narrow ui-budget exception for stepped pool names (short-phones, 2026-12-28)
+
+- **`ui-budget.spec.ts` skips one element in its text check** (orchestrator's ruling, `docs/feedback/short-phones.md` round 2): an Army pool name stepped down to 0.88x (`.army-pool .army-cell--long .ui-card__name`, 10.56 px, only under `@container ui-root (max-height: 480px)`), and only at 10.5 px and up. A full name at 10.56 px on a short phone is easier to recognise than 43 names cut to an ellipsis at 12 px. Every other text, unstepped pool names included, keeps the 11/12 px floor. `short-phones.spec.ts` asserts that no stepped name renders under 10.5 px at 844 x 340, 800 x 360, 667 x 375 and 844 x 390, so the exception cannot grow silently.
+- **The same exception covers the clip check, for the ruling's last resort** (flagged for the orchestrator: the ruling named the text check only). With the text floor settled, 9 strict Army pages still failed on `clip`: "Mammoth Matriarch" ends in an ellipsis (86 px in 78), which the round 1 ruling allows as the last resort and the budget counts as clipping. The clip check skips only a stepped pool name that shows an ellipsis, overflows sideways only, and whose card's accessible label carries the full name. `short-phones.spec.ts` pins the names that may end in an ellipsis to the three listed in round 2 (in Chromium, where they were measured).
+- Correction to round 2's line above: Army's budget pages are strict (since 2026-09-29), not backlog, and round 2 failed 12 of them; this exception is what lets them pass.
+- The long-name effect in `WarPlanScreen` now runs once per pool (its card ids and the age), on a resize of the UI root and once the fonts are in, measures nothing above 480 px of height, and keeps its result as state so a re-rendered cell keeps its class (it ran after every render before).
+- Correction to round 2's "Available · N" line: the side column also costs a card in a single-group pool (`army/mid` and `army-fort/mid` show 5 cards instead of 6 at 800 x 360).
+
+## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
+
+- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree, pooled over two independent rating runs
+  (seeds 1 and 10001, 15,200 matches), adjacent tiers measure 81, 52, 314, 98, 206, 42, 87, 7, 4 and 13 points (0-I to
+  IX-X). Criterion 2 (60-140 a tier) fails on seven pairs, four of them above tier V. As item 58 change 3 step 6 says,
+  criterion 3 with the level step gates the rating instead: 12 of 12 with the pooled table (59.7-61.5%).
+- **The stored level-step table is stale.** Against the pooled fit, `LEVEL_STEP_LADDER` passes criterion 3 only 6 of
+  12 (ratings settle 62 points low to 41 high); tiers III and VII and L1-L4's 170 points a level are outside their
+  intervals. The pooled block for LEVEL-STEP is in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays:
+  SK10 at L5 +1 is 66.9% (Short) and 69.7% (Standard).
+- **A second rating seed is 10001, not 2.** `tools/rating.ts` seeds a cell's matches `seed + i`, so `--seed 2`
+  replays 99 of seed 1's 100 seeds a cell.
+
+## SWITCH-READY, 2026-12-28 to 2027-01-01: owner-preview paths and one-line flips (items 9, 35, 61, 58)
+
+- **Stance from match 1 or 2 is now a one-line flip.** Every test that pinned match 1's stance reads `STANCE_FROM_MATCH`
+  or tests both values (`scripts`, `director`, `stage`, `onboarding`, and also `matchSetup.test.ts`, whose three cases
+  failed at 2 and were not in the comment's list). Checked with the constant flipped locally to 2 (1,049 tests green)
+  and back at 1; the flip was never committed. Match 2's stance beat now says `tutorial.m1.stance` (the same English
+  words as `tutorial.m2.stance`), so the narrator reuses match 1's voice files and no render is needed, as the stall
+  guard already reused `tutorial.m1.charge`. This touched the beat's `textKey` in `src/tutorial/scripts.ts` (inert at
+  value 1); the constant is untouched. `tutorial.m2.stance` stays in `tutorial.en.json`; the line request in
+  `docs/requests/i61-p1-voice-lines.md` for it is no longer needed.
+- **Ranks preview as its own loader module.** `ranksSwitch.ts` (flag, prefix, seed) and `ranksPreview.ts` (loaders) are
+  both imported only behind the literal `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__` in `services.ts`. A first
+  version imported the switch statically and put its code into the live entry chunk; now the live `dist/` is byte
+  identical to the branch point (only the entry's source map differs). It runs on the live content only (not with
+  sig, merge, shogun, mint or paths; a warning says so), since its save is seeded from the plain preview's.
+- **Seeded once, with a marker.** The ranks save copies the plain preview's save slots once (`.seeded` behind
+  `ageborn.ranks/`, like `seedFromLive`), and never again, even after its own slots are gone; the preview list's "Copy my
+  live save again" clears it with every other preview key, so the next ranks open seeds again from the fresh copy.
+- **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
+  package's): `docs/requests/switch-ready-ranks-records.md`.
+
 ## SIGNATURE-POLISH (drop 1 and drop 2 switch-on polish, behind the drop switches)
 
 - **Focus reset from events, not state.** The mapper keeps each focus attacker's run (target, last step) from `attackStarted.focus`; a run of two or more that ends without a last bite (a stun or knockback of the attacker, a new target, or a fresh step 1) plays `fx.focus_heat` with `step: 0, reset: 1` on the old target: a 200 ms steel-grey ring, no sound. A kill is the run's last bite, so a target that dies gets no reset. The sim's `focusStep` is not in the contract's unit state, and reading runtime fields would couple render to sim internals.
@@ -8231,6 +8367,158 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **HUD tells.** The Tunnel warning is a HudModel field (`tunnelWarning`, present only while an enemy tunneler is `surfacing`), built from sim state, so it survives replays and seeks; the Fort slot fades to 40% and the minimap shows a chevron in the foe colour inside your base cap. The Hold pill's formation test is a read-only bridge getter (`holdFlagCovered`, formations of mine drawn within 40 lu of the flag), polled in the grip's existing frame loop, because formations live only in the render overlay. Rules in the new `tells.css`, not hud.css. No new ViewEvent was needed.
 - **Testudo rows.** Already held on this base (the group's row is fixed when the shell first stages, polish-fix 5); a per-frame log of the real `r.legion` run confirms one row target and one drawn y per member for the whole closed phase, so no change was made.
 - **Round 2.** The Focus reset plays in two beats: the last pip greys, tips and drops at its own anchor over 200 ms, then a steel ring 1.5 bits wide opens 60 ms later, on top of its layer so a shove's dust cannot cover it. The Fort slot yields to 68% as a whole: dimming only its frame and price kept the ready glow bright, so the button still pulled the eye. The Lite landing uses ochre dust sprites instead of a pale ring. The sigfx `focus` scene gained a stun break (`stunBreak`) to judge the reset on screen.
+<<<<<<< HEAD
 - **DROP2-TELLS.** The Focus bit and its reset sit on the Driller's own weapon tip (`contact.tip`, a new optional field on the `fx` action): along the lane the measured reach, at the height of the art's muzzle anchor, following the attacker. The reset's pip starts from the live heat's last drawn pip. The War Cry's team rim plays in Lite too. A Shield Wall of plate shields lays a riveted steel band (the same BandFx with its own parts), wider than the line and in front of its feet, above its Cover zone, because the old band hid under the boots and under the zone.
 - **DROP2-TELLS round 2.** The plate Shield Wall's tell moved from the ground to the shields: one lit steel edge with a rivet at each end across the rear and front shields' faces (vfx layer, placed every frame from the bearers' drawn bodies, tilting with them), sweeping in over 150 ms and splitting with a spark over 200 ms. It is only for shields the feel config names as plate (the Iron Mantlet), so age-default metal, hardlight and sand walls keep their band. The Focus pip stands at the weapon tip, 13 lu up, and the view lowers it to keep 8 lu under either troop's HP bar (`pipY`).
 - **DROP2-TELLS round 3.** The plate Shield Wall's tell is its second shield: a plate of the Mantlet's own kind (drawn after its sheet, with the team-tinted steel body) locked on top of the front shield while the wall stands, rising onto it with a small clank and tipping off it as the wall breaks. A line between two men read as a weapon, and only one shield is ever in view.
+=======
+
+## BOARD-L0, 2027-01-01: the leaderboard's L0 checks without the account (item 41)
+
+- Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
+- The pairings sweep (`tools/boardSweep.ts`) plays each pairing on the real dates the board deals it, through `boardRunSetup` unchanged; Veteran (V vs V) is reported without a band. Dry run: 54 of 56 inside, criterion 4 met; boomsworth>moss and boomsworth>rook are Warlord-trivial.
+- Item 58's Daily row (`tools/boardDaily.ts`) is judged pooled over the three difficulties with item 58 section 4's pass rule; measured +22.4 points (9.2 to 35.5) against 150: fail. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BOARD-SLOTS, 2027-01-01: leaderboard runs play Home, Field and Fort (item 41)
+
+- `boardRunSetup` fills both sides' Home and Field from the Generals' plans (starter fallback) and the Fort from `botFortCard` (opponent at its tier, Today's army at tier VIII); `BOARD_RULES_VERSION` 2 is part of the run's game version (`<hash>.<SIM_VERSION>.b2`) and six pinned runs guard it.
+- Today's army and counted runs open with the Field and Fort slots (`boardRunsOpen`); before that the Daily is the one players have today, with one line on the Daily card.
+- On the real builder: sweep 56 of 56 inside (Warlord 10-90%), the skill gate passes (74% a day, 100% a season), the check costs the same CPU. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BATTLE-FRAME, 2027-01-01: the new battle framing (item 38), behind a switch that is off
+
+- **Switch.** `FRAME_V2_LIVE` (false) in `src/render/frameSwitch.ts` and, because lint keeps `ui` from importing `render`, a copy in `src/ui/hud/frameSwitch.ts`; a test holds them equal. `?dev=1&frame=2` turns it on.
+- **Phones: a second scale at the bases, not a smaller battle.** Fitting the tallest signature (335 lu) at one scale would shrink every troop by 20% for the whole match. The camera instead eases to the smaller scale over the last 300 lu before a base and is at full size mid-lane. The scale depends on the camera's position alone, so a pan back gives the same picture.
+- **Desktops: 1,200 lu instead of 1,400** (the orchestrator's ruling after review 1; 1,100 cost too much warning). Troops are 17% larger; about a seventh less of the lane shows at once, and the tallest backdrop tops reach behind the war bar. The value is the owner's to confirm (`docs/reports/battle-frame/README.md`).
+- **Tray: cards of 44 px first.** From 568 x 320 up the other groups shrink within their own 44 px minimum; up to 785 px on phones and under 900 px on desktop-height windows the Fort and the powers stand in a row above the stance, each with a cell of its own (a power never shares its tap area).
+- **The Twins.** The foe block shows the twin whose weight set is in play, read from `generals.list.twins.ageWeights`, never from a list of ages in the UI.
+- **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
+- **A drag holds the grabbed spot under the finger** while the view zooms (review 1, finding 2): the centre is solved from the pointer's place, so it neither slips nor drifts. Everything that is not a drag still zooms about the screen's middle. The price is that the view moves up to 1.9 times as fast as a finger near the far edge of the screen.
+- **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
+
+## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
+
+- **The Grenadier goes from 253 to 262 HP** in drop 2 (`drop2.ts`). At 253 a Cuirassier one card level up killed an L7 Grenadier inside Smoke Screen with its charge and one plain hit (339.7 against 328.9), so the `w1.gunpowder` mono Anti-heavy row with the Heavy side one level up read 13.8-18%. At 262: 70.4% and 70.0% on two fresh 500-seed blocks (equal level 72.9% and 73.4%, mono Heavy vs tier VII 4.0%); his self probe −1.1 [−2.2, 0.1]; every G2 row of his named counters and of the cards that name him still passes. The margin on the level-up row is thin; 270 adds nothing (merge15 review), so 262 stands.
+- **Bot levels:** `wp.industrial.l02` 5 → 6 and `wp.industrial.l09` 5 → 7 (Ledger's plan; drop 2 made both 17-30 points easier for a new player). After the Grenadier: +1.8 / +3.5 and −1.4 / +0.3 (stand-in / starter). L9 takes two steps because only 7 brings both decks within ±10 (PLAN 10.9's rule; at 6 the starter deck stays +15.0).
+- **Teaching nodes:** the Firing Line on `wp.gunpowder.l02` (it forms in 81-89% of that level's matches, the Square in none) and the Square on `wp.gunpowder.l08` (in about a third). Tips `warPath.teach.firingLine` and `warPath.teach.square`.
+- **Not changed:** the bots' same-group card choice that keeps the Steam Driller, the Steam Tractor and the Sapper out of their trays. It is reported with a proposal (`docs/reports/cloud-drop2-4b.md`, DROP2-NUMBERS step 4) for its own package.
+
+## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
+
+- Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder
+  matchmaking picks tier and card level with `pickTierAndLevel`, and Ladder MMR moves with `updateMmrVsRating` against
+  `opponentRating`. The step's level also reaches the found player's `recruit` (the request's diff named only the
+  labelled paths; fix55's note asks for it there too), where the per-card spread stays on top of it. Section 6 stays
+  on hold: the skill tier keeps A6.8's formula (a test in `tools/test/depthB.test.ts` holds it).
+- **VS, reconciled with item 61 (P3a).** The request's "Cards Lv +n" pill predates item 61, which already shows a
+  labelled AI's gap to the arena's level on its card ("Tier III · Level 5 · 1 above the arena", both ways) and retired
+  "Lv" on VS (a test checks no "Lv " shows). So the labelled AI card needs nothing new, and the found player's card takes
+  the same words on its level line: "Average level 5.9 · 2 above the arena". The gap is the true mean's, rounded (as
+  fix55's note asks), so it never contradicts the decimal beside it, and only a gap upward is named (item 58 3.3). The
+  strings are `ui.vs.avgLevelAbove`/`avgLevelAboveOne`; `ui.vs.cardsLift` is not added.
+- Settings › About gets `ui.ai.levelStep` with the design's wording, behind the switch.
+- Proof the switch off changes nothing: 1,000 seeded Ladder calls (every arena, MMR 500-2,000, card levels 1-10, both
+  presentations, warm-ups, first match), the MMR after a win, loss and draw against each, and 500 picks of the other
+  modes match fingerprints taken on f3e0b07c before the change. No content, golden, save or `SIM_VERSION` change.
+- For the rating package (critic's note): criterion 2 (60-140 points per tier) still fails above tier V (V-VI 23,
+  VI-VII 28, VIII-IX 26, IX-X 3; cloud-depth-b round 4); item 58 makes criterion 3 the gate instead.
+
+## Item 58 phase B part 8a, round 1 (LEVEL-STEP, 2027-01-01)
+
+- **The found player's gap takes its own line where the half is narrow.** At 667x375 the one-line pill ran into the VS
+  emblem. The pill is now two spans, the level and the gap ("2 above the arena", `ui.vs.gapAbove`/`gapAboveOne`,
+  replacing `avgLevelAbove`/`avgLevelAboveOne`); below 1,000 px of width or 480 px of height the gap sits on a second
+  line in gold at 82% size and the " · " hides. `tests/e2e/level-step-vs.spec.ts` holds at least 8 px of clearance
+  at 667x375, 844x340, 844x390 and 1280x720 with the widest text ("Average level 10.0").
+- **Two edge cases kept as they are (review nits 2 and 3):** at L1 and L10 a found player's card spread is clamped,
+  so its mean sits a little off its level (the gap reads the mean, so VS stays true); and a warm-up opponent keeps the
+  step's level after its tier drops, so a downward lift makes it a little weaker still. Both only favour the player.
+
+## R6-LEFTOVERS, 2027-01-01: R6 review leftovers and R7's three tutorial fixes (merges after R7 ships)
+
+- **Quote tiles** in the capsule summary wrap whole words with no hyphens. On landscape phones the picture grows to the bubble and shows up to 4 lines, rather than going under the 10.5 px floor. All 40 quotes fit at 667x375, 844x390 and 1280x720.
+- **Escape.** An open card tip takes the first Escape, as anchored toasts already did. The app's own battle screen (training, onboarding, `?quick=`) toggles its Pause on Escape, like P. It does not do this under the meta flow's Pause, under Settings or in a live match.
+- **Tutorial hand and bubble.** The bubble keeps clear of the tap hand's whole swing and of the power drag's path, and moves away along its side's axis when it has to. Where nothing fits, the hand is left out and the ring alone points; no real target at 844x390, 844x340, 667x375 or 1280x720 needs that.
+- **Match 2's Economy beat** shows by 1:15 at the latest (`latestTick`). A player who cannot pay sees the ring on the pick's "Need N", with no hand, and the beat lets go after 12 s (`poorTicks`). The full 30 s apply once the player can pay.
+- **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
+- **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
+- **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+- **Push 2 (review round 1).** A card prompt waits while the War Council's sheet covers the tray. An Economy beat followed to its pick (the UI reports it with `TutorialDirector.follow`) keeps its 30 s and says "Granary: tap it when you can pay." (a new voiced line). A tap hand that would hang off the bottom edge comes in from above.
+
+## MOTION-NITS (2027-01-01)
+- fallFromStep for the three d3.rock troops was already shipped by motion-b45 push B; not re-rendered.
+- Combat Medic helmet: a sideways offset plus a larger tip, because the tip alone did not separate the helmet from the head at game scale.
+- The Bulldozer-by-infantry scenario uses ranged infantry; melee troops covered the hull for the whole death.
+
+## MATCH-STORY-CARD, 2027-01-01: the war ledger on the Result (item 58 change 6, part b; behind MATCH_STORY_RELEASED)
+
+- **Where it stands.** The Result has two columns since item 61, so a 760 x 170 card cannot sit on the stats step at
+  844 x 390. The card takes the recap's stats rows' place (rows replaced, no step added, A15.13) at about 350 x 150, and
+  a tap opens the whole ledger at most of the screen's width (the design's "a tap opens the full-width graph"). On
+  phones (height up to 480 px) the MVP tile steps aside so the chart gets the width; on tall screens it stays beside
+  the card, narrowed to 170 px.
+- **The shared Sheet, widened.** The ledger opens in `components/Modal.tsx Sheet` (back, Escape, swipe, focus trap and
+  exit motion for free); its own CSS widens the panel to 90% on phones and 800 px on desktops, scoped to
+  `[data-testid='story-ledger']`, so no other sheet changes.
+- **The onboarding Result shows no ledger.** `src/app/ui/ResultScreen.tsx` (onboarding, training, `?quick=`) is left as it
+  is: a new player's first Results keep to what they earned (progressive disclosure). Every match from Home gets it.
+- **Reading the lines.** One zero line, you ahead above it; each line scaled to its own peak (floors of 200 gold and
+  20% HP so an even match does not look like a landslide). The army lead is a two-tone area in the HUD's team colours,
+  the base lead a dashed light line, so they differ by shape as well as colour. Overdrive gets no marker (the design
+  names evolves, Last Stand and Siege); the crumble is a hatched band from where it began, plus a fact line in the
+  ledger ("Their base crumbled from 6:02: 23% of the damage it took."). No cause or blame line anywhere (ruling (b)).
+- **Part a read-side addition.** `MatchStory.frameMs` (when each sample was taken) gives the chart an exact time axis.
+- **Words.** "Bounty" for the trade-gold number (the game's own term for kill gold) and "Even" for a tied age race
+  ("Level" is a card's strength step in the glossary). "War ledger" is the sheet's title, with the scroll icon on the
+  card as its sign.
+
+## MATCH-STORY-CARD round 2, 2027-01-01: the review's FIX (say less, ours, agree, comeback)
+
+- **The card says less.** Headline, one inked line over the lane, your age bands, the pennants, the coin and one short
+  line (the age race, "Evolved 8 s ahead"). The base line, the moment, the army time and the bounty are in the sheet.
+- **A page of the ledger.** Parchment with an ink rim; the lane strip is the zero line between the two bases (the
+  minimap's caps with each side's last age); your ink above the lane, theirs below, in the team colours darkened
+  toward ink, with a soft bleed; pale bands per age instead of grid rules and minutes. No legend on the card.
+- **Variant A over B.** B set the headline as a tag beside the coin; at card size it covered the line and the lane
+  and left the page's top empty. A keeps the headline in the reading position (top left) and the chart uncovered.
+- **The line and the words agree.** Part a adds `armyShown` (0 while neither army leads by the lead rule's ratio and
+  minimum gold) and `armyAheadMs` (the time each side's army led by that rule, no hold time): the ledger states the
+  time the drawn line spends on your side. `armyLeadMs` (with the 5 s hold) stays for SK14 and the turning point.
+  A zero time never prints: "Their army led for ... Yours never did." or "Neither army ever led by much."
+- **The comeback.** The turning point is the winner's base turn when the winner was behind by at least a decisive
+  lead (`decisiveBaseLeadBp`, 15%) and its base lead turned positive for good in the last third; else the last army
+  change as before. A 5% floor marked 32% of tier VII mirrors as comebacks; 15% marks 21% and keeps small swings out.
+  SK14 part 1 before and after: mirrors 96.0% to 97.0%, the decisive pair 99.5% to 99.5% (a comeback's leader is the
+  winner by definition, so part of the rise is by construction).
+- **Live nit (finding 10), its own commit.** The wallet chip plays inside the Rewards panel (the collect root), in the
+  heading row's empty end, scaled 0.7 (0.62 on tall screens) so it clears the first row.
+
+## MATCH-STORY-CARD round 3, 2027-01-01: the headline rules
+
+- Draws name the army that led for more than half of the match ("Your army led; both bases fell" / "...; it ended
+  even", by the outcome's reason, part a's `endReason`). "Together" is dropped so the line fits at 667x375.
+- "You led for good from {time}" when the leader had held the army lead for more than a quarter of the match before
+  its last change; "Your army led all match" for a lead taken in the first 30 s and never lost.
+- A comeback is dated at the last sample of its deepest deficit before the turn (`atMs`), with the turn as `levelMs`
+  ("Your base drew level at ..." in the sheet).
+- The property "the headline never favours the smaller ink, the comeback aside" holds on 16 seeds and breaks in 29 of
+  200 (late army changes by the winner); reported, no fifth rule until the orchestrator rules.
+- The live wallet chip rides the Rewards panel's top edge (the collect layer there draws past the panel): 8 px of air.
+
+## MATCH-STORY-CARD round 4, 2027-01-01: the fifth headline rule and the whole wallet chip
+
+- "You turned the war at {time}" when the last leader's ink is the smaller and no comeback applies; it comes before
+  "led all match" and "led for good". The property holds in 200 of 200 matches from both seats.
+- The live wallet chip plays in the Result's right column (the Rewards panel scrolls and clipped it) and rides the
+  panel's top edge whole, 11 px above the first reward row; chosen over the heading row, where it would have had to
+  shrink below a readable size at 667x375.
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+>>>>>>> 86d3820695ecb4a4eb6cc0037fd680de8b22d513
