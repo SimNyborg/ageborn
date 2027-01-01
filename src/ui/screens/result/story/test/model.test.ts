@@ -145,13 +145,16 @@ describe('the turning point', () => {
       armyShown: gap.map(() => 300),
       baseGap: gap,
       frameMs: gap.map((_, i) => (i + 1) * 1_000),
-      turningPoint: { atMs: 16_000, levelMs: 18_000, leader: 0, by: 'comeback', decisiveMs: 19_000, moment: { kind: 'fight', side: 0, atMs: 17_000 } },
+      turningPoint: { atMs: 16_000, levelMs: 18_000, lowBp: 2_460, leader: 0, by: 'comeback', decisiveMs: 19_000, moment: { kind: 'fight', side: 0, atMs: 17_000 } },
     });
     const v = ledgerView(s);
     // dated where it began, the coin there on the army line; the sheet says when the base drew level
     expect(v.coin).toMatchObject({ atMs: 16_000, xPct: 80, who: 'me', headKey: 'stakes.story.tp.comeback.me' });
     expect(v.head).toEqual({ key: 'stakes.story.tp.comeback.me', atMs: 16_000, favours: 'me', comeback: true, turned: false });
     expect(v.level).toEqual({ who: 'me', atMs: 18_000 });
+    // the short line carries the base's depth (the ink draws the army), in whole percent
+    expect([v.noteKey, v.noteParams]).toEqual(['stakes.story.note.low.me', { pct: 25 }]);
+    expect(ledgerView({ ...s, side: 1 }).noteKey).toBe('stakes.story.note.low.foe');
     expect(headKeyOf(s.turningPoint, 1)).toBe('stakes.story.tp.comeback.foe');
   });
 
@@ -223,6 +226,7 @@ describe('the strings', () => {
       for (const k of ['good', 'all', 'turned']) keys.add(`stakes.story.tp.${k}.${w}`);
       for (const k of ['fell', 'even']) keys.add(`stakes.story.tp.drawArmy.${w}.${k}`);
       keys.add(`stakes.story.line.level.${w}`);
+      keys.add(`stakes.story.note.low.${w}`);
     }
     for (const kind of ['lastStand', 'rope', 'fight', 'power', 'evolve', 'wave'] as const) for (const side of [0, 1] as const) keys.add(momentOf({ kind, side, atMs: 0 }, 0)!.key);
     for (const k of ['ahead', 'behind', 'level']) keys.add(`stakes.story.note.${k}`);

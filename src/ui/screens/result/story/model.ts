@@ -47,6 +47,8 @@ export interface LedgerStory {
     readonly decisiveMs: number;
     /** A comeback's turn: when the base drew level for good. */
     readonly levelMs?: number;
+    /** A comeback's depth: the comeback side's base (bp of max) at the deepest point. */
+    readonly lowBp?: number;
     readonly moment: LedgerMoment;
   } | null;
   /** The army lead's holders (the lead rule with its hold time): each change and the side that took it. */
@@ -146,8 +148,10 @@ export interface LedgerView {
   headKey: string;
   /** A comeback's turn (the sheet's "Your base drew level at ..."), or null. */
   level: { who: Who; atMs: number } | null;
-  /** The card's one short line (the age race), or null when no age was raced by both. */
+  /** The card's one short line (a comeback's depth, else the age race), or null when there is none. */
   noteKey: string | null;
+  /** The note's parameters (`s` for the age race, `pct` for a comeback's depth). */
+  noteParams: Record<string, number>;
   numbers: {
     /** The time each army led by the lead rule: the time the drawn line spends on each side. */
     armyAhead: { mineMs: number; theirsMs: number; totalMs: number };
@@ -323,6 +327,16 @@ export function ageBandsOf(steps: readonly { atMs: number; age: AgeId }[] | unde
   return s.map((x, i) => ({ age: x.age, fromPct: r1((Math.max(0, x.atMs) / durationMs) * 100), toPct: r1((Math.min(durationMs, s[i + 1]?.atMs ?? durationMs) / durationMs) * 100) })).filter((b) => b.toPct > b.fromPct);
 }
 
+/**
+ * The card's one short line: after a comeback, how low the comeback side's base went ("Your base was down to 25%"),
+ * because the ink draws the army and cannot show a deficit on the base; else the age race.
+ */
+export function noteOf(tp: LedgerStory['turningPoint'], me: Side, ageRace: AgeRace): { noteKey: string | null; noteParams: Record<string, number> } {
+  if (tp && tp.by === 'comeback' && tp.lowBp !== undefined) return { noteKey: `${K}.note.low.${whoOf(me, tp.leader)}`, noteParams: { pct: Math.round(tp.lowBp / 100) } };
+  if (ageRace.kind === 'none') return { noteKey: null, noteParams: {} };
+  return { noteKey: `${K}.note.${ageRace.kind}`, noteParams: ageRace.kind === 'ahead' || ageRace.kind === 'behind' ? { s: ageRace.s } : {} };
+}
+
 export interface LedgerOptions {
   /** The least distance between two pennants on one rail (0..100 of the width). */
   pennantGapPct?: number;
@@ -400,7 +414,7 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
     head,
     headKey: head.key,
     level: tp && tp.by === 'comeback' && tp.levelMs !== undefined ? { who: whoOf(me, tp.leader), atMs: tp.levelMs } : null,
-    noteKey: ageRace.kind === 'none' ? null : `${K}.note.${ageRace.kind}`,
+    ...noteOf(tp, me, ageRace),
     numbers: {
       armyAhead: { mineMs, theirsMs, totalMs: story.durationMs },
       ageRace,

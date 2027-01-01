@@ -128,6 +128,8 @@ export interface StoryTurningPoint {
   by: 'army' | 'base' | 'comeback';
   /** A comeback's turn: when the winner's base drew level for good (`atMs` is where the comeback began, its deepest point). */
   levelMs?: number;
+  /** A comeback's depth: the winner's base (bp of max) at `atMs`, the deepest point. */
+  lowBp?: number;
   /** When the winner's base lead became decisive. */
   decisiveMs: number;
   moment: StoryMoment;
@@ -558,7 +560,7 @@ export class MatchStoryRecorder {
   private turningPoint(changes: readonly LeadChange[], winner: Side): StoryTurningPoint {
     const decisive = decisiveTick(this.frames, winner, this.t);
     const back = comebackTick(this.frames, winner, this.t);
-    if (back !== null) return { atMs: ms(back.from), levelMs: ms(back.level), leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back.level, winner) };
+    if (back !== null) return { atMs: ms(back.from), levelMs: ms(back.level), lowBp: back.lowBp, leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back.level, winner) };
     let last: LeadChange | null = null;
     for (const c of changes) if (c.tick <= decisive) last = c;
     const tick = last ? last.tick : decisive;
@@ -675,7 +677,7 @@ export function armyLeader(f: Pick<StoryFrame, 'army'>, t: Pick<MatchStoryTuning
  * where the comeback began (`from`: the last sample at the deepest deficit before the turn) and the turn itself
  * (`level`: the first sample of the final stretch), or null when there was no such comeback.
  */
-export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pick<MatchStoryTuning, 'decisiveBaseLeadBp'>): { from: number; level: number } | null {
+export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pick<MatchStoryTuning, 'decisiveBaseLeadBp'>): { from: number; level: number; lowBp: number } | null {
   if (frames.length < 2) return null;
   const loser = other(winner);
   const lead = (f: StoryFrame): number => f.baseBp[winner] - f.baseBp[loser];
@@ -696,7 +698,7 @@ export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pic
   const turn = (frames[lastBehind + 1] as StoryFrame).tick;
   const end = (frames[frames.length - 1] as StoryFrame).tick;
   const start = (frames[0] as StoryFrame).tick;
-  return (turn - start) * 3 >= (end - start) * 2 ? { from: (frames[deepestAt] as StoryFrame).tick, level: turn } : null;
+  return (turn - start) * 3 >= (end - start) * 2 ? { from: (frames[deepestAt] as StoryFrame).tick, level: turn, lowBp: (frames[deepestAt] as StoryFrame).baseBp[winner] } : null;
 }
 
 /**

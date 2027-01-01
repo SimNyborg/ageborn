@@ -218,5 +218,34 @@ typecheck and lint clean; vitest `src/ui/screens/result src/app/test/matchStory.
 214 passed; the property at 200 matches passed; e2e `matchStory` (with the chip checks) and `simple-result`: 34 passed
 against the production build.
 
+## Round 5 (PASS on 05a9b231, the last small push before the switch)
 
-READY FOR REVIEW 5fe96c3c
+Dansk kort: et comeback viser nu, hvor langt nede basen var ("Your base was down to 20%"), de grå tidsalder-tegn er
+væk, og uafgjort ved Final Bell hedder "Your army led to the Final Bell". Kontakten er klar: én linje slår kortet til.
+
+- **1. A comeback shows the deficit.** The short line under the lane reads "Your base was down to 20%" ("Their base
+  ..." when they came back), the comeback side's true base share at the coin (part a's `lowBp`, the deepest sample),
+  in whole percent. Model test (2,460 bp reads 25%); two real comebacks from Home (my base cut to 20% at 1:20, then
+  played out): "You came back from 2:08 / Your base was down to 20%" and "You came back from 1:51 / ... 20%".
+- **2. The age glyphs at the band feet are gone** at every size; the bands, the bases' caps and the pennants stay.
+- **3. The Final Bell draw.** "Your army led; the Final Bell rang" did not fit one line at 667x375 or beside the MVP at
+  1280x720, so it reads "Your army led to the Final Bell" / "Their army led to the Final Bell" (the glossary's term;
+  checked on one line at all four sizes in the e2e spec).
+- **4. The Dust chip's "0".** Not a one-line change on the Result: the chip's count starts in
+  `src/ui/components/collect.ts` (not this package's file), so I left it.
+- **The switch.** One line turns the card on for players: `export const MATCH_STORY_RELEASED = false;` in
+  `src/app/matchStorySwitch.ts` (line 12) becomes `true`. It already gates the recorder, and the Result shows the
+  ledger exactly when a story was recorded; `?dev=1&story=1` and `?dev=1&story=0` still override it. `matchStoryOn`
+  takes the switch as a defaulted parameter, so a new test covers both values (and the flags needing `dev=1`). This
+  touches `matchStorySwitch.ts`, which my brief kept out of my paths; the change is that parameter and a comment only.
+- **The stakes line on VS can stay off.** The ledger reads the story recorder alone, never `STAKES_RELEASED`; the
+  Siege, the crumble and Last Stand it names are live rules of the match with or without the stakes view. Turning the
+  stakes on too would add their explanations (the Siege call, the Last Stand bands), which helps but is not needed.
+
+Pictures: `cloud-match-story-card/r4-comeback-844x390.jpg`, `r4-comeback-ledger-844x390.jpg`, `r4-draw-844x390.jpg`,
+`draw-1280x720.jpg`.
+
+Gates: typecheck and lint clean; vitest `src/app/test/matchStory.test.ts src/ui/screens/result tests/integrity` 289
+passed, 1 skipped; e2e `matchStory` 12 passed and `simple-result` passed (Chromium, production build). No merge of
+main-ipy06f this round (no conflict).
+

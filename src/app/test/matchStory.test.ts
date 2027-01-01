@@ -42,6 +42,16 @@ function obs(o: { side?: Side; tick?: number; units?: ObsUnit[]; gold?: number; 
 const frame = (tick: number, a0: number, a1: number, b0 = 10_000, b1 = 10_000): StoryFrame => ({ tick, army: [a0, a1], baseBp: [b0, b1], gold: 0, behindFlag: true });
 
 describe('the match-story switch', () => {
+  it('covers both values of the release switch: on for every player when true, the dev flag still overriding', () => {
+    expect(matchStoryOn('', true)).toBe(true);
+    expect(matchStoryOn('', false)).toBe(false);
+    expect(matchStoryOn('?dev=1&story=0', true)).toBe(false);
+    expect(matchStoryOn('?dev=1&story=1', false)).toBe(true);
+    // the flag needs dev=1
+    expect(matchStoryOn('?story=0', true)).toBe(true);
+    expect(matchStoryOn('?story=1', false)).toBe(false);
+  });
+
   it('is off for players while unreleased, and the dev flag turns it on or off', () => {
     expect(MATCH_STORY_RELEASED).toBe(false);
     expect(matchStoryOn('')).toBe(false);
@@ -206,7 +216,7 @@ describe('the turning point and its moment', () => {
     const armies = (t: number): [number, number, number, number] => [6 * c, c, t < 300 ? 10_000 : 2_000, t < 700 ? 10_000 : t < 900 ? 4_000 : 1_000];
     const s = story(Array.from({ length: n }, () => []), armies, { winner: 0, reason: 'baseDestroyed', tick: n, baseHpBp: [2_000, 0] });
     // dated where it began: the last sample at the deepest deficit (20% against 100%, until side 1's base falls at 700)
-    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 680 * 50, levelMs: 900 * 50 });
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 680 * 50, levelMs: 900 * 50, lowBp: 2_000 });
   });
 
   it('keeps the army change when the base turn came early or the deficit was small', () => {
@@ -216,7 +226,7 @@ describe('the turning point and its moment', () => {
     // behind by only 10% before a late turn: not a comeback
     expect(comebackTick([f(20, 9_000, 10_000), f(1000, 9_000, 10_000), f(1020, 9_000, 8_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
     // behind by 30%, turned at 1020 of 1200: a comeback
-    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toEqual({ from: 1000, level: 1020 });
+    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toEqual({ from: 1000, level: 1020, lowBp: 7_000 });
     // the winner was never behind
     expect(comebackTick([f(20, 10_000, 9_000), f(1200, 10_000, 0)], 0, T)).toBeNull();
   });

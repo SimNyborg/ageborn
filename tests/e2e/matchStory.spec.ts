@@ -167,7 +167,7 @@ for (const [outcome, width, height, mode] of SIZES) {
     await shot(page, info, `${outcome}-${width}x${height}${mode ? `-${mode}` : ''}`);
     await expectCardFits(page);
     // the longest headlines fit one line on the card (review round 2; copy checked at every size, 667x375 the narrowest)
-    for (const text of ['They led for good from 10:59', 'They turned the war at 10:59', 'Their army led; both bases fell', 'Their base pulled clear at 10:59']) {
+    for (const text of ['They led for good from 10:59', 'They turned the war at 10:59', 'Their army led to the Final Bell', 'Their army led; both bases fell', 'Their base pulled clear at 10:59']) {
       const lines = await page.getByTestId('ledger-turn-head').evaluate((el, t) => {
         el.textContent = t;
         return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
