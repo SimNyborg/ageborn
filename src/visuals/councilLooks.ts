@@ -89,14 +89,12 @@ function plank(g: Graphics, x: number, y: number, w: number, c: number): void {
 const IRON = 0x34373e;
 
 function heavyStone(g: Graphics, x: number, y: number): void {
-  // one big boulder in a hide-rope net, a smaller one tucked behind
-  ball(g, x + 5.6, y - 4.2, 4.2, 0x77706a);
-  ball(g, x - 1.2, y - 6.6, 6.6, 0x8c7b68, 1.2);
-  const rope = 0x9e8a6c;
-  g.moveTo(x - 7.4, y - 7.8).quadraticCurveTo(x - 1.2, y - 3.6, x + 5, y - 9.4).stroke({ color: rope, width: 1.1 });
-  g.moveTo(x - 4.6, y - 12.2).quadraticCurveTo(x - 0.4, y - 7.4, x + 1.4, y - 0.4).stroke({ color: rope, width: 1.1 });
-  g.moveTo(x - 6.8, y - 3.2).lineTo(x + 3.8, y - 12).stroke({ color: rope, width: 0.9, alpha: 0.85 });
-  g.circle(x - 1.6, y - 7.4, 1).fill({ color: edge(rope) });
+  // a dark river boulder, far bigger than the turret's own stones, on a bed of two smaller ones, one hide strap round it
+  ball(g, x - 6.4, y - 2.6, 2.8, 0x8c7b68, 1);
+  ball(g, x + 6.6, y - 2.8, 3, 0x7d7064, 1);
+  ball(g, x, y - 7, 6.8, 0x5f5851, 1.2);
+  g.ellipse(x, y - 6.6, 6.9, 1.6).stroke({ color: 0x9e8a6c, width: 1.3 });
+  g.roundRect(x - 1.4, y - 8, 2.8, 2.6, 0.8).fill({ color: 0xede3c8 }).stroke({ color: edge(0xede3c8), width: 0.5 });
 }
 
 function heavyBronze(g: Graphics, x: number, y: number): void {

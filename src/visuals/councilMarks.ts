@@ -85,18 +85,29 @@ export function drawPip(g: Graphics, x: number, y: number, team: number, on: boo
   g.circle(x - r * 0.34, y - r * 0.36, r * 0.26).fill({ color: 0xffffff, alpha: 0.88 });
 }
 
+/**
+ * A Graphics that always joins the sprite batch around it. Pixi batches a Graphics only under 200 vertices by default
+ * ('auto'); a band, a part or a wall course with its strokes goes past that and would cost a draw call of its own,
+ * between the turret's and the next one's sprites (measured: +22 draw calls for eight ranked turrets).
+ */
+function batched(): Graphics {
+  const g = new Graphics();
+  g.context.batchMode = 'batch';
+  return g;
+}
+
 /** The marks of one troop, one turret or one base. */
 export class CouncilMarks implements CouncilMarksView {
   readonly root = new Container();
   /** Turret: the bands round the foot, one Graphics each so a new one can drop on its own. */
   private readonly bands: Graphics[] = [];
-  private readonly plate = new Graphics();
-  private readonly part = new Graphics();
+  private readonly plate = batched();
+  private readonly part = batched();
   /** Base: one Graphics per wall course, so a new one can rise on its own. */
   private readonly walls: Graphics[] = [];
   private readonly fxLayer = new Container();
-  private readonly ring = new Graphics();
-  private readonly pips = new Graphics();
+  private readonly ring = batched();
+  private readonly pips = batched();
   private readonly bits = new Bits(this.fxLayer, 28);
   private readonly team: number;
   private look: CouncilLook;
@@ -122,10 +133,10 @@ export class CouncilMarks implements CouncilMarksView {
     this.look = councilLook(age);
     this.root.label = `council.${kind}`;
     if (kind === 'turret') {
-      for (let i = 0; i < 3; i++) this.bands.push(new Graphics());
+      for (let i = 0; i < 3; i++) this.bands.push(batched());
       this.root.addChild(...this.bands, this.plate, this.part);
     } else if (kind === 'base') {
-      for (let i = 0; i < 2; i++) this.walls.push(new Graphics());
+      for (let i = 0; i < 2; i++) this.walls.push(batched());
       this.root.addChild(...this.walls);
       // the base's root is not mirrored (its art is): the courses run back from the gate on either side
       this.root.scale.x = side === 1 ? -1 : 1;

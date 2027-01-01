@@ -2,10 +2,12 @@
  * Council marks (queue item 12 prototype, addendum A.6): drawn only on content with paths, the stamp settles, the
  * pips read left to right on a mirrored turret, and no placeholder ships once the switch is on.
  */
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { LIVE_UPGRADE_PATHS } from '@/content/upgradePaths';
 import { COUNCIL_MARK_VISUALS, CouncilMarks } from '../councilMarks';
+import { COUNCIL_LOOKS, councilLook } from '../councilLooks';
+import { AGES } from '../ages';
 
 describe('Council marks', () => {
   it('blocks a release while the switch is on and a mark is still a placeholder', () => {
@@ -34,6 +36,57 @@ describe('Council marks', () => {
     expect(m.root.destroyed).toBe(true);
     m.set({ ranks: 2 });
     m.update(16);
+  });
+
+  it('has a look for every age, and a pending age falls back to one', () => {
+    for (const age of AGES) expect(COUNCIL_LOOKS[age], age).toBeDefined();
+    expect(councilLook('shogun')).toBe(COUNCIL_LOOKS.medieval);
+  });
+
+  it('draws every age at every rank and branch, and every wall course, without throwing', () => {
+    for (const age of AGES) {
+      const host = new Container();
+      const t = new CouncilMarks('turret', 0, 'default', age);
+      host.addChild(t.root);
+      for (const [r, b] of [[1, -1], [2, -1], [3, 0], [3, 1]] as const) t.set({ ranks: r, branch: b });
+      for (let i = 0; i < 100; i++) t.update(16);
+      const w = new CouncilMarks('base', 1, 'default', age);
+      w.set({ ranks: 2 });
+      expect(w.root.scale.x).toBe(-1);
+      expect(w.root.getLocalBounds().width).toBeGreaterThan(50);
+      t.destroy();
+      w.destroy();
+    }
+  });
+
+  it('raises a new wall course past its height and settles it, or fades it in with Reduce motion', () => {
+    for (const reduce of [false, true]) {
+      const m = new CouncilMarks('base', 0, 'default', 'medieval');
+      m.setMotion({ reduce, lite: false });
+      m.set({ ranks: 1 });
+      m.set({ ranks: 2, animate: true });
+      const course = m.root.children[1]!;
+      m.update(40);
+      if (reduce) expect(course.alpha).toBeLessThan(1);
+      else expect(course.scale.y).toBeLessThan(1);
+      for (let i = 0; i < 40; i++) m.update(16);
+      expect(course.scale.y).toBe(1);
+      expect(course.alpha).toBe(1);
+      m.destroy();
+    }
+  });
+
+  it('keeps a band inside the turret it wraps', () => {
+    const turret = new Container();
+    // a body 40 lu wide with an arm reaching 60 lu out to one side
+    turret.addChild(new Graphics().rect(-20, -40, 40, 40).fill(0x888888), new Graphics().rect(-80, -50, 60, 6).fill(0x888888));
+    const m = new CouncilMarks('turret', 0, 'default', 'medieval');
+    turret.addChild(m.root);
+    m.set({ ranks: 1 });
+    m.update(16);
+    expect(m.bandWidth).toBeGreaterThanOrEqual(18);
+    expect(m.bandWidth).toBeLessThanOrEqual(40);
+    m.destroy();
   });
 
   it('keeps the pips reading left to right on a mirrored turret', () => {

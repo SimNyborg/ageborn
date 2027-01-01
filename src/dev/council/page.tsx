@@ -135,13 +135,9 @@ export default function CouncilSheet() {
       ];
       const stamped: { m: CouncilMarks; r: number; b: number }[] = [];
       for (const { key, puppet } of gridVisuals({ kind: 'turret', age, skins: false, only: p.get('turrets') })) {
-        // the turret's real drawn size (its puppet's bounds can differ from the baked art)
-        const probe = art.createTurret({ visualId: key, side: 0, teamPreset: preset });
-        const lb = probe.root.getLocalBounds();
-        probe.destroy();
-        const b = lb.maxX - lb.minX > 4 ? { minX: lb.minX, maxX: lb.maxX, minY: lb.minY, maxY: lb.maxY } : puppetBounds(puppet, getPart);
+        const b = puppetBounds(puppet, getPart);
         const cellW = Math.max(84, b.maxX - b.minX + 44);
-        const rowH = Math.max(0, b.maxY) - b.minY + 40;
+        const rowH = Math.max(0, b.maxY) - b.minY + 64;
         text(key.replace(/^turret\./, ''), pad, y, true);
         for (const side of sides) {
           let x = pad + 96 / zoom;
