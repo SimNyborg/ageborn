@@ -15,3 +15,9 @@ DEPTH-B-RECHECK push 2 passed. Paste the block under "The block for LEVEL-STEP" 
 - `levelPoints: [150, 150, 150, 150, 150, 130, 130, 140, 140, 140, 140]`
 
 `range`, `liftCost`, `aim` and `levelStepBp` stay. Update any test of yours that reads the old table by value, and say in the report that the pooled numbers are in.
+
+## READY 0e92a5f0 received: in review
+
+The review is docs/reviews/level-step-r1.md on origin/rev-depth-b. DEPTH-B-RECHECK has passed (2e push, 3a2fcd08) and merges right after R7; its pooled ladder table and final anchors then become your push 2 (`src/content/levelStep.ts`, data only). Stop until this file says it has merged.
+
+**The owner preview** (your proposal, not built): yes in principle. The preview site exists so that the owner can try things, and a build constant keeps the sim pure. But it would switch the whole of phase B on for everyone who opens the preview, next to features that have their own URL flag, so it waits until the phase B switch-on is prepared. File it as `docs/requests/depth-b-owner-preview.md` with your sketch; build nothing now.
