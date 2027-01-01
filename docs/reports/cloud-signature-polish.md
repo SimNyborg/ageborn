@@ -42,3 +42,5 @@ Branch `signature-polish`, from `origin/main-ipy06f` at `f3e0b07c`, merged with 
 ## Questions for the orchestrator
 
 - Should the focus sigfx scene get a beat where a stun breaks a run, so the reset ring can be judged on screen? (It is in `src/dev/sigfx/scenes2.ts`, which is not mine.)
+
+READY FOR REVIEW a23f065
