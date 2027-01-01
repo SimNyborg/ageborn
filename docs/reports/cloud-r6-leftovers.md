@@ -148,3 +148,5 @@ close-ups), m2.scroll at 844x390 before and after, the Economy beat's three step
 
 Items 1-3 and 5-8 are ready for review. Item 4a follows in a later push once SHORT-PHONES has merged (I watch the
 feedback file for it).
+
+READY FOR REVIEW a3b69e14
