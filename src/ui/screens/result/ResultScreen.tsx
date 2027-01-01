@@ -74,6 +74,7 @@ import { FounderSkinPickSlot as FounderSkinPick, FounderWallSlot as FounderWall 
 import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
+import { Legend, StoryRecap } from './story/StoryLedger';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
 
 const BANNER_KEYS = { win: 'ui.result.victory', loss: 'ui.result.defeat', draw: 'ui.result.draw' } as const;
@@ -1306,9 +1307,18 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
       }
       recap={
         <section class="result__recap" aria-labelledby="result-recap-title" data-testid="result-recap">
-          <h2 class="result__h" id="result-recap-title">
-            {t('ui.result.recap')}
-          </h2>
+          {info.story ? (
+            <div class="result__hRow">
+              <h2 class="result__h" id="result-recap-title">
+                {t('ui.result.recap')}
+              </h2>
+              <Legend colors={hudTeamColors(settings.teamPreset, 0)} />
+            </div>
+          ) : (
+            <h2 class="result__h" id="result-recap-title">
+              {t('ui.result.recap')}
+            </h2>
+          )}
           <div class="result__recapBody">
             {mvp ? (
               <div class="result__mvp" data-testid="result-mvp">
@@ -1316,15 +1326,20 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
                 <CardTile card={mvp} size="md" />
               </div>
             ) : null}
-            <ul class="result__stats">
-              {recap.map((r) => (
-                <li key={r.id} data-testid={`recap-${r.id}`}>
-                  <span class="result__statIcon">{r.icon}</span>
-                  <span class="ui-grow">{r.label}</span>
-                  <b class="ui-num">{r.value}</b>
-                </li>
-              ))}
-            </ul>
+            {/* Queue item 58 change 6 (behind MATCH_STORY_RELEASED): the war ledger stands in for the stats rows. */}
+            {info.story ? (
+              <StoryRecap story={info.story} colors={hudTeamColors(settings.teamPreset, 0)} play={!momentOn} />
+            ) : (
+              <ul class="result__stats">
+                {recap.map((r) => (
+                  <li key={r.id} data-testid={`recap-${r.id}`}>
+                    <span class="result__statIcon">{r.icon}</span>
+                    <span class="ui-grow">{r.label}</span>
+                    <b class="ui-num">{r.value}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       }

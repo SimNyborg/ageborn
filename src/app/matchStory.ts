@@ -169,6 +169,8 @@ export interface MatchStory {
   baseGap: number[];
   /** Milliseconds between samples. */
   sampleMs: number;
+  /** When each sample of `armyLead` and `baseGap` was taken (ms; the last one is the end), for the Result's time axis. */
+  frameMs: number[];
   markers: StoryMarker[];
   /** The army lead's holders: each change, the side that took it and when the lead began (ms). */
   leadChanges: { atMs: number; side: Side }[];
@@ -294,6 +296,7 @@ export class MatchStoryRecorder {
       armyLead: this.frames.map((f) => f.army[0] - f.army[1]),
       baseGap: this.frames.map((f) => f.baseBp[0] - f.baseBp[1]),
       sampleMs: ms(this.t.sampleTicks),
+      frameMs: this.frames.map((f) => ms(f.tick)),
       markers: [...this.markers],
       leadChanges: changes.map((c) => ({ atMs: ms(c.tick), side: c.side })),
       armyLeadMs: [ms(held[0]), ms(held[1])],

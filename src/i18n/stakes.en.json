@@ -19,6 +19,86 @@
     "caption": {
       "lastStand": "Their Last Stand is armed. Troops inside the band will be blasted.",
       "siege": "When Siege starts, the side in its own half loses base health every second."
+    },
+    "story": {
+      "open": "Open the war ledger",
+      "title": "War ledger",
+      "you": "You",
+      "them": "Them",
+      "army": "Army lead",
+      "base": "Base lead",
+      "siege": "Siege",
+      "turn": "Turning point",
+      "tp": {
+        "army": {
+          "me": "You took the lead at {time}",
+          "foe": "They took the lead at {time}"
+        },
+        "base": {
+          "me": "Your base pulled clear at {time}",
+          "foe": "Their base pulled clear at {time}"
+        },
+        "draw": "Neither side pulled clear"
+      },
+      "moment": {
+        "lastStand": {
+          "me": "Your Last Stand at {time}",
+          "foe": "Their Last Stand at {time}"
+        },
+        "rope": {
+          "me": "Your base began to crumble at {time}",
+          "foe": "Their base began to crumble at {time}"
+        },
+        "fight": {
+          "me": "Your troops won a fight at {time}",
+          "foe": "Their troops won a fight at {time}"
+        },
+        "power": {
+          "me": "Your Age Power at {time}",
+          "foe": "Their Age Power at {time}"
+        },
+        "evolve": {
+          "me": "You evolved at {time}",
+          "foe": "They evolved at {time}"
+        },
+        "wave": {
+          "me": "Your big wave at {time}",
+          "foe": "Their big wave at {time}"
+        }
+      },
+      "num": {
+        "armyLead": "Army lead",
+        "of": "of {total}",
+        "ageRace": "Age race",
+        "ahead": "{s} s ahead",
+        "behind": "{s} s behind",
+        "level": "Level",
+        "none": "No race",
+        "trade": "Trade gold",
+        "vs": "vs {theirs}"
+      },
+      "line": {
+        "armyLead": "You held the army lead for {held} of {total}.",
+        "ahead": "You evolved {s} s before them on average.",
+        "behind": "They evolved {s} s before you on average.",
+        "level": "You both evolved at the same time on average.",
+        "none": "No age was reached by both sides.",
+        "trade": "You earned {mine} gold from kills, they earned {theirs}."
+      },
+      "crumble": {
+        "me": "Your base crumbled from {time}: {share}% of the damage it took.",
+        "foe": "Their base crumbled from {time}: {share}% of the damage it took."
+      },
+      "idle": {
+        "title": "Idle gold",
+        "some": "{time} sitting on over {gold} gold with your army behind your flag (at most {peak}).",
+        "none": "None. You never sat on over {gold} gold behind your flag for {hold} s."
+      },
+      "economy": {
+        "title": "What the economy returned",
+        "row": "Paid {cost}, returned {returned}",
+        "none": "Neither side built an economy this match."
+      }
     }
   }
 }
