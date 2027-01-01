@@ -169,3 +169,5 @@ pictures from rounds 1-4 are removed from `docs/art-round/motion-nits/`; the ear
   strip on top, the battle frames below): one fallen figure, helmet on, crest on it.
 
 Merges only after R7 ships.
+
+READY FOR REVIEW fbc69efc
