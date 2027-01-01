@@ -4967,6 +4967,24 @@
   }
 }
 
+/* the narrowest of those windows (720 x 600): the last 30 px the seven cards need for 44 */
+@container hud (min-height: 500px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray {
+    --hud-edge-pad: 9px;
+    --hud-cluster-w: 98px;
+    --hud-card-gap: 3px;
+    gap: 4px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 44px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 54px;
+  }
+}
+
 /* and cards under about 70 px drop the cost's coin, as the narrow phone cards do: "150" met the class icon */
 @container hud (min-height: 500px) and (max-width: 1099px) {
   @container hudcards (max-width: 520px) {

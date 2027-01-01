@@ -108,6 +108,7 @@ const ALLOW: Allow[] = [
 const BATTLE_ALLOW: Allow[] = [
   { check: 'overlap', match: /hud-pw-cost.*hud-power-grab/, reason: "a ready power's small grab arrow is tucked behind its cost chip's corner", seen: null },
   { variant: /^live$/, size: /^667/, check: 'overlap', match: /hud-card-counter.*hud-card-class/, reason: 'at 667 px the live tray squeezes cards to 29-35 px, so "Beats Heavy" reaches the next card\'s class gem; the new framing widens them', seen: null },
+  { size: /n$/, check: 'notch', match: /hud-cbtn/, reason: "the tray's sides clear the display's corners, not the housing, which ends above Council (hud.css, `.hud-tray`; Track POLISH job 10)", seen: null },
 ];
 
 const describe = (f: Finding): string => `${f.check}: ${[f.a, f.b].filter(Boolean).map((x) => `${x!.path}${x!.text ? ` "${x!.text.slice(0, 24)}"` : ''}`).join(' x ')}${f.detail ? ` (${f.detail})` : ''}`;
