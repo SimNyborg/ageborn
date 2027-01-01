@@ -8224,3 +8224,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Words.** "Bounty" for the trade-gold number (the game's own term for kill gold) and "Even" for a tied age race
   ("Level" is a card's strength step in the glossary). "War ledger" is the sheet's title, with the scroll icon on the
   card as its sign.
+## Orchestrator, 2027-01-01: three fixes from R7's screens review (docs/reviews/r7-screens.md on rev-r7-screens: SHIP)
+
+- **The foe's age-up banner (finding 1).** P1's wider foe block moved it onto the follow button for 2.6 s at every foe age-up on phones. The review's proposal (`left: 0`) still overlapped by 5-10 px at 844x390, 844x340 and 800x360, so the banner ends 64 px from the block's left edge and grows toward the clock: 6-33 px clear of the button with every age name, over the minimap strip's foe end, where R6 had it. `simple-hud.spec.ts` measures it at four phone sizes with the longest names.
+- **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
+- **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
+- Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
