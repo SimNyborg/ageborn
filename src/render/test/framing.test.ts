@@ -168,6 +168,49 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     }
   });
 
+  it('a fast drag back and forth over the ease ends where the finger does, whatever steps the events came in', () => {
+    const at = (steps: number[]): { x: number; scales: number[] } => {
+      const cam = new Camera(1, true);
+      cam.resize(844, 390);
+      cam.setInsets(PHONE);
+      cam.scrubTo(-180);
+      const scales: number[] = [];
+      cam.dragStart();
+      for (const dx of steps) {
+        cam.dragBy(dx);
+        scales.push(cam.scale);
+      }
+      return { x: cam.centerX, scales };
+    };
+    const split = (px: number, n: number): number[] => Array.from({ length: n }, () => px / n);
+    const home = at([0]).x;
+    const out = at(split(-400, 40));
+    // one way: a pointer that reports 3 times and one that reports 200 times agree
+    expect(Math.abs(at(split(-400, 3)).x - out.x)).toBeLessThan(0.5);
+    expect(Math.abs(at(split(-400, 200)).x - out.x)).toBeLessThan(0.5);
+    // five fast swings between the base and the lane: no drift
+    const swing = [...split(-400, 5), ...split(400, 7)];
+    expect(Math.abs(at([...swing, ...swing, ...swing, ...swing, ...swing]).x - home)).toBeLessThan(0.5);
+    // one way the scale only grows, in small steps: no wobble
+    for (let i = 1; i < out.scales.length; i++) {
+      expect(out.scales[i]!).toBeGreaterThanOrEqual(out.scales[i - 1]!);
+      expect(out.scales[i]! - out.scales[i - 1]!).toBeLessThan(0.012);
+    }
+  });
+
+  it('a tap lands on what is drawn at every point of the ease', () => {
+    const cam = new Camera(1, true);
+    cam.resize(844, 390);
+    cam.setInsets(PHONE);
+    for (let x = -180; x <= 2180; x += 20) {
+      cam.scrubTo(x);
+      const s = cam.worldToScreen(90, 120);
+      const w = cam.screenToWorld(s.x, s.y);
+      expect(w.x).toBeCloseTo(90, 6);
+      expect(w.y).toBeCloseTo(120, 6);
+    }
+  });
+
   it('follows a front out of the base and settles', () => {
     const cam = new Camera(1.25, true);
     cam.resize(844, 390);

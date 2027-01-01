@@ -268,6 +268,58 @@ async function capsWithLongWait(page: Page): Promise<{ got: Awaited<ReturnType<t
   return { got: await keyCaps(page), economy };
 }
 
+/**
+ * The Fort button and both powers (BATTLE-FRAME early notes, 1): a tap area of 44 px each that no other button shares,
+ * at least half of each picture free of its own badges, and a price nothing else touches.
+ */
+async function corner(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const q = (root: Element | Document, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getBoundingClientRect().width > 0);
+    const hit = (a: DOMRect, b: DOMRect, slack = 1) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
+    // a badge's own box: the arrow is a disc turned by 45 degrees, whose client rect is 1.4 times its size
+    const boxOf = (el: HTMLElement): DOMRect => {
+      const r = el.getBoundingClientRect();
+      if (!el.matches('.hud-power-grab')) return r;
+      return new DOMRect((r.left + r.right - el.offsetWidth) / 2, (r.top + r.bottom - el.offsetHeight) / 2, el.offsetWidth, el.offsetHeight);
+    };
+    const BADGES = '.hud-fort-cost, .hud-fort-kind, .hud-fort-pop, .hud-pw-cost, .hud-pw-reach, .hud-power-grab, .hud-key';
+    const btns = ['hud-fort', 'hud-power', 'hud-power-field'].map((id) => ({ id, el: document.querySelector<HTMLElement>(`[data-testid="${id}"]`)! }));
+    // the tap area as the browser resolves it, 2 px apart
+    const taps = new Map(btns.map((b) => [b.el, { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, n: 0 }]));
+    for (let y = innerHeight / 2; y < innerHeight; y += 2)
+      for (let x = innerWidth / 2; x < innerWidth; x += 2) {
+        const a = taps.get(document.elementFromPoint(x, y)?.closest('button') as HTMLElement);
+        if (a) Object.assign(a, { l: Math.min(a.l, x), t: Math.min(a.t, y), r: Math.max(a.r, x + 2), b: Math.max(a.b, y + 2), n: a.n + 1 });
+      }
+    for (const { id, el } of btns) {
+      const box = el.getBoundingClientRect();
+      const a = taps.get(el)!;
+      // a 44 px disc is 380 samples
+      if (a.r - a.l < 43 || a.b - a.t < 43 || a.n < 370) out.push(`${id}: tap area ${a.r - a.l}x${a.b - a.t}, ${a.n * 4} px2`);
+      if (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight) out.push(`${id}: cut by the screen`);
+      for (const o of btns) if (o.el !== el && hit(box, o.el.getBoundingClientRect())) out.push(`${id}: overlaps ${o.id}`);
+      const art = q(el, '.hud-fort-art, .hud-pw-core')[0]!.getBoundingClientRect();
+      const own = q(el, BADGES).map(boxOf);
+      let free = 0;
+      for (let i = 0; i < 400; i++) {
+        const x = art.left + (((i % 20) + 0.5) / 20) * art.width;
+        const y = art.top + ((Math.floor(i / 20) + 0.5) / 20) * art.height;
+        if (!own.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)) free++;
+      }
+      if (free < 200) out.push(`${id}: only ${free / 4}% of its picture is free`);
+      const cost = q(el, '.hud-fort-cost, .hud-pw-cost')[0]!;
+      const c = cost.getBoundingClientRect();
+      if (cost.scrollWidth > cost.clientWidth + 1) out.push(`${id}: price cut`);
+      if (c.left < 0 || c.right > innerWidth) out.push(`${id}: price off the screen`);
+      const others = [...btns.filter((o) => o.el !== el).flatMap((o) => [o.el, ...q(o.el, BADGES)]), ...q(el, BADGES).filter((b) => b !== cost), ...q(document, '[data-testid="hud-army"], .hud-stance-btn, .hud-card')];
+      for (const o of others) if (hit(c, boxOf(o))) out.push(`${id}: price meets ${o.className}`);
+      for (const o of q(document, '[data-testid="hud-army"]')) if (own.some((b) => hit(b, o.getBoundingClientRect())) || hit(art, o.getBoundingClientRect())) out.push(`${id}: the army counter covers it`);
+    }
+    return out;
+  });
+}
+
 /** The 1.3 DOM checks inside the HUD root. */
 async function budget(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -421,6 +473,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       const widths = await page.evaluate(() => [...document.querySelectorAll('.hud-cards .hud-card')].map((el) => el.getBoundingClientRect().width));
       expect(widths).toHaveLength(7);
       for (const x of widths) expect(x).toBeGreaterThanOrEqual(44);
+      expect(await corner(page)).toEqual([]);
       const f = await page.evaluate(() => {
         const cam = (window as unknown as { __agebornDev: HudDev }).__agebornDev.view()!.camera;
         cam.scrubTo(cam.homeX());
@@ -433,6 +486,11 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       expect(f.L.groundY - 335 * f.home).toBeGreaterThanOrEqual(f.corner);
       expect(f.mid).toBeCloseTo(f.L.scale, 6);
       expect(f.L.groundY).toBeLessThanOrEqual(f.tray - 11);
+      // and with everything charged, each power wears its "drag me" arrow too
+      await fastForward(page, 260);
+      await page.waitForTimeout(600);
+      expect(await page.locator('.hud-power-grab').count()).toBe(2);
+      expect(await corner(page)).toEqual([]);
       expect(problems.errors).toEqual([]);
     });
   }

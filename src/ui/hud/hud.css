@@ -4788,7 +4788,6 @@
     --hud-card-w: 56px;
     --hud-card-h: 76px;
     --hud-card-gap: 2px;
-    /* a wider phone gives its first spare px to the groups: the Fort button's emblem and the power's cost keep apart */
     gap: clamp(3px, calc((100cqw - 716px) / 5), 8px);
   }
 
@@ -4801,95 +4800,19 @@
     width: 44px;
   }
 
-  .hud[data-frame='2'] .hud-tray .hud-fort-col {
-    --hud-fort: 46px;
-  }
-
   .hud[data-frame='2'] .hud-tray .hud-power-col {
     --hud-pw: 52px;
     --hud-pw-gap: 4px;
   }
 
-  .hud[data-frame='2'] .hud-tray .hud-fort-kind {
-    right: -2px;
-  }
-
-  /* the seconds between the cost chip above and the troop cap below */
-  .hud[data-frame='2'] .hud-tray .hud-fort-secs {
-    inset: 1px 0 0 10px;
-    font-size: 14px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-pw-cost {
-    left: 0;
-  }
-}
-
-/* A match with one power kept an empty place for the second; these sizes give it to the cards. */
-@container hud (max-height: 499px) and (max-width: 785px) {
+  /* a match with one power kept an empty place for the second; these sizes give it to the cards */
   .hud[data-frame='2'] .hud-pw-slot.is-gap {
     display: none;
-  }
-}
-
-@container hud (min-height: 500px) and (max-width: 1099px) {
-  .hud[data-frame='2'] .hud-pw-slot.is-gap {
-    display: none;
-  }
-}
-
-/* Under 736 px two powers stand one over the other (Home above Field), which is what frees the last 50 px. */
-@container hud (max-height: 499px) and (max-width: 735px) {
-  .hud[data-frame='2'] .hud-tray .hud-fort-col {
-    --hud-fort: 44px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-power-col:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
-    --hud-pw: 44px;
-    --hud-pw-gap: 2px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
-/* Two stacked powers: each cost chip rides its button's top rim to the left and the reach glyph shrinks into the lower
-   right corner, so the seconds stand clear of both and of the other button. */
-@container hud (max-width: 899px) {
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
-    --pw-chip-x: -5px;
-  }
-}
-
-@container hud (max-height: 499px) and (max-width: 735px) {
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-cost {
-    left: var(--pw-chip-x);
-    top: -5px;
-    height: 16px;
-    line-height: 16px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-secs {
-    inset: 11px 4px 0 0;
-    font-size: 15px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-reach {
-    right: -5px;
-    bottom: 0;
-    width: 18px;
-    height: 18px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-frame {
-    bottom: -4%;
   }
 }
 
 /* Desktop-height windows under 1,100 px: the side groups kept their full size and squeezed the cards to 9-27 px. They
-   step down to sizes between the phone's and the desktop's; under 900 px the two powers stack in the 128 px tray. */
+   step down to sizes between the phone's and the desktop's. */
 @container hud (min-height: 500px) and (max-width: 1099px) {
   .hud[data-frame='2'] .hud-tray {
     --hud-cluster-w: 116px;
@@ -4910,6 +4833,10 @@
     --hud-pw: 72px;
     --hud-pw-gap: 6px;
   }
+
+  .hud[data-frame='2'] .hud-pw-slot.is-gap {
+    display: none;
+  }
 }
 
 @container hud (min-height: 500px) and (max-width: 899px) {
@@ -4920,68 +4847,163 @@
   }
 
   .hud[data-frame='2'] .hud-tray {
-    --hud-cluster-w: 100px;
+    --hud-edge-pad: 9px;
+    --hud-cluster-w: 98px;
     --hud-round: 48px;
-    --hud-card-gap: 4px;
+    --hud-card-gap: 3px;
     gap: 6px;
-  }
-
-  .hud[data-frame='2'] .hud-stance-btn {
-    width: 46px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-fort-col {
-    --hud-fort: 60px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-power-col:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
-    --hud-pw: 56px;
-    --hud-pw-gap: 6px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-cost {
-    left: var(--pw-chip-x);
-    height: 18px;
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-secs {
-    inset: 10px 4px 0 0;
-    font-size: 19px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-reach {
-    right: -5px;
-    width: 21px;
-    height: 21px;
-  }
-
-  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-frame {
-    bottom: -4%;
   }
 }
 
-/* the narrowest of those windows (720 x 600): the last 30 px the seven cards need for 44 */
-@container hud (min-height: 500px) and (max-width: 785px) {
-  .hud[data-frame='2'] .hud-tray {
-    --hud-edge-pad: 9px;
-    --hud-cluster-w: 98px;
-    --hud-card-gap: 3px;
-    gap: 4px;
+/* the Fort's kind badge stays over its own button: 5 px out, it met the price of the power beside it */
+.hud[data-frame='2'] .hud-tray .hud-fort-kind {
+  right: 1px;
+}
+
+/* and the "drag me" arrow sits at the upper right rim, across from the price it used to touch */
+.hud[data-frame='2'] .hud-tray .hud-pw .hud-power-grab {
+  left: 82%;
+  top: -5px;
+}
+
+/* Two rows at the right of these trays, as soon as there is a Fort or a second power: the Fort and the powers above, the
+   stance below them. A power is the costliest and most timed tap of a match, so it never shares its place (orchestrator's
+   early notes, 1): each of the three has a cell of its own, with its price beside or on its own picture. */
+@container hud ((max-height: 499px) and (max-width: 785px)) or ((min-height: 500px) and (max-width: 899px)) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    display: grid;
+    grid-template: auto auto / var(--hud-cluster-w) minmax(0, 1fr) auto auto;
+    align-content: end;
+    align-items: center;
+    row-gap: 3px;
   }
 
-  .hud[data-frame='2'] .hud-stance-btn {
-    width: 44px;
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > :is(.hud-cluster, .hud-cards-area) {
+    grid-row: 1 / 3;
   }
 
-  .hud[data-frame='2'] .hud-tray .hud-fort-col {
-    --hud-fort: 54px;
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-cluster {
+    align-self: end;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-fort-col {
+    grid-area: 1 / 3;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-power-col {
+    grid-area: 1 / 4;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-stance-wrap {
+    grid-area: 2 / 3 / 3 / 5;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+    height: 54px;
+    box-sizing: border-box;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-btn {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* on phones the picture is 44 px and the price and the badge stand beside it, inside the same tap area */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    --cell-side: 30px;
+    align-content: center;
+    column-gap: 3px;
+    row-gap: 2px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+    height: 46px;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+    left: 0;
+    bottom: calc(100% + 46px);
+    translate: 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+    --hud-fort: 44px;
+    padding-right: var(--cell-side);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+    --hud-pw: 44px;
+    --hud-pw-gap: calc(var(--cell-side) + 3px);
+    padding-right: var(--cell-side);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw)::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--cell-side)) 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw).is-ready {
+    translate: 0 -1px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw .hud-power-grab {
+    left: 50%;
+    top: -12px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw-frame {
+    bottom: -3%;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) {
+    left: calc(100% + 1px);
+    top: 3px;
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) svg {
+    display: none;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-kind, .hud-pw-reach) {
+    left: calc(100% + 5px);
+    right: auto;
+    top: auto;
+    bottom: 1px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* windows use the free height above their tray instead: the three keep the size they have today (96 px) from 785 px up */
+@container hud (min-height: 500px) and (max-width: 899px) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    --cell: clamp(78px, calc((100cqw - 478px) / 3), 96px);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+    --hud-fort: calc(var(--cell) - 4px);
+    width: var(--cell);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+    --hud-pw: var(--cell);
+    --hud-pw-gap: 6px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+    left: 2px;
+    bottom: calc(100% + var(--cell) + 9px);
+    translate: 0 0;
   }
 }
 
