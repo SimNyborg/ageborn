@@ -1,4 +1,5 @@
 import type { CompiledContent, SimEvent, UnitDef } from '@/contracts';
+import { LIVE_SIGNATURE_DROP } from '@/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { cannedBattleEvents } from '@/contracts/fakes/sim';
 import { mulberry32 } from '@/core';
@@ -19,8 +20,14 @@ import type { ViewAction } from '../types';
 import { A13_SOUND_IDS, A14_EFFECT_IDS, A14_MUSIC_CUES } from './designIds';
 import { contentFor } from '@/content/drops';
 
-/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+/**
+ * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
+ * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
+ */
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+
+describe.each(DROPS)('%s', (_label, drop, content) => {
+void drop;
 
 /** Fake content plus a mech Heavy and a Legendary, for the death rules. */
 function testContent(): CompiledContent {
@@ -678,7 +685,8 @@ describe('event mapper: effect presets and sizes on the real content', () => {
     expect(pick(runReal([ev('turretSilenced', { side: 1, mount: 0, untilTick: T + 100 })], me), 'fx').map((f) => f.effectId)).toEqual(['fx.turret_jammed']);
   });
 
-  it('sizes ability rings by the ability radius; the Roar shows its ring; the call marker waits for the strike', () => {
+  // drop 0's Roar (drop 1 rings it with its own War Cry tell)
+  it.runIf(drop === 0)('sizes ability rings by the ability radius; the Roar shows its ring; the call marker waits for the strike', () => {
     const emp = fxOf(runReal([ev('abilityUsed', { id: 1, ability: 'emp', x: 500_000 })]));
     expect(emp).toMatchObject([{ effectId: 'fx.emp_ring', opts: { radius: 120 } }]);
     expect(fxOf(runReal([ev('abilityUsed', { id: 2, ability: 'timeStop', x: 700_000 })]))).toMatchObject([{ effectId: 'fx.time_ripple', opts: { radius: 200, dir: -1 } }]);
@@ -979,4 +987,5 @@ describe('A5 stuck shafts: every arrow-like projectile sticks (review A, S3)', (
     const out = real().map([shotBy(1, 'yeoman_archer'), died({ id: 9, card: 'footman', killerId: 1, killerCard: 'yeoman_archer' })], (id) => REAL[id]);
     expect(stuckOf(out)).toEqual([]);
   });
+});
 });

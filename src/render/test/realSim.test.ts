@@ -3,6 +3,7 @@
  * between two scripted players, fed through the B6 loop into the view with the fake art and audio.
  * Checks that every event the real sim emits maps cleanly and the feel budgets hold over a match.
  */
+import { LIVE_SIGNATURE_DROP } from '@/content';
 import type { AgeId, CardId, Command, Loadout, MatchConfig, SideConfig, SimEvent, TimedCommand } from '@/contracts';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
@@ -18,8 +19,14 @@ import { WORLD_LEFT_LU, WORLD_RIGHT_LU } from '../layout';
 import { A13_SOUND_IDS, A14_EFFECT_IDS, A14_MUSIC_CUES, A14_PROJECTILE_IDS } from './designIds';
 import { contentFor } from '@/content/drops';
 
-/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+/**
+ * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
+ * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
+ */
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+
+describe.each(DROPS)('%s', (_label, drop, content) => {
+void drop;
 
 /** Every age of the content: a Full War is a window of 7 of them (A18.3.4), so every age needs a loadout. */
 const AGES: AgeId[] = Object.values(content.ages)
@@ -209,4 +216,5 @@ describe('BattleView on the real sim (Short War, scripted players; A18 matches r
     view.destroy();
     // A whole Full War through the view: about 4 s alone, slower when the full suite runs in parallel.
   }, 30_000);
+});
 });
