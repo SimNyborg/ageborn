@@ -66,4 +66,11 @@ widens from 149 to 247 px on phones and stays inside its half, clear of the VS s
   lifted; `tests/e2e/simple-vs.spec.ts` counts lines with the switch off only.
 - The pooled ladder numbers (DEPTH-B-RECHECK) stay for push 2, after that package has merged.
 
-READY FOR REVIEW 1b9dcb96
+
+## Push 2 (2027-01-01): the pooled ladder table
+- The pooled numbers are in: `src/content/levelStep.ts` takes DEPTH-B-RECHECK's block ("The block for LEVEL-STEP",
+  docs/reports/cloud-depth-b-recheck.md, seeds 1 and 10001 pooled on SIM 10.1.0) with its comments: anchors
+  [550, 631, 683, 996, 1094, 1300, 1342, 1429, 1436, 1440, 1453], levelPoints [150 ×5, 130 ×2, 140 ×4]. `range` 2,
+  `liftCost` 30, `aim` 70 and `levelStepBp` stay; the header notes the refit. Data only, behind `DEPTH_B_LIVE` (off).
+- No test of mine read the old table by value; `vitest src/meta src/content src/ui/screens/vs tests/integrity
+  tools/test/depthB.test.ts` passes (1,818 tests), and the switch-off fingerprints hold (the table is not read off).
