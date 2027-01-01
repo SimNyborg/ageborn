@@ -8198,19 +8198,6 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
 - Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
 
-## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
-
-- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree, pooled over two independent rating runs
-  (seeds 1 and 10001, 15,200 matches), adjacent tiers measure 81, 52, 314, 98, 206, 42, 87, 7, 4 and 13 points (0-I to
-  IX-X). Criterion 2 (60-140 a tier) fails on seven pairs, four of them above tier V. As item 58 change 3 step 6 says,
-  criterion 3 with the level step gates the rating instead: 12 of 12 with the pooled table (59.7-61.5%).
-- **The stored level-step table is stale.** Against the pooled fit, `LEVEL_STEP_LADDER` passes criterion 3 only 6 of
-  12 (ratings settle 62 points low to 41 high); tiers III and VII and L1-L4's 170 points a level are outside their
-  intervals. The pooled block for LEVEL-STEP is in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays:
-  SK10 at L5 +1 is 66.9% (Short) and 69.7% (Standard).
-- **A second rating seed is 10001, not 2.** `tools/rating.ts` seeds a cell's matches `seed + i`, so `--seed 2`
-  replays 99 of seed 1's 100 seeds a cell.
-
 ## Orchestrator, 2027-01-01: R7's CI run on 7e9d507a (announcer.spec and WebKit)
 
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
@@ -8222,6 +8209,18 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
+
+- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
+- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
+- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
+
+## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
+
+- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
+- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
 
 ## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
 
@@ -8275,7 +8274,6 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   chips fly out beside the comet, where the idle layer's redrawn rock does not cover them.
 - **Card stills are framed on the silhouette with a 4% margin.**
 
-
 ### MINT-ART round 2 (answer to the FIX on fb714e0a)
 
 - **The code plank shutter belongs to the stand-in alone.** A sheet Mint closes with its own age shutter, and the code
@@ -8286,12 +8284,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - **The Mint's flag follows the fort convention.** It flies only while the Mint is built and its crumble stage is at
   or below the sheet meta's `flag.crumbleMax` (default 2), and it stays through the fall, as in `atlasFortView.ts`.
-## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
 
-- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
-- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
-- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
-- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
 ### SHORT-PHONES: lists fit an iPhone in Safari (844 x 340) and the short Androids (short-phones, 2026-12-28)
 
 - **Customize folds its head band on short phones** (`customize.css`, `CustomizeScreen.tsx`): at 380 px of height and less, as a tab root (the frame gets `cust-root`) and 600 px wide or more, the head band leaves the flow; its title stays for screen readers and focus, out of sight, and the found count stands at the right end of the group row. The list gets 40 px back, every group's first row clears the tab bar, and the card windows go back to the phones' 3:2 from the flatter 9:5 of the old 380 px rule. Chosen over moving the age chip onto the segment row (95 px free there at 844 px, not enough for the chip and its count without dropping the segment icons) because it fixes every group at once; Army already hides its title on phones for the same reason.
@@ -8314,6 +8307,20 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Correction to round 2's line above: Army's budget pages are strict (since 2026-09-29), not backlog, and round 2 failed 12 of them; this exception is what lets them pass.
 - The long-name effect in `WarPlanScreen` now runs once per pool (its card ids and the age), on a resize of the UI root and once the fonts are in, measures nothing above 480 px of height, and keeps its result as state so a re-rendered cell keeps its class (it ran after every render before).
 - Correction to round 2's "Available · N" line: the side column also costs a card in a single-group pool (`army/mid` and `army-fort/mid` show 5 cards instead of 6 at 800 x 360).
+
+## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
+
+- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree, pooled over two independent rating runs
+  (seeds 1 and 10001, 15,200 matches), adjacent tiers measure 81, 52, 314, 98, 206, 42, 87, 7, 4 and 13 points (0-I to
+  IX-X). Criterion 2 (60-140 a tier) fails on seven pairs, four of them above tier V. As item 58 change 3 step 6 says,
+  criterion 3 with the level step gates the rating instead: 12 of 12 with the pooled table (59.7-61.5%).
+- **The stored level-step table is stale.** Against the pooled fit, `LEVEL_STEP_LADDER` passes criterion 3 only 6 of
+  12 (ratings settle 62 points low to 41 high); tiers III and VII and L1-L4's 170 points a level are outside their
+  intervals. The pooled block for LEVEL-STEP is in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays:
+  SK10 at L5 +1 is 66.9% (Short) and 69.7% (Standard).
+- **A second rating seed is 10001, not 2.** `tools/rating.ts` seeds a cell's matches `seed + i`, so `--seed 2`
+  replays 99 of seed 1's 100 seeds a cell.
+
 ## SWITCH-READY, 2026-12-28 to 2027-01-01: owner-preview paths and one-line flips (items 9, 35, 61, 58)
 
 - **Stance from match 1 or 2 is now a one-line flip.** Every test that pinned match 1's stance reads `STANCE_FROM_MATCH`
@@ -8335,10 +8342,6 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
   package's): `docs/requests/switch-ready-ranks-records.md`.
 
-## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
-
-- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
-- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
 ## SIGNATURE-POLISH (drop 1 and drop 2 switch-on polish, behind the drop switches)
 
 - **Focus reset from events, not state.** The mapper keeps each focus attacker's run (target, last step) from `attackStarted.focus`; a run of two or more that ends without a last bite (a stun or knockback of the attacker, a new target, or a fresh step 1) plays `fx.focus_heat` with `step: 0, reset: 1` on the old target: a 200 ms steel-grey ring, no sound. A kill is the run's last bite, so a target that dies gets no reset. The sim's `focusStep` is not in the contract's unit state, and reading runtime fields would couple render to sim internals.
@@ -8347,8 +8350,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Backstep landing (N10).** The puff now plays over the bodies (`land` + `puff` on the vfx layer) and billows both ways past the feet; the ground keeps the skid and a low ring. On the ground layer the squad's front rank hid it.
 - **HUD tells.** The Tunnel warning is a HudModel field (`tunnelWarning`, present only while an enemy tunneler is `surfacing`), built from sim state, so it survives replays and seeks; the Fort slot fades to 40% and the minimap shows a chevron in the foe colour inside your base cap. The Hold pill's formation test is a read-only bridge getter (`holdFlagCovered`, formations of mine drawn within 40 lu of the flag), polled in the grip's existing frame loop, because formations live only in the render overlay. Rules in the new `tells.css`, not hud.css. No new ViewEvent was needed.
 - **Testudo rows.** Already held on this base (the group's row is fixed when the shell first stages, polish-fix 5); a per-frame log of the real `r.legion` run confirms one row target and one drawn y per member for the whole closed phase, so no change was made.
+- **Round 2.** The Focus reset plays in two beats: the last pip greys, tips and drops at its own anchor over 200 ms, then a steel ring 1.5 bits wide opens 60 ms later, on top of its layer so a shove's dust cannot cover it. The Fort slot yields to 68% as a whole: dimming only its frame and price kept the ready glow bright, so the button still pulled the eye. The Lite landing uses ochre dust sprites instead of a pale ring. The sigfx `focus` scene gained a stun break (`stunBreak`) to judge the reset on screen.
+
 ## BOARD-L0, 2027-01-01: the leaderboard's L0 checks without the account (item 41)
-## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
 
 - Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
 - The pairings sweep (`tools/boardSweep.ts`) plays each pairing on the real dates the board deals it, through `boardRunSetup` unchanged; Veteran (V vs V) is reported without a band. Dry run: 54 of 56 inside, criterion 4 met; boomsworth>moss and boomsworth>rook are Warlord-trivial.
@@ -8364,15 +8368,3 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
 - **A drag over the zoom** is computed from the finger's whole travel, not summed step by step, so it never drifts. The zoom is about the screen's middle, not the finger: anchoring it to the finger would make the camera race when the finger is far from the middle.
 - **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
-- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
-- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
-
-## SIGNATURE-POLISH (drop 1 and drop 2 switch-on polish, behind the drop switches)
-
-- **Focus reset from events, not state.** The mapper keeps each focus attacker's run (target, last step) from `attackStarted.focus`; a run of two or more that ends without a last bite (a stun or knockback of the attacker, a new target, or a fresh step 1) plays `fx.focus_heat` with `step: 0, reset: 1` on the old target: a 200 ms steel-grey ring, no sound. A kill is the run's last bite, so a target that dies gets no reset. The sim's `focusStep` is not in the contract's unit state, and reading runtime fields would couple render to sim internals.
-- **Focus pip hand-over (N8).** The newest heat at a bite takes over the older ones on its first placed frame and hides their pip at once (bit and glow still cool over 90 ms). The live set is per layer (a WeakMap on the layer holding the effect roots), no longer one set per module.
-- **Step-2 bit (N9).** The bit's body stays steel at the second hit; a new part `fx.sig.p.bitTip` (the bit's shape inset, a solid front third over a softer back) carries the heat as a dark cherry nose scaled from the tip with the stack (about 40% of the bit at step 2, all of it at the cap). From step 3 the steel warms as before.
-- **Backstep landing (N10).** The puff now plays over the bodies (`land` + `puff` on the vfx layer) and billows both ways past the feet; the ground keeps the skid and a low ring. On the ground layer the squad's front rank hid it.
-- **HUD tells.** The Tunnel warning is a HudModel field (`tunnelWarning`, present only while an enemy tunneler is `surfacing`), built from sim state, so it survives replays and seeks; the Fort slot fades to 40% and the minimap shows a chevron in the foe colour inside your base cap. The Hold pill's formation test is a read-only bridge getter (`holdFlagCovered`, formations of mine drawn within 40 lu of the flag), polled in the grip's existing frame loop, because formations live only in the render overlay. Rules in the new `tells.css`, not hud.css. No new ViewEvent was needed.
-- **Testudo rows.** Already held on this base (the group's row is fixed when the shell first stages, polish-fix 5); a per-frame log of the real `r.legion` run confirms one row target and one drawn y per member for the whole closed phase, so no change was made.
-- **Round 2.** The Focus reset plays in two beats: the last pip greys, tips and drops at its own anchor over 200 ms, then a steel ring 1.5 bits wide opens 60 ms later, on top of its layer so a shove's dust cannot cover it. The Fort slot yields to 68% as a whole: dimming only its frame and price kept the ready glow bright, so the button still pulled the eye. The Lite landing uses ochre dust sprites instead of a pale ring. The sigfx `focus` scene gained a stun break (`stunBreak`) to judge the reset on screen.
