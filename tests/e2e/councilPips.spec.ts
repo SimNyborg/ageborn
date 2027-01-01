@@ -114,7 +114,8 @@ test.describe('Council pips on the tray cards (item 12 A.6)', () => {
               overCost: cut(pips, cost),
               overIcon: cut(pips, icon),
               outside: pips.left < card.left - 0.5 || pips.right > card.right + 0.5 || pips.top < card.top - 0.5 || pips.bottom > card.bottom + 0.5,
-              tiny: pips.width < 16 || pips.height < 8,
+              // a row on desktop and the smallest tray, a column on phone trays (N2): either way at least 16 x 7
+              tiny: Math.max(pips.width, pips.height) < 16 || Math.min(pips.width, pips.height) < 7,
             };
           });
           for (const p of document.querySelectorAll('[data-probe]')) p.remove();
