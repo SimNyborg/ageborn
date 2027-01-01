@@ -200,3 +200,5 @@ I drove the Council, the pause, the mount popover (in unit tests) and the card t
 
 Checks for push 3: typecheck and lint pass. vitest `src/app/test src/tutorial`: 609 passed, 1 skipped. e2e Chromium
 `escape-council`, `tutorial-hand`, `onboarding` and `simple-hud`: 16 passed.
+
+READY FOR REVIEW 56a48179 (push 3; item 4a still waits for SHORT-PHONES)
