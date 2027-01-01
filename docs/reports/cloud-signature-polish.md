@@ -90,3 +90,5 @@ READY FOR REVIEW 4ace176
 `signaturePolish.test.ts` covers the edge's sweep, hold, split and drop, Reduce motion, the rivets keeping their shape, and the reset pip starting from the live one.
 
 **Gates.** Typecheck and lint are clean. The whole vitest suite had one failure on the first run: a drop-3 wall of Barrier Troopers took the plate edge, because their age's shield defaults to metal, so its glyph lost its linger. The plate tell is now only for shields the feel config names as plate (the Iron Mantlet), never a hardlight or sand Cover. After that fix, the render, visuals, HUD, dev and integrity suites pass.
+
+READY FOR REVIEW 830fb0689d
