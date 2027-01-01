@@ -26,7 +26,7 @@ import { SIM_VERSION } from '../../src/sim';
 import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { DROP_G7_PROXIES, EXPLOIT_TARGETS } from '../exploits';
-import { signatureProxies } from '../proxies';
+import { SHOGUN_PROXIES, signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
 import { estimateWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
 import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
@@ -264,7 +264,8 @@ export function readReports(dir: string): ToolReport[] {
 
 /** The gate a check of a drop report belongs to (null: not part of the gate table). */
 export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null): { gate: GateId; info: boolean } | null {
-  const sig = new Set<string>(signatureProxies(drop));
+  // the Samurai Age's proxies (item 15 4.10 G5) appear only in `--shogun` runs, so their rows are G5 wherever they show
+  const sig = new Set<string>([...signatureProxies(drop), ...SHOGUN_PROXIES]);
   switch (tool) {
     case 'balance': {
       const m = /^card\.(.+)$/.exec(checkId);

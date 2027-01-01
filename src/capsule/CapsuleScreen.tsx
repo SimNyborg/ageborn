@@ -21,7 +21,7 @@ import { RARITY_COLORS, TIER_COLORS, cssHex } from './palette';
 import { planOpenAll, planWardrobeShow, SHOW_TIMING, type Cue, type ShowPlan, type ShowStep } from './plan';
 import { ShowRunner, type RunnerState, type StrikeHit } from './runner';
 import { windowForOutputLatency } from './strikeTiming';
-import { CurrencyGem, SummaryPanel, type SummaryActions } from './summary';
+import { CurrencyGem, noteTapSpot, SummaryPanel, tapRunOf, type SummaryActions, type TapSpot } from './summary';
 import { pityLines, wardrobePityLines, type PityLine } from './summaryModel';
 import {
   DEFAULT_PITY_RULES,
@@ -48,6 +48,11 @@ interface ShowScreenBase extends SummaryActions {
   settings?: Partial<ShowSettings>;
   /** Switch to the capsule room music on mount (A13 "Capsule room"). Default true. */
   playMusic?: boolean;
+  /**
+   * Open on the summary, the show already seen (item 61: Back from a card's detail opened on the summary returns to
+   * it with its buttons). No music change, no effects or sounds of the skipped steps.
+   */
+  atSummary?: boolean;
   /** Opens the app's own odds overview. Ignored when `oddsSheet` is given. */
   onShowOdds?: () => void;
   /**
@@ -185,13 +190,20 @@ interface Controls {
   /** When the runner last advanced (`performance.now`) and by how much (real ms). */
   frameAt: number;
   frameMs: number;
+  /** When the stage was last pressed (`performance.now`, the last four): the summary keeps its tiles asleep through a run of taps. */
+  presses: number[];
+  /**
+   * Where the last presses landed (client px, oldest first, null for a key; one per thumb when two take turns): a tap on
+   * the summary far from all of them was aimed (`pressInRun`).
+   */
+  spots: (TapSpot | null)[];
 }
 
 function ShowScreen(p: ShowScreenProps) {
   const i18n = p.i18n ?? appI18n;
   const t = (k: string, o?: Record<string, string | number>) => i18n.t(k, o);
   const [state, setState] = useState<RunnerState | null>(null);
-  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16 });
+  const ctl = useRef<Controls>({ runner: null, paused: false, frameAt: 0, frameMs: 16, presses: [], spots: [] });
   const cbs = useRef({ onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner });
   cbs.current = { onCue: p.onCue, onState: p.onState, onHit: p.onHit, onRunner: p.onRunner };
   const settings: ShowSettings = { ...DEFAULT_SHOW_SETTINGS, ...p.settings };
@@ -225,8 +237,9 @@ function ShowScreen(p: ShowScreenProps) {
     });
     ctl.current.runner = runner;
     cbs.current.onRunner?.(runner);
-    if (p.audio && p.playMusic !== false) p.audio.music.setCue('music.capsule', { fadeMs: 600 });
-    runner.start();
+    if (p.audio && p.playMusic !== false && !p.atSummary) p.audio.music.setCue('music.capsule', { fadeMs: 600 });
+    if (p.atSummary) runner.startAtSummary();
+    else runner.start();
     const tick = (tk: Ticker) => {
       if (ctl.current.paused) return;
       runner.update(tk.deltaMS);
@@ -244,19 +257,26 @@ function ShowScreen(p: ShowScreenProps) {
       stage.destroy();
     };
     // The show restarts only for a new plan or other settings; callbacks are read through refs.
-  }, [p.plan, p.pixi, p.art, p.audio, settingsKey, p.seed]);
+  }, [p.plan, p.pixi, p.art, p.audio, settingsKey, p.seed, p.atSummary]);
 
   // Input: a press taps at once (on touch, not on release: a strike is judged against the beat from
   // the event's own time stamp, a flip hurries), and a press held past HOLD_MS also fast-forwards
   // until it is released. Skip is its own button.
   const hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; held: boolean }>({ timer: null, held: false });
-  const press = (at?: number) => {
+  /** Notes a press for the summary's run of taps (`tapRunOf`): taps, Space and Enter, and the keys that skip. */
+  const note = (spot: TapSpot | null) => {
+    const c = ctl.current;
+    c.presses = [...c.presses.slice(-3), performance.now()];
+    c.spots = noteTapSpot(c.spots, spot);
+  };
+  const press = (at?: number, spot: TapSpot | null = null) => {
     const h = hold.current;
     if (h.timer) clearTimeout(h.timer);
     h.held = false;
     // How long after the last frame the finger landed (a tap between frames is judged where it was),
     // at most one frame: the next frame advances the show by the rest.
     const c = ctl.current;
+    note(spot);
     const now = at !== undefined && at > 0 ? at : performance.now();
     c.runner?.tap(Math.max(0, Math.min(now - c.frameAt, c.frameMs)));
     h.timer = setTimeout(() => {
@@ -282,6 +302,8 @@ function ShowScreen(p: ShowScreenProps) {
       e.preventDefault();
       if (!e.repeat) press(e.timeStamp);
     } else if (e.key === 'Escape' || e.key === 's' || e.key === 'S') {
+      // a key held or pressed again after the skip must not act on the summary at once (review F3, N5)
+      if (!e.repeat) note(null);
       ctl.current.runner?.skip();
     }
   };
@@ -331,7 +353,8 @@ function ShowScreen(p: ShowScreenProps) {
       class={css.screen}
       role="application"
       aria-label={p.ariaLabel}
-      tabIndex={0}
+      // on the summary the stage has nothing to press: it leaves the Tab order, and the focus moves into the panel (review N3)
+      tabIndex={inSummary ? -1 : 0}
       data-testid="capsule-screen"
       data-reduce-motion={settings.reduceMotion ? '' : undefined}
       data-step={state?.kind ?? ''}
@@ -339,7 +362,7 @@ function ShowScreen(p: ShowScreenProps) {
       data-phase={state?.phase ?? ''}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        press(e.timeStamp);
+        press(e.timeStamp, { x: e.clientX, y: e.clientY });
       }}
       onPointerUp={() => release()}
       onPointerCancel={() => release()}
@@ -352,7 +375,10 @@ function ShowScreen(p: ShowScreenProps) {
         {/* A Starter Capsule keeps to its cards (review: the guarantees box competed with them; FTUE audit
             2026-10-01 #8: during the show too, where only the Odds button stays, A15.3). Its contents are
             scripted; the guarantees show on every later capsule and in the Capsules tab. */}
-        {pity.length > 0 && !(inSummary && p.scripted) ? <PityPanel lines={p.scripted ? [] : pity} t={t} onShowOdds={showOdds} oddsOnly={p.scripted} /> : <span />}
+        {/* Item 61: on the summary the panel keeps its updated counters (A6.5, pillar 4) but not its Odds chip, which sat
+            under the summary's scrim there and could not be pressed; the odds stay one tap away during the show and on
+            the Capsules tab. */}
+        {pity.length > 0 && !(inSummary && p.scripted) ? <PityPanel lines={p.scripted ? [] : pity} t={t} onShowOdds={inSummary ? undefined : showOdds} oddsOnly={p.scripted} /> : <span />}
         {opened && !inSummary && (amber > 0 || (dust > 0 && p.plan.mode === 'wardrobe')) ? <Counter value={amber > 0 ? amber : dust} dust={amber === 0} run={opened} delayMs={pourDelay} label={t(amber > 0 ? 'capsule.amber' : 'capsule.dust')} /> : null}
       </div>
       {p.kindLabel && !inSummary ? (
@@ -417,19 +443,16 @@ function ShowScreen(p: ShowScreenProps) {
           i18n={i18n}
           catalog={p.catalog}
           title={p.title}
+          tapRun={tapRunOf(ctl.current.presses, performance.now(), ctl.current.spots)}
           actions={{
             onDone: p.onDone,
-            ...(p.onEquip ? { onEquip: p.onEquip } : {}),
-            ...(p.onEquipSkin ? { onEquipSkin: p.onEquipSkin } : {}),
-            ...(p.onUpgrade ? { onUpgrade: p.onUpgrade } : {}),
+            ...(p.onOpenCard ? { onOpenCard: p.onOpenCard } : {}),
             ...(p.onOpenNext ? { onOpenNext: p.onOpenNext } : {}),
-            ...(p.onOpenAll ? { onOpenAll: p.onOpenAll } : {}),
             ...(p.pendingCount !== undefined ? { pendingCount: p.pendingCount } : {}),
-            ...(p.isEquipped ? { isEquipped: p.isEquipped } : {}),
-            ...(p.equippedNote ? { equippedNote: p.equippedNote } : {}),
             ...(p.upgradesTaught !== undefined ? { upgradesTaught: p.upgradesTaught } : {}),
             ...(p.doneLabel ? { doneLabel: p.doneLabel } : {}),
             ...(p.altLabel && p.onAlt ? { altLabel: p.altLabel, onAlt: p.onAlt } : {}),
+            ...(p.back ? { back: p.back } : {}),
           }}
         />
       ) : null}

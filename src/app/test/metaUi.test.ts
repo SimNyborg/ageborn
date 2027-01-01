@@ -17,7 +17,7 @@ import type { MatchSetup } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE, type Services } from '../services';
 import { createUiServices, isMetaRules, opponentOptions, type UiFlow } from '../uiServices';
 import { settle, slowArt } from './helpers';
-import type { MetaRules } from '@/meta';
+import { commanderInfo, type MetaRules } from '@/meta';
 
 const CHOICE = { ...DEFAULT_CHOICE, save: 'memory', audio: 'fake', art: 'fake' } as const;
 
@@ -125,19 +125,18 @@ describe('createUiServices over the real meta rules', () => {
     }
   });
 
-  it("Home's ranked request shows the same bot as the online player the search finds (owner decision 2026-10-07)", async () => {
+  it("Home's ranked request shows the online player the search finds, a recruit at the same tier and seed (owner decision 2026-10-07, item 55 P5)", async () => {
     const { services, meta, save } = await setup();
     const s = servicesOnly(services, meta, { ...save, flags: { ...save.flags, 'meta.ladderPlayed': true } });
     for (const format of ['short', 'standard'] as const) {
       const ai = s.ui.prepareMatch({ mode: 'ladder', format });
       const shown = s.ui.prepareMatch({ mode: 'ladder', format, online: true });
-      // The bot that plays is unchanged: General or Commander, tier, level, plan, levels and seed.
-      expect(shown.generalId).toBe(ai.generalId);
+      // The same match (tier and seed); the bot that plays is a recruit with a plan of its own (item 55 design-1),
+      // never The Warden and never a disclosure (design-2).
       expect(shown.tier).toBe(ai.tier);
-      expect(shown.level).toBe(ai.level);
       expect(shown.seed).toBe(ai.seed);
-      expect(shown.side.loadouts).toEqual(ai.side.loadouts);
-      expect(shown.side.levels).toEqual(ai.side.levels);
+      expect(commanderInfo(shown.generalId)).not.toBeNull();
+      expect(shown.disclosures).toEqual([]);
       expect(shown.isAI).toBe(true);
       expect(shown.side.isBot).toBe(true);
       // Only the presentation: the found player's name everywhere, avatar, trophies, flag.

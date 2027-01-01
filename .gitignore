@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-preview/
 dist-ssr/
 *.tsbuildinfo
 
@@ -10,6 +11,7 @@ dist-ssr/
 coverage/
 reports/
 !docs/art-round/reports/
+!docs/reports/
 playwright-report/
 test-results/
 blob-report/

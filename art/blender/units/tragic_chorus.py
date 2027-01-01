@@ -9,7 +9,8 @@ mouth) under a tall dark onkos wig, a long dusk-plum robe to the ankles with a t
 draped over one shoulder and a team hem band, bare feet in soft sandals.
 
 Animation (cartoon kit v2):
-  idle    wrings its hands, the head droops and lifts, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths wringing its hands; on the second the head droops in
+          grief and lifts, blink
   walk    walk v3 slow procession at ground speed (ANIM_SPEC G2, card 60 x 1.25 = 75 lu/s): a brisk
           sway, the robe (shortened to the knee) kicking with the knees, the back of one hand to the
           mask's brow in grief, the other arm hanging and swaying
@@ -19,8 +20,9 @@ Animation (cartoon kit v2):
           (held extreme), then bends forward and wails, arms reaching out (sound rings roll out
           of the mask's mouth on the impact frame)
           A and B hold the gathered breath with a shudder while the sim wind-up lasts (holdLoop)
-  hit     light: recoils with a hand to the mask
-  die     a theatrical swoon: the back of a hand to the brow, a wobble, then a stiff topple
+  hit     moves.hit_v2 light (C3): recoils with a hand to the mask
+  die     deaths_v3 "d3.sag" (C9, C10): the theatrical swoon: the back of a hand goes to the brow, the knees
+          give and it sags down onto them and over onto its side, the other arm flung out to the house
           backwards (D2), X eyes on the mask
 """
 import math
@@ -31,6 +33,8 @@ from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -157,6 +161,15 @@ def build(rig):
     rig.track("muzzle", "head", (16.0, -2.0, 43.0))
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
+    the team robe, the palm behind his tall wig, the ribbons from its root."""
+    rig.mark_spot_at("token", "torso", -3.0, 27.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "head", (-11.0, 0.0, 66.0), 20.0, 7, "palm", layer="behind", turn=35)
+    rig.mark_spot("motion", "head", (-11.0, -5.0, 60.0), 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
@@ -179,14 +192,15 @@ STANCE = merge(CLASP, {"torso": {"r": 2}, "head": {"r": -4}})
 
 
 def _idle(f):
-    w = [0.0, 1.0, 0.0, -1.0, 0.0, 0.5][f]
-    droop = [0.0, 0.3, 0.8, 1.0, 0.5, 0.1][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the hands wringing; on the second breath the head droops in
+    # grief (keys 3 and 4) and lifts again (key 5)
+    w = [0.0, 1.0, 0.0, -1.0, 0.5, 0.0][f]
+    droop = [0.0, 0.0, 0.2, 0.8, 1.0, 0.3][f]
 
     def extra(ctx):
         return merge(arms(-40 + 4 * w, 60 + 6 * w, -36 - 4 * w, 70 - 6 * w),
                      {"head": {"r": -8 * droop}, "torso": {"r": 3 * droop}})
-    return M.idle_v2(f, {"torso": {"r": 2}, "head": {"r": -4}}, frames=6, extra=extra,
-                     face_blink=F.expr("blink"), blink=3)
+    return M.idle_v3(f, {"torso": {"r": 2}, "head": {"r": -4}}, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G2 slow procession at ground speed (card 60 x 1.25 = 75 lu/s), 8 x 80 ms ---------------
@@ -308,38 +322,42 @@ def _attack_b():
 
 def _hit(k):
     def recoil(a):
-        return merge(arms(-40 + 80 * max(a, 0), 60 + 80 * max(a, 0), -36, 70),
-                     {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                      "thigh_r": {"r": 16 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                      "brow": {"z": 1.4 * max(a, 0)}})
+        return arms(-40 + 80 * max(a, 0), 60 + 80 * max(a, 0), -36, 70)
     base = {k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "arm_l", "fore_l")}
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "o"))
+    return K2.hit_v2(k, base, extra=recoil, arms=False, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.sag", the theatrical swoon: the back of a hand goes to the brow, the knees give and it
+# sags down onto them and over onto its side, the other arm flung out to the house. (d1.reel was tried first: turned
+# to face the viewer, its team drape thins below the look gate's 18% team fill, so the Legion, whose scutum faces the
+# viewer as he turns, takes the reel)
+DIE_NAME = "d3.sag"
+DIE_CZ, DIE_LIE = 30.0, 10.0
+DIE_DZ = [0.0, 2.7, 2.7, 5.1, 4.8, 2.9, 8.4, 8.0]      # settles each pose on the ground (measured)
 
 
 def _die(k):
-    swoon = [0.6, 1.0, 1.0, 1.0, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(B.die_d2(k, center_z=30.0, lie_z=10.0, height=HEIGHT_LU),
-                 arms(70 + 40 * swoon, 160 + 10 * swoon, -60 + 120 * stiff, -20 + 100 * stiff), {
-                     "head": {"r": -10 * swoon}, "torso": {"r": -4 * stiff},
-                 })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("spiral", "o"))
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        swoon = min(1.0, kk / 2.0)
+        return merge(arms(70 + 40 * swoon, 160, -40 + 60 * ctx["flail"], 40),
+                     {"head": {"r": -10 * swoon}, "body": {"z": DIE_DZ[kk]}})
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=8, seed=87, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -218,18 +218,18 @@
   },
   "friar_attack_b_06_team": {
    "frame": {
-    "x": 394,
+    "x": 396,
     "y": 490,
-    "w": 47,
-    "h": 48
+    "w": 48,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 94,
     "y": 119,
-    "w": 47,
-    "h": 48
+    "w": 48,
+    "h": 47
    },
    "sourceSize": {
     "w": 219,
@@ -266,7 +266,7 @@
   },
   "friar_attack_b_07_team": {
    "frame": {
-    "x": 291,
+    "x": 293,
     "y": 490,
     "w": 48,
     "h": 49
@@ -314,18 +314,18 @@
   },
   "friar_attack_b_08_team": {
    "frame": {
-    "x": 279,
-    "y": 428,
-    "w": 43,
-    "h": 53
+    "x": 264,
+    "y": 371,
+    "w": 44,
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 95,
     "y": 118,
-    "w": 43,
-    "h": 53
+    "w": 44,
+    "h": 52
    },
    "sourceSize": {
     "w": 219,
@@ -362,8 +362,8 @@
   },
   "friar_attack_up45_04_team": {
    "frame": {
-    "x": 404,
-    "y": 431,
+    "x": 190,
+    "y": 433,
     "w": 41,
     "h": 55
    },
@@ -506,17 +506,17 @@
   },
   "friar_attack_up45_07_team": {
    "frame": {
-    "x": 190,
-    "y": 433,
-    "w": 41,
+    "x": 404,
+    "y": 431,
+    "w": 42,
     "h": 55
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
+    "x": 99,
     "y": 112,
-    "w": 41,
+    "w": 42,
     "h": 55
    },
    "sourceSize": {
@@ -554,8 +554,8 @@
   },
   "friar_attack_up45_08_team": {
    "frame": {
-    "x": 343,
-    "y": 490,
+    "x": 345,
+    "y": 489,
     "w": 47,
     "h": 49
    },
@@ -748,15 +748,15 @@
    "frame": {
     "x": 404,
     "y": 370,
-    "w": 41,
+    "w": 42,
     "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
+    "x": 99,
     "y": 110,
-    "w": 41,
+    "w": 42,
     "h": 57
    },
    "sourceSize": {
@@ -795,7 +795,7 @@
   "friar_attack_up70_08_team": {
    "frame": {
     "x": 240,
-    "y": 545,
+    "y": 491,
     "w": 49,
     "h": 49
    },
@@ -939,17 +939,17 @@
   "friar_attack_b_up45_06_team": {
    "frame": {
     "x": 396,
-    "y": 542,
-    "w": 47,
-    "h": 48
+    "y": 541,
+    "w": 48,
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 94,
     "y": 119,
-    "w": 47,
-    "h": 48
+    "w": 48,
+    "h": 47
    },
    "sourceSize": {
     "w": 219,
@@ -1034,10 +1034,10 @@
   },
   "friar_attack_b_up45_08_team": {
    "frame": {
-    "x": 264,
-    "y": 371,
+    "x": 279,
+    "y": 427,
     "w": 44,
-    "h": 53
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
@@ -1045,7 +1045,7 @@
     "x": 95,
     "y": 118,
     "w": 44,
-    "h": 53
+    "h": 52
    },
    "sourceSize": {
     "w": 219,
@@ -1179,17 +1179,17 @@
   "friar_attack_b_up70_06_team": {
    "frame": {
     "x": 240,
-    "y": 491,
-    "w": 47,
-    "h": 50
+    "y": 544,
+    "w": 49,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
+    "x": 94,
     "y": 117,
-    "w": 47,
-    "h": 50
+    "w": 49,
+    "h": 49
    },
    "sourceSize": {
     "w": 219,
@@ -1227,7 +1227,7 @@
   "friar_attack_b_up70_07_team": {
    "frame": {
     "x": 345,
-    "y": 543,
+    "y": 542,
     "w": 47,
     "h": 49
    },
@@ -1274,10 +1274,10 @@
   },
   "friar_attack_b_up70_08_team": {
    "frame": {
-    "x": 326,
+    "x": 327,
     "y": 433,
     "w": 41,
-    "h": 53
+    "h": 52
    },
    "rotated": false,
    "trimmed": true,
@@ -1285,7 +1285,7 @@
     "x": 95,
     "y": 118,
     "w": 41,
-    "h": 53
+    "h": 52
    },
    "sourceSize": {
     "w": 219,
@@ -1443,7 +1443,7 @@
    "visualId": "unit.friar",
    "name": "Friar",
    "heightLu": 64,
-   "widthLu": 35.0,
+   "widthLu": 35.4,
    "pxPerLu": 1.23,
    "feetPx": [
     111.0,
@@ -1485,23 +1485,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1585,23 +1587,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1686,23 +1690,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1787,23 +1793,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,
@@ -1888,23 +1896,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       2,

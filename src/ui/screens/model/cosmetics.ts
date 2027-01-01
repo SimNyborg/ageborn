@@ -6,6 +6,7 @@
  * The release gate (PLAN 2e): an item with `released: false` is never listed, counted or offered here
  * (Customize, the Trophy Road, the Flag Atlas); `findItem` still finds it by key.
  */
+import { freeLookOf } from '@/content/freeLooks';
 import { ageNameKey, capsuleTierShortKey, flagRegionNameKey, titleNameKey } from '@/content/keys';
 import type { Content, CosmeticCollection, CosmeticItemDef } from '@/content/types';
 import type { CosmeticLoadout, SaveDoc } from '@/contracts';
@@ -35,6 +36,8 @@ export function isStarterEmote(content: Content, id: string): boolean {
 
 export function owns(save: SaveDoc, content: Content, key: string): boolean {
   if (isStarterEmote(content, key)) return true;
+  // item 15's free looks (Basalt Moon, the Star Ark) belong to everyone, as in meta
+  if (freeLookOf(content, key)) return true;
   const x = findItem(content, key);
   return !!x && (x.source.kind === 'start' || save.cosmetics.owned.includes(key));
 }
@@ -91,8 +94,6 @@ export function sourceHint(x: CosmeticItemDef): { key: string; params?: Record<s
       return { key: 'cosmetic.ui.source.arena', params: { n: s.arena } };
     case 'codexLevel':
       return { key: 'cosmetic.ui.source.codex', params: { n: s.level } };
-    case 'warPath':
-      return { key: 'cosmetic.ui.source.warPath' };
     case 'warPathBoss':
       // `age` is the age id: the caller shows `age.<id>.name`
       return { key: 'cosmetic.ui.source.warPathBoss', params: { age: s.age } };

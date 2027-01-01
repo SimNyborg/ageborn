@@ -9,15 +9,16 @@ carries an oversized brass wind-up key (a butterfly bow, a long stem, a leather 
 back ticking round." (His summon, the Clockwork Soldier, appears with a puff; no clip.)
 
 Animation (ANIM_SPEC G2 hurried waddle, appendix B for a club: tap-tap-BONK, jab, low hook):
-  idle      winds the key in the air and listens, the gears tick, blink
+  idle      moves.idle_v3 (item 57 C4): winds the key and listens to the pack, then the spring boings
   walk      walk v3 brisk waddle at ground speed (card 65 x 1.25 = 81.25 lu/s): the key on the
             shoulder bobbing a frame late, the far fist pumping, the gear pack bouncing
   attack    TAP-TAP-BONK: two little taps with the key, then he rears it high over his head (the held
             extreme) and bonks it down on the target (a crescent smear, a ring of stars)
   attack_b  WIND-UP JAB: jabs the key's bow forward like winding a clock and twists it (a turning ring)
   attack_c  LOW HOOK: crouches with the key trailing behind his knee, then hooks it up into the legs
-  hit       light: the head snaps back, the spectacles bounce
-  die       D1 fling and spin: the key flies, springs pop out of the pack, X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the cap and the spring bounce
+  die       deaths_v3 d3.sag (C1, C10): runs down like a toy: sits, folds over his knees, the key drops (C7)
+  ready     moves.ready_v1 (C6): the key choked up like a club, bouncing on his toes
 
 Detail standard (art round W3, Track INDUSTRIAL): the inventor's workshop clothes. The waistcoat's cog whole
 (conforming), team-dark ribs down its back and a stitched top edge; creases across the cream shirt's belly; the
@@ -29,6 +30,8 @@ apron, a strip from the waistcoat's hem; sparks from the gears.
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -197,6 +200,7 @@ def build(rig):
     H.pin_head(rig, (2.52, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _work_clothes(rig, vface):
@@ -207,6 +211,16 @@ def _work_clothes(rig, vface):
     bface = F.Face(rig, "torso", [belly])
     IW.folds(rig, "torso", bface, [[(-4.0, 36.6), (2.0, 37.4)], [(-6.4, 35.8), (-1.0, 36.0)]], w=0.8, team=False,
              fill=CREAM_FOLD)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; he already
+    wears round brass spectacles, so his crest is the age's cog stuck in his wild hair; the ace's scarf knotted at
+    the near side of the collar, so its ends stream back over his shoulder."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 9.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "head", (-1.0, -2.0, 60.0), 14.0, 7, "cog")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -246,12 +260,18 @@ STANCE = merge(grip(-70.0, 10.0, 96.0, -70.0, -20.0, lean=-2.0), {"torso": {"r":
 
 
 def _idle(f):
-    wind = [0.0, 0.5, 1.0, 0.5, 0.0, -0.5][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he winds the key in the air with the far hand cupped to his ear,
+    # listening to the pack (keys 1-3, head cocked); on the second the gears catch and the spring on his back gives
+    # a little boing that makes him glance back over his shoulder (keys 4-5)
+    wind = [0.0, 0.6, 1.0, 0.6, 0.0, 0.0][f]
+    boing = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(grip(-70.0, 10.0, 96.0 + 20 * wind, -50.0 + 30 * abs(wind), 30.0 + 40 * abs(wind), lean=-2.0),
-                     {"head": {"r": -4, "rz": 10 * abs(wind)}, "gears": {"r": 40 * f}, "spring": {"r": 3 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+        return merge(grip(-70.0, 10.0, 96.0 + 22 * wind, -50.0 + 30 * wind, 30.0 + 40 * wind, lean=-2.0),
+                     {"head": {"r": -4 + 6 * boing, "rz": 10 * wind - 14 * boing}, "gears": {"r": 40 * f},
+                      "spring": {"r": 3 * ctx["lag"] + 24 * boing, "s": 1.0 + 0.12 * boing},
+                      "pupils": {"x": -1.0 * boing}})
+    return M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 SPEED = 81.25
@@ -271,9 +291,10 @@ def _walk(f, report=None):
 
 
 # -- attack A: tap-tap-BONK. Unique frames: 0 read, 1 raise, 2 tap, 3 HOLD (key high over his head),
-# 4 smear, 5 IMPACT (bonk, squash), 6 recoil, 7 settle, 8 settle. Steps: read, raise, tap, raise, HOLD,
-# smear | IMPACT, recoil, settle, settle (pre-impact 290 of 680 ms, as SMALL_MELEE).
-A_SEQ = [0, 1, 2, 1, 3, 4, 5, 6, 7, 8]
+# 4 smear, 5 IMPACT (bonk, squash), 6 recoil, 7 settle, 8 settle. Steps: read, raise, tap, tap held, HOLD,
+# smear | IMPACT, recoil, settle, settle (pre-impact 290 of 680 ms, as SMALL_MELEE). Item 57 audit: the raise-tap-
+# raise flicker on 30-35 ms steps read as a twitch; now one dip into the tap, held 65 ms, then the rear (same steps)
+A_SEQ = [0, 1, 2, 2, 3, 4, 5, 6, 7, 8]
 A_MS = [30, 35, 30, 35, 125, 35, 120, 100, 90, 80]
 #       read raise tap HOLD smear IMP recoil settle settle
 A_A = [-60, -20, -40, 90, 50, -16, -30, -50, -58]
@@ -416,57 +437,61 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back, the spectacles and cap bounce, the spring on his pack wobbles
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, CARRY, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 12 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "spring": {"r": 18 * a}}
+    return K2.hit_v2(k, CARRY, extra=recoil)
 
 
-KEY_PATH = [None, (6, 20, 60), (10, 36, 170), (14, 40, 300), (18, 30, 420), (21, 14, 520),
-             (23, 0, 590), (24, -6, 612), (24, -6, 612), (24, -6, 612)]
+# die (C1, C10; deaths_v3 "d3.sag"): he runs down like his own toys. The struck jolt, then the legs give out slowly
+# and he slides down to sit, the gears slowing; he sits for a beat, then folds over his knees, the key dropping from
+# his hand and landing at his feet; the spring on his back gives a last sad boing (C7)
+DIE_NAME = "d3.sag"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 27.0
+DIE_SEAT = 13.0     # the pack on his back: seated lower, he sank through the ground
+D_GEARS = [0.0, 40.0, 70.0, 90.0, 100.0, 104.0, 106.0, 106.0]   # the gears turn slower and stop
+KEY_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(4.0, 18.0), v0=(95.0, 50.0), floor_z=-FIST[2] + 5.0,
+                        r0=10.0, spin_dps=260.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(CARRY, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = KEY_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["key"] = {"hide": True}
-        pose["key_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"gears": {"r": D_GEARS[kk]}, "spring": {"r": 30 * ctx["flail"] + (26 if kk == 6 else 0)},
+               "hat": {"r": -10.0 if kk >= 5 else 6 * ctx["flail"]},
+               "body": {"z": [0, 0, 0, 0, 1.5, 4.0, 3.6, 4.0][kk]}}     # folded over, the pack holds him up
+        if KEY_FALL[kk] is not None:
+            x, z, r = KEY_FALL[kk]
+            out.update({"key": {"hide": True}, "key_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, CARRY, HEIGHT_LU, extra=extra, center_z=DIE_CZ, seat_z=DIE_SEAT)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=7.5, seed=167, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up, the key choked up in both hands like a club, bouncing on his toes
+def _ready(f):
+    def extra(ctx):
+        return merge(grip(-100.0 + 4 * ctx["rock"], -40.0 + 4 * ctx["lift"], 150.0, -70.0, -10.0, lean=-4.0),
+                     {"spring": {"r": 4 * ctx["lift"]}})
+    guard = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 14}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}}, F.expr("grit"))
+    return KI.ground_feet(RIG, M.ready_v1(f, guard, bob=1.4, rock=1.4, extra=extra), LEGS)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

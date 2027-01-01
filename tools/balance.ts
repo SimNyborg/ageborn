@@ -32,10 +32,12 @@ import { totalKills, type MatchSummary } from './lib/metrics';
 import { agesOf, allCardTests, baselinePlan, cardTest, clonePlan, unitsOfAge, type CardTest, type Plan } from './lib/plans';
 import { powerRows, powerSummary, type PowerRow, type PowerSummary } from './lib/powerMetrics';
 import { runJobs, type RunOutcome } from './lib/runner';
+import { hasMintContent, withMintPlan } from './lib/mint';
 import { referenceContent, signatureDrop } from './lib/signatures';
 import { contentVariant, todayTwin } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
+import { minorSharePct, PICK_PAIR_MIN_BUYS, PICK_SIDE_MIN_PCT, pickPairs, upgradesOn, type PickPair } from './lib/upgrades';
 import {
   ciWithinCheck,
   crashCheck,
@@ -109,7 +111,20 @@ export interface BalanceOptions {
    * be a mirror). Not with `variant`.
    */
   todaySelf?: boolean;
+  /**
+   * The Mint option (ECON-MEASURE): every bot plan carries its age's Mint in the Fort slot, so tier III and up build it
+   * under the AI's own rules (queue item 42 A4). Unset: on exactly when the content holds Mints (`--mint`), so a Mint run
+   * fields the Mint and any other run plays as before; `false` plays the Mint content with empty Fort slots (the plans
+   * of before). The live rows (G1) keep their plain plans: the reference content has no Mint.
+   */
+  mint?: boolean;
   onProgress?: (done: number, total: number) => void;
+}
+
+/** Whether a balance run fields the Mint (see {@link BalanceOptions.mint}). */
+export function balanceMint(o: Pick<BalanceOptions, 'mint'>, content: CompiledContent): boolean {
+  if (o.mint === true && !hasMintContent(content)) throw new Error('balance: the Mint option needs the Mint content (--mint)');
+  return o.mint ?? hasMintContent(content);
 }
 
 /** A2.14 run sizes: full 2,000 matches per card (±3), smoke 400 (±6). */
@@ -148,6 +163,10 @@ export const TARGETS = {
   /** A18.12: research takes 15-25% of the gold; 5-8 items per side in a Standard War (median). */
   researchShare: { lo: 15, hi: 25 },
   researchItems: { lo: 5, hi: 8 },
+  /** Queue item 12 prototype (addendum A.7 go/no-go 2): upgrade share 20-30% Standard, 15-25% Short; 10-16 buys. */
+  upgradeShare: { lo: 20, hi: 30 },
+  upgradeShareShort: { lo: 15, hi: 25 },
+  upgradePurchases: { lo: 10, hi: 16 },
   /** Side 0's score in the mirror, its seeds paired with the bots' streams swapped (F1d). */
   firstMover: { lo: 47, hi: 53 },
   baseKill: { lo: 40, hi: 60 },
@@ -280,7 +299,21 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
       }
     }
   }
-  return jobs;
+  return balanceMint(o, content) ? withMintJobs(content, jobs) : jobs;
+}
+
+/** The Mint option: every plan of every job but the live rows with its ages' Mints in the Fort slot (one copy per plan). */
+function withMintJobs(content: CompiledContent, jobs: MatchJob[]): MatchJob[] {
+  const minted = new Map<Plan, Plan>();
+  const mint = (p: Plan): Plan => {
+    let m = minted.get(p);
+    if (!m) {
+      m = withMintPlan(content, p);
+      minted.set(p, m);
+    }
+    return m;
+  };
+  return jobs.map((j) => (j.variant === 'live' ? j : { ...j, plans: [mint(j.plans[0]), mint(j.plans[1])] }));
 }
 
 export interface MirrorStats {
@@ -301,6 +334,14 @@ export interface MirrorStats {
   researchSharePct: number;
   /** Median research items started per side (A18.12). */
   researchItems: number;
+  /**
+   * Queue item 12 prototype (`--upgrades 1`, addendum A.7): Council and turret-rank gold as a share of all gold
+   * earned, percent, and the median purchases (picks started plus turret ranks) per side. Absent off the switch.
+   */
+  upgradeSharePct?: number;
+  purchases?: number;
+  /** Item 12 A.7 gate 5: how often each side of every Council pair and the turret fork was taken. Absent off the switch. */
+  pickPairs?: PickPair[];
   finalBellPct: number;
   /** Median seconds of evolve n (index 0 = first evolve), both sides pooled. */
   evolveMedianSec: number[];
@@ -343,8 +384,10 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
   const stays: number[][] = [];
   const leads: number[] = [];
   let researchGold = 0;
+  let rankGold = 0;
   let goldEarned = 0;
   const items: number[] = [];
+  const buys: number[] = [];
   for (const m of ms) {
     for (const s of m.sides) {
       let from = 0;
@@ -353,8 +396,10 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
         from = t;
       });
       researchGold += s.researchGold ?? 0;
+      rankGold += s.rankGold ?? 0;
       goldEarned += s.goldEarned ?? 0;
       items.push(s.research?.length ?? 0);
+      buys.push((s.research?.length ?? 0) + (s.ranks ?? 0));
     }
     if (m.winner !== null) {
       const w = m.sides[m.winner].evolveTicks[2];
@@ -375,6 +420,17 @@ export function mirrorStats(format: FormatId, ms: readonly MatchSummary[], conte
     evolveLeadSamples: leads.length,
     researchSharePct: goldEarned > 0 ? (researchGold * 100) / goldEarned : Number.NaN,
     researchItems: median(items),
+    ...(upgradesOn()
+      ? {
+          upgradeSharePct: goldEarned > 0 ? ((researchGold + rankGold) * 100) / goldEarned : Number.NaN,
+          purchases: median(buys),
+          pickPairs: pickPairs(
+            ms.flatMap((m) => m.sides),
+            content,
+            gameContent,
+          ),
+        }
+      : {}),
     finalBellPct: ms.length ? (ms.filter((m) => m.finalBell).length * 100) / ms.length : Number.NaN,
     evolveMedianSec: evolves.map((xs) => median(xs)),
     evolveSamples: evolves.map((xs) => xs.length),
@@ -462,6 +518,29 @@ export function mirrorChecks(s: MirrorStats): Check[] {
         s.evolveLeadSamples,
       ),
     );
+  }
+  if (s.upgradeSharePct !== undefined && s.purchases !== undefined) {
+    // queue item 12 prototype (addendum A.7, go/no-go 2): Council and turret ranks take about a quarter of the gold
+    const us = fam === 'short' ? TARGETS.upgradeShareShort : TARGETS.upgradeShare;
+    checks.push(matches(rangeCheck(`mirror.${f}.upgradeShare`, `${name} War: upgrade share of gold (Council and turret ranks)`, s.upgradeSharePct, us.lo, us.hi, { target: `${us.lo}-${us.hi}% (item 12 A.7)`, show: (v) => fmtPct(v) })));
+    if (fam === 'standard') {
+      const pu = TARGETS.upgradePurchases;
+      checks.push(matches(rangeCheck(`mirror.${f}.purchases`, 'Standard War: upgrade purchases per side (median)', s.purchases, pu.lo, pu.hi, { target: `${pu.lo}-${pu.hi} (item 12 A.7)`, show: (v) => fmtNum(v, 1) })));
+    } else checks.push(infoCheck(`info.${f}.purchases`, `${name} War: upgrade purchases per side (median)`, fmtNum(s.purchases, 1), 'reported'));
+    // gate 5: each side of every new pair and the turret fork taken at least a quarter of the times its rank is bought
+    const judged = (s.pickPairs ?? []).filter((p) => p.isNew && p.counts[0] + p.counts[1] >= PICK_PAIR_MIN_BUYS);
+    if (judged.length > 0) {
+      const worst = judged.reduce((a, b) => (minorSharePct(b) < minorSharePct(a) ? b : a));
+      const side = worst.counts[0] <= worst.counts[1] ? worst.ids[0] : worst.ids[1];
+      checks.push(
+        matches(
+          rangeCheck(`mirror.${f}.pickBalance`, `${name} War: the least-taken side of a new pair or the turret fork (${side}, ${worst.key})`, minorSharePct(worst), PICK_SIDE_MIN_PCT, 100, {
+            target: `≥ ${PICK_SIDE_MIN_PCT}% on every pair bought ${PICK_PAIR_MIN_BUYS}+ times (item 12 A.7 gate 5)`,
+            show: (v) => fmtPct(v),
+          }),
+        ),
+      );
+    }
   }
   const rs = TARGETS.researchShare;
   checks.push(matches(rangeCheck(`mirror.${f}.researchShare`, `${name} War: research share of gold`, s.researchSharePct, rs.lo, rs.hi, { target: `${rs.lo}-${rs.hi}% (A18.12)`, show: (v) => fmtPct(v) })));
@@ -756,6 +835,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
     contentHash: content.hash,
     ...(o.variant ? { variant: o.variant } : {}),
     ...(o.todaySelf === true ? { todaySelf: true } : {}),
+    ...(balanceMint(o, content) ? { mintPlans: true } : hasMintContent(content) ? { mintPlans: false } : {}),
   };
   const rep = startReport<BalanceData>('balance', 'Ageborn balance matrix (DESIGN A2.14)', params);
   const jobs = balanceJobs(content, o, tests);
@@ -871,11 +951,33 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           (m.stayMedianSec ?? []).map((s) => fmtClock(s)).join(' / '),
           Number.isFinite(m.evolveLeadSec) ? `${fmtNum(m.evolveLeadSec, 1)} s` : '-',
           fmtPct(m.researchSharePct),
-          fmtNum(m.researchItems, 1),
+          m.upgradeSharePct !== undefined ? `${fmtNum(m.researchItems, 1)} (upgrades ${fmtPct(m.upgradeSharePct)}, ${fmtNum(m.purchases ?? Number.NaN, 1)} buys)` : fmtNum(m.researchItems, 1),
           fmtEstimate(m.firstMover, 1, '%'),
           fmtPct(m.turretSharePct),
         ]),
       ),
+    );
+  }
+  const pp = d.mirrors.filter((m) => m.pickPairs !== undefined && m.pickPairs.length > 0);
+  if (pp.length > 0) {
+    out.push(
+      '## Council pairs and the turret fork (item 12 A.7 gate 5)',
+      '',
+      markdownTable(
+        ['Format', 'Pair', 'New', 'Side 0', 'Side 1', 'Bought', 'Smaller side'],
+        pp.flatMap((m) =>
+          (m.pickPairs ?? []).map((p) => [
+            m.format,
+            p.key,
+            p.isNew ? 'yes' : '',
+            `${p.ids[0]} ${p.counts[0]}`,
+            `${p.ids[1]} ${p.counts[1]}`,
+            p.counts[0] + p.counts[1],
+            fmtPct(minorSharePct(p)),
+          ]),
+        ),
+      ),
+      '',
     );
   }
   const pm = d.mirrors.filter((m) => m.power);

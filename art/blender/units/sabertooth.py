@@ -8,14 +8,19 @@ spine (fast: 100 lu/s). Shaped anatomy: shoulder blades and haunch masses on the
 paws with toe notches, cheek ruffs, whiskers, a team collar with a bone tag.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    tail flicks, then it lifts a paw and licks it (tongue out), blink
+  idle    moves.idle_quad_v3 (item 57 C4, idle.medium): two breaths, the weight rocking fore and aft, the tail
+          swinging with it; on the second it lifts the near paw and licks it (tongue out), blink
   walk    walk v3 (ANIM_SPEC G4): a rotary bounding gallop with a flight phase, planted paws
   attack_b  crouch and pounce bite
   attack_c  a single fast paw swipe
   attack  REAR-UP CLAW RAKE: a butt-wiggle crouch, rears up roaring, rakes down with one paw
           then the other (three-line claw smears), and bites on the second swipe (impact),
           then shakes its head
-  hit     beast: head shake, ears back, hind hop;  die  D4 legs-up flop, X eyes, tongue out
+  hit     moves.hit_beast_v2 medium (C3): head shake, hind hop
+  die     moves.die_heavy "belly" (C2, heavy.m) with its own momentum (C10): struck mid-stride, the forelegs give
+          and it ploughs on forward on its chest, the chin and the sabres furrowing the dirt, the tail lashing once
+          before it goes limp; X eyes, tongue out
+  ready   (C6, moves.ready_quad_v1) crouched low on the forelegs, the sabres bared, the tail lashing
 """
 import math
 
@@ -285,23 +290,18 @@ def _mark_spots(rig):
 
 # -- poses ---------------------------------------------------------------------------------
 def _idle(f):
-    # breathing; the tail flicks; frames 3-6 it lifts the near paw and licks it
-    c = math.cos(2 * math.pi * f / 8)
-    lag = math.cos(2 * math.pi * (f - 1) / 8)
-    lick = [0.0, 0.0, 0.0, 0.6, 1.0, 1.0, 0.5, 0.0][f]
-    pose = {
-        "trunk": {"z": -1.0 * c, "r": 0.8 * c + 3 * lick},
-        "body": squash(-0.03 * c),
-        "neck": {"r": 2.5 * lag - 18 * lick}, "head": {"r": -3.0 * lag - 12 * lick},
-        "jaw": {"r": -8 * lick},
-        "leg_fr": {"r": 55 * lick}, "leg_fr2": {"r": -85 * lick},
-        "tail": {"r": [0, 20, 30, 0, -10, 0, 10, 0][f]},
-    }
-    if lick > 0.9:
-        pose = merge(pose, F.expr("blink", "tongue", mouth=None))
-    elif f == 1:
-        pose = merge(pose, F.expr("blink"))
-    return pose
+    # item 57 C4 (moves.idle_quad_v3, idle.medium): two breaths, the weight rocking fore and aft; on the second it
+    # lifts the near paw (key 3) and licks it with its eyes shut (key 4), then sets it down (key 5)
+    lick = [0.0, 0.0, 0.0, 0.7, 1.0, 0.3][f]
+
+    def extra(ctx):
+        out = {"trunk": {"r": 3 * lick}, "neck": {"r": -18 * lick}, "head": {"r": -12 * lick},
+               "jaw": {"r": -8 * lick}, "leg_fr": {"r": 55 * lick}, "leg_fr2": {"r": -85 * lick},
+               "tail": {"r": [0, 12, 20, -6, -12, 4][f]}}
+        if lick > 0.9:
+            out = merge(out, F.expr("blink", "tongue", mouth=None))
+        return out
+    return M.idle_quad_v3(f, bob=1.0, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G4 rotary bounding gallop, card 100 x 1.25 = 125 lu/s, 8 x 70 ms ----------------------
@@ -476,21 +476,56 @@ def _hit(k):
                 "leg_br": {"r": -12 * max(a, 0)}, "leg_bl": {"r": -10 * max(a, 0)},
                 "leg_br2": {"r": 16 * max(a, 0)}, "leg_bl2": {"r": 14 * max(a, 0)},
                 "leg_fr": {"r": -8 * a}, "tail": {"r": 25 * a}}
-    return M.hit_beast(k, {}, recoil, face_hurt=F.expr("squeeze"))
+    return M.hit_beast_v2(k, "medium", {}, recoil, face_hurt=F.expr("squeeze"))
 
 
-def _die(k):
-    kick = [0.0, 0.3, 0.7, 1.0, 0.6, 1.0, 0.4, 0.2, 0.1, 0.0][k]
-    pose = merge(M.die_d4(k, center_z=30.0, back_z=33.0, height=HEIGHT_LU), {
-        "neck": {"r": [14, 18, 12, 6, 2, 0, 0, 0, 0, 0][k]},
-        "head": {"r": [8, -6, -10, -14, -12, -10, -8, -8, -8, -8][k]},
+# die: moves.die_heavy "belly" (C2) on heavy.m at the quick end of its tempo, with the cat's own momentum (C10): it
+# is struck mid-stride, the forelegs give and it ploughs on forward on its chest (SKID), the chin and the sabres
+# furrowing the dirt, the hinds still pushing; the tail lashes once on the contact and then goes limp. The Tuskback
+# and the Cave Pup also end on the belly but drop where they stand; only this one slides
+DIE_NAME = "heavy.m"
+DIE_END = "belly"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+CENTER = (0, 0, 30.0)
+DIE_LIE_Z = 19.5
+SKID = [0.0, 1.0, 4.0, 9.0, 14.0, 16.0, 17.0, 17.0]     # lu forward along the ground per unique pose (of 8)
+TAIL_LASH = [10.0, 0.0, -10.0, 24.0, 40.0, -18.0, -8.0, -10.0]
+FOLD_KNEEL_F = (-8.0, 13.0)
+FOLD_LIE_F = (6.0, 9.0)        # on the belly the forepaws reach out ahead, as if still running
+FOLD_LIE_H = (-8.0, 6.0)
+
+
+def _ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _die_pose(k):
+    c = M.heavy_ctx(k, DIE_END)
+    bf, bh, head, gr = c["bf"], c["bh"], c["head"], c["ground"]
+    struck = 1.0 if k == 0 else 0.0
+    pose = merge(M.die_heavy(k, CENTER, lie_z=DIE_LIE_Z, height=HEIGHT_LU, end=DIE_END), {
+        "body": {"x": SKID[k]},
+        "neck": {"r": 14 * struck - 8 * head - 6 * bf},
+        "head": {"r": 8 * struck - 10 * head + 4 * bf},
         "jaw": {"r": -20},
-        "leg_fr": {"r": 34 * kick - 10}, "leg_fr2": {"r": -34 * kick},
-        "leg_fl": {"r": -24 * kick + 10}, "leg_fl2": {"r": -24 * kick},
-        "leg_br": {"r": -30 * kick}, "leg_br2": {"r": 30 * kick},
-        "leg_bl": {"r": 22 * kick}, "leg_bl2": {"r": 22 * kick},
-        "tail": {"r": 30 * kick},
+        "tail": {"r": TAIL_LASH[k]},
     })
+    targets = {}
+    for n in ("fr", "fl", "br", "bl"):
+        leg = LEGS[n]
+        rx, rz = leg.end.x, leg.end.z
+        if n[0] == "f":
+            t = _ease(bf)
+            dx = FOLD_KNEEL_F[0] + (FOLD_LIE_F[0] - FOLD_KNEEL_F[0]) * gr
+            fz = FOLD_KNEEL_F[1] + (FOLD_LIE_F[1] - FOLD_KNEEL_F[1]) * gr
+        else:
+            t = _ease((bh - 0.2) / 0.8)
+            dx, fz = FOLD_LIE_H
+        if n in ("fl", "bl"):
+            dx *= 0.7
+        targets[n] = (leg, rx + dx * t, rz + (fz - rz) * t, 0.0)
+    pose = G.solve(RIG, pose, targets)
     if k == 0:
         pose = merge(pose, F.expr("squeeze"))
     elif k >= 3:
@@ -498,14 +533,33 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    # the dust ploughs up ahead of the chest on the contact (only there: none baked on the held last key)
+    ov = {4: [M.ground_dust(26.0, size_lu=9.0, seed=61, puffs=3, spread=1.3, soft=True)]}   # contact only (R5 review)
+    path = M.heavy_path(DIE_END)
+    return M.die_clip([_die_pose(k) for k in M.HEAVY_KEEP6], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=18.0,
+                      path=[path[k] for k in M.HEAVY_KEEP6], overlays=ov, stars_lu=HEIGHT_LU * 0.32,
+                      seq=M.HEAVY_SEQ6, tempo=DIE_TEMPO)
+
+
+# ready (C6, moves.ready_quad_v1): crouched low on the forelegs with the sabres bared (jaw open), the ears flat, the
+# tail lashing against the rock of the weight
+def _ready(f):
+    def extra(ctx):
+        return {"jaw": {"r": -14.0 - 5.0 * ctx["lift"]}, "neck": {"r": -6.0},
+                "tail": {"r": 10.0 - 14.0 * ctx["rock"]}}
+    return M.ready_quad_v1(f, bob=1.3, rock=1.0, extra=extra)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         M.walk_clip("walk", RIG, _walk, _gait(), "quad"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "medium", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -4,7 +4,7 @@
  * Validation and advisor warnings are meta's job (`UiServices.validatePlan`).
  */
 import type { Content } from '@/content/types';
-import type { AgeId, CardId, FormatId, Loadout, PlanIssue, PowerSlot, Rarity, ResearchClass, SaveDoc } from '@/contracts';
+import type { AgeId, CardId, FormatId, Loadout, PendingAgeId, PlanIssue, PowerSlot, Rarity, ResearchClass, SaveDoc } from '@/contracts';
 import { unitClass, type CardClass } from '@/core/cardClass';
 import { FIELD_SLOT_IN_BATTLE } from '@/core/powerReach';
 import { FORT_SLOT_IN_BATTLE } from '@/core/fortPads';
@@ -31,9 +31,12 @@ export function fieldSlotOpen(save: SaveDoc, inBattle: boolean = FIELD_SLOT_IN_B
   return inBattle && save.flags[FIELD_SLOT_FLAG] === true;
 }
 
-/** Why the Field slot is locked: the unlock line, or "coming soon" once earned but not yet in battles. */
-export function fieldSlotLockKeys(save: SaveDoc, inBattle: boolean = FIELD_SLOT_IN_BATTLE): { line: string; short: string } {
-  return !inBattle && save.flags[FIELD_SLOT_FLAG] === true ? { line: 'ui.power.fieldSoon', short: 'ui.power.fieldSoonShort' } : { line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' };
+/**
+ * Why the Field slot is locked: its unlock line. Battles play the slot (`FIELD_SLOT_IN_BATTLE`), so a slot the save
+ * earned is open, and there is no "coming soon" state left (item 55 ui-12).
+ */
+export function fieldSlotLockKeys(_save?: SaveDoc): { line: string; short: string } {
+  return { line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' };
 }
 
 /**
@@ -272,7 +275,7 @@ export function emptyPlan(content: Content, name: string): WarPlan {
 // ---------------------------------------------------------------------------------------------
 
 /** Short age names for tabs and pills ("Bronze" for "Bronze Age: Hellas"). */
-export const AGE_SHORT_KEY: Readonly<Record<AgeId, string>> = {
+export const AGE_SHORT_KEY: Readonly<Record<AgeId | PendingAgeId, string>> = {
   stone: 'ui.army.ageShort.stone',
   bronze: 'ui.army.ageShort.bronze',
   medieval: 'ui.army.ageShort.medieval',
@@ -281,6 +284,7 @@ export const AGE_SHORT_KEY: Readonly<Record<AgeId, string>> = {
   modern: 'ui.army.ageShort.modern',
   future: 'ui.army.ageShort.future',
   cosmic: 'ui.army.ageShort.cosmic',
+  shogun: 'ui.army.ageShort.shogun',
 };
 
 /** Every slot of a loadout in reading order: seven troops, two turrets, the Home and Field powers, the Fort. */
@@ -519,4 +523,40 @@ export function candidates(save: SaveDoc, content: Content, age: AgeId, kind: Sl
   const owned = ids.filter((id) => isOwned(save, id, content));
   const unowned = ids.filter((id) => !isOwned(save, id, content));
   return [...owned, ...unowned];
+}
+
+/**
+ * How many empty, open slots of an age's loadout an owned card of that age, not in the loadout yet, could fill now
+ * (item 61: the Army age stepper's counts and when Auto-fill shows). A slot nothing owned can fill does not count, so
+ * the count never asks for something the player cannot do; a locked Field or Fort slot is not open.
+ */
+export function fillableSlots(save: SaveDoc, content: Content, age: AgeId, l: Loadout): number {
+  const n = normalizeLoadout(l);
+  const inPlan = new Set<CardId>(ALL_SLOTS.map((x) => slotCard(n, x)).filter((c): c is CardId => !!c));
+  const spare = (slot: SlotRef): number =>
+    candidates(save, content, age, slot.kind, slot.kind === 'power' ? slot.slot : undefined).filter((id) => !inPlan.has(id) && fitsSlot(save, content, age, slot, id)).length;
+  let total = 0;
+  const units = n.units.filter((c) => !c).length;
+  if (units) total += Math.min(units, spare({ kind: 'unit', index: 0 }));
+  const turrets = n.turrets.filter((c) => !c).length;
+  if (turrets) total += Math.min(turrets, spare({ kind: 'turret', index: 0 }));
+  if (!n.powers.home && spare({ kind: 'power', slot: 'home' }) > 0) total += 1;
+  if (!n.powers.field && fieldSlotOpen(save) && spare({ kind: 'power', slot: 'field' }) > 0) total += 1;
+  if (!n.fort && fortSlotShown() && fortSlotOpen(save) && spare({ kind: 'fort' }) > 0) total += 1;
+  return total;
+}
+
+/**
+ * The Army age stepper's neighbours (item 61): the reached age before and after `age`, and, at the last reached age,
+ * the next age in content order that is not reached yet (shown read-only with how it opens). Reads the ages from
+ * content, so a new age needs no change here.
+ */
+export function ageSteps(content: Content, reached: readonly AgeId[], age: AgeId): { prev: AgeId | null; next: AgeId | null; locked: AgeId | null } {
+  const i = reached.indexOf(age);
+  const prev = i > 0 ? reached[i - 1]! : null;
+  const next = i >= 0 && i < reached.length - 1 ? reached[i + 1]! : null;
+  const last = reached[reached.length - 1];
+  const order = content.order.ages;
+  const locked = next === null && last !== undefined ? (order.slice(order.indexOf(last) + 1).find((a) => !reached.includes(a)) ?? null) : null;
+  return { prev, next, locked };
 }

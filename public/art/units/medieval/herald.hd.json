@@ -2,15 +2,15 @@
  "frames": {
   "herald_idle_00": {
    "frame": {
-    "x": 563,
-    "y": 557,
+    "x": 552,
+    "y": 818,
     "w": 145,
     "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
+    "x": 168,
     "y": 187,
     "w": 145,
     "h": 197
@@ -26,8 +26,8 @@
   },
   "herald_idle_00_team": {
    "frame": {
-    "x": 1215,
-    "y": 818,
+    "x": 1660,
+    "y": 324,
     "w": 112,
     "h": 154
    },
@@ -50,18 +50,18 @@
   },
   "herald_idle_01": {
    "frame": {
-    "x": 953,
-    "y": 414,
-    "w": 137,
-    "h": 199
+    "x": 260,
+    "y": 642,
+    "w": 139,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 184,
-    "w": 137,
-    "h": 199
+    "x": 172,
+    "y": 181,
+    "w": 139,
+    "h": 201
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "herald_idle_01_team": {
    "frame": {
-    "x": 992,
-    "y": 975,
+    "x": 1384,
+    "y": 167,
     "w": 110,
-    "h": 156
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 200,
+    "x": 191,
+    "y": 196,
     "w": 110,
-    "h": 156
+    "h": 159
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "herald_idle_02": {
    "frame": {
-    "x": 1382,
-    "y": 208,
-    "w": 134,
-    "h": 202
+    "x": 120,
+    "y": 645,
+    "w": 136,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 180,
-    "w": 134,
-    "h": 202
+    "x": 175,
+    "y": 175,
+    "w": 136,
+    "h": 205
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "herald_idle_02_team": {
    "frame": {
-    "x": 1415,
-    "y": 617,
-    "w": 109,
-    "h": 161
+    "x": 2,
+    "y": 855,
+    "w": 107,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 193,
-    "w": 109,
-    "h": 161
+    "x": 192,
+    "y": 189,
+    "w": 107,
+    "h": 163
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "herald_idle_03": {
    "frame": {
-    "x": 1382,
-    "y": 2,
-    "w": 138,
-    "h": 202
+    "x": 316,
+    "y": 208,
+    "w": 149,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 178,
-    "w": 138,
-    "h": 202
+    "x": 171,
+    "y": 182,
+    "w": 149,
+    "h": 201
    },
    "sourceSize": {
     "w": 514,
@@ -170,18 +170,18 @@
   },
   "herald_idle_03_team": {
    "frame": {
-    "x": 137,
-    "y": 185,
-    "w": 108,
-    "h": 163
+    "x": 1525,
+    "y": 2,
+    "w": 111,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 193,
-    "y": 189,
-    "w": 108,
-    "h": 163
+    "y": 197,
+    "w": 111,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "herald_idle_04": {
    "frame": {
-    "x": 1074,
-    "y": 209,
-    "w": 145,
-    "h": 201
+    "x": 2,
+    "y": 220,
+    "w": 169,
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
-    "y": 181,
-    "w": 145,
-    "h": 201
+    "x": 163,
+    "y": 170,
+    "w": 169,
+    "h": 211
    },
    "sourceSize": {
     "w": 514,
@@ -218,17 +218,17 @@
   },
   "herald_idle_04_team": {
    "frame": {
-    "x": 614,
-    "y": 393,
-    "w": 109,
+    "x": 1060,
+    "y": 747,
+    "w": 122,
     "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 193,
-    "w": 109,
+    "x": 188,
+    "y": 192,
+    "w": 122,
     "h": 160
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "herald_idle_05": {
    "frame": {
-    "x": 411,
-    "y": 557,
-    "w": 148,
-    "h": 197
+    "x": 403,
+    "y": 616,
+    "w": 154,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 186,
-    "w": 148,
-    "h": 197
+    "x": 167,
+    "y": 185,
+    "w": 154,
+    "h": 198
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "herald_idle_05_team": {
    "frame": {
-    "x": 419,
-    "y": 1114,
-    "w": 112,
-    "h": 158
+    "x": 1548,
+    "y": 653,
+    "w": 114,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 199,
-    "w": 112,
-    "h": 158
+    "x": 192,
+    "y": 201,
+    "w": 114,
+    "h": 155
    },
    "sourceSize": {
     "w": 514,
@@ -291,7 +291,7 @@
   "herald_walk_00": {
    "frame": {
     "x": 2,
-    "y": 409,
+    "y": 645,
     "w": 114,
     "h": 206
    },
@@ -314,8 +314,8 @@
   },
   "herald_walk_00_team": {
    "frame": {
-    "x": 1106,
-    "y": 946,
+    "x": 1555,
+    "y": 487,
     "w": 105,
     "h": 155
    },
@@ -338,8 +338,8 @@
   },
   "herald_walk_01": {
    "frame": {
-    "x": 120,
-    "y": 574,
+    "x": 617,
+    "y": 204,
     "w": 138,
     "h": 195
    },
@@ -362,8 +362,8 @@
   },
   "herald_walk_01_team": {
    "frame": {
-    "x": 1331,
-    "y": 946,
+    "x": 1792,
+    "y": 2,
     "w": 117,
     "h": 153
    },
@@ -386,8 +386,8 @@
   },
   "herald_walk_02": {
    "frame": {
-    "x": 265,
-    "y": 362,
+    "x": 2,
+    "y": 435,
     "w": 142,
     "h": 206
    },
@@ -410,8 +410,8 @@
   },
   "herald_walk_02_team": {
    "frame": {
-    "x": 417,
-    "y": 1285,
+    "x": 1415,
+    "y": 330,
     "w": 121,
     "h": 158
    },
@@ -434,8 +434,8 @@
   },
   "herald_walk_03": {
    "frame": {
-    "x": 481,
-    "y": 179,
+    "x": 2,
+    "y": 2,
     "w": 126,
     "h": 214
    },
@@ -458,8 +458,8 @@
   },
   "herald_walk_03_team": {
    "frame": {
-    "x": 958,
-    "y": 812,
+    "x": 1186,
+    "y": 554,
     "w": 115,
     "h": 159
    },
@@ -482,8 +482,8 @@
   },
   "herald_walk_04": {
    "frame": {
-    "x": 956,
-    "y": 199,
+    "x": 260,
+    "y": 2,
     "w": 114,
     "h": 202
    },
@@ -506,8 +506,8 @@
   },
   "herald_walk_04_team": {
    "frame": {
-    "x": 172,
-    "y": 1137,
+    "x": 1186,
+    "y": 717,
     "w": 105,
     "h": 159
    },
@@ -530,8 +530,8 @@
   },
   "herald_walk_05": {
    "frame": {
-    "x": 262,
-    "y": 771,
+    "x": 796,
+    "y": 392,
     "w": 136,
     "h": 185
    },
@@ -554,8 +554,8 @@
   },
   "herald_walk_05_team": {
    "frame": {
-    "x": 1215,
-    "y": 976,
+    "x": 1664,
+    "y": 482,
     "w": 112,
     "h": 152
    },
@@ -578,8 +578,8 @@
   },
   "herald_walk_06": {
    "frame": {
-    "x": 265,
-    "y": 572,
+    "x": 501,
+    "y": 410,
     "w": 139,
     "h": 195
    },
@@ -602,8 +602,8 @@
   },
   "herald_walk_06_team": {
    "frame": {
-    "x": 817,
-    "y": 1254,
+    "x": 1540,
+    "y": 327,
     "w": 116,
     "h": 156
    },
@@ -626,8 +626,8 @@
   },
   "herald_walk_07": {
    "frame": {
-    "x": 137,
-    "y": 362,
+    "x": 132,
+    "y": 2,
     "w": 124,
     "h": 208
    },
@@ -650,8 +650,8 @@
   },
   "herald_walk_07_team": {
    "frame": {
-    "x": 649,
-    "y": 1094,
+    "x": 1547,
+    "y": 847,
     "w": 112,
     "h": 157
    },
@@ -674,8 +674,8 @@
   },
   "herald_attack_00": {
    "frame": {
-    "x": 1373,
-    "y": 414,
+    "x": 469,
+    "y": 207,
     "w": 144,
     "h": 199
    },
@@ -698,8 +698,8 @@
   },
   "herald_attack_00_team": {
    "frame": {
-    "x": 535,
-    "y": 1094,
+    "x": 1433,
+    "y": 847,
     "w": 110,
     "h": 158
    },
@@ -722,7 +722,7 @@
   },
   "herald_attack_01": {
    "frame": {
-    "x": 971,
+    "x": 691,
     "y": 2,
     "w": 204,
     "h": 193
@@ -746,8 +746,8 @@
   },
   "herald_attack_01_team": {
    "frame": {
-    "x": 281,
-    "y": 1123,
+    "x": 1295,
+    "y": 717,
     "w": 134,
     "h": 158
    },
@@ -770,8 +770,8 @@
   },
   "herald_attack_02": {
    "frame": {
-    "x": 506,
-    "y": 2,
+    "x": 940,
+    "y": 570,
     "w": 242,
     "h": 173
    },
@@ -794,8 +794,8 @@
   },
   "herald_attack_02_team": {
    "frame": {
-    "x": 1054,
-    "y": 1135,
+    "x": 1640,
+    "y": 2,
     "w": 148,
     "h": 155
    },
@@ -818,8 +818,8 @@
   },
   "herald_attack_03": {
    "frame": {
-    "x": 2,
-    "y": 2,
+    "x": 808,
+    "y": 788,
     "w": 248,
     "h": 179
    },
@@ -842,8 +842,8 @@
   },
   "herald_attack_03_team": {
    "frame": {
-    "x": 542,
-    "y": 1256,
+    "x": 1882,
+    "y": 313,
     "w": 157,
     "h": 148
    },
@@ -866,8 +866,8 @@
   },
   "herald_attack_04": {
    "frame": {
-    "x": 254,
-    "y": 2,
+    "x": 1045,
+    "y": 381,
     "w": 248,
     "h": 169
    },
@@ -890,8 +890,8 @@
   },
   "herald_attack_04_team": {
    "frame": {
-    "x": 937,
-    "y": 1297,
+    "x": 1882,
+    "y": 465,
     "w": 153,
     "h": 148
    },
@@ -914,8 +914,8 @@
   },
   "herald_attack_05": {
    "frame": {
-    "x": 254,
-    "y": 175,
+    "x": 1027,
+    "y": 194,
     "w": 223,
     "h": 183
    },
@@ -938,8 +938,8 @@
   },
   "herald_attack_05_team": {
    "frame": {
-    "x": 691,
-    "y": 764,
+    "x": 113,
+    "y": 855,
     "w": 130,
     "h": 162
    },
@@ -962,8 +962,8 @@
   },
   "herald_attack_06": {
    "frame": {
-    "x": 1179,
-    "y": 2,
+    "x": 148,
+    "y": 435,
     "w": 199,
     "h": 203
    },
@@ -986,8 +986,8 @@
   },
   "herald_attack_06_team": {
    "frame": {
-    "x": 561,
-    "y": 758,
+    "x": 1254,
+    "y": 189,
     "w": 126,
     "h": 167
    },
@@ -1010,8 +1010,8 @@
   },
   "herald_attack_07": {
    "frame": {
-    "x": 752,
-    "y": 2,
+    "x": 561,
+    "y": 609,
     "w": 215,
     "h": 192
    },
@@ -1034,8 +1034,8 @@
   },
   "herald_attack_07_team": {
    "frame": {
-    "x": 825,
-    "y": 812,
+    "x": 1278,
+    "y": 2,
     "w": 129,
     "h": 161
    },
@@ -1058,8 +1058,8 @@
   },
   "herald_attack_08": {
    "frame": {
-    "x": 748,
-    "y": 198,
+    "x": 1070,
+    "y": 2,
     "w": 204,
     "h": 183
    },
@@ -1082,8 +1082,8 @@
   },
   "herald_attack_08_team": {
    "frame": {
-    "x": 281,
-    "y": 1285,
+    "x": 1305,
+    "y": 523,
     "w": 132,
     "h": 158
    },
@@ -1106,8 +1106,8 @@
   },
   "herald_attack_09": {
    "frame": {
-    "x": 1094,
-    "y": 616,
+    "x": 524,
+    "y": 2,
     "w": 163,
     "h": 198
    },
@@ -1130,8 +1130,8 @@
   },
   "herald_attack_09_team": {
    "frame": {
-    "x": 402,
-    "y": 951,
+    "x": 1297,
+    "y": 360,
     "w": 114,
     "h": 159
    },
@@ -1154,7 +1154,7 @@
   },
   "herald_attack_10": {
    "frame": {
-    "x": 1223,
+    "x": 351,
     "y": 413,
     "w": 146,
     "h": 199
@@ -1178,8 +1178,8 @@
   },
   "herald_attack_10_team": {
    "frame": {
-    "x": 703,
-    "y": 1255,
+    "x": 1441,
+    "y": 492,
     "w": 110,
     "h": 157
    },
@@ -1202,18 +1202,18 @@
   },
   "herald_hit_00": {
    "frame": {
-    "x": 882,
-    "y": 617,
-    "w": 152,
-    "h": 191
+    "x": 780,
+    "y": 599,
+    "w": 156,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 191,
-    "w": 152,
-    "h": 191
+    "x": 112,
+    "y": 202,
+    "w": 156,
+    "h": 185
    },
    "sourceSize": {
     "w": 514,
@@ -1226,18 +1226,18 @@
   },
   "herald_hit_00_team": {
    "frame": {
-    "x": 1375,
-    "y": 1103,
-    "w": 133,
-    "h": 144
+    "x": 1796,
+    "y": 617,
+    "w": 138,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 215,
-    "w": 133,
-    "h": 144
+    "x": 139,
+    "y": 224,
+    "w": 138,
+    "h": 140
    },
    "sourceSize": {
     "w": 514,
@@ -1250,18 +1250,18 @@
   },
   "herald_hit_01": {
    "frame": {
-    "x": 2,
-    "y": 185,
-    "w": 131,
-    "h": 220
+    "x": 403,
+    "y": 818,
+    "w": 145,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 133,
-    "y": 161,
-    "w": 131,
-    "h": 220
+    "x": 116,
+    "y": 190,
+    "w": 145,
+    "h": 198
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "herald_hit_01_team": {
    "frame": {
-    "x": 691,
-    "y": 930,
-    "w": 116,
-    "h": 159
+    "x": 1913,
+    "y": 2,
+    "w": 123,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 193,
-    "w": 116,
-    "h": 159
+    "x": 141,
+    "y": 216,
+    "w": 123,
+    "h": 147
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "herald_hit_02": {
    "frame": {
-    "x": 611,
-    "y": 179,
-    "w": 133,
-    "h": 210
+    "x": 175,
+    "y": 214,
+    "w": 137,
+    "h": 203
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 151,
-    "y": 172,
-    "w": 133,
-    "h": 210
+    "x": 150,
+    "y": 181,
+    "w": 137,
+    "h": 203
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "herald_hit_02_team": {
    "frame": {
-    "x": 937,
-    "y": 1137,
-    "w": 113,
-    "h": 156
+    "x": 1498,
+    "y": 165,
+    "w": 114,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 175,
-    "y": 196,
-    "w": 113,
-    "h": 156
+    "y": 202,
+    "w": 114,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -1346,18 +1346,18 @@
   },
   "herald_hit_03": {
    "frame": {
-    "x": 408,
-    "y": 758,
-    "w": 149,
-    "h": 189
+    "x": 644,
+    "y": 403,
+    "w": 148,
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 193,
-    "w": 149,
-    "h": 189
+    "x": 178,
+    "y": 190,
+    "w": 148,
+    "h": 192
    },
    "sourceSize": {
     "w": 514,
@@ -1370,17 +1370,17 @@
   },
   "herald_hit_03_team": {
    "frame": {
-    "x": 873,
-    "y": 977,
-    "w": 115,
+    "x": 1616,
+    "y": 164,
+    "w": 114,
     "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 200,
-    "w": 115,
+    "x": 191,
+    "y": 199,
+    "w": 114,
     "h": 156
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "herald_hit_04": {
    "frame": {
-    "x": 1223,
-    "y": 209,
-    "w": 141,
-    "h": 200
+    "x": 378,
+    "y": 2,
+    "w": 142,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 170,
     "y": 182,
-    "w": 141,
-    "h": 200
+    "w": 142,
+    "h": 201
    },
    "sourceSize": {
     "w": 514,
@@ -1418,8 +1418,8 @@
   },
   "herald_hit_04_team": {
    "frame": {
-    "x": 184,
-    "y": 960,
+    "x": 1411,
+    "y": 2,
     "w": 110,
     "h": 159
    },
@@ -1442,18 +1442,18 @@
   },
   "herald_die_00": {
    "frame": {
-    "x": 2,
-    "y": 773,
-    "w": 181,
-    "h": 179
+    "x": 759,
+    "y": 199,
+    "w": 142,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 196,
-    "w": 181,
-    "h": 179
+    "x": 131,
+    "y": 193,
+    "w": 142,
+    "h": 189
    },
    "sourceSize": {
     "w": 514,
@@ -1466,17 +1466,17 @@
   },
   "herald_die_00_team": {
    "frame": {
-    "x": 1237,
-    "y": 1281,
-    "w": 134,
+    "x": 1666,
+    "y": 638,
+    "w": 126,
     "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 209,
-    "w": 134,
+    "x": 155,
+    "y": 218,
+    "w": 126,
     "h": 144
    },
    "sourceSize": {
@@ -1490,18 +1490,18 @@
   },
   "herald_die_01": {
    "frame": {
-    "x": 1094,
-    "y": 414,
-    "w": 96,
-    "h": 185
+    "x": 899,
+    "y": 2,
+    "w": 167,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 191,
-    "w": 96,
-    "h": 185
+    "x": 145,
+    "y": 194,
+    "w": 167,
+    "h": 188
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "herald_die_01_team": {
    "frame": {
-    "x": 1415,
-    "y": 782,
-    "w": 97,
-    "h": 160
+    "x": 1433,
+    "y": 685,
+    "w": 111,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 183,
-    "w": 97,
-    "h": 160
+    "x": 163,
+    "y": 194,
+    "w": 111,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "herald_die_02": {
    "frame": {
-    "x": 748,
-    "y": 385,
-    "w": 201,
-    "h": 180
+    "x": 701,
+    "y": 805,
+    "w": 103,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 196,
-    "w": 201,
-    "h": 180
+    "x": 173,
+    "y": 201,
+    "w": 103,
+    "h": 186
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "herald_die_02_team": {
    "frame": {
-    "x": 1094,
-    "y": 1294,
-    "w": 139,
-    "h": 152
+    "x": 1734,
+    "y": 161,
+    "w": 96,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 189,
-    "w": 139,
-    "h": 152
+    "x": 171,
+    "y": 203,
+    "w": 96,
+    "h": 154
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "herald_die_03": {
    "frame": {
-    "x": 712,
-    "y": 569,
-    "w": 166,
-    "h": 191
+    "x": 936,
+    "y": 382,
+    "w": 105,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 157,
-    "y": 194,
-    "w": 166,
-    "h": 191
+    "x": 165,
+    "y": 208,
+    "w": 105,
+    "h": 184
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "herald_die_03_team": {
    "frame": {
-    "x": 765,
-    "y": 1093,
-    "w": 104,
-    "h": 157
+    "x": 1776,
+    "y": 319,
+    "w": 102,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
-    "y": 199,
-    "w": 104,
-    "h": 157
+    "x": 167,
+    "y": 221,
+    "w": 102,
+    "h": 152
    },
    "sourceSize": {
     "w": 514,
@@ -1634,18 +1634,18 @@
   },
   "herald_die_04": {
    "frame": {
-    "x": 411,
-    "y": 397,
-    "w": 199,
-    "h": 156
+    "x": 905,
+    "y": 194,
+    "w": 118,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 216,
-    "w": 199,
-    "h": 156
+    "x": 130,
+    "y": 221,
+    "w": 118,
+    "h": 184
    },
    "sourceSize": {
     "w": 514,
@@ -1658,18 +1658,18 @@
   },
   "herald_die_04_team": {
    "frame": {
-    "x": 2,
-    "y": 1313,
-    "w": 157,
-    "h": 128
+    "x": 260,
+    "y": 847,
+    "w": 119,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
-    "y": 247,
-    "w": 157,
-    "h": 128
+    "x": 121,
+    "y": 228,
+    "w": 119,
+    "h": 171
    },
    "sourceSize": {
     "w": 514,
@@ -1682,18 +1682,18 @@
   },
   "herald_die_05": {
    "frame": {
-    "x": 1261,
-    "y": 617,
-    "w": 150,
-    "h": 197
+    "x": 1834,
+    "y": 159,
+    "w": 177,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 195,
-    "w": 150,
-    "h": 197
+    "x": 78,
+    "y": 248,
+    "w": 177,
+    "h": 150
    },
    "sourceSize": {
     "w": 514,
@@ -1706,18 +1706,18 @@
   },
   "herald_die_05_team": {
    "frame": {
-    "x": 561,
-    "y": 929,
-    "w": 126,
-    "h": 161
+    "x": 1663,
+    "y": 812,
+    "w": 148,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
-    "y": 225,
-    "w": 126,
-    "h": 161
+    "x": 68,
+    "y": 240,
+    "w": 148,
+    "h": 144
    },
    "sourceSize": {
     "w": 514,
@@ -1730,18 +1730,18 @@
   },
   "herald_die_06": {
    "frame": {
-    "x": 2,
-    "y": 956,
-    "w": 178,
-    "h": 177
+    "x": 1815,
+    "y": 761,
+    "w": 219,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
-    "y": 204,
-    "w": 178,
-    "h": 177
+    "x": 73,
+    "y": 286,
+    "w": 219,
+    "h": 116
    },
    "sourceSize": {
     "w": 514,
@@ -1754,18 +1754,18 @@
   },
   "herald_die_06_team": {
    "frame": {
-    "x": 1206,
-    "y": 1132,
-    "w": 137,
-    "h": 145
+    "x": 1060,
+    "y": 911,
+    "w": 149,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 238,
-    "w": 137,
-    "h": 145
+    "x": 62,
+    "y": 280,
+    "w": 149,
+    "h": 106
    },
    "sourceSize": {
     "w": 514,
@@ -1778,18 +1778,18 @@
   },
   "herald_die_07": {
    "frame": {
-    "x": 2,
-    "y": 1137,
-    "w": 166,
-    "h": 172
+    "x": 1815,
+    "y": 881,
+    "w": 230,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
-    "y": 208,
-    "w": 166,
-    "h": 172
+    "x": 67,
+    "y": 292,
+    "w": 230,
+    "h": 103
    },
    "sourceSize": {
     "w": 514,
@@ -1802,18 +1802,18 @@
   },
   "herald_die_07_team": {
    "frame": {
-    "x": 1375,
-    "y": 1251,
-    "w": 129,
-    "h": 139
+    "x": 1213,
+    "y": 880,
+    "w": 155,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 239,
-    "w": 129,
-    "h": 139
+    "x": 57,
+    "y": 288,
+    "w": 155,
+    "h": 99
    },
    "sourceSize": {
     "w": 514,
@@ -1830,17 +1830,23 @@
    "herald_idle_00",
    "herald_idle_01",
    "herald_idle_02",
+   "herald_idle_01",
+   "herald_idle_00",
    "herald_idle_03",
    "herald_idle_04",
-   "herald_idle_05"
+   "herald_idle_05",
+   "herald_idle_03"
   ],
   "idle_team": [
    "herald_idle_00_team",
    "herald_idle_01_team",
    "herald_idle_02_team",
+   "herald_idle_01_team",
+   "herald_idle_00_team",
    "herald_idle_03_team",
    "herald_idle_04_team",
-   "herald_idle_05_team"
+   "herald_idle_05_team",
+   "herald_idle_03_team"
   ],
   "walk": [
    "herald_walk_00",
@@ -1908,8 +1914,8 @@
    "herald_die_02",
    "herald_die_03",
    "herald_die_04",
+   "herald_die_04",
    "herald_die_05",
-   "herald_die_06",
    "herald_die_06",
    "herald_die_07",
    "herald_die_07"
@@ -1920,8 +1926,8 @@
    "herald_die_02_team",
    "herald_die_03_team",
    "herald_die_04_team",
+   "herald_die_04_team",
    "herald_die_05_team",
-   "herald_die_06_team",
    "herald_die_06_team",
    "herald_die_07_team",
    "herald_die_07_team"
@@ -1933,15 +1939,15 @@
   "image": "herald.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 1448
+   "w": 2048,
+   "h": 1020
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.herald",
    "name": "Herald",
    "heightLu": 66,
-   "widthLu": 52.4,
+   "widthLu": 52.8,
    "pxPerLu": 2.46,
    "feetPx": [
     232,
@@ -1972,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      336,
+      235,
+      414,
+      291,
+      325,
+      235,
+      381,
+      213,
+      302
      ],
-     "durationMs": 920,
+     "durationMs": 2732,
+     "timing": "idle.small",
+     "tempo": 1.12,
      "anchorsLu": {
       "muzzle": [
        [
-        15.6,
+        16.1,
         48.1
        ],
        [
-        15.6,
-        49.1
+        15.5,
+        50.1
        ],
        [
-        16.4,
-        50.5
+        15.5,
+        51.7
        ],
        [
-        17.2,
-        50.8
+        18.2,
+        49.7
        ],
        [
-        17.2,
-        49.8
+        21.9,
+        54.8
        ],
        [
-        16.4,
-        48.5
+        18.6,
+        49.3
        ]
       ]
      }
@@ -2209,34 +2223,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      35,
+      54,
+      49,
+      49,
+      59
      ],
-     "durationMs": 310,
+     "durationMs": 246,
+     "timing": "hit.light",
+     "tempo": 0.987,
      "anchorsLu": {
       "muzzle": [
        [
-        3.2,
+        -3.8,
+        43.6
+       ],
+       [
+        -6.2,
+        46.9
+       ],
+       [
+        8.7,
+        49.8
+       ],
+       [
+        19.5,
         47.3
        ],
        [
-        -2.2,
-        56.7
-       ],
-       [
-        8.1,
-        53.0
-       ],
-       [
-        19.6,
-        46.4
-       ],
-       [
-        15.7,
-        49.7
+        15.8,
+        49.6
        ]
       ]
      }
@@ -2250,80 +2266,85 @@
       2,
       3,
       4,
+      4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      59,
+      75,
+      81,
+      91,
+      97,
+      86,
+      75,
+      48,
+      97,
+      118
      ],
-     "durationMs": 695,
+     "durationMs": 827,
+     "timing": "die.d1.reel",
+     "tempo": 1.076,
+     "contactStep": 7,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 564,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 564,
        "offsetLu": [
-        0,
-        23.8
+        -31.7,
+        9.2
        ],
-       "scale": 0.655
+       "scale": 0.66
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 749,
        "offsetLu": [
-        0,
-        36.3
+        -31.7,
+        19.8
        ],
        "loops": 2,
-       "scale": 0.809
+       "scale": 0.812
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 827,
      "anchorsLu": {
       "muzzle": [
        [
-        19.3,
-        46.5
+        0.6,
+        46.9
        ],
        [
-        6.5,
-        47.6
+        13.3,
+        48.4
        ],
        [
-        -34.4,
-        46.8
+        2.5,
+        41.1
        ],
        [
-        15.4,
-        36.3
+        -11.8,
+        21.0
        ],
        [
-        -4.9,
-        39.0
+        -25.7,
+        -0.7
        ],
        [
-        3.0,
-        43.0
+        -13.3,
+        2.4
        ],
        [
-        -6.7,
-        41.4
+        0.6,
+        -1.2
        ],
        [
-        -7.9,
-        40.5
+        2.0,
+        0.2
        ]
       ]
      }

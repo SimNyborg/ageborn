@@ -15,7 +15,7 @@ import { pastOnboarding, watchPage } from './helpers';
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
-type Save = { currencies: { amber: number; dust: number }; cosmetics: { owned: string[]; equipped: { nationalFlag: string | null } } };
+type Save = { currencies: { amber: number; dust: number }; cosmetics: { owned: string[]; equipped: { nationalFlag: string | null } }; foldNotice?: { due: boolean } };
 type Controller = { save: { peek(): Save }; setSave(s: Save, o?: object): void };
 
 const OCEANIA = ['au', 'fj', 'ki', 'mh', 'fm', 'nr', 'nz', 'pw', 'pg', 'ws', 'sb', 'to', 'tv', 'vu'];
@@ -143,7 +143,10 @@ test.describe('Flag Atlas', () => {
     expect(s.currencies.dust).toBe(740);
     expect(s.cosmetics.owned.filter((k) => k === 'nationalFlag.es')).toHaveLength(1);
     await expect(atlasScreen(page).getByTestId('atlas-count')).toContainText('2/195');
-    await expect(page.getByTestId('atlas-dust')).toContainText('740');
+    // The chip's accessible name gives the save's value at once; the shown number can still be counting out a
+    // collect moment (`counterValue`, queue item 48), which a software-rendered WebKit under load plays slowly.
+    await expect(page.getByTestId('atlas-dust').locator('.ui-chip__value')).toHaveAttribute('aria-label', /: 740$/);
+    await expect(page.getByTestId('atlas-dust')).toContainText('740', { timeout: 20_000 });
 
     await page.getByTestId('atlas-fly').click();
     await expect(page.getByTestId('atlas-flying')).toBeVisible();
@@ -237,7 +240,15 @@ test.describe('Flag Atlas', () => {
     await page.goto('./?dev=1&game=1');
     await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
     await expect(page.getByTestId('home-profile').first()).toBeVisible({ timeout: 30_000 });
+    // the v13 save holds Conquest stars, so the first Home after the fold explains it once (release review F5)
+    await expect(page.getByTestId('fold-notice')).toBeVisible({ timeout: 30_000 });
+    // It mounts once with focus on its primary, so the keyboard closes it: Escape (release review D7)
+    await expect(page.getByTestId('fold-notice')).toHaveCount(1);
+    await expect(page.getByTestId('fold-notice-open')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('fold-notice')).toHaveCount(0);
     const s = await saveOf(page);
+    expect(s.foldNotice?.due).toBe(false);
     expect(s.cosmetics.owned).toContain('nationalFlag.dk');
     expect(s.cosmetics.equipped.nationalFlag).toBe('nationalFlag.dk');
     await openAtlas(page);

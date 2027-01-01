@@ -10,7 +10,8 @@
  *   Under it the arena's name and the trophy bar to the next Trophy Road reward (once the Ladder is open).
  * - **Top bar**: the profile chip (trophies once the Ladder is open), the Sundial mark, the Amber and
  *   Dust chips, the gear.
- * - **Left**: the War Path card (after the onboarding) and the four capsule slots (once Capsules open).
+ * - **Left**: the War Path card (after the onboarding, from its own unlock moment on). Item 61: the capsule slots left
+ *   Home; the Capsules tab and its badge are the one home for capsules.
  * - **Right, over Battle**: the match plate, the lobby card that always shows exactly what Battle will
  *   do (`plate.tsx`: who you fight, with the AI chip in the AI modes; the one choice the mode needs,
  *   like the battle length; one line), and **Battle** (gold, XL, bottom-right, the only primary and the
@@ -25,7 +26,8 @@
  * AI bot matchmaking picked; only its presentation is the found player.
  *
  * While the onboarding runs (A8), Battle starts its matches (the training match vs Old Grogg, then
- * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40).
+ * match 2 vs Pip; both are War Path Stone L1 and L2). Feature unlocks play here (MR-40), after the Conquest
+ * fold's one-time notice on the first Home after that update (`foldNotice.tsx`, release review F5).
  *
  * Real online play (Friend Duel at M2, Online Battle at M4) has its plate states, search, room and VS
  * in `online.tsx`; they render only in the dev mock (`onlineMock`) until they work (spec 1.8).
@@ -58,12 +60,15 @@ import { DeckSwitch, deckHintDue } from '../shared/Decks';
 import { ModesSheet } from '../warPath/ModesSheet';
 import { TAB_ROOTS } from '../warPath/shell';
 import { ArenaScene } from './ArenaScene';
+import { FoldNotice, foldNoticeDue } from './foldNotice';
 import { Diorama, type DioramaLive, type FoeLook } from './Diorama';
-import { ArenaTitle, CampaignCard, CapsuleSlots, HubProfile, HubTopRight, pendingCurrencyCaption, TrophyBar, UnlockPointer } from './hub';
+import { ArenaTitle, CampaignCard, HubProfile, HubTopRight, pendingCurrencyCaption, TrophyBar, UnlockPointer } from './hub';
 import { JoinPanel, onlineLengths, onlineMock, OnlinePlate, OnlineVs, RoomPanel, useElapsed, type OnlineState } from './online';
 import { LAST_SEEN, MatchPlate } from './plate';
 import { FOUND_HOLD_MS, FOUND_IMPACT_MS, RankedPlate, rankedPreview, searchDelayMs, takeRankedSearch, type RankedPhase } from './ranked';
 import { ModeSwitcher, type SwitcherMode } from './switcher';
+import { founderWelcomeDue } from '../founder/lazy';
+import { FounderWelcomeSlot } from '../founder/slots';
 
 /** The ranked Ladder's search (owner decision 2026-10-07): the prepared match it reveals, and its phase. */
 type Ranked = { phase: 'idle' } | { phase: Exclude<RankedPhase, 'idle'>; req: MatchRequest; opponent: OpponentSpec; frozen?: boolean; elapsedMs?: number };
@@ -120,7 +125,6 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   const training = trainingDue(s.tutorial.step);
   const ladderOpen = featureOpen(s, content, 'ladder') && !training;
   const campaignOpen = featureOpen(s, content, 'campaign');
-  const capsulesOpen = featureOpen(s, content, 'capsules');
   const modesOpen = featureOpen(s, content, 'modes');
   const armyOpen = featureOpen(s, content, 'army');
   const arena = arenaOf(s, content);
@@ -136,6 +140,9 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   // The Ladder is online ranked play (owner decision 2026-10-07): its opponent is unknown until the
   // search finds one, so nothing is previewed (the AI modes show their General on the plate).
   const rankedOn = ladderOpen && mode === 'ladder';
+  // Ladder · vs AI (item 61): the same Ladder with no search, so the next AI General is known now.
+  const ladderAi = ladderOpen && mode === 'ladderAi';
+  const ladderFoe = useMemo(() => (ladderAi ? services.previewOpponent(format) : null), [s, ladderAi, format]);
 
   // ---- The ranked Ladder's simulated search (ranked.tsx): idle → searching → found → VS ----------
   const [ranked, setRanked] = useState<Ranked>({ phase: 'idle' });
@@ -201,7 +208,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   const myFlags = { baseFlag: myFlag(eq?.baseFlag), nationalFlag: myFlag(eq?.nationalFlag) };
   // The ranked Ladder's found player: their base look and frontline drop in when the search ends.
   const found = ranked.phase === 'found' ? ranked.opponent : null;
-  const foeSkin = found?.side.look?.baseSkins?.[age] ?? null;
+  const foeSkin = (found ?? (training ? null : ladderFoe))?.side.look?.baseSkins?.[age] ?? null;
   const teams = hudTeamColors(s.settings.teamPreset, 0);
   // Each side's frontline troops in the lane: your active War Plan's, and the opponent's own plan (the
   // training General's during the onboarding, the Quick or Skirmish General's in those modes, the found
@@ -212,7 +219,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   const modeGeneral = mode === 'quick' ? quickGeneralFor(content, lastDifficulty(s, content)) : mode === 'skirmish' ? skirmishSetup(s, content)?.generalId : undefined;
   const planGeneral = trainingGeneral ?? modeGeneral;
   const generalPlan = planGeneral ? content.generals.list[planGeneral as keyof typeof content.generals.list]?.warPlan : null;
-  const foeUnits = frontline(found ? found.side.loadouts[age] : generalPlan?.[age]);
+  const foeUnits = frontline(found ? found.side.loadouts[age] : ladderFoe && !training ? ladderFoe.side.loadouts[age] : generalPlan?.[age]);
   const foe = foeUnits.length > 0 ? foeUnits : mine;
   // Online (the ranked Ladder, and the mock's modes) the far base is a "?" until a player is found; it
   // fogs while searching and drops in once found (spec 1.6, MR-121, MR-122).
@@ -232,24 +239,23 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
 
   // ---- MR-40: a feature that just opened (never for a legacy save) ------------------------------
   const covered = blockingOverlays.value > 0;
-  // An app overlay on top, or the onboarding's forced first upgrade still to come, holds the unlock
-  // moment until it has closed, so the moment is never used up underneath it (U8, U13).
-  const held = covered || firstUpgradePending(s);
+  // Release review F5: the Conquest fold's one-time notice (and a Conqueror chest the first tick paid) comes
+  // first on the first Home after the update; Home's other moments wait for it (one new thing at a time, U8).
+  const foldDue = foldNoticeDue(s) && !firstUpgradePending(s);
+  // An app overlay on top, the fold notice, or the onboarding's forced first upgrade still to come, holds the
+  // unlock moment until it has closed, so the moment is never used up underneath it (U8, U13).
+  const held = covered || firstUpgradePending(s) || foldDue;
   const [unlock, setUnlock] = useState<HomeUnlock | null>(null);
-  /** A second feature that opened at the same time and shares the moment (the Ladder with the War Path). */
-  const [unlockAlso, setUnlockAlso] = useState<HomeUnlock | null>(null);
-  // One new thing per return to Home (U8): at most one unlock moment per visit.
+  // One new thing per return to Home (U8, ui-plan 2.6): at most one unlock moment per visit. Item 61: the Ladder and
+  // the War Path no longer share one moment; the War Path card arrives on the next visit with its own ring.
   const unlockShown = useRef(false);
   useEffect(() => {
     if (unlockShown.current || held) return;
     const f = pendingUnlock(s, content);
     if (!f) return;
     unlockShown.current = true;
-    // The Ladder and the War Path both arrive when the onboarding ends: one combined moment.
-    const also: HomeUnlock | null = f === 'ladder' && featureOpen(s, content, 'campaign') && !s.flags[unlockFlag('campaign')] ? 'campaign' : null;
-    services.setUiFlags({ [unlockFlag(f)]: true, ...(also ? { [unlockFlag(also)]: true } : {}) });
+    services.setUiFlags({ [unlockFlag(f)]: true });
     setUnlock(f);
-    setUnlockAlso(also);
     kit.sound?.('ui_unlock');
   }, [s, held]);
 
@@ -391,7 +397,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   // Keyboard (2.2): Space starts a battle on Home.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs) return;
+      if (e.key !== ' ' || e.defaultPrevented || modes || room || vs || foldDue) return;
       const tag = (e.target as HTMLElement | null)?.tagName ?? '';
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(tag)) return;
       e.preventDefault();
@@ -426,6 +432,8 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
   const cancel = searching || ranked.phase === 'searching';
   const battleLabel = onlineMode === 'friend' ? t('ui.hub.createRoom') : cancel ? t('ui.online.cancel') : t('ui.home.battle');
   const quiet = !!unlock || held || !!pendingUnlock(s, content);
+  // Item 61: the War Path card is drawn once its own unlock moment plays (a legacy save has no moments).
+  const campaignShown = campaignOpen && (unlock === 'campaign' || !!s.flags[unlockFlag('campaign')] || pendingUnlock(s, content) === null);
   const scene = useMemo(() => <ArenaScene arena={arena.id} />, [arena.id]);
   const overlay = modes || !!room || vs;
   // The live island (queue item 37): your troops with their skins, the found player's flags; it pauses under
@@ -499,10 +507,10 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         <HubTopRight quiet={quiet} />
       </header>
 
-      {campaignOpen || capsulesOpen ? (
+      {/* Item 61: the War Path card joins Home with its own unlock moment (never alongside the Ladder's), and stays. */}
+      {campaignShown ? (
         <aside class="hub-left">
-          {campaignOpen ? <CampaignCard /> : null}
-          {capsulesOpen ? <CapsuleSlots /> : null}
+          <CampaignCard />
         </aside>
       ) : null}
 
@@ -585,7 +593,6 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
       {unlock ? (
         <UnlockPointer
           feature={unlock}
-          also={unlockAlso}
           onOpen={() => {
             const f = unlock;
             const tab = UNLOCK_TAB[f];
@@ -599,6 +606,16 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
 
+      {foldDue && !unlock ? (
+        <FoldNotice
+          onOpen={() => {
+            kit.sound?.('ui_whoosh');
+            services.closeFoldNotice();
+            router.go({ id: 'warPath' });
+          }}
+          onClose={() => services.closeFoldNotice()}
+        />
+      ) : null}
       {modes ? <ModesSheet selected={mode} online={!!mock} onSelect={select} onClose={() => setModes(false)} /> : null}
       {room === 'host' && mock ? <RoomPanel mock={mock} format={onlineFormat} onFormat={setOnlineFormat} onClose={() => setRoom(null)} /> : null}
       {room === 'join' ? <JoinPanel onClose={() => setRoom(null)} /> : null}
@@ -616,6 +633,10 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
         />
       ) : null}
       {starter.dialog}
+      {/* Queue item 35: the founder welcome, once, after Customize has unlocked and while nothing else is on show */}
+      {founderWelcomeDue(s, content, featureOpen(s, content, 'customize')) && !unlock && !overlay && !searching && !rankedBusy && !launching ? (
+        <FounderWelcomeSlot onClose={() => services.closeFounderWelcome()} />
+      ) : null}
     </section>
   );
 }

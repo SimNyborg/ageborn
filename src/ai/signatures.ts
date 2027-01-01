@@ -15,6 +15,7 @@ import type { CardId, FormationRole, Observation } from '@/contracts';
 import { BP, MILLI } from '@/core';
 import { COVER_MIN_RANGE, stopsShot, type CardBook, type ShieldFacts, type UnitCard } from './book';
 import type { BotMemory } from './memory';
+import { rankDefence } from './paths';
 import type { Personality } from './personalities';
 import type { TierParams } from './tiers';
 import type { SeenUnit, View } from './view';
@@ -105,7 +106,9 @@ export function turretDefence(v: View, book: CardBook, sigLegion: boolean, perTu
   for (const t of v.obs.foe.turrets) {
     if (!t) continue;
     const shot = book.turrets[t.card]?.shot;
-    sum += shell && shot && stopsShot(shell.shield, shot) ? Math.trunc((perTurret * SHELL_TURRET_SHARE_BP) / BP) : perTurret;
+    // Turret paths (queue item 12 prototype): a ranked turret counts more (`paths.ts`); 0 on live content.
+    const each = perTurret + (t.rank ? rankDefence(v, book.content, t) : 0);
+    sum += shell && shot && stopsShot(shell.shield, shot) ? Math.trunc((each * SHELL_TURRET_SHARE_BP) / BP) : each;
   }
   return sum;
 }

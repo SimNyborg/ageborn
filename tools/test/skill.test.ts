@@ -35,7 +35,8 @@ describe('skill board rows and cells (item 58 design 3.1 and section 4)', () => 
 
   it('measures each built lever head to head against the two-rule reference in every format asked for', () => {
     const cells = skillCells(opts('full', { rows: ['SK3'] }));
-    const built = LEVERS.filter((l) => l.proxy);
+    // The live content has no turret paths: the paths-only levers (change 7's ranked pair) sit out.
+    const built = LEVERS.filter((l) => l.proxy && !l.pathsOnly);
     expect(cells).toHaveLength(built.length * 2);
     for (const c of cells) expect(c.b).toEqual({ kind: 'proxy', proxy: 'steady_ctrbank' });
   });

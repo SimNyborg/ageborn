@@ -6,8 +6,8 @@ Look (A17.12, Industrial palette): a lanky forward observer in an iron-grey offi
 a team Norfolk jacket with a belt, iron-grey sleeves with a wide team armband on the near arm,
 cream breeches with leather gaiters, a tidy moustache and a pair of big brass-rimmed binoculars
 hanging on a strap across his chest. In his near hand a stubby flare pistol (fat aged-brass
-barrel, wooden grip) held up by his shoulder, muzzle skyward. The idle alternates: one breath with the
-binoculars raised to his eyes, one with them lowered while he scans. The attack ("flare arc")
+barrel, wooden grip) held up by his shoulder, muzzle skyward. The idle (moves.idle_v3, item 57 C4): on the first
+breath he raises the binoculars to his eyes and holds them there, on the second he lowers them and scans. The attack ("flare arc")
 raises the pistol high overhead (about 65 degrees), holds, fires with a white-magenta flash
 around a white flare core (never red, A17.12) and a smoke puff, kicks, then he throws his far
 arm out to point at the marked target and settles. The projectile spawns at the per-frame
@@ -17,6 +17,9 @@ Animation standard (ANIM_SPEC 2026-10-02):
   walk      walk v3 bounce jog at ground speed (G1, 81 lu/s): the binoculars carried at his chest,
             the flare pistol pumping with the near arm, the map case kicking, planted feet
   attack    A as above; the hold is split into the aim and a jiggle frame (holdLoop)
+  hit       biped_v2 light (C3): knocked back, the cap lifts, the binoculars swing on their strap
+  die       deaths_v3 d3.rock (C1, C10): struck, he totters back and sits down hard, rolls back onto his
+            shoulders with his boots in the air, rocks forward and settles reclined, the cap over one eye
   attack_b  POINTED FLAT SHOT: swings the pistol out level at arm's length, sights along it (the
             held extreme, holdLoop), fires a flat flare (flash forward), the kick flips his wrist up,
             then he points at the target with the far arm and shouts
@@ -31,6 +34,8 @@ measured): the jacket's back (r 7.5), the near armband, the cap, the breeches, a
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -159,6 +164,7 @@ def build(rig):
     H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _jacket_detail(rig):
@@ -177,6 +183,16 @@ def _jacket_detail(rig):
     for s_, y in (("r", -I.LEG_Y), ("l", I.LEG_Y)):
         g = Geo().lathe([(3.85, 0), (4.05, 0.6), (4.05, 1.4), (3.8, 2.0)], (0.75, y, 8.6), (0.8, y, 10.6), segs=16)
         rig.part(f"shin_{s_}", g, I.LEATHER_DK if s_ == "r" else "#4A3A33", outline=0.4)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
+    on the crown of the peaked cap, above the badge; the ace's scarf knotted at the near side of the collar, so its
+    ends stream back over his shoulder and clear of the binoculars."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 7.5, 4, "medal", team=True)
+    rig.mark_spot("crest", "hat", (3.0, -2.0, 65.0), 14.5, 7, "goggles")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -203,26 +219,22 @@ LOOK = (10.0, 60.0)              # far arm: binoculars up at the eyes
 DOWN = (-95.0, -70.0)            # far arm: binoculars lowered
 STANCE = merge(near(*IDLE_R), far(*LOOK))
 
-IDLE_MS = 150
-# 8 unique idle poses in 1200 ms (as shipped) = two breaths: 0-2 binoculars at the eyes, 3
-# lowering, 4-6 lowered (he scans, head turning, a blink on 5), 7 raising again
-BINO = [1.0, 1.0, 1.0, 0.45, 0.0, 0.0, 0.0, 0.5]
-
-
 def _idle(f):
-    c, lag = I.idle_wave([0, 1, 2, 3, 3, 2, 1, 0][f])
-    a, fo, w = IDLE_R
-    k = BINO[f]
-    la = DOWN[0] + (LOOK[0] - DOWN[0]) * k
-    lf = DOWN[1] + (LOOK[1] - DOWN[1]) * k
-    look = [0, 0, 0, -2, -5, 3, 6, 0][f]
-    pose = merge(I.idle_body([0, 1, 2, 3, 3, 2, 1, 0][f]), near(a + 2 * lag, fo + 3 * lag, w + 3 * lag),
-                 far(la + 1.5 * lag, lf + 2 * lag, -4.0 * lag), {"head": {"r": look}, "mapcase": {"r": 2 * lag}})
-    if f == 5:
-        pose = merge(pose, F.expr("blink"))
-    if f in (4, 6):
-        pose = merge(pose, {"pupils": {"x": 0.6, "z": 0.4}})
-    return KI.ground_feet(RIG, pose, LEGS)
+    # item 57 C4 (moves.idle_v3): on the first breath he raises the binoculars to his eyes and holds them (keys 1-3),
+    # on the second he lowers them and scans the field, the head turning and the eyes following (keys 4-5); the
+    # pistol hand eases a beat behind the breath
+    k = [0.2, 0.7, 1.0, 1.0, 0.3, 0.0][f]
+    look = [0.0, 0.0, 0.0, -2.0, -5.0, 5.0][f]
+
+    def extra(ctx):
+        a, fo, w = IDLE_R
+        la = DOWN[0] + (LOOK[0] - DOWN[0]) * k
+        lf = DOWN[1] + (LOOK[1] - DOWN[1]) * k
+        return merge(near(a + 2 * ctx["lag"], fo + 3 * ctx["lag"], w + 3 * ctx["lag"]),
+                     far(la + 1.5 * ctx["lag"], lf + 2 * ctx["lag"], -4.0 * ctx["lag"]),
+                     {"head": {"r": look}, "mapcase": {"r": 2 * ctx["lag"]},
+                      "pupils": {"x": 0.6 if f >= 4 else 0.0, "z": 0.4 if f >= 4 else 0.0}})
+    return KI.ground_feet(RIG, M.idle_v3(f, {}, extra=extra, face_blink=F.expr("blink"), blink=5), LEGS)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
@@ -377,29 +389,41 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): knocked back, the cap lifts, the binoculars swing out on their strap
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "arm_l": {"r": 30 * a}, "fore_l": {"r": 16 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}}
+    return KI.ground_feet(RIG, K2.hit_v2(k, STANCE, extra=recoil), LEGS, keep_lift=4.0)
+
+
+# die (C1, C10; deaths_v3 "d3.rock", unused by the other Industrial troops): struck, his head snaps back, he totters
+# back and sits down hard (the contact step, dust), rolls back onto his shoulders with his boots in the air, rocks
+# forward again and settles reclined; the cap slides down over one eye, the binoculars swing out on their strap and
+# the flare pistol droops from his hand
+DIE_NAME = "d3.rock"
+DIE_CZ, DIE_LIE = 28.0, 11.0
 
 
 def _die(k):
-    # D3 dizzy sit: he spins in place, sits down hard, the cap slides down over one eye, the
-    # binoculars flop into his lap and the pistol droops
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(near(-60 + 40 * t, -30 + 10 * t, -40), far(-80 + 40 * t, -60 + 20 * t),
-                 M.die_d3(k, center_z=28.0, height=HEIGHT_LU), K.d3_sit(k), {
-                     "hat": {"r": -18 * t, "z": -2.5 * t, "x": 1.5 * t}})
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k <= 3:
-        pose = merge(pose, F.expr("spiral", "o"))
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
+    def extra(kk, ctx):
+        tip = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0][kk]
+        return merge(near(-60 + 20 * ctx["flail"], -30, -40), far(-80 + 30 * ctx["flail"], -60),
+                     {"hat": {"r": -18 * tip, "z": -2.5 * tip, "x": 1.5 * tip}})
+    pose = D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, lift=0.2,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("spiral", "o"), {"brow": {"z": 1.6}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
     return pose
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=163, puffs=3, spread=1.2, soft=True)]}
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():
@@ -412,16 +436,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(8)], [IDLE_MS] * 8, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ]
-    by = {c.name: c for c in cl}
-    assert by["idle"].total_ms() == 1200
-    cl += aimed_a + aimed_b
-    M.check_variants(M.check_contract([c for c in cl if c.name != "idle"], attack_ms=824, attack_impact_at=0.3532))
-    return cl
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+    ] + aimed_a + aimed_b
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=824, attack_impact_at=0.3532))

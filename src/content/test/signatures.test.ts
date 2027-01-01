@@ -27,8 +27,11 @@ import { LIVE_OVERLAYS, applyOverlays, overlaysUpTo, patchUnit, type SignatureOv
 import { skinList } from '../skins';
 import { cloneData, deepFreeze } from '../util';
 
-/** The live content hash on the day the switch was built (2026-12-08); `compile.test.ts` pins it too. */
-const LIVE_HASH = '7261ed9b';
+/**
+ * The live content hash on the day the switch was built (2026-12-08); `compile.test.ts` pins it too. Re-pinned for the A2.7
+ * reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; it was 7261ed9b).
+ */
+const LIVE_HASH = 'ae96420f';
 
 describe('the release switch (A18.17.13)', () => {
   it('is off: the live game plays no signature drop until the switch-on commit', () => {

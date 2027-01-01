@@ -45,8 +45,7 @@
       "overclock_engineer": "Engineer",
       "plasma_lancer": "Lance",
       "overload_android": "Overload",
-      "nova_thrower": "Sunball",
-      "asteroid_golem": "Golem"
+      "nova_thrower": "Sunball"
     },
     "clockLabel": "Match clock",
     "phase": {
@@ -56,16 +55,16 @@
       "ended": "Match over"
     },
     "emote": "Emotes",
-    "scouted": "Scouted ({n})",
-    "scoutedTitle": "Cards the AI has played",
-    "scoutedTitleOnline": "Cards they have played",
+    "scoutedTitle": "Enemy cards seen",
     "scoutedNone": "Nothing yet",
     "pause": "Pause",
     "resume": "Resume",
     "speedLabel": "Game speed",
     "speed": "{s}x",
     "goldRate": "+{n}/s",
-    "goldLabel": "{n} gold. Tap for income research",
+    "goldText": "{n} gold",
+    "speedTag": "{s}x",
+    "foeSeen": "Enemy cards seen ({n})",
     "cardLabel": "Train {name} for {cost} gold",
     "queued": "{n} queued",
     "armyFull": "Army full",
@@ -177,7 +176,8 @@
       "followShort": "Follow",
       "yourBase": "Your base",
       "theirBase": "Their base",
-      "map": "Battlefield map: tap or drag to look around"
+      "map": "Battlefield map: tap or drag to look around",
+      "tunnel": "Tunnel warning: an enemy is coming up at your gate"
     },
     "badge": {
       "base": "Your base is under attack",
@@ -204,7 +204,6 @@
       "strongVs": "Strong vs",
       "weakVs": "Weak vs"
     },
-    "lockedSlot": "A new card unlocks soon",
     "armyLabel": "Your units on the field",
     "key": {
       "space": "Space",
@@ -221,7 +220,8 @@
       "researching": "{name} · {s} s",
       "cancel": "Cancel",
       "cancelConfirm": "Tap again: {pct}% back",
-      "discount": "Behind: −{pct}%",
+      "discount": "Research costs {pct}% less while behind",
+      "discountTag": "−{pct}%",
       "saleShort": "−{pct}%",
       "discountHint": "You are behind, so research costs less.",
       "close": "Close the War Council",
@@ -252,7 +252,6 @@
       "foeResearching": "Their research: {name}, {s} s left",
       "foeTitle": "Their research"
     },
-    "scoutedShort": "Scouted",
     "foeRing": {
       "label": "Their {slot} power: {name}. {state}",
       "unknown": "Their {slot} power: not seen yet. {state}",
@@ -364,14 +363,13 @@
       "menu": "Menu",
       "menuTitle": "Live match",
       "menuSub": "No pause in live matches",
-      "mute": "Mute opponent",
       "settings": "Settings",
       "retreat": "Retreat",
       "retreatAsk": "Retreat?",
       "retreatBody": "Counts as a loss. No rewards.",
       "cancel": "Cancel",
-      "tempoLabel": "Speed {s}x. Ask {name} for another speed",
       "tempoTitle": "Ask for speed",
+      "speedNow": "Playing at {s}x speed",
       "tempoHint": "{name} must agree",
       "now": "Now",
       "asking": "{s}x?",

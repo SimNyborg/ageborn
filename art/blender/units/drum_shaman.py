@@ -9,7 +9,7 @@ drum squashes and a pale beat ring flares (the rock projectile spawns at `muzzle
 head, on the impact frame).
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    nods to his own rhythm with his eyes closed, the stick tapping
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths, eyes closed; nods and taps the drum on the second
   walk    walk v3 (ANIM_SPEC G2): a hunched trot with a side-to-side roll, the stick tapping the
           drum on every footfall
   attack_b  lifts the drum overhead and slams it down with both hands
@@ -17,7 +17,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           hands go high and come down in a big beat that bounces the stone off the skin (the
           projectile leaves the drum `muzzle` on impact; beat rings flare); his off hand puts
           a new stone on the drum at the end
-  hit     light;  die  D3 dizzy spin, then sits down hard with spiral eyes
+  hit     moves.hit_v2 light (C3): knocked back and down, never up
+  die     deaths_v3 "d3.rock" (C9, C10): sits down hard on his rump, rolls back over the drum with the feet in the
+          air, rocks a little way forward and sinks back to rest on his back, still hugging the drum; the stick flies off
 Details: a bone spiral painted on the drum shell, bead strings hanging off the drum, belt
 rattles, face kit eyes and mouths.
 """
@@ -28,6 +30,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art.anim import merge, squash
 from ageborn_art.geometry import Geo
 from ageborn_art.rigs_stone import CaveBody
@@ -244,6 +247,12 @@ def build(rig):
     rig.part("stick", g, HIDE)
     tip = (fr[0], fr[1] - 0.5, fr[2] + STICK)
     STICK_TIP = tip
+    # a loose copy for the death (hidden; centred on its joint, along +Z at r 0)
+    rig.joint("stick_loose", "root", (0.0, fr[1] - 0.5, 0.0), hidden=True)
+    g = Geo().capsule((0.0, fr[1] - 0.5, -STICK / 2.0), (0.0, fr[1] - 0.5, STICK / 2.0), 1.1, 1.0)
+    rig.part("stick_loose", g, BONE)
+    g = Geo().blob((0.0, fr[1] - 0.5, STICK / 2.0 + 2.0), (3.0, 3.0, 3.2), p=2.2)
+    rig.part("stick_loose", g, HIDE)
     # team-dyed forearm wraps and a team sash across the belly
     for side, y in (("r", -11.6), ("l", 11.6)):
         g = Geo().capsule((2.6, y, 23.6), (3.2, y, 20.8), 4.0, 3.9)
@@ -308,14 +317,17 @@ def stance():
 
 
 def _idle(f):
-    # nods to his own rhythm with his eyes closed; the stick taps on beats 0 and 4
-    tap = [1.0, 0.0, -0.4, 0.2, 1.0, 0.0, -0.4, 0.2][f]
+    # item 57 C4: eyes closed through the breath; on the second breath he lifts the stick (key 3) and taps the drum
+    # (key 4), the beads jumping a key late
+    tap = [0.0, 0.0, 0.2, -0.5, 1.0, 0.3][f]
+    lag = [0.0, 0.0, 0.0, 0.2, -0.4, 1.0][f]
 
     def extra(ctx):
-        return {"arm_r": {"r": -6 * tap}, "stick": {"r": -8 * tap},
-                "head": {"r": -5 * tap}, "torso": {"rz": 3 * ctx["sh"]}, "beads": {"r": 4 * tap}}
-    pose = M.idle_v2(f, stance(), extra=extra)
-    if f in (1, 2, 3, 5, 6):
+        return {"arm_r": {"r": -7 * tap}, "stick": {"r": -10 * tap},
+                "head": {"r": -4 * tap}, "torso": {"rz": 3 * ctx["sh"]}, "beads": {"r": 5 * lag},
+                "beard": {"r": 3 * lag}}
+    pose = M.idle_v3(f, stance(), extra=extra)
+    if f != 3:                       # eyes closed to the rhythm; open as he lifts the stick
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -465,40 +477,70 @@ def _attack_b():
 def _hit(k):
     def recoil(a):
         return {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -22 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "stick": {"r": 20 * a}, "arm_l": {"r": 26 * a},
+                "thigh_r": {"r": 14 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
+                "arm_r": {"r": 18 * a}, "stick": {"r": 18 * a}, "arm_l": {"r": 22 * a},
                 "brow": {"z": 1.4 * max(a, 0)}, "beard": {"r": 10 * a}}
-    return M.hit_light(k, stance(), recoil, face_hurt=F.expr("squeeze", "o"))
+    return M.hit_v2(k, "light", stance(), recoil, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.rock". The hunched old man sits down hard on his rump, rolls back over the drum (his
+# round middle) with the feet in the air, rocks a little way forward and sinks back onto his back, both arms round the drum; the
+# stick leaves his fist as he rolls and falls on its own arc. Not the Bolas Thrower's wobble-and-sit: no wobble, a
+# roll and a rock instead of a slump. The rock decays (R5 review): he rolls onto his shoulders, rocks a little way
+# forward and sinks back to rest on his back, his weight on the ground, rather than sitting back up unsupported
+DIE_NAME = "d3.rock"
+DIE_OVER = {6: dict(r=50.0, q=0.02), 7: dict(r=61.0, q=-0.03)}
+DIE_CZ = 24.0
+# his back is long and his cloak hangs below the seat, not the Friar's ball: settle each rolled pose onto the ground
+# (measured: the lowest point of the body per pose, 0 = on the ground)
+DIE_DZ = [0.0, 0.0, 0.0, 2.0, -2.0, -5.6, -1.6, -2.0]
+DIE_TEMPO = D3.M.tempo_for(SLUG, "die", DIE_NAME)
+STICK_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-32.0, 30.5), v0=(-40.0, 60.0), floor_z=2.6,
+                          r0=140.0, spin_dps=-300.0, g=1500.0, bounce=0.18, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    sit = [0.0, 0.0, 0.0, 0.2, 1.0, 0.9, 1.0, 1.0, 1.0, 1.0][k]
-    flail = [0.3, 0.8, 1.0, 0.8, 0.3, 0.2, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(stance(), M.die_d3(k, center_z=26.0, height=HEIGHT_LU), {
-        # a hard sit that changes the silhouette at game size: lower, leaning back, legs
-        # out in front, arms flopped wide, the head lolling
-        "hips": {"z": -13.0 * sit},
-        "thigh_r": {"r": 85 * sit}, "shin_r": {"r": -35 * sit},
-        "thigh_l": {"r": 80 * sit}, "shin_l": {"r": -30 * sit},
-        "torso": {"r": 28 * sit + 8 * flail}, "head": {"r": 10 * flail - 16 * sit, "rx": 14 * sit},
-        "arm_r": {"r": 70 * flail + 30 * sit}, "stick": {"r": 40 * flail + 30 * sit},
-        "arm_l": {"r": 90 * flail + 45 * sit}, "drum": {"r": -20 * sit},
-        "stone": {"hide": True},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue" if k >= 4 else "o"))
-    return pose
+    def extra(kk, ctx):
+        sit = ctx["sit"]
+        roll = max(0.0, D3.pose(DIE_NAME, kk, DIE_OVER)["r"] - 10.0) / 52.0
+        out = {
+            # the knees ride up as he rolls (legs out straight would widen the sheet past its budget)
+            "thigh_r": {"r": 46.0 * roll}, "shin_r": {"r": -64.0 * roll},
+            "thigh_l": {"r": 46.0 * roll}, "shin_l": {"r": -64.0 * roll},
+            "drum": {"r": -14 * sit}, "stone": {"hide": True},
+            "beard": {"r": 18 * ctx["flail"] - 10 * roll}, "beads": {"r": 20 * ctx["flail"]},
+            "stick": {"r": 30 * ctx["flail"]}, "body": {"z": DIE_DZ[kk]},
+        }
+        out = merge(out, off_arm(-40 + 30 * sit, -10 + 40 * sit))      # the far arm hugs the drum
+        if STICK_FALL[kk] is not None:
+            x, z, r = STICK_FALL[kk]
+            out = merge(out, {"stick": {"hide": True}, "stick_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    base = {j: v for j, v in stance().items() if j not in ("arm_l", "fore_l")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_l", "fore_l"), over=DIE_OVER,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.4}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=37, puffs=3, spread=1.2, soft=True)]}
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                    over=DIE_OVER)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

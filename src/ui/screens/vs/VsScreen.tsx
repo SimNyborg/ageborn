@@ -1,8 +1,14 @@
 /**
  * VS (A9 #4): your card against the AI General's card for 2 s, skippable. Discloses everything the
- * honesty rules ask for (A7.1): the AI badge and "AI General", tier, levels ("Plan Lv 3.4 vs Lv 3"),
- * format, the personality line, Daily Challenge modifiers, warm-up (A6.3) and boss or training
- * disclosures (A7.4). Then the app starts the battle.
+ * honesty rules ask for (A7.1): the AI badge and "AI General", tier and levels ("Average level 3.4" against
+ * "Tier III · Level 4"), mode and format in one pill, the personality line, Daily Challenge modifiers, warm-up
+ * (A6.3) and boss or training disclosures (A7.4). Then the app starts the battle.
+ *
+ * Item 61 (owner 2026-12-27: as simple as possible): text lines only, VS has no controls. The timed wars' crumble
+ * banner is gone (the battle's clock schedule and the Siege call carry the rule; Last Base Standing keeps its row),
+ * mode and length share one pill, the AI's tier and level share one, and "Plan Lv" reads "Average level". The AI's
+ * level shows on every AI VS but the training matches (no level on either side there); where an arena level applies (Ladder vs AI, Quick Battle) a level that differs from the
+ * arena's says by how much (owner item 58 Q3: "may differ ... by up to two levels, always shown on VS").
  *
  * The ranked Ladder from Home's Battle (owner decision 2026-10-07): the opponent is the online player
  * the simulated search found (`side.online`), so their card mirrors yours: banner, avatar, name, the
@@ -15,7 +21,8 @@
  */
 import './vs.css';
 import { modifierDescKey, modifierNameKey } from '@/content/keys';
-import type { AgeId } from '@/contracts';
+import type { AgeId, CardId, OpponentSpec } from '@/contracts';
+import { DEPTH_B_LIVE } from '@/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { RankSeat } from '../../components/ranks/RankBadge';
@@ -24,7 +31,8 @@ import { onlineFrame, onlineRank, rankLabel, rankProgress, ranksOn } from '../mo
 import { BannerArt } from '../../components/avatar/ProfileArt';
 import { AiBadge, Pill } from '../../components/Chips';
 import { BackdropLook, LookFlags } from '../../components/cosmeticArt';
-import { formatDec, formatInt, tierNumeral } from '../../components/format';
+import { formatDec, formatInt, tierLabel } from '../../components/format';
+import type { Translate } from '../../components/kit';
 import { CrownIcon, SignalIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
@@ -34,6 +42,7 @@ import { SkinnedBase } from '../home/skinnedBase';
 import { equippedOf, findItem, owns } from '../model/cosmetics';
 import { generalOf, onlineOf, opponentName, personalityOf } from '../model/opponent';
 import { activePlan, formatAges, formatName, planAvgLevel } from '../model/plan';
+import { arenaOf } from '../model/progress';
 import { featureOpen, levelNameKey } from '../model/warPath';
 import { minutesText } from '../model/homeMode';
 import { loadMoment } from '../result/victory/MomentSlot';
@@ -94,10 +103,60 @@ function lastBaseRow(steps: readonly { atMs: number; crumbleBpPerSec: number }[]
   return t('ui.vs.lastRow', { every, from: clock(steps[0]?.atMs ?? 0), crumble: clock(crumble?.atMs ?? 0) });
 }
 
-/** "Siege from 6:30: the side fighting in its own half crumbles" (the timed Siege rope, A2.10.2). */
-function ropeRow(steps: readonly { atMs: number }[], t: (k: string, p?: Record<string, string | number>) => string): string {
-  const ms = steps[0]?.atMs ?? 0;
-  return t('ui.vs.ropeRow', { from: `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}` });
+/**
+ * The AI's level line (item 61; owner item 58 Q3): "Tier III · Level 4", "Level 1" for a scripted General (no tier),
+ * and where an arena level applies, the gap when the level differs from it ("Tier III · Level 5 · 1 above the arena").
+ * `arenaLevel` is null where no arena level applies (Conquest, the Daily, War Path, a picked Skirmish, the tutorial).
+ */
+export function aiLevelLine(t: Translate, tier: string | null, level: number, arenaLevel: number | null): string {
+  const d = arenaLevel === null ? 0 : level - arenaLevel;
+  if (d === 0) return tier === null ? t('ui.vs.levelN', { n: level }) : t('ui.vs.tierLevel', { tier, n: level });
+  const gap = Math.abs(d);
+  const key = d > 0 ? (gap === 1 ? 'ui.vs.levelAboveOne' : 'ui.vs.levelAbove') : gap === 1 ? 'ui.vs.levelBelowOne' : 'ui.vs.levelBelow';
+  const line = t(key, { n: level, d: gap });
+  return tier === null ? line : t('ui.vs.tierGap', { tier, level: line });
+}
+
+/**
+ * A found player's level line (item 55 design-1; item 58 change 3 step 6): "Average level 5.4", and where the level
+ * step put its cards above the arena's level, the gap in the AI card's words ("1 above the arena"), shown after a
+ * " · " or, where the card's half is narrow, on its own line (level-step round 1). The gap is the true mean's,
+ * rounded, so it never contradicts the decimal beside it; `arenaLevel` null names none. Only a gap upward is named
+ * (item 58 3.3: "a bot whose cards are above the arena's level").
+ */
+export function foundLevelParts(t: Translate, mean: number, arenaLevel: number | null, locale: string): { level: string; gap: string | null } {
+  const level = t('ui.vs.avgLevel', { n: formatDec(mean, 1, locale) });
+  const d = arenaLevel === null ? 0 : Math.round(mean - arenaLevel);
+  if (d <= 0) return { level, gap: null };
+  return { level, gap: d === 1 ? t('ui.vs.gapAboveOne') : t('ui.vs.gapAbove', { d }) };
+}
+
+/** The found player's level pill: the level, and the gap in its own span (its separator hides when it wraps). */
+function FoundLevel(p: { level: string; gap: string | null }) {
+  return (
+    <span class={`vs__level${p.gap ? ' vs__level--gap' : ''}`} data-testid="vs-foe-level">
+      <span class="vs__level-n">{p.level}</span>
+      {p.gap ? (
+        <span class="vs__gap" data-testid="vs-foe-gap">
+          <span class="vs__gap-sep" aria-hidden="true">
+            {' · '}
+          </span>
+          {p.gap}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * The true mean card level of an opponent's plan over the war's ages (item 55 design-1): the levels it plays,
+ * the same way the player's own card counts its cards (troops and turrets). A found player's cards spread around
+ * its level, so the mean is rarely whole; with no cards, the spec's level.
+ */
+export function opponentPlanLevel(o: OpponentSpec, ages: readonly AgeId[]): number {
+  const cards = ages.flatMap((a) => [...(o.side.loadouts[a]?.units ?? []), ...(o.side.loadouts[a]?.turrets ?? [])]).filter((c): c is CardId => c !== null);
+  if (cards.length === 0) return o.level;
+  return cards.reduce((n, c) => n + (o.side.levels[c] ?? o.level), 0) / cards.length;
 }
 
 /** Mode chips; the Tutorial format already reads "Training", so it has none. */
@@ -162,6 +221,16 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
   const std = o.standardLevels === true;
   const avg = std ? o.level : planAvgLevel(s, content, plan, formatAges(content, o.format));
   const name = opponentName(o, content, t);
+  // Item 61: the arena's bot level, where one sets the AI's level (Ladder vs AI, Quick Battle; A6.8 "bot level follows
+  // the arena"). Standard levels put every card at one level, so there is no gap to name.
+  const arenaApplies = !std && ((request.mode === 'ladder' && !online) || (request.mode === 'skirmish' && request.quick === true));
+  const arenaLevel = arenaApplies ? arenaOf(s, content).botLevel : null;
+  // Item 58 step 6 (behind DEPTH_B_LIVE): the level step may lift a found player's cards above the arena's level, and
+  // its card then names the gap as the AI card does (a labelled AI's gap is already in `aiLevelLine`).
+  const foundArenaLevel = DEPTH_B_LIVE && online && request.mode === 'ladder' ? arenaOf(s, content).botLevel : null;
+  const modeName = request.mode === 'tutorial' ? null : t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode]);
+  const wpDef = request.mode === 'warPath' ? content.warPath.levels[request.level] : undefined;
+  const wpLevel = request.mode === 'warPath' && wpDef ? t('ui.vs.level', { n: wpDef.index, name: t(levelNameKey(request.level)) }) : null;
   // A18.9.4: both sides' flags, in their team colours (only owned items for the player)
   const teams = hudTeamColors(s.settings.teamPreset, 0);
   const hex = (c: string) => Number.parseInt(c.replace('#', ''), 16);
@@ -235,9 +304,14 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             )}
           </span>
           <span class="vs__name">{s.profile.name}</span>
+          {myRank ? (
+            <span class="vs__rank" data-testid="vs-rank-name-me">
+              {t(myRank.nameKey)}
+            </span>
+          ) : null}
           {/* 2.6: trophies only once the Ladder is open; no plan level in the scripted first matches. */}
           {featureOpen(s, content, 'ladder') ? (
-            <span class="vs__row">
+            <span class="vs__row vs__row--stat">
               <TrophyIcon size={20} />
               {formatInt(s.trophies.current, locale)}
               {online ? (
@@ -249,7 +323,7 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           ) : null}
           {tutorial ? null : (
             <span class="vs__level" data-testid="vs-plan-level">
-              {avg === null ? t('ui.vs.planLevelNone') : t('ui.vs.planLevel', { n: formatDec(avg, 1, locale) })}
+              {avg === null ? t('ui.vs.avgLevelNone') : t('ui.vs.avgLevel', { n: formatDec(avg, 1, locale) })}
             </span>
           )}
           {eq ? <LookFlags baseFlag={mine(eq.baseFlag)} nationalFlag={mine(eq.nationalFlag)} team={hex(teams.me)} testid="vs-flags-me" still={s.settings.reduceMotion} large /> : null}
@@ -278,17 +352,21 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             </span>
             <PlayerChip />
             <span class="vs__name">{name}</span>
-            <span class="vs__row">
+            {foeRank ? (
+              <span class="vs__rank" data-testid="vs-rank-name-foe">
+                {t(foeRank.nameKey)}
+              </span>
+            ) : null}
+            <span class="vs__row vs__row--stat">
               <TrophyIcon size={20} />
               {formatInt(online.trophies, locale)}
-              <span class="vs__arena">{t('ui.home.arenaN', { n: online.arena })}</span>
+              <span class={`vs__arena${foeRank ? ' vs__arena--ranked' : ''}`}>{t('ui.home.arenaN', { n: online.arena })}</span>
               <span class="vs__bars" title={t('ui.online.vs.connection', { n: online.bars })} data-testid="vs-bars-foe">
                 <SignalIcon size={18} bars={online.bars} />
               </span>
             </span>
-            <span class="vs__level" data-testid="vs-foe-level">
-              {t('ui.vs.planLevel', { n: formatInt(o.level, locale) })}
-            </span>
+            {/* Item 55 design-1: the true mean of the levels it plays, one decimal like yours; item 58: any lift. */}
+            <FoundLevel {...foundLevelParts(t, opponentPlanLevel(o, formatAges(content, o.format)), foundArenaLevel, locale)} />
             {foeLook ? <LookFlags baseFlag={foeLook.baseFlag} nationalFlag={foeLook.nationalFlag} team={hex(teams.foe)} testid="vs-flags-foe" still={s.settings.reduceMotion} large /> : null}
           </div>
         ) : (
@@ -299,17 +377,30 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <AiBadge general />
             <span class="vs__name">{name}</span>
             <span class="vs__row">
-              {general?.scripted ? null : <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</Pill>}
+              {/* Item 61: tier and level in one plate, on every AI VS but the training matches (owner item 58 Q3), with the gap
+                  to the arena's level; the training matches show no level on either side, before levels are taught */}
               {tutorial ? null : (
                 <span class="vs__level" data-testid="vs-ai-level">
-                  {t('ui.vs.aiLevel', { n: o.level })}
+                  {aiLevelLine(t, general?.scripted ? null : tierLabel(o.tier, t), o.level, arenaLevel)}
                 </span>
               )}
+              {/* Release review F7: the epithet wraps to its own line under the chips, or sits beside them where
+                  the screen is short (phones), so it shows at every size without making the card taller. */}
+              {persona ? (
+                <span class="vs__personality" data-testid="vs-personality">
+                  {t(persona.personalityKey)}
+                </span>
+              ) : null}
             </span>
-            {persona ? <span class="vs__personality">{t(persona.personalityKey)}</span> : null}
             {general ? (
               <q class="vs__line" data-testid="vs-line">
                 {t(general.lineKey)}
+              </q>
+            ) : null}
+            {/* Item 15 7.1: a boss's own quote (Lady Angler's "Ah, a nibble."), quieter than the VS line. */}
+            {general?.quoteKey ? (
+              <q class="vs__quote" data-testid="vs-quote">
+                {t(general.quoteKey)}
               </q>
             ) : null}
             <span class="vs__rules">{t('ui.ai.sameRules')}</span>
@@ -320,23 +411,21 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
       <VsShield label={t('ui.vs.vs')} />
       <footer class="vs__strip">
         <div class="vs__chips">
-          {request.mode === 'tutorial' ? null : (
-            <Pill tone="blue">{t(online ? 'ui.vs.mode.ranked' : request.mode === 'skirmish' && request.quick ? 'ui.vs.mode.quick' : MODE_KEYS[request.mode])}</Pill>
+          {/* Item 61: mode and length in one pill ("Ranked · Short War"; War Path: "War Path · Level 3 · name") */}
+          {wpLevel ? (
+            <Pill tone="gold" testid="vs-level">
+              {t('ui.vs.matchPill', { mode: modeName ?? '', length: wpLevel })}
+            </Pill>
+          ) : (
+            <Pill tone="gold" testid="vs-format">
+              {modeName === null ? formatName(content, t, o.format) : t('ui.vs.matchPill', { mode: modeName, length: formatName(content, t, o.format) })}
+            </Pill>
           )}
           {request.mode === 'daily' && request.board ? (
             <Pill tone="green" icon={<CrownIcon size={14} />} testid="vs-board">
               {t('ui.board.chip')}
             </Pill>
           ) : null}
-          {request.mode === 'warPath' && content.warPath.levels[request.level] ? (
-            <Pill tone="gold" testid="vs-level">
-              {t('ui.vs.level', { n: content.warPath.levels[request.level]!.index, name: t(levelNameKey(request.level)) })}
-            </Pill>
-          ) : (
-            <Pill tone="gold" testid="vs-format">
-              {formatName(content, t, o.format)}
-            </Pill>
-          )}
           {std ? (
             <Pill tone="green" testid="vs-standard">
               {t('ui.vs.standardLevels', { n: o.level })}
@@ -350,10 +439,6 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
           {content.formats[o.format]?.escalation && content.formats[o.format]?.finalBellMs === null ? (
             <span class="vs__mod" data-testid="vs-last">
               <b>{t('ui.lastBase.title')}</b> {lastBaseRow(content.formats[o.format]!.escalation!, t)}
-            </span>
-          ) : content.formats[o.format]?.escalation ? (
-            <span class="vs__mod" data-testid="vs-rope">
-              <b>{t('ui.vs.ropeTitle')}</b> {ropeRow(content.formats[o.format]!.escalation!, t)}
             </span>
           ) : null}
           {o.modifiers.map((m) => (

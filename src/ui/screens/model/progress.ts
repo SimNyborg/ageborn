@@ -25,14 +25,6 @@ export function nextArena(save: SaveDoc, content: Content): ArenaDef | null {
  */
 export const WAR_PLAN_UNLOCK_MATCHES = 1;
 
-/** `SaveDoc.tutorial.step` while onboarding match 2 (vs Pip) is next; it starts from Home's Battle. */
-export const MATCH2_STEP = 2;
-
-/** True while the next battle is onboarding match 2, suggested by Home's Battle button. */
-export function match2Next(save: SaveDoc): boolean {
-  return save.tutorial.step === MATCH2_STEP;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Difficulty (owner feedback 2026-09-28): Quick Battle and Skirmish pick Easy..Legendary
 // ---------------------------------------------------------------------------------------------

@@ -2,9 +2,9 @@
  "frames": {
   "spark_scientist_idle_00": {
    "frame": {
-    "x": 1351,
+    "x": 1207,
     "y": 2,
-    "w": 121,
+    "w": 122,
     "h": 174
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 185,
     "y": 184,
-    "w": 121,
+    "w": 122,
     "h": 174
    },
    "sourceSize": {
@@ -26,18 +26,18 @@
   },
   "spark_scientist_idle_00_team": {
    "frame": {
-    "x": 2546,
-    "y": 2,
-    "w": 90,
-    "h": 103
+    "x": 2341,
+    "y": 110,
+    "w": 89,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
+    "x": 178,
     "y": 230,
-    "w": 90,
-    "h": 103
+    "w": 89,
+    "h": 104
    },
    "sourceSize": {
     "w": 506,
@@ -50,18 +50,18 @@
   },
   "spark_scientist_idle_01": {
    "frame": {
-    "x": 1086,
+    "x": 821,
     "y": 2,
     "w": 120,
-    "h": 176
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 181,
+    "x": 185,
+    "y": 179,
     "w": 120,
-    "h": 176
+    "h": 177
    },
    "sourceSize": {
     "w": 506,
@@ -74,18 +74,18 @@
   },
   "spark_scientist_idle_01_team": {
    "frame": {
-    "x": 527,
-    "y": 373,
-    "w": 91,
-    "h": 110
+    "x": 2349,
+    "y": 2,
+    "w": 89,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 222,
-    "w": 91,
-    "h": 110
+    "x": 177,
+    "y": 226,
+    "w": 89,
+    "h": 104
    },
    "sourceSize": {
     "w": 506,
@@ -98,18 +98,18 @@
   },
   "spark_scientist_idle_02": {
    "frame": {
-    "x": 527,
-    "y": 188,
-    "w": 119,
-    "h": 181
+    "x": 148,
+    "y": 2,
+    "w": 118,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 174,
-    "w": 119,
-    "h": 181
+    "x": 186,
+    "y": 171,
+    "w": 118,
+    "h": 183
    },
    "sourceSize": {
     "w": 506,
@@ -122,18 +122,18 @@
   },
   "spark_scientist_idle_02_team": {
    "frame": {
-    "x": 1505,
-    "y": 357,
-    "w": 88,
-    "h": 127
+    "x": 2353,
+    "y": 218,
+    "w": 87,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 201,
-    "w": 88,
-    "h": 127
+    "x": 177,
+    "y": 221,
+    "w": 87,
+    "h": 104
    },
    "sourceSize": {
     "w": 506,
@@ -146,18 +146,18 @@
   },
   "spark_scientist_idle_03": {
    "frame": {
-    "x": 251,
-    "y": 203,
-    "w": 120,
-    "h": 185
+    "x": 695,
+    "y": 2,
+    "w": 122,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 187,
-    "y": 170,
-    "w": 120,
-    "h": 185
+    "y": 178,
+    "w": 122,
+    "h": 178
    },
    "sourceSize": {
     "w": 506,
@@ -170,18 +170,18 @@
   },
   "spark_scientist_idle_03_team": {
    "frame": {
-    "x": 1414,
-    "y": 358,
-    "w": 87,
-    "h": 128
+    "x": 2535,
+    "y": 109,
+    "w": 93,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 178,
-    "y": 199,
-    "w": 87,
-    "h": 128
+    "y": 226,
+    "w": 93,
+    "h": 102
    },
    "sourceSize": {
     "w": 506,
@@ -194,18 +194,18 @@
   },
   "spark_scientist_idle_04": {
    "frame": {
-    "x": 495,
-    "y": 2,
-    "w": 121,
-    "h": 182
+    "x": 98,
+    "y": 227,
+    "w": 123,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 173,
-    "w": 121,
-    "h": 182
+    "x": 187,
+    "y": 171,
+    "w": 123,
+    "h": 184
    },
    "sourceSize": {
     "w": 506,
@@ -218,18 +218,18 @@
   },
   "spark_scientist_idle_04_team": {
    "frame": {
-    "x": 811,
-    "y": 369,
-    "w": 92,
-    "h": 106
+    "x": 2259,
+    "y": 379,
+    "w": 98,
+    "h": 103
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 222,
-    "w": 92,
-    "h": 106
+    "x": 179,
+    "y": 223,
+    "w": 98,
+    "h": 103
    },
    "sourceSize": {
     "w": 506,
@@ -242,18 +242,18 @@
   },
   "spark_scientist_idle_05": {
    "frame": {
-    "x": 1060,
-    "y": 183,
-    "w": 121,
-    "h": 177
+    "x": 1081,
+    "y": 2,
+    "w": 122,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 185,
-    "y": 180,
-    "w": 121,
-    "h": 177
+    "x": 187,
+    "y": 182,
+    "w": 122,
+    "h": 175
    },
    "sourceSize": {
     "w": 506,
@@ -266,17 +266,17 @@
   },
   "spark_scientist_idle_05_team": {
    "frame": {
-    "x": 2455,
-    "y": 271,
-    "w": 90,
+    "x": 2243,
+    "y": 163,
+    "w": 94,
     "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
-    "y": 228,
-    "w": 90,
+    "x": 179,
+    "y": 229,
+    "w": 94,
     "h": 104
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "spark_scientist_walk_00": {
    "frame": {
-    "x": 1607,
-    "y": 2,
+    "x": 1495,
+    "y": 177,
     "w": 139,
     "h": 169
    },
@@ -314,7 +314,7 @@
   },
   "spark_scientist_walk_00_team": {
    "frame": {
-    "x": 2446,
+    "x": 2442,
     "y": 2,
     "w": 96,
     "h": 103
@@ -338,8 +338,8 @@
   },
   "spark_scientist_walk_01": {
    "frame": {
-    "x": 2077,
-    "y": 2,
+    "x": 1965,
+    "y": 169,
     "w": 135,
     "h": 162
    },
@@ -362,8 +362,8 @@
   },
   "spark_scientist_walk_01_team": {
    "frame": {
-    "x": 2953,
-    "y": 104,
+    "x": 2737,
+    "y": 106,
     "w": 90,
     "h": 98
    },
@@ -386,8 +386,8 @@
   },
   "spark_scientist_walk_02": {
    "frame": {
-    "x": 1210,
-    "y": 2,
+    "x": 1182,
+    "y": 181,
     "w": 137,
     "h": 174
    },
@@ -410,8 +410,8 @@
   },
   "spark_scientist_walk_02_team": {
    "frame": {
-    "x": 2343,
-    "y": 163,
+    "x": 1130,
+    "y": 360,
     "w": 89,
     "h": 105
    },
@@ -434,7 +434,7 @@
   },
   "spark_scientist_walk_03": {
    "frame": {
-    "x": 650,
+    "x": 341,
     "y": 186,
     "w": 142,
     "h": 180
@@ -458,8 +458,8 @@
   },
   "spark_scientist_walk_03_team": {
    "frame": {
-    "x": 2549,
-    "y": 216,
+    "x": 2542,
+    "y": 2,
     "w": 93,
     "h": 102
    },
@@ -482,8 +482,8 @@
   },
   "spark_scientist_walk_04": {
    "frame": {
-    "x": 1926,
-    "y": 2,
+    "x": 1814,
+    "y": 172,
     "w": 147,
     "h": 165
    },
@@ -506,8 +506,8 @@
   },
   "spark_scientist_walk_04_team": {
    "frame": {
-    "x": 2756,
-    "y": 2,
+    "x": 2456,
+    "y": 323,
     "w": 96,
     "h": 100
    },
@@ -530,8 +530,8 @@
   },
   "spark_scientist_walk_05": {
    "frame": {
-    "x": 2225,
-    "y": 322,
+    "x": 2104,
+    "y": 163,
     "w": 135,
     "h": 154
    },
@@ -554,8 +554,8 @@
   },
   "spark_scientist_walk_05_team": {
    "frame": {
-    "x": 2777,
-    "y": 319,
+    "x": 2931,
+    "y": 98,
     "w": 87,
     "h": 91
    },
@@ -578,8 +578,8 @@
   },
   "spark_scientist_walk_06": {
    "frame": {
-    "x": 1919,
-    "y": 174,
+    "x": 1757,
+    "y": 2,
     "w": 123,
     "h": 166
    },
@@ -602,8 +602,8 @@
   },
   "spark_scientist_walk_06_team": {
    "frame": {
-    "x": 2364,
-    "y": 381,
+    "x": 2251,
+    "y": 2,
     "w": 94,
     "h": 104
    },
@@ -626,8 +626,8 @@
   },
   "spark_scientist_walk_07": {
    "frame": {
-    "x": 1185,
-    "y": 182,
+    "x": 945,
+    "y": 2,
     "w": 132,
     "h": 175
    },
@@ -650,8 +650,8 @@
   },
   "spark_scientist_walk_07_team": {
    "frame": {
-    "x": 2436,
-    "y": 163,
+    "x": 2158,
+    "y": 321,
     "w": 97,
     "h": 104
    },
@@ -674,8 +674,8 @@
   },
   "spark_scientist_attack_00": {
    "frame": {
-    "x": 926,
-    "y": 2,
+    "x": 751,
+    "y": 184,
     "w": 156,
     "h": 177
    },
@@ -698,8 +698,8 @@
   },
   "spark_scientist_attack_00_team": {
    "frame": {
-    "x": 2462,
-    "y": 379,
+    "x": 2434,
+    "y": 110,
     "w": 97,
     "h": 103
    },
@@ -722,7 +722,7 @@
   },
   "spark_scientist_attack_01": {
    "frame": {
-    "x": 1454,
+    "x": 1323,
     "y": 180,
     "w": 168,
     "h": 173
@@ -746,8 +746,8 @@
   },
   "spark_scientist_attack_01_team": {
    "frame": {
-    "x": 2563,
-    "y": 322,
+    "x": 2632,
+    "y": 108,
     "w": 101,
     "h": 101
    },
@@ -770,8 +770,8 @@
   },
   "spark_scientist_attack_02": {
    "frame": {
-    "x": 1743,
-    "y": 175,
+    "x": 1581,
+    "y": 2,
     "w": 172,
     "h": 168
    },
@@ -794,8 +794,8 @@
   },
   "spark_scientist_attack_02_team": {
    "frame": {
-    "x": 2834,
-    "y": 106,
+    "x": 2657,
+    "y": 213,
     "w": 103,
     "h": 99
    },
@@ -818,8 +818,8 @@
   },
   "spark_scientist_attack_03": {
    "frame": {
-    "x": 1750,
-    "y": 2,
+    "x": 1638,
+    "y": 174,
     "w": 172,
     "h": 168
    },
@@ -842,8 +842,8 @@
   },
   "spark_scientist_attack_03_team": {
    "frame": {
-    "x": 2728,
-    "y": 107,
+    "x": 2735,
+    "y": 2,
     "w": 102,
     "h": 100
    },
@@ -866,7 +866,7 @@
   },
   "spark_scientist_attack_04": {
    "frame": {
-    "x": 620,
+    "x": 270,
     "y": 2,
     "w": 177,
     "h": 180
@@ -890,8 +890,8 @@
   },
   "spark_scientist_attack_04_team": {
    "frame": {
-    "x": 622,
-    "y": 373,
+    "x": 341,
+    "y": 370,
     "w": 93,
     "h": 109
    },
@@ -914,8 +914,8 @@
   },
   "spark_scientist_attack_05": {
    "frame": {
-    "x": 2046,
-    "y": 171,
+    "x": 1884,
+    "y": 2,
     "w": 175,
     "h": 163
    },
@@ -938,8 +938,8 @@
   },
   "spark_scientist_attack_05_team": {
    "frame": {
-    "x": 2941,
-    "y": 206,
+    "x": 2764,
+    "y": 208,
     "w": 94,
     "h": 97
    },
@@ -963,7 +963,7 @@
   "spark_scientist_attack_06": {
    "frame": {
     "x": 2,
-    "y": 264,
+    "y": 2,
     "w": 142,
     "h": 221
    },
@@ -986,8 +986,8 @@
   },
   "spark_scientist_attack_06_team": {
    "frame": {
-    "x": 1185,
-    "y": 361,
+    "x": 1323,
+    "y": 357,
     "w": 86,
     "h": 125
    },
@@ -1010,8 +1010,8 @@
   },
   "spark_scientist_attack_07": {
    "frame": {
-    "x": 131,
-    "y": 2,
+    "x": 2,
+    "y": 227,
     "w": 92,
     "h": 218
    },
@@ -1034,8 +1034,8 @@
   },
   "spark_scientist_attack_07_team": {
    "frame": {
-    "x": 1321,
-    "y": 358,
+    "x": 1495,
+    "y": 350,
     "w": 89,
     "h": 128
    },
@@ -1058,7 +1058,7 @@
   },
   "spark_scientist_attack_08": {
    "frame": {
-    "x": 1476,
+    "x": 1333,
     "y": 2,
     "w": 127,
     "h": 173
@@ -1082,8 +1082,8 @@
   },
   "spark_scientist_attack_08_team": {
    "frame": {
-    "x": 2537,
-    "y": 109,
+    "x": 2361,
+    "y": 326,
     "w": 91,
     "h": 103
    },
@@ -1106,7 +1106,7 @@
   },
   "spark_scientist_attack_09": {
    "frame": {
-    "x": 922,
+    "x": 613,
     "y": 185,
     "w": 134,
     "h": 178
@@ -1130,8 +1130,8 @@
   },
   "spark_scientist_attack_09_team": {
    "frame": {
-    "x": 1004,
-    "y": 367,
+    "x": 225,
+    "y": 375,
     "w": 89,
     "h": 106
    },
@@ -1154,7 +1154,7 @@
   },
   "spark_scientist_attack_10": {
    "frame": {
-    "x": 796,
+    "x": 487,
     "y": 186,
     "w": 122,
     "h": 179
@@ -1178,8 +1178,8 @@
   },
   "spark_scientist_attack_10_team": {
    "frame": {
-    "x": 2364,
-    "y": 272,
+    "x": 2067,
+    "y": 335,
     "w": 87,
     "h": 105
    },
@@ -1202,18 +1202,18 @@
   },
   "spark_scientist_hit_00": {
    "frame": {
-    "x": 1626,
-    "y": 175,
+    "x": 1464,
+    "y": 2,
     "w": 113,
-    "h": 169
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 187,
+    "x": 139,
+    "y": 190,
     "w": 113,
-    "h": 169
+    "h": 171
    },
    "sourceSize": {
     "w": 506,
@@ -1226,18 +1226,18 @@
   },
   "spark_scientist_hit_00_team": {
    "frame": {
-    "x": 2856,
-    "y": 2,
-    "w": 93,
-    "h": 99
+    "x": 2752,
+    "y": 316,
+    "w": 96,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 235,
-    "w": 93,
-    "h": 99
+    "x": 162,
+    "y": 241,
+    "w": 96,
+    "h": 97
    },
    "sourceSize": {
     "w": 506,
@@ -1250,18 +1250,18 @@
   },
   "spark_scientist_hit_01": {
    "frame": {
-    "x": 148,
-    "y": 224,
-    "w": 99,
-    "h": 198
+    "x": 225,
+    "y": 189,
+    "w": 112,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 156,
-    "w": 99,
-    "h": 198
+    "x": 136,
+    "y": 180,
+    "w": 112,
+    "h": 182
    },
    "sourceSize": {
     "w": 506,
@@ -1274,18 +1274,18 @@
   },
   "spark_scientist_hit_01_team": {
    "frame": {
-    "x": 1097,
-    "y": 364,
-    "w": 84,
-    "h": 106
+    "x": 2639,
+    "y": 2,
+    "w": 92,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 169,
-    "y": 220,
-    "w": 84,
-    "h": 106
+    "x": 162,
+    "y": 236,
+    "w": 92,
+    "h": 101
    },
    "sourceSize": {
     "w": 506,
@@ -1298,18 +1298,18 @@
   },
   "spark_scientist_hit_02": {
    "frame": {
-    "x": 381,
+    "x": 451,
     "y": 2,
-    "w": 110,
-    "h": 183
+    "w": 115,
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 170,
-    "y": 173,
-    "w": 110,
-    "h": 183
+    "y": 178,
+    "w": 115,
+    "h": 180
    },
    "sourceSize": {
     "w": 506,
@@ -1322,18 +1322,18 @@
   },
   "spark_scientist_hit_02_team": {
    "frame": {
-    "x": 2007,
-    "y": 344,
-    "w": 89,
-    "h": 106
+    "x": 2259,
+    "y": 271,
+    "w": 90,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 172,
-    "y": 223,
-    "w": 89,
-    "h": 106
+    "y": 228,
+    "w": 90,
+    "h": 104
    },
    "sourceSize": {
     "w": 506,
@@ -1346,18 +1346,18 @@
   },
   "spark_scientist_hit_03": {
    "frame": {
-    "x": 1321,
-    "y": 180,
-    "w": 129,
-    "h": 174
+    "x": 911,
+    "y": 183,
+    "w": 132,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 184,
-    "y": 182,
-    "w": 129,
-    "h": 174
+    "y": 180,
+    "w": 132,
+    "h": 176
    },
    "sourceSize": {
     "w": 506,
@@ -1370,18 +1370,18 @@
   },
   "spark_scientist_hit_03_team": {
    "frame": {
-    "x": 2632,
-    "y": 109,
+    "x": 2656,
+    "y": 323,
     "w": 92,
-    "h": 102
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 229,
+    "x": 176,
+    "y": 228,
     "w": 92,
-    "h": 102
+    "h": 100
    },
    "sourceSize": {
     "w": 506,
@@ -1394,7 +1394,7 @@
   },
   "spark_scientist_hit_04": {
    "frame": {
-    "x": 801,
+    "x": 570,
     "y": 2,
     "w": 121,
     "h": 179
@@ -1418,10 +1418,10 @@
   },
   "spark_scientist_hit_04_team": {
    "frame": {
-    "x": 2100,
-    "y": 338,
+    "x": 1223,
+    "y": 359,
     "w": 88,
-    "h": 106
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
@@ -1429,7 +1429,7 @@
     "x": 178,
     "y": 226,
     "w": 88,
-    "h": 106
+    "h": 105
    },
    "sourceSize": {
     "w": 506,
@@ -1442,18 +1442,18 @@
   },
   "spark_scientist_die_00": {
    "frame": {
-    "x": 2225,
-    "y": 163,
-    "w": 114,
-    "h": 155
+    "x": 1047,
+    "y": 181,
+    "w": 131,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
-    "y": 184,
-    "w": 114,
-    "h": 155
+    "x": 151,
+    "y": 171,
+    "w": 131,
+    "h": 175
    },
    "sourceSize": {
     "w": 506,
@@ -1466,18 +1466,18 @@
   },
   "spark_scientist_die_00_team": {
    "frame": {
-    "x": 2953,
-    "y": 2,
-    "w": 99,
-    "h": 98
+    "x": 2556,
+    "y": 323,
+    "w": 96,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
-    "y": 228,
-    "w": 99,
-    "h": 98
+    "x": 177,
+    "y": 240,
+    "w": 96,
+    "h": 100
    },
    "sourceSize": {
     "w": 506,
@@ -1490,17 +1490,17 @@
   },
   "spark_scientist_die_01": {
    "frame": {
-    "x": 2216,
+    "x": 2063,
     "y": 2,
-    "w": 226,
+    "w": 184,
     "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
+    "x": 98,
     "y": 143,
-    "w": 226,
+    "w": 184,
     "h": 157
    },
    "sourceSize": {
@@ -1514,18 +1514,18 @@
   },
   "spark_scientist_die_01_team": {
    "frame": {
-    "x": 2668,
-    "y": 319,
-    "w": 105,
-    "h": 96
+    "x": 817,
+    "y": 365,
+    "w": 107,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 161,
-    "y": 212,
-    "w": 105,
-    "h": 96
+    "y": 186,
+    "w": 107,
+    "h": 115
    },
    "sourceSize": {
     "w": 506,
@@ -1538,18 +1538,18 @@
   },
   "spark_scientist_die_02": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 125,
-    "h": 258
+    "x": 613,
+    "y": 367,
+    "w": 200,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 144,
-    "y": 114,
-    "w": 125,
-    "h": 258
+    "x": 77,
+    "y": 147,
+    "w": 200,
+    "h": 115
    },
    "sourceSize": {
     "w": 506,
@@ -1562,18 +1562,18 @@
   },
   "spark_scientist_die_02_team": {
    "frame": {
-    "x": 922,
-    "y": 367,
-    "w": 78,
-    "h": 119
+    "x": 438,
+    "y": 370,
+    "w": 96,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 165,
-    "w": 78,
-    "h": 119
+    "x": 154,
+    "y": 163,
+    "w": 96,
+    "h": 105
    },
    "sourceSize": {
     "w": 506,
@@ -1586,18 +1586,18 @@
   },
   "spark_scientist_die_03": {
    "frame": {
-    "x": 375,
-    "y": 203,
-    "w": 148,
-    "h": 184
+    "x": 1588,
+    "y": 350,
+    "w": 208,
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 138,
-    "w": 148,
-    "h": 184
+    "x": 66,
+    "y": 177,
+    "w": 208,
+    "h": 125
    },
    "sourceSize": {
     "w": 506,
@@ -1610,18 +1610,18 @@
   },
   "spark_scientist_die_03_team": {
    "frame": {
-    "x": 2640,
-    "y": 2,
-    "w": 112,
-    "h": 101
+    "x": 2931,
+    "y": 193,
+    "w": 107,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 198,
-    "w": 112,
-    "h": 101
+    "x": 146,
+    "y": 219,
+    "w": 107,
+    "h": 89
    },
    "sourceSize": {
     "w": 506,
@@ -1634,18 +1634,18 @@
   },
   "spark_scientist_die_04": {
    "frame": {
-    "x": 227,
-    "y": 2,
-    "w": 150,
-    "h": 197
+    "x": 1814,
+    "y": 341,
+    "w": 249,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
-    "y": 165,
-    "w": 150,
-    "h": 197
+    "x": 33,
+    "y": 208,
+    "w": 249,
+    "h": 139
    },
    "sourceSize": {
     "w": 506,
@@ -1658,18 +1658,18 @@
   },
   "spark_scientist_die_04_team": {
    "frame": {
-    "x": 719,
-    "y": 370,
-    "w": 88,
-    "h": 109
+    "x": 2852,
+    "y": 401,
+    "w": 128,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 263,
-    "w": 88,
-    "h": 109
+    "x": 131,
+    "y": 266,
+    "w": 128,
+    "h": 74
    },
    "sourceSize": {
     "w": 506,
@@ -1682,18 +1682,18 @@
   },
   "spark_scientist_die_05": {
    "frame": {
-    "x": 2646,
-    "y": 215,
-    "w": 219,
-    "h": 100
+    "x": 928,
+    "y": 363,
+    "w": 198,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 60,
-    "y": 244,
-    "w": 219,
-    "h": 100
+    "x": 62,
+    "y": 241,
+    "w": 198,
+    "h": 106
    },
    "sourceSize": {
     "w": 506,
@@ -1706,18 +1706,18 @@
   },
   "spark_scientist_die_05_team": {
    "frame": {
-    "x": 2868,
-    "y": 319,
-    "w": 112,
-    "h": 82
+    "x": 2831,
+    "y": 106,
+    "w": 96,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 141,
-    "y": 269,
-    "w": 112,
-    "h": 82
+    "x": 140,
+    "y": 249,
+    "w": 96,
+    "h": 95
    },
    "sourceSize": {
     "w": 506,
@@ -1730,18 +1730,18 @@
   },
   "spark_scientist_die_06": {
    "frame": {
-    "x": 1806,
-    "y": 347,
-    "w": 197,
-    "h": 118
+    "x": 2841,
+    "y": 2,
+    "w": 221,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 65,
-    "y": 236,
-    "w": 197,
-    "h": 118
+    "x": 46,
+    "y": 252,
+    "w": 221,
+    "h": 92
    },
    "sourceSize": {
     "w": 506,
@@ -1754,18 +1754,18 @@
   },
   "spark_scientist_die_06_team": {
    "frame": {
-    "x": 251,
-    "y": 392,
-    "w": 100,
-    "h": 93
+    "x": 2852,
+    "y": 309,
+    "w": 106,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 144,
-    "y": 268,
-    "w": 100,
-    "h": 93
+    "x": 132,
+    "y": 263,
+    "w": 106,
+    "h": 88
    },
    "sourceSize": {
     "w": 506,
@@ -1778,18 +1778,18 @@
   },
   "spark_scientist_die_07": {
    "frame": {
-    "x": 1597,
-    "y": 357,
-    "w": 205,
-    "h": 120
+    "x": 2444,
+    "y": 217,
+    "w": 209,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 55,
-    "y": 234,
-    "w": 205,
-    "h": 120
+    "x": 53,
+    "y": 250,
+    "w": 209,
+    "h": 102
    },
    "sourceSize": {
     "w": 506,
@@ -1802,18 +1802,18 @@
   },
   "spark_scientist_die_07_team": {
    "frame": {
-    "x": 355,
-    "y": 392,
-    "w": 89,
-    "h": 93
+    "x": 2962,
+    "y": 286,
+    "w": 106,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 269,
-    "w": 89,
-    "h": 93
+    "x": 134,
+    "y": 262,
+    "w": 106,
+    "h": 87
    },
    "sourceSize": {
     "w": 506,
@@ -1830,17 +1830,23 @@
    "spark_scientist_idle_00",
    "spark_scientist_idle_01",
    "spark_scientist_idle_02",
+   "spark_scientist_idle_01",
+   "spark_scientist_idle_00",
    "spark_scientist_idle_03",
    "spark_scientist_idle_04",
-   "spark_scientist_idle_05"
+   "spark_scientist_idle_05",
+   "spark_scientist_idle_03"
   ],
   "idle_team": [
    "spark_scientist_idle_00_team",
    "spark_scientist_idle_01_team",
    "spark_scientist_idle_02_team",
+   "spark_scientist_idle_01_team",
+   "spark_scientist_idle_00_team",
    "spark_scientist_idle_03_team",
    "spark_scientist_idle_04_team",
-   "spark_scientist_idle_05_team"
+   "spark_scientist_idle_05_team",
+   "spark_scientist_idle_03_team"
   ],
   "walk": [
    "spark_scientist_walk_00",
@@ -1904,6 +1910,7 @@
   ],
   "die": [
    "spark_scientist_die_00",
+   "spark_scientist_die_00",
    "spark_scientist_die_01",
    "spark_scientist_die_02",
    "spark_scientist_die_03",
@@ -1911,10 +1918,10 @@
    "spark_scientist_die_05",
    "spark_scientist_die_06",
    "spark_scientist_die_06",
-   "spark_scientist_die_07",
    "spark_scientist_die_07"
   ],
   "die_team": [
+   "spark_scientist_die_00_team",
    "spark_scientist_die_00_team",
    "spark_scientist_die_01_team",
    "spark_scientist_die_02_team",
@@ -1923,7 +1930,6 @@
    "spark_scientist_die_05_team",
    "spark_scientist_die_06_team",
    "spark_scientist_die_06_team",
-   "spark_scientist_die_07_team",
    "spark_scientist_die_07_team"
   ]
  },
@@ -1934,14 +1940,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 3072,
-   "h": 488
+   "h": 484
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.spark_scientist",
    "name": "Spark Scientist",
    "heightLu": 68,
-   "widthLu": 46.7,
+   "widthLu": 46.3,
    "pxPerLu": 2.46,
    "feetPx": [
     224,
@@ -1972,44 +1978,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      282,
+      197,
+      347,
+      244,
+      272,
+      197,
+      319,
+      178,
+      254
      ],
-     "durationMs": 920,
+     "durationMs": 2290,
+     "timing": "idle.small",
+     "tempo": 0.939,
      "anchorsLu": {
       "muzzle": [
        [
-        25.3,
-        49.8
+        25.5,
+        49.7
        ],
        [
-        25.6,
-        50.1
+        24.6,
+        52.7
        ],
        [
-        25.9,
-        51.9
+        24.5,
+        54.9
        ],
        [
-        25.9,
-        53.4
+        26.6,
+        50.5
        ],
        [
-        25.7,
-        53.1
+        27.0,
+        52.1
        ],
        [
-        25.3,
-        51.3
+        26.7,
+        49.3
        ]
       ]
      }
@@ -2209,34 +2223,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      32,
+      51,
+      46,
+      46,
+      55
      ],
-     "durationMs": 310,
+     "durationMs": 230,
+     "timing": "hit.light",
+     "tempo": 0.922,
      "anchorsLu": {
       "muzzle": [
        [
-        9.3,
-        52.6
+        1.4,
+        51.0
        ],
        [
-        1.6,
-        65.1
+        -2.0,
+        55.9
        ],
        [
-        15.2,
-        58.2
+        16.7,
+        54.9
        ],
        [
-        28.0,
-        48.4
+        29.3,
+        47.6
        ],
        [
-        24.8,
-        52.2
+        24.9,
+        52.0
        ]
       ]
      }
@@ -2246,6 +2262,7 @@
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
       2,
       3,
@@ -2253,77 +2270,81 @@
       5,
       6,
       6,
-      7,
       7
      ],
      "durationsMs": [
+      55,
+      66,
+      60,
+      81,
+      60,
       45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      76,
+      86,
+      91,
+      111
      ],
-     "durationMs": 695,
+     "durationMs": 731,
+     "timing": "die.d1.back",
+     "tempo": 1.008,
+     "contactStep": 5,
+     "maxTurnDeg": 28.0,
+     "groundAtMs": 322,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 322,
        "offsetLu": [
-        0,
-        24.5
+        -15.4,
+        9.5
        ],
-       "scale": 0.584
+       "scale": 0.579
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 483,
        "offsetLu": [
-        0,
-        37.4
+        -15.4,
+        20.4
        ],
        "loops": 2,
-       "scale": 0.764
+       "scale": 0.761
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 731,
      "anchorsLu": {
       "muzzle": [
        [
-        11.1,
-        55.2
+        -0.8,
+        53.3
        ],
        [
-        -50.0,
-        49.2
+        -41.4,
+        69.0
        ],
        [
-        -2.5,
-        -2.8
+        -49.7,
+        58.9
        ],
        [
-        16.7,
-        60.5
+        -54.5,
+        32.3
        ],
        [
-        -35.4,
-        38.9
+        -66.2,
+        12.9
        ],
        [
-        -56.1,
-        28.8
+        -56.3,
+        20.2
        ],
        [
-        -47.7,
-        34.3
+        -61.9,
+        17.1
        ],
        [
-        -45.6,
-        35.4
+        -59.4,
+        18.1
        ]
       ]
      }

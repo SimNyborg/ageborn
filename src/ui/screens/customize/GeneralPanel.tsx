@@ -3,10 +3,11 @@
  * a cartoon General and picks the profile frame, banner and title, all as picture tiles.
  *
  * - Left: the live preview (blinks and breathes) on the chosen banner, with the name and title ribbon.
- * - Right: slot tabs (icon plus label), a colour row for tinted slots and a grid of tiles. An owned
- *   part shows on the General and equips at once (U14: Undo puts the last look back). A locked
- *   wearable shows its rarity and how it is earned; tapping it tries it on in the preview only. No
- *   price and no buy (owner request 2026-10-07: no "never sold" slogan either).
+ * - Right: slot tabs (icon over a short label, item 61), a colour row for tinted slots and a grid of
+ *   tiles. An owned part shows on the General and equips at once (U14: Undo, shown after a change,
+ *   puts the last look back). A locked wearable shows its rarity and how it is earned; tapping it
+ *   tries it on in the preview only. No price and no buy (owner request 2026-10-07: no "never sold"
+ *   slogan either). Shuffle keeps its word on the stage.
  * - The same panel opens from Profile's pencil (a cross-tab jump; Back returns to Profile, U4).
  */
 import './general.css';
@@ -17,16 +18,20 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { accessoryCrop, AvatarLookView, loadWearableArt, randomStarterLook, resolveLook, type AvatarCrop, type ResolvedLook } from '../../components/Avatar';
 import { BannerArt, FRAME_COLORS, TitleRibbon, titleTier } from '../../components/avatar/ProfileArt';
+import { founderSpecial, isFounderTitle } from '../founder/lazy';
 import { TINTS } from '../../components/avatar/palette';
-import { IconButton } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { CardArt } from '../../components/CardTile';
 import { CheckIcon, LockIcon, RARITY_COLOR, RarityGem, RefreshIcon, UndoIcon } from '../../components/icons';
+import { useStripFade } from '../../components/Tabs';
 import { useUi } from '../context';
 import { cardTile, isOwned } from '../model/cards';
 import { findItem, sourceText } from '../model/cosmetics';
 import { SlotIcon } from './icons';
 import { isCosmeticReleased } from '@/content/release';
-import { rankProgress, ranksOn, serviceFrames } from '../model/ranks';
+import { rankLabel, rankProgress, ranksOn, serviceFrames } from '../model/ranks';
+import { RankSeat } from '../../components/ranks/RankBadge';
+import { badgeForRank } from '../../components/ranks/rankBadgeArt';
 
 export type GeneralTab = AvatarSlot | 'frame' | 'banner' | 'title' | 'portrait';
 
@@ -122,7 +127,24 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
     apply({ ...next.parts, ...keep }, next.tints);
   };
 
+  // The part strip behaves like the shared Tabs strip: edge fades, wheel to sideways, the selected part in view.
+  const { strip, fade } = useStripFade<HTMLDivElement>(tab, (box) => box.querySelector<HTMLElement>('.gen-tab.is-on'));
+
   const frame = s.profile.frame;
+  const rank = ranksOn(content) ? rankProgress(s, content).rank : null;
+  const avatar = (
+    <AvatarLookView
+      look={preview}
+      size={220}
+      crop="bust"
+      pop={pop}
+      ring={frame}
+      frameColor={FRAME_COLORS[frame] ?? FRAME_COLORS.none}
+      class="gen-stage__avatar"
+      testid="gen-preview"
+      label={s.profile.name}
+    />
+  );
   const tryItem = tryPart ? findItem(content, `avatar.${tryPart.id}`) : undefined;
   return (
     <div class="gen" data-testid="cust-general">
@@ -130,17 +152,14 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
         <div class="gen-stage__hero">
           <BannerArt id={s.profile.banner} backer class="gen-stage__banner" />
           <div class="gen-stage__plate">
-            <AvatarLookView
-              look={preview}
-              size={220}
-              crop="bust"
-              pop={pop}
-              ring={frame}
-              frameColor={FRAME_COLORS[frame] ?? FRAME_COLORS.none}
-              class="gen-stage__avatar"
-              testid="gen-preview"
-              label={s.profile.name}
-            />
+            {rank ? (
+              // Queue item 9: the badge sits in the frame's seat here too, as on every avatar of 44 px or more (6.1).
+              <RankSeat size={220} badge={badgeForRank(rank.index)} label={rankLabel(t, content, rank)} class="gen-stage__seat" testid="gen-preview-rank">
+                {avatar}
+              </RankSeat>
+            ) : (
+              avatar
+            )}
             {tryPart ? (
               <span class="gen-stage__trying" style={{ '--rar': RARITY_COLOR[tryPart.rarity as 'common'] }} data-testid="gen-trying">
                 {t('avatar.ui.tryingOn')}
@@ -149,7 +168,7 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
           </div>
           <div class="gen-stage__id">
             <b class="gen-stage__name">{s.profile.name}</b>
-            {s.profile.title ? <TitleRibbon text={t(titleNameKey(s.profile.title))} tier={titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))} /> : null}
+            {s.profile.title ? <TitleRibbon text={t(titleNameKey(s.profile.title))} tier={isFounderTitle(content, s.profile.title) ? 'ochre' : titleTier(content.cosmetics.titles.find((x) => x.id === s.profile.title))} /> : null}
           </div>
         </div>
         {tryPart && tryItem ? (
@@ -164,12 +183,21 @@ export function GeneralPanel(p: { initialTab?: GeneralTab }) {
           </p>
         )}
         <div class="gen-stage__tools">
-          <IconButton icon={<UndoIcon size={22} />} label={t('avatar.ui.undo')} onClick={undo} disabled={history.length === 0} testid="gen-undo" />
-          <IconButton icon={<RefreshIcon size={22} />} label={t('avatar.ui.shuffle')} onClick={shuffle} testid="gen-shuffle" />
+          {/* Item 61: Undo shows once there is something to undo; both keep their word (U9). */}
+          {history.length > 0 ? (
+            <Button kind="secondary" size="s" stacked icon={<UndoIcon size={20} />} onClick={undo} class="gen-tool gen-undo" testid="gen-undo">
+              {t('avatar.ui.undo')}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button kind="secondary" size="s" stacked icon={<RefreshIcon size={20} />} onClick={shuffle} class="gen-tool" testid="gen-shuffle">
+            {t('avatar.ui.shuffle')}
+          </Button>
         </div>
       </div>
       <div class="gen-edit">
-        <div class="gen-tabs" role="tablist" aria-label={t('avatar.ui.look')}>
+        <div ref={strip} class="gen-tabs" role="tablist" aria-label={t('avatar.ui.look')} data-testid="gen-tabs" data-fade-start={fade.start ? '' : undefined} data-fade-end={fade.end ? '' : undefined}>
           {[...LOOK_TABS, ...PROFILE_TABS].map((x) => (
             <button
               key={x}
@@ -231,6 +259,7 @@ function Tile(p: { on: boolean; locked: boolean; trying?: boolean; label: string
       aria-label={p.label}
       title={p.label}
       data-testid={p.testid}
+      data-tile=""
       data-rarity={p.rarity}
       onClick={p.onClick}
     >
@@ -287,6 +316,7 @@ function PartGrid(p: {
               class={`gen-swatch${p.look.tints[tint] === i ? ' is-on' : ''}`}
               style={{ '--sw': hex }}
               data-testid={`gen-swatch-${tint}-${i}`}
+              data-tile=""
               onClick={() => {
                 if (p.look.tints[tint] !== i) p.onTint(tint, i);
               }}
@@ -326,8 +356,10 @@ function FrameGrid(p: { look: ResolvedLook }) {
   // Queue item 9 (behind the ranks switch): the released service frames come first, as their own row.
   const service = ranksOn(content) ? serviceFrames(content).filter(isCosmeticReleased) : [];
   const rankIndex = service.length > 0 ? rankProgress(s, content).rank.index : 0;
-  // NEW until seen: the frames a promotion granted wear a pip for this visit, and leave the list at once.
-  const [fresh] = useState<ReadonlySet<string>>(() => new Set((s.cosmetics.fresh ?? []).filter((k) => service.some((f) => f.id === k) && s.cosmetics.owned.includes(k))));
+  // Queue item 35: the founder frame, its own Special row, only when this save owns it
+  const special = founderSpecial(s, content).frame;
+  // NEW until seen: the frames a promotion (or a Founders' Wall hand) granted wear a pip for this visit, and leave the list at once.
+  const [fresh] = useState<ReadonlySet<string>>(() => new Set((s.cosmetics.fresh ?? []).filter((k) => (service.some((f) => f.id === k) || k === special) && s.cosmetics.owned.includes(k))));
   useEffect(() => {
     if (fresh.size > 0) services.markCosmeticsSeen([...fresh]);
   }, []);
@@ -361,7 +393,7 @@ function FrameGrid(p: { look: ResolvedLook }) {
     const locked = f.codexLevel > s.codexLevel;
     return tile(f.id, f.id === 'none' ? t('avatar.ui.frameNone') : t(frameNameKey(f.id)), locked, locked ? t('avatar.ui.frameLocked', { n: f.codexLevel }) : null);
   });
-  if (service.length === 0) {
+  if (service.length === 0 && !special) {
     return (
       <div class="gen-body">
         <div class="gen-grid gen-grid--head" data-testid="gen-frames">
@@ -372,14 +404,26 @@ function FrameGrid(p: { look: ResolvedLook }) {
   }
   return (
     <div class="gen-body">
-      <h3 class="gen-row">{t('avatar.ui.frameRowService')}</h3>
-      <div class="gen-grid gen-grid--head" data-testid="gen-frames-service">
-        {service.map((f) => {
-          const rank = content.ranks.list[(f.rank ?? 1) - 1]!;
-          const locked = !s.cosmetics.owned.includes(f.id) && rankIndex < rank.index;
-          return tile(f.id, t(f.nameKey), locked, locked ? t('ui.rank.locked', { n: rank.index, name: t(rank.nameKey) }) : null);
-        })}
-      </div>
+      {special ? (
+        <>
+          <h3 class="gen-row">{t('founder.customize.row')}</h3>
+          <div class="gen-grid gen-grid--head" data-testid="gen-frames-special">
+            {tile(special, t(frameNameKey(special)), false, null)}
+          </div>
+        </>
+      ) : null}
+      {service.length > 0 ? (
+        <>
+          <h3 class="gen-row">{t('avatar.ui.frameRowService')}</h3>
+          <div class="gen-grid gen-grid--head" data-testid="gen-frames-service">
+            {service.map((f) => {
+              const rank = content.ranks.list[(f.rank ?? 1) - 1]!;
+              const locked = !s.cosmetics.owned.includes(f.id) && rankIndex < rank.index;
+              return tile(f.id, t(f.nameKey), locked, locked ? t('ui.rank.locked', { n: rank.index, name: t(rank.nameKey) }) : null);
+            })}
+          </div>
+        </>
+      ) : null}
       <h3 class="gen-row">{t('avatar.ui.frameRowCodex')}</h3>
       <div class="gen-grid gen-grid--head" data-testid="gen-frames">
         {codex}
@@ -393,8 +437,34 @@ function BannerGrid() {
   const s = save.value;
   const c = content.cosmetics;
   const owns = (id: string) => id === c.defaults.banner || s.cosmetics.owned.includes(id);
+  // Queue item 35: the founder banner, its own Special row, only when this save owns it
+  const special = founderSpecial(s, content).banner;
+  const [fresh] = useState(() => special !== null && (s.cosmetics.fresh ?? []).includes(special));
+  useEffect(() => {
+    if (fresh && special) services.markCosmeticsSeen([special]);
+  }, []);
+  const specialRow = special ? (
+    <>
+      <h3 class="gen-row">{t('founder.customize.row')}</h3>
+      <div class="gen-grid gen-grid--banner" data-testid="gen-banners-special">
+        <Tile on={s.profile.banner === special} locked={false} label={t(bannerNameKey(special))} onClick={() => s.profile.banner !== special && services.setProfile({ banner: special })} testid={`banner-${special}`}>
+          <BannerArt id={special} width={40} />
+          <small class="gen-tile__hint" data-tag="" data-clip-check="">
+            {t(bannerNameKey(special))}
+          </small>
+          {fresh ? (
+            <span class="gen-tile__new" data-tag="" data-testid={`new-banner-${special}`}>
+              {t('cosmetic.ui.new')}
+            </span>
+          ) : null}
+        </Tile>
+      </div>
+    </>
+  ) : null;
   return (
     <div class="gen-body">
+      {specialRow}
+      {special ? <h3 class="gen-row">{t('founder.customize.arenaRow')}</h3> : null}
       <div class="gen-grid gen-grid--banner" data-testid="gen-banners">
         {c.banners.map((b) => {
           const locked = !owns(b.id);
@@ -427,9 +497,30 @@ function TitleGrid() {
   const s = save.value;
   const c = content.cosmetics;
   const owns = (id: string) => id === c.defaults.title || s.cosmetics.owned.includes(id);
+  // Queue item 35: the Founder title, first, only when this save owns it
+  const special = founderSpecial(s, content).title;
+  useEffect(() => {
+    if (special && (s.cosmetics.fresh ?? []).includes(special)) services.markCosmeticsSeen([special]);
+  }, []);
   return (
     <div class="gen-body">
       <div class="gen-titles" data-testid="gen-titles">
+        {special ? (
+          <button
+            type="button"
+            class={`gen-title${s.profile.title === special ? ' is-on' : ''}`}
+            aria-pressed={s.profile.title === special}
+            aria-label={t(titleNameKey(special))}
+            data-testid={`title-${special}`}
+            data-tile=""
+            onClick={() => {
+              if (s.profile.title !== special) services.setProfile({ title: special });
+            }}
+          >
+            <TitleRibbon text={t(titleNameKey(special))} tier="ochre" />
+            {s.profile.title === special ? <CheckIcon size={16} /> : null}
+          </button>
+        ) : null}
         {c.titles.map((x) => {
           const locked = !owns(x.id);
           const on = s.profile.title === x.id;
@@ -442,6 +533,7 @@ function TitleGrid() {
               aria-disabled={locked ? 'true' : undefined}
               aria-label={locked ? `${t(titleNameKey(x.id))}. ${t('avatar.ui.titleLocked')}` : t(titleNameKey(x.id))}
               data-testid={`title-${x.id}`}
+              data-tile=""
               onClick={() => {
                 if (!locked && !on) services.setProfile({ title: x.id });
               }}

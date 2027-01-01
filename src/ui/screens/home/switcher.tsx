@@ -5,7 +5,8 @@
  * separate Friend Duel chip is gone: two buttons opened the same panel). Slate, never a second primary.
  * Where the row has room (800 px wide and up) it reads as a picker: the mode's icon, its name and tag and
  * a caret, 152 × 64 on phones and 200 × 80 on desktops; narrower it is the 88 × 64 tile. Opens at 3 wins.
- * The Ladder reads "Ranked · Online": online ranked play (owner decision 2026-10-07).
+ * The Ladder reads "Ranked · Online": online ranked play (owner decision 2026-10-07); the Ladder against the
+ * labelled AI reads "Ladder · vs AI" (item 61).
  */
 import type { ComponentChildren } from 'preact';
 import { Button } from '../../components/Button';
@@ -18,6 +19,8 @@ export type SwitcherMode = HomeMode | 'online' | 'friend';
 
 export const MODE_LOOK: Readonly<Record<SwitcherMode, { icon: (size: number) => ComponentChildren; nameKey: string; tagKey: string }>> = {
   ladder: { icon: (s) => <TrophyIcon size={s} />, nameKey: 'ui.switcher.ladder', tagKey: 'ui.switcher.tagOnline' },
+  // Item 61: the same Ladder against the labelled AI General, no search ("Ladder · vs AI").
+  ladderAi: { icon: (s) => <TrophyIcon size={s} />, nameKey: 'ui.mode.ladder.title', tagKey: 'ui.switcher.tagAi' },
   quick: { icon: (s) => <SwordsIcon size={s} />, nameKey: 'ui.switcher.quick', tagKey: 'ui.switcher.tagAi' },
   daily: { icon: (s) => <CalendarIcon size={s} />, nameKey: 'ui.switcher.daily', tagKey: 'ui.switcher.tagAi' },
   skirmish: { icon: (s) => <SwordsIcon size={s} />, nameKey: 'ui.switcher.skirmish', tagKey: 'ui.switcher.tagAi' },

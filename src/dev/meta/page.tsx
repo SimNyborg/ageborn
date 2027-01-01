@@ -70,6 +70,8 @@ function stepText(r: RewardStep): string {
       return `feat ${r.featId}`;
     case 'rank':
       return `promoted: ${r.rank}${r.frame ? ` (frame ${r.frame})` : ''} +${r.dust} Dust`;
+    case 'founder':
+      return `Founders' Wall hand ${r.hand}${r.amber ? ` +${r.amber} Amber` : ''}${r.dust ? ` +${r.dust} Dust` : ''}`;
     case 'pathStar':
       return `War Path star ${r.star} on ${r.level}`;
     case 'card':

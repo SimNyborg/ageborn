@@ -1,0 +1,170 @@
+diff --git a/docs/DESIGN.md b/docs/DESIGN.md
+index 0f3facea..ff1a5519 100644
+--- a/docs/DESIGN.md
++++ b/docs/DESIGN.md
+@@ -2340,6 +2340,7 @@ All SFX are ZzFX definitions (3-5 variants each) pre-rendered to AudioBuffers at
+ | Cosmic wave (X0, 2026-10-04, built) | Attacks: `crystal_slam` (Crystal Guard), `board_kick` (Void Skimmer), `moon_spit` (Moonlings and the Star Leviathan's riders), `nova_lob` (Nova Thrower), `golem_uppercut` (Asteroid Golem), `shot_star_mortar` (Star Mortar), `shot_antimatter` (Antimatter Rifler), `tendril_flick` (Bio-Weaver), `void_whisper` (Void Whisperer), `shot_twin_laser` (Star Fighter), `matron_spit` (Swarm Matron), `sage_orb` (Gravity Sage), `leviathan_song` (Star Leviathan), `swarm_bite` (Swarmling). Turrets: `shot_shard` (Shard Spitter), `horizon_pulse` (Event Horizon). Powers: `pw_drizzle` (Meteor Drizzle), `pw_pulsar` (Pulsar Pulse) |
+ | Bronze wave (X0, 2026-10-03, built) | Attacks: `kopis_hack` (Shield Bearer), `rhomphaia_cut` (Thracian Raider), `trunk_lash` (War Elephant), `sagaris_sweep` (Amazon Rider), `labrys_chop` (Minotaur), `hydra_bite` (Hydra), `horse_ram` (Wooden Horse; its riders keep `swing_whoosh`), `shot_discus` (Discus Thrower), `shot_belly_bow` (Belly Bowman), `aulos_note` (Aulos Piper, in D), `chorus_wail` (Tragic Chorus, D minor); the Slingers reuse `shot_sling` and the Cretan Archer `shot_bow`. Turrets: `net_cast` (Net Caster), `shot_polybolos` (Polybolos). Powers: `pw_sandstorm` (Sandstorm), `pw_whirlpool` (Charybdis) |
+ | Signatures drop 1 (F1-AUDIO, 2026-12-23, recorded in public/audio/sfx-rec) | Momentum: `charge_rise` (a charge starts: hooves breaking into a gallop; Medieval and later), `charge_rise_stone` (a beast's trampling, Stone), `charge_rise_bronze` (a chariot's wheels, Bronze). Shove: `stagger_thud` (a shove's hit staggers its victim). Cover and Shield Wall: `shield_glance` (a shot glances off a shield: a dull tock and a whizz). Hardened: `armour_clink` (a light or medium blow knocks off, in place of the hit sound). Shatter: `shield_shatter` (a shield, hide or shield bubble breaks). Aimed Shot: `aim_draw` (the wind-up: a bow spanned, a click). War Cry by age: `warcry_horn` (Stone, a raw horn in C), `warcry_tune` (Bronze, double pipes in D), `warcry_fanfare` (Medieval, a herald's trumpet on A); at most once per 4 s per side, the enemy's 3 dB softer. Raider: `raid_dash` (it runs past a shooter), `plunder_coins` (your raider plunders), `plunder_loss` (theirs plunders you: dull, falling). Formations: `shield_lock` (a Shield Wall forms), `pike_set` (a Phalanx forms). The Legion: `legion_lock` (the testudo closes: four clacks 60 ms apart and a thud), `legion_glance` (an arrow off a scutum: a tock and a bronze ping), `legion_break` (the shell opens or is knocked open), `gladius_thrust` (its attack) |
++| Late-age swings (P7, 2026-12-25, recorded in tools/audio/sources/p7) | `swing_servo` (a machine's blow winding up: a servo whine and a pneumatic hiss; the Walker Mech, the Chrono Titan), `swing_energy` (an energy blade: a plasma hum with a Doppler rise and fall; the Photon Knight, the EMP Saboteur, the Star Legionnaire, the Graviton Halberdier, the Warp Stalker). The whoosh's role and level |
+ 
+ **Mixer:**
+ 
+diff --git a/src/content/raw/cosmic.ts b/src/content/raw/cosmic.ts
+index bd7edf90..c2a55279 100644
+--- a/src/content/raw/cosmic.ts
++++ b/src/content/raw/cosmic.ts
+@@ -21,7 +21,7 @@ export const cosmic: RawAgeTables = {
+       attacks: [
+         {
+           damage: 90, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false,
+-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.blunt,
++          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.blunt,
+         },
+       ],
+       // bp is the share of damage resisted (20%), as Footman's Shield Wall
+@@ -69,7 +69,7 @@ export const cosmic: RawAgeTables = {
+       attacks: [
+         {
+           damage: 116, intervalMs: 1200, windupPct: 40, range: 70, hitsGround: true, hitsAir: false,
+-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.meleeAntiArmor, priority: 'armored',
++          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.meleeAntiArmor, priority: 'armored',
+         },
+       ],
+       abilities: [{ kind: 'brace' }],
+@@ -105,7 +105,7 @@ export const cosmic: RawAgeTables = {
+       attacks: [
+         {
+           damage: 140, intervalMs: 800, windupPct: 40, range: 12, hitsGround: true, hitsAir: false,
+-          dmgType: 'slash', sfx: 'swing_whoosh',
++          dmgType: 'slash', sfx: 'swing_energy',
+         },
+       ],
+       abilities: [{ kind: 'pounce', searchRange: 200, cooldownMs: 10000, leapMs: 400, firstBiteBp: 20000 }],
+diff --git a/src/content/raw/future.ts b/src/content/raw/future.ts
+index 03d50262..4f4c98a9 100644
+--- a/src/content/raw/future.ts
++++ b/src/content/raw/future.ts
+@@ -20,7 +20,7 @@ export const future: RawAgeTables = {
+       attacks: [
+         {
+           damage: 66, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false,
+-          dmgType: 'laser', sfx: 'swing_whoosh', mods: damageMods.blunt,
++          dmgType: 'laser', sfx: 'swing_energy', mods: damageMods.blunt,
+         },
+       ],
+       abilities: [{ kind: 'innateShield', amount: 90, regenPerSec: 30, delayMs: 3000 }],
+@@ -51,7 +51,7 @@ export const future: RawAgeTables = {
+       attacks: [
+         {
+           damage: 140, intervalMs: 1500, windupPct: 40, range: 60, hitsGround: true, hitsAir: false,
+-          dmgType: 'blunt', sfx: 'swing_whoosh',
++          dmgType: 'blunt', sfx: 'swing_servo',
+         },
+       ],
+       abilities: [],
+@@ -98,7 +98,7 @@ export const future: RawAgeTables = {
+       attacks: [
+         {
+           damage: 50, intervalMs: 1000, windupPct: 40, range: 12, hitsGround: true, hitsAir: false,
+-          dmgType: 'laser', sfx: 'swing_whoosh',
++          dmgType: 'laser', sfx: 'swing_energy',
+         },
+       ],
+       abilities: [{ kind: 'emp', everyMs: 8000, triggerRadius: 120, radius: 120, stunMs: 1500 }],
+@@ -114,7 +114,7 @@ export const future: RawAgeTables = {
+       attacks: [
+         {
+           damage: 190, intervalMs: 1600, windupPct: 40, range: 60, hitsGround: true, hitsAir: false,
+-          dmgType: 'blunt', sfx: 'swing_whoosh', cleave: { count: 3, reach: 60 },
++          dmgType: 'blunt', sfx: 'swing_servo', cleave: { count: 3, reach: 60 },
+         },
+       ],
+       abilities: [{ kind: 'timeStop', everyMs: 20000, radius: 200, freezeMs: 1500, legendaryFreezeMs: 750 }],
+diff --git a/src/content/raw/raw.test.ts b/src/content/raw/raw.test.ts
+index 6f0ef95c..cb55db9a 100644
+--- a/src/content/raw/raw.test.ts
++++ b/src/content/raw/raw.test.ts
+@@ -149,7 +149,7 @@ const UNIT_ROWS: UnitRow[] = [
+     } },
+   // A5.6 Future
+   { id: 'photon_knight', age: 'future', rarity: 'common', role: 'infantry', cost: 50, hp: 470, damage: 66, intervalMs: 1000,
+-    range: 16, speed: 75, size: 'small', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'laser',
++    range: 16, speed: 75, size: 'small', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_energy', dmgType: 'laser',
+     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'innateShield', amount: 90, regenPerSec: 30, delayMs: 3000 }) },
+   { id: 'rail_gunner', age: 'future', rarity: 'rare', role: 'antiArmor', cost: 100, hp: 440, damage: 86, intervalMs: 1200,
+     range: 240, speed: 65, size: 'medium', hits: 'G+A', tags: ['light', 'bio', 'ranged'], fx: 'fx.beam_rail', sfx: 'shot_rail', dmgType: 'laser',
+@@ -161,10 +161,10 @@ const UNIT_ROWS: UnitRow[] = [
+     range: 160, speed: 70, size: 'small', hits: 'none', tags: ['air', 'mech', 'support'], fx: 'none', sfx: 'none', dmgType: 'blunt',
+     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'heal', hpPerSec: 100, radius: 160, targets: 2, pulseMs: 500 }) },
+   { id: 'emp_saboteur', age: 'future', rarity: 'epic', role: 'antiMech', cost: 200, hp: 700, damage: 50, intervalMs: 1000,
+-    range: 12, speed: 85, size: 'medium', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'laser',
++    range: 12, speed: 85, size: 'medium', hits: 'G', tags: ['light', 'bio', 'melee'], fx: 'melee', sfx: 'swing_energy', dmgType: 'laser',
+     extra: (u) => expect(u.abilities).toContainEqual({ kind: 'emp', everyMs: 8000, triggerRadius: 120, radius: 120, stunMs: 1500 }) },
+   { id: 'chrono_titan', age: 'future', rarity: 'legendary', role: 'siegeHeavy', cost: 350, hp: 4500, damage: 190, intervalMs: 1600,
+-    range: 60, speed: 35, size: 'huge', hits: 'G', tags: ['armored', 'mech', 'melee', 'legendary'], fx: 'melee', sfx: 'swing_whoosh', dmgType: 'blunt',
++    range: 60, speed: 35, size: 'huge', hits: 'G', tags: ['armored', 'mech', 'melee', 'legendary'], fx: 'melee', sfx: 'swing_servo', dmgType: 'blunt',
+     extra: (u) => {
+       expect(u.attacks[0]?.cleave).toEqual({ count: 3, reach: 60 });
+       expect(u.abilities).toContainEqual({ kind: 'timeStop', everyMs: 20000, radius: 200, freezeMs: 1500, legendaryFreezeMs: 750 });
+@@ -312,13 +312,21 @@ const FIXTURE_UNIT: Record<string, Pick<UnitRow, 'hp' | 'extra'> & Partial<Pick<
+   },
+ };
+ 
++/**
++ * Late-age melee swings the live content has since given their own sounds (P7, docs/requests/p7-swing-families.md;
++ * `sfx` is presentation, stripped before hashing); the frozen fixture keeps the shared whoosh.
++ */
++const FIXTURE_SFX: Record<string, string> = { photon_knight: 'swing_whoosh', emp_saboteur: 'swing_whoosh', chrono_titan: 'swing_whoosh' };
++
+ describe.each([
+   ['src/content/raw', raw],
+   ['tests/fixtures/content', fixture],
+ ])('%s', (_name, c) => {
+   describe('A5 unit sample', () => {
+     it.each(UNIT_ROWS.map((r) => [r.id, r] as const))('%s matches its A5 row and A14.2 mapping', (_id, row) => {
+-      const r = _name === 'tests/fixtures/content' && FIXTURE_UNIT[row.id] ? { ...row, ...FIXTURE_UNIT[row.id] } : row;
++      const fxRow = _name === 'tests/fixtures/content' && FIXTURE_UNIT[row.id] ? { ...row, ...FIXTURE_UNIT[row.id] } : row;
++      const fxSfx = _name === 'tests/fixtures/content' ? FIXTURE_SFX[row.id] : undefined;
++      const r = fxSfx ? { ...fxRow, sfx: fxSfx } : fxRow;
+       const u = unitById(c, r.id);
+       const group = expectedGroup(r.rarity, r.role);
+       expect(u).toMatchObject({
+diff --git a/src/content/test/cards.test.ts b/src/content/test/cards.test.ts
+index e9269bfa..3a6666b9 100644
+--- a/src/content/test/cards.test.ts
++++ b/src/content/test/cards.test.ts
+@@ -567,13 +567,13 @@ const A14_2: Record<string, FxRow[]> = {
+   radio_operator: [['radio_operator', 'proj.bullet', 'shot_rifle', 'bullet']],
+   gyrocopter: [['gyrocopter', 'proj.bullet', 'shot_mg', 'bullet']],
+   behemoth_tank: [['main gun', 'proj.shell', 'shot_cannon', 'blast'], ['MG', 'proj.bullet', 'shot_mg', 'bullet']],
+-  photon_knight: [['photon_knight', 'melee', 'swing_whoosh', 'laser']],
++  photon_knight: [['photon_knight', 'melee', 'swing_energy', 'laser']],
+   pulse_trooper: [['pulse_trooper', 'proj.plasma', 'shot_plasma', 'laser']],
+-  walker_mech: [['walker_mech', 'melee', 'swing_whoosh', 'blunt']],
++  walker_mech: [['walker_mech', 'melee', 'swing_servo', 'blunt']],
+   rail_gunner: [['rail_gunner', 'fx.beam_rail', 'shot_rail', 'laser']],
+   repair_drone: [],
+-  emp_saboteur: [['emp_saboteur', 'melee', 'swing_whoosh', 'laser']],
+-  chrono_titan: [['chrono_titan', 'melee', 'swing_whoosh', 'blunt']],
++  emp_saboteur: [['emp_saboteur', 'melee', 'swing_energy', 'laser']],
++  chrono_titan: [['chrono_titan', 'melee', 'swing_servo', 'blunt']],
+   training_dummy: [['training_dummy', 'melee', 'swing_whoosh', 'blunt']],
+   rock_tosser: [['rock_tosser', 'proj.boulder', 'shot_catapult', 'blunt']],
+   angry_beehive: [['angry_beehive', 'proj.bee', 'bee_buzz', 'pierce']],
+@@ -727,12 +727,12 @@ const A14_2: Record<string, FxRow[]> = {
+   flare_spotter: [['flare_spotter', 'proj.flare', 'flare_pop', 'blast']],
+   sapper: [['sapper', 'melee', 'fuse_hiss', 'blast']],
+   land_dreadnought: [['land_dreadnought', 'proj.shell', 'shot_cannon', 'blast'], ['riders', 'proj.bullet', 'shot_gatling', 'bullet']],
+-  star_legionnaire: [['star_legionnaire', 'melee', 'swing_whoosh', 'laser']],
++  star_legionnaire: [['star_legionnaire', 'melee', 'swing_energy', 'laser']],
+   ion_ranger: [['ion_ranger', 'proj.ion', 'shot_ion', 'laser']],
+   hover_tank: [['hover_tank', 'proj.plasma', 'shot_plasma', 'blast']],
+-  graviton_halberdier: [['graviton_halberdier', 'melee', 'swing_whoosh', 'laser']],
++  graviton_halberdier: [['graviton_halberdier', 'melee', 'swing_energy', 'laser']],
+   starwarden: [['starwarden', 'proj.ion', 'shot_ion', 'laser']],
+-  warp_stalker: [['warp_stalker', 'melee', 'swing_whoosh', 'slash']],
++  warp_stalker: [['warp_stalker', 'melee', 'swing_energy', 'slash']],
+   mothership: [['mothership', 'fx.beam_void', 'shot_void', 'laser']],
+   archer_tower: [['archer_tower', 'proj.arrow', 'shot_bow', 'pierce']],
+   sun_mirror: [['sun_mirror', 'fx.sun_beam', 'mirror_beam', 'laser']],

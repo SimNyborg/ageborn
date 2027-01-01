@@ -11,20 +11,28 @@
  * - **G8's Heavy share of winning armies** (A18.17.14, item 13): the tier VII mirror on the baseline plan in Short
  *   and Standard War; the winner's unit gold spent on Heavy-group cards. Reported (expected to fall from
  *   28.5-31.2%).
- * - **The War Path's early levels, drop against live** (review 9b, PLAN 10.2): the new-player stand-in's win rate on
- *   the Bronze and Medieval regions' levels 1-3 (the level's General, Normal tier and bot level, as the raid rows),
- *   on the drop's content and on the content below it (the live game for drop 1), the same plans on the same seeds,
- *   and the paired difference. Reported.
+ * - **The War Path's early levels, drop against live** (review 9b, PLAN 10.2 and 10.9): the new player's win rate on
+ *   the Stone, Bronze and Medieval regions' levels 1-5 (the level's General, Normal tier and bot level, as the raid
+ *   rows), on the drop's content and on the content below it (the live game for drop 1), the same plans on the same
+ *   seeds, and the paired difference. Two decks (R2F, PLAN 10.9): GATES' stand-in (`newPlayerPlan`) and the deck a new
+ *   player owns (`starterLoadout`, `src/meta/warplan.ts`). The player's cards play at the live game's bot level of the
+ *   level and the bot's at the content's, so a level's bot level (the `wpbot` variant, or the drop's own
+ *   `warPathLevels` patch) moves the bot alone. `variant` plays the drop's rows on a content variant (a diagnosis:
+ *   `revert.<card>`, `wpbot.<level><±n>`). Reported.
  */
 import type { AgeId, CardId, CompiledContent, FormatId, Loadout } from '../../src/contracts';
+import { content as liveContent, type Content } from '../../src/content';
+import { starterLoadout } from '../../src/meta/warplan';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from '../lib/jobs';
 import type { MatchSummary } from '../lib/metrics';
 import { agesOf, baselinePlan, clonePlan, formatAges, type Plan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
+import { referenceContent, signatureDrop } from '../lib/signatures';
 import { mean, proportion, type Estimate } from '../lib/stats';
 import { rowDiff } from '../balance';
 import { crashCheck, fmtEstimate, fmtPct, infoCheck, markdownTable, startReport, type Check, type Report } from '../report';
 import { isRaider, unitsWith } from './roles';
+import { contentVariant } from './variants';
 
 export type RowsMode = 'smoke' | 'full';
 
@@ -48,6 +56,10 @@ export interface RowsOptions {
   wpLevels: number;
   /** Seeds per War Path win-rate row (each played on both sides, on the drop's content and the live one). */
   wpSeeds: number;
+  /** Only these War Path levels (ids) among the early ones; absent: all of them. */
+  wpIds?: readonly string[];
+  /** A content variant the drop's War Path rows play (a diagnosis; the live rows stay the live game). */
+  variant?: string;
   mirrorFormats: FormatId[];
   level: number;
   seed: number;
@@ -57,8 +69,8 @@ export interface RowsOptions {
 
 export function rowsDefaults(mode: RowsMode): Omit<RowsOptions, 'workers' | 'onProgress'> {
   return mode === 'full'
-    ? { mode, shortSeeds: 20, tiers: [2, 3, 4], levelSeeds: 10, regions: ['stone', 'bronze'], mirrorMatches: 400, mirrorFormats: ['short', 'standard'], wpRegions: ['bronze', 'medieval'], wpLevels: 3, wpSeeds: 200, level: 7, seed: 1 }
-    : { mode, shortSeeds: 4, tiers: [2, 3, 4], levelSeeds: 2, regions: ['stone', 'bronze'], mirrorMatches: 60, mirrorFormats: ['short', 'standard'], wpRegions: ['bronze', 'medieval'], wpLevels: 3, wpSeeds: 50, level: 7, seed: 1 };
+    ? { mode, shortSeeds: 20, tiers: [2, 3, 4], levelSeeds: 10, regions: ['stone', 'bronze'], mirrorMatches: 400, mirrorFormats: ['short', 'standard'], wpRegions: ['stone', 'bronze', 'medieval'], wpLevels: 5, wpSeeds: 200, level: 7, seed: 1 }
+    : { mode, shortSeeds: 4, tiers: [2, 3, 4], levelSeeds: 2, regions: ['stone', 'bronze'], mirrorMatches: 60, mirrorFormats: ['short', 'standard'], wpRegions: ['stone', 'bronze', 'medieval'], wpLevels: 5, wpSeeds: 50, level: 7, seed: 1 };
 }
 
 interface GeneralRow {
@@ -100,6 +112,33 @@ export function newPlayerPlan(content: CompiledContent): Plan {
   return plan;
 }
 
+/** The deck a new player owns (`starterLoadout`, A3): the starter Commons and the Anti-heavy Rare, every age. */
+export function starterDeckPlan(content: CompiledContent): Plan {
+  const plan: Plan = {};
+  for (const age of agesOf(content)) {
+    const l = starterLoadout(content as Content, age);
+    plan[age] = { units: [...l.units], turrets: [...l.turrets], powers: { ...l.powers } };
+  }
+  return plan;
+}
+
+/** The two decks the War Path rows play (PLAN 10.9): GATES' stand-in and the starter deck. */
+export const WP_DECKS = ['standin', 'starter'] as const;
+export type WpDeck = (typeof WP_DECKS)[number];
+
+/** A War Path row's tag: the stand-in keeps the rows' first tags (`warpath.<id>`), the starter deck adds its name. */
+export const wpTag = (deck: WpDeck, id: string): string => (deck === 'standin' ? `warpath.${id}` : `warpath.starter.${id}`);
+
+/** A War Path level's bot level on `content`, or `fallback` when it has no such level. */
+function botLevelOn(content: CompiledContent, id: string, fallback: number): number {
+  return warPathLevels(content, Object.keys(content.ages) as AgeId[]).find((l) => l.id === id)?.botLevel ?? fallback;
+}
+
+/** The live game's bot level of a War Path level: the player's card level on its rows (the bot's moves alone). */
+export function liveBotLevel(id: string, fallback: number): number {
+  return botLevelOn(liveContent, id, fallback);
+}
+
 interface WarPathLevelRow {
   id: string;
   region: AgeId;
@@ -126,12 +165,15 @@ export function warPathLevels(content: CompiledContent, regions: readonly AgeId[
 
 export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
   const jobs: MatchJob[] = [];
-  const me = newPlayerPlan(content);
+  const decks: Record<WpDeck, Plan> = { standin: newPlayerPlan(content), starter: starterDeckPlan(content) };
+  const me = decks.standin;
   const stand: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced' };
-  const both = (tag: string, seed: number, format: FormatId, level: number, plan: Plan, seat: MatchJob['seats'][number], variant?: string): void => {
+  // `levels`: the player's and the bot's card levels when they differ (a War Path row with a moved bot level)
+  const both = (tag: string, seed: number, format: FormatId, level: number, plan: Plan, seat: MatchJob['seats'][number], variant?: string, player: Plan = me, levels?: { player: number; bot: number }): void => {
     const v = variant ? { variant } : {};
-    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [me, plan], seats: [stand, seat], subject: 0, ...v });
-    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [plan, me], seats: [seat, stand], subject: 1, ...v });
+    const lv = (subject: 0 | 1): Pick<MatchJob, 'levels'> => (levels && levels.player !== levels.bot ? { levels: subject === 0 ? [levels.player, levels.bot] : [levels.bot, levels.player] } : {});
+    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [player, plan], seats: [stand, seat], subject: 0, ...v, ...lv(0) });
+    jobs.push({ id: jobs.length, tag, seed, format, level, plans: [plan, player], seats: [seat, stand], subject: 1, ...v, ...lv(1) });
   };
   const generals = plannedGenerals(content, 'short');
   for (const tier of o.tiers) {
@@ -144,12 +186,23 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
     const plan = generalPlan(content, l.general) ?? baselinePlan(content);
     for (let k = 0; k < o.levelSeeds; k += 1) both(`raid.warpath.${l.region}`, o.seed + k, l.format, l.botLevel, plan, { kind: 'bot', generalId: l.general, tier: l.tier });
   }
-  // the War Path's early levels, drop against live: the same plans and seeds on the content below the drop
-  for (const l of earlyLevels(content, o)) {
+  // the War Path's early levels, drop against live: the same plans and seeds on the content below the drop, both
+  // decks; the drop's rows read the bot levels of the content they play (a `variant` too)
+  const wpContent = o.variant ? contentVariant(content, o.variant) : content;
+  const ref = referenceContent(signatureDrop());
+  for (const l of wpLevelsOf(wpContent, o)) {
     const plan = generalPlan(content, l.general) ?? baselinePlan(content);
     const seat: MatchJob['seats'][number] = { kind: 'bot', generalId: l.general, tier: l.tier };
-    for (let k = 0; k < o.wpSeeds; k += 1) both(`warpath.${l.id}`, o.seed + k, l.format, l.botLevel, plan, seat);
-    for (let k = 0; k < o.wpSeeds; k += 1) both(`live.warpath.${l.id}`, o.seed + k, l.format, l.botLevel, plan, seat, 'live');
+    const player = liveBotLevel(l.id, l.botLevel);
+    // the live row's bot plays the reference content's bot level of the level (the live game's for drop 1), in the
+    // reference's own window: a level the Samurai Age moves one age later (item 15 1.3) keeps its old format there
+    const refBot = botLevelOn(ref, l.id, l.botLevel);
+    const refFormat = refFormatOf(ref, l.id);
+    for (const deck of WP_DECKS) {
+      for (let k = 0; k < o.wpSeeds; k += 1) both(wpTag(deck, l.id), o.seed + k, l.format, player, plan, seat, o.variant, decks[deck], { player, bot: l.botLevel });
+      // a level the reference lacks (the Samurai region's own) has no live arm
+      if (refFormat !== null) for (let k = 0; k < o.wpSeeds; k += 1) both(`live.${wpTag(deck, l.id)}`, o.seed + k, refFormat, player, plan, seat, 'live', decks[deck], { player, bot: refBot });
+    }
   }
   const base = baselinePlan(content);
   const vii: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: 7 };
@@ -159,9 +212,26 @@ export function rowsJobs(content: CompiledContent, o: RowsOptions): MatchJob[] {
   return jobs;
 }
 
+/**
+ * The window a War Path level plays on the reference content: its own format there, or null when the reference has no
+ * such level (the Samurai region's levels on the merged drop without the age): that row then has no live arm (push
+ * 38's review, fix (e)). Item 15 1.3 moves 13 levels one age later, and the reference knows none of the Samurai
+ * formats. Pure.
+ */
+export function refFormatOf(ref: CompiledContent, id: string): FormatId | null {
+  const levels = (ref as unknown as { warPath?: { levels: Record<string, { format: FormatId } | undefined> } }).warPath?.levels;
+  return levels?.[id]?.format ?? null;
+}
+
 /** The first `wpLevels` War Path levels of each of `wpRegions` (the War Path win-rate rows, review 9b). */
 export function earlyLevels(content: CompiledContent, o: Pick<RowsOptions, 'wpRegions' | 'wpLevels'>): (WarPathLevelRow & { tier: number })[] {
   return o.wpRegions.flatMap((r) => warPathLevels(content, [r]).slice(0, o.wpLevels));
+}
+
+/** The early levels the War Path rows play: `wpIds` among them when given. */
+export function wpLevelsOf(content: CompiledContent, o: Pick<RowsOptions, 'wpRegions' | 'wpLevels' | 'wpIds'>): (WarPathLevelRow & { tier: number })[] {
+  const ids = o.wpIds;
+  return earlyLevels(content, o).filter((l) => ids === undefined || ids.includes(l.id));
 }
 
 /** The subject's score in a set of results, as a proportion (draws count half). */
@@ -208,6 +278,11 @@ export interface RaidRow {
 /** A War Path win-rate row: the new player's win rate on one early level, drop against live (review 9b). */
 export interface WarPathRow {
   id: string;
+  /** The player's deck (PLAN 10.9): GATES' stand-in or the starter deck. */
+  deck: WpDeck;
+  /** The bot's card level on the drop's row, and the player's (the live game's bot level of the level). */
+  botLevel: number;
+  playerLevel: number;
   region: AgeId;
   format: FormatId;
   general: string;
@@ -239,6 +314,8 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
     wpRegions: o.wpRegions,
     wpLevels: o.wpLevels,
     wpSeeds: o.wpSeeds,
+    ...(o.wpIds ? { wpIds: o.wpIds } : {}),
+    ...(o.variant ? { variant: o.variant } : {}),
     level: o.level,
     seed: o.seed,
     workers: o.workers,
@@ -259,19 +336,28 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
     checks.push(infoCheck(`${tag}`, `Raids > ${RAID_SHARE}% of the loser's base damage: ${label}`, `${fmtEstimate(over, 1, '%')} of ${shares.length} matches; mean raid share ${fmtPct(mean(shares), 1)}`, 'A18.17.12: reported; the hold-back order is the lever'));
   }
   const warPath: WarPathRow[] = [];
-  for (const l of earlyLevels(content, o)) {
-    const d = played.filter((r) => r.tag === `warpath.${l.id}`);
-    const lv = played.filter((r) => r.tag === `live.warpath.${l.id}`);
-    const row: WarPathRow = { id: l.id, region: l.region, format: l.format, general: l.general, tier: l.tier, matches: d.length, drop: winRate(d), live: winRate(lv), diff: rowDiff(d, lv) };
-    warPath.push(row);
-    checks.push(
-      infoCheck(
-        `warpath.${l.id}`,
-        `War Path ${l.id} (${l.format}, ${l.general} at tier ${l.tier}): the new player's win rate, drop against live`,
-        `drop ${fmtEstimate(row.drop, 1, '%')}; live ${fmtEstimate(row.live, 1, '%')}; drop − live ${fmtEstimate(row.diff, 1, ' pts')}`,
-        'reported (review 9b, PLAN 10.2)',
-      ),
-    );
+  const wpContent = o.variant ? contentVariant(content, o.variant) : content;
+  const ref = referenceContent(signatureDrop());
+  for (const l of wpLevelsOf(wpContent, o)) {
+    const player = liveBotLevel(l.id, l.botLevel);
+    const refFormat = refFormatOf(ref, l.id);
+    const liveIn = refFormat === null ? ' (no such level)' : refFormat === l.format ? '' : ` in ${refFormat}`;
+    for (const deck of WP_DECKS) {
+      const tag = wpTag(deck, l.id);
+      const d = played.filter((r) => r.tag === tag);
+      const lv = played.filter((r) => r.tag === `live.${tag}`);
+      const row: WarPathRow = { id: l.id, deck, botLevel: l.botLevel, playerLevel: player, region: l.region, format: l.format, general: l.general, tier: l.tier, matches: d.length, drop: winRate(d), live: winRate(lv), diff: rowDiff(d, lv) };
+      warPath.push(row);
+      const levels = l.botLevel === player ? `level ${player}` : `the bot at level ${l.botLevel}, the player at ${player}`;
+      checks.push(
+        infoCheck(
+          tag,
+          `War Path ${l.id} (${l.format}, ${l.general} at tier ${l.tier}, ${levels}): the new player's win rate with ${deck === 'standin' ? "GATES' stand-in" : 'the starter deck'}, drop against live`,
+          `drop ${fmtEstimate(row.drop, 1, '%')}; live${liveIn} ${fmtEstimate(row.live, 1, '%')}; drop − live ${fmtEstimate(row.diff, 1, ' pts')}`,
+          'reported (review 9b, PLAN 10.2 and 10.9: harder or easier by more than 10 is a finding)',
+        ),
+      );
+    }
   }
   const heavy: RowsData['heavy'] = [];
   for (const f of o.mirrorFormats) {
@@ -279,7 +365,8 @@ export async function runRows(o: RowsOptions, content: CompiledContent): Promise
     heavy.push({ format: f, matches: shares.length, winnersHeavySharePct: mean(shares) });
     checks.push(infoCheck(`item13.heavyShare.${f}`, `Heavy share of winning armies, tier VII mirror (${f})`, `${fmtPct(mean(shares), 1)} over ${shares.length} matches`, 'G8: reported (28.5-31.2% before the drop)'));
   }
-  const notes = ['War Path levels play without their modifiers and boss bases; the stand-in plays at the level\'s bot level.'];
+  const notes = ["War Path levels play without their modifiers and boss bases; the player's cards play at the live game's bot level of the level, the bot's at the content's (PLAN 10.9)."];
+  if (o.variant) notes.push(`The drop's War Path rows play the content variant \`${o.variant}\` (a diagnosis); the live rows play the live game.`);
   if (run.botSource !== 'src/ai' && jobs.length > 0) notes.push(`Bots: the scripted Balanced proxy stood in for the AI (${run.botReason ?? 'src/ai unavailable'}). Results do not judge balance.`);
   return rep.finish(checks, { bots: { source: run.botSource, reason: run.botReason }, raids, warPath, heavy, notes, matches: run.results.length }, notes);
 }
@@ -296,8 +383,8 @@ export function rowsSections(r: Report<RowsData>): string[] {
     '## The War Path\'s early levels, drop against live (review 9b, reported)',
     '',
     markdownTable(
-      ['Level', 'Window', 'General (tier)', 'Matches a content', 'Drop [95% CI]', 'Live [95% CI]', 'Drop − live [95% CI]'],
-      (r.data.warPath ?? []).map((x) => [x.id, x.format, `${x.general} (${x.tier})`, x.matches, fmtEstimate(x.drop, 1, '%'), fmtEstimate(x.live, 1, '%'), fmtEstimate(x.diff, 1, ' pts')]),
+      ['Level', 'Deck', 'Window', 'General (tier)', 'Bot level (player)', 'Matches a content', 'Drop [95% CI]', 'Live [95% CI]', 'Drop − live [95% CI]'],
+      (r.data.warPath ?? []).map((x) => [x.id, x.deck ?? 'standin', x.format, `${x.general} (${x.tier})`, x.botLevel === undefined ? '-' : `${x.botLevel} (${x.playerLevel})`, x.matches, fmtEstimate(x.drop, 1, '%'), fmtEstimate(x.live, 1, '%'), fmtEstimate(x.diff, 1, ' pts')]),
     ),
     '',
     '## Heavy share of winning armies (G8, reported)',

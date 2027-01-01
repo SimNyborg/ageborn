@@ -47,6 +47,7 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { turretPathRules, type TurretPathSim } from './pathRules';
 import { sig2bRules, type Sig2bRules } from './sig2bRules';
 import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
 import { burnRules, focusRules, rampageRules, spottingRules, type BurnRules, type FocusRules, type RampageRules, type SpottingRules } from './sig2aRules';
@@ -98,6 +99,13 @@ export interface BattleRulesLike {
    */
   retargetWhiffs: number;
   /**
+   * A2.7 reach retarget (SIM_VERSION 10.1.0, docs/requests/wp2-sticky-target-out-of-reach.md): a unit whose target
+   * stands beyond its reach switches at once to the best candidate within its reach, when it has one (1 = on, 0 =
+   * off). Off by default, so content without the field (the frozen golden fixture) keeps the old stickiness; the
+   * live content's `battle` table switches it on.
+   */
+  reachRetarget: number;
+  /**
    * Momentum (A18.17.3): a run-up empties after this many ticks without forward movement (5 = 0.25 s). The
    * sim's own default, like the de-phase wait; it only acts on units with a run-up.
    */
@@ -117,6 +125,7 @@ export const DEFAULT_BATTLE: Readonly<BattleRulesLike> = {
   // 150 ms: a duel lands its blows 150 ms apart instead of on one tick
   dephaseTicks: 3,
   retargetWhiffs: 1,
+  reachRetarget: 0,
   momentumStallTicks: 5,
 };
 
@@ -185,6 +194,7 @@ export function battleOf(content: CompiledContent): BattleRulesLike {
     stampedeFallbackP: n('stampedeFallbackP'),
     dephaseTicks: n('dephaseTicks'),
     retargetWhiffs: n('retargetWhiffs'),
+    reachRetarget: n('reachRetarget'),
     momentumStallTicks: n('momentumStallTicks'),
   };
 }
@@ -364,7 +374,7 @@ export interface UnitRules {
   /*
    * Signatures drop 3 (A18.17.18) and the Samurai's First Cut: compiled from content. `dive` is read by its rule
    * (`systems/dive.ts`, SIM-A3); SIM-B3's K3b rules read `hardlight`, `healTags`, `pulseStatuses` and `primed`
-   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` is used by no rule yet (SIM-C3). Every card without
+   * (`sig3bRules.ts`, `primed.ts`, `systems/hardlight.ts`); `draw` by the First Cut (`systems/draw.ts`, SIM-C3). Every card without
    * the fields compiles to null, 0, an empty list or false, so they are inert on it.
    */
   /** Dive (A18.17.18); null when the card has none. */
@@ -673,6 +683,8 @@ export interface EconRules {
   dephaseTicks: number;
   /** A9b (A2.7 Attack cycle): a melee swing whose target died before the impact retargets. */
   retargetWhiffs: boolean;
+  /** A2.7 reach retarget (SIM_VERSION 10.1.0): a target beyond reach yields at once to the best candidate in reach. */
+  reachRetarget: boolean;
   /** Formations by link (A18.17.5); null when the content has no `economy.formation.links` (none forms). */
   links: LinkRules | null;
   /** Momentum (A18.17.3): ticks without forward movement after which a run-up empties. */
@@ -721,12 +733,14 @@ export interface SimRules {
    * false (every content that predates signatures) the formation pass and the signature checks are skipped.
    */
   sigActive: boolean;
+  /** Turret paths (queue item 12 prototype, `pathRules.ts`); null without `content.turretPaths`. */
+  turretPaths: TurretPathSim | null;
   /**
    * Signatures drop 3 (A18.17.18), M0: which drop-3 state the content needs. `dive`: some unit dives, so every side
    * carries `diveLockTick`; `hardlightOff`: some EMP switches hardlight off, so hardlight Cover troops carry
    * `coverOffUntil`. Both false on every content before drop 3.
    */
-  sig3: { dive: boolean; hardlightOff: boolean };
+  sig3: { dive: boolean; hardlightOff: boolean; draw: boolean };
 }
 
 /** The six starter emotes (B15 `BaseEmoteId`). */
@@ -1447,6 +1461,7 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     formation: e.formation ? { jitterBp: nonNegOr(e.formation.jitterBp, 0) } : null,
     dephaseTicks: nonNegOr(battle.dephaseTicks, 0),
     retargetWhiffs: nonNegOr(battle.retargetWhiffs, 0) > 0,
+    reachRetarget: nonNegOr(battle.reachRetarget, 0) > 0,
     links: linkRules(content, battle.braceKnockbackResistBp),
     momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
     raidLine: mlu(posOr(e.formation?.meleeRangeLu, DEFAULT_RAID_LINE_LU)),
@@ -1565,7 +1580,8 @@ function compileRules(content: CompiledContent): SimRules {
     research: researchRules(content, unitList, infantry),
     forts,
     sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
-    sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0) },
+    turretPaths: turretPathRules(content, tagMask),
+    sig3: { dive: unitList.some((u) => u.dive !== null), hardlightOff: unitList.some((u) => u.hardlight !== null && u.hardlight.offTicks > 0), draw: unitList.some((u) => u.draw !== null) },
   };
 }
 

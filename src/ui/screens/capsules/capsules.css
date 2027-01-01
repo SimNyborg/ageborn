@@ -30,7 +30,7 @@
   min-height: 0;
   padding: var(--ui-s3) var(--ui-s3) var(--ui-s3);
   overflow: hidden;
-  border: 1px solid rgba(255, 227, 154, 0.28);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   background:
     radial-gradient(70% 55% at 50% 38%, rgba(255, 213, 110, 0.16), transparent 70%),
@@ -145,8 +145,12 @@
   list-style: none;
   scrollbar-width: thin;
 }
+/* Item 61: five whole tiles share the shelf's width (the fifth is the "+N" when more wait); shown all, they
+   keep that width and the row scrolls. */
 .caps-shelf__list > li {
-  flex: none;
+  flex: 0 0 calc((100% - 4 * var(--ui-s2)) / 5);
+  max-width: 108px;
+  min-width: 0;
   animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) calc(var(--i, 0) * var(--ui-dur-stagger)) both;
 }
 .caps-tile {
@@ -154,10 +158,10 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 108px;
+  width: 100%;
   min-height: 112px;
   padding: var(--ui-s2) 6px;
-  border: 1px solid rgba(107, 120, 144, 0.45);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background: linear-gradient(180deg, var(--ui-surface-2), var(--ui-surface-1));
   color: var(--ui-text);
@@ -172,12 +176,12 @@
 }
 @media (hover: hover) {
   .caps-tile:hover {
-    border-color: var(--ui-text-2);
+    filter: brightness(1.08);
     transform: translateY(-2px);
   }
 }
 .caps-tile.is-best {
-  border-color: rgba(255, 227, 154, 0.6);
+  border-color: rgb(255, 227, 154);
 }
 .caps-tile__icon {
   display: grid;
@@ -227,19 +231,45 @@
   color: var(--ui-text-3);
   font-size: 12px;
 }
-.caps-bank--clay .ui-clay {
-  flex: none;
+/* Item 61: the Clay row says its rule in words; the pips sit under the sentence, smaller than the meter's. */
+.caps-clay__pips {
+  margin-top: 3px;
+  gap: 4px;
 }
-/* The meter's own "Clay meter 1/2" is the row's label, as bold as the Supply row's. */
-.caps-bank--clay .ui-clay__text {
-  color: var(--ui-text);
-  font-size: var(--ui-fs-label);
-  font-weight: 800;
+.caps-clay__pips .ui-clay__pip {
+  width: 22px;
+  height: 14px;
+}
+/* The "+N" tile (item 61): the rest of the shelf, one tap away. Same tile, the count in place of a capsule. */
+.caps-tile__more {
+  min-width: 44px;
+  color: var(--ui-primary-light);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+.caps-tile__less svg {
+  transform: rotate(-90deg);
 }
 
 /* Regular screens have the height for the whole shelf. */
 @container ui-root (min-height: 481px) {
   .caps-shelf__list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  /* item 61: room to wrap, so every tile shows and the "+N" is not needed */
+  .caps-shelf__more {
+    display: none;
+  }
+}
+/* Item 61, phones: one row of whole tiles; past the fourth the "+N" stands for the rest. Shown all, the row
+   wraps onto more lines (a sideways scroll would hide them with no sign on touch). */
+@container ui-root (max-height: 480px) {
+  .caps-shelf__list.is-capped > li:nth-child(n + 5):not(.caps-shelf__more) {
+    display: none;
+  }
+  .caps-shelf__list.is-all {
     flex-wrap: wrap;
     overflow-x: visible;
   }
@@ -270,9 +300,9 @@
   /* Bug hunt 2026-10-01 #20: the Sundial card was cut by the tab bar. The tiles drop their source line
      here (the stage shows it for the picked capsule), so the shelf and the dial both fit above the fold. */
   .caps-tile {
-    width: 96px;
+    width: 100%;
     min-height: 0;
-    padding: 6px;
+    padding: 6px 4px;
   }
   .caps-tile__icon {
     height: 40px;

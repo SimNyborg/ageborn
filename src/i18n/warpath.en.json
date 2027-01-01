@@ -16,14 +16,14 @@
       "s2": "Thorny Ridge"
       },
       "bronze": {
-        "l01": "Bronze Dawn",
+        "l01": "Pip's New Shield",
         "l02": "Shields of Hellas",
         "l03": "Olive Grove Clash",
         "l04": "The Harbour Road",
         "l05": "Ledger's Tribute",
         "l06": "Games at Olympia",
         "l07": "Temple Steps",
-        "l08": "Phalanx Puzzle",
+        "l08": "Ledger at the Agora",
         "l09": "Storm over the Isles",
         "l10": "Kettle's Rush"
       },
@@ -41,6 +41,20 @@
         "s1": "The Bell Tower",
         "s2": "Snare Wood"
       },
+      "shogun": {
+        "l01": "Hand on the Hilt",
+        "l02": "Planting Season",
+        "l03": "Whistles at Dawn",
+        "l04": "Take the Gate",
+        "l05": "Paid in Rice",
+        "l06": "Tea for Everyone",
+        "l07": "Fog on the River",
+        "l08": "Pikes Before Horses",
+        "l09": "Badges, Not Banners",
+        "l10": "Lady Angler's Moat",
+        "s1": "The Gate Drum",
+        "s2": "The Horse Fence"
+      },
       "gunpowder": {
         "l01": "Powder Smoke",
         "l02": "Harbour Guns",
@@ -56,14 +70,14 @@
         "s2": "The Picket Line"
       },
       "industrial": {
-        "l01": "Smokestack Dawn",
+        "l01": "Boomsworth Clocks In",
         "l02": "Rail Yard",
         "l03": "Steam and Steel",
         "l04": "Foundry Front",
         "l05": "Rook's Opening",
         "l06": "Fair of Wonders",
         "l07": "Iron Bridge",
-        "l08": "Gear Puzzle",
+        "l08": "Rook at the Mill",
         "l09": "The Black Canal",
         "l10": "Ada and Ivo's Works",
         "s1": "Magnet Works",
@@ -73,26 +87,26 @@
         "l01": "Radio Silence",
         "l02": "Trench Lines",
         "l03": "Rooftop War",
-        "l04": "Armor Column",
-        "l05": "Tempest Rising",
+        "l04": "Mama Moss's Sandbags",
+        "l05": "Tempest Holds Fire",
         "l06": "Holiday Truce",
-        "l07": "Airfield",
+        "l07": "Tank Sale",
         "l08": "Counter Battery",
-        "l09": "Night Offensive",
+        "l09": "Boomsworth's Barrage",
         "l10": "Rook's Endgame",
         "s1": "Shell Shock",
         "s2": "The Rifle Depot"
       },
       "future": {
-        "l01": "Neon Frontier",
-        "l02": "Drone Swarm",
+        "l01": "Rook Reads the Manual",
+        "l02": "The Twins' Test Drive",
         "l03": "Mag-Rail Run",
         "l04": "Dome City",
         "l05": "Rook's Lattice",
         "l06": "Zero-G Games",
-        "l07": "Plasma Storm",
-        "l08": "Signal Jam",
-        "l09": "The Overclock",
+        "l07": "Ahead of Schedule",
+        "l08": "Rook Changes the Channel",
+        "l09": "Boomsworth Works Overtime",
         "l10": "Madame Tempest's Tower"
       },
       "cosmic": {
@@ -114,6 +128,7 @@
       "stone": "Stone Age",
       "bronze": "Bronze Age",
       "medieval": "Medieval Age",
+      "shogun": "Samurai Age",
       "gunpowder": "Gunpowder Age",
       "industrial": "Industrial Age",
       "modern": "Modern Age",
@@ -124,6 +139,7 @@
       "stone": "Stone",
       "bronze": "Bronze",
       "medieval": "Medieval",
+      "shogun": "Samurai",
       "gunpowder": "Gunpowder",
       "industrial": "Industrial",
       "modern": "Modern",
@@ -146,7 +162,7 @@
       "lieutenant": "Lieutenant",
       "relief": "Fun rules",
       "ramp": "Ramp",
-      "puzzle": "Puzzle",
+      "puzzle": "Trial",
       "spike": "Spike",
       "boss": "Boss",
       "side": "Side path"
@@ -164,6 +180,7 @@
     "teach": {
       "basics": "Train troops and destroy the enemy base.",
       "stance": "The enemy rushes: Hold, then Charge.",
+      "runUp": "The enemy rushes: Hold at the flag, then Charge. The run-up builds only on Charge.",
       "turret": "Build a turret on a mount.",
       "power": "Drag your Age Power onto the lane.",
       "council": "Open the War Council for more gold.",
@@ -173,7 +190,10 @@
       "evolve": "Two ages: evolve to the Bronze Age.",
       "troopsII": "Troops research now has rank II.",
       "command": "Try the Command research track.",
-      "holdFlag": "Drag the Hold flag; Fall back when losing."
+      "holdFlag": "Drag the Hold flag; Fall back when losing.",
+      "firstCut": "First cut: a ready samurai strikes first. Let a cheap troop take it.",
+      "firingLine": "Send two line troops together: side by side they kneel and fire harder.",
+      "square": "Their cavalry charges: keep two line troops together and they close into a Square."
     },
     "disclosure": {
       "boss": "Boss base: +50% HP and one extra turret"
@@ -222,6 +242,7 @@
       "mapLabel": "War Path map",
       "regionDone": "{region} cleared!",
       "regionOpen": "New region",
+      "chapterOpen": "New chapter",
       "levelComplete": "Level complete",
       "modes": "Modes",
       "modesTitle": "Modes",
@@ -230,7 +251,6 @@
       "quickReward": "5 Amber per win",
       "skirmish": "Skirmish",
       "skirmishDesc": "Set up a practice battle your way.",
-      "skirmishSetUp": "Set up",
       "ladder": "Ranked",
       "ladderDesc": "Climb the arenas against players online.",
       "ladderReward": "Trophies and capsules",
@@ -239,8 +259,6 @@
       "dailyReward": "Age Capsule",
       "conquest": "Conquest",
       "conquestDesc": "Beat all nine Generals.",
-      "conquestOpen": "Open board",
-      "moreOptions": "All options",
       "modeLocked": "Unlocks at {n} wins",
       "playMode": "Play",
       "unlock": {
@@ -268,7 +286,6 @@
       "trophyRoad": "Trophy Road",
       "feats": "Feats",
       "record": "Record",
-      "warPathStars": "War Path stars",
       "open": "Open",
       "captionAmber": "Amber: upgrades your cards",
       "captionDust": "Dust: crafts the cards you want",

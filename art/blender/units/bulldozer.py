@@ -11,7 +11,7 @@ antenna (the heavies' pennant cue, A11).
 driver bouncing."
 
 Animation (ANIM_SPEC G6 tracked, appendix B vehicles):
-  idle      the engine shivers the hull, the stack puffs, the driver looks round and blinks
+  idle      moves.idle_v3 keys (item 57 C4): the hull rides the idle, the driver looks round, the stack belches
   walk      crawl: the track scrolls exactly 2 grouser spacings per 512 ms cycle at the ground speed (45 x
             1.25 = 56.25 lu/s), the hull heaves on its suspension, the blade bobs on its arms a beat late,
             the driver bounces, the stack puffs, dust from the rear
@@ -19,9 +19,9 @@ Animation (ANIM_SPEC G6 tracked, appendix B vehicles):
             holdLoop), then the blade slams down and it lunges forward, a dirt wave rolling ahead
   attack_b  TILT SCOOP: the blade drops to the ground with the nose dipped (the held extreme, holdLoop) and
             scoops up and forward in a rising heave, dirt flying over the blade
-  hit       vehicle: a suspension bounce, the driver ducks with his eyes squeezed, the pennant whips
-  die       D7 wreck and bail: struck, it hops, lands tilted on a snapped track, the blade drops askew,
-            black smoke; the driver leaps out and runs
+  hit       vehicle, heavy (C3): a suspension bounce a step late, the driver ducks, the pennant whips
+  die       vehicle table, heavy end (C12, C10): the blade bites into the ground and the rear rears up, hangs,
+            drops back hard; the stack coughs one puff and dies, and the driver slumps over his levers
 
 Art round W3 (the detail standard): damage spots and the fire and smoke places (item 40).
 """
@@ -220,6 +220,16 @@ def build(rig):
     H.pin_head(rig, (-12.19, 57.79), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Modern vocabulary): the patch painted
+    on the cab side as nose art; the lashed foliage on the back of the driver's seat (the R5 marks check: a root
+    in the air off the cab roof floated 9 lu off the body); the cape on the driver, streaming back"""
+    rig.mark_spot_at("token", "hull", -20.0, 30.0, 12.0, 4, "patch")
+    rig.mark_spot_at("crest", "hull", -30.0, 50.0, 21.0, 7, "foliage", surface=False)
+    rig.mark_spot_at("motion", "cmdr", -20.0, 58.0, 20.0, 10, "cape", turn=-50, team=True)
 
 
 def _damage_spots(rig):
@@ -239,14 +249,18 @@ def _tracks(step, moving=True):
 
 
 def _idle(f):
-    t = f / 6 * 2 * math.pi
+    # item 57 C4 (the idle_v3 keys on the idle.medium table): the hull rides the diesel's idle a beat behind it. On the
+    # first breath the driver looks round over his shoulder (keys 1-3) and the blade arms settle a touch on their
+    # rams; on the second the engine labours: the stack belches and the hull shudders (key 4), then a blink
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    belch = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
     pose = merge(_tracks(0, False), {
-        "hull": dict(squash(0.012 * math.cos(2 * t)), z=0.45 * math.cos(2 * t)),
-        "arms": {"r": 0.6 * math.sin(t - 0.8)},
-        "c_head": {"rz": [0, 8, 14, 4, -10, -4][f]}, "cmdr": {"z": 0.4 * math.cos(2 * t)},
-        "exhaust": {"show": f in (1, 4), "s": [1, 0.8, 1, 1, 0.9, 1][f], "z": [0, 0, 0, 0, 2, 0][f]},
+        "hull": dict(squash(-0.012 * c + 0.03 * belch), z=-0.5 * c + 0.8 * belch, r=0.4 * sh - 0.7 * belch),
+        "arms": {"r": [0.0, 0.4, 0.9, 0.5, -0.8, 0.0][f]},
+        "c_head": {"rz": [0, 8, 16, 6, -4, 0][f]}, "cmdr": {"z": -0.4 * c + 0.3 * belch},
+        "exhaust": {"show": f in (4, 5), "s": [1, 1, 1, 1, 1.25, 0.9][f], "z": [0, 0, 0, 0, 1, 3][f]},
     })
-    if f == 4:
+    if f == 5:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -354,59 +368,76 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the massive hull takes it a step late on its suspension, the driver ducks
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_tracks(0, False), {
-        "body": dict(squash([-0.08, -0.05, 0.03, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
+        "body": dict(squash(h["q"][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
         "hull": {"r": 4.0 * a}, "arms": {"r": -3.0 * a},
         "cmdr": {"z": -4.0 * max(a, 0), "r": 12 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-D_BX = [-3.0, -6.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0]
-D_BZ = [2.0, 7.0, 0.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-D_HR = [6.0, 9.0, -6.0, -8.0, -7.0, -7.0, -7.0, -7.0, -7.0, -7.0]
-D_Q = [0.06, 0.04, -0.12, 0.04, -0.04, 0.0, 0.0, 0.0, -0.02, -0.04]
-B_PATH = [None, None, None, (-8, 50, 20), (-26, 58, 40), (-46, 32, 25), (-62, 0, 0), (-68, 0, 4),
-          (-74, 1.5, 0), (-80, 0, 4)]
-B_RUN = [0, 0, 0, 0.9, 1.0, 0.6, -0.6, 0.8, -0.8, 0.8]
-B_WAVE = [0, 0, 0, 10, -10, 30, 120, 40, 130, 40]
+# die (item 57 C12, the vehicle table at its heavy end; C10): the dozer dies on its own kit, not the Behemoth's bail.
+# Struck, the blade drops and bites into the ground with a wave of dirt; the dozer pitches over its blade and the rear
+# rears up off the ground and hangs, the driver thrown forward against his levers; the rear drops back hard (the
+# contact step, dust under the tracks), rocks once, the stack coughs one last puff, and the driver slumps over the
+# levers. Nobody bails. R5 review: the end has to read as a wreck, not a parked dozer, so grey smoke starts curling out
+# of the engine on the rock and keeps rising and spreading to the end, the hull settles nose-down onto its dug-in
+# blade with the springs sagging, and the driver folds right over the levers, his arm hanging.
+DIE_NAME = "vehicle"
+DIE_TEMPO = 1.3        # a hulking machine: the slow end of the table
+PIVOT = (46.0, 0.0, 0.0)  # the blade's cutting edge: the hull pitches over it
+#       jolt  bite  REAR  hang  CONTACT rock settle still
+D_R = [-2.0, -10.0, -19.0, -21.0, -3.0, 1.5, -1.6, -2.4]      # nose up +: the rear rears up (at most 30 a step)
+D_Q = [0.03, 0.0, 0.0, 0.0, -0.10, 0.04, -0.03, -0.04]       # the wreck ends sagging on its springs
+D_BLADE = [6.0, 14.0, 17.0, 17.0, 12.0, 9.0, 10.0, 10.0]     # blade down +: it digs in and stays in
+D_SLUMP = [0.0, 0.0, 0.0, 0.0, 0.3, 0.7, 1.0, 1.0]
+#            jolt bite REAR hang CONT rock settle still: the engine smoke (the base death's cloud) rises and spreads
+D_SMOKE_S = [1.0, 1.0, 1.0, 1.0, 1.0, 0.55, 0.9, 1.2]
+D_SMOKE_Z = [0.0, 0.0, 0.0, 0.0, 0.0, -14.0, -7.0, 3.0]
+D_SMOKE_X = [0.0, 0.0, 0.0, 0.0, 0.0, 28.0, 26.0, 23.0]     # out of the hood, drifting back as it rises
 
 
 def _die(k):
-    pose = merge(_tracks(0, False), {
-        "body": dict(squash(D_Q[k]), x=D_BX[k], z=D_BZ[k]),
-        "hull": {"r": D_HR[k]},
-        "arms": {"r": [4, 10, 18, 20, 20, 20, 20, 20, 20, 20][k], "rx": [0, 4, 8, 10, 10, 10, 10, 10, 10, 10][k]},
-        "wreck": {"show": k >= 2, "s": [1, 1, 0.8, 1.0, 1.2, 1.35, 1.45, 1.5, 1.55, 1.6][k],
-                  "z": [0, 0, 0, 2, 5, 8, 11, 13, 15, 16][k]},
-        "snap": {"show": k >= 2},
-        "exhaust": {"show": k in (0, 1), "s": 1.3},
+    sl = D_SLUMP[k]
+    thrown = [0.0, 0.4, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0][k]
+    pose = merge(_tracks(0, False), M.body_about(PIVOT, r=D_R[k], q=D_Q[k]), {
+        "arms": {"r": D_BLADE[k]},
+        "dirt": {"show": k in (1, 2, 3), "s": [1, 0.7, 1.0, 1.1, 1, 1, 1, 1][k]},
+        "exhaust": {"show": k == 5, "s": 1.35, "z": 2.0},
+        "wreck": {"show": k >= 5, "s": D_SMOKE_S[k], "z": D_SMOKE_Z[k], "x": D_SMOKE_X[k]},
+        "cmdr": {"r": -10 * thrown - 46 * sl, "z": -1.0 * thrown - 5.0 * sl, "x": 1.5 * thrown + 1.5 * sl},
+        "c_head": {"r": -6 * thrown - 30 * sl},
+        "c_arm": {"r": 30 * sl},
     })
-    bp = B_PATH[k]
-    if bp is None:
-        pose["cmdr"] = {"z": [0, 3, 7][k], "r": [0, -6, 6][k]}
-    else:
-        x, z, r = bp
-        pose["cmdr"] = {"hide": True}
-        pose = merge(pose, {"bail": {"show": True, "x": x, "z": z, "r": r, "rz": 180.0 if k >= 5 else 0.0}},
-                     KM.run_pose("bail", B_RUN[k], B_WAVE[k]))
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 3:
+    elif k < 4:
         pose = merge(pose, F.expr("yell"), {"brow": {"z": 1.6}})
+    elif k >= 5:
+        pose = merge(pose, F.expr("x", "tongue"))
     return pose
+
+
+def _die_clip():
+    ov = {1: [M.ground_dust(BLADE_X + 6.0, size_lu=9.5, seed=186, puffs=3, spread=1.2, soft=True)],
+          4: [M.ground_dust(-24.0, size_lu=12.5, seed=187, puffs=4, spread=1.5, soft=True)]}
+    path = [dict(r=r, rx=0.0) for r in D_R]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-24.0, path=path,
+                      overlays=ov, tempo=DIE_TEMPO)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         _walk_clip(),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=1230, attack_impact_at=0.4634))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=1230, attack_impact_at=0.4634))

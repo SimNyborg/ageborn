@@ -17,11 +17,25 @@ import { PARENT_LINES } from '../settings/SettingsScreen';
 import { text } from './dom';
 import { flush, mount, type Mounted } from './harness';
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The board's own tests switch it off
+// for their case only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
   vi.useRealTimers();
+  fold.live = true;
 });
 const calls = (name: string) => m!.log.calls.filter((c) => c.name === name);
 
@@ -130,7 +144,9 @@ describe('Result screen cards (A15.6)', () => {
     expect(text(m.q('[data-testid="result-card-tilt"]')!)).toContain('Tough run.');
     m.click('[data-testid="result-card-watch"]');
     expect(calls('watchReplay')[0]!.args).toEqual([2]);
-    expect(text(m.q('[data-testid="result-card-next"]')!)).toContain('Warm-up match');
+    // One next battle: the action bar's, labelled Warm-up match (A15.6; item 61, never two).
+    expect(m.q('[data-testid="result-card-next"]')).toBeNull();
+    expect(text(m.q('[data-testid="result-next"]')!)).toContain('Warm-up match');
   });
 
   it('the wrap card sums up the session', () => {
@@ -194,9 +210,9 @@ describe('Rewards by format and the Daily difficulty (A15.8, A15.7)', () => {
     expect(DAILY_DIFFICULTIES).toEqual(['recruit', 'veteran', 'warlord']);
   });
 
-  it('the ladder card shows what a win pays', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="ladder-reward"]')!)).toContain('+');
+  it('the Ladder plate shows what a win pays (item 61: the "Choose a battle" card is gone)', () => {
+    m = mount({ state: 'mid', routes: [{ id: 'home' }] });
+    expect(text(m.q('[data-testid="home-format-win"]')!)).toContain('+');
   });
 });
 
@@ -209,6 +225,7 @@ describe('Peak rank and the Conquest ladder (A15.9)', () => {
   });
 
   it('draws the Generals by tier, hardest on top, with the player above the highest beaten', () => {
+    fold.live = false;
     m = mount({ state: 'maxed', routes: [{ id: 'home' }, { id: 'conquest' }] });
     const ids = m.qa('[data-testid^="cq-gen-"]').map((e) => e.getAttribute('data-testid'));
     const tiers = content.generals.conquest.board.map((b) => b.tier);

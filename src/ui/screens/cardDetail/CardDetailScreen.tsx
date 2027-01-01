@@ -8,9 +8,11 @@
  *   owner's request), then the stats with the next level's green deltas, traits, the description,
  *   skins, the card-by-card counters and foils. A power shows its slot, a lane diagram of where it
  *   lands, cost, reload, the cap, the per-enemy line, what it counters and its source (A2.9.10).
- * - **Action bar** (never scrolls, UA-03): Show odds (tertiary); Craft copy and Use (or the "In
- *   army" pill) as secondaries; Upgrade as the one primary when it is possible. Disabled, Upgrade
- *   keeps its place and says what is missing (U1, U3).
+ * - **Action bar** (never scrolls, UA-03; item 61: at most two actions): Upgrade as the one primary
+ *   (disabled, it keeps its place and says what is missing, U1, U3) and Use or the "In army" pill;
+ *   Craft copy joins only while copies are what is missing. A card not found yet: Craft (with
+ *   "Unlock" under the price) and where it is found. No odds link: odds live on the Capsules tab,
+ *   the capsule show and Settings › About.
  * - **Upgrade in two taps** (U10, MR-38b): the first tap shows "Confirm · price" in place, lifts the
  *   card and lights the green deltas; a tap elsewhere cancels. The second spends and plays MR-39 on
  *   the card (Amber flies in, the card trembles, a burst and a shine, the level flips, the stat rows
@@ -41,6 +43,7 @@ import {
   BootIcon,
   BurstIcon,
   CastleIcon,
+  CapsuleIcon,
   CheckIcon,
   ClockIcon,
   CoinIcon,
@@ -54,17 +57,14 @@ import {
 } from '../../components/icons';
 import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { ScreenFrame } from '../../components/Layout';
-import { Sheet } from '../../components/Modal';
-import { OddsSheet } from '../../components/OddsSheet';
-import { oddsModel } from '../../components/oddsModel';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { cardDef, cardGlyph, cardRarity, cardTile, detailCounterClasses, hitsOf, isOwned, keyStatIds, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
+import { capsuleArenaFor } from '../model/armyAge';
 import { activePlan, AGE_SHORT_KEY, assignCard, equipSlot, fieldSlotLockKeys, fieldSlotOpen, fortSlotOpen, normalizeLoadout, slotOfCard } from '../model/plan';
 import { powerSourceText } from '../model/powerText';
 import { PowerFacts } from './PowerFacts';
 import { FortFacts, fortSourceText } from './FortFacts';
-import { arenaOf } from '../model/progress';
 import { reasonKey } from '../model/reasons';
 import { SkinOptions } from '../shared/SkinPicker';
 import { CardStage } from './CardStage';
@@ -130,7 +130,6 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
     from: number;
     phase: 'charge' | 'impact';
   } | null>(null);
-  const [odds, setOdds] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
   const craftRef = useRef<HTMLSpanElement>(null);
@@ -284,11 +283,13 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   let primary: preact.ComponentChildren = null;
   const secondary: preact.ComponentChildren[] = [];
   let tertiary: preact.ComponentChildren = null;
-  if (def.kind !== 'power' && def.kind !== 'fort') {
+  // A troop or turret not found yet says where it is found, beside Craft (item 61).
+  if (!owned && def.kind !== 'power' && def.kind !== 'fort') {
+    const arena = capsuleArenaFor(s, content, def.age);
     tertiary = (
-      <Button kind="tertiary" size="s" testid="card-odds" onClick={() => setOdds(true)}>
-        {t('ui.card.showOdds')}
-      </Button>
+      <p class="cd-owned cd-source" data-testid="card-source-bar">
+        <CapsuleIcon size={22} tier="silver" /> {t('ui.card.foundIn', { place: arena === null ? t('ui.dex.src.capsule') : t('ui.dex.src.capsuleArena', { n: arena }) })}
+      </p>
     );
   }
   if (def.kind === 'power') {
@@ -381,7 +382,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
         </Button>
       </span>
     );
-    if (craftPrice !== null && !up.copiesFull) {
+    // Item 61: Craft copy only while copies are what the next level is missing.
+    if (craftPrice !== null && !up.copiesReady) {
       secondary.push(
         <span ref={craftRef} class="cd-action" key="craft">
           <Button
@@ -489,8 +491,20 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   const myCls = tile.cls;
   // the class rows, less the classes the signature's named lines contradict (F1; every live card keeps its rows)
   const classes = def.kind === 'unit' ? detailCounterClasses(content, def, t) : { strong: tile.strong ?? [], weak: tile.weak ?? [] };
-  const strongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
+  const classStrongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
+  // a Fuse card beats armor with charges, not spears or rockets (REVIEW-D3V round 2 N3; signature content only)
+  const strongNote = sig?.family === 'fuse' && classStrongNote === 'ui.class.legend.pierce' ? 'ui.class.legend.fuse' : classStrongNote;
   const weakNote = myCls && classes.weak.length ? classes.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
+  // "Card by card": each column only with a card in it, so no heading stands over an empty row (REVIEW-D3V N2)
+  const counterCols = (def.kind === 'unit' ? ([['strong', def.strongVs], ['weak', def.weakVs]] as const) : [])
+    .map(([key, ids]) => ({
+      key,
+      tiles: ids.flatMap((c) => {
+        const ct = cardTile(s, content, c, t);
+        return ct ? [{ c, ct }] : [];
+      }),
+    }))
+    .filter((col) => col.tiles.length > 0);
 
   return (
     <ScreenFrame
@@ -500,9 +514,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
       subtitle={
         <span class="cd-sub">
           {tile.cls ? <ClassChip id={tile.cls} legendary={tile.legendary} size="sm" testid="card-class" /> : null}
-          <span class="cd-sub__pill">
+          <span class="cd-sub__pill cd-sub__pill--age" title={t(AGE_SHORT_KEY[def.age])}>
             <AgeGlyph age={def.age} size={16} />
-            {t(AGE_SHORT_KEY[def.age])}
+            <span class="cd-sub__label">{t(AGE_SHORT_KEY[def.age])}</span>
           </span>
           {rarity ? (
             <span class="cd-sub__pill" data-rarity={rarity}>
@@ -554,7 +568,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           {kw ? (
             <section class="cd-sig" data-testid="card-sig">
               <div class="cd-sig__chips">
-                {kw.family ? <KeywordChip family={kw.family} testid="card-kw" /> : null}
+                {kw.family ? <KeywordChip family={kw.family} variant={kw.variant} testid="card-kw" /> : null}
                 <FormationChip kinds={kw.formations} testid="card-forms" />
               </div>
               {sig ? (
@@ -614,7 +628,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           {sig ? null : <p class="cd-desc">{t(def.descKey)}</p>}
 
           {/* a fort's and a power's facts hold their own "More stats" (FortFacts, PowerFacts) */}
-          {(def.kind === 'unit' || def.kind === 'turret') && (restRows.length > 0 || tags) ? (
+          {(def.kind === 'unit' || def.kind === 'turret') && (restRows.length > 0 || tags || counterCols.length > 0) ? (
             <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
               {restRows.length > 0 ? (
                 <section class="cd-stats" data-testid="card-stats" aria-label={t('ui.card.stats')}>
@@ -622,6 +636,31 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
                 </section>
               ) : null}
               {tags}
+              {/* Item 61: the card-by-card counters sit here too (the class rows above say the same in short). */}
+              {counterCols.length > 0 ? (
+            <div class="cd-cards">
+              <h3 class="cd-label">{t('ui.card.counterCards')}</h3>
+              <div class="cd-counters-cards">
+                {counterCols.map((col) => (
+                  <div key={col.key} class="cd-counter" data-testid={col.key === 'strong' ? 'strong-vs' : 'weak-vs'}>
+                    <span class={`cd-label cd-label--${col.key === 'strong' ? 'good' : 'bad'}`}>{t(col.key === 'strong' ? 'ui.card.strongVs' : 'ui.card.weakVs')}</span>
+                    <div class="cd-counter__cards">
+                      {col.tiles.map(({ c, ct }) => (
+                        <CardTile
+                          key={c}
+                          card={counterTile(ct)}
+                          size="xs"
+                          hideLevel
+                          onClick={() => router.replace({ id: 'cardDetail', card: c })}
+                          label={ct.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+              ) : null}
             </More>
           ) : null}
 
@@ -629,50 +668,6 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
             <div class="cd-skins">
               <h3 class="cd-label">{t('ui.card.skins')}</h3>
               <SkinOptions card={id} compact />
-            </div>
-          ) : null}
-
-          {def.kind === 'unit' && (def.strongVs.length > 0 || def.weakVs.length > 0) ? (
-            <div class="cd-cards">
-              <h3 class="cd-label">{t('ui.card.counterCards')}</h3>
-              <div class="cd-counters-cards">
-                <div class="cd-counter" data-testid="strong-vs">
-                  <span class="cd-label cd-label--good">{t('ui.card.strongVs')}</span>
-                  <div class="cd-counter__cards">
-                    {def.strongVs.map((c) => {
-                      const ct = cardTile(s, content, c, t);
-                      return ct ? (
-                        <CardTile
-                          key={c}
-                          card={counterTile(ct)}
-                          size="xs"
-                          hideLevel
-                          onClick={() => router.replace({ id: 'cardDetail', card: c })}
-                          label={ct.name}
-                        />
-                      ) : null;
-                    })}
-                  </div>
-                </div>
-                <div class="cd-counter" data-testid="weak-vs">
-                  <span class="cd-label cd-label--bad">{t('ui.card.weakVs')}</span>
-                  <div class="cd-counter__cards">
-                    {def.weakVs.map((c) => {
-                      const ct = cardTile(s, content, c, t);
-                      return ct ? (
-                        <CardTile
-                          key={c}
-                          card={counterTile(ct)}
-                          size="xs"
-                          hideLevel
-                          onClick={() => router.replace({ id: 'cardDetail', card: c })}
-                          label={ct.name}
-                        />
-                      ) : null;
-                    })}
-                  </div>
-                </div>
-              </div>
             </div>
           ) : null}
 
@@ -692,11 +687,6 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           ) : null}
         </div>
       </div>
-      {odds ? (
-        <Sheet title={t('ui.card.oddsTitle')} onClose={() => setOdds(false)} testid="card-odds-sheet">
-          <OddsSheet model={oddsModel(content.capsules, content.rarities, s, arenaOf(s, content).randomLegendaries, content.cosmetics.collections)} />
-        </Sheet>
-      ) : null}
     </ScreenFrame>
   );
 }

@@ -72,8 +72,11 @@ export function CopiesBar(p: { copies: number; needed: number | null; ready: boo
   );
 }
 
-/** The Clay meter: `pips` of `max` filled; full makes a Clay capsule (A6.3). */
-export function ClayMeter(p: { pips: number; max: number }) {
+/**
+ * The Clay meter: `pips` of `max` filled; full makes a Clay capsule (A6.3). `caption={false}` drops the "Clay meter
+ * 2/2" text where a label beside it already names the count (the Result's staged Clay row, item 61).
+ */
+export function ClayMeter(p: { pips: number; max: number; caption?: boolean }) {
   const { t } = useKit();
   const pips = Array.from({ length: p.max }, (_, i) => i < p.pips);
   return (
@@ -94,7 +97,7 @@ export function ClayMeter(p: { pips: number; max: number }) {
           <i key={i} class={`ui-clay__pip${on ? ' is-on' : ''}`} />
         ))}
       </span>
-      <span class="ui-clay__text">{t('ui.clay.progress', { n: p.pips, max: p.max })}</span>
+      {p.caption === false ? null : <span class="ui-clay__text">{t('ui.clay.progress', { n: p.pips, max: p.max })}</span>}
     </div>
   );
 }

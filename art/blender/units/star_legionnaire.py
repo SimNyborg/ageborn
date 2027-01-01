@@ -12,8 +12,8 @@ carries the deflector, big and turned to the camera: a mint energy disc with a h
 three star glyphs. The near hand holds a broad violet energy gladius with a white core.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    guard behind the deflector, the disc flickers, weight shift, a blink
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 93.75 lu/s): the gladius sloped back over
+  idle    moves.idle_v3 (item 57 C4): two breaths in guard; the disc swells with each and flickers on the second
+  walk    C8 march (G2, no flight, 93.75 lu/s): the gladius sloped back over
           the near shoulder, the deflector swinging with the far arm, planted feet, the cape swinging
   attack  DEFLECTOR JABS AND LUNGE: two quick jabs past the rim of the disc (tak-tak), then the
           gladius is cocked back at the shoulder behind the shoulder-forward disc (the held
@@ -24,8 +24,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           lands and the blade rips up in a rising diagonal slash past the rim (crescent smear)
   attack_c  OVERHEAD CHOP: up on his toes with the gladius straight up over the helmet and the disc
           tucked (the held extreme), then a full over-the-top chop down in front into a deep lunge
-  hit     armoured: a dip behind the flaring disc, the helmet clanks down, eyes > <
-  die     D2 plank topple onto the back; the gladius powers down, the disc collapses, X eyes
+  hit     armoured (C3 medium): a dip behind the flaring disc, the helmet clanks down, eyes > <
+  die     D1 v2 "stagger" (C10): rocked back two steps as the disc flares and collapses, the gladius powering
+          down, and flat onto his back, X eyes
+  ready   (C6) squared up behind the deflector, the gladius drawn back at the hip
 
 Art round W4: the detail standard (below), damage spots, and B1' (item 38's tossed clips): B's impact step showed the
 high finish (the blade up at 62 degrees, its tip over the foe's head), so the slash was never drawn on the target;
@@ -39,6 +41,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -274,6 +277,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _star_crest(rig):
@@ -367,6 +371,16 @@ def _detail(rig):
                                   for x0 in (-13.6, -10.9)], w=0.8, team=True)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal spire
+    (the second form, since the helmet already wears a crest ridge) standing on its crown, the crystal chimes
+    hanging from the back of the helmet's point, clear of the plume"""
+    rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (-5.5, -2.0, 75.5), 18.0, 7, "spire")   # seated on the fin's tip
+    rig.mark_spot_at("motion", "head", -4.0, 66.0, 19.0, 10, "chimes", turn=-30, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, armoured: dents, cracks and a chipped plate; never on the face): the
     near team pad, the violet helmet, the violet hip skirt, the near team greave."""
@@ -392,20 +406,21 @@ STANCE = merge(guard(-75, -20, 40), {"torso": {"r": -2}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two breaths in guard behind the deflector, the disc swelling with each; on the
+    # second it flickers bright (keys 4-5)
     def extra(ctx):
         return {"arm_r": {"r": 2.5 * ctx["lag"]}, "hand_r": {"r": -3.5 * ctx["lag"]},
-                "arm_l": {"r": 2.0 * ctx["lag"]}, "disc": {"s": 1.0 + 0.03 * ctx["c"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.2, chest=0.035, extra=extra, blink=4,
-                     face_blink=KF.glyph("g_blink"))
-    if f in (1, 2):
-        pose["disc_hi"] = {"show": True, "s": 1.0 if f == 1 else 1.03}
+                "arm_l": {"r": 2.0 * ctx["lag"]}, "disc": {"s": 0.03 * ctx["c"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.2, chest=0.035, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
+        pose["disc_hi"] = {"show": True, "s": 1.0 if f == 4 else 1.03}
     return pose
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 75 x 1.25 = 93.75 lu/s), 8 x 77 ms -------------
 SPEED = 93.75
 LEGS = KC.legs_ik()
-GAIT = KC.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KC.jog_gait(LEGS, SPEED, cycle_ms=616))   # C8: stride and contacts kept
 # walk carry: the gladius sloped back over the near shoulder, the deflector arm pumping
 CARRY = merge(guard(-40, 75, 128), {"torso": {"r": -3}})
 
@@ -414,7 +429,7 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return {"arm_r": {"r": 3 * lag}, "hand_r": {"r": -7 * lag}, "plume": {"r": 0.0}, "cape": {"r": 0.0}}
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-8.0, twist=6.0, nod=3.0,
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-5.0, bob_scale=1.3,
                      arms={"l": KC.ArmChain("l")}, arm=26.0, extra=extra, report=report)
 
 
@@ -474,8 +489,9 @@ def _attack_clip():
             {"kind": "dust", "ground": (18.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 4, "spread": 0.9,
              "color": "#DCD6E8"}],
     }
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, overlays=ov)
+    # item 57 C5: the club beat (moves.attack_ms("club")) inside the same total and impact
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("club"),
+                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, extra=M.attack_timing("club", holdStep=3))
 
 
 # -- variants: A's 680 ms, impact at 290 ms, in 10 steps (pre-impact 40+60+115+45+30 = 290) --------
@@ -591,45 +607,66 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 medium (armoured): a dip behind the flaring disc, the helmet clanks down
     def recoil(a):
         up = max(a, 0)
         return merge(guard(-75 + 18 * up, -20 + 20 * up, 40 + 20 * up, -62 + 40 * up, -2 + 30 * up),
-                     {"torso": {"r": 10 * a}, "head": {"r": 8 * a}})
-    pose = KM.hit_armoured(k, {"torso": {"r": -2}}, recoil, face_hurt=KF.glyph("g_hurt"),
-                           face_back=KF.glyph("g_angry"), helm="head", clank=1.6)
+                     {"head": {"z": -1.2 * up}})
+    pose = K2.hit_v2(k, {"torso": {"r": -2}}, extra=recoil, mass="medium", arms=False, face_hurt=KF.glyph("g_hurt"))
     if k in (0, 1):
         pose["disc_hi"] = {"show": True, "s": 1.04}
         pose["flare"] = {"show": k == 0}
     return pose
 
 
+# die D1 v2 "stagger" (C10): rocked back two steps behind the deflector, which flares once and collapses to a point;
+# the gladius powers down as he teeters on his heels and falls flat on his back
+DIE_NAME = "d1.stagger"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 15.0
+BLADE_SZ = [1.0, 0.9, 0.75, 0.55, 0.4, 0.3, 0.3, 0.3]
+DISC_S = [1.0, 0.85, 0.6, 0.35, 0.15, 0.05, 0.05, 0.05]
+
+
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, KM.die_d2(k, toe_x=7.0, heel_x=-6.0, lie_lift=8.0, back=True), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "arm_r": {"r": 38 * stiff - 30 * flail}, "fore_r": {"r": 20 * flail - 10 * stiff}, "hand_r": {"r": -40 * stiff},
-        "arm_l": {"r": 30 * flail + 12 * stiff}, "fore_l": {"r": 30 * flail - 20 * stiff},
-        "thigh_r": {"r": 6 * flail + 24 * stiff}, "shin_r": {"r": -4 * flail - 20 * stiff},
-        "thigh_l": {"r": -6 * flail - 8 * stiff}, "shin_l": {"r": -4 * flail},
-        "blade": {"sz": [1.0, 1.0, 0.8, 0.55, 0.35, 0.3, 0.3, 0.3, 0.3, 0.3][k]},
-        "disc": {"s": [1.0, 0.9, 0.7, 0.5, 0.3, 0.12, 0.05, 0.05, 0.05, 0.05][k]},
-    })
-    if k == 1:
-        pose["disc_hi"] = {"show": True}
-    g = "g_hurt" if k == 0 else ("g_wide" if k < 4 else "eyes_x")
-    return merge(pose, KF.glyph(g))
+    def extra(kk, ctx):
+        out = {"blade": {"sz": BLADE_SZ[kk]}, "disc": {"s": DISC_S[kk] - 1.0},
+               "body": {"z": [0, 1.0, 2.0, 1.6, 4.4, 3.2, 2.4, -1.2][kk]}}    # the heels, cape and plume on the ground
+        if kk == 0:
+            out["disc_hi"] = {"show": True}
+            out["flare"] = {"show": True}
+        return out
+    return K2.die_d1v2(k, "stagger", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("stagger", DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=9.0, seed=212, puffs=3, spread=1.6, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): squared up behind the deflector, the gladius drawn back at the hip with its point at the foe
+def _ready(f):
+    def extra(ctx):
+        return guard(-62 + 3 * ctx["rock"], -40 + 3 * ctx["lift"], 6 - 3 * ctx["lift"], -40, 20)
+    stance = merge({"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 16}, "shin_r": {"r": -16},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -8}, "hips": {"z": -2.0}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.3, rock=1.3, extra=extra)
+    if f == 1:
+        pose["disc_hi"] = {"show": True, "s": 1.02}
+    return pose
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

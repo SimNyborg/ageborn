@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { SimEvent, UnitDef } from '@/contracts';
 import { devSpawn, simCtx } from '../debug';
 import { arena, sideConfig } from './helpers';
-import { all, EMP_SWITCH, HERMIT_PULSE, LINKS3, primedSig, sig3bFixture, trooper, withAbility } from './signatures3bHelpers';
+import { all, dive, EMP_SWITCH, HERMIT_PULSE, LINKS3, primedSig, sig3bFixture, trooper, withAbility } from './signatures3bHelpers';
 
 const walking = (u: UnitDef): UnitDef => u;
 const tagHeal = (tags: ('mech' | 'bio')[]) => (u: UnitDef): UnitDef => ({
@@ -22,7 +22,8 @@ const firstAttack = (patch: Record<string, unknown>) => (u: UnitDef): UnitDef =>
 /**
  * The drop-3 track-B cast on fixture bodies: Barrier Troopers (Footman), EMP Saboteurs with the switch, a Repair Drone
  * (`mech`) and a Tendril Nurse (`bio`), a Sky Hermit (Ursa Paladin), a Clock Titan, a Star Mortar (the Grenadier's
- * three-star row) and an Assault Gun (the Bronze Cannon's every-third-shell stagger); Battering Rams as the mechs.
+ * three-star row), an Assault Gun (the Bronze Cannon's every-third-shell stagger) and a primed Dive Bomber (the
+ * Gyrocopter's body, SIM-A3's real dive search); Battering Rams as the mechs.
  */
 const CAST = sig3bFixture({
   units: {
@@ -35,6 +36,7 @@ const CAST = sig3bFixture({
     grenadier: firstAttack({ volley: 3, volleyStepLu: 40 }),
     bronze_cannon: firstAttack({ shove: { every: 3, knockback: 0 } }),
     battering_ram: walking,
+    gyrocopter: all(withAbility(dive('bomb')), primedSig),
   },
   links: LINKS3,
 });
@@ -49,6 +51,7 @@ describe('lesson 22: every track-B kind fires in a scripted 80-unit battle', () 
     const counts: Record<string, number> = {};
     const add = (k: string, n = 1) => (counts[k] = (counts[k] ?? 0) + n);
     let spawned = 0;
+    let divers = 0;
     for (let t = 0; t < 4800 && !sim.state.outcome; t += 1) {
       if (t % 60 === 0 && spawned < 80) {
         for (const side of [0, 1] as const) {
@@ -58,11 +61,19 @@ describe('lesson 22: every track-B kind fires in a scripted 80-unit battle', () 
           spawned += 1;
         }
       }
+      // a primed Dive Bomber on each side every 12 s, beside the 80 (so the roster's order stays as before)
+      if (t % 600 === 300 && divers < 8) {
+        for (const side of [0, 1] as const) devSpawn(sim, side, 'gyrocopter');
+        divers += 2;
+      }
       const ev: readonly SimEvent[] = sim.step([]);
       // the heals come per target, so tie them to the healers' tags through the target's tags
       for (const e of ev) {
         if (e.e === 'hardlight') add(e.on ? 'hardlight on' : 'hardlight off');
-        else if (e.e === 'primed') add(e.on ? 'primed on' : 'primed off');
+        else if (e.e === 'primed') {
+          add(e.on ? 'primed on' : 'primed off');
+          if (ctx.s.units.find((x) => x.id === e.id)?.card === 'gyrocopter') add(e.on ? 'diver primed on' : 'diver primed off');
+        } else if (e.e === 'dive' && e.phase === 'telegraph') add('dive');
         else if (e.e === 'statusApplied' && e.kind === 'mark') add('pulse mark');
         else if (e.e === 'knockback' && e.spoiled === true) add('splash stagger spoil');
         else if (e.e === 'healed') {
@@ -76,22 +87,26 @@ describe('lesson 22: every track-B kind fires in a scripted 80-unit battle', () 
       }
     }
     expect(spawned).toBe(80);
-    for (const k of ['hardlight off', 'hardlight on', 'primed on', 'primed off', 'pulse mark', 'splash stagger spoil', 'healed mech', 'healed bio', 'star shells', 'glanced']) {
+    expect(divers).toBe(8);
+    for (const k of ['dive', 'diver primed on', 'diver primed off', 'hardlight off', 'hardlight on', 'primed on', 'primed off', 'pulse mark', 'splash stagger spoil', 'healed mech', 'healed bio', 'star shells', 'glanced']) {
       expect(counts[k] ?? 0, k).toBeGreaterThan(0);
     }
     expect(healers.size).toBeGreaterThan(4);
     // the counts as the report quotes them (re-read if the fixture or a rule changes)
     expect(counts).toEqual({
-      glanced: 113,
-      'hardlight off': 3,
-      'hardlight on': 1,
-      'healed bio': 92,
-      'healed mech': 612,
-      'primed off': 22,
-      'primed on': 22,
-      'pulse mark': 20,
-      'splash stagger spoil': 10,
-      'star shells': 81,
+      dive: 22,
+      'diver primed off': 14,
+      'diver primed on': 15,
+      glanced: 98,
+      'hardlight off': 7,
+      'hardlight on': 6,
+      'healed bio': 313,
+      'healed mech': 882,
+      'primed off': 35,
+      'primed on': 37,
+      'pulse mark': 35,
+      'splash stagger spoil': 11,
+      'star shells': 63,
     });
   });
 });

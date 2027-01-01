@@ -195,6 +195,31 @@ describe('ShowRunner (DESIGN A10 Input)', () => {
     expect(runner.state.kind).toBe('summary');
   });
 
+  it('starts at the summary when the show was already seen (item 61: Back from a card), the first Legendary too', () => {
+    const plan = planCapsuleShow(
+      reveal({
+        tier: 'aeon',
+        stacks: [stack('bonker', 'common'), stack('matriarch', 'legendary', { isNew: true })],
+        firstLegendary: ['matriarch'],
+      }),
+      { catalog },
+    );
+    const view = new RecordingView();
+    const audio = new FakeAudio();
+    const runner = new ShowRunner(plan, view, { audio });
+    runner.startAtSummary();
+    expect(runner.done).toBe(true);
+    expect(runner.state.kind).toBe('summary');
+    expect(runner.state.opened).toBe(true);
+    expect(audio.played()).toEqual([]);
+    expect(audio.calls.some((c) => c.method === 'music.duck')).toBe(false);
+    // every step before the summary was entered at its end state, never progressed
+    expect(view.entered.filter((e) => !e.instant).map((e) => e.id)).toEqual(['summary']);
+    expect(view.lastT.size).toBe(0);
+    runner.update(16);
+    expect(runner.state.kind).toBe('summary');
+  });
+
   it('lets a repeat Legendary walkout be skipped', () => {
     const plan = planCapsuleShow(reveal({ tier: 'aeon', stacks: [stack('matriarch', 'legendary')] }), { catalog });
     const { runner } = setup(plan);
@@ -223,7 +248,7 @@ describe('ShowRunner (DESIGN A10 Input)', () => {
   it('runs Open all and the Wardrobe Crate card flip to their summaries', () => {
     const all = planOpenAll(
       Array.from({ length: 10 }, (_, i) =>
-        reveal({ id: `c${i}`, tier: i === 9 ? 'jade' : 'bronze', stacks: [stack(`u${i}`, i % 4 === 0 ? 'epic' : 'common', { isNew: i === 4 })] }),
+        reveal({ id: `c${i}`, tier: i === 9 ? 'silver' : 'bronze', stacks: [stack(`u${i}`, i % 4 === 0 ? 'epic' : 'common', { isNew: i === 4 })] }),
       ),
       { catalog },
     );

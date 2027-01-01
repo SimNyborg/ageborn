@@ -1,0 +1,51 @@
+diff --git a/src/core/research.ts b/src/core/research.ts
+index 6c567428..9614f125 100644
+--- a/src/core/research.ts
++++ b/src/core/research.ts
+@@ -5,9 +5,19 @@
+  */
+ import type { Command, CompiledContent, ResearchPickDef, ResearchView, Side } from '@/contracts';
+ 
+-/** The pick with this id, or undefined. */
++/** Each pick table's id index, built on first use (content tables are frozen, so the index never goes stale). */
++const pickIndex = new WeakMap<readonly ResearchPickDef[], Map<string, ResearchPickDef>>();
++
++/** The pick with this id, or undefined (the first pick with it, as `find` gave). */
+ export function researchPick(content: CompiledContent, id: string): ResearchPickDef | undefined {
+-  return content.research.picks.find((p) => p.id === id);
++  const picks = content.research.picks;
++  let ix = pickIndex.get(picks);
++  if (!ix) {
++    ix = new Map();
++    for (const p of picks) if (!ix.has(p.id)) ix.set(p.id, p);
++    pickIndex.set(picks, ix);
++  }
++  return ix.get(id);
+ }
+ 
+ /** The window position (0-based) at which `rank` opens for a window of `length` ages, or null (A18.5.1). */
+@@ -42,13 +52,19 @@ export function researchCommand(side: Side, p: ResearchPickDef): Extract<Command
+  */
+ export function startablePicks(content: CompiledContent, view: ResearchView): ResearchPickDef[] {
+   if (view.current !== null) return [];
+-  const owned = new Set(view.owned);
+   const picks = content.research.picks;
+-  const line = (p: ResearchPickDef, q: ResearchPickDef): boolean => p.track === q.track && p.group === q.group;
++  // The (line, rank) cells the side owns a pick in: one pass, instead of a scan of every pick per pick.
++  const have = new Set<string>();
++  const ownedIds = new Set(view.owned);
++  for (const id of view.owned) {
++    const q = researchPick(content, id);
++    if (q) have.add(`${q.track}|${q.group ?? ''}|${q.rank}`);
++  }
+   return picks.filter((p) => {
+-    if (owned.has(p.id) || p.rank > view.ranksOpen) return false;
+-    if (picks.some((q) => line(p, q) && q.rank === p.rank && q.id !== p.id && owned.has(q.id))) return false;
+-    if (p.rank > 1 && !picks.some((q) => line(p, q) && q.rank === p.rank - 1 && owned.has(q.id))) return false;
++    if (ownedIds.has(p.id) || p.rank > view.ranksOpen) return false;
++    const k = `${p.track}|${p.group ?? ''}|`;
++    if (have.has(k + p.rank)) return false;
++    if (p.rank > 1 && !have.has(k + (p.rank - 1))) return false;
+     return true;
+   });
+ }

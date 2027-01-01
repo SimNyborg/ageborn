@@ -15,7 +15,7 @@ import numpy as np
 from kit import (
     CLAVES, GM, KIT_ORCH, SNARE, TOM_HM, TOM_LF, WOOD_HI, WOOD_LO, at, bell, bp, click, crack, debris, dsp, fade,
     formant, gm_note, grunt, knock, lp, mixdown, mn, n_of, nburst, noise, osc, perc, pluck, room, rumble, sample,
-    thump, whoosh,
+    take, thump, whoosh,
 )
 from sounds import flutter, pv, sfx
 
@@ -29,14 +29,15 @@ def _steel(f0: float, dur: float = 0.25, tau: float = 0.08) -> np.ndarray:
     return bell(f0, dur, 1.0, tau, ((1, 1.0), (2.32, 0.6), (3.87, 0.45), (5.13, 0.3), (6.9, 0.15)))
 
 
-def _powder(rng, p: float, body: float = 140.0, size: float = 1.0) -> np.ndarray:
-    """A black-powder report: flint click, the crack, a pitched boom and a pink smoke tail."""
-    flint = click(rng, 0.004, 2500, 8000) * 0.3
-    snap = nburst(rng, 0.05, 900, 7000, 0.012, 0.0005) * 1.2
+def _powder(rng, p: float, body: float = 140.0, size: float = 1.0, family: str = "flintlock", k: int = 0) -> np.ndarray:
+    """A black-powder report: a recorded flintlock take (the flint's snap, the pan's flash, the woody boom and its
+    smoke; item 55 audit 2 P7, in place of the GM gunshot) over a pitched boom that sets each gun's weight, and a
+    touch of extra flint click so it reads on a phone speaker."""
+    flint = click(rng, 0.004, 2500, 8000) * 0.25
     boom = thump(body * p, body * 0.46, 0.3 * size, 0.02, 0.09 * size, 2.2, hp_hz=70)
-    smoke = nburst(rng, 0.55 * size, 350, 2200, 0.2, 0.01, "pink") * 0.5
-    gs = sample(GM["gunshot"], 60, 120, 0.3, 0.8, pitch=0.85 * p * (140.0 / body) ** 0.3, length=0.6)
-    return mixdown(flint, at(0.012, snap), at(0.012, boom, 0.6), at(0.015, smoke), at(0.012, gs, 0.8))
+    smoke = nburst(rng, 0.55 * size, 350, 2200, 0.2, 0.01, "pink") * 0.25
+    report = take(family, k, pitch=p ** 0.5)
+    return mixdown(at(0.0, report), flint, at(0.004, boom, 0.4), at(0.01, smoke))
 
 
 # ---------------------------------------------------------------------------------------- melee
@@ -91,7 +92,7 @@ def marshal_sweep(v, rng):
 def shot_blunderbuss(v, rng):
     # Blunderbuss: a fat, flared-bell bang with a spray of shot rattling outward.
     p = pv(v)
-    bang = _powder(rng, p, 115, 1.2)
+    bang = _powder(rng, p, 115, 1.2, family="blunderbuss", k=v)
     pellets = debris(rng, 0.35, 140, 1600, 5500, 0.12, 0.006) * 0.55
     bell_ring = bell(620 * p, 0.25, 0.4, 0.06, ((1, 1.0), (2.4, 0.4), (4.1, 0.2))) * 0.12
     return room(mixdown(bang, at(0.03, pellets), at(0.012, bell_ring)), rng, 0.45, 0.2)
@@ -101,7 +102,7 @@ def shot_blunderbuss(v, rng):
 def shot_dragoon(v, rng):
     # Dragoon: a short cavalry carbine fired from the saddle, a snort and a hoof stamp after.
     p = pv(v)
-    shot = _powder(rng, p * 1.12, 160, 0.8)
+    shot = _powder(rng, p * 1.12, 160, 0.8, k=v + 1)
     stamp = perc(WOOD_LO, 100, pitch=0.7 * p, length=0.05) * 0.4
     snort = bp(noise(0.12, rng, "pink"), 500, 2500) * dsp.env_adsr(0.12, 0.01, 0.04, 0.4, 0.05) * 0.2
     return room(mixdown(shot, at(0.2, snort), at(0.26, stamp)), rng, 0.4, 0.2)
@@ -123,7 +124,7 @@ def shot_coehorn(v, rng):
 def shot_wallgun(v, rng):
     # Wall Gunner: a long-barrelled rampart gun on its rest, a heavy, deep crack that rolls away.
     p = pv(v)
-    shot = _powder(rng, p * 0.9, 120, 1.2)
+    shot = _powder(rng, p * 0.9, 120, 1.2, family="flintlock_heavy", k=v)
     rest = perc(WOOD_LO, 108, pitch=0.6 * p, length=0.08) * 0.35
     roll = rumble(rng, 0.6, 320, 0.25) * 0.4
     return room(mixdown(shot, at(0.01, rest), at(0.03, roll)), rng, 0.5, 0.22)
@@ -178,7 +179,7 @@ def shot_carronade(v, rng):
     p = pv(v)
     boom = thump(85 * p, 38, 0.55, 0.05, 0.16, 2.5, hp_hz=50)
     snap = crack(rng, 0.07, 500, 3500, 0.022)
-    blast = sample(GM["gunshot"], 55, 127, 0.3, 1.0, pitch=0.5 * p, length=0.8)
+    blast = take("blast_mid", int(rng.integers(0, 3)), pitch=0.75 * p, length=0.8)  # item 55 audit 2 P7: no GM gunshot
     slide = mixdown(perc(WOOD_LO, 120, pitch=0.5 * p, length=0.12), at(0, thump(70 * p, 40, 0.15, 0.02, 0.05), 0.6))
     rum = rumble(rng, 0.9, 340, 0.4) * 0.6
     return room(mixdown(snap, at(0, boom, 0.8), at(0, blast, 0.8), at(0.12, slide, 0.6), at(0.01, rum)), rng, 0.55, 0.2)
@@ -219,7 +220,7 @@ def pw_salute(v, rng):
     call = grunt(rng, 150, 0.18, "a", 1.0) * 0.45
     guns = mixdown(*[at(0.16 * k, mixdown(thump((92 - 4 * k) * (1 + 0.02 * v), 40, 0.5, 0.05, 0.16, 2.4, hp_hz=45),
                                          at(0, crack(rng, 0.06, 500, 3500, 0.02), 0.8),
-                                         at(0, sample(GM["gunshot"], 55, 124, 0.3, 0.8, pitch=0.55, length=0.6), 0.6)), 0.8) for k in range(4)])
+                                         at(0, take("blast_small", k, pitch=0.8, length=0.6), 0.6)), 0.8) for k in range(4)])
     ring = osc(3100.0, "sine", 0.8) * dsp.env_adsr(0.8, 0.1, 0.1, 0.6, 0.35) * 0.03
     timp = gm_note(GM["timpani"], mn("G1"), 0.5, 120, 1.0) * 0.5
     return _cut(room(mixdown(call, at(0.2, guns), at(0.2, timp), at(0.75, ring)), rng, 0.55, 0.2), d, 0.4)

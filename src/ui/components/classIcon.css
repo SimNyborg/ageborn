@@ -37,14 +37,14 @@
 }
 
 /* The class chip (ui-plan 3.5, 3.6): a flat info pill, never pressable-looking; the class colour
-   lives on the badge disc and a tinted edge, and the word carries the meaning. */
+   lives on the badge disc and in the fill, under the one ink rim (item 59), and the word carries the meaning. */
 .ui-class-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 28px;
-  padding: 0 10px 0 3px;
-  border: 1px solid color-mix(in srgb, var(--cls-main) 60%, #6b7890);
+  padding: 0 9px 0 2px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: 999px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--cls-main) 18%, #252c39), color-mix(in srgb, var(--cls-main) 10%, #1a1f29));
   color: #f4efe4;
@@ -56,7 +56,7 @@
 .ui-class-chip--sm {
   gap: 4px;
   height: 24px;
-  padding: 0 8px 0 2px;
+  padding: 0 7px 0 1px;
   font-size: 12px;
 }
 .ui-class-chip .ui-class-icon + .ui-class-chip__label + .ui-class-icon {

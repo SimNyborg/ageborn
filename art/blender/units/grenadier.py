@@ -8,8 +8,8 @@ bomb with a brass fuse cap in the near hand and a smouldering match cord in the 
 'explosive' reads at 56 px.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    blows on the match cord (it glows brighter, a wisp of smoke), weight shift, blink
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1) with a waddle (side sway): the bomb
+  idle    moves.idle_v3 (item 57 C4): blows on the match cord on the second breath (it glows, a wisp of smoke)
+  walk    C8 march (G2, no flight) with a waddle (side sway): the bomb
           tucked against his belly, the match arm pumping, planted feet, the coat tails late
   attack_b  UNDERHAND BOWL: lights the fuse as in A, then crouches low with the bomb swung back
           behind his hip (the held extreme, a low silhouette against A's high pitcher wind-up),
@@ -19,8 +19,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           his head and the front knee up (the held extreme), whips it over (a smear) and lobs
           it high (the bomb leaves `muzzle` on the release frame), follows through, then ducks
           and covers his ears with his eyes squeezed shut, and pulls a new bomb from the bag
-  hit     light: head snaps back, the mitre cap lifts, eyes squeezed
-  die     D1 fling and spin: spins back, the mitre cap pops off, lands on his back, X eyes
+  hit     moves.hit_v2 light (C3): the mitre cap lifts
+  die     D1 v2 "crumple" (C1): onto his knees, then forward onto his front; the mitre cap tips off ahead (C7)
 """
 import math
 
@@ -32,6 +32,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_gunpowder as B
 from ageborn_art.anim import merge
@@ -296,6 +297,7 @@ def build(rig):
     H.pin_head(rig, (3.28, 48.79), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
     # the match cord in the far hand: a coiled cord with a glowing, smoking tip
     lx, ly, lz = HL
@@ -309,6 +311,16 @@ def build(rig):
     rig.joint("wisp", "match", (lx + 3.6, ly - 1.4, lz + 13.0), hidden=True)
     g = Geo().sphere((lx + 4.6, ly - 2.0, lz + 14.0), 1.8, cuts=3).sphere((lx + 3.2, ly - 2.0, lz + 17.0), 1.5, cuts=3)
     rig.part("wisp", g, B.SMOKE, finish="dust", outline=0.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at his collar on the near side, where it shows over the shoulder (his chin and his weapon hide the throat
+    itself); his mitre already carries a cream tuft, so the crest is the second form, the cream anchor on a black
+    cockade at the mitre's side; the crimson sash knotted at the back of the hip."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 38.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "cap", (-2.0, -2.0, 72.0), 14.0, 7, "anchor")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", team=True, turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -338,17 +350,18 @@ SH = (0.0, B.SHOULDER_Z)
 
 
 def _idle(f):
-    # breathing; he lifts the match cord and blows on it (2-3: it glows, a wisp rises), blink
-    blow = [0.0, 0.4, 1.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths, the bomb hugged to his belly; on the second he lifts the match cord and
+    # blows on it (key 4: it glows, a wisp rises) and lowers it again (key 5)
+    blow = [0.0, 0.0, 0.0, 0.4, 1.0, 0.5][f]
 
     def extra(ctx):
         return merge(match_arm(-70 + 45 * blow, -20 + 95 * blow, 70 + 10 * blow), {
-            "arm_r": {"r": 3 * ctx["lag"]}, "fore_r": {"r": -3 * ctx["lag"]},
+            "arm_r": {"r": 3 * ctx["c"]}, "fore_r": {"r": -3 * ctx["c"]},
             "head": {"r": -3 * blow}, "match": {"s": 1.0 + 0.4 * blow},
             "wisp": {"show": blow > 0.5, "z": 2.0 * blow},
             "spark": {"s": [1.0, 0.7, 1.15, 0.85, 1.1, 0.8][f], "r": 25 * f}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l", "hand_l")}
-    pose = M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=2)
     if blow > 0.5:
         pose = merge(pose, F.expr("o"))
     return pose
@@ -357,7 +370,7 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 68 x 1.25 = 85 lu/s), 8 x 82 ms ----------------
 SPEED = 85.0
 LEGS = K.legs_ik()
-GAIT = K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36)
+GAIT = M.march_gait(K.jog_gait(LEGS, SPEED, cycle_ms=656, stance=0.36))   # C8: stride and contacts kept
 # walk carry: the bomb tucked against his belly like a ball (not the chest-high guard)
 CARRY = merge(bomb_arm(-96, -22, 96), {"torso": {"r": -2}})
 
@@ -368,8 +381,8 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return {"fore_r": {"r": 4 * lag}, "arm_r": {"r": 3 * lag}, "tails": {"r": 5 * lag},
                 "spark": {"s": [1.0, 0.7, 1.15, 0.85][ctx["f"] % 4], "r": 25 * ctx["f"]}}
-    return M.walk_v3(RIG, f, CARRY, GAIT, legs=LEGS, lean=-7.0, twist=5.0, nod=3.0, sway=8.0,
-                     arms={"l": K.ArmChain("l")}, arm=34.0, extra=extra, report=report)
+    return M.march_v1(RIG, f, CARRY, GAIT, legs=LEGS, lean=-4.0, sway=6.0,
+                      arms={"l": K.ArmChain("l")}, arm=24.0, extra=extra, report=report)
 
 
 # attack: 749 ms, the release (impact) at 375 ms (impactAt 0.5007, as shipped); 11 unique frames
@@ -513,51 +526,47 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the mitre cap lifts
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "cap": {"z": 3.0 * max(a, 0), "r": 8 * a},
-                "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"cap": {"z": 3.0 * max(a, 0), "r": 8 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil)
 
 
-CAP_PATH = {1: (3.0, 8.0, 30.0), 2: (8.0, 16.0, 110.0), 3: (14.0, 19.0, 200.0), 4: (20.0, 14.0, 280.0),
-            5: (25.0, 0.0, 330.0), 6: (29.0, -24.0, 355.0), 7: (32.0, -48.0, 372.0), 8: (33.0, -50.0, 366.0),
-            9: (33.0, -50.0, 366.0)}
+# die D1 v2 "crumple" (C1, C10): his knees go and he drops onto them, the bomb rolling out of his arm, then he folds
+# forward onto his front; the mitre cap tips off over his head and lands in front of him (C7)
+DIE_NAME = "d1.crumple"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.9, 1.1), 3)
+DIE_CZ, DIE_LIE = 29.0, 18.0
+CAP_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(10.0, -14.0), v0=(80.0, 50.0), floor_z=-45.0,
+                       r0=-30.0, spin_dps=-280.0, g=1600.0, lie_at=-90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=29.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-        "spark": {"hide": k > 0},
-    })
-    if k in CAP_PATH:
-        x, z, r = CAP_PATH[k]
-        pose["cap"] = {"hide": True}
-        pose["cap_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    p = min(1.0, max(0.0, -M.D1_V2["crumple"]["poses"][k]["r"] / 90.0))
+
+    def extra(kk, ctx):
+        out = {"spark": {"hide": kk > 0}, "arm_r": {"r": 50 * p}}     # the bomb arm swings back along him as he folds
+        if CAP_FALL[kk] is not None:
+            x, z, r = CAP_FALL[kk]
+            out.update({"cap": {"hide": True}, "cap_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return K2.die_d1v2(k, "crumple", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("crumple", DIE_CZ, HEIGHT_LU, DIE_DIST)
+    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=97, puffs=3, spread=1.2, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=749, attack_impact_at=0.5007))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=749, attack_impact_at=0.5007))

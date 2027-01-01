@@ -166,12 +166,15 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M12 .8l1.11 2.52 2.57-1-1 2.57 2.52 1.11-2.52 1.11 1 2.57-2.57-1-1.11 2.52-1.11-2.52-2.57 1 1-2.57-2.52-1.11 2.52-1.11-1-2.57 2.57 1z', fill: 'accent', stroke: 12 },
     { d: circle(120, 60, 14), fill: 'glyph' },
   ],
-  // A charge stick with a sputtering fuse (never the Siege class's round bomb).
+  // The Sticky Bomber's charge: a sticky lump slapped on a riveted hull plate, its fuse curling up to a sputtering
+  // spark (the 1940s, never an electronic beeper, and never the Siege class's round bomb).
   fuse: [
-    { d: 'M7.6 9.4h5.6a1.6 1.6 0 0 1 1.6 1.6v9a1.6 1.6 0 0 1-1.6 1.6H7.6A1.6 1.6 0 0 1 6 20v-9a1.6 1.6 0 0 1 1.6-1.6z', fill: 'glyph', stroke: 14, transform: 'rotate(-16 10.4 15.6)' },
-    { d: 'M6 13.8h8.8v2.6H6z', fill: 'accent', stroke: 11, transform: 'rotate(-16 10.4 15.6)' },
-    { d: 'M9.4 9.6c-.4-2.4.6-4.4 2.8-5.2 1.4-.6 2.6-.2 3.6.6', fill: 'none', stroke: 16 },
-    { d: spark(182, 50, 36), fill: 'accent', stroke: 10 },
+    { d: 'M3.2 13.4h17.6a1.6 1.6 0 0 1 1.6 1.6v5.4a1.6 1.6 0 0 1-1.6 1.6H3.2a1.6 1.6 0 0 1-1.6-1.6V15a1.6 1.6 0 0 1 1.6-1.6z', fill: 'glyph', stroke: 14 },
+    { d: `${circle(44, 174, 7)}${circle(196, 174, 7)}`, fill: 'ink' },
+    { d: 'M5.6 16.6c0-2.6 2.8-4.4 6.4-4.4s6.4 1.8 6.4 4.4c0 1-.4 1.8-1.2 2.4l.4 1.6c.2.9-1 1.1-1.3.3l-.6-1.2c-1.1.4-2.4.6-3.7.6-1 0-2-.1-2.9-.4l-.5 1.4c-.3.8-1.5.6-1.3-.3l.4-1.7c-1.4-.6-2.2-1.6-2.2-2.7z', fill: 'accent', stroke: 13 },
+    { d: 'M8.4 15c.9-.7 2-1.1 3.2-1.2', fill: 'none', stroke: 9, strokeFill: 'glyph' },
+    ...line('M12.4 12.2c-.4-3.2 1.1-5.6 3.8-6.2 1.2-.2 2.2 0 3 .5', 34, 18),
+    { d: spark(196, 52, 42), fill: 'accent', stroke: 11 },
   ],
   // The First Cut (the Samurai Age): a sheathed sword, its guard thumbed a finger's width out of the scabbard, so a
   // line of bright blade shows at the mouth (ready, about to draw; never the crossed blades of Frenzy).
@@ -184,11 +187,16 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M18.4 10.6l1.2 2.8M19.6 10.6l-1.2 2.8M20.8 10.6l1.2 2.8M22 10.6l-1.2 2.8', fill: 'none', stroke: 7, transform: 'rotate(-45 12 12)' },
     { d: spark(116, 84, 26), fill: 'accent', stroke: 9 },
   ],
-  // A winged arrow diving down.
+  // The Dive Bomber head-on as it dives at you: gull wings in one wide V, its tail fin, the gold spinner on its nose,
+  // speed streaks trailing up behind it, over the wide gold shadow it marks on the ground (the strike lands on the
+  // mark). No line crosses another, so it never reads as Frenzy's crossed blades or the close X.
   dive: [
-    ...line('M14.6 2.4 9.4 16.2', 36, 16),
-    { d: 'M5.4 13.4l2.8 8.4 6-6.6z', fill: 'glyph', stroke: 13 },
-    { d: 'M14.8 3c2.6.6 5.2-.2 7-2-1 3.2-3.2 5.6-6.4 6.4z', fill: 'accent', stroke: 11 },
+    ...line('M5.4 1.8v3.4M18.6 1.8v3.4', 26, 12, 'accent'),
+    { d: 'M11 4.4h2l.6 5.6h-3.2z', fill: 'glyph', stroke: 12 },
+    { d: 'M1.2 6.8 12 11.6l10.8-4.8 1 3.4L12 16.6.2 10.2z', fill: 'glyph', stroke: 13 },
+    { d: circle(120, 124, 38), fill: 'glyph', stroke: 13 },
+    { d: circle(120, 124, 17), fill: 'accent', stroke: 9 },
+    { d: 'M6 21c0-1.2 2.7-2.2 6-2.2s6 1 6 2.2-2.7 2.2-6 2.2-6-1-6-2.2z', fill: 'accent', stroke: 11 },
   ],
   // An arc leaping over a mark.
   leap: [
@@ -353,3 +361,55 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M7.4 14.4c3.4-3 7.4-5.4 12.2-7.4M9.6 16.4c2.8-1.2 5.2-2.8 7.4-4.8', fill: 'none', stroke: 12, strokeFill: 'accent' },
   ],
 };
+
+/**
+ * The glyphs of the signature variants (A18.17.18: `kw.<family>.<variant>.name`), keyed `<family>.<variant>`: two
+ * cards of one age that share a family show different chips. Flying's `carpet` keeps the Flying chip (the field only
+ * feeds the count there), so it has no glyph of its own.
+ */
+/** The Repair glyph's tilt: its upright spanner turned so the jaw opens to the upper right and the handle runs down-left. */
+const REPAIR_TILT = 'translate(-1.2 1.2) rotate(45 12 12)';
+
+export const KEYWORD_VARIANT_GLYPHS: Readonly<Record<string, readonly KeywordGlyphPart[]>> = {
+  // The Repair Drone's work: a thick open-end spanner, its jaw wide open (never closed into a ring, which read as a
+  // magnifier), and the gold hex nut it turns beside it, not inside it (it treats only machines). No gear: the gear is
+  // the game's Settings symbol and the Industrial Age's glyph. No spark either: Fuse's spark sits in the same corner.
+  'heal.repair': [
+    {
+      d: 'M6.2 4.6C6.2 3 7.4 1.8 9 1.8h1.2v4.8h3.6V1.8H15c1.6 0 2.8 1.2 2.8 2.8V7.4c0 1.9-1.4 3.4-3.6 3.8v9a2.2 2.2 0 0 1-4.4 0v-9C7.6 10.8 6.2 9.3 6.2 7.4z',
+      fill: 'glyph',
+      stroke: 14,
+      transform: REPAIR_TILT,
+    },
+    { d: 'M21.9 20.3l-3.3 1.9-3.3-1.9v-3.8l3.3-1.9 3.3 1.9z', fill: 'accent', stroke: 13 },
+    { d: 'M16.8 16.6l1.8-1 1.8 1', fill: 'none', stroke: 9, strokeFill: 'glyph' },
+  ],
+  // The Tendril Nurse: the Heal heart with a gold vine growing inside it from the tip, a leaf on the way and one
+  // at its end (it mends the living, never mechs). An open vine, no closed curl, so it never reads as a number.
+  'heal.mend': [
+    { d: 'M12 21C6.2 16.8 2.6 13.4 2.6 9 2.6 6 4.8 3.8 7.6 3.8c1.8 0 3.4 1 4.4 2.4 1-1.4 2.6-2.4 4.4-2.4 2.8 0 5 2.2 5 5.2 0 4.4-3.6 7.8-9.4 12z', fill: 'glyph', stroke: 14 },
+    ...line('M12 17.6c2.8-2 5-4.4 5.8-7.2', 34, 16, 'accent'),
+    { d: 'M17.8 10.6c-1.9-1.5-2.4-3.8-1.3-6 1.9 1.5 2.4 3.8 1.3 6z', fill: 'accent', stroke: 11 },
+    { d: 'M14.8 15.4c-2.2-.3-3.6-1.9-3.6-4.1 2.2.3 3.6 1.9 3.6 4.1z', fill: 'accent', stroke: 11 },
+  ],
+  // The Projectionist: a hologram Stand-In, a hollow gold outline in the beam fanning up from its projector disc, a
+  // solid soldier behind it (one soldier and one projection, never a squad of two).
+  'summon.decoys': [
+    { d: circle(68, 60, 24), fill: 'glyph', stroke: 12 },
+    { d: 'M2.4 15.4c0-3.8 1.8-6.4 4.4-6.4s4.4 2.6 4.4 6.4z', fill: 'glyph', stroke: 12 },
+    ...line('M11.6 19 9.8 5.6M18.8 19l1.8-13.4', 22, 9, 'accent'),
+    ...line(`${circle(152, 66, 22)}M11.6 17.4c0-3.8 1.6-6.2 3.6-6.2s3.6 2.4 3.6 6.2z`, 30, 13, 'accent'),
+    { d: 'M9.6 19.8c0-1.4 2.4-2.4 5.6-2.4s5.6 1 5.6 2.4-2.4 2.4-5.6 2.4-5.6-1-5.6-2.4z', fill: 'accent', stroke: 12 },
+  ],
+  // The Swarm Matron's brood: a big egg cracking open, gold light in its wide jagged crack, one small egg behind it.
+  'summon.brood': [
+    { d: 'M17.6 20.6c-2 0-3.2-1.4-3.2-3.6s1.4-5 3.2-5 3.2 2.8 3.2 5-1.2 3.6-3.2 3.6z', fill: 'glyph', stroke: 12 },
+    { d: 'M10.4 22.4c-4 0-6.4-2.6-6.4-6.6S6.8 4.6 10.4 4.6s6.4 7.2 6.4 11.2-2.4 6.6-6.4 6.6z', fill: 'glyph', stroke: 13 },
+    { d: 'M4.4 12.6l2 1.8 1.8-2.8 2.2 2.8 2-3 2.2 2.6 1.6-1.4.4 2.8-1.8 1.6-2.2-2.4-2 2.8-2.2-2.6-2 2.6-2.2-1.8z', fill: 'accent', stroke: 11 },
+  ],
+};
+
+/** The glyph of a chip: its variant's where it has one, else its family's. */
+export function keywordGlyph(family: SignatureFamily, variant?: string | null): readonly KeywordGlyphPart[] {
+  return (variant ? KEYWORD_VARIANT_GLYPHS[`${family}.${variant}`] : undefined) ?? KEYWORD_GLYPHS[family];
+}

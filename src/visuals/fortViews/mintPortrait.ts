@@ -3,6 +3,7 @@
  * its foil frame, a full purse heap in front. Placeholder code art like the battle view (`MINT_VISUALS`).
  */
 import type { AgeId, Foil } from '@/contracts/ids';
+import { portraitCanvas } from '../portraitCanvas';
 import { drawPortraitPlate, foilFrame } from '../portraits';
 import { coinHeap, INK, INK_W, MINT_ART, MINT_FOOT_LU, MINT_HEIGHT_LU, type Pen, type PenStyle } from './mintArt';
 
@@ -92,11 +93,10 @@ export interface MintPortraitOptions {
 /** The card portrait as a PNG data URL ('' without a DOM). */
 export function renderMintPortrait(o: MintPortraitOptions): string {
   if (typeof document === 'undefined') return '';
-  const c = document.createElement('canvas');
-  c.width = o.size;
-  c.height = o.size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return '';
+  // the page's scratch canvas (`portraitCanvas.ts`): drawn and encoded in one go
+  const drawn = portraitCanvas('main', o.size);
+  if (!drawn) return '';
+  const { canvas: c, ctx } = drawn;
   if (o.plate) drawPortraitPlate(ctx, o.age, o.size);
   // the building's box in lu: the footing's width, from the tallest roof to the shadow
   const w = MINT_FOOT_LU * 2 + 14;

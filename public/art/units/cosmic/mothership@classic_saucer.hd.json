@@ -2,17 +2,17 @@
  "frames": {
   "mothership@classic_saucer_idle_00": {
    "frame": {
-    "x": 294,
-    "y": 378,
-    "w": 295,
+    "x": 299,
+    "y": 1109,
+    "w": 294,
     "h": 357
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
-    "y": 166,
-    "w": 295,
+    "x": 199,
+    "y": 168,
+    "w": 294,
     "h": 357
    },
    "sourceSize": {
@@ -26,18 +26,18 @@
   },
   "mothership@classic_saucer_idle_00_team": {
    "frame": {
-    "x": 613,
-    "y": 2382,
-    "w": 287,
-    "h": 285
+    "x": 2659,
+    "y": 894,
+    "w": 286,
+    "h": 284
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 203,
-    "y": 183,
-    "w": 287,
-    "h": 285
+    "y": 186,
+    "w": 286,
+    "h": 284
    },
    "sourceSize": {
     "w": 628,
@@ -50,8 +50,8 @@
   },
   "mothership@classic_saucer_idle_01": {
    "frame": {
-    "x": 2089,
-    "y": 2,
+    "x": 299,
+    "y": 747,
     "w": 298,
     "h": 358
    },
@@ -59,7 +59,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 197,
-    "y": 160,
+    "y": 166,
     "w": 298,
     "h": 358
    },
@@ -74,18 +74,18 @@
   },
   "mothership@classic_saucer_idle_01_team": {
    "frame": {
-    "x": 2,
-    "y": 2382,
-    "w": 285,
-    "h": 286
+    "x": 2340,
+    "y": 1592,
+    "w": 284,
+    "h": 285
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 204,
-    "y": 176,
-    "w": 285,
-    "h": 286
+    "y": 183,
+    "w": 284,
+    "h": 285
    },
    "sourceSize": {
     "w": 628,
@@ -98,18 +98,18 @@
   },
   "mothership@classic_saucer_idle_02": {
    "frame": {
-    "x": 593,
-    "y": 378,
+    "x": 592,
+    "y": 362,
     "w": 291,
-    "h": 357
+    "h": 356
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 201,
-    "y": 160,
+    "y": 163,
     "w": 291,
-    "h": 357
+    "h": 356
    },
    "sourceSize": {
     "w": 628,
@@ -122,18 +122,18 @@
   },
   "mothership@classic_saucer_idle_02_team": {
    "frame": {
-    "x": 1198,
-    "y": 2382,
-    "w": 287,
-    "h": 284
+    "x": 2684,
+    "y": 2,
+    "w": 289,
+    "h": 285
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 177,
-    "w": 287,
-    "h": 284
+    "x": 201,
+    "y": 180,
+    "w": 289,
+    "h": 285
    },
    "sourceSize": {
     "w": 628,
@@ -146,10 +146,10 @@
   },
   "mothership@classic_saucer_idle_03": {
    "frame": {
-    "x": 1782,
-    "y": 378,
+    "x": 597,
+    "y": 1109,
     "w": 294,
-    "h": 354
+    "h": 353
    },
    "rotated": false,
    "trimmed": true,
@@ -157,7 +157,7 @@
     "x": 199,
     "y": 166,
     "w": 294,
-    "h": 354
+    "h": 353
    },
    "sourceSize": {
     "w": 628,
@@ -170,17 +170,17 @@
   },
   "mothership@classic_saucer_idle_03_team": {
    "frame": {
-    "x": 1489,
-    "y": 2382,
-    "w": 286,
+    "x": 2953,
+    "y": 291,
+    "w": 284,
     "h": 284
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 183,
-    "w": 286,
+    "x": 205,
+    "y": 184,
+    "w": 284,
     "h": 284
    },
    "sourceSize": {
@@ -194,18 +194,18 @@
   },
   "mothership@classic_saucer_idle_04": {
    "frame": {
-    "x": 303,
-    "y": 740,
+    "x": 589,
+    "y": 1470,
     "w": 291,
-    "h": 352
+    "h": 355
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 200,
-    "y": 172,
+    "y": 164,
     "w": 291,
-    "h": 352
+    "h": 355
    },
    "sourceSize": {
     "w": 628,
@@ -218,18 +218,18 @@
   },
   "mothership@classic_saucer_idle_04_team": {
    "frame": {
-    "x": 2048,
-    "y": 2084,
-    "w": 289,
-    "h": 286
+    "x": 2977,
+    "y": 2,
+    "w": 286,
+    "h": 283
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
-    "y": 188,
-    "w": 289,
-    "h": 286
+    "x": 203,
+    "y": 182,
+    "w": 286,
+    "h": 283
    },
    "sourceSize": {
     "w": 628,
@@ -242,18 +242,18 @@
   },
   "mothership@classic_saucer_idle_05": {
    "frame": {
-    "x": 2080,
-    "y": 378,
+    "x": 915,
+    "y": 2,
     "w": 294,
-    "h": 354
+    "h": 352
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 199,
-    "y": 172,
+    "y": 168,
     "w": 294,
-    "h": 354
+    "h": 352
    },
    "sourceSize": {
     "w": 628,
@@ -266,17 +266,17 @@
   },
   "mothership@classic_saucer_idle_05_team": {
    "frame": {
-    "x": 1779,
-    "y": 2382,
-    "w": 284,
+    "x": 2718,
+    "y": 592,
+    "w": 286,
     "h": 284
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 190,
-    "w": 284,
+    "x": 203,
+    "y": 185,
+    "w": 286,
     "h": 284
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "mothership@classic_saucer_walk_00": {
    "frame": {
-    "x": 616,
-    "y": 2,
+    "x": 2,
+    "y": 747,
     "w": 293,
     "h": 364
    },
@@ -314,8 +314,8 @@
   },
   "mothership@classic_saucer_walk_00_team": {
    "frame": {
-    "x": 615,
-    "y": 1778,
+    "x": 2104,
+    "y": 2,
     "w": 286,
     "h": 296
    },
@@ -338,8 +338,8 @@
   },
   "mothership@classic_saucer_walk_01": {
    "frame": {
-    "x": 2102,
-    "y": 740,
+    "x": 1188,
+    "y": 1432,
     "w": 288,
     "h": 348
    },
@@ -362,8 +362,8 @@
   },
   "mothership@classic_saucer_walk_01_team": {
    "frame": {
-    "x": 1223,
-    "y": 1778,
+    "x": 2079,
+    "y": 995,
     "w": 286,
     "h": 295
    },
@@ -386,8 +386,8 @@
   },
   "mothership@classic_saucer_walk_02": {
    "frame": {
-    "x": 913,
-    "y": 2,
+    "x": 2,
+    "y": 1115,
     "w": 293,
     "h": 362
    },
@@ -410,8 +410,8 @@
   },
   "mothership@classic_saucer_walk_02_team": {
    "frame": {
-    "x": 1802,
-    "y": 1778,
+    "x": 2368,
+    "y": 302,
     "w": 287,
     "h": 294
    },
@@ -434,8 +434,8 @@
   },
   "mothership@classic_saucer_walk_03": {
    "frame": {
-    "x": 902,
-    "y": 740,
+    "x": 895,
+    "y": 1078,
     "w": 294,
     "h": 350
    },
@@ -458,8 +458,8 @@
   },
   "mothership@classic_saucer_walk_03_team": {
    "frame": {
-    "x": 2093,
-    "y": 1778,
+    "x": 2394,
+    "y": 2,
     "w": 286,
     "h": 294
    },
@@ -482,8 +482,8 @@
   },
   "mothership@classic_saucer_walk_04": {
    "frame": {
-    "x": 318,
-    "y": 2,
+    "x": 2,
+    "y": 378,
     "w": 294,
     "h": 365
    },
@@ -506,8 +506,8 @@
   },
   "mothership@classic_saucer_walk_04_team": {
    "frame": {
-    "x": 876,
-    "y": 2084,
+    "x": 2369,
+    "y": 931,
     "w": 286,
     "h": 293
    },
@@ -530,8 +530,8 @@
   },
   "mothership@classic_saucer_walk_05": {
    "frame": {
-    "x": 2,
-    "y": 1096,
+    "x": 1188,
+    "y": 1784,
     "w": 288,
     "h": 348
    },
@@ -554,8 +554,8 @@
   },
   "mothership@classic_saucer_walk_05_team": {
    "frame": {
-    "x": 2,
-    "y": 2084,
+    "x": 2050,
+    "y": 1659,
     "w": 286,
     "h": 294
    },
@@ -578,8 +578,8 @@
   },
   "mothership@classic_saucer_walk_06": {
    "frame": {
-    "x": 1504,
-    "y": 2,
+    "x": 296,
+    "y": 1481,
     "w": 289,
     "h": 361
    },
@@ -602,8 +602,8 @@
   },
   "mothership@classic_saucer_walk_06_team": {
    "frame": {
-    "x": 292,
-    "y": 2084,
+    "x": 2102,
+    "y": 1294,
     "w": 286,
     "h": 294
    },
@@ -626,8 +626,8 @@
   },
   "mothership@classic_saucer_walk_07": {
    "frame": {
-    "x": 1200,
-    "y": 740,
+    "x": 902,
+    "y": 717,
     "w": 293,
     "h": 350
    },
@@ -650,8 +650,8 @@
   },
   "mothership@classic_saucer_walk_07_team": {
    "frame": {
-    "x": 1513,
-    "y": 1778,
+    "x": 2133,
+    "y": 632,
     "w": 285,
     "h": 295
    },
@@ -674,8 +674,8 @@
   },
   "mothership@classic_saucer_attack_00": {
    "frame": {
-    "x": 2,
-    "y": 740,
+    "x": 601,
+    "y": 722,
     "w": 297,
     "h": 352
    },
@@ -698,8 +698,8 @@
   },
   "mothership@classic_saucer_attack_00_team": {
    "frame": {
-    "x": 1462,
-    "y": 2084,
+    "x": 2659,
+    "y": 300,
     "w": 290,
     "h": 288
    },
@@ -722,8 +722,8 @@
   },
   "mothership@classic_saucer_attack_01": {
    "frame": {
-    "x": 1497,
-    "y": 740,
+    "x": 1188,
+    "y": 358,
     "w": 304,
     "h": 349
    },
@@ -746,8 +746,8 @@
   },
   "mothership@classic_saucer_attack_01_team": {
    "frame": {
-    "x": 1756,
-    "y": 2084,
+    "x": 2,
+    "y": 1847,
     "w": 288,
     "h": 287
    },
@@ -770,8 +770,8 @@
   },
   "mothership@classic_saucer_attack_02": {
    "frame": {
-    "x": 294,
-    "y": 1096,
+    "x": 1193,
+    "y": 1071,
     "w": 306,
     "h": 345
    },
@@ -794,8 +794,8 @@
   },
   "mothership@classic_saucer_attack_02_team": {
    "frame": {
-    "x": 1166,
-    "y": 2084,
+    "x": 2422,
+    "y": 600,
     "w": 292,
     "h": 290
    },
@@ -818,8 +818,8 @@
   },
   "mothership@classic_saucer_attack_03": {
    "frame": {
-    "x": 906,
-    "y": 1096,
+    "x": 1511,
+    "y": 2,
     "w": 301,
     "h": 342
    },
@@ -842,8 +842,8 @@
   },
   "mothership@classic_saucer_attack_03_team": {
    "frame": {
-    "x": 2067,
-    "y": 2382,
+    "x": 3241,
+    "y": 574,
     "w": 301,
     "h": 277
    },
@@ -890,8 +890,8 @@
   },
   "mothership@classic_saucer_attack_04_team": {
    "frame": {
-    "x": 290,
-    "y": 1448,
+    "x": 1480,
+    "y": 1762,
     "w": 274,
     "h": 324
    },
@@ -914,8 +914,8 @@
   },
   "mothership@classic_saucer_attack_05": {
    "frame": {
-    "x": 598,
-    "y": 740,
+    "x": 884,
+    "y": 1466,
     "w": 300,
     "h": 350
    },
@@ -938,8 +938,8 @@
   },
   "mothership@classic_saucer_attack_05_team": {
    "frame": {
-    "x": 860,
-    "y": 1448,
+    "x": 1787,
+    "y": 1039,
     "w": 288,
     "h": 317
    },
@@ -962,8 +962,8 @@
   },
   "mothership@classic_saucer_attack_06": {
    "frame": {
-    "x": 1210,
-    "y": 2,
+    "x": 2,
+    "y": 1481,
     "w": 290,
     "h": 362
    },
@@ -986,8 +986,8 @@
   },
   "mothership@classic_saucer_attack_06_team": {
    "frame": {
-    "x": 2,
-    "y": 1448,
+    "x": 1816,
+    "y": 2,
     "w": 284,
     "h": 326
    },
@@ -1010,7 +1010,7 @@
   },
   "mothership@classic_saucer_attack_07": {
    "frame": {
-    "x": 2,
+    "x": 300,
     "y": 378,
     "w": 288,
     "h": 358
@@ -1034,8 +1034,8 @@
   },
   "mothership@classic_saucer_attack_07_team": {
    "frame": {
-    "x": 568,
-    "y": 1448,
+    "x": 1758,
+    "y": 1762,
     "w": 288,
     "h": 323
    },
@@ -1058,8 +1058,8 @@
   },
   "mothership@classic_saucer_attack_08": {
    "frame": {
-    "x": 888,
-    "y": 378,
+    "x": 617,
+    "y": 2,
     "w": 294,
     "h": 355
    },
@@ -1082,8 +1082,8 @@
   },
   "mothership@classic_saucer_attack_08_team": {
    "frame": {
-    "x": 904,
-    "y": 2382,
+    "x": 2392,
+    "y": 1228,
     "w": 290,
     "h": 284
    },
@@ -1106,18 +1106,18 @@
   },
   "mothership@classic_saucer_hit_00": {
    "frame": {
-    "x": 1211,
-    "y": 1096,
-    "w": 301,
-    "h": 337
+    "x": 1505,
+    "y": 703,
+    "w": 313,
+    "h": 332
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
+    "x": 189,
     "y": 183,
-    "w": 301,
-    "h": 337
+    "w": 313,
+    "h": 332
    },
    "sourceSize": {
     "w": 628,
@@ -1130,18 +1130,18 @@
   },
   "mothership@classic_saucer_hit_00_team": {
    "frame": {
-    "x": 634,
-    "y": 2672,
-    "w": 296,
-    "h": 272
+    "x": 3251,
+    "y": 1135,
+    "w": 304,
+    "h": 269
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 202,
-    "w": 296,
-    "h": 272
+    "x": 193,
+    "y": 200,
+    "w": 304,
+    "h": 269
    },
    "sourceSize": {
     "w": 628,
@@ -1154,18 +1154,18 @@
   },
   "mothership@classic_saucer_hit_01": {
    "frame": {
-    "x": 2084,
-    "y": 1096,
-    "w": 294,
-    "h": 334
+    "x": 1480,
+    "y": 1420,
+    "w": 308,
+    "h": 338
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 189,
-    "w": 294,
-    "h": 334
+    "x": 190,
+    "y": 181,
+    "w": 308,
+    "h": 338
    },
    "sourceSize": {
     "w": 628,
@@ -1178,18 +1178,18 @@
   },
   "mothership@classic_saucer_hit_01_team": {
    "frame": {
-    "x": 2,
-    "y": 2672,
-    "w": 289,
-    "h": 275
+    "x": 2949,
+    "y": 1135,
+    "w": 298,
+    "h": 272
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 210,
-    "w": 289,
-    "h": 275
+    "x": 195,
+    "y": 198,
+    "w": 298,
+    "h": 272
    },
    "sourceSize": {
     "w": 628,
@@ -1202,18 +1202,18 @@
   },
   "mothership@classic_saucer_hit_02": {
    "frame": {
-    "x": 1797,
-    "y": 2,
-    "w": 288,
-    "h": 361
+    "x": 1199,
+    "y": 711,
+    "w": 302,
+    "h": 344
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 165,
-    "w": 288,
-    "h": 361
+    "x": 192,
+    "y": 177,
+    "w": 302,
+    "h": 344
    },
    "sourceSize": {
     "w": 628,
@@ -1226,18 +1226,18 @@
   },
   "mothership@classic_saucer_hit_02_team": {
    "frame": {
-    "x": 1733,
-    "y": 1448,
-    "w": 282,
-    "h": 306
+    "x": 3008,
+    "y": 855,
+    "w": 297,
+    "h": 276
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 168,
-    "w": 282,
-    "h": 306
+    "x": 193,
+    "y": 195,
+    "w": 297,
+    "h": 276
    },
    "sourceSize": {
     "w": 628,
@@ -1250,18 +1250,18 @@
   },
   "mothership@classic_saucer_hit_03": {
    "frame": {
-    "x": 1186,
-    "y": 378,
-    "w": 294,
-    "h": 355
+    "x": 887,
+    "y": 361,
+    "w": 297,
+    "h": 352
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 165,
-    "w": 294,
-    "h": 355
+    "x": 196,
+    "y": 170,
+    "w": 297,
+    "h": 352
    },
    "sourceSize": {
     "w": 628,
@@ -1274,18 +1274,18 @@
   },
   "mothership@classic_saucer_hit_03_team": {
    "frame": {
-    "x": 582,
-    "y": 2084,
-    "w": 290,
-    "h": 293
+    "x": 3267,
+    "y": 2,
+    "w": 288,
+    "h": 282
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 173,
-    "w": 290,
-    "h": 293
+    "x": 201,
+    "y": 187,
+    "w": 288,
+    "h": 282
    },
    "sourceSize": {
     "w": 628,
@@ -1298,18 +1298,18 @@
   },
   "mothership@classic_saucer_hit_04": {
    "frame": {
-    "x": 1484,
-    "y": 378,
-    "w": 294,
-    "h": 355
+    "x": 318,
+    "y": 2,
+    "w": 295,
+    "h": 356
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
+    "x": 198,
     "y": 166,
-    "w": 294,
-    "h": 355
+    "w": 295,
+    "h": 356
    },
    "sourceSize": {
     "w": 628,
@@ -1322,18 +1322,18 @@
   },
   "mothership@classic_saucer_hit_04_team": {
    "frame": {
-    "x": 325,
-    "y": 1778,
-    "w": 286,
-    "h": 297
+    "x": 294,
+    "y": 1847,
+    "w": 287,
+    "h": 286
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 171,
-    "w": 286,
-    "h": 297
+    "x": 202,
+    "y": 182,
+    "w": 287,
+    "h": 286
    },
    "sourceSize": {
     "w": 628,
@@ -1346,17 +1346,17 @@
   },
   "mothership@classic_saucer_die_00": {
    "frame": {
-    "x": 1805,
-    "y": 740,
-    "w": 293,
+    "x": 1213,
+    "y": 2,
+    "w": 294,
     "h": 349
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 168,
-    "w": 293,
+    "x": 193,
+    "y": 170,
+    "w": 294,
     "h": 349
    },
    "sourceSize": {
@@ -1370,18 +1370,18 @@
   },
   "mothership@classic_saucer_die_00_team": {
    "frame": {
-    "x": 2019,
-    "y": 1448,
-    "w": 287,
-    "h": 304
+    "x": 2076,
+    "y": 332,
+    "w": 288,
+    "h": 296
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 175,
-    "w": 287,
-    "h": 304
+    "x": 196,
+    "y": 182,
+    "w": 288,
+    "h": 296
    },
    "sourceSize": {
     "w": 628,
@@ -1394,18 +1394,18 @@
   },
   "mothership@classic_saucer_die_01": {
    "frame": {
-    "x": 1516,
-    "y": 1096,
-    "w": 281,
-    "h": 337
+    "x": 1790,
+    "y": 348,
+    "w": 282,
+    "h": 330
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 181,
-    "w": 281,
-    "h": 337
+    "x": 188,
+    "y": 177,
+    "w": 282,
+    "h": 330
    },
    "sourceSize": {
     "w": 628,
@@ -1418,18 +1418,18 @@
   },
   "mothership@classic_saucer_die_01_team": {
    "frame": {
-    "x": 1441,
-    "y": 1448,
-    "w": 288,
-    "h": 309
+    "x": 589,
+    "y": 1829,
+    "w": 286,
+    "h": 300
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 188,
-    "w": 288,
-    "h": 309
+    "x": 191,
+    "y": 191,
+    "w": 286,
+    "h": 300
    },
    "sourceSize": {
     "w": 628,
@@ -1442,18 +1442,18 @@
   },
   "mothership@classic_saucer_die_02": {
    "frame": {
-    "x": 1801,
-    "y": 1096,
-    "w": 279,
-    "h": 335
+    "x": 1503,
+    "y": 1059,
+    "w": 280,
+    "h": 334
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 190,
-    "w": 279,
-    "h": 335
+    "y": 179,
+    "w": 280,
+    "h": 334
    },
    "sourceSize": {
     "w": 628,
@@ -1466,18 +1466,18 @@
   },
   "mothership@classic_saucer_die_02_team": {
    "frame": {
-    "x": 1152,
-    "y": 1448,
-    "w": 285,
-    "h": 311
+    "x": 884,
+    "y": 1820,
+    "w": 287,
+    "h": 309
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 207,
-    "w": 285,
-    "h": 311
+    "x": 187,
+    "y": 197,
+    "w": 287,
+    "h": 309
    },
    "sourceSize": {
     "w": 628,
@@ -1490,17 +1490,17 @@
   },
   "mothership@classic_saucer_die_03": {
    "frame": {
-    "x": 604,
-    "y": 1096,
-    "w": 298,
+    "x": 1496,
+    "y": 355,
+    "w": 290,
     "h": 344
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
-    "y": 224,
-    "w": 298,
+    "x": 171,
+    "y": 200,
+    "w": 290,
     "h": 344
    },
    "sourceSize": {
@@ -1514,17 +1514,17 @@
   },
   "mothership@classic_saucer_die_03_team": {
    "frame": {
-    "x": 905,
-    "y": 1778,
-    "w": 314,
+    "x": 1792,
+    "y": 1360,
+    "w": 306,
     "h": 295
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 244,
-    "w": 314,
+    "x": 163,
+    "y": 221,
+    "w": 306,
     "h": 295
    },
    "sourceSize": {
@@ -1538,18 +1538,18 @@
   },
   "mothership@classic_saucer_die_04": {
    "frame": {
-    "x": 2,
-    "y": 1778,
-    "w": 319,
-    "h": 302
+    "x": 1822,
+    "y": 682,
+    "w": 307,
+    "h": 309
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 265,
-    "w": 319,
-    "h": 302
+    "x": 150,
+    "y": 219,
+    "w": 307,
+    "h": 309
    },
    "sourceSize": {
     "w": 628,
@@ -1562,18 +1562,18 @@
   },
   "mothership@classic_saucer_die_04_team": {
    "frame": {
-    "x": 295,
-    "y": 2672,
-    "w": 335,
-    "h": 273
+    "x": 3241,
+    "y": 289,
+    "w": 322,
+    "h": 281
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 285,
-    "w": 335,
-    "h": 273
+    "x": 143,
+    "y": 239,
+    "w": 322,
+    "h": 281
    },
    "sourceSize": {
     "w": 628,
@@ -1586,18 +1586,18 @@
   },
   "mothership@classic_saucer_die_05": {
    "frame": {
-    "x": 291,
-    "y": 2382,
-    "w": 318,
-    "h": 285
+    "x": 2628,
+    "y": 1516,
+    "w": 380,
+    "h": 232
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 310,
-    "w": 318,
-    "h": 285
+    "x": 96,
+    "y": 288,
+    "w": 380,
+    "h": 232
    },
    "sourceSize": {
     "w": 628,
@@ -1610,18 +1610,18 @@
   },
   "mothership@classic_saucer_die_05_team": {
    "frame": {
-    "x": 1254,
-    "y": 2672,
-    "w": 333,
-    "h": 259
+    "x": 3014,
+    "y": 1640,
+    "w": 387,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
-    "y": 328,
-    "w": 333,
-    "h": 259
+    "x": 89,
+    "y": 306,
+    "w": 387,
+    "h": 208
    },
    "sourceSize": {
     "w": 628,
@@ -1634,18 +1634,18 @@
   },
   "mothership@classic_saucer_die_06": {
    "frame": {
-    "x": 934,
-    "y": 2672,
-    "w": 316,
-    "h": 269
+    "x": 2340,
+    "y": 1881,
+    "w": 325,
+    "h": 251
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 132,
-    "y": 351,
-    "w": 316,
-    "h": 269
+    "x": 126,
+    "y": 268,
+    "w": 325,
+    "h": 251
    },
    "sourceSize": {
     "w": 628,
@@ -1658,18 +1658,18 @@
   },
   "mothership@classic_saucer_die_06_team": {
    "frame": {
-    "x": 1889,
-    "y": 2672,
-    "w": 332,
-    "h": 242
+    "x": 3012,
+    "y": 1411,
+    "w": 340,
+    "h": 225
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
-    "y": 370,
-    "w": 332,
-    "h": 242
+    "x": 119,
+    "y": 288,
+    "w": 340,
+    "h": 225
    },
    "sourceSize": {
     "w": 628,
@@ -1682,18 +1682,18 @@
   },
   "mothership@classic_saucer_die_07": {
    "frame": {
-    "x": 1591,
-    "y": 2672,
-    "w": 294,
-    "h": 250
+    "x": 2669,
+    "y": 1752,
+    "w": 341,
+    "h": 229
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 377,
-    "w": 294,
-    "h": 250
+    "x": 115,
+    "y": 286,
+    "w": 341,
+    "h": 229
    },
    "sourceSize": {
     "w": 628,
@@ -1706,18 +1706,18 @@
   },
   "mothership@classic_saucer_die_07_team": {
    "frame": {
-    "x": 2225,
-    "y": 2672,
-    "w": 308,
-    "h": 225
+    "x": 3014,
+    "y": 1852,
+    "w": 356,
+    "h": 206
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 394,
-    "w": 308,
-    "h": 225
+    "x": 108,
+    "y": 305,
+    "w": 356,
+    "h": 206
    },
    "sourceSize": {
     "w": 628,
@@ -1734,17 +1734,23 @@
    "mothership@classic_saucer_idle_00",
    "mothership@classic_saucer_idle_01",
    "mothership@classic_saucer_idle_02",
+   "mothership@classic_saucer_idle_01",
+   "mothership@classic_saucer_idle_00",
    "mothership@classic_saucer_idle_03",
    "mothership@classic_saucer_idle_04",
-   "mothership@classic_saucer_idle_05"
+   "mothership@classic_saucer_idle_05",
+   "mothership@classic_saucer_idle_03"
   ],
   "idle_team": [
    "mothership@classic_saucer_idle_00_team",
    "mothership@classic_saucer_idle_01_team",
    "mothership@classic_saucer_idle_02_team",
+   "mothership@classic_saucer_idle_01_team",
+   "mothership@classic_saucer_idle_00_team",
    "mothership@classic_saucer_idle_03_team",
    "mothership@classic_saucer_idle_04_team",
-   "mothership@classic_saucer_idle_05_team"
+   "mothership@classic_saucer_idle_05_team",
+   "mothership@classic_saucer_idle_03_team"
   ],
   "walk": [
    "mothership@classic_saucer_walk_00",
@@ -1807,12 +1813,12 @@
    "mothership@classic_saucer_die_01",
    "mothership@classic_saucer_die_02",
    "mothership@classic_saucer_die_03",
-   "mothership@classic_saucer_die_03",
+   "mothership@classic_saucer_die_04",
    "mothership@classic_saucer_die_04",
    "mothership@classic_saucer_die_05",
-   "mothership@classic_saucer_die_05",
    "mothership@classic_saucer_die_06",
-   "mothership@classic_saucer_die_06",
+   "mothership@classic_saucer_die_07",
+   "mothership@classic_saucer_die_07",
    "mothership@classic_saucer_die_07",
    "mothership@classic_saucer_die_07"
   ],
@@ -1821,12 +1827,12 @@
    "mothership@classic_saucer_die_01_team",
    "mothership@classic_saucer_die_02_team",
    "mothership@classic_saucer_die_03_team",
-   "mothership@classic_saucer_die_03_team",
+   "mothership@classic_saucer_die_04_team",
    "mothership@classic_saucer_die_04_team",
    "mothership@classic_saucer_die_05_team",
-   "mothership@classic_saucer_die_05_team",
    "mothership@classic_saucer_die_06_team",
-   "mothership@classic_saucer_die_06_team",
+   "mothership@classic_saucer_die_07_team",
+   "mothership@classic_saucer_die_07_team",
    "mothership@classic_saucer_die_07_team",
    "mothership@classic_saucer_die_07_team"
   ]
@@ -1837,8 +1843,8 @@
   "image": "mothership@classic_saucer.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 2952
+   "w": 3584,
+   "h": 2136
   },
   "scale": "2.5",
   "ageborn": {
@@ -1878,44 +1884,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      535,
+      363,
+      659,
+      458,
+      516,
+      363,
+      602,
+      344,
+      478
      ],
-     "durationMs": 900,
+     "durationMs": 4318,
+     "timing": "idle.large",
+     "tempo": 0.955,
      "anchorsLu": {
       "muzzle": [
        [
+        43.3,
+        23.8
+       ],
+       [
+        43.1,
+        24.5
+       ],
+       [
         43.0,
-        24.3
-       ],
-       [
-        43.4,
-        28.0
-       ],
-       [
-        43.6,
-        28.6
-       ],
-       [
-        43.6,
         25.5
        ],
        [
-        43.3,
-        21.8
+        43.5,
+        25.3
        ],
        [
-        43.0,
-        21.2
+        43.6,
+        26.6
+       ],
+       [
+        43.5,
+        24.7
        ]
       ]
      }
@@ -2078,34 +2092,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      58,
+      105,
+      115,
+      115,
+      131
      ],
-     "durationMs": 310,
+     "durationMs": 524,
+     "timing": "hit.heavy",
+     "tempo": 1.047,
      "anchorsLu": {
       "muzzle": [
        [
-        44.5,
-        30.7
+        46.0,
+        26.3
        ],
        [
-        43.0,
-        32.7
+        45.0,
+        26.5
        ],
        [
-        39.1,
-        19.2
+        44.2,
+        26.4
        ],
        [
-        43.4,
-        27.7
+        43.6,
+        25.4
        ],
        [
         43.3,
-        24.9
+        25.0
        ]
       ]
      }
@@ -2118,85 +2134,92 @@
       1,
       2,
       3,
-      3,
+      4,
       4,
       5,
-      5,
       6,
-      6,
+      7,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      70,
-      60,
-      60,
-      80,
+      59,
+      78,
+      226,
+      247,
+      206,
+      164,
+      50,
       90,
-      90,
-      100,
-      100,
       110,
-      120
+      130,
+      150,
+      170
      ],
-     "durationMs": 1010,
+     "durationMs": 1680,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 14.0,
+     "groundAtMs": 980,
+     "fallFromStep": 2,
+     "fallFromMs": 137,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 980,
        "offsetLu": [
-        0,
-        61.9
+        -14.0,
+        24.1
        ],
        "scale": 1.72
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 1160,
        "offsetLu": [
-        0,
-        94.6
+        -14.0,
+        51.6
        ],
        "loops": 2,
        "scale": 1.311
       }
      ],
-     "hideUnitAtMs": 1010,
+     "hideUnitAtMs": 1680,
      "anchorsLu": {
       "muzzle": [
        [
-        38.4,
-        22.0
+        39.2,
+        22.4
        ],
        [
-        34.0,
-        17.1
+        34.9,
+        20.4
        ],
        [
-        31.0,
-        12.2
+        31.5,
+        18.6
        ],
        [
         28.4,
-        6.0
+        17.6
        ],
        [
-        26.2,
-        -1.7
+        25.6,
+        17.0
        ],
        [
-        23.4,
-        -13.7
+        32.6,
+        14.7
        ],
        [
-        21.2,
-        -25.9
+        25.8,
+        13.9
        ],
        [
-        19.0,
-        -30.7
+        27.9,
+        14.8
        ]
       ]
      }

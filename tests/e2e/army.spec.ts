@@ -2,7 +2,7 @@
  * Army, the deck builder (docs/ui-plan.md 4.2, 6.6 acceptance; owner request 2026-09-30: In battle,
  * Available and Locked top to bottom): all three ways to equip a card work (card + Use, tap-tap, drag
  * from the pool up to a slot with a mouse and with a finger), a vertical swipe on the pool scrolls it
- * and never picks a card up, the header Undo reverses the visit's changes, and Info and Upgrade open
+ * and never picks a card up, the header Undo (shown only after a change) reverses the visit's changes, and Info and Upgrade open
  * Card detail. Runs on the dev screen gallery (`?dev=1#screens/army-warn/...`: the Stone Age army with
  * three troops, one turret and gaps to fill), with the preview services editing a local save.
  */
@@ -51,6 +51,8 @@ test.describe('Army deck builder', () => {
     const problems = watchPage(page);
     await open(page);
     expect(await slotCard(page, 'unit-3')).toBeNull();
+    // item 61: Undo shows only after a change
+    await expect(page.getByTestId('army-undo')).toHaveCount(0);
     await page.getByTestId('cand-mammoth_matriarch').click();
     await page.getByTestId('card-use').click();
     await expect.poll(() => slotCard(page, 'unit-3')).toBe('mammoth_matriarch');

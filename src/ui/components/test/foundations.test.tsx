@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeEvent, installDom, text, type FakeElement } from '../../screens/test/dom';
 import { resultActions } from '../../screens/model/result';
 import { createRouter } from '../../router';
-import { bindHistory, clearBackHandlers, pushBackHandler, type HistoryHost } from '../../history';
+import { ARM_EVENTS, bindHistory, clearBackHandlers, pushBackHandler, type HistoryHost } from '../../history';
 import { Button, buttonKind, buttonSize } from '../Button';
 import { haptic, HAPTIC_GAP_MS, resetHaptics, setHapticsEnabled } from '../haptics';
 import { UiKitContext, defaultKit, type UiKit } from '../kit';
@@ -169,6 +169,19 @@ describe('TabBar and the ready-badge rule (2.2, 2.3)', () => {
     expect(picked).toEqual(['army']);
     expect(text(tab('progress'))).toContain('Unlocks at 5 wins');
   });
+
+  it('shows the wins so far on the next locked tab when the shell passes them (item 61)', () => {
+    const d = show(
+      <TabBar
+        active="battle"
+        onSelect={() => undefined}
+        tabs={[{ id: 'battle' }, { id: 'customize', lockedUntil: 4, showLevel: true, wins: 2 }]}
+      />,
+      kit,
+    );
+    const tag = d.container.querySelector('[data-testid="tab-customize-progress"]')!;
+    expect(text(tag)).toBe('2/4 wins');
+  });
 });
 
 describe('router tabs, stacks and cross-tab jumps (2.2, U7)', () => {
@@ -222,11 +235,19 @@ describe('router tabs, stacks and cross-tab jumps (2.2, U7)', () => {
 describe('browser back binding (2.2, U7)', () => {
   beforeEach(() => clearBackHandlers());
 
-  function host() {
-    const entries: unknown[] = [null];
-    let listener: ((e: PopStateEvent) => void) | null = null;
+  /**
+   * A fake window: its history's entries (the last is the current one), and its listeners by type and phase, as a
+   * browser keeps them (a removal must name the same phase as its add, or the listener stays).
+   */
+  function host(first: unknown = null) {
+    const entries: unknown[] = [first];
+    const listeners = new Map<string, Set<(e?: Event) => void>>();
+    const key = (type: string, o?: EventListenerOptions) => `${type}${o?.capture ? ' (capture)' : ''}`;
+    const fire = (k: string, e?: Event) => {
+      for (const fn of [...(listeners.get(k) ?? [])]) fn(e);
+    };
     let left = false;
-    const h: HistoryHost & { pop(): void; entries: unknown[]; left(): boolean } = {
+    const h: HistoryHost & { pop(): void; gesture(type?: string, key?: string): void; listening(): string[]; entries: unknown[]; left(): boolean } = {
       entries,
       history: {
         get state() {
@@ -238,12 +259,19 @@ describe('browser back binding (2.2, U7)', () => {
           left = true;
         },
       } as never,
-      addEventListener: (_t, fn) => void (listener = fn),
-      removeEventListener: () => void (listener = null),
+      addEventListener: (type, fn, o) => {
+        const k = key(type, o);
+        listeners.set(k, (listeners.get(k) ?? new Set()).add(fn));
+      },
+      removeEventListener: (type, fn, o) => void listeners.get(key(type, o))?.delete(fn),
       pop() {
         entries.pop();
-        listener?.({} as PopStateEvent);
+        fire('popstate');
       },
+      gesture(type = 'pointerup', k?: string) {
+        fire(key(type, { capture: true }), { type, ...(k ? { key: k } : {}) } as unknown as Event);
+      },
+      listening: () => [...listeners].flatMap(([k, fns]) => (fns.size > 0 ? [`${k} x${fns.size}`] : [])).sort(),
       left: () => left,
     };
     return h;
@@ -254,6 +282,7 @@ describe('browser back binding (2.2, U7)', () => {
     const backs: string[] = [];
     let depth = 1;
     bindHistory({ host: h, onBack: () => (depth > 0 ? (backs.push('router'), depth--, true) : false), onLeaveWarning: () => backs.push('warn') });
+    h.gesture();
     expect(h.entries.length).toBe(2);
     const off = pushBackHandler(() => backs.push('sheet'));
     h.pop();
@@ -262,6 +291,7 @@ describe('browser back binding (2.2, U7)', () => {
     off();
     h.pop();
     expect(backs).toEqual(['sheet', 'router']);
+    expect(h.entries.length).toBe(2);
   });
 
   it('at the root the first back warns and only a second within 2 s leaves', () => {
@@ -269,6 +299,7 @@ describe('browser back binding (2.2, U7)', () => {
     let now = 0;
     const warns: number[] = [];
     bindHistory({ host: h, onBack: () => false, onLeaveWarning: () => warns.push(now), now: () => now });
+    h.gesture('keydown');
     h.pop();
     expect(warns).toEqual([0]);
     expect(h.left()).toBe(false);
@@ -279,6 +310,99 @@ describe('browser back binding (2.2, U7)', () => {
     now = 3000;
     h.pop();
     expect(h.left()).toBe(true);
+  });
+
+  it('pushes no trap entry before the first gesture, and a back then is not caught (ALBUM-FU)', () => {
+    const h = host();
+    const backs: string[] = [];
+    bindHistory({ host: h, onBack: () => (backs.push('router'), true), onLeaveWarning: () => backs.push('warn') });
+    expect(h.entries).toEqual([null]);
+    // it waits for the first tap, click or key, in the capture phase
+    expect(h.listening()).toEqual(['keydown (capture) x1', 'pointerup (capture) x1', 'popstate x1', 'touchend (capture) x1']);
+    // a popstate before any gesture is not the trap's (there is none): no app back, nothing pushed
+    h.entries.push({ other: true });
+    h.pop();
+    expect(backs).toEqual([]);
+    expect(h.entries).toEqual([null]);
+  });
+
+  it('arms the trap on the first gesture and stops waiting for one', () => {
+    for (const type of ARM_EVENTS) {
+      const h = host();
+      bindHistory({ host: h, onBack: () => true, onLeaveWarning: () => undefined });
+      h.gesture(type);
+      expect(h.entries).toEqual([null, { agebornTrap: true }]);
+      expect(h.listening()).toEqual(['popstate x1']);
+    }
+  });
+
+  it("waits for a gesture's activation: not a touch's start, not Esc", () => {
+    const h = host();
+    bindHistory({ host: h, onBack: () => true, onLeaveWarning: () => undefined });
+    // a touch's pointerdown and touchstart come before its activation (its pointerup and touchend): not listened to
+    h.gesture('pointerdown');
+    h.gesture('touchstart');
+    // Esc gives no activation, and is a back of its own
+    h.gesture('keydown', 'Escape');
+    expect(h.entries).toEqual([null]);
+    expect(h.listening()).toHaveLength(4);
+    h.gesture('keydown', 'Enter');
+    expect(h.entries).toEqual([null, { agebornTrap: true }]);
+  });
+
+  it('keeps one trap after several gestures, and after each back re-arms just one', () => {
+    const h = host();
+    bindHistory({ host: h, onBack: () => true, onLeaveWarning: () => undefined });
+    h.gesture('touchend');
+    h.gesture('pointerup');
+    h.gesture('keydown');
+    h.gesture('pointerup');
+    expect(h.entries.length).toBe(2);
+    for (let i = 0; i < 3; i++) {
+      h.pop();
+      expect(h.entries.length).toBe(2);
+      h.gesture();
+      expect(h.entries.length).toBe(2);
+    }
+  });
+
+  it('on a page already on its trap entry (a reload after a gesture) is armed at once and pushes nothing', () => {
+    const h = host({ agebornTrap: true });
+    const backs: string[] = [];
+    bindHistory({ host: h, onBack: () => (backs.push('router'), true), onLeaveWarning: () => backs.push('warn') });
+    expect(h.entries.length).toBe(1);
+    expect(h.listening()).toEqual(['popstate x1']);
+    h.gesture();
+    expect(h.entries.length).toBe(1);
+    // the entry under the trap: an app back, and the trap again
+    h.entries.unshift(null);
+    h.pop();
+    expect(backs).toEqual(['router']);
+    expect(h.entries).toEqual([null, { agebornTrap: true }]);
+  });
+
+  it('a first gesture on an old trap entry (a forward step onto it) pushes no second trap', () => {
+    const h = host();
+    bindHistory({ host: h, onBack: () => true, onLeaveWarning: () => undefined });
+    h.entries.push({ agebornTrap: true });
+    h.gesture();
+    expect(h.entries).toEqual([null, { agebornTrap: true }]);
+  });
+
+  it('the unbind removes the gesture listeners and the popstate listener', () => {
+    const h = host();
+    const unbind = bindHistory({ host: h, onBack: () => true, onLeaveWarning: () => undefined });
+    expect(h.listening()).toHaveLength(4);
+    unbind();
+    expect(h.listening()).toEqual([]);
+    h.gesture();
+    expect(h.entries).toEqual([null]);
+    // after the trap is armed, the unbind still leaves nothing behind
+    const h2 = host();
+    const unbind2 = bindHistory({ host: h2, onBack: () => true, onLeaveWarning: () => undefined });
+    h2.gesture();
+    unbind2();
+    expect(h2.listening()).toEqual([]);
   });
 });
 
@@ -306,12 +430,12 @@ describe('haptics (5.4)', () => {
 });
 
 describe('Result actions (4.9, U2)', () => {
-  const base = { daily: false, stop: false, replay: true, capsule: false };
+  const base = { daily: false, stop: false, capsule: false };
   it('War Path: Continue after a win, Open capsule first when one was earned, Try again after a loss', () => {
-    expect(resultActions({ ...base, mode: 'warPath', outcome: 'win' })).toEqual({ primary: 'continue', secondary: [], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'warPath', outcome: 'win' })).toEqual({ primary: 'continue', secondary: [] });
     expect(resultActions({ ...base, mode: 'warPath', outcome: 'win', capsule: true }).primary).toBe('openCapsule');
     expect(resultActions({ ...base, mode: 'warPath', outcome: 'win', capsule: true }).secondary).toEqual(['continue']);
-    expect(resultActions({ ...base, mode: 'warPath', outcome: 'loss' })).toEqual({ primary: 'tryAgain', secondary: ['home'], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'warPath', outcome: 'loss' })).toEqual({ primary: 'tryAgain', secondary: ['home'] });
   });
   it('Ladder, Quick Battle and Skirmish: Next battle, or Open capsule with Next battle one tap away', () => {
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'loss' }).primary).toBe('next');
@@ -320,12 +444,12 @@ describe('Result actions (4.9, U2)', () => {
     expect(cap.secondary[0]).toBe('next');
   });
   it('Daily, night and stopping cards make Home the primary', () => {
-    expect(resultActions({ ...base, mode: 'daily', outcome: 'win', daily: true })).toEqual({ primary: 'home', secondary: ['copy'], tertiary: ['replay'] });
+    expect(resultActions({ ...base, mode: 'daily', outcome: 'win', daily: true })).toEqual({ primary: 'home', secondary: ['copy'] });
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'win', stop: true }).primary).toBe('home');
     expect(resultActions({ ...base, mode: 'ladder', outcome: 'win', stop: true }).secondary).toEqual(['next']);
   });
   it('Onboarding: Open capsule, else Continue, Try again after a lost match with a retry', () => {
-    expect(resultActions({ ...base, mode: 'tutorial', outcome: 'win', capsule: true, onboarding: true })).toEqual({ primary: 'openCapsule', secondary: [], tertiary: [] });
+    expect(resultActions({ ...base, mode: 'tutorial', outcome: 'win', capsule: true, onboarding: true })).toEqual({ primary: 'openCapsule', secondary: [] });
     expect(resultActions({ ...base, mode: 'tutorial', outcome: 'loss', onboarding: true, canRetry: true }).primary).toBe('tryAgain');
   });
 });

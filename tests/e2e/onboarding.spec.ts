@@ -8,6 +8,7 @@
  * opened Capsules tab.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { STAGES } from '../../src/tutorial/scripts';
 import { fastForward, requireFlow, watchPage } from './helpers';
 
 /**
@@ -90,7 +91,7 @@ async function openCapsule(page: Page): Promise<void> {
 }
 
 test.describe('first session (A8)', () => {
-  test('Battle → match 1 → capsule 1 → the hub (Army) → match 2 → capsule 2 → forced upgrade → the Ladder hub (Capsules, crate, Campaign)', async ({ page }) => {
+  test('Battle → match 1 → capsule 1 → the hub (Army) → match 2 → capsule 2 → forced upgrade → the Ladder hub (Capsules, crate), then the War Path card next visit', async ({ page }) => {
     requireFlow('home');
     // 5.7 min in CI's WebKit on 2026-10-24, so the two longer reward waits (above) get room; two slow battles on a slow
     // runner (each fails only when it stops moving, see `playToResult`) get 15 minutes in all
@@ -98,6 +99,12 @@ test.describe('first session (A8)', () => {
     const problems = watchPage(page);
     // A fresh profile: one tap on Play starts match 1 (the dev autopilot plays it).
     await page.goto('./?dev=1&autopilot=1');
+    // item 61: match 1 has no emote button, no minimap buttons and no Council; the stance follows its stage
+    await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('hud-emote')).toHaveCount(0);
+    await expect(page.locator('button.hud-mm-btn')).toHaveCount(0);
+    await expect(page.getByTestId('hud-council')).toHaveCount(0);
+    await expect(page.getByTestId('hud-stance-charge')).toHaveCount(STAGES.stanceFromMatch <= 1 ? 1 : 0);
     await playToResult(page);
     await expect(page.getByTestId('result-title')).toHaveAttribute('data-outcome', 'win');
     // A15.3: the scripted capsule is labelled as a Starter Capsule; no raw ids on the Result.
@@ -167,11 +174,12 @@ test.describe('first session (A8)', () => {
         throw new Error(`the forced upgrade stayed open after Continue: ${JSON.stringify(state)}`, { cause: e });
       });
 
-    // Home: the onboarding is over, so the hub is the Ladder now (trophies, the Campaign card), and
-    // the second win opens the Capsules tab, where the training match's Wardrobe Crate waits.
+    // Home: the onboarding is over, so the hub is the Ladder now (trophies), and the second win opens the
+    // Capsules tab, where the training match's Wardrobe Crate waits. Item 61: one new thing per visit, so the
+    // Ladder has this visit alone; the War Path card gets its own moment on the next one (after the reload).
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('home-trophies')).toBeVisible();
-    await expect(page.getByTestId('home-campaign')).toBeVisible();
+    await expect(page.getByTestId('home-campaign')).toHaveCount(0);
     await page.getByTestId('tab-capsules').click();
     // The drums idle-bob (life), so the click does not wait for a still frame.
     await page.getByTestId('capsules-tab').locator('[data-testid^=crate-]').first().click({ force: true });
@@ -180,16 +188,55 @@ test.describe('first session (A8)', () => {
     await page.getByTestId('capsule-done').click();
     await expect(page.getByTestId('capsule-screen')).toHaveCount(0);
 
-    // A reload stays on Home (the step, the stars and the upgrade are saved); the two onboarding
-    // matches show as beaten War Path levels on the campaign map.
+    // A reload stays on Home (the step, the stars and the upgrade are saved), and this visit is the War Path
+    // card's moment; the two onboarding matches show as beaten War Path levels on the campaign map.
     await page.reload();
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('home-campaign')).toBeVisible();
     await page.getByTestId('home-campaign').click();
     await expect(page.getByTestId('wp-node-wp.stone.l02')).toHaveAttribute('data-state', 'beaten');
     await expect(page.getByTestId('wp-play')).toHaveText(/level 3/i);
     await page.getByTestId('back').click();
     await expect(page.locator('[data-screen="home"]')).toBeVisible();
     await expect(page.getByTestId('first-upgrade')).toHaveCount(0);
+    expect(problems.errors).toEqual([]);
+  });
+
+  test('Leave battle in match 1 asks once and goes back without a result (item 61)', async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = watchPage(page);
+    await page.goto('./?dev=1&game=1');
+    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('play').click();
+    await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('hud-pause').click();
+    await expect(page.getByTestId('pause')).toBeVisible();
+    // Resume, Settings and Leave battle (no Retreat in training)
+    await expect(page.getByTestId('pause-retreat')).toHaveCount(0);
+    await page.getByTestId('quit').click();
+    await expect(page.getByTestId('quit-confirm')).toContainText("It won't count. You'll play it again next time.");
+    // review FIX 1: the confirmation has its own full-screen layer: its sentence is on screen and nothing covers it, and
+    // its scrim covers the paused card (no Resume showing through)
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => {
+      const body = document.querySelector('[data-testid="quit-confirm"] .ui-modal__body p')!;
+      const r = body.getBoundingClientRect();
+      const inView = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 0 && r.height > 0;
+      const points = [0.2, 0.5, 0.8].map((fx) => document.elementFromPoint(r.left + r.width * fx, r.top + r.height / 2));
+      const covered = points.filter((el) => !el || !body.contains(el)).length;
+      const resume = document.querySelector('[data-testid="pause-resume"]')!.getBoundingClientRect();
+      const onResume = document.elementFromPoint(resume.left + resume.width / 2, resume.top + resume.height / 2);
+      // and over the HUD too: its own Resume (the pause button) cannot be tapped past the question
+      const hudPause = document.querySelector('[data-testid="hud-pause"]')!.getBoundingClientRect();
+      const onHud = document.elementFromPoint(hudPause.left + hudPause.width / 2, hudPause.top + hudPause.height / 2);
+      return { inView, covered, resumeShows: !!onResume?.closest('[data-testid="pause-resume"]'), hudShows: !!onHud?.closest('[data-testid="hud"]') };
+    });
+    expect(seen).toEqual({ inView: true, covered: 0, resumeShows: false, hudShows: false });
+    await page.getByTestId('quit-yes').click();
+    await expect(page.getByTestId('result')).toHaveCount(0);
+    await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
+    // the step is unchanged: Battle starts match 1 again
+    expect(await page.evaluate(() => (window as unknown as { __agebornDev: { controller: { save: { peek(): { tutorial: { step: number } } | null } } } }).__agebornDev.controller.save.peek()?.tutorial.step ?? 0)).toBe(0);
     expect(problems.errors).toEqual([]);
   });
 });

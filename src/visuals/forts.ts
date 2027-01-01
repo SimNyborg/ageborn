@@ -14,7 +14,7 @@
  * `src/visuals/test/forts.test.ts` checks them against the content.
  */
 import type { VisualDef } from '@/contracts/art';
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { AGE_PUPPETS } from './puppets';
 import type { TurretPuppet } from './rigs/turret';
 import type { PuppetDef } from './types';
@@ -80,7 +80,8 @@ export const FORT_VISUALS: readonly { id: string; age: AgeId; kind: 'wall' | 'to
 ];
 
 /**
- * Every levy (A16.14.3): id, age and the Common it is drawn from (`infantry`: the age's Infantry Common,
+ * Every levy (A16.14.3): id, art family (the content age, except a merged-build levy drawn in another family) and the
+ * Common it is drawn from (`infantry`: the age's Infantry Common,
  * or the ranged or brute Common of an X0 camp variant with `levyFrom`).
  */
 export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }[] = [
@@ -100,8 +101,9 @@ export const LEVY_VISUALS: readonly { id: string; age: AgeId; infantry: string }
   // Future wave: the Mech Bay's levy, drawn from the Future heavy Common (CONTENT_PLAN 5.7)
   { id: 'mini_mech', age: 'future', infantry: 'walker_mech' },
   { id: 'star_recruit', age: 'cosmic', infantry: 'star_legionnaire' },
-  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7)
-  { id: 'ride_along', age: 'future', infantry: 'ion_ranger' },
+  // Queue item 15's merged Future (behind its switch): the Shuttle Pad's gunner, the Lens Ranger's clone (design 3.7).
+  // Listed under its art family (the Lens Ranger's), as these lists are keyed (artAge.ts); its content age is Future.
+  { id: 'ride_along', age: 'cosmic', infantry: 'ion_ranger' },
 ];
 
 /**
@@ -114,7 +116,7 @@ export const LEVY_KEYS: ReadonlySet<string> = new Set(LEVY_VISUALS.map((l) => `u
 export const LEVY_SCALE = 0.85;
 
 /** Fort sheets installed in `public/art/forts/<age>/` (keep in sync with art/blender/styles/realistic/forts/<age>.py). */
-export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
+export const FORT_SHEETS: Readonly<Record<AgeId | PendingAgeId, readonly string[]>> = {
   stone: ['palisade', 'sling_perch', 'war_camp', 'spike_pit', 'thorn_hedge', 'bone_watchtower'],
   bronze: ['cyclopean_wall', 'pyrgos_tower', 'muster_tents', 'hidden_stakes', 'hoplon_line', 'slinger_camp'],
   medieval: ['shield_barricade', 'longbow_tower', 'levy_camp', 'wolf_pits', 'bear_snares', 'crossbow_keep'],
@@ -123,25 +125,30 @@ export const FORT_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   modern: ['sandbag_bunker', 'pillbox', 'forward_base', 'minefield', 'rifle_depot', 'wire_snare'],
   future: ['hardlight_barrier', 'sentry_pylon', 'clone_bay', 'grav_mire', 'skyguard_pylon', 'mech_bay'],
   cosmic: ['void_rampart', 'ion_spire', 'warp_barracks', 'void_mine', 'star_bulwark', 'stardust_snare'],
+  // Samurai: no sheets until the world art (9.1 step 4); code stand-ins draw its forts
+  shogun: [],
 };
 
 export type FortKindId = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
 
 /**
- * The Mints (queue item 42, behind the content switch `LIVE_MINT`): one per age, drawn in code by
- * `fortViews/mintFortView.ts` (`mintArt.ts`) in the battle and on their card. `placeholder: true` marks code art the
- * Blender rigs replace before the Mint ships (it blocks a release while it stands, `ai-tells.md` R-residue).
- * `src/visuals/test/mint.test.ts` checks the list against the Mint content.
+ * The Mints (queue item 42, behind the content switch `LIVE_MINT`): one per age. `sheet: true` once its Blender sheet
+ * is installed (`art/blender/world/mints.py` into `public/art/forts/<age>/<id>(.hd).json` with its card stills): the
+ * lane's `fortViews/mintFortView.ts` draws the sheet (the code drawing of `mintArt.ts` stands in while it loads) and the
+ * card shows the rendered still. Without a sheet the entry is the code drawing (`mint:<age>`) on the lane and the card.
+ * `placeholder: true` marks code art that blocks a release while it stands (`ai-tells.md` R-residue,
+ * `src/visuals/test/mintRelease.test.ts`); `src/visuals/test/mint.test.ts` checks the list against the Mint content and
+ * that only a Mint with a sheet has lost the tag.
  */
-export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boolean }[] = [
-  { id: 'gold_sluice', age: 'stone', placeholder: true },
-  { id: 'coin_press', age: 'bronze', placeholder: true },
-  { id: 'penny_forge', age: 'medieval', placeholder: true },
-  { id: 'assay_house', age: 'gunpowder', placeholder: true },
-  { id: 'stamp_mill', age: 'industrial', placeholder: true },
-  { id: 'bank_vault', age: 'modern', placeholder: true },
-  { id: 'gold_printer', age: 'future', placeholder: true },
-  { id: 'ore_crane', age: 'cosmic', placeholder: true },
+export const MINT_VISUALS: readonly { id: string; age: AgeId; placeholder: boolean; sheet: boolean }[] = [
+  { id: 'gold_sluice', age: 'stone', placeholder: false, sheet: true },
+  { id: 'coin_press', age: 'bronze', placeholder: false, sheet: true },
+  { id: 'penny_forge', age: 'medieval', placeholder: false, sheet: true },
+  { id: 'assay_house', age: 'gunpowder', placeholder: false, sheet: true },
+  { id: 'stamp_mill', age: 'industrial', placeholder: false, sheet: true },
+  { id: 'bank_vault', age: 'modern', placeholder: false, sheet: true },
+  { id: 'gold_printer', age: 'future', placeholder: false, sheet: true },
+  { id: 'ore_crane', age: 'cosmic', placeholder: false, sheet: true },
 ];
 
 /**
@@ -172,9 +179,31 @@ export function mintSource(source: string): AgeId | null {
   return MINT_VISUALS.some((m) => m.age === age) ? (age as AgeId) : null;
 }
 
-/** A Mint's manifest entry: procedural, drawn by its fort view and the card renderer (`mintPortrait.ts`). */
-function mintDef(m: { age: AgeId }): VisualDef {
+/** The Mint whose installed sheet `source` is (`art/forts/<age>/<id>.json`), or null. */
+export function mintSheetOf(source: string): { id: string; age: AgeId } | null {
+  const f = fortSource(source);
+  if (!f) return null;
+  const m = MINT_VISUALS.find((v) => v.id === f.slug && v.age === f.age && v.sheet);
+  return m ? { id: m.id, age: m.age } : null;
+}
+
+/**
+ * A Mint's manifest entry: its fort sheet (kind 'atlas', so the card takes the rendered still and a battle's hold loads
+ * the sheet like any fort's) once installed; else procedural, drawn by its fort view and `mintPortrait.ts`.
+ */
+function mintDef(m: { id: string; age: AgeId; sheet: boolean }): VisualDef {
   const k = KIND_SHAPE.mint;
+  if (m.sheet) {
+    return {
+      kind: 'atlas',
+      source: fortSheetSource(m.age, m.id),
+      anchors: { feet: { x: 0, y: 0 }, head: { x: 0, y: -k.height }, muzzle: { x: 0, y: -k.height * 0.6 }, hitCenter: { x: 0, y: -k.hit } },
+      heightLu: k.height,
+      team: { kind: 'mask', maskTextures: ['_team'] },
+      clips: {},
+      events: { attack: { impactAt: 0.5 } },
+    };
+  }
   return {
     kind: 'procedural',
     source: `mint:${m.age}`,

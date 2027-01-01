@@ -9,7 +9,7 @@ with a gunmetal warhead with a signal band peeking out of the front: the long tu
 anti-armor silhouette at 56 px.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    peeks through the sight (leans in, one eye squeezed), then looks up over it, blink
+  idle    moves.idle_v3 (item 57 C4): two breaths under the tube; squints through the sight on the second
   walk    stomp: bow-legged, a heavy down frame, the tube rocking on his shoulder a frame late
   attack  BACK-BLAST KNOCKBACK: he hefts the tube, braces wide, squints down the sight (the held
           extreme), FIRES (a front flash and a back-blast flash, impact lines), and the kick knocks
@@ -17,11 +17,12 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           with his eyes wide, wobbles back upright, pulls the spare rocket from his pack and the
           fresh warhead is back in the tube as he settles. The rocket leaves the per-frame `muzzle`
           anchor on the fire frame and is gone from the tube until the reload.
-  hit     light: the head snaps back, the helmet lifts, eyes squeezed, overshoot forward
-  die     D1 fling and spin: the helmet pops off and the tube flies; X eyes and tongue
+  hit     moves.hit_v2 light (C3): knocked back and down, the tube bucks up, the helmet lifts
+  die     D1 v2 "back" (C10): blown off his feet onto his back; the tube turns over and thuds down, the helmet
+          flies off at the top of the arc (C7)
 
 Animation standard (ANIM_SPEC 2026-10-02):
-  walk      walk v3 bounce jog at ground speed (G1, 65 x 1.25 = 81.25 lu/s), a heavy-footed stomp: the
+  walk      C8 march (G2, no flight, 65 x 1.25 = 81.25 lu/s), a heavy-footed stomp: the
             tube sloped up on his shoulder rocking a frame late, the spare rocket nodding in the pack,
             planted feet
   attack    A as above; the aim is split into the hold and a sight-wobble frame (holdLoop: the sim
@@ -43,6 +44,7 @@ from ageborn_art import kit_gunpowder as KG
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_modern as R
 from ageborn_art.anim import merge
@@ -232,6 +234,16 @@ def build(rig):
     H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Modern vocabulary): the unit patch on
+    the near sleeve, low enough to clear the launcher on his shoulder, the helmet scrim with its sprigs on the crown
+    of the helmet, the camouflage cape from the back of the collar"""
+    rig.mark_spot_at("token", "arm_r", -3.0, 27.0, 8.0, 4, "patch", team=True)
+    rig.mark_spot("crest", "hat", (1.0, -2.0, 65.5), 14.0, 7, "scrim")
+    rig.mark_spot_at("motion", "head", -11.0, 50.0, 20.0, 10, "cape", turn=-45, surface=False)
 
 
 def _damage_spots(rig):
@@ -325,15 +337,16 @@ STANCE = merge(aim(REST_DEG), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    # 0-1 looks over the tube, 2-3 leans in and peeks through the sight (one eye squeezed), 4-5 back
-    peek = [0.0, 0.2, 1.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths under the tube; on the second he leans in and squints through the sight
+    # (keys 3-4, one eye squeezed) and sits back (key 5)
+    peek = [0.0, 0.0, 0.0, 0.7, 1.0, 0.2][f]
 
     def extra(ctx):
         return merge(aim(REST_DEG - 3.0 * peek + 1.5 * ctx["lag"], dz=0.4 * ctx["lag"]),
                      {"head": {"r": -8.0 * peek, "x": 1.6 * peek, "z": -1.0 * peek},
                       "hat": {"r": 3.0 * peek}, "brow": {"z": -0.8 * peek}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
-    if f in (2, 3):
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f in (3, 4):
         pose = merge(pose, F.expr("squeeze"))
     return KM.ground_feet(RIG, pose, LEGS)
 
@@ -341,7 +354,8 @@ def _idle(f):
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 77 ms --------------
 SPEED = 81.25
 LEGS = KM.legs_ik()
-GAIT = KM.jog_gait(LEGS, SPEED, cycle_ms=616)
+GAIT = M.march_gait(KM.jog_gait(LEGS, SPEED, cycle_ms=616), lift=1.0, drag=0.3, toe_off=52.0,
+                    heel_strike=26.0)   # C8: stride and contacts kept; the heel-toe roll keeps the feet apart
 WALK_DEG = 22.0          # the tube sloped up on his shoulder (the idle guard holds it level)
 
 
@@ -350,8 +364,8 @@ def _walk(f, report=None):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         return merge(aim(WALK_DEG - 4.0 * lag, dz=0.8 * lag), {"hat": {"r": -1.4 * lag},
                                                                 "spare": {"r": 6.0 * lag}})
-    return M.walk_v3(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-8.0, twist=5.0, nod=3.0,
-                     extra=extra, report=report)
+    return M.march_v1(RIG, f, {"torso": {"r": -2.0}}, GAIT, legs=LEGS, lean=-5.0, twist=2.5, extra=extra,
+                      report=report)
 
 
 # 11 unique frames in 790 ms; fire on frame 4 at 291 ms (impactAt 0.3684, as shipped). The shipped
@@ -511,50 +525,44 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the tube bucks up off his shoulder, the helmet lifts
     def recoil(a):
-        return merge(aim(REST_DEG + 14 * a) if a > 0 else {},
-                     {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                      "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                      "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}})
-    base = {"torso": {"r": -2.0}} if M.HIT_AMT[k] > 0 else STANCE
-    return M.hit_light(k, base, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(aim(REST_DEG + 14 * max(a, 0)), {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False)
 
 
-TUBE_PATH = [None, (6, 16, 40), (12, 32, 120), (18, 38, 220), (24, 28, 300), (28, 10, 350),
-             (30, -20, 360), (31, -30, 362), (31, -30, 362), (31, -30, 362)]
-HAT_PATH = KI.hat_pop(land=53.0, back=60.0)
+# die D1 v2 "back" (C10): the blast lifts him off his feet and throws him onto his back; the heavy tube leaves his
+# shoulder on the launch, turns over once and thuds down behind his feet; the helmet comes off at the top of the arc
+# and lands past his head (C7)
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 18.5
+TUBE_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-2.0, 4.0), v0=(60.0, 80.0), floor_z=-(TZ - TR) + 7.0,
+                        r0=10.0, spin_dps=-110.0, g=1600.0, bounce=0.12, lie_at=0.0, lie_every=180.0)
+HAT_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(-12.0, 0.0), v0=(-90.0, 70.0), floor_z=-43.0,
+                       r0=30.0, spin_dps=380.0, g=1700.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
+    def extra(kk, ctx):
+        out = {}
+        if TUBE_FALL[kk] is not None:
+            x, z, r = TUBE_FALL[kk]
+            out.update({"tube": {"hide": True}, "tube_loose": {"show": True, "x": x, "z": z, "r": r}})
+        else:
+            out = merge(out, aim(REST_DEG + 20))
+        if HAT_FALL[kk] is not None:
+            x, z, r = HAT_FALL[kk]
+            out.update({"hat": {"hide": True}, "hat_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
     base = {j: v for j, v in STANCE.items() if not j.startswith(("arm_", "fore_", "hand_", "tube"))}
-    pose = merge(base, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    tp = TUBE_PATH[k]
-    if tp is None:
-        pose = merge(pose, aim(REST_DEG + 20))
-    else:
-        x, z, r = tp
-        pose["tube"] = {"hide": True}
-        pose["tube_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    hp = HAT_PATH[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    return K2.die_d1v2(k, "back", base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("back", DIE_CZ, HEIGHT_LU)
+    ov = {4: [M.ground_dust(land, size_lu=9.5, seed=118, puffs=3, spread=1.2, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
@@ -563,16 +571,15 @@ def clips():
     aimed_a = AIMED.variants(RIG, attack, lambda u, t: _attack_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     aimed_b = AIMED.variants(RIG, attack_b, lambda u, t: _b_pose(u, turn=t), AIM_W, aims=("up45", "up70"))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.3684))

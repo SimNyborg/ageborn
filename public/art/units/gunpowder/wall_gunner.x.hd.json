@@ -381,7 +381,7 @@
    "visualId": "unit.wall_gunner",
    "name": "Wall Gunner",
    "heightLu": 70,
-   "widthLu": 63.0,
+   "widthLu": 62.2,
    "pxPerLu": 2.46,
    "feetPx": [
     238,
@@ -512,9 +512,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

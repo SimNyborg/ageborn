@@ -283,7 +283,7 @@
    "visualId": "unit.belly_bowman",
    "name": "Belly Bowman",
    "heightLu": 68,
-   "widthLu": 54.9,
+   "widthLu": 54.1,
    "pxPerLu": 2.46,
    "feetPx": [
     274,
@@ -408,9 +408,7 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   },
-   "poseSheet": "",
-   "drop": null
+   }
   }
  }
 }

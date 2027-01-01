@@ -63,8 +63,8 @@ const FAMILIES: Record<string, string> = {
 
 /** The cards whose row or text drop 2 changes (a new `card.<id>.sig.desc`); every other drop-2 card keeps its text. */
 const CHANGED = [
-  'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'powder_monkey', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
-  'riveter', 'carbineer', 'steam_golem', 'flare_spotter', 'sapper', 'iron_mantlet', 'dispatch_rider', 'steam_tractor', 'steam_driller', 'armoured_car',
+  'fusilier', 'cuirassier', 'bronze_cannon', 'highlander', 'voltigeurs', 'dragoon', 'wall_gunner', 'grand_marshal',
+  'riveter', 'carbineer', 'steam_golem', 'flare_spotter', 'sapper', 'iron_mantlet', 'steam_tractor', 'steam_driller', 'armoured_car',
   ...SHOWPIECES,
 ];
 
@@ -203,23 +203,25 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
   });
 
   it('builds the drop-1 families on drop-2 cards', () => {
-    for (const id of ['cuirassier', 'steam_golem']) {
-      // F2 round 2: drop 2's chargers charge at +25% pace (drop 1's keep +50%)
-      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 2500 }]);
+    // F2 rounds 2-3: the Cuirassier charges at +25% pace, the Steam Golem at today's (drop 1's chargers keep +50%)
+    for (const [id, pace] of [['cuirassier', 2500], ['steam_golem', 0]] as const) {
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: pace }]);
       const was = before(id).abilities[0];
       expect(was?.kind === 'firstHitBonus' && [was.multBp, was.knockback], id).toEqual([20000, 30]);
     }
     expect(ability('dragoon', 'hardened').perHit).toBe(3);
-    expect(ability('armoured_car', 'hardened').perHit).toBe(12);
+    expect(ability('armoured_car', 'hardened').perHit).toBe(11);
     expect([a0('wall_gunner')?.windupPct, a0('wall_gunner')?.aim]).toEqual([70, true]);
     expect(a0('wall_gunner')?.mods).toEqual(before('wall_gunner').attacks[0]?.mods);
-    expect(ability('powder_monkey', 'raider')).toEqual({ kind: 'raider' });
-    expect(kinds('powder_monkey')).toEqual(['raider', 'onDeathExplode']);
-    expect(ability('powder_monkey', 'onDeathExplode')).toEqual(before('powder_monkey').abilities[0]);
-    expect(unit('dispatch_rider').abilities).toEqual([{ kind: 'raider' }]);
+    // F2 round 3 (the owner's option b): drop 2's two raiders are held back, today's row and text under the Raider chip
+    for (const id of ['powder_monkey', 'dispatch_rider']) {
+      expect(stripPresentation(unit(id)), id).toEqual(stripPresentation(before(id)));
+      expect(unit(id).descKey, id).toBe(before(id).descKey);
+      expect(unit(id).signature?.family, id).toBe('raider');
+    }
     expect(kinds('grand_marshal')).toEqual(['periodicShieldAura', 'callStrike']);
     expect(ability('grand_marshal', 'periodicShieldAura')).toEqual({
-      kind: 'periodicShieldAura', everyMs: 8000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
+      kind: 'periodicShieldAura', everyMs: 7000, radius: 200, maxTargets: 8, shield: 0, durationMs: 4000,
       statuses: [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }],
     });
     expect(a0('grand_marshal')).toEqual(before('grand_marshal').attacks[0]);
@@ -268,6 +270,38 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
 
   it('keeps the showpieces\' named counters from drop 1', () => {
     for (const id of SHOWPIECES) expect(unit(id).signature?.counters, id).toEqual(before(id).signature?.counters);
+  });
+
+  it('names counters that win on X2\'s final matrix (F2 job 3, sig2-745cfbe2)', () => {
+    // The named counters that lost on X2 gave way to same-age cards that win there (≥ 60), none of them a card that
+    // names the card back, and none a Legendary against a Common; the line cards' lobs, the Corsair's Blunderbuss, two
+    // of the Land Dreadnought's and the Armored Car's Riveter went with no card to take their place
+    const file = counterFileFor(2);
+    const renamed: [string, string][] = [
+      ['dragoon', 'cuirassier'], ['hussar', 'cuirassier'],
+      ['coehorn_crew', 'voltigeurs'], ['powder_monkey', 'voltigeurs'],
+      ['hussar', 'dragoon'],
+      ['cuirassier', 'powder_monkey'], ['dragoon', 'powder_monkey'],
+      ['armoured_car', 'riveter'],
+      ['steam_tractor', 'coal_miners'],
+      ['steam_golem', 'dispatch_rider'], ['steam_tractor', 'dispatch_rider'],
+      ['steam_tractor', 'alpine_climber'],
+      ['bomb_bowler', 'spark_scientist'],
+    ];
+    for (const [x, card] of renamed) {
+      expect(unit(card).signature?.counters, card).toContain(x);
+      expect(file.matrixBp[x]?.[card], `${x} vs ${card}`).toBeGreaterThanOrEqual(6000);
+      expect(unit(x).signature?.counters, `${x} names ${card} back`).not.toContain(card);
+    }
+    const gone: [string, string][] = [
+      ['blunderbuss', 'corsair'], ['grenadier', 'fusilier'], ['fusilier', 'cuirassier'], ['bagpiper', 'cuirassier'],
+      ['blunderbuss', 'voltigeurs'], ['grenadier', 'voltigeurs'], ['wall_gunner', 'dragoon'], ['wall_gunner', 'grand_marshal'],
+      ['grenadier', 'grand_marshal'], ['voltigeurs', 'grand_marshal'], ['corsair', 'powder_monkey'], ['highlander', 'powder_monkey'],
+      ['carbineer', 'riveter'], ['bomb_bowler', 'carbineer'], ['harpoon_gunner', 'land_dreadnought'], ['steam_driller', 'land_dreadnought'],
+      ['bomb_bowler', 'coal_miners'], ['riveter', 'dispatch_rider'], ['coal_miners', 'dispatch_rider'], ['riveter', 'armoured_car'],
+      ['spark_scientist', 'alpine_climber'], ['alpine_climber', 'spark_scientist'],
+    ];
+    for (const [x, card] of gone) expect(unit(card).signature?.counters, card).not.toContain(x);
   });
 });
 
@@ -326,6 +360,26 @@ describe('the drop-2 strings (A18.17.9)', () => {
       expect(unit(id).signature?.strongKey, id).toBe(before(id).signature?.strongKey);
       expect(unit(id).signature?.weakKey, id).toBe(before(id).signature?.weakKey);
     }
+  });
+
+  it('names in the Strong lines job 3 rewrote only cards each one beats on X2 (F2 job 3, sig2-745cfbe2)', () => {
+    // Each card a rewritten line names scores ≥ 60 against it in X2, but a partner it fights beside (the Carbineer's
+    // Iron Mantlet). A line that says "supports" loses to none of its age's supports: the Carbineer names two it beats
+    // instead, as it scores 27.2 against the Clockwork Tinker. The Bagpiper's line names a partner, in the slows' form
+    const file = counterFileFor(2);
+    const partners: Record<string, string[]> = {
+      fusilier: [], carbineer: ['iron_mantlet'], grenadier: [], blunderbuss: [], wall_gunner: [], voltigeurs: [], riveter: [], bomb_bowler: [],
+    };
+    for (const [id, beside] of Object.entries(partners)) {
+      const line = s(unit(id).signature?.strongKey ?? '');
+      const age = Object.values(c.units).filter((u) => u.age === unit(id).age && u.id !== id);
+      const named = age.filter((u) => line.includes(name(u.id).replace(/^the /i, '')) && !beside.includes(u.id));
+      expect(named.length, `${id} names a card`).toBeGreaterThan(0);
+      for (const u of named) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(6000);
+      if (!/\bsupports\b/i.test(line)) continue;
+      for (const u of age.filter((x) => x.role === 'support')) expect(file.matrixBp[id]?.[u.id] ?? 0, `${id} vs ${u.id}`).toBeGreaterThanOrEqual(5000);
+    }
+    expect(s('card.carbineer.strong')).not.toMatch(/\bsupports\b/i);
   });
 
   it('tells where and when a tunneler is stopped: standing at the gate as it comes up (item 8 section 3.4, F2)', () => {
@@ -419,19 +473,28 @@ describe('the drop-2 strings (A18.17.9)', () => {
     const strike = ability('grand_marshal', 'callStrike');
     // F2 round 2: the cry (8 s) and the call-in (10 s) keep their own periods, so the text names both
     expect(d('grand_marshal')).toContain(`every ${secs(strike.everyMs)} he calls a cannonball onto the nearest enemy within ${strike.searchRange}`);
-    // Momentum's rule is shared with drop 1, whose chargers keep +50%: it names no pace
-    expect(s('kw.momentum.rule')).not.toMatch(/\d+%/);
+    // Momentum's rule is shared with drop 1's chargers (+50%), the Cuirassier (+25%) and the Steam Golem (today's pace),
+    // so it names no pace; each card's own line says "faster" exactly when it charges faster
+    expect(s('kw.momentum.rule')).not.toMatch(/\d+%|faster/);
+    for (const x of [d1, c, contentFor({ signatures: 3 })]) {
+      for (const u of Object.values(x.units).filter((v) => v.signature?.family === 'momentum')) {
+        const m = u.abilities.find((a) => a.kind === 'firstHitBonus');
+        const pace = m?.kind === 'firstHitBonus' ? (m.chargeSpeedBp ?? 0) : 0;
+        expect(/\bfaster\b/.test(s(u.descKey)), `${u.id}: ${s(u.descKey)}`).toBe(pace > 0);
+      }
+    }
     expect(unit('iron_mantlet').abilities[0]).toMatchObject({ stops: ['bullet', 'pierce'] });
     expect(d('iron_mantlet')).toContain('from bullets and harpoons');
     expect(a0('harpoon_gunner')?.dmgType).toBe('pierce');
-    expect(d('steam_tractor')).toBe('Every third scoop of its plough staggers the target and spoils its swing.');
+    expect(d('steam_tractor')).toBe('Every third scoop of its plow staggers the target and spoils its swing.');
     expect(s('kw.shove.rule')).toContain('Every third blow');
   });
 });
 
 describe('drop 2 moves neither the live content nor drop 1 (A18.17.13, PLAN-2 rule 2)', () => {
   it('keeps the live content hash and plays no drop live', () => {
-    expect(content.hash).toBe('7261ed9b');
+    // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0; it was 7261ed9b)
+    expect(content.hash).toBe('ae96420f');
     expect(compileContent({ raw, meta: baseMetaTables, skins: skinList, counters: counterFile }).hash).toBe(content.hash);
   });
 

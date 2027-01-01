@@ -12,7 +12,12 @@
  * - a denied press says why next to the card (MR-03, MR-67);
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
- *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11).
+ *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
+ * - the new framing (item 38, `?dev=1&frame=2`, off for players): seven cards of 44 px at every size, a base's top
+ *   under the corner panels, "Research complete" out of the lane on phones;
+ * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b) or
+ *   of any other tag, such as the underdog's sale tag on Council (R5 delta review), and each sits inside the screen
+ *   (R5-FIX review F1).
  */
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { fastForward, requireFlow, watchPage } from './helpers';
@@ -31,9 +36,20 @@ interface HudDev {
   controller: {
     save: { peek(): { tutorial: { step: number; hintsShown?: Record<string, number> }; matchesPlayed: number; flags: Record<string, boolean> } };
     setSave(s: unknown, o?: object): void;
-    route: { peek(): { id: string; battle?: { session: { hud: { peek(): { me: { gold: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } } } } } };
+    route: {
+      peek(): {
+        id: string;
+        battle?: {
+          session: {
+            hud: { peek(): { me: { gold: number; goldPerSec: number; cards: { slot: number; card: string | null; cost: number; queued: number; state: string }[] } } };
+            mySide: number;
+            sim: { state: { sides: { baseHp: number; baseMaxHp: number }[] } };
+          };
+        };
+      };
+    };
   };
-  view(): { camera: { layout: { groundY: number; scale: number } } } | null;
+  view(): { camera: { layout: { groundY: number; scale: number; baseScale: number }; scale: number; homeX(): number; scrubTo(x: number): void } } | null;
 }
 
 /**
@@ -106,7 +122,7 @@ async function cluster(page: Page): Promise<{ council: boolean | null; evolve: b
   });
 }
 
-async function battle(page: Page, full = false, beforeBattleLoad?: () => void): Promise<void> {
+async function battle(page: Page, full = false, beforeBattleLoad?: () => void, query = ''): Promise<void> {
   await page.goto('./?dev=1&game=1');
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
   await page.evaluate((full) => {
@@ -138,13 +154,170 @@ async function battle(page: Page, full = false, beforeBattleLoad?: () => void): 
     if (full) localStorage.setItem('ageborn.hud.fortHint', '1');
   }, full);
   beforeBattleLoad?.();
-  await page.goto('./?dev=1&game=1&quick=short');
+  await page.goto(`./?dev=1&game=1&quick=short${query}`);
   await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
   expect(await fastForward(page, 1)).toBeGreaterThanOrEqual(0);
 }
 
 function hudModel(page: Page) {
   return page.evaluate(() => (window as unknown as { __agebornDev: HudDev }).__agebornDev.controller.route.peek().battle?.session.hud.peek() ?? null);
+}
+
+/** The keyboard hints on from the first paint, as for a player who used the keys before (`Hud.tsx`). */
+async function keysOn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('ageborn.hud.keys', '1');
+    } catch {
+      // the badges need the flag; a blocked store fails the key count
+    }
+  });
+}
+
+/**
+ * The HUD's visible key caps (the plates, not the glyphs), the cards' visible wait pills and every other visible tag
+ * (`[data-tag]` but the cards' names: Council's sale tag and research time, the rim labels, the stance's label, the
+ * Fort button's tags): `out` lists every cap off the screen, every two caps under 1 px apart and every cap under 2 px
+ * from a wait or a tag (at 1-2 px a dark cap and a dark pill read as one: "3 18s" as "318s"; on Council's underdog tag
+ * the G read "−G%", R5 delta review). `tags` names the tags it measured.
+ */
+function keyCaps(page: Page): Promise<{ keys: string[]; waits: string[]; tags: string[]; out: string[] }> {
+  return page.evaluate(() => {
+    const shown = (el: HTMLElement): boolean => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      for (let x: Element | null = el; x; x = x.parentElement) {
+        const cs = getComputedStyle(x);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05) return false;
+      }
+      return true;
+    };
+    const boxes = (sel: string) =>
+      [...document.querySelectorAll<HTMLElement>(`[data-testid="hud"] ${sel}`)].filter(shown).map((el) => ({ el, t: el.textContent?.trim() ?? '', r: el.getBoundingClientRect() }));
+    const plates = boxes('.hud-key');
+    const waits = boxes('.hud-card-wait');
+    // Not the cards' names: a name is the card's own text block, its box the card's full width down to its border, and
+    // the card's key sits on that border below the letters by design (K1, K1b); the names have their own checks above.
+    const tags = boxes('[data-tag]').filter((x) => !x.el.classList.contains('hud-card-name'));
+    const out: string[] = [];
+    const at = (r: DOMRect) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')}]`;
+    const apart = (a: DOMRect, b: DOMRect) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+    for (let i = 0; i < plates.length; i++) {
+      const a = plates[i]!;
+      if (a.r.left < -0.5 || a.r.top < -0.5 || a.r.right > innerWidth + 0.5 || a.r.bottom > innerHeight + 0.5) out.push(`off-screen ${a.t} ${at(a.r)}`);
+      for (let j = i + 1; j < plates.length; j++) {
+        const b = plates[j]!;
+        const gap = apart(a.r, b.r);
+        if (gap < 1) out.push(`${a.t} ${at(a.r)} / ${b.t} ${at(b.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
+      for (const wt of waits) {
+        const gap = apart(a.r, wt.r);
+        if (gap < 2) out.push(`${a.t} ${at(a.r)} / wait ${wt.t} ${at(wt.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
+      for (const tg of tags) {
+        if (tg.el.contains(a.el) || a.el.contains(tg.el)) continue;
+        const gap = apart(a.r, tg.r);
+        if (gap < 2) out.push(`${a.t} ${at(a.r)} / tag ${tg.el.classList[0] ?? ''} "${tg.t}" ${at(tg.r)}: ${Math.round(gap * 10) / 10} px apart`);
+      }
+    }
+    return { keys: plates.map((p) => p.t), waits: waits.map((x) => x.t), tags: tags.map((x) => `${x.el.classList[0] ?? ''} "${x.t}"`), out };
+  });
+}
+
+/** The wait the spending aims for: whole seconds, so a two-digit pill stays on screen for 2 s or more after it. */
+const LONG_WAIT_S = 12;
+
+/**
+ * The key caps measured (`keyCaps`) on a frame that shows a two-digit wait, the widest pill. A card's wait is the
+ * seconds until its cost is in (`secondsUntilAffordable`), so it depends on the gold, and on a slow runner the gold
+ * piled up while the sizes changed and every wait fell under 10 s (R5 CI). So this reads the HUD model and queues the
+ * cheapest affordable card, one press at a time while the queue has room (5, `economy.queueMax`; one short of it, so
+ * no press is denied), until the dearest card waits `LONG_WAIT_S` or more; then it measures, once a press's pop has
+ * settled (400 ms, as after a resize), until the measure shows a two-digit wait. After 20 s it gives up and returns the
+ * last measure; `economy` (the gold, the income, the queue and the cards) goes into the failure message.
+ */
+async function capsWithLongWait(page: Page): Promise<{ got: Awaited<ReturnType<typeof keyCaps>>; economy: string }> {
+  const deadline = Date.now() + 20_000;
+  let settled = Date.now() + 400;
+  let economy = 'no HUD model';
+  while (Date.now() < deadline) {
+    const m = await hudModel(page);
+    if (m) {
+      const cards = m.me.cards.filter((c) => c.card !== null);
+      const queued = cards.reduce((n, c) => n + c.queued, 0);
+      // Only these two states show a wait (`Tray.tsx`): an "ARMY FULL" or "IN FIELD" card shows its tag instead.
+      const dearest = Math.max(0, ...cards.filter((c) => c.state === 'ready' || c.state === 'unaffordable').map((c) => c.cost));
+      const wait = m.me.gold >= dearest ? 0 : m.me.goldPerSec > 0 ? Math.ceil((dearest - m.me.gold) / m.me.goldPerSec) : Infinity;
+      economy = `gold ${m.me.gold} at ${m.me.goldPerSec}/s, ${queued} queued, cards ${cards.map((c) => `${c.slot + 1}: ${c.cost} ${c.state}`).join(', ')}`;
+      const buy = cards.filter((c) => c.state === 'ready' && c.cost <= m.me.gold).sort((a, b) => a.cost - b.cost || a.slot - b.slot)[0];
+      if (wait < LONG_WAIT_S && buy && queued < 4) {
+        await page.keyboard.press(String(buy.slot + 1));
+        // The model shows the spend within a tick or two (15 Hz); waiting for it keeps one decision to one press.
+        const by = Date.now() + 2_000;
+        while (Date.now() < by && ((await hudModel(page))?.me.gold ?? 0) >= m.me.gold) await page.waitForTimeout(50);
+        settled = Date.now() + 400;
+        continue;
+      }
+      if (wait >= 10 && Date.now() >= settled) {
+        const got = await keyCaps(page);
+        if (got.waits.some((t) => /\d\d/.test(t))) return { got, economy };
+      }
+    }
+    await page.waitForTimeout(100);
+  }
+  return { got: await keyCaps(page), economy };
+}
+
+/**
+ * The Fort button and both powers (BATTLE-FRAME early notes, 1): a tap area of 44 px each that no other button shares,
+ * at least half of each picture free of its own badges, and a price nothing else touches.
+ */
+async function corner(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const q = (root: Element | Document, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getBoundingClientRect().width > 0);
+    const hit = (a: DOMRect, b: DOMRect, slack = 1) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
+    // a badge's own box: the arrow is a disc turned by 45 degrees, whose client rect is 1.4 times its size
+    const boxOf = (el: HTMLElement): DOMRect => {
+      const r = el.getBoundingClientRect();
+      if (!el.matches('.hud-power-grab')) return r;
+      return new DOMRect((r.left + r.right - el.offsetWidth) / 2, (r.top + r.bottom - el.offsetHeight) / 2, el.offsetWidth, el.offsetHeight);
+    };
+    const BADGES = '.hud-fort-cost, .hud-fort-kind, .hud-fort-pop, .hud-pw-cost, .hud-pw-reach, .hud-power-grab, .hud-key';
+    const btns = ['hud-fort', 'hud-power', 'hud-power-field'].map((id) => ({ id, el: document.querySelector<HTMLElement>(`[data-testid="${id}"]`)! }));
+    // the tap area as the browser resolves it, 2 px apart
+    const taps = new Map(btns.map((b) => [b.el, { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, n: 0 }]));
+    for (let y = innerHeight / 2; y < innerHeight; y += 2)
+      for (let x = innerWidth / 2; x < innerWidth; x += 2) {
+        const a = taps.get(document.elementFromPoint(x, y)?.closest('button') as HTMLElement);
+        if (a) Object.assign(a, { l: Math.min(a.l, x), t: Math.min(a.t, y), r: Math.max(a.r, x + 2), b: Math.max(a.b, y + 2), n: a.n + 1 });
+      }
+    for (const { id, el } of btns) {
+      const box = el.getBoundingClientRect();
+      const a = taps.get(el)!;
+      // a 44 px disc is 380 samples
+      if (a.r - a.l < 43 || a.b - a.t < 43 || a.n < 370) out.push(`${id}: tap area ${a.r - a.l}x${a.b - a.t}, ${a.n * 4} px2`);
+      if (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight) out.push(`${id}: cut by the screen`);
+      for (const o of btns) if (o.el !== el && hit(box, o.el.getBoundingClientRect())) out.push(`${id}: overlaps ${o.id}`);
+      const art = q(el, '.hud-fort-art, .hud-pw-core')[0]!.getBoundingClientRect();
+      const own = q(el, BADGES).map(boxOf);
+      let free = 0;
+      for (let i = 0; i < 400; i++) {
+        const x = art.left + (((i % 20) + 0.5) / 20) * art.width;
+        const y = art.top + ((Math.floor(i / 20) + 0.5) / 20) * art.height;
+        if (!own.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom)) free++;
+      }
+      if (free < 200) out.push(`${id}: only ${free / 4}% of its picture is free`);
+      const cost = q(el, '.hud-fort-cost, .hud-pw-cost')[0]!;
+      const c = cost.getBoundingClientRect();
+      if (cost.scrollWidth > cost.clientWidth + 1) out.push(`${id}: price cut`);
+      if (c.left < 0 || c.right > innerWidth) out.push(`${id}: price off the screen`);
+      const others = [...btns.filter((o) => o.el !== el).flatMap((o) => [o.el, ...q(o.el, BADGES)]), ...q(el, BADGES).filter((b) => b !== cost), ...q(document, '[data-testid="hud-army"], .hud-stance-btn, .hud-card')];
+      for (const o of others) if (hit(c, boxOf(o))) out.push(`${id}: price meets ${o.className}`);
+      for (const o of q(document, '[data-testid="hud-army"]')) if (own.some((b) => hit(b, o.getBoundingClientRect())) || hit(art, o.getBoundingClientRect())) out.push(`${id}: the army counter covers it`);
+    }
+    return out;
+  });
 }
 
 /** The 1.3 DOM checks inside the HUD root. */
@@ -282,6 +455,77 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       // every size here both show), and the army counter is a badge on the stance, inside the tray.
       expect(await cluster(page)).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // Item 38, behind the frame switch: the tightest tray at every size the framing was drawn for, with the budget above.
+  for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [568, 320], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
+    test(`the new framing at ${w} x ${h}: cards of 44 px and room over the base`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const problems = watchPage(page);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, true, undefined, '&frame=2');
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
+      await expect(page.getByTestId('hud-fort')).toBeVisible();
+      expect(await budget(page)).toEqual([]);
+      const widths = await page.evaluate(() => [...document.querySelectorAll('.hud-cards .hud-card')].map((el) => el.getBoundingClientRect().width));
+      expect(widths).toHaveLength(7);
+      for (const x of widths) expect(x).toBeGreaterThanOrEqual(44);
+      expect(await corner(page)).toEqual([]);
+      const f = await page.evaluate(() => {
+        const cam = (window as unknown as { __agebornDev: HudDev }).__agebornDev.view()!.camera;
+        cam.scrubTo(cam.homeX());
+        const home = cam.scale;
+        cam.scrubTo(1000);
+        const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+        return { home, mid: cam.scale, L: cam.layout, corner: Math.max(box('.hud-me').bottom, box('.hud-foe').bottom), tray: box('[data-testid="hud-tray"]').top };
+      });
+      // at home the tallest signature (335 lu) shows under the panels; mid-lane the view is back at full size
+      expect(f.L.groundY - 335 * f.home).toBeGreaterThanOrEqual(f.corner);
+      expect(f.mid).toBeCloseTo(f.L.scale, 6);
+      expect(f.L.groundY).toBeLessThanOrEqual(f.tray - 11);
+      // and with everything charged, each power wears its "drag me" arrow too
+      await fastForward(page, 260);
+      await page.waitForTimeout(600);
+      expect(await page.locator('.hud-power-grab').count()).toBe(2);
+      expect(await corner(page)).toEqual([]);
+      expect(problems.errors).toEqual([]);
+    });
+  }
+
+  for (const [w, h] of [[844, 390], [667, 375]] as const) {
+    test(`the new framing at ${w} x ${h}: "Research complete" stays out of the lane`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, false, undefined, '&frame=2');
+      // paid and finished through the sim's own command, then measured at rest the moment it mounts
+      const box = await page.evaluate(async () => {
+        type S = { issue(c: unknown): void; sim: { state: { sides: { gold: number }[] } } };
+        type Dev = { fastForward(n: number): Promise<number>; controller: { route: { peek(): { battle: { session: S } } } } };
+        const dev = (window as unknown as { __agebornDev: Dev }).__agebornDev;
+        const s = dev.controller.route.peek().battle.session;
+        s.sim.state.sides[0]!.gold = 900_000;
+        s.issue({ t: 'research', side: 0, track: 'economy', rank: 1, pick: 0 });
+        for (let i = 0; i < 60; i++) {
+          await dev.fastForward(40);
+          await new Promise((r) => setTimeout(r, 120));
+          const el = document.querySelector<HTMLElement>('[data-testid="hud-council-done"]');
+          if (!el) continue;
+          el.style.animation = 'none';
+          const r = el.getBoundingClientRect();
+          const mm = document.querySelector('.hud-minimap')?.getBoundingClientRect() ?? null;
+          const me = document.querySelector('.hud-me')!.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom, h: r.height, me: me.bottom, mm: mm?.left ?? 9999 };
+        }
+        return null;
+      });
+      expect(box, 'the research finished and its chip showed').not.toBeNull();
+      expect(box!.t).toBeGreaterThanOrEqual(box!.me);
+      expect(box!.b).toBeLessThanOrEqual(h * 0.35);
+      expect(box!.r).toBeLessThanOrEqual(w * 0.32);
+      expect(box!.h).toBeGreaterThanOrEqual(44);
     });
   }
 
@@ -425,6 +669,98 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     }
   }
 
+  // R5-FIX review F1: with the keyboard hints on, card 1's key hung into the tray's gap after the cluster and over
+  // Evolve's E key (5 px at 844 x 390, nearly its whole height at 667 x 375: the two caps read "E1"). In the tightest
+  // tray (every control's key shows: G, E, 1-7, the powers, the Fort, the stance) no two key caps touch, at every size,
+  // and each sits inside the screen. The plates are compared, not the glyphs.
+  // R5-FIX review K1: and no key cap touches a card's wait pill (the seconds until the card is affordable): on the
+  // narrow rows a card's key sat on its own card's pill, up to 12 px at 667 x 375, where "14s" read "4s". At every size
+  // gold is spent until a card waits 12 s or more, and the caps are measured on a frame with a two-digit wait, the widest
+  // pill (`capsWithLongWait`: on CI's slower runners the gold piled up and every wait fell under 10 s).
+  // R5-FIX review K1b: the rows just past each narrow-row threshold, where the key stays on the card's edge: 880 x 390
+  // (a phone row of 54-56 px cards, where the cap kept only 1-2 px from a two-digit wait) and 1080 x 720 (desktop
+  // heights' 52 px cards, where the cap sat on the wait: "310s" at 1076 x 720).
+  test('the keyboard hints: no two key caps touch, nor a cap and a wait, at every size', async ({ page, browserName }) => {
+    test.setTimeout(180_000);
+    const problems = watchPage(page);
+    await keysOn(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page, true);
+    await page.keyboard.press('1');
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [880, 390], [932, 430], [1024, 600], [1080, 720], [1280, 720]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      const { got, economy } = await capsWithLongWait(page);
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
+      expect(got.out, `${w} x ${h}`).toEqual([]);
+    }
+    // And a notched iPhone (Chromium sets the insets): the tray's sides move in by 14 px.
+    if (browserName === 'chromium') {
+      const cdp = await page.context().newCDPSession(page);
+      const set = await cdp
+        .send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 47, right: 47, top: 0, bottom: 21 } })
+        .then(() => true)
+        .catch(() => false);
+      if (set) {
+        await page.setViewportSize({ width: 844, height: 390 });
+        const { got, economy } = await capsWithLongWait(page);
+        expect(got.waits.some((t) => /\d\d/.test(t)), `844 x 390, safe area: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
+        expect(got.out, '844 x 390, safe area 47 px a side').toEqual([]);
+      }
+    }
+    expect(problems.errors).toEqual([]);
+  });
+
+  // K1 in the starter tray (four cards): at 667 x 375 card 2's key covered its "15s" by 8 px; K1b at 980 x 600, where
+  // desktop heights' 53 px cards kept the key on the edge, on the wait.
+  test('the keyboard hints in a starter tray: no cap touches a wait or another cap', async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchPage(page);
+    await keysOn(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page);
+    await page.keyboard.press('1');
+    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390], [980, 600]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      const { got, economy } = await capsWithLongWait(page);
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4']));
+      expect(got.waits.some((t) => /\d\d/.test(t)), `${w} x ${h}: a two-digit wait shows (${got.waits.join(', ')}; ${economy})`).toBe(true);
+      expect(got.out, `${w} x ${h}`).toEqual([]);
+    }
+    expect(problems.errors).toEqual([]);
+  });
+
+  // R5 delta review: the underdog's sale tag ("−20%") sits on Council's top-left shoulder, at desktop heights only (a HUD
+  // under 500 px hides it), and the G moved onto that shoulder sat inside it ("−G%"). Our base 40 points below the
+  // foe's makes us the underdog (A18.5.1: 20 points or more), so the tag shows; every cap keeps 2 px from it.
+  test('the keyboard hints on the underdog: no cap touches the sale tag or another tag', async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchPage(page);
+    await keysOn(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await battle(page, true);
+    await page.evaluate(() => {
+      const session = (window as unknown as { __agebornDev: HudDev }).__agebornDev.controller.route.peek().battle!.session;
+      const sides = session.sim.state.sides;
+      const me = sides[session.mySide]!;
+      const foe = sides[1 - session.mySide]!;
+      foe.baseHp = foe.baseMaxHp;
+      me.baseHp = Math.trunc((me.baseMaxHp * 60) / 100);
+    });
+    expect(await fastForward(page, 5)).toBeGreaterThanOrEqual(0);
+    const sale = page.locator('[data-testid="hud-council"] .hud-cbtn-sale');
+    for (const [w, h] of [[1280, 720], [1024, 600]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await expect(sale, `${w} x ${h}: the underdog's sale tag shows`).toBeVisible();
+      await page.waitForTimeout(400);
+      const got = await keyCaps(page);
+      expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
+      expect(got.tags.some((t) => t.startsWith('hud-cbtn-sale')), `${w} x ${h}: the sale tag is measured (${got.tags.join(', ')})`).toBe(true);
+      expect(got.out, `${w} x ${h}`).toEqual([]);
+    }
+    expect(problems.errors).toEqual([]);
+  });
+
   test('a tap trains on release; a held press opens the tip and never trains (U10)', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 844, height: 390 });
@@ -496,5 +832,27 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     expect(order).toEqual(['hud-stance-fallback', 'hud-stance-hold', 'hud-stance-charge']);
     await page.getByTestId('hud-stance-hold').click();
     await expect(stance).toHaveAttribute('data-stance', 'hold');
+  });
+
+  test('the gold is a readout, not a button; the foe block opens the enemy cards seen (item 61)', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await battle(page);
+    const gold = page.getByTestId('hud-gold');
+    await expect(gold).toBeVisible();
+    expect(await gold.evaluate((el) => el.tagName)).toBe('DIV');
+    await expect(page.locator('button[data-testid="hud-gold"], [role="button"][data-testid="hud-gold"]')).toHaveCount(0);
+    // a tap on it opens nothing (the War Council button is the way into research)
+    await gold.click();
+    await expect(page.getByTestId('hud-council-sheet')).toHaveCount(0);
+    const block = page.getByTestId('hud-foe-seen');
+    await expect(block).toHaveAttribute('aria-label', /^Enemy cards seen \(\d+\)$/);
+    const box = await block.boundingBox();
+    expect(box && box.height >= 44 && box.width >= 44, 'the foe block is a 44 px target').toBe(true);
+    await block.click();
+    await expect(page.getByTestId('hud-scouted-list')).toBeVisible();
+    await expect(block).toHaveAttribute('aria-expanded', 'true');
+    // and no separate Scouted chip
+    await expect(page.locator('.hud-scouted-chip')).toHaveCount(0);
   });
 });

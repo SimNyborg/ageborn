@@ -80,7 +80,7 @@ export function SkinTile(p: { skin: SkinDef }) {
     </>
   );
   return (
-    <div class={`col-skin${owned ? ' is-owned' : ' is-locked'}${equipped ? ' is-on' : ''}`} style={{ '--frame': RARITY_COLOR[k.rarity] }} data-testid={`skin-tile-${k.id}`}>
+    <div class={`col-skin${owned ? ' is-owned' : ' is-locked'}${equipped ? ' is-on' : ''}`} style={{ '--frame': RARITY_COLOR[k.rarity] }} data-testid={`skin-tile-${k.id}`} data-tile="">
       {owned ? (
         <button
           type="button"

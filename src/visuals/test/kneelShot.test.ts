@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { contentFor, LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { AtlasAdapter, type AtlasData } from '@/visuals/adapters/atlas';
+import { poseTimeline, timelineImpactMs } from '@/visuals/adapters/atlasMotion';
 import { MANIFEST } from '@/visuals/manifest';
 import { createArtProvider } from '@/visuals/provider';
 import { UNIT_SHEETS } from '@/visuals/unitSheets.gen';
@@ -400,5 +401,109 @@ describe('the Square (signatures drop 2)', () => {
         for (const clip of ['square', 'kneel_fire']) expect(has(clip)?.meta.ageborn.clips[clip]?.loopFrom ?? 0, `${key} ${clip}`).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("drop 3's lock-in poses (ART-3, REV-MOTION d3-art nits 1 and 2)", () => {
+  /** A shield lock in drop 3's layout: three lock steps (dip, slam, rebound), then a held loop from step 3. */
+  function withLock(relock: boolean): TestSheet {
+    const s = sheet();
+    s.anims['shield_lock'] = tex(7);
+    (s.data.clips as Record<string, AtlasData['clips'][string]>)['shield_lock'] = {
+      durationsMs: [80, 90, 90, 220, 180, 220, 180],
+      loop: true,
+      loopFrom: 3,
+      ...(relock ? { relock: true } : {}),
+    };
+    return s;
+  }
+
+  it('a pose that locks cuts straight in from the walk while its lock plays, with no dissolve ghost', () => {
+    const s = withLock(false);
+    const v = view(s);
+    v.play('walk', { loop: true });
+    run(s, v, 200);
+    // the troop stops and takes its stance (the battle view's stand pose)
+    v.setPoses({ stand: 'shield_lock', move: null });
+    v.play('idle', { loop: true });
+    v.update(16);
+    expect(frame(s, v)).toEqual({ anim: 'shield_lock', step: 0 });
+    expect(ghost(v).visible).toBe(false);
+    v.destroy();
+  });
+
+  it('a stance whose sheet says `relock` locks again after each shot; without it the hold comes straight back', () => {
+    for (const relock of [true, false]) {
+      const s = withLock(relock);
+      const v = view(s);
+      v.setPoses({ stand: 'shield_lock', move: null });
+      // into the held loop (steps 3-6)
+      expect(run(s, v, 600).at(-1)?.step).toBeGreaterThanOrEqual(3);
+      v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+      const seen = run(s, v, 1900);
+      const back = seen.findIndex((f) => f.anim === 'shield_lock');
+      expect(back, String(relock)).toBeGreaterThan(0);
+      if (relock) {
+        // the dip first, then the slam, then the hold
+        expect(seen[back]).toEqual({ anim: 'shield_lock', step: 0 });
+        expect(seen.slice(back).some((f) => f.step === 1)).toBe(true);
+        expect(seen.slice(back).some((f) => f.step >= 3)).toBe(true);
+      } else expect(seen[back]!.step, 'the held part').toBeGreaterThanOrEqual(3);
+      v.destroy();
+    }
+  });
+});
+
+describe('a timed pose played late (drop 3: the Dive Bomber\'s `dive`)', () => {
+  const STEPS = [150, 200, 250, 300, 300, 300, 250, 250, 140, 140, 140];
+
+  it('on time it is the authored clip; late it skips its leading steps, never past the hold; the drop stays on time', () => {
+    const on = poseTimeline(STEPS, 8, 2000, 5);
+    expect(on.map((s) => s.step)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(timelineImpactMs(on, 8)).toBeCloseTo(2000, 6);
+    // a second late: the climb and the roll-over go, the dive keeps its frame lengths (no squeeze)
+    const late = poseTimeline(STEPS, 8, 1100, 5);
+    expect(late[0]?.step).toBe(4);
+    expect(timelineImpactMs(late, 8)).toBeCloseTo(1100, 6);
+    for (const s of late) expect(s.ms).toBeCloseTo(STEPS[s.step] ?? 0, 6);
+    // seen 400 ms before the strike: it starts at the held dive and only the held steps compress
+    const veryLate = poseTimeline(STEPS, 8, 400, 5);
+    expect(veryLate[0]?.step).toBe(5);
+    expect(timelineImpactMs(veryLate, 8)).toBeCloseTo(400, 6);
+    expect(Math.min(...veryLate.slice(0, 3).map((s) => s.ms))).toBeGreaterThan(100);
+    // later than authored: the held step takes the extra, as an attack's wind-up
+    const slow = poseTimeline(STEPS, 8, 2600, 5);
+    expect(slow.find((s) => s.step === 5)?.ms).toBeGreaterThan(300);
+    expect(timelineImpactMs(slow, 8)).toBeCloseTo(2600, 6);
+  });
+
+  it('the installed sheet: played 400 ms before the strike it opens on the held dive and drops on time', () => {
+    const s = installed('modern', 'dive_bomber');
+    const v = view(s, 'unit.dive_bomber');
+    v.play('dive', { impactAtMs: 400 });
+    const seen = run(s, v, 700);
+    expect(seen[0]).toEqual({ anim: 'dive', step: 5 });
+    const drop = seen.findIndex((f) => f.anim === 'dive' && f.step === 8);
+    // frame k shows the view after (k + 1) x 16 ms: the drop first shows in the frame that crosses 400 ms
+    expect((drop + 1) * 16).toBeGreaterThanOrEqual(400);
+    expect((drop + 1) * 16).toBeLessThan(400 + 16);
+  });
+
+  it("the Strafer's installed `strafe`: on time it opens on the lock, late on the held dive; the first burst lands on time", () => {
+    const s = installed('cosmic', 'star_fighter');
+    const v = view(s, 'unit.star_fighter');
+    v.play('strafe', { impactAtMs: 2000 });
+    const onTime = run(s, v, 2100);
+    expect(onTime[0]).toEqual({ anim: 'strafe', step: 0 });
+    const burst = onTime.findIndex((f) => f.anim === 'strafe' && f.step === 8);
+    expect((burst + 1) * 16).toBeGreaterThanOrEqual(2000);
+    expect((burst + 1) * 16).toBeLessThan(2000 + 16);
+    const late = view(s, 'unit.star_fighter');
+    late.play('strafe', { impactAtMs: 500 });
+    const seen = run(s, late, 700);
+    expect(seen[0]).toEqual({ anim: 'strafe', step: 5 });
+    const b2 = seen.findIndex((f) => f.anim === 'strafe' && f.step === 8);
+    expect((b2 + 1) * 16).toBeGreaterThanOrEqual(500);
+    expect((b2 + 1) * 16).toBeLessThan(500 + 16);
   });
 });

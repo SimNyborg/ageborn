@@ -31,9 +31,21 @@ GROUNDS = {
     "powder_bay": dict(top=0xD4C49E, path=0xDCCDA8, rut=0xBCAA84, grass=0x9AA070, face=0xB49E78, deep=0x8C7A5C),
     "iron_front": dict(top=0x7A7060, path=0x857A68, rut=0x655C4E, grass=0x6E6E4E, face=0x5C5448, deep=0x433D36),
     "neon_harbor": dict(top=0x5A5E6A, path=0x646874, rut=0x4A4E58, grass=0x40434E, face=0x40434E, deep=0x2C2E36),
-    "orbital_ring": dict(top=0xB8BCC6, path=0xC4C8D0, rut=0xA0A6B0, grass=0x9AA0AC, face=0x9AA0AC, deep=0x23262E),
+    # (item 55 audit 2, art-5: Nebula Shipyard, the deck's one scene, is a hangar under sodium light) warm greys
+    "orbital_ring": dict(top=0xBCB4A8, path=0xC8BFB2, rut=0xA49C90, grass=0xA09888, face=0x9C9486, deep=0x26232A),
     "chrono_rift": dict(top=0x6A5A86, path=0x7A6A94, rut=0x584A72, grass=0x5A4C78, face=0x4C4064, deep=0x2E2640),
+    # item 55 audit 2, art-1: the grounds the ages own that no arena ground suited (`src/visuals/ageGround.ts`)
+    "stone_trail": dict(top=0x8C7C5E, path=0x9C8C6C, rut=0x786A4E, grass=0x76884A, face=0x6E5E46, deep=0x4E4234),
+    "bronze_road": dict(top=0xC6B088, path=0xD2BE96, rut=0xAE9870, grass=0x9C9C62, face=0xA88C66, deep=0x7C664A),
+    "desert_apron": dict(top=0xB4AE9E, path=0xBEB8A8, rut=0xA29C8C, grass=0xC8B48C, face=0xC2AC84, deep=0x947E5C),
+    "future_promenade": dict(top=0xBCC0C2, path=0xC6CACC, rut=0xA8AEB2, grass=0x7A946A, face=0x76925E, deep=0x56724E),
 }
+
+# the lane's surface: a worn soil path (the default), the orbital deck, or paved slabs (art-1)
+LANE_STYLE = {"orbital_ring": "deck", "desert_apron": "slab", "future_promenade": "slab"}
+# the grounds the ages own (`src/visuals/ageGround.ts` GROUNDS); the arena ids stay for their verge strips
+AGE_GROUNDS = ["stone_trail", "bronze_road", "kingsmoat", "powder_bay", "iron_front", "neon_harbor", "desert_apron",
+               "future_promenade", "orbital_ring", "chrono_rift"]
 
 
 def dpt(sy, e=16.0):
@@ -52,8 +64,11 @@ def ground_scene(st, arena):
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(-27) + dpt(29)) / 2, -1), ((xb - xa) / 2, (dpt(-27) - dpt(29)) / 2, 1), p=8)
     st.part(g, None, glow=hx(G["top"]))
+    style = LANE_STYLE.get(arena, "soil")
     # worn centre and wheel ruts
-    if arena == "orbital_ring":
+    if style == "slab":
+        slab_lane(st, G, arena, xa, xb)
+    elif arena == "orbital_ring":
         # (job 6: on the paved deck the worn centre's pale blotches read as clouds and the ruts' rows of dark ovals as holes)
         # traffic scuffs along the lane instead: long faint streaks a shade under the plates
         g = Geo()
@@ -93,6 +108,8 @@ def ground_scene(st, arena):
     # marks there: plate joints, drains, hatch covers; its worn centre and ruts read as scuffs
     if arena == "orbital_ring":
         deck_marks(st, G, xa, xb)
+    elif style == "slab":
+        pass
     else:
         # (the coordinator's pebble pass, after REVIEW's shared nit: 110 stones of one size spread evenly read as a
         # sprinkle) stones lie as a worn path has them: in small clusters round a bigger stone, a size spread from grit
@@ -162,6 +179,8 @@ def ground_scene(st, arena):
         basalt_chips(st, rnd, xa, xb)
     elif arena == "orbital_ring":
         pass
+    elif style == "slab":
+        slab_edges(st, G, arena, xa, xb)
     else:
         gt = Geo()
         for sy, n in ((-27, 90), (29, 70)):
@@ -804,7 +823,7 @@ def decor_orbital_ring(st, G, rnd, xa, xb):
     while x < xb:
         g.sphere((x, dpt(78.6), -0.2), 1.1, cuts=1)
         x += q.uniform(180, 420)
-    st.part(g, None, glow="#9CF0D4")
+    st.part(g, None, glow="#FFC27E")
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(80) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(80) - dpt(260)) / 2, 2), p=8)
     st.part(g, 0x23262E, outline=0.0)
@@ -889,16 +908,531 @@ def decor_chrono_rift(st, G, rnd, xa, xb):
     soil_rocks(st, G, rnd, xa, xb, 30)
 
 
+# -- the grounds the ages own (item 55 audit 2, art-1) ----------------------------------------------------------------
+# Each age's half stands on a ground that fits its classic scene (`src/visuals/ageGround.ts`). Four of them had no arena
+# ground that suited: the Stone trail (the Tar Pits ground without its tar), the Bronze road under a Cyclopean wall, the
+# Modern airbase apron (Desert Airbase) and the Future's promenade (Spire City, a World's Fair lawn and pool). Each
+# draws from its own random streams, so the arena grounds come out byte for byte as before.
+
+def slab_lane(st, G, ground, xa, xb):
+    """A paved lane: slabs of their own lengths in two courses with crisp dark joints, a seam along each side; the
+    apron's oil stains and a painted taxiway edge line, or the promenade's two quiet mint inlays (the Future's signal
+    colour) and its finer pavers."""
+    q = random.Random(sum(map(ord, ground)) * 13 + 1)
+    future = ground == "future_promenade"
+    gj, ga, gb = Geo(), Geo(), Geo()
+    rows = ((-26.0, 1.0), (1.0, 28.0))
+    for ri, (s0, s1) in enumerate(rows):
+        x = xa - q.uniform(0, 80)
+        while x < xb:
+            w = q.uniform(34, 62) if future else q.uniform(70, 130)
+            (ga if q.random() < 0.6 else gb).blob((x + w / 2, (dpt(s0) + dpt(s1)) / 2, 0.15),
+                                                   (w / 2 - 0.6, (dpt(s0) - dpt(s1)) / 2 - 1.4, 0.1), p=24, cuts=1)
+            x += w
+            gj.capsule((x, dpt(s0), 0.22), (x, dpt(s1), 0.22), 0.5, 0.5, segs=5, rings=2)
+    box(gj, ((xa + xb) / 2, dpt(1.0), 0.2), ((xb - xa) / 2, 0.45, 0.06), p=6, cuts=1)
+    for sy in (-25.0, 27.5):
+        box(gj, ((xa + xb) / 2, dpt(sy), 0.2), ((xb - xa) / 2, 0.6, 0.06), p=6, cuts=1)
+    st.part(ga, None, glow=hx(G["top"]))
+    st.part(gb, None, glow=hx(dk(G["top"], 0.045)))
+    st.part(gj, None, glow=hx(dk(G["top"], 0.26)))
+    if future:
+        gm = Geo()
+        for sy in (-22.0, 24.0):                         # the inlays, a hair under the joints' height
+            box(gm, ((xa + xb) / 2, dpt(sy), 0.26), ((xb - xa) / 2, 0.8, 0.05), p=6, cuts=1)
+        st.part(gm, None, glow=hx(mixc(G["top"], 0x3AC8A0, 0.55)))
+    else:
+        gs, gl = Geo(), Geo()
+        x = xa + q.uniform(40, 160)
+        while x < xb:                                    # oil stains where aircraft stood, of their own sizes
+            rock(gs, (x, dpt(q.uniform(-14, 18)), 0.3), (q.uniform(10, 26), q.uniform(14, 40), 0.1), seed=int(x), jag=0.3, p=2.0, cuts=3)
+            x += q.uniform(180, 460)
+        x = xa
+        while x < xb:                                    # the taxiway edge line, worn through in places
+            L = q.uniform(60, 220)
+            box(gl, (x + L / 2, dpt(24.5), 0.3), (L / 2, 1.0, 0.05), p=6, cuts=1)
+            x += L + q.uniform(6, 30)
+        st.part(gs, None, glow=hx(dk(G["top"], 0.12)))
+        st.part(gl, None, glow=hx(mixc(G["top"], 0xE0B040, 0.6)))
+
+
+def slab_edges(st, G, ground, xa, xb):
+    """The paved lane's edges: drifted sand along the apron's sides; the promenade's clipped box shrubs at the back."""
+    q = random.Random(sum(map(ord, ground)) * 13 + 2)
+    if ground == "desert_apron":
+        g, g2 = Geo(), Geo()
+        for sy, n in ((-27.5, 26), (29.0, 22)):
+            x = xa + q.uniform(0, 60)
+            for _ in range(n):
+                w = q.uniform(24, 70)
+                rock(g, (x, dpt(sy), 0.6), (w, 5.5, 1.0), seed=int(x) + 3, jag=0.3, p=2.0, cuts=3)
+                rock(g2, (x + w * 0.4, dpt(sy + (2 if sy < 0 else -2)), 0.5), (w * 0.5, 3.0, 0.6), seed=int(x) + 9, jag=0.3, p=2.0, cuts=3)
+                x += w * 1.6 + q.uniform(20, 110)
+        st.part(g, lt(G["grass"], 0.06), outline=0.0, highlight=False)
+        st.part(g2, lt(G["grass"], 0.16), outline=0.0, highlight=False)
+    else:
+        g = Geo()
+        x = xa + q.uniform(10, 90)
+        while x < xb:
+            n = q.randint(2, 5)
+            for k in range(n):                           # a short run of clipped balls of their own sizes
+                r = q.uniform(3.2, 4.6)
+                g.blob((x + k * 8.4, dpt(-31), r * 0.8), (r, r, r * 0.85), p=2.0, cuts=3)
+            x += n * 8.4 + q.uniform(60, 260)
+        st.part(g, dk(G["grass"], 0.08), outline=0.4)
+
+
+def decor_stone_trail(st, G, rnd, xa, xb):
+    """The Stone trail's bank: the soil the Tar Pits ground had, without its tar (the tar went to the Tar Pits' verge):
+    knapped flint nodules lying in clusters, a mammoth's tusk half sunk in the bank, long bones, two smears of red
+    ochre where someone dug for paint."""
+    q = random.Random(6100)
+    zf = -4.75
+    go = Geo()
+    for i in range(3):                                   # the ochre smears
+        x = xa + (i + q.uniform(0.2, 0.8)) * (xb - xa) / 3
+        rock(go, (x, dpt(q.uniform(80, 200)), zf + 0.05), (q.uniform(30, 60), q.uniform(16, 30), 0.1), seed=i + 61, jag=0.32, p=2.0, cuts=3)
+    st.part(go, mixc(G["face"], 0xA0502E, 0.5), outline=0.0, highlight=False)
+    gf, gfl = Geo(), Geo()
+    x = xa + q.uniform(40, 160)
+    while x < xb:                                        # flint: dark knapped nodules with a pale cortex
+        sy = q.uniform(50, 220)
+        for k in range(q.randint(2, 5)):
+            s_ = q.uniform(2.2, 5.0) * (1 + (sy - 50) / 260)
+            px = x + q.uniform(-18, 18)
+            py = dpt(sy + q.uniform(-6, 6))
+            rock(gf, (px, py, zf + s_ * 0.35), (s_ * 1.2, s_, s_ * 0.7), seed=int(px) + k, jag=0.34, p=2.0, cuts=2)
+            if k == 0:
+                rock(gfl, (px - s_ * 0.3, py, zf + s_ * 0.8), (s_ * 0.5, s_ * 0.4, s_ * 0.2), seed=int(px) + 40, jag=0.2, p=2.0, cuts=2)
+        x += q.uniform(160, 380)
+    st.part(gf, 0x4A4E58, outline=0.4)
+    st.part(gfl, 0xD8D0C0, outline=0.0)
+    # the tusk: a heavy ivory curve lying along the bank, its root end sunk in the soil
+    gt = Geo()
+    tx, ty = xa + q.uniform(0.55, 0.7) * (xb - xa), dpt(q.uniform(120, 160))
+    prev = (tx, ty, zf - 1.0)
+    for k in range(1, 10):
+        th = math.radians(10 + 13 * k)
+        nxt = (tx + 8.5 * k, ty + 2.6 * k, zf - 1.0 + 16.0 * math.sin(math.pi * k / 11))
+        gt.capsule(prev, nxt, 5.0 - 0.45 * (k - 1), 5.0 - 0.45 * k)
+        prev = nxt
+    for k in range(5):                                   # long bones, half sunk
+        lx = xa + q.uniform(0.05, 0.95) * (xb - xa)
+        ly = dpt(q.uniform(60, 220))
+        a = q.uniform(-0.6, 0.6)
+        L = q.uniform(14, 24)
+        gt.capsule((lx, ly, zf + 0.6), (lx + math.cos(a) * L, ly + math.sin(a) * L * 0.5, zf + 0.9), 2.2, 1.8)
+    st.part(gt, 0xD8CCB2, outline=0.45)
+    soil_rocks(st, G, rnd, xa, xb, 50)
+
+
+def decor_bronze_road(st, G, rnd, xa, xb):
+    """The Bronze road's bank: a Cyclopean retaining wall under the lane, huge unhewn blocks fitted without mortar and
+    chinked with small stones (the walls of Mycenae and Troy), its foot in the dry field below; dry grass clumps and the
+    shards of a broken storage jar in the field. (D8 of the R4 review: the wall's 3D lumps read as pale blobs with one
+    even mortar band) the wall itself is painted after the render (`paint_cyclopean_wall`); the 3D pass lays only the
+    shadowed void behind it, which the painter covers."""
+    q = random.Random(6200)
+    zf = -4.75
+    g = Geo()                                            # the shadowed gaps behind the blocks
+    box(g, ((xa + xb) / 2, (dpt(36) + dpt(104)) / 2, -4.6), ((xb - xa) / 2, (dpt(36) - dpt(104)) / 2, 1.6), p=8)
+    st.part(g, dk(G["face"], 0.42), outline=0.0)
+    gt = Geo()                                           # dry grass clumps in the field
+    for i in range(70):
+        x = q.uniform(xa, xb)
+        sy = q.uniform(112, 240)
+        y = dpt(sy)
+        h = (6 + q.uniform(0, 5)) * (1 + (sy - 110) / 200)
+        for k in range(4):
+            a = q.uniform(-0.6, 0.6)
+            gt.capsule((x + k * 1.8, y, zf), (x + k * 1.8 + math.sin(a) * h * 0.7, y, zf + h), 1.0, 0.3, segs=5, rings=2)
+    st.part(gt, G["grass"], outline=0.3, finish="hair")
+    gs = Geo()                                           # the jar's shards: curved terracotta pieces
+    for i in range(4):
+        x = xa + q.uniform(0.1, 0.9) * (xb - xa)
+        sy = q.uniform(130, 220)
+        for k in range(q.randint(3, 5)):
+            r = q.uniform(4, 8)
+            gs.lathe([(r, 0), (r * 0.94, 1.8)], (x + q.uniform(-14, 14), dpt(sy + q.uniform(-4, 4)), zf + 0.5),
+                     (x + q.uniform(-14, 14) + 0.1, dpt(sy) + 0.1, zf + 2.4), segs=5)
+    st.part(gs, 0xB4643C, outline=0.4)
+    soil_rocks(st, G, rnd, xa, xb, 30)
+
+
+def decor_desert_apron(st, G, rnd, xa, xb):
+    """The airbase apron's edge: the concrete's thick edge, then the desert: wind ripples in the sand, the double tread
+    of a vehicle that left the apron, a few dry tussocks and stones."""
+    q = random.Random(6300)
+    zf = -4.75
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(33), -3.0), ((xb - xa) / 2, 4.0, 2.4), p=10, cuts=1)
+    st.part(g, dk(G["top"], 0.1), outline=0.3)
+    gr = Geo()
+    for i in range(90):                                  # wind ripples: thin pale arcs across the sand
+        x = q.uniform(xa, xb)
+        sy = q.uniform(48, 240)
+        L = q.uniform(20, 60)
+        gr.capsule((x, dpt(sy), zf + 0.1), (x + L, dpt(sy + q.uniform(-2, 2)), zf + 0.1), 0.6, 0.6, segs=5, rings=2)
+    st.part(gr, None, glow=hx(lt(G["face"], 0.12)))
+    gt = Geo()
+    x0 = xa + q.uniform(0.2, 0.4) * (xb - xa)
+    for side in (-5.0, 5.0):                             # the tread: a curve from the apron's edge out across the sand
+        prev = None
+        for k in range(26):
+            t = k / 25
+            px = x0 + t * 420
+            sy = 44 + 150 * t * t + side * (1 - 0.2 * t)
+            pt = (px, dpt(sy), zf + 0.12)
+            if prev:
+                gt.capsule(prev, pt, 1.6, 1.6, segs=5, rings=2)
+            prev = pt
+    st.part(gt, None, glow=hx(dk(G["face"], 0.1)))
+    gg = Geo()
+    for i in range(26):                                  # dry tussocks
+        x = q.uniform(xa, xb)
+        sy = q.uniform(60, 230)
+        y = dpt(sy)
+        h = (5 + q.uniform(0, 4)) * (1 + (sy - 60) / 220)
+        for k in range(5):
+            a = q.uniform(-0.8, 0.8)
+            gg.capsule((x + k * 1.4, y, zf), (x + k * 1.4 + math.sin(a) * h, y, zf + h * 0.8), 0.9, 0.25, segs=5, rings=2)
+    st.part(gg, 0x9C9060, outline=0.3, finish="hair")
+    soil_rocks(st, G, rnd, xa, xb, 26, 0xA08868)
+
+
+def decor_future_promenade(st, G, rnd, xa, xb):
+    """The promenade's terrace (the City's World's Fair, item 15 3.2): a white kerb, a mown lawn stepping down from the
+    lane with round white planters at uneven spacing, and a long reflecting pool with its coping below."""
+    q = random.Random(6400)
+    zf = -4.75
+    g = Geo()
+    box(g, ((xa + xb) / 2, dpt(32), -2.6), ((xb - xa) / 2, 3.0, 2.2), p=10, cuts=1)
+    st.part(g, lt(G["top"], 0.04), outline=0.3)
+    gm = Geo()
+    x = xa
+    k = 0
+    while x < xb:                                        # the mowing stripes
+        w = q.uniform(46, 64)
+        if k % 2:
+            box(gm, (x + w / 2, (dpt(38) + dpt(124)) / 2, zf + 0.05), (w / 2, (dpt(38) - dpt(124)) / 2, 0.05), p=8, cuts=1)
+        x += w
+        k += 1
+    st.part(gm, None, glow=hx(lt(G["face"], 0.07)))
+    gp, gs = Geo(), Geo()
+    x = xa + q.uniform(40, 140)
+    while x < xb:                                        # round planters with a clipped ball in each
+        sy = q.uniform(60, 104)
+        y = dpt(sy)
+        r = q.uniform(9.0, 12.0) * (1 + (sy - 60) / 200)
+        gp.lathe([(r * 0.6, 0), (r, r * 0.55), (r * 1.08, r * 0.7), (r * 0.9, r * 0.72)], (x, y, zf), (x, y, zf + r * 0.72), segs=18)
+        gs.blob((x, y, zf + r * 1.2), (r * 0.82, r * 0.82, r * 0.7), p=2.0, cuts=3)
+        x += q.uniform(150, 360)
+    st.part(gp, 0xE8EAEC, outline=0.4)
+    st.part(gs, dk(G["face"], 0.1), outline=0.4)
+    g = Geo()                                            # the pool's coping and its water
+    box(g, ((xa + xb) / 2, dpt(127), -4.2), ((xb - xa) / 2, 3.4, 1.2), p=10, cuts=1)
+    st.part(g, 0xE2E4E6, outline=0.3)
+    g = Geo()
+    box(g, ((xa + xb) / 2, (dpt(132) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(132) - dpt(260)) / 2, 2), p=8)
+    st.part(g, 0x8EB8BC, outline=0.0, finish="gloss")
+    gl = Geo()
+    for i in range(18):                                  # glints on the water
+        gl.blob((q.uniform(xa, xb), dpt(q.uniform(140, 240)), -3.3), (q.uniform(8, 22), 0.6, 0.1), p=2.0, cuts=2)
+    st.part(gl, None, glow=hx(0xD8ECEE))
+
+
 ARENA_DECOR = {"tar_pits": decor_tar_pits, "frostfang": decor_frostfang, "kingsmoat": decor_kingsmoat,
                "powder_bay": decor_powder_bay, "iron_front": decor_iron_front, "neon_harbor": decor_neon_harbor,
-               "orbital_ring": decor_orbital_ring, "chrono_rift": decor_chrono_rift}
+               "orbital_ring": decor_orbital_ring, "chrono_rift": decor_chrono_rift, "stone_trail": decor_stone_trail,
+               "bronze_road": decor_bronze_road, "desert_apron": decor_desert_apron, "future_promenade": decor_future_promenade}
 
 
-def finish_ground(arr):
+# -- painted passes over a rendered ground -------------------------------------------------------------------------
+# (D8 of the R4 review) A ground that needs more than the 1x frame's 1.3 px per lu: the Bronze road's Cyclopean wall is
+# the largest flat area in every Bronze battle, so it is rendered at the density a dense screen shows it at (a retina
+# desktop draws the lane at about 1.8 device px per lu, and so does a 3x phone, since the renderer caps the device pixel
+# ratio at 2: src/app/pixiHost.ts, `maxDpr` in src/render/presets.ts). 2.0 keeps the image 3440 px wide,
+# under the 4096 px texture limit every GPU the game supports has. The game reads a ground's px per lu from its width
+# (`src/visuals/adapters/procedural/backdropView.ts` groundPxPerLu), so the other grounds stay at 1.3 untouched.
+GROUND_PPL = {"bronze_road": 2.0}
+
+
+def _value_noise(xs, ys, cell, seed):
+    """Smooth value noise (0..1) on a lattice of `cell` lu, sampled at the outer product of xs (columns) and ys (rows)."""
+    r = np.random.RandomState(seed)
+    gx0, gy0 = math.floor(xs.min() / cell) - 1, math.floor(ys.min() / cell) - 1
+    nx = int(math.ceil(xs.max() / cell)) - gx0 + 3
+    ny = int(math.ceil(ys.max() / cell)) - gy0 + 3
+    lat = r.random_sample((ny, nx)).astype(np.float32)
+    u, v = xs / cell - gx0, ys / cell - gy0
+    iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - iu, v - iv
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    a = lat[iv[:, None], iu[None, :]]
+    b = lat[iv[:, None], iu[None, :] + 1]
+    c = lat[iv[:, None] + 1, iu[None, :]]
+    d = lat[iv[:, None] + 1, iu[None, :] + 1]
+    top = a + (b - a) * fu[None, :]
+    bot = c + (d - c) * fu[None, :]
+    return top + (bot - top) * fv[:, None]
+
+
+def _rgb(v):
+    return np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255], np.float32) / 255.0
+
+
+def _ink_of(c):
+    """The troops' outline v4 for a fill (art/blender/README.md L3): the fill x 0.46, its value at most 0.42."""
+    c = np.asarray(c, np.float32) * 0.46
+    m = float(c.max())
+    return c * (0.42 / m) if m > 0.42 else c
+
+
+def _cyclopean_blocks(q, x_lo, x_hi, top, foot):
+    """The wall's stones as power-diagram seeds (x, sy, weight): big unhewn blocks, never in courses (one block the
+    wall's full height, or two or three stacked at their own splits, their centres pushed off any line), then the
+    chinking stones at the corners where three blocks meet. Screen lu."""
+    hb = foot - top
+    seeds = []
+    x = x_lo
+    while x < x_hi:
+        r = q.random()
+        if r < 0.3:                                          # one great block the wall's height
+            w = q.uniform(62, 104)
+            rows = [(top + hb * 0.5, hb * 0.5)]
+        elif r < 0.9:                                        # two, split at their own height
+            w = q.uniform(54, 92)
+            sp = q.uniform(0.36, 0.64)
+            rows = [(top + hb * sp * 0.5, hb * sp * 0.5), (top + hb * (1 + sp) * 0.5, hb * (1 - sp) * 0.5)]
+        else:                                                # three smaller ones
+            w = q.uniform(38, 58)
+            s1, s2 = sorted((q.uniform(0.24, 0.42), q.uniform(0.58, 0.78)))
+            rows = [(top + hb * s1 * 0.5, hb * s1 * 0.5), (top + hb * (s1 + s2) * 0.5, hb * (s2 - s1) * 0.5),
+                    (top + hb * (1 + s2) * 0.5, hb * (1 - s2) * 0.5)]
+        for cy, half in rows:
+            cx = x + w * 0.5 + q.uniform(-0.24, 0.24) * w
+            cy += q.uniform(-0.22, 0.22) * half
+            rad = min(w * 0.5, half * 1.6)
+            seeds.append((cx, cy, rad * rad * q.uniform(0.55, 0.9)))
+        x += w
+    return seeds
+
+
+def _power_cells(px, py, seeds, k=3):
+    """The `k` nearest seeds of every pixel in the power metric |p - c|^2 - w, nearest first: (index, distance) arrays
+    of shape (k, rows, cols). `px` (cols) and `py` (rows) are screen lu (already warped if wanted)."""
+    sx = np.array([s[0] for s in seeds], np.float32)
+    sy = np.array([s[1] for s in seeds], np.float32)
+    sw = np.array([s[2] for s in seeds], np.float32)
+    rows, cols = py.shape[0], px.shape[1]
+    idx = np.zeros((k, rows, cols), np.int32)
+    dist = np.zeros((k, rows, cols), np.float32)
+    step = 256
+    for c0 in range(0, cols, step):
+        c1 = min(cols, c0 + step)
+        xl, xh = float(px[:, c0:c1].min()), float(px[:, c0:c1].max())
+        cand = np.nonzero((sx > xl - 150) & (sx < xh + 150))[0]
+        X = px[:, c0:c1][None]
+        Y = py[:, c0:c1][None] if py.shape[1] > 1 else py[None]
+        d = (X - sx[cand][:, None, None]) ** 2 + (Y - sy[cand][:, None, None]) ** 2 - sw[cand][:, None, None]
+        o = np.argsort(d, axis=0)[:k]
+        idx[:, :, c0:c1] = cand[o]
+        dist[:, :, c0:c1] = np.take_along_axis(d, o, axis=0)
+    return idx, dist
+
+
+def paint_cyclopean_wall(arr, f, G, seed=6210):
+    """(D8 of the R4 review) The Bronze road's retaining wall, painted over the render at the ground's own density, in
+    the troops' cel style: big unhewn Cyclopean blocks fitted to each other along their own crooked joints (a power
+    diagram of block centres, the joints bent by a slow warp), chinking stones where three blocks meet, every stone
+    with its ink edge (the troops' outline v4 of its fill), a lit top arris, a cel shadow band along its lower edge and
+    a softer one down its right side (the sun is high on the left, as on the units), ambient occlusion into every
+    joint, the joints' void darkest under each block, a slow mottle, chisel pits and a crack in a few. The foot is
+    uneven and shades the field below it. Drawn at three times the density and averaged, so no edge stair-steps."""
+    ppl = f["ppl"]
+    S = 3
+    top, foot = 36.0, 104.0
+    h, w = arr.shape[:2]
+    r0 = int(math.floor((top - 1.5 - f["yTop"]) * ppl))
+    r1 = min(h, int(math.ceil((foot + 8.0 - f["yTop"]) * ppl)))
+    H, W = (r1 - r0) * S, w * S
+    ys = (f["yTop"] + (r0 + (np.arange(H, dtype=np.float32) + 0.5) / S) / ppl).astype(np.float32)
+    xs = (f["x0"] + ((np.arange(W, dtype=np.float32) + 0.5) / S) / ppl).astype(np.float32)
+    q = random.Random(seed)
+    # the joints wander: a slow warp of the plane the blocks are cut in
+    wx = (_value_noise(xs, ys, 23.0, seed + 1) - 0.5) * 5.0 + (_value_noise(xs, ys, 7.0, seed + 2) - 0.5) * 1.2
+    wy = (_value_noise(xs, ys, 23.0, seed + 3) - 0.5) * 4.0 + (_value_noise(xs, ys, 7.0, seed + 4) - 0.5) * 1.0
+    PX = xs[None, :] + wx
+    PY = ys[:, None] + wy
+    x_lo, x_hi = float(xs[0]) - 80.0, float(xs[-1]) + 80.0
+    seeds = _cyclopean_blocks(q, x_lo, x_hi, top, foot)
+    # chinking stones: where three blocks meet, found on a coarse pass of the big blocks alone
+    cx_ = np.arange(x_lo, x_hi, 1.0, dtype=np.float32)
+    cy_ = np.arange(top + 2.0, foot - 2.0, 1.0, dtype=np.float32)
+    cidx, cdist = _power_cells(np.broadcast_to(cx_[None, :], (cy_.size, cx_.size)), np.broadcast_to(cy_[:, None], (cy_.size, cx_.size)),
+                               seeds)
+    near3 = (cdist[2] - cdist[0]) < 70.0
+    corners = {}
+    for yy, xx in zip(*np.nonzero(near3)):
+        key = tuple(sorted(int(v) for v in cidx[:, yy, xx]))
+        corners.setdefault(key, []).append((float(cx_[xx]), float(cy_[yy])))
+    n_big = len(seeds)
+    for key in sorted(corners):
+        pts = corners[key]
+        if len(pts) < 2 or q.random() > 0.45:
+            continue
+        mx = sum(p[0] for p in pts) / len(pts)
+        my = sum(p[1] for p in pts) / len(pts)
+        rad = q.uniform(2.6, 5.4)
+        # a chink sits in the corner: its weight is the corner's own power distance plus its size, so it opens a hole
+        dc = min((mx - seeds[i][0]) ** 2 + (my - seeds[i][1]) ** 2 - seeds[i][2] for i in key)
+        seeds.append((mx + q.uniform(-1, 1), my + q.uniform(-1, 1), -dc + rad * rad * 2.2))
+    print(f"[ground.bronze_road] wall: {n_big} blocks, {len(seeds) - n_big} chinking stones")
+    idx, dist = _power_cells(PX, PY, seeds, k=3)
+    i1, i2, i3 = idx[0], idx[1], idx[2]
+    sx = np.array([s[0] for s in seeds], np.float32)
+    sy = np.array([s[1] for s in seeds], np.float32)
+    dxn, dyn = sx[i2] - sx[i1], sy[i2] - sy[i1]
+    sep = np.maximum(np.sqrt(dxn * dxn + dyn * dyn), 1e-3)
+    e = (dist[1] - dist[0]) / (2.0 * sep)                    # lu from the joint's centre line, inside the stone
+    nx_, ny_ = dxn / sep, dyn / sep                          # the joint's outward normal (toward the neighbour)
+    # the blocks' corners rounded off (unhewn stone): where the third-nearest block's joint is close too, the stone's
+    # edge follows a quarter circle of 5 lu between the two joints, which leaves a void for the chinking stones
+    d3x, d3y = sx[i3] - sx[i1], sy[i3] - sy[i1]
+    e3 = (dist[2] - dist[0]) / (2.0 * np.maximum(np.sqrt(d3x * d3x + d3y * d3y), 1e-3))
+    rc = 7.5
+    both = (e < rc) & (e3 < rc)
+    e = np.where(both, rc - np.sqrt((rc - e) ** 2 + (rc - e3) ** 2), np.minimum(e, e3 + rc))
+    # the wall's top (under the lane's lip) and its uneven foot in the field are joints too
+    foot_y = foot + (_value_noise(xs, np.array([0.0], np.float32), 19.0, seed + 5)[0] - 0.5) * 4.0
+    e_top = PY - top - 0.3
+    e_foot = foot_y[None, :] - PY
+    use_top = e_top < e
+    rt = 4.0                                                  # the top and foot corners rounded too
+    e = np.where((e_top < rt) & (e < rt), rt - np.sqrt((rt - e_top) ** 2 + (rt - e) ** 2), np.minimum(e, e_top))
+    nx_ = np.where(use_top, 0.0, nx_)
+    ny_ = np.where(use_top, -1.0, ny_)
+    use_foot = e_foot < e
+    e = np.where((e_foot < rt) & (e < rt), rt - np.sqrt((rt - e_foot) ** 2 + (rt - e) ** 2), np.minimum(e, e_foot))
+    nx_ = np.where(use_foot, 0.0, nx_)
+    ny_ = np.where(use_foot, 1.0, ny_)
+    # every joint its own width: 0.45 to 1.4 lu by the pair of blocks it parts, then up to 0.25 lu either way by noise
+    pair = (np.minimum(i1, i2) * 7919 + np.maximum(i1, i2) * 104729) % 1000
+    gap = 0.45 + 0.95 * (pair.astype(np.float32) / 1000.0)
+    gap = np.where(use_top | use_foot, 0.35, gap) + (_value_noise(xs, ys, 5.0, seed + 6) - 0.5) * 0.5
+    inside = e - gap                                          # lu inside the stone's edge (< 0: the joint's void)
+    # each stone's fill: the age's limestone in its own tone, a few darker, a few with an ochre stain or lichen
+    pal = [mixc(G["top"], 0x9C9A90, 0.30), mixc(G["top"], 0x8E8A80, 0.42), mixc(G["top"], 0xA8A296, 0.22),
+           mixc(G["top"], 0x847E72, 0.50)]
+    n = len(seeds)
+    fills = np.zeros((n, 3), np.float32)
+    for i in range(n):
+        c = _rgb(pal[q.randrange(len(pal))]) * q.uniform(0.92, 1.06)
+        r = q.random()
+        if r < 0.09:
+            c = c * 0.86
+        elif r < 0.17:
+            c = c * 0.9 + _rgb(0xB48A50) * 0.1
+        elif r < 0.23:
+            c = c * 0.88 + _rgb(0x8A9460) * 0.12
+        if i >= n_big:                                       # chinking stones: smaller, darker, greyer field stones
+            c = c * 0.86 + _rgb(0x7E7A72) * 0.14
+        fills[i] = c
+    base = fills[i1]
+    ink = np.stack([_ink_of(fills[i]) for i in range(n)])[i1]
+    # the face: a slight bulge lit from the upper left, a slow mottle, chisel pits
+    bx = (PX - sx[i1]) / 30.0
+    by = (PY - sy[i1]) / 22.0
+    bulge = np.clip(-0.55 * bx - 0.8 * by, -1, 1)
+    mott = _value_noise(xs, ys, 14.0, seed + 7) - 0.5 + (_value_noise(xs, ys, 4.5, seed + 8) - 0.5) * 0.35
+    shade = 1.0 + 0.07 * bulge[..., None] + 0.08 * mott[..., None]
+    col = base * shade
+    # ambient occlusion into the joint
+    ao = 1.0 - 0.16 * np.exp(-np.maximum(inside, 0) / 1.8)
+    col = col * ao[..., None]
+    # the cel bands: the lit top arris, the shadow band along the lower edge, a softer band down the right side
+    lit = (ny_ < -0.45) & (inside < 2.0)
+    under = (ny_ > 0.4) & (inside < 3.8)
+    right = (nx_ > 0.55) & (np.abs(ny_) <= 0.4) & (inside < 2.2)
+    leftl = (nx_ < -0.55) & (np.abs(ny_) <= 0.4) & (inside < 1.0)
+    col = np.where(lit[..., None], col * 0.72 + 0.28 * np.array([1.0, 0.97, 0.9], np.float32), col)
+    col = np.where(leftl[..., None], col * 0.84 + 0.16 * np.array([1.0, 0.97, 0.9], np.float32), col)
+    col = np.where(under[..., None], col * np.array([0.74, 0.72, 0.75], np.float32), col)
+    col = np.where(right[..., None], col * np.array([0.86, 0.85, 0.87], np.float32), col)
+    # chisel pits and a crack in a few stones, in the stone's ink with a lit lip under each
+    pits = _value_noise(xs, ys, 2.6, seed + 9)
+    pit = (pits > 0.955) & (inside > 3.0)
+    pit_lip = (np.roll(pits, -int(0.7 * ppl * S), axis=0) > 0.955) & ~pit & (inside > 3.0)
+    col = np.where(pit[..., None], col * 0.72, col)
+    col = np.where(pit_lip[..., None], col * 0.9 + 0.1, col)
+    crack_id = np.full(i1.shape, -1, np.int32)
+    cracked = [i for i in range(n_big) if q.random() < 0.22]
+    for i in cracked:
+        # a hairline crack: a few straight runs, each turning a little, from near the stone's edge inward
+        a = q.uniform(-0.9, 0.9) + (math.pi / 2 if q.random() < 0.5 else 0.0)
+        px_, py_ = float(sx[i]) + q.uniform(-7, 7), float(sy[i]) + q.uniform(-5, 5)
+        for _seg in range(q.randint(2, 4)):
+            ln = q.uniform(3.0, 6.5)
+            qx, qy = px_ + math.cos(a) * ln, py_ + math.sin(a) * ln
+            c0 = max(0, int((min(px_, qx) - 1 - float(xs[0])) * ppl * S))
+            c1 = min(W, int((max(px_, qx) + 1 - float(xs[0])) * ppl * S) + 1)
+            rr0 = max(0, int((min(py_, qy) - 1 - float(ys[0])) * ppl * S))
+            rr1 = min(H, int((max(py_, qy) + 1 - float(ys[0])) * ppl * S) + 1)
+            if c1 > c0 and rr1 > rr0:
+                gx_ = xs[c0:c1][None, :]
+                gy_ = ys[rr0:rr1][:, None]
+                vx, vy = qx - px_, qy - py_
+                t = np.clip(((gx_ - px_) * vx + (gy_ - py_) * vy) / (vx * vx + vy * vy), 0, 1)
+                dd = np.hypot(gx_ - px_ - t * vx, gy_ - py_ - t * vy)
+                sub = crack_id[rr0:rr1, c0:c1]
+                sub[dd < 0.32] = i
+            px_, py_ = qx, qy
+            a += q.uniform(-0.7, 0.7)
+    crack = (crack_id == i1) & (inside > 1.2)
+    col = np.where(crack[..., None], ink * 1.15, col)
+    # the ink edge round every stone (about 1 device px on a phone at 1x)
+    col = np.where(((inside >= 0) & (inside < 0.75))[..., None], ink, col)
+    # the joints' void: deep warm shadow, darkest just under the stone above it, with grit in it
+    void = _rgb(dk(G["face"], 0.52))
+    grit = _value_noise(xs, ys, 1.1, seed + 10)
+    vcol = void[None, None, :] * (0.82 + 0.3 * np.clip(-ny_ * 0.5 + 0.5, 0, 1))[..., None]
+    vcol = np.where((grit > 0.8)[..., None], vcol * 1.35, vcol)
+    col = np.where((inside < 0)[..., None], vcol, col)
+    # coverage: the band from just under the lip down to the uneven foot; the field below takes the foot's shadow
+    cover = ((PY >= top - 1.2) & (PY <= foot_y[None, :] + 0.3)).astype(np.float32)
+    under_lip = (PY < top) & (PY >= top - 1.2)
+    col = np.where(under_lip[..., None], void[None, None, :] * 0.85, col)
+    # down to the ground's own pixels: average each S x S block
+    def down(a):
+        return a.reshape(H // S, S, W // S, S, -1).mean(axis=(1, 3))
+    col_d = down(col)
+    cov_d = down(cover[..., None])
+    band = arr[r0:r1].copy()
+    rgb = band[..., :3]
+    # the foot's contact shadow on the field (soft, fading over 6 lu)
+    fy = foot_y.reshape(W // S, S).mean(axis=1)
+    rows_lu = f["yTop"] + (r0 + np.arange(r1 - r0, dtype=np.float32) + 0.5) / ppl
+    below = np.clip((rows_lu[:, None] - fy[None, :]) / 6.0, 0, 1)
+    contact = 1.0 - 0.28 * (1.0 - below) * (rows_lu[:, None] > fy[None, :])
+    rgb = rgb * contact[..., None]
+    rgb = rgb * (1 - cov_d) + col_d * cov_d
+    band[..., :3] = np.clip(rgb, 0, 1)
+    band[..., 3:4] = np.maximum(band[..., 3:4], cov_d)
+    out = arr.copy()
+    out[r0:r1] = band
+    return out
+
+
+GROUND_PAINT = {"bronze_road": paint_cyclopean_wall}
+
+
+def finish_ground(arr, ppl=None):
     """Opaque ground with a soft darker front lip toward the bottom (under the HUD)."""
     rgb, a = arr[..., :3], arr[..., 3:4]
     h = arr.shape[0]
-    f = FRAMES["ground"]
+    f = dict(FRAMES["ground"])
+    if ppl:
+        f["ppl"] = ppl
     rows = (np.arange(h, dtype=np.float32) / f["ppl"] + f["yTop"])[:, None, None]   # screen lu
     shade = np.clip((rows - 40) / 210, 0, 1) ** 1.3 * 0.42
     rgb = rgb * (1 - shade)
@@ -908,16 +1442,281 @@ def finish_ground(arr):
 
 
 def render_ground(arena, out, install=True, log=print):
-    st = Stage("ground")
+    ppl = GROUND_PPL.get(arena, FRAMES["ground"]["ppl"])
+    st = Stage("ground", frame={"ppl": ppl})
     ground_scene(st, arena)
     raw = st.render(os.path.join(out, f"ground_{arena}_raw.png"))
-    arr = finish_ground(sheet.load(raw))
+    arr = sheet.load(raw)
+    if arena in GROUND_PAINT:
+        arr = GROUND_PAINT[arena](arr, st.f, GROUNDS[arena])
+    arr = finish_ground(arr, ppl)
     os.remove(raw)
     dst = os.path.join(out, f"ground_{arena}.webp")
     size = save_webp(arr, dst, alpha=False, q=84)
     log(f"[ground.{arena}] {size // 1024} KB")
     if install:
         dest = os.path.join(REPO, "public", "art", "ground")
+        os.makedirs(dest, exist_ok=True)
+        shutil.copyfile(dst, os.path.join(dest, f"{arena}.webp"))
+    return size
+
+
+
+# -- the arenas' verge strips (item 55 audit 2, art-1) ----------------------------------------------------------------
+# The age owns the ground and the arena owns the weather and a strip of props along the lane's back verge (DESIGN
+# A11, amended 2026-12-25): never in the walking lane. A strip is transparent, drawn over the ground of every half whose
+# ground kind takes it (`src/visuals/ageGround.ts` VERGE_ON): tar seeps belong to soil, beacons to a deck or the Moon.
+VERGE_FRAME = {"yTop": -84.0, "height": 64.0}
+VERGE_SY = (-38.0, -29.0)                                 # the verge band behind the lane (the lane's feet start at -16)
+
+
+def _verge_runs(q, xa, xb, gap=(140, 420)):
+    """Group centres along the verge at uneven spacing (a run of props, then a gap)."""
+    x = xa + q.uniform(20, 120)
+    while x < xb:
+        yield x
+        x += q.uniform(*gap)
+
+
+def verge_tar_pits(st, q, xa, xb):
+    """Tar seeps along the verge: flat glossy black pools with an oily edge, a slow bubble; blackened sedge round them;
+    the long bones and a tusk of what the tar caught."""
+    stain, edge, tar, sedge, bone, sheen = Geo(), Geo(), Geo(), Geo(), Geo(), Geo()
+    # (review round 1 nit: matte ovals at a nearly even spacing read as holes in the grass) seeps in clusters with long
+    # gaps between them: a pool, sometimes a smaller one or two beside it, each with a bright wet glint
+    seeps = []
+    for x in _verge_runs(q, xa, xb, (110, 560)):
+        seeps.append((x, q.uniform(-36, -31), q.uniform(9, 24)))
+        for _ in range(q.choice((0, 0, 1, 2))):
+            seeps.append((x + q.choice((-1, 1)) * q.uniform(26, 48), q.uniform(-36, -30), q.uniform(5, 11)))
+    for (x, sy, rx) in seeps:
+        y = dpt(sy)
+        # (in game at phone 1x: black ovals at the verge still read as holes) a raised oily rim the pool brims to, a
+        # warm brown-black tar, a long sky glint across it
+        rock(stain, (x, y, 0.1), (rx * 1.4, rx * 1.2, 0.1), seed=int(x), jag=0.26, p=2.0, cuts=3)
+        rock(edge, (x, y, 0.6), (rx * 1.12, rx * 0.96, 0.7), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
+        rock(tar, (x, y, 1.0), (rx, rx * 0.84, 0.5), seed=int(x) + 5, jag=0.2, p=2.0, cuts=3)
+        sheen.blob((x - rx * 0.12, y + rx * 0.25, 1.6), (rx * 0.62, 1.9, 0.05), p=2.0, cuts=2)
+        sheen.blob((x + rx * 0.42, y + rx * 0.1, 1.6), (1.6, 1.3, 0.05), p=2.0, cuts=2)
+        if q.random() < 0.6:
+            br = q.uniform(1.8, 3.0)
+            tar.blob((x + q.uniform(-0.4, 0.4) * rx, y, 0.5), (br, br, br * 0.6), p=2.0, cuts=2)
+        for k in range(q.randint(2, 4)):                 # blackened sedge at the pool's back edge
+            sx = x + q.uniform(-rx, rx)
+            sh = q.uniform(6, 11)
+            for j in range(3):
+                a = q.uniform(-0.5, 0.5)
+                sedge.capsule((sx + j * 1.4, y + rx, 0), (sx + j * 1.4 + math.sin(a) * sh * 0.6, y + rx, sh), 0.8, 0.25, segs=5, rings=2)
+        if q.random() < 0.35:                            # a long bone half sunk at the pool's edge
+            a = q.uniform(-0.3, 0.3)
+            L = q.uniform(10, 16)
+            bone.capsule((x + rx * 0.6, y - 2, 0.6), (x + rx * 0.6 + math.cos(a) * L, y - 2 + math.sin(a) * 3, 1.6), 1.8, 1.5)
+    tx = xa + q.uniform(0.3, 0.45) * (xb - xa)            # the tusk rising out of one seep and curling over
+    ty = dpt(-33)
+    rock(stain, (tx, ty, 0.1), (36, 30, 0.1), seed=77, jag=0.24, p=2.0, cuts=3)
+    rock(tar, (tx, ty, 0.26), (28, 22, 0.1), seed=78, jag=0.2, p=2.0, cuts=3)
+    prev = (tx, ty, 0.2)
+    for k in range(1, 10):
+        th = math.radians(76 - 124 * (k - 0.5) / 9)
+        nxt = (prev[0] + math.cos(th) * 4.6, prev[1], prev[2] + math.sin(th) * 4.6)
+        bone.capsule(prev, nxt, 3.0 - 2.3 * (k - 1) / 9, 3.0 - 2.3 * k / 9)
+        prev = nxt
+    st.part(stain, 0x4A3E32, outline=0.0, highlight=False)
+    st.part(edge, 0x7A6A58, outline=0.3, highlight=False)
+    st.part(tar, 0x2A201A, outline=0.0, finish="gloss", highlight=False)
+    st.part(sheen, None, glow=hx(0xE4E0D6))
+    st.part(sedge, 0x4A4A30, outline=0.3, finish="hair")
+    st.part(bone, 0xD8CCB2, outline=0.45)
+
+
+def verge_frostfang(st, q, xa, xb):
+    """The pass's snow: wind-shaped drifts along the verge with a long lee tail, frost-rimed boulders with snow caps,
+    a few frozen stalks poking through."""
+    gs, gs2, gr, gc, gk = Geo(), Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (90, 260)):
+        sy = q.uniform(-37, -30)
+        w = q.uniform(18, 52)
+        rock(gs, (x, dpt(sy), 1.2), (w, 7, w * 0.12 + 2.5), seed=int(x), jag=0.22, p=2.0, cuts=3)
+        rock(gs2, (x + w * 0.7, dpt(sy + 1), 0.8), (w * 0.8, 5, w * 0.06 + 1.6), seed=int(x) + 3, jag=0.3, p=2.0, cuts=3)
+        if q.random() < 0.4:
+            r = q.uniform(5, 9)
+            rx = x - w * 0.6
+            rock(gr, (rx, dpt(sy + 2), r * 0.6), (r * 1.3, r, r * 0.9), seed=int(x) + 11, jag=0.25, p=2.2, cuts=3)
+            rock(gc, (rx - r * 0.1, dpt(sy + 2), r * 1.3), (r * 1.0, r * 0.8, r * 0.35), seed=int(x) + 13, jag=0.2, p=2.0, cuts=3)
+        for k in range(q.randint(0, 3)):
+            kx = x + q.uniform(-w, w)
+            kh = q.uniform(6, 12)
+            gk.capsule((kx, dpt(sy - 1), 0), (kx + q.uniform(-2, 2), dpt(sy - 1), kh), 0.6, 0.3, segs=5, rings=2)
+    st.part(gs, 0xF2F6FA, outline=0.3)
+    st.part(gs2, 0xDDE6EE, outline=0.0, highlight=False)
+    st.part(gr, 0x7C8898, outline=0.4)
+    st.part(gc, 0xF4F8FC, outline=0.25)
+    st.part(gk, 0x8A8670, outline=0.25, finish="hair")
+
+
+def verge_kingsmoat(st, q, xa, xb):
+    """The moat country's verge: clumps of bulrushes with their brown heads, flag iris leaves, an old palisade stake
+    leaning here and there."""
+    gl, gh, gs = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (90, 280)):
+        sy = q.uniform(-36, -30)
+        y = dpt(sy)
+        for k in range(q.randint(10, 20)):
+            bx = x + q.uniform(-20, 20)
+            h = q.uniform(14, 28)
+            a = q.uniform(-0.18, 0.18)
+            top = (bx + math.sin(a) * h, y, h)
+            gl.capsule((bx, y, 0), top, 0.9, 0.4, segs=5, rings=2)
+            if k % 3 == 0:                               # a bulrush head
+                gh.capsule((top[0] - math.sin(a) * 4.5, y, h - 4.5), (top[0] - math.sin(a) * 0.5, y, h - 0.5), 1.8, 1.6, segs=8, rings=3)
+        if q.random() < 0.3:
+            sx = x + q.uniform(20, 40)
+            lean = q.uniform(-4, 4)
+            gs.capsule((sx, dpt(sy - 2), -1), (sx + lean, dpt(sy - 2), q.uniform(12, 18)), 1.8, 1.5)
+    st.part(gl, 0x6E7E46, outline=0.3, finish="hair")
+    st.part(gh, 0x6A4A30, outline=0.3)
+    st.part(gs, 0x5E4E3C, outline=0.4)
+
+
+def verge_powder_bay(st, q, xa, xb):
+    """The bay's strand: marram grass in tussocks, bleached driftwood, a coil of old hawser, shells."""
+    gg, gd, gr, gsh = Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (80, 260)):
+        sy = q.uniform(-36, -30)
+        y = dpt(sy)
+        for k in range(q.randint(3, 6)):                 # a tussock
+            tx = x + q.uniform(-22, 22)
+            for j in range(8):
+                a = q.uniform(-0.7, 0.7)
+                h = q.uniform(11, 19)
+                gg.capsule((tx + j * 1.1, y, 0), (tx + j * 1.1 + math.sin(a) * h, y, h * math.cos(a * 0.5)), 0.9, 0.25, segs=5, rings=2)
+        r = q.random()
+        if r < 0.45:                                     # driftwood, bleached, a stub of a branch
+            L = q.uniform(18, 34)
+            a = q.uniform(-0.15, 0.15)
+            dx = x + 22
+            gd.capsule((dx, y - 2, 2.0), (dx + L, y - 2 + a * 10, 2.4), 2.4, 1.8)
+            gd.capsule((dx + L * 0.4, y - 2, 3.0), (dx + L * 0.5, y - 2, 8.0), 1.2, 0.8)
+        elif r < 0.42:                                   # a coil of hawser
+            cx = x + 26
+            for k in range(3):
+                rr = 5.6 - k * 1.5
+                gr.lathe([(rr, 0), (rr + 1.3, 0.6), (rr, 1.2)], (cx, y - 2, 0.2 + k * 1.1), (cx, y - 2, 1.4 + k * 1.1), segs=16)
+        for k in range(q.randint(0, 3)):
+            sx = x + q.uniform(-30, 30)
+            gsh.blob((sx, dpt(sy + q.uniform(-2, 3)), 0.5), (1.6, 1.3, 0.6), p=2.0, cuts=2)
+    st.part(gg, 0x9CA068, outline=0.3, finish="hair")
+    st.part(gd, 0xC8BCA8, outline=0.4)
+    st.part(gr, 0x8A7A5C, outline=0.35)
+    st.part(gsh, 0xF0E8DC, outline=0.25)
+
+
+def verge_iron_front(st, q, xa, xb):
+    """The front's verge: a low wall of sandbags in short runs, screw pickets with sagging wire between them."""
+    gb, gp, gw = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (160, 420)):
+        sy = q.uniform(-36, -32)
+        y = dpt(sy)
+        n = q.randint(3, 7)
+        for k in range(n):                               # sandbags, two courses, each its own lumpy shape
+            for c in range(2 if k < n - 1 else 1):
+                bx = x + k * 9.0 + (4.5 if c else 0.0) + q.uniform(-0.8, 0.8)
+                rock(gb, (bx, y, 2.6 + c * 4.6), (5.0, 4.0, 2.5), seed=int(bx) * 3 + c, jag=0.12, p=2.6, cuts=3)
+        px = x + n * 9 + q.uniform(20, 40)
+        prev = None
+        for k in range(q.randint(2, 4)):                 # pickets and wire
+            top = (px + q.uniform(-1.5, 1.5), dpt(sy - 2), q.uniform(12, 16))
+            gp.capsule((px, dpt(sy - 2), -1), top, 0.9, 0.8)
+            if prev:
+                for zz in (0.5, 0.85):
+                    for j in range(5):
+                        t0, t1 = j / 5, (j + 1) / 5
+                        p0 = (prev[0] + (top[0] - prev[0]) * t0, top[1], (prev[2] + (top[2] - prev[2]) * t0) * zz - 2.2 * math.sin(math.pi * t0))
+                        p1 = (prev[0] + (top[0] - prev[0]) * t1, top[1], (prev[2] + (top[2] - prev[2]) * t1) * zz - 2.2 * math.sin(math.pi * t1))
+                        gw.capsule(p0, p1, 0.35)
+            prev = top
+            px += q.uniform(22, 34)
+    st.part(gb, 0x9A8C68, outline=0.4)
+    st.part(gp, 0x4A4440, outline=0.3, finish="metal")
+    st.part(gw, 0x3A3632, outline=0.2, finish="metal")
+
+
+def verge_neon_harbor(st, q, xa, xb):
+    """The harbour's rain: puddles along the verge taking the grey sky, a drain grate, wet stones at their edges."""
+    gp, gl, gs, gg = Geo(), Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (120, 360)):
+        sy = q.uniform(-36, -31)
+        w = q.uniform(16, 40)
+        y = dpt(sy)
+        rock(gp, (x, y, 0.2), (w, w * 0.8, 0.1), seed=int(x), jag=0.22, p=2.0, cuts=3)
+        gl.blob((x - w * 0.2, y + w * 0.2, 0.32), (w * 0.4, 0.8, 0.05), p=2.0, cuts=2)
+        for k in range(q.randint(1, 3)):
+            s_ = q.uniform(1.6, 3.4)
+            rock(gs, (x + q.uniform(-w, w), y + q.uniform(-w, w) * 0.6, s_ * 0.4), (s_ * 1.3, s_, s_ * 0.8), seed=int(x) + k, jag=0.2, p=2.4, cuts=2)
+        if q.random() < 0.2:
+            gx = x + w + 12
+            for k in range(5):
+                box(gg, (gx + k * 2.2 - 4.4, y, 0.3), (0.6, 6.0, 0.2), p=6, cuts=1)
+    st.part(gp, 0x5C6672, outline=0.0, finish="gloss", highlight=False)
+    st.part(gl, None, glow=hx(0xB8C4CE))
+    st.part(gs, 0x6A6E76, outline=0.35)
+    st.part(gg, 0x2E3036, outline=0.0)
+
+
+def verge_orbital_ring(st, q, xa, xb):
+    """The ring's verge: low marker beacons on short posts at uneven spacing, each with a mint lamp (a light with a
+    reason: the edge of the way), and conduit boxes between them."""
+    gp, gl, gb = Geo(), Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (110, 300)):
+        y = dpt(q.uniform(-36, -32))
+        gp.lathe([(3.6, 0), (3.0, 1.6), (1.6, 2.8), (1.4, 14.0), (2.6, 15.4), (2.6, 17.4)], (x, y, 0), (x, y, 17.4), segs=14)
+        gl.sphere((x, y, 19.2), 2.1, cuts=2)
+        if q.random() < 0.5:
+            bx = x + q.uniform(24, 60)
+            box(gb, (bx, y, 3.6), (8.0, 5.0, 3.6), p=8, cuts=1)
+    st.part(gp, 0x5A5F6B, outline=0.35, finish="metal")
+    st.part(gl, None, glow="#9CF0D4")
+    st.part(gb, 0x7C828E, outline=0.35)
+
+
+def verge_chrono_rift(st, q, xa, xb):
+    """The rift's verge: clusters of the Moon's violet crystal breaking through, the tallest leaning outward."""
+    from world.scenes.cosmic import B
+    gc, gl = Geo(), Geo()
+    for x in _verge_runs(q, xa, xb, (100, 300)):
+        y = dpt(q.uniform(-36, -31))
+        for k in range(q.randint(4, 8)):
+            h = q.uniform(7, 20) * (1.0 if k else 1.4)
+            a = q.uniform(-0.45, 0.45)
+            bx = x + q.uniform(-13, 13)
+            top = (bx + math.sin(a) * h, y, h * math.cos(a))
+            r = h * 0.22
+            gc.lathe([(r, 0), (r * 1.05, h * 0.75), (0.01, h)], (bx, y, 0), (top[0], y, top[2]), segs=6)
+            if k == 0:
+                gl.capsule((bx + math.sin(a) * h * 0.3, y - r, h * 0.3), (bx + math.sin(a) * h * 0.65, y - r, h * 0.62), r * 0.25, r * 0.15, segs=6,
+                           rings=2)
+    st.part(gc, 0x9A84D4, outline=0.4, finish="gloss")
+    st.part(gl, None, glow="#D8CCF4")
+
+
+VERGE = {"tar_pits": verge_tar_pits, "frostfang": verge_frostfang, "kingsmoat": verge_kingsmoat, "powder_bay": verge_powder_bay,
+         "iron_front": verge_iron_front, "neon_harbor": verge_neon_harbor, "orbital_ring": verge_orbital_ring,
+         "chrono_rift": verge_chrono_rift}
+
+
+def render_verge(arena, out, install=True, log=print):
+    """An arena's verge strip: transparent, the ground's camera and px per lu, screen y -84..-20 lu."""
+    st = Stage("ground", frame=VERGE_FRAME)
+    q = random.Random(sum(map(ord, arena)) * 17 + 5)
+    VERGE[arena](st, q, X0 - 140, X0 + WIDTH + 140)
+    raw = st.render(os.path.join(out, f"verge_{arena}_raw.png"))
+    arr = sheet.load(raw)
+    os.remove(raw)
+    dst = os.path.join(out, f"verge_{arena}.webp")
+    size = save_webp(arr, dst, alpha=True, q=84)
+    log(f"[verge.{arena}] {size // 1024} KB")
+    if install:
+        dest = os.path.join(REPO, "public", "art", "ground", "verge")
         os.makedirs(dest, exist_ok=True)
         shutil.copyfile(dst, os.path.join(dest, f"{arena}.webp"))
     return size

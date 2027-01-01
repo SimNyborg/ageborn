@@ -6,6 +6,7 @@ import type { CardId, Side, SimEvent } from '@/contracts';
 import { BP, assert } from '@/core';
 import { emit } from './events';
 import { clampToLane } from './geometry';
+import { countsKills } from './paths';
 import { unitFxAtSpawn } from './research';
 import { levelBp, scaleCenti, type UnitRules } from './rules';
 import { initSig2b } from './sig2bRules';
@@ -46,6 +47,8 @@ export function spawnUnit(
     const st = attackRt();
     // Signatures (A18.17.3): the per-attack state is set only where a rule uses it (hashed only then).
     if (momentum && i === 0) st.chargeSwing = false;
+    // The First Cut (item 15 4.2): attack 0 of Draw troops only.
+    if (r.draw && i === 0) st.cutSwing = false;
     if (a.shove) {
       st.swings = 0;
       st.shoveSwing = false;
@@ -134,6 +137,8 @@ export function spawnUnit(
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   // Rampage (A18.17.17): the kill count, on its troops only.
   if (r.rampage) u.kills = 0;
+  // Veterans (queue item 12 prototype) shares the count, on its troops only.
+  else if (countsKills(fx)) u.kills = 0;
   // Signatures drop 3 (A18.17.18, M0 slots): the EMP switch's end on hardlight Cover troops (only where some EMP
   // switches hardlight off; on from the start), a diver's cooldown (ready at spawn; `diveAt` waits for a lock), and the
   // Samurai's First Cut (ready at spawn, item15-samurai-age.md 4.2). K3b's switch reads the first (`systems/hardlight.ts`);

@@ -9,13 +9,16 @@ bundle of dried herbs in her far hand. Fur shoes.
 "A viewer expects it to flick a puff of herb dust and to waddle."
 
 Animation (ANIM_SPEC G2 brisk waddle, appendix B support: two releases, no C):
-  idle      sniffs her herb bundle and sighs happily, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; on the second she lifts the herb bundle and sniffs it
+            with her eyes shut, a happy sigh
   walk      walk v3 brisk waddle (card 65 x 1.25 = 81.25 lu/s), a side-to-side roll, the bundle
             swinging, the skirt kicking with the knees
   attack    HERB FLICK: dips a hand in the pouch, winds back, flicks the dust underhand in a short
             lob (a puff at the hand on the impact frame; the hold loops a rub-the-pinch frame)
   attack_b  PALM PUFF: holds the dust on her open palm at her mouth and blows it forward
-  hit       light;  die  D3 dizzy spin, sits down in a puff of her own herbs
+  hit       moves.hit_v2 light (C3)
+  die       deaths_v3 "d1.reel" (C1, C10): the blow spins her round to face the viewer, her knees go, she sways and
+            falls sideways across the screen onto her side, the bundle still in her hand
 """
 import math
 
@@ -24,6 +27,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
 from ageborn_art import look
@@ -171,8 +175,8 @@ def _mark_spots(rig):
     """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5 and 3.1): Stripes on the front of the team
     skirt, low (higher up, the herb pouch and an arm covered them), the crescent pushed through the bun, a tassel from its back horn."""
     rig.mark_spot_at("token", "skirt", 5.0, 15.5, 7.5, 4, "stripes", team=True)
-    rig.mark_spot("crest", "head", (-6.0, 0.0, 68.0), 15.0, 7, "crescent", layer="behind", turn=10)
-    rig.mark_spot("motion", "head", (-12.5, 0.0, 69.5), 20.0, 10, "tassel", turn=-25)
+    rig.mark_spot("crest", "head", (-5.0, 0.0, 66.0), 15.0, 7, "crescent", layer="behind", turn=10)
+    rig.mark_spot("motion", "head", (-9.0, 0.0, 66.0), 20.0, 10, "tassel", turn=-25)
 
 
 def _damage_spots(rig):
@@ -204,12 +208,14 @@ def stance():
 
 
 def _idle(f):
-    sniff = [0.0, 0.3, 0.8, 1.0, 1.0, 0.6, 0.2, 0.0][f]
+    # item 57 C4: the bundle hangs at her side through the first breath; on the second she lifts it to her nose (key
+    # 3), sniffs with her eyes shut (key 4) and lets it sink with a happy sigh (key 5)
+    sniff = [0.0, 0.0, 0.1, 0.8, 1.0, 0.4][f]
 
     def extra(ctx):
         return merge(far(-40 + 40 * sniff, 30 + 60 * sniff, 100 + 20 * sniff),
                      {"head": {"r": -6 * sniff}}, F.expr("blink") if sniff > 0.9 else {})
-    return M.idle_v2(f, K.strip(stance(), "arm_l", "fore_l", "bundle"), extra=extra, face_blink=F.expr("blink"), blink=7)
+    return M.idle_v3(f, K.strip(stance(), "arm_l", "fore_l", "bundle"), extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -296,23 +302,40 @@ def _attack_b():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"bundle": {"r": 20 * a}, "skirt": {"r": 8 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"bundle": {"r": 14 * a}, "skirt": {"r": 8 * a}})
+
+
+# die (C1, C10): deaths_v3 "d1.reel". The blow spins her round to face the viewer (never more than 30 degrees a
+# step), her knees go, she sways and falls sideways across the screen onto her side, still facing us, the bundle in
+# her hand flopping out on the ground; the age's only death that turns to the viewer
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 25.0, 11.0
+KNEEL_LU = 1.0                                   # under the robe her knees fold without the hips dropping far
+DIE_DZ = [0.0, 0.4, 0.2, -2.0, -1.3, 2.3, 4.4, 4.3]           # settles each pose on the ground (measured)
 
 
 def _die(k):
-    return K.die_d3(k, stance(), HEIGHT_LU, extra=lambda kk, sit: {"bundle": {"r": 40 * sit}}, center_z=25.0)
+    def extra(kk, ctx):
+        return {"bundle": {"r": 30 * ctx["flail"]}, "skirt": {"r": 10 * ctx["flail"]}, "body": {"z": DIE_DZ[kk]}}
+    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=KNEEL_LU)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {6: [M.ground_dust(land, size_lu=8.5, seed=47, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack := _attack_clip(),
         attack_b := _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    cl = M.check_variants(M.check_contract(cl))
+    cl = M.check_variants(M.check_contract_v2(cl))
     # W1 (item 44): the flick and the palm puff thrown up at flyers about 45 and 70 degrees (the extras sheet); the
     # wind-up and the hold are A's and B's own frames, the release and its follow-through turn
     return cl + (W1.authored_variants(attack, _attack_pose, AIM_W, 15.0)

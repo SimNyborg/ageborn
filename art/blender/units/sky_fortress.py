@@ -12,7 +12,8 @@ on the belly that swing open on a stick of bombs. Flyers are authored with the o
 steady cruise with the propellers blurring."
 
 Animation (ANIM_SPEC G8 fly, appendix B air; riders get attack_alt, ANIM_SPEC R3):
-  idle        cruising: a slow pitch and roll, all four propellers spinning, the gunners scanning
+  idle        cruising on 8 slow uneven steps (item 57 C4, C12): a small eased rise and settle, the gunner
+              and the dorsal turret scanning the sky
   walk        forward flight at the ground speed (40 x 1.25 = 50 lu/s), nose down 4 degrees, propeller blur;
               the game adds the hover bob (R8)
   attack      BOMB RUN: the bay doors swing open (the held extreme, holdLoop), a stick of four bombs drops away
@@ -21,8 +22,9 @@ Animation (ANIM_SPEC G8 fly, appendix B air; riders get attack_alt, ANIM_SPEC R3
               holdLoop), drops the stick from the bank and rolls level
   attack_alt  the waist and dorsal gunners swivel and fire (the bullets leave `muzzle`); the bomber holds its
               cruise pose
-  hit         flyer: a shudder and a drop, the pilot's eyes squeezed
-  die         D8 crash: an engine smokes, it noses over and spirals down, the tail breaks, a crash bounce
+  hit         moves.HIT_V2 heavy (C3): the airframe takes it late, a slow sag and recovery
+  die         fall.d8 (C11, C12): an engine bursts, the props wind down, a nose-low glide with a wing down
+              while the runtime drops it, a belly landing, the nose digs and the tail slams back down
 
 Art round W3 (the detail standard): the waist gunner's burst aimed down at the ground row (`attack_alt_down`,
 item 44: the target sits 22-35 degrees below the gun), damage spots and the smoke places (item 40), and the
@@ -507,6 +509,16 @@ def build(rig):
     H.pin_head(rig, (49.56, 41.03), joint="p_head", torso=("plane",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Modern vocabulary): the patch painted
+    large on the nose as nose art; the lashed foliage on the dorsal turret; the cape on the dorsal gunner, streaming
+    back"""
+    rig.mark_spot_at("token", "plane", 40.5, 28.9, 12.5, 4, "patch")
+    rig.mark_spot("crest", "dors", (30.0, -2.0, 46.0), 22.0, 7, "foliage")
+    rig.mark_spot_at("motion", "d_head", 20.0, 44.0, 22.0, 10, "cape", turn=-70, surface=False)
 
 
 def _damage_spots(rig):
@@ -538,7 +550,25 @@ def _doors(open_):
     return {"dl": {"rx": 70.0 * open_}, "dr": {"rx": -70.0 * open_}}
 
 
+IDLE_MS = [170, 150, 200, 140, 180, 135, 215, 150]   # item 57 C4/C12: slow uneven steps (1340 ms), a heavy craft
+
+
 def _idle(f):
+    # item 57 C4/C12 (a flyer's own idle: the propellers step round every step): a heavy bomber cruising on 8 slow,
+    # uneven steps with a small eased rise and settle, the roll trailing the pitch; the waist gunner swings his head
+    # across the sky and the dorsal turret tracks round after him
+    rise = [0.0, 0.55, 0.95, 1.0, 0.75, 0.35, 0.05, -0.15][f]
+    lag = [0.3, -0.1, -0.5, -0.8, -0.6, -0.1, 0.4, 0.5][f]
+    pose = merge(_prop(f), _body(z=1.0 * rise, r=0.8 * lag, rx=1.0 * lag), {
+        "w_head": {"rz": [0, 10, 20, 14, 0, -14, -20, -10][f]}, "dors": {"rz": [0, 0, 8, 16, 20, 14, 4, 0][f]}})
+    if f == 2:
+        pose = merge(pose, F.expr("blink"))
+    return pose
+
+
+# The attack's own base pose: the old idle's poses, unchanged. Item 57 moved the idle onto the v3 keys, and the
+# attack frames built on its first pose (and their anchors) must not move (REV-MOTION, motion-b45 push 1 F1).
+def _idle_v1(f):
     b = math.sin(2 * math.pi * f / 4)
     c = math.cos(2 * math.pi * f / 4)
     pose = merge(_prop(f), _body(z=1.2 * b, r=1.0 * c, rx=1.2 * b), {
@@ -620,7 +650,7 @@ def _alt(i, turn=0.0):
     c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
     mx, mz = ALT_MUZ[0] - WAIST[0], ALT_MUZ[2] - WAIST[2]
     muz = (WAIST[0] + mx * c - mz * s, ALT_MUZ[1], WAIST[2] + mx * s + mz * c)
-    pose = merge(_idle(0), {
+    pose = merge(_idle_v1(0), {
         "mz": {"x": muz[0] - BAY[0], "y": muz[1], "z": muz[2] - (BAY[2] - 2.0), "r": turn},
         "waist": {"rz": [-6, -4, -5, -6][i], "x": [0, -0.8, -0.3, 0][i], "r": turn},
         "dors": {"rz": [-10, -8, -9, -10][i], "x": [0, -0.6, -0.2, 0][i]},
@@ -639,27 +669,35 @@ def _attack_alt():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the airframe takes it late and shudders, a slow sag and recovery
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_prop(k), _body(x=-2.0 * max(a, 0), z=-4.0 * max(a, 0) + 1.5 * min(a, 0), r=6 * a, rx=4 * a,
-                                 q=[-0.05, -0.03, 0.02, -0.01, 0][k]), {"w_head": {"r": 8 * a}})
-    if k <= 1:
+                                 q=h["q"][k]), {"w_head": {"r": 8 * a}})
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-D_R = [-6, -12, -20, -30, -40, -48, -44, -46, -46, -46]
-D_RZ = [0, 6, -8, 10, -6, 4, 0, 0, 0, 0]
-D_RX = [0, 10, -14, 18, -10, 6, 0, 0, 0, 0]
-D_Z = [2, 0, -4, -9, -15, -20, -17, -19, -19, -19]
-D_X = [-2, -4, -5, -6, -7, -8, -8, -8, -8, -8]
-D_Q = [0.03, 0, 0, 0, 0, -0.12, 0.05, -0.05, -0.03, -0.06]
+# die (C11, C12; the "fall.d8" table; unlike the Gyrocopter's nose-in and the Dive Bomber's stall, C10): the runtime
+# holds the dead bomber for a beat and drops it. An engine bursts into smoke, the props wind down one by one, it
+# sags into a long nose-low glide with one wing dropping; it hits on its belly with a heavy squash, the nose digs in
+# and the tail kicks up, then the tail slams back down and the wreck lies smoking
+DIE_NAME = "fall.d8"
+#       burst  sag  glide glide  low  CRASH  dig  slam
+D_R = [-3.0, -6.0, -10.0, -12.0, -13.0, -4.0, -14.0, -2.0]
+D_RX = [0.0, 4.0, 8.0, 11.0, 12.0, 4.0, 2.0, 0.0]
+D_RZ = [0.0, 2.0, 3.0, 4.0, 4.0, 1.0, 0.0, 0.0]
+D_X = [-1.0, -2.0, -3.0, -3.0, -3.0, -2.0, 3.0, 6.0]
+D_Z = [1.0, 0.0, 0.0, 0.0, 0.0, -3.0, 1.0, -2.0]
+D_Q = [0.02, 0.0, 0.0, 0.0, 0.0, -0.14, 0.04, -0.07]
 
 
 def _die(k):
-    pose = merge(_prop(k, slow=2 if k > 3 else 1, blur=k < 4),
+    pose = merge(_prop(k, slow=[1, 1, 2, 2, 3, 0, 0, 0][k] or 99, blur=k < 3),
                  _body(x=D_X[k], z=D_Z[k], r=D_R[k], rz=D_RZ[k], rx=D_RX[k], q=D_Q[k]), {
-        "smoke": {"show": True, "s": [0.7, 0.85, 0.95, 1.0, 1.05, 1.1, 1.1, 1.15, 1.15, 1.2][k],
-                  "x": [0, -1, -2, -3, -4, -5, -6, -7, -8, -9][k]},
+        "smoke": {"show": True, "s": [0.8, 0.9, 1.0, 1.05, 1.1, 1.2, 1.25, 1.3][k],
+                  "x": [0, -1, -2, -3, -4, -5, -6, -7][k]},
     })
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
@@ -670,20 +708,30 @@ def _die(k):
     return pose
 
 
+def _die_clip():
+    ov = {5: [M.ground_dust(0.0, size_lu=17, seed=185, puffs=4, spread=1.6, soft=True)],
+          # the nose ploughs in (pose 6); none on the last pose, which the runtime holds (frozen dust)
+          6: [M.ground_dust(30.0, size_lu=9.5, seed=186, puffs=3, spread=1.2, soft=True)]}
+    path = [dict(r=r, rx=rx, rz=rz) for r, rx, rz in zip(D_R, D_RX, D_RZ)]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     alt = _attack_alt()
     aimed = AIMED.variants(RIG, alt, lambda u, t: _alt(u, turn=t), ALT_W, aims=("down",))
     cl = [
-        M.clip("idle", [_idle(f) for f in range(4)], [100, 100, 100, 100], loop=True),
+        M.idle_clip([_idle(f) for f in range(8)], "flyer_heavy", SLUG),   # the IDLE_MS table
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         _attack_clip(),
         _attack_b(),
         alt,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ] + aimed
     for v in aimed:
         AIMED.check_timing(alt, v)
     by = {c.name: c for c in cl}
-    assert by["hit"].total_ms() == 310 and by["die"].total_ms() == 695
-    return M.check_contract([by["attack"]], attack_ms=840, attack_impact_at=0.4762) and M.check_variants(cl)
+    assert by["idle"].total_ms() == sum(IDLE_MS) == 1340
+    return M.check_contract_v2([by["attack"], by["hit"], by["die"]], heavy=True, attack_ms=840,
+                               attack_impact_at=0.4762) and M.check_variants(cl)

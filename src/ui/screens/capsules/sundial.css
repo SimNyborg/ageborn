@@ -10,7 +10,7 @@
   gap: var(--ui-s3);
   flex: none;
   padding: var(--ui-s2) var(--ui-s3) var(--ui-s2) var(--ui-s2);
-  border: 1px solid rgba(226, 213, 182, 0.2);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-md);
   background:
     radial-gradient(90% 140% at 0% 50%, rgba(255, 214, 128, 0.1), transparent 60%),
@@ -18,8 +18,11 @@
   box-shadow: var(--ui-e1, 0 2px 0 rgba(0, 0, 0, 0.35));
   animation: ui-rise var(--ui-dur-small) var(--ui-ease-enter) both;
 }
+/* ready: a gold band along the top under the ink rim (item 59: a gold outline) */
 .sundial-card.is-ready {
-  border-color: rgba(255, 214, 128, 0.42);
+  box-shadow:
+    var(--ui-e1, 0 2px 0 rgba(0, 0, 0, 0.35)),
+    inset 0 3px 0 var(--ui-primary);
   background:
     radial-gradient(90% 140% at 0% 50%, rgba(255, 214, 128, 0.2), transparent 62%),
     linear-gradient(180deg, rgba(40, 46, 58, 0.94), rgba(18, 21, 28, 0.94));
@@ -88,7 +91,7 @@
   box-shadow: 0 2px 0 rgba(8, 5, 20, 0.6), 0 0 10px rgba(255, 214, 128, 0.35);
 }
 .sundial-card__gem.is-empty {
-  border-color: rgba(163, 144, 108, 0.45);
+  border-color: rgb(163, 144, 108);
   box-shadow: 0 2px 0 rgba(8, 5, 20, 0.6);
   filter: grayscale(0.85);
   opacity: 0.6;
@@ -114,6 +117,8 @@
 .sundial-card__status {
   color: var(--ui-text);
   font: 800 var(--ui-fs-title-s, 20px) / 1.15 var(--ui-font-display, inherit);
+  /* item 61: the one sentence wraps in even lines ("win or lose." never left alone) */
+  text-wrap: balance;
 }
 .sundial-card:not(.is-ready) .sundial-card__status {
   color: var(--ui-text-2);

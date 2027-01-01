@@ -10,14 +10,15 @@ throbs."
 
 Animation (ANIM_SPEC G4/G7 multi-leg scuttle at card 60 x 1.25 = 75 lu/s: a tripod gait, 8 frames in 720 ms, the
 legs by IK with planted feet):
-  idle      the sac throbs, the feelers twitch, the mandibles click, a blink
+  idle      item 57 C4: two uneven breaths, the sac throbs a beat late, the mandibles click, the feelers twitch
   walk      tripod scuttle: three legs down at a time, the body bobbing and swaying, the sac wobbling a beat late
   attack    REAR AND SPIT: rears up on the back legs with the front legs raised and the head back (the held
             extreme), then snaps forward and spits a glob (the mouth flash)
   attack_b  LOW LUNGE SPIT: crouches low with the head pulled in (the held extreme), then lunges forward along the
             ground and spits low
-  hit       a hard jolt with the legs splaying, eyes > <
-  die       D4-style flop: rolls onto its back, legs curled up, X eyes
+  hit       item 57 C3 (light table): a hard jolt with the legs splaying, eyes > <
+  die       item 57 C2 (heavy.m table): rolls over toward the viewer onto her back, rocks once, the legs curl
+            in, X eyes
 
 W4 (the detail standard): the team egg sac in segments (team-dark rings), the violet thorax's segment seams, a
 seam down the star-white back plate and round the head behind the mask; beast damage spots (scuffs on the chitin and
@@ -150,6 +151,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -182,6 +184,15 @@ def _detail(rig):
                    fill=FW.LINE_ON_VIOLET, w=0.9)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the flank of the egg sac; the crystal shards on the brow; the crystal chimes hanging from the harness behind
+    the head"""
+    rig.mark_spot_at("token", "sac", -22.0, 42.0, 8.5, 4, "stud")
+    rig.mark_spot("crest", "head", (22.0, -2.0, 52.0), 16.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", 16.0, 46.0, 18.0, 10, "chimes", turn=-40, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, beast: scuffs on the chitin and the sac, no blood; a breath puff when
     tired): the team egg sac (its largest team field, r 8), the violet thorax, the violet head; breath at the mouth."""
@@ -204,12 +215,15 @@ def _pose(p, dx=0.0, spread=0.0):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    click = [0, 14, 0, 0, 10, 0][f]
-    pose = {"hull": {"z": 1.0 * c, "r": 0.8 * lag}, "sac": {"s": 1.0 + 0.05 * lag},
-            "mand0": {"r": click}, "mand1": {"r": -click}, "head": {"r": 2 * lag}}
-    pose = merge(pose, KF.glyph("g_blink" if f == 3 else "eyes"))
+    # item 57 C4 (the idle table's two uneven breaths, moves.IDLE_V3_KEYS): the hull settles and lifts on the legs, the
+    # sac throbbing a beat late; on the second breath the mandibles click twice and the feelers twitch, a blink
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    click = [0, 0, 0, 14, 0, 10][f]
+    pose = {"hull": {"z": -1.0 * c, "r": 0.8 * sh}, "sac": {"s": 1.0 + 0.05 * lag},
+            "mand0": {"r": click}, "mand1": {"r": -click}, "head": {"r": 2 * lag},
+            "feel0": {"r": 10 * max(0.0, acc)}, "feel1": {"r": -8 * max(0.0, acc)}}
+    pose = merge(pose, KF.glyph("g_blink" if f == 1 else "eyes"))
     return _pose(pose)
 
 
@@ -291,24 +305,49 @@ def _attack_b():
 
 
 def _hit(k):
-    return _pose(merge({"hull": {"x": [-3.0, -4.0, -1.2, 0.8, 0.0][k], "r": [4.0, 6.0, 2.0, -1.0, 0.0][k]},
-                        "sparks": {"show": k == 0}, "sac": {"s": [1.06, 1.1, 1.0, 0.98, 1.0][k]}},
-                       KF.glyph("g_hurt" if k in (0, 1) else ("g_angry" if k == 2 else "eyes"))), spread=2.0 * M.HIT_AMT[k])
+    # item 57 C3 light (the hit table's amounts, no stretch): a hard jolt back with the legs splaying, the sac a beat
+    # behind
+    h = M.HIT_V2["light"]
+    a = h["amt"][k] * h["gain"]
+    lag = h["amt"][k - 1] * h["gain"] if k else 0.0
+    return _pose(merge({"hull": {"x": -3.5 * a, "r": 5.0 * a}, "sparks": {"show": k == 0},
+                        "sac": {"s": 1.0 + 0.08 * lag}},
+                       KF.glyph("g_hurt" if k in (0, 1) else ("g_angry" if k == 2 else "eyes"))), spread=2.0 * max(a, 0))
+
+
+# die (C2): the heavy.m table (the blow lands a step late, the body drops, a slow settle), her own flop: the legs
+# buckle on the struck side, she rolls over toward the viewer at most 30 degrees a step, lands on her back (contact,
+# squash, dust), rocks once and settles belly up with the legs curling in, X eyes
+DIE_NAME = "heavy.m"
+ROLL = [0.0, -15.0, -45.0, -75.0, -105.0, -135.0, -164.0, -168.0]   # (push 21: stops short of belly-up, the team shell stays in view)
+DIE_Z = [0.0, 2.0, 1.0, -3.0, -8.0, -11.0, -12.0, -12.0]
+DIE_Q = [-0.06, 0.03, 0.0, 0.0, -0.14, 0.04, -0.03, -0.02]
+DIE_DZ = [0.0, 0.0, 5.9, -9.1, -8.5, 4.5, 9.6, 9.7]      # settles each pose on the ground (measured)
+DIE_PATH = [dict(rx=r) for r in ROLL]
 
 
 def _die(k):
     t = min(1.0, k / 4.0)
-    pose = merge(M.body_about((0, 0, HULL_Z), x=-6 * t, z=[0, 4, 6, 2, -6, -10, -12, -12, -12, -12][k] if k < 10 else -12,
-                              rx=-170 * min(1.0, k / 4.0), q=[-0.06, 0.04, 0.02, 0.0, -0.12, 0.04, -0.04, 0, -0.03, -0.06][k]),
-                 {"sac": {"s": 1.0 - 0.1 * t}, "mand0": {"r": 20 * t}, "mand1": {"r": -20 * t}, "sparks": {"show": k in (0, 2)},
-                  "feel0": {"r": -30 * t}, "feel1": {"r": 30 * t}})
-    # the legs curl up toward the body as it flops over
-    curl = 1.0 * t
+    pose = merge(M.body_about((0, 0, HULL_Z), x=-6 * t, z=DIE_Z[k] + DIE_DZ[k], rx=ROLL[k], q=DIE_Q[k]),
+                 {"sac": {"s": 1.0 - 0.1 * t}, "mand0": {"r": 20 * t}, "mand1": {"r": -20 * t},
+                  "sparks": {"show": k in (0, 2)}, "feel0": {"r": -30 * t}, "feel1": {"r": 30 * t}})
+    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+    if k <= 1:
+        # struck and buckling: still on her feet (the legs solved onto the ground)
+        return _pose(merge(pose, KF.glyph(g)), spread=3.0 * k)
+    # the legs curl up toward the body as she rolls over, kicking once on the rock
+    curl = [0.0, 0.2, 0.4, 0.6, 0.8, 0.7, 1.0, 1.0][k]
     for n in LEG_X:
         pose[f"thigh_{n}"] = {"r": (30 if n.startswith("f") else -30 if n.startswith("b") else 0) * curl}
-        pose[f"shin_{n}"] = {"r": (60 if n.endswith("r") else -60) * curl * 0.0 + 70 * curl}
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+        pose[f"shin_{n}"] = {"r": 70 * curl}
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(-6.0, size_lu=12.0, seed=98, puffs=4, spread=1.8, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-6.0, path=DIE_PATH,
+                      overlays=ov)
 
 
 def clips():
@@ -322,12 +361,11 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack_b if v.name.startswith("attack_b_") else attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [150, 150, 150, 150, 150, 170], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "walker"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=800, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=800, attack_impact_at=0.5))

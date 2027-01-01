@@ -14,7 +14,9 @@ import type { AtlasData } from '../adapters/atlas';
 import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
 import { AtlasFortView, fortCrumbleStage } from '../fortViews/atlasFortView';
 import { contentFor } from '@/content/drops';
+import { artAgeOf } from '../artAge';
 import { FORT_SHEETS, FORT_VISUALS, fortSheetSource, fortSource, LEVY_SCALE, LEVY_VISUALS } from '../forts';
+import { AGE_PUPPETS } from '../puppets';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
@@ -49,8 +51,13 @@ describe('fort visuals match the content (A16.14.4)', () => {
       if (inf?.group !== 'infantry') expect(c.units[l.id]?.attacks[0]?.projectile !== undefined, l.id).toBe(inf?.group === 'ranged');
       if (inf?.group !== 'infantry') expect(c.units[l.id]?.attacks[0]?.projectile, l.id).toEqual(inf?.attacks[0]?.projectile);
       expect(inf?.rarity, l.id).toBe('common');
-      expect(inf?.age, l.id).toBe(l.age);
-      expect(c.units[l.id]?.age).toBe(l.age);
+      // listed under its art family, which is its Common's (the content age, except in the merged build)
+      if (inf) expect(artAgeOf(inf), l.id).toBe(l.age);
+      const levy = c.units[l.id];
+      if (levy) expect(artAgeOf(levy), l.id).toBe(l.age);
+      if (c === liveContent) expect(levy?.age, l.id).toBe(l.age);
+      // its placeholder body is its Common's own puppet, never the age's Infantry fallback
+      expect(AGE_PUPPETS[l.age].units.some((p) => p.id === `unit.${l.infantry}`), l.id).toBe(true);
     }
   });
 });

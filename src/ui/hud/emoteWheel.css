@@ -19,7 +19,9 @@
 }
 .hud-wheel-emotes {
   display: grid;
-  grid-template-columns: repeat(4, 44px);
+  grid-auto-columns: 44px;
+  grid-auto-flow: column;
+  justify-content: center;
   gap: 5px;
 }
 .hud-wheel .hud-emote-pick {
@@ -28,12 +30,17 @@
   animation: hud-wheel-pop 220ms var(--ui-ease-back, ease-out) both;
   transition: transform 100ms ease-out, background 100ms;
 }
-.hud-wheel .hud-emote-pick:hover {
+.hud-wheel .hud-emote-pick:hover:not(:disabled) {
   transform: scale(1.1);
   background: rgba(255, 255, 255, 0.14);
 }
-.hud-wheel .hud-emote-pick:active {
+.hud-wheel .hud-emote-pick:active:not(:disabled) {
   transform: scale(0.94);
+}
+/* cooling down after a send (item 61: the wheel still opens, for Mute) */
+.hud-wheel .hud-emote-pick:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 @keyframes hud-wheel-pop {
   from {
@@ -50,14 +57,20 @@
   height: 100%;
   object-fit: contain;
 }
-.hud-wheel-quotes {
+/* The wheel's rows are parted by an ink seam, opaque (item 59): the HUD's ink, not a see-through white line. The lines
+   (quotes first, then a live match's quick chat, at most four, item 61) sit in two columns, each at least 44 px tall. */
+.hud-wheel-lines {
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
   padding-top: 6px;
-  border-top: 2px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid var(--hud-ink, #0b0e14);
 }
 .hud-wheel .hud-quote-pick {
-  padding: 5px 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+  line-height: 1.15;
+  white-space: normal;
   border: 2px solid var(--hud-ink, #1b1330);
   border-radius: 10px 10px 10px 3px;
   background: #fff8e6;
@@ -66,7 +79,6 @@
   font-size: 13px;
   font-weight: 800;
   text-align: left;
-  white-space: nowrap;
   cursor: pointer;
   animation: hud-wheel-pop 220ms var(--ui-ease-back, ease-out) both;
   transition: transform 100ms ease-out, filter 100ms;
@@ -79,36 +91,45 @@
   opacity: 0.45;
   cursor: default;
 }
+/* Mute is a HUD option like the quick-chat pills above it (item 59): the HUD face, the ink line, the top light and
+   the lip. Muted, the face takes the red of the state and an opaque red rim inside the ink line. */
 .hud-wheel .hud-mute {
   justify-self: stretch;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 8px;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
-  color: inherit;
+  border: none;
+  border-radius: 10px;
+  background: var(--hud-face);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(8, 10, 14, 0.9),
+    0 2px 0 rgba(0, 0, 0, 0.45);
+  color: var(--hud-text, #f4efe4);
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
+  animation: hud-wheel-pop 220ms var(--ui-ease-back, ease-out) both;
+  transition: transform 100ms ease-out, filter 100ms;
+}
+.hud-wheel .hud-mute:hover {
+  filter: brightness(1.18);
+}
+.hud-wheel .hud-mute:active {
+  transform: scale(0.97);
 }
 .hud-wheel .hud-mute.is-on {
-  border-color: #ef5a4a;
-  background: rgba(239, 90, 74, 0.25);
+  background: linear-gradient(180deg, #6a2a24, #4a1c19);
+  box-shadow:
+    inset 0 0 0 2px #ef5a4a,
+    inset 0 3px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(8, 10, 14, 0.9),
+    0 2px 0 rgba(0, 0, 0, 0.45);
 }
-/* A live match's quick chat (queue item 34): short slate pills under the quotes, the same gap as quotes; the
-   lines an equipped quote already says are left out (EmoteWheel.tsx), so on phones the row is one line, 8 px
-   apart, and the wheel fits above the tray at 340 px high (review O S4). */
-.hud-wheel-chat {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: 344px;
-  padding-top: 6px;
-  border-top: 2px solid rgba(255, 255, 255, 0.12);
-}
+/* A live match's quick chat (queue item 34): slate pills after the quotes in the same two columns; the lines an
+   equipped quote already says are left out (EmoteWheel.tsx). */
 .hud-wheel .hud-chat-pick {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 11px;
   border: none;
   border-radius: var(--ui-r-pill, 999px);
@@ -121,7 +142,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 800;
-  white-space: nowrap;
+  line-height: 1.15;
   cursor: pointer;
   animation: hud-wheel-pop 220ms var(--ui-ease-back, ease-out) both;
   transition: transform 100ms ease-out, filter 100ms;
@@ -186,58 +207,71 @@
 .hud-bubble--head .emo-v {
   display: block;
 }
+/* Ada & Ivo's bubble hands over from one twin to the other at an evolve (item 55, D2-04). */
+.hud-twins-head {
+  display: grid;
+}
+.hud-twins-head > span {
+  grid-area: 1 / 1;
+  display: block;
+}
+.hud-twins-in {
+  animation: hud-twins-in var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+.hud-twins-out {
+  animation: hud-twins-out var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+@keyframes hud-twins-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+}
+@keyframes hud-twins-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+}
+.hud[data-reduce-motion='true'] :is(.hud-twins-in, .hud-twins-out) {
+  animation-duration: 150ms;
+}
 @media (prefers-reduced-motion: reduce) {
   .hud-wheel,
   .hud-wheel .hud-emote-pick,
   .hud-quote-pick,
-  .hud-chat-pick {
+  .hud-chat-pick,
+  .hud-mute {
     animation: none;
   }
 }
-.hud[data-reduce-motion='true'] :is(.hud-wheel, .hud-wheel .hud-emote-pick, .hud-quote-pick, .hud-chat-pick) {
+.hud[data-reduce-motion='true'] :is(.hud-wheel, .hud-wheel .hud-emote-pick, .hud-quote-pick, .hud-chat-pick, .hud-mute) {
   animation-name: hud-live-fade;
 }
 
-/* Phones: one row of emotes, quotes in two columns, so the wheel stays above the tray */
+/* Phones: one row of faces, the lines in two columns and Mute, every option 44 px tall, so the wheel stays above the
+   tray at 844 x 390, 800 x 360 and 667 x 375 (item 61). */
 .hud.is-compact .hud-emote-picker.hud-wheel {
   gap: 4px;
   padding: 6px;
   max-width: min(92vw, 420px);
 }
 .hud.is-compact .hud-wheel-emotes {
-  grid-template-columns: repeat(8, 34px);
   gap: 4px;
 }
-.hud.is-compact .hud-wheel .hud-emote-pick {
-  width: 34px;
-  height: 34px;
-}
-/* the drawn emotes shrink to fit the 34 px cell; a General's head keeps its size (review 2: at 0.8 it read
-   as about 27 px, too small to see the expression) and may reach a little past the cell's edge */
-.hud.is-compact .hud-wheel .hud-emote-pick:not(.is-head) > * {
-  transform: scale(0.8);
-}
-.hud.is-compact .hud-wheel-quotes {
-  grid-template-columns: 1fr 1fr;
+.hud.is-compact .hud-wheel-lines {
+  gap: 4px;
   padding-top: 4px;
 }
 .hud.is-compact .hud-wheel .hud-quote-pick {
-  padding: 3px 7px;
-  font-size: 11.5px;
-  white-space: normal;
+  padding: 3px 8px;
+  font-size: 12px;
 }
 .hud.is-compact .hud-wheel .hud-mute {
-  min-height: 32px;
   padding: 2px 6px;
   font-size: 12px;
 }
-.hud.is-compact .hud-wheel-chat {
-  gap: 8px;
-  max-width: 400px;
-  padding-top: 4px;
-}
 .hud.is-compact .hud-wheel .hud-chat-pick {
-  min-height: 34px;
   padding: 3px 10px;
   font-size: 12px;
 }

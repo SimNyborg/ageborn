@@ -14,33 +14,46 @@
  * | War Cry | the horn, tune or fanfare with its ring over two allies, who flash |
  * | Testudo | the Legion closes under shots, the shots glance off, and it opens when the dummy comes close |
  * | A formation role | two of the card (or the pair a Phalanx needs, three for a Pack) lock into their formation |
+ * | Fuse (drop 3) | a charge sticks to the age's tank, its fuse burns down and it blows; then a stunned thrower's charge fizzles |
+ * | Dive (drop 3) | a held clump under the shadow (or the dotted strip of a strafe), the plane dives to it, the bomb (the strafe) |
+ * | Hardlight Cover (drop 3) | the Cover beat, then the EMP ring: the wall flickers off, shots pass, and it comes back on |
+ * | A Heal variant (drop 3) | two hurt allies; the healer passes the one its tags skip and mends the one they fit |
+ * | Primed (drop 3) | the glint, a lone bait walks in and the cycle is spent on it; the wave behind it walks in safe |
  *
  * Every beat emits the same `SimEvent` shapes a battle does (`charged`, `glanced`, `formed`, `testudo`, ...), so the
  * stage runs them through the battle's event mapper and the signature overlay: VIEW's effects, sounds and poses, and
- * ART's clips with their fallbacks. With Reduce motion a beat shows the pose and the chip only (the stance, the charge
+ * ART's clips with their fallbacks. Drop 3's events (`fuse`, `dive`, `hardlight`, `primed`) reach the mapper the same way and
+ * show nothing until VIEW-3's cases land; a `…Tick` field of a scripted event is an offset in ms from its beat, which
+ * the stage turns into its own tick. With Reduce motion a beat shows the pose and the chip only (the stance, the charge
  * pip, the aim, the formation's band and glyph, the closed shell), with no runs, shots or knockbacks.
  *
  * Pure and deterministic over the compiled content (presentation only; nothing reaches the sim). Only content whose
  * cards carry a `signature` or a formation role (drop-1 content until the switch-on, A18.17.13) gets a beat.
  *
  * This module and `script.ts` import each other; neither uses the other's bindings at module evaluation.
+ *
+ * Drop 3's beats live in `signatureDrop3.ts` and load with their drop (R4 follow-up D14): the app calls
+ * {@link loadDrop3Beats} before the first showcase when its content carries a drop-3 card ({@link needsDrop3Beats}),
+ * so a build whose drop is below 3 never downloads them. Until they are loaded, a drop-3 card has no beat (as on
+ * content without drop 3). What `signatureDrop3.ts` takes from this module is the list it imports.
  */
-import type { AbilityDef, CardId, CompiledContent, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
+import type { AbilityDef, CardId, CompiledContent, DiveShape, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
 import { attackBeats, attackShow, ENTER_LU, flightMs, foeBeats, memberIds, memberSpot, type AttackShow, type Beat, type MoveContext, type MoveScript, type SigEvent, type TroopPlan } from './script';
+import type { Drop3Beats } from './signatureDrop3';
 
 // ---------------------------------------------------------------------------------------------
 // Actors (the values of `script.ts`'s HERO, DUMMY, SHOOTER, HELPER and ALLY; a test proves they agree)
 
-const HERO_ID = 1;
-const DUMMY_ID = 11;
+export const HERO_ID = 1;
+export const DUMMY_ID = 11;
 /** The beat's own foe: a shield troop to shatter, a shooter a raider runs past. */
 export const SIG_FOE = 12;
-const SHOOTER_ID = 15;
+export const SHOOTER_ID = 15;
 /** Formation partners (the summon's ids; no summon is on stage during this move). */
 export const PARTNER = 21;
 /** War Cry allies, and the friendly dummy a Cover troop shields (the buff powers' ids). */
 export const SIG_ALLY = 25;
-const DUMMY_CARD_ID = 'training_dummy';
+export const DUMMY_CARD_ID = 'training_dummy';
 
 /** The families with a beat of their own (A18.17.9); the UI's caption reads the same list (`keyword.ts`). */
 export const BEAT_FAMILIES: readonly SignatureFamily[] = [
@@ -62,7 +75,61 @@ export const BEAT_FAMILIES: readonly SignatureFamily[] = [
   'rampage',
   'spotting',
   'firingLine',
+  // drop 3 (A18.17.18)
+  'fuse',
+  'dive',
 ];
+
+/**
+ * The families a flyer's beat can stage (drop 3): the dive, and a drone's Heal variant. Every other flyer has none
+ * (the UI's `signatureParts` reads the same list).
+ */
+export const AIR_BEAT_FAMILIES: readonly SignatureFamily[] = ['dive', 'heal'];
+
+/** The cycles a primed card's own beat spends on a bait (drop 3), when its family has no beat of its own. */
+export const PRIMED_ABILITIES: readonly AbilityDef['kind'][] = ['emp', 'timeStop', 'dive'];
+
+// ---------------------------------------------------------------------------------------------
+// Drop 3, loaded with its drop
+
+let drop3: Drop3Beats | null = null;
+
+/** Installs drop 3's beats (`loadDrop3Beats` calls it once the chunk has loaded; dev pages and tests may call it directly). */
+export function installDrop3Beats(beats: Drop3Beats): void {
+  drop3 = beats;
+}
+
+/** True once drop 3's beats are loaded. */
+export function drop3BeatsLoaded(): boolean {
+  return drop3 !== null;
+}
+
+/** Loads drop 3's beats (a dynamic import, once); resolves when a drop-3 card's showcase can stage its beat. */
+export async function loadDrop3Beats(): Promise<void> {
+  if (drop3) return;
+  const m = await import('./signatureDrop3');
+  installDrop3Beats(m.DROP3_BEATS);
+}
+
+/** The families whose beat is drop 3's own (the Heal variants and the primed bait come by their signature's fields). */
+const DROP3_FAMILIES: readonly SignatureFamily[] = ['fuse', 'dive'];
+
+/**
+ * True when a content needs drop 3's beats: a card with a drop-3 family, a Heal variant or a primed signature, or a
+ * hardlight Cover. Errs on the side of loading (a field the beats then pass over costs only the download).
+ */
+export function needsDrop3Beats(content: Pick<CompiledContent, 'units'>): boolean {
+  return Object.values(content.units).some((u) => {
+    const sig = u.signature;
+    if (sig && (DROP3_FAMILIES.includes(sig.family) || sig.primed === true || sig.variant !== undefined)) return true;
+    return u.abilities.some((a) => a.kind === 'cover' && a.hardlight === true);
+  });
+}
+
+function d3(): Drop3Beats {
+  if (!drop3) throw new Error('signature: a drop-3 beat ran before loadDrop3Beats');
+  return drop3;
+}
 
 /** The link formations each role joins, first first (A18.17.5, the content's `FORMATIONS_OF_ROLE`). */
 const ROLE_FORMATIONS: Readonly<Record<FormationRole, readonly FormationKind[]>> = {
@@ -87,7 +154,7 @@ export interface SigShot {
 
 export type SigBeat =
   | { k: 'momentum'; knockback: number; chargeSpeedBp: number }
-  | { k: 'cover'; shot: SigShot | null; behindLu: number }
+  | { k: 'cover'; shot: SigShot | null; behindLu: number; hardlight: SigHardlight | null }
   | { k: 'hardened' }
   | { k: 'shatter'; target: CardId | null }
   | { k: 'shove'; every: number; knockback: number }
@@ -103,7 +170,18 @@ export type SigBeat =
   | { k: 'overrun'; foe: CardId | null }
   | { k: 'rampage'; foe: CardId | null; stacks: number }
   | { k: 'spotting'; gun: SigTroop | null }
-  | { k: 'firingLine' };
+  | { k: 'firingLine' }
+  // drop 3 (A18.17.18)
+  | { k: 'fuse'; delayMs: number; tank: SigTroop | null }
+  | { k: 'dive'; shape: DiveShape; halfLu: number; telegraphMs: number; dmgType: DmgType; primed: boolean }
+  | { k: 'healVariant'; variant: string; fits: CardId | null; other: CardId | null; pulseMs: number }
+  | { k: 'primed'; ability: 'emp' | 'timeStop' | 'dive'; status: StatusApply | null };
+
+/** A hardlight wall's EMP scene (drop 3): the age's EMP troop with the switch, and how long the wall stays off (shown). */
+export interface SigHardlight {
+  emp: CardId;
+  offMs: number;
+}
 
 /** Another troop a beat brings on (drop 2: the gun that fires on a Spotting mark, the charger a Square meets). */
 export interface SigTroop {
@@ -133,7 +211,7 @@ export interface SigShow {
   beat: SigBeat | null;
   formation: SigFormationShow | null;
   /** The caption's parts, in order: the family (when it has a beat), then the formation. */
-  parts: readonly ({ family: SignatureFamily } | { formation: FormationKind })[];
+  parts: readonly ({ family: SignatureFamily; variant?: string } | { formation: FormationKind })[];
   /** Cards the beat draws besides the hero and the dummy (the stage leases their sheets with the plan). */
   cards: CardId[];
   /** The world span the beat needs (lu), for the stage's framing while it plays. */
@@ -142,13 +220,13 @@ export interface SigShow {
 
 type Ability<K extends AbilityDef['kind']> = Extract<AbilityDef, { kind: K }>;
 
-function abilityOf<K extends AbilityDef['kind']>(def: UnitDef, kind: K): Ability<K> | undefined {
+export function abilityOf<K extends AbilityDef['kind']>(def: UnitDef, kind: K): Ability<K> | undefined {
   for (const a of def.abilities) if (a.kind === kind) return a as Ability<K>;
   return undefined;
 }
 
 /** The troops a player can field in an age, in the content's order. */
-function ageTroops(content: CompiledContent, age: string): UnitDef[] {
+export function ageTroops(content: CompiledContent, age: string): UnitDef[] {
   return Object.values(content.units).filter((u) => u.age === age && !u.hidden && !u.summon && !u.levy && !u.fort && u.released !== false);
 }
 
@@ -178,7 +256,7 @@ function smallFoe(content: CompiledContent, age: string, not: CardId): CardId | 
 }
 
 /** Another troop as a beat shows it: its body, its pace (at the charge for a charger) and its first attack. */
-function sigTroop(content: CompiledContent, u: UnitDef, charging: boolean): SigTroop {
+export function sigTroop(content: CompiledContent, u: UnitDef, charging: boolean): SigTroop {
   const march = Math.max(30, Math.round((u.speed * (content.economy.marchSpeedBp ?? 10000)) / 10000));
   const run = charging ? Math.round((march * (10000 + (abilityOf(u, 'firstHitBonus')?.chargeSpeedBp ?? 5000))) / 10000) : march;
   const a0 = u.attacks[0];
@@ -234,7 +312,7 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
     }
     case 'cover': {
       const c = abilityOf(def, 'cover');
-      return { k: 'cover', shot: straightShot(content, def.age, c?.stops ?? null), behindLu: c?.behindLu ?? 60 };
+      return { k: 'cover', shot: straightShot(content, def.age, c?.stops ?? null), behindLu: c?.behindLu ?? 60, hardlight: c?.hardlight && drop3 ? drop3.hardlightShow(content, def) : null };
     }
     case 'hardened':
       return { k: 'hardened' };
@@ -295,6 +373,9 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
     }
     case 'firingLine':
       return a0 ? { k: 'firingLine' } : null;
+    case 'fuse':
+    case 'dive':
+      return drop3 ? drop3.familyBeat(content, def, family) : null;
     default:
       return null;
   }
@@ -305,12 +386,14 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
  * role (every live card). `p` is the plan so far (its layout and members).
  */
 export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<TroopPlan, 'layout' | 'members' | 'sizeLu' | 'air'>): SigShow | null {
-  if (p.air) return null;
   const family = def.signature?.family ?? null;
-  const beat = family ? familyBeat(content, def, family) : null;
-  const formation = formationShow(content, def, p.members);
+  // a flyer stages only a dive or a drone's Heal variant (drop 3), and never a formation
+  if (p.air && !(family && AIR_BEAT_FAMILIES.includes(family))) return null;
+  const beat = family ? (BEAT_FAMILIES.includes(family) ? familyBeat(content, def, family) : (drop3?.variantBeat(content, def, family) ?? null)) : null;
+  const formation = p.air ? null : formationShow(content, def, p.members);
   if (!beat && !formation) return null;
-  const parts: SigShow['parts'] = [...(beat && family ? [{ family }] : []), ...(formation ? [{ formation: formation.kind }] : [])];
+  const variant = beat?.k === 'healVariant' ? beat.variant : undefined;
+  const parts: SigShow['parts'] = [...(beat && family ? [variant ? { family, variant } : { family }] : []), ...(formation ? [{ formation: formation.kind }] : [])];
   const cards = new Set<CardId>();
   if (formation && formation.partners > 0) cards.add(formation.partner);
   if (beat?.k === 'shatter' && beat.target) cards.add(beat.target);
@@ -319,6 +402,9 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if ((beat?.k === 'overrun' || beat?.k === 'rampage') && beat.foe) cards.add(beat.foe);
   if (beat?.k === 'spotting' && beat.gun) cards.add(beat.gun.card);
   if (formation?.charger) cards.add(formation.charger.card);
+  if (beat?.k === 'fuse' && beat.tank) cards.add(beat.tank.card);
+  if (beat?.k === 'cover' && beat.hardlight?.emp) cards.add(beat.hardlight.emp);
+  if (beat?.k === 'healVariant') for (const c of [beat.fits, beat.other]) if (c) cards.add(c);
   cards.delete(def.id);
   const L = p.layout;
   // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up is
@@ -340,6 +426,9 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'overrun') minX = L.heroX - OVERRUN_RUN_LU - p.sizeLu * 0.5;
   if (beat?.k === 'spotting' && beat.gun) minX = gunX(p) - beat.gun.sizeLu * 0.6;
   if (beat?.k === 'firingLine') minX = L.heroX - PARTNER_GAP_LU - p.sizeLu * 0.6;
+  // drop 3: a tank stands a little further right, a clump spreads about the dummy's spot, the bait's wave behind it
+  const d3MaxX = beat && drop3 ? drop3.maxX(L, beat) : null;
+  if (d3MaxX !== null) maxX = d3MaxX;
   if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.6);
   return { family: beat ? family : null, beat, formation, parts, cards: [...cards], extent: { minX: Math.round(minX), maxX: Math.round(maxX) } };
 }
@@ -348,7 +437,7 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
 // The beats
 
 /** How far behind its shield the friendly dummy stands (inside the 60 lu a lone shield covers). */
-const COVER_BEHIND_LU = 22;
+export const COVER_BEHIND_LU = 22;
 /** Where the dummy waits while a shell closes, right of its spot (lu). */
 const SHELL_CLEAR_LU = 34;
 /** A formation partner stands this far from the hero (inside the 48 lu link; close, so the stage stays tight). */
@@ -359,11 +448,11 @@ const CHARGE_SHOW_LU = 30;
 const RAID_SHOOTER_DX = 10;
 const RAID_PAST_LU = 18;
 /** Reduce motion holds each pose this long, ms. */
-const HOLD_MS = 1700;
+export const HOLD_MS = 1700;
 /** A vanished actor is gone this long after its fade starts (the stage's 260 ms, and a frame). */
-const VANISH_GAP_MS = 300;
+export const VANISH_GAP_MS = 300;
 
-const ev = (e: string, body: Record<string, unknown>): SigEvent => ({ e, ...body });
+export const ev = (e: string, body: Record<string, unknown>): SigEvent => ({ e, ...body });
 
 /** Where a charger starts its run-up on the stage, far enough back to build it, in view right of the card (lu). */
 const RUN_LU = 76;
@@ -407,7 +496,8 @@ function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce
     case 'momentum':
       return momentum(p, b, beats, t0, reduce, wedge);
     case 'cover':
-      return reduce ? t0 + HOLD_MS : cover(p, b, beats, t0);
+      if (reduce) return b.hardlight ? d3().hardlightHold(b.hardlight, beats, t0) : t0 + HOLD_MS;
+      return cover(p, b, beats, t0);
     case 'hardened':
       return reduce ? t0 + HOLD_MS : hardened(p, beats, t0);
     case 'shatter':
@@ -438,15 +528,23 @@ function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce
       return spotting(p, b, beats, t0, reduce);
     case 'firingLine':
       return firingLine(p, beats, t0, reduce, keepLine);
+    case 'fuse':
+      return d3().fuse(p, b, beats, t0, reduce);
+    case 'dive':
+      return d3().dive(p, b, beats, t0, reduce);
+    case 'healVariant':
+      return d3().healVariant(p, b, beats, t0, reduce);
+    case 'primed':
+      return d3().primedBait(p, b, beats, t0, reduce);
   }
 }
 
-function dist(p: TroopPlan): number {
+export function dist(p: TroopPlan): number {
   return Math.abs(p.layout.dummyX - p.layout.heroX);
 }
 
 /** The training dummy leaves (a fade) and another marches in from beyond the right edge to `x`; returns its arrival. */
-function dummyBack(p: TroopPlan, beats: Beat[], at: number, x: number = p.layout.dummyX, speed = 62): number {
+export function dummyBack(p: TroopPlan, beats: Beat[], at: number, x: number = p.layout.dummyX, speed = 62): number {
   beats.push({ at, k: 'spawn', id: DUMMY_ID, card: DUMMY_CARD_ID, side: 1, x: x + ENTER_LU, pop: false });
   beats.push({ at: at + 60, k: 'walk', id: DUMMY_ID, toX: x, speed });
   return at + 60 + flightMs(ENTER_LU, speed);
@@ -539,7 +637,7 @@ function cover(p: TroopPlan, b: Extract<SigBeat, { k: 'cover' }>, beats: Beat[],
     beats.push({ at: at + travel, k: 'hit', target: HERO_ID, source: SHOOTER_ID, card: shot.card, dmgType: shot.dmgType, heavy: false, by: 'unit', glance: { by: HERO_ID, kind: 'cover', ...(i > 0 ? { covered: SIG_ALLY } : {}) } });
     last = at + travel;
   }
-  const end = last + 650;
+  const end = b.hardlight ? d3().hardlightScene(p, shot, b.hardlight, beats, last + 450) : last + 650;
   beats.push({ at: end, k: 'vanish', id: SIG_ALLY });
   return dummyBack(p, beats, end) + 250;
 }

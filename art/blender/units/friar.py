@@ -7,7 +7,8 @@ and wooden sandals. He hugs a prayer book with a gold clasp in the far arm and c
 leather sling in the near hand.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    reads his tiny book, nodding along (the head dips to the page), blink
+  idle    moves.idle_v3 (item 57 C4): reads his tiny book, nodding along on the first breath; on the second he
+          lifts it to his nose to peer at a line and chuckles (the belly jiggles)
   walk    walk v3 brisk waddle at ground speed (ANIM_SPEC G2): the habit hem kicks with the
           knees so the sandals show, side sway, the belly bouncing, the sling swinging late
   attack_b  OVERHAND SLING: whirls the sling up and cocks it back over his head (the held
@@ -17,8 +18,10 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           underhand pendulum swing (a low ring smear) and a little hop that bumps the belly
           forward as the stone is lobbed high off the front; he lands, squashes, and plucks a
           new stone from his belt. The stone leaves `muzzle` (the pouch) on the lob frame.
-  hit     light: head back, eyes squeezed, the belly jiggles
-  die     D3 dizzy sit: spins, sits down hard, legs out, the book in his lap, spiral eyes
+  hit     moves.hit_v2 medium (C3, a stout man): knocked back, the belly jiggles, the sling jumps
+  die     deaths_v3 "d3.rock" (C9, C10): totters back and sits down hard, rolls back onto his shoulders with the
+          sandals in the air (the round body rocks), rocks forward again and settles reclined, hugging the book
+  attack, attack_b  the sling beat (C5, moves.attack_ms("sling")) inside the same total, impact and hold loop
 
 Detail standard (art round W2, Track MEDIEVAL): the habit in two tones (team-dark pleats round the bell skirt, wide
 team-dark cuffs on the sleeves), the paw whole on the belly, folds in the parchment cowl. Aimed at flyers (queue item 44): A and B up about 45 and 70 degrees, hand-posed like W1's slingers
@@ -32,7 +35,9 @@ elbows, and the rope belt knotted along its length.
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as C
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
@@ -204,6 +209,7 @@ def build(rig):
     H.pin_head(rig, (2.23, 48.01))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _dashes(pts, dash=1.3, gap=0.9):
@@ -250,6 +256,15 @@ def _belly_wear(rig, bface):
     _darn(rig, "torso", bface, [(-9.6, 26.0), (-5.2, 25.6), (-5.0, 30.4), (-9.2, 30.6)])
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his habit, the bear paw on his tonsured crown (the company's chaplain wears its crest bareheaded)
+    and the mantling from the back of his ring of hair."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
+    rig.mark_spot("crest", "head", (1.0, -2.0, 61.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "head", -11.0, 54.0, 22.0, 10, "mantling", turn=-50, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin): the habit's bell skirt (its largest
     team field the arms leave clear, r 7.5), the habit's back behind the sling arm, the near sleeve, the cowl, a strip
@@ -274,16 +289,35 @@ STANCE = merge(BOOK_ARM, slinger(-80, -60, -95), {"torso": {"r": 2}})
 
 
 def _idle(f):
-    # reads the tiny book: lifts it (1-3), the head dips to the page and nods, blink on 5
-    read = [0.2, 0.7, 1.0, 1.0, 0.6, 0.2][f]
-    nod = [0, 0, 1, -0.5, 0.8, 0][f]
+    # item 57 C4 (moves.idle_v3): reads the tiny book through the first breath (the head dips to the page and nods);
+    # on the second he lifts it to his nose to peer at a line (key 4) and chuckles at it (key 5, the belly jiggles)
+    read = [0.3, 0.6, 0.8, 0.6, 0.4, 0.5][f]
+    peer = [0.0, 0.0, 0.0, 0.3, 1.0, 0.6][f]
+    nod = [0.0, 0.6, 1.0, 0.2, -0.4, 0.3][f]
 
     def extra(ctx):
-        return merge(B.arm("l", -70 + 25 * read, 40 + 35 * read), {
-            "head": {"r": -8 * read - 4 * nod}, "sling": {"r": 8 * ctx["lag"]},
-            "arm_r": {"r": 3 * ctx["lag"]}, "brow": {"z": 0.5 * read}})
+        lift = read + 0.5 * peer
+        return merge(B.arm("l", -70 + 25 * lift, 40 + 35 * lift), {
+            "head": {"r": -7 * read - 4 * nod + 6 * peer}, "sling": {"r": 6 * ctx["c"]},
+            "arm_r": {"r": 3 * ctx["c"]}, "brow": {"z": 0.4 * read + 0.6 * peer},
+            "body": squash(-0.03 * (1.0 if f == 5 else 0.0)), "skirt": {"r": 2 * ctx["sh"]}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    return M.idle_v2(f, base, frames=6, chest=0.045, extra=extra, blink=5, face_blink=F.expr("blink"))
+    pose = M.idle_v3(f, base, chest=0.045, extra=extra, blink=1, face_blink=F.expr("blink"))
+    if f == 5:
+        pose = merge(pose, F.expr("squeeze"))
+    return pose
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera; here he looks up from the
+# book, held open at his chest (his idle lifts it to his nose), with his eyes open: the happy shut arcs of his battle
+# face read as a closed face on a card
+PORTRAIT_HEAD = {"lid": 0.18, "smile_lid": 0.5}
+
+
+def still_pose(pose, head):
+    pose = merge({k: v for k, v in pose.items() if k not in ("arm_l", "fore_l")}, B.arm("l", -62, 52))
+    pose[head] = dict(pose.get(head, {}), r=pose.get(head, {}).get("r", 0.0) + 4.0)
+    return pose
 
 
 # -- walk v3: G2 brisk waddle at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 70 ms ------------
@@ -385,9 +419,10 @@ def _attack_clip():
     }
     # the sim wind-up is 2.07x the authored 290 ms: the sling sways between the back swing and the
     # held extreme while he waits (holdLoop, ANIM_SPEC 2.2 rule 8)
-    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.SMALL_MELEE_MS,
+    # item 57 C5: the sling beat (moves.attack_ms("sling")) inside the same total, impact and hold
+    return M.clip("attack", [_attack_pose(f) for f in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov,
-                  extra={"holdStep": 3, "holdLoop": [2, 3]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[2, 3]))
 
 
 # -- attack B: overhand sling (ANIM_SPEC appendix B) -------------------------------------------
@@ -445,36 +480,56 @@ def _attack_b():
         7: [{"kind": "dust", "ground": (6.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 43, "spread": 0.8}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("sling"),
                   impact=M.SMALL_MELEE_IMPACT, smear=4, overlays=ov, reuse=reuse,
-                  extra={"holdStep": 3, "holdLoop": [2, 3]})
+                  extra=M.attack_timing("sling", holdStep=3, holdLoop=[2, 3]))
 
 
 def _hit(k):
+    # item 57 C3 medium: knocked back and down, the belly jiggles, the sling jumps, the habit swings
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "arm_r": {"r": 26 * a}, "sling": {"r": -20 * a}, "arm_l": {"r": 12 * a},
-                "brow": {"z": 1.4 * max(a, 0)}, "skirt": {"r": -6 * a}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+        # medium mass (a stout man; the light snap leaned him out past the sheet's +2% budget), his own arms
+        return {"sling": {"r": -20 * a}, "skirt": {"r": -6 * a}, "body": squash(-0.03 * max(a, 0.0)),
+                "arm_r": {"r": -6 * a}, "arm_l": {"r": 8 * a}, "fore_l": {"r": 6 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, mass="medium", arms=False, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.rock", the round body's sit: he sits down hard, rolls back onto his shoulders with the
+# sandals in the air, rocks forward again and settles reclined on his elbows, the book still hugged to his chest
+DIE_NAME = "d3.rock"
+DIE_CZ = 24.0
+# R5 review: the rolled-back poses ride the path's lift (a share of the height) and left his last frame 3 lu above
+# the feet line; drop the roll-back and the settle by that much so the body rests on the ground (opt-in `over`)
+DIE_DROP_LU = 3.0
+DIE_OVER = {k: {"z": D3.V3[DIE_NAME]["poses"][k]["z"] - DIE_DROP_LU / HEIGHT_LU} for k in (4, 5, 6, 7)}
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=24.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "arm_r": {"r": 80 * flail}, "sling": {"r": 50 * flail},
-        "arm_l": {"r": 60 * flail}, "fore_l": {"r": 30 * t},
-        "skirt": {"sz": 1.0 - 0.5 * t, "sx": 1.0 + 0.15 * t},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        sit = ctx["sit"]
+        # rolled back, he hugs his knees up (the legs out straight widened the sheet past the +2% budget)
+        roll = max(0.0, D3.V3[DIE_NAME]["poses"][kk]["r"] - 10.0) / 52.0
+        tuck = {"thigh_r": {"r": 50.0 * roll}, "shin_r": {"r": -70.0 * roll},
+                "thigh_l": {"r": 50.0 * roll}, "shin_l": {"r": -70.0 * roll}}
+        return merge(tuck, B.arm("l", -70 + 40 * sit, 40 + 50 * sit), {
+            "sling": {"r": 50 * ctx["flail"]}, "skirt": {"sz": 1.0 - 0.3 * sit, "sx": 1.0 + 0.12 * sit}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_l", "fore_l", "hand_l")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_l", "fore_l"),
+                    over=DIE_OVER,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.6}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU, over=DIE_OVER)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=91, puffs=3, spread=1.2, soft=True)]}
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                    over=DIE_OVER)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():
@@ -489,12 +544,11 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ] + aimed_a + aimed_b
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

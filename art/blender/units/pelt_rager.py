@@ -8,7 +8,8 @@ paint bands on his arms, a team pelt kilt and team shin wraps, and a knobbly sho
 "A viewer expects it to flail both clubs like a windmill and to swagger."
 
 Animation (ANIM_SPEC G1 swagger, appendix B clubs; distinct from the Bonker's single club):
-  idle      huffs and rolls his shoulders, knocks the clubs together, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven, huffing breaths; on the second he rolls his shoulders and knocks
+            the clubs together, blink
   walk      walk v3 bounce jog with a swagger (card 70 x 1.25 = 87.5 lu/s): a club on each
             shoulder, the hips rolling
   attack    WINDMILL FLURRY: both arms wind up, the near club comes down, then the far club (the
@@ -16,7 +17,10 @@ Animation (ANIM_SPEC G1 swagger, appendix B clubs; distinct from the Bonker's si
   attack_b  DOUBLE RAM: crouches with both clubs drawn back at the hips, then rams both forward
             together in a lunge
   attack_c  TORNADO SPIN: a full turn with both clubs out level (a ring), ending in a backhand hit
-  hit       light;  die  D1 fling and spin, a club flies off, X eyes
+  hit       moves.hit_v2 light (C3)
+  die       D1 v2 "trip" (C1, C10): still charging, he stumbles, the arms windmill, and he dives face first, the near
+            club flying on ahead (C7); the legs kick up on the bounce
+  ready     (C6) hunched behind both clubs, held crossed low in front, rocking and huffing on bent knees
 """
 from ageborn_art import colors as CC
 from ageborn_art import face as F
@@ -203,13 +207,16 @@ def stance():
 
 
 def _idle(f):
-    k = [0.0, 0.3, 0.7, 1.0, 0.5, 0.0, 0.0, 0.0][f]
+    # item 57 C4: huffing breaths; on the second he rolls his shoulders up (key 3) and knocks the clubs together
+    # (key 4), the cloak swinging a key late
+    k = [0.0, 0.0, 0.2, 1.0, 0.6, 0.1][f]
+    lag = [0.0, 0.0, 0.0, 0.3, -0.4, 1.0][f]
 
     def extra(ctx):
         return merge(near(-30 + 10 * k, 30 + 20 * k, 70 + 20 * k), far(-40 + 10 * k, 20 + 26 * k, 60 + 30 * k),
-                     {"cloak": {"r": 4 * ctx["lag"]}})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "club_r", "arm_l", "fore_l", "club_l"), extra=extra,
-                     face_blink=F.expr("blink"), blink=6)
+                     {"cloak": {"r": 4 * lag}})
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "club_r", "arm_l", "fore_l", "club_l"), extra=extra,
+                     face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -343,32 +350,68 @@ def _attack_c():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"club_r": {"r": 14 * a}, "club_l": {"r": 20 * a}, "cloak": {"r": 10 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"club_r": {"r": 12 * a}, "club_l": {"r": 16 * a},
+                                                  "cloak": {"r": 10 * a}})
 
 
-LOOSE = [None, (10, 0, 70, 50), (8, 0, 92, 170), (10, 0, 98, 300), (14, 0, 84, 420),
-         (18, 0, 56, 530), (21, 0, 28, 610), (23, 0, 9, 630), (24, 0, 11, 632), (24, 0, 9, 630)]
+# die (C1, C10): D1 v2 "trip". Even dying he is still coming on: he stumbles, the arms windmill, and he dives face
+# first, the near club flying on ahead of him in one arc (C7); the legs kick up on the bounce. The age's only death that
+# goes forward onto the face
+DIE_NAME = "d1.trip"
+DIE_CZ, DIE_LIE = 27.0, 10.0
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+CLUB_FALL = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(27.0, 49.5), v0=(75.0, 5.0), floor_z=4.4, r0=-15.0,
+                        spin_dps=-430.0, g=1900.0, bounce=0.2, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    def extra(kk, flail):
-        out = {"club_l": {"r": 40 * flail}}
-        if LOOSE[kk] is not None:
-            x, y, z, r = LOOSE[kk]
-            out["club_r"] = {"hide": True}
-            out["loose"] = {"show": True, "x": x, "z": z, "r": r}
+    def extra(kk, ctx):
+        out = {"club_l": {"r": 30 * ctx["flail"]}, "cloak": {"r": 12 * ctx["flail"]}}
+        if CLUB_FALL[kk] is not None:
+            x, z, r = CLUB_FALL[kk]
+            out.update({"club_r": {"hide": True}, "loose": {"show": True, "x": x, "z": z, "r": r}})
         return out
-    return K.die_d1(k, stance(), HEIGHT_LU, extra=extra)
+    return K.die_d1v2(k, "trip", stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("trip", DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.5, seed=45, puffs=3, spread=1.2, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): hunched behind both clubs, held crossed low in front (they meet the foe's weapon, not its face), he rocks
+# on bent knees and huffs, the clubs ticking against each other on each bob
+def _ready(f):
+    def extra(ctx):
+        return merge(near(-48 + 5 * ctx["lift"], 20 + 6 * ctx["lift"], 40 + 6 * ctx["lift"]),
+                     far(-52 - 4 * ctx["lift"], 24, 46 - 6 * ctx["lift"]),
+                     {"cloak": {"r": -5 * ctx["rock"]}})
+    guard = merge(K.strip(stance(), "arm_r", "fore_r", "club_r", "arm_l", "fore_l", "club_l"),
+                  {"torso": {"r": -10}, "head": {"r": 8}, "thigh_r": {"r": 18}, "shin_r": {"r": -18},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -12}, "hips": {"z": -1.8}},
+                  F.expr("grit"), {"brow": {"z": -1.0}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
+
+
+# -- the card still (item 55 audit 2, art-2): render_portraits turns him to the camera, and the rig lint found the face
+# behind his weapon there: the near club comes down from in front of his face to beside it
+STILL_ARMS = {"arm_r": {"r": -12}, "fore_r": {"r": -40}}
+
+
+def still_pose(pose, head):
+    return merge(pose, STILL_ARMS)

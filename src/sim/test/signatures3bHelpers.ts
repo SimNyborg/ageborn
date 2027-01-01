@@ -137,3 +137,19 @@ export function facing(sim: Sim, from: number, card: string, gapLu: number): num
   const half = (ctx.rules.units[card]?.half ?? 0) / 1000;
   return 2000 - (u.x / 1000 + unitRules(ctx, u).half / 1000 + gapLu + half);
 }
+
+/** A Dive Bomber's (bomb) or a Strafer's (strafe) dive on fixture numbers (A18.17.18; the search is SIM-A3's). */
+export const dive = (shape: 'bomb' | 'strafe'): AbilityDef => ({
+  kind: 'dive',
+  everyMs: shape === 'bomb' ? 6000 : 8000,
+  searchLu: shape === 'bomb' ? 300 : 200,
+  minTargets: 2,
+  telegraphMs: 2000,
+  shape,
+  halfLu: shape === 'bomb' ? 50 : 60,
+  damage: shape === 'bomb' ? 170 : 70,
+  dmgType: shape === 'bomb' ? 'blast' : 'laser',
+  maxTargets: shape === 'bomb' ? 6 : 4,
+  sideLockoutMs: 2000,
+  ...(shape === 'bomb' ? { escortLu: 60 } : {}),
+});

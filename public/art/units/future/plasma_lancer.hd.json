@@ -2,18 +2,18 @@
  "frames": {
   "plasma_lancer_idle_00": {
    "frame": {
-    "x": 779,
-    "y": 190,
-    "w": 107,
-    "h": 182
+    "x": 448,
+    "y": 2,
+    "w": 108,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 246,
-    "y": 248,
-    "w": 107,
-    "h": 182
+    "y": 247,
+    "w": 108,
+    "h": 186
    },
    "sourceSize": {
     "w": 616,
@@ -26,15 +26,15 @@
   },
   "plasma_lancer_idle_00_team": {
    "frame": {
-    "x": 2332,
-    "y": 169,
+    "x": 1837,
+    "y": 507,
     "w": 94,
     "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
+    "x": 249,
     "y": 248,
     "w": 94,
     "h": 161
@@ -50,18 +50,18 @@
   },
   "plasma_lancer_idle_01": {
    "frame": {
-    "x": 669,
-    "y": 191,
-    "w": 106,
-    "h": 185
+    "x": 219,
+    "y": 197,
+    "w": 105,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 246,
-    "w": 106,
-    "h": 185
+    "x": 247,
+    "y": 242,
+    "w": 105,
+    "h": 189
    },
    "sourceSize": {
     "w": 616,
@@ -74,18 +74,18 @@
   },
   "plasma_lancer_idle_01_team": {
    "frame": {
-    "x": 2235,
-    "y": 169,
-    "w": 93,
-    "h": 163
+    "x": 1620,
+    "y": 2,
+    "w": 92,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 252,
-    "y": 246,
-    "w": 93,
-    "h": 163
+    "x": 251,
+    "y": 241,
+    "w": 92,
+    "h": 166
    },
    "sourceSize": {
     "w": 616,
@@ -98,18 +98,18 @@
   },
   "plasma_lancer_idle_02": {
    "frame": {
-    "x": 2,
+    "x": 123,
     "y": 2,
-    "w": 105,
-    "h": 201
+    "w": 103,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 230,
-    "w": 105,
-    "h": 201
+    "x": 248,
+    "y": 238,
+    "w": 103,
+    "h": 191
    },
    "sourceSize": {
     "w": 616,
@@ -122,18 +122,18 @@
   },
   "plasma_lancer_idle_02_team": {
    "frame": {
-    "x": 1999,
-    "y": 2,
-    "w": 89,
-    "h": 168
+    "x": 1417,
+    "y": 177,
+    "w": 88,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 254,
-    "y": 240,
-    "w": 89,
-    "h": 168
+    "x": 253,
+    "y": 234,
+    "w": 88,
+    "h": 171
    },
    "sourceSize": {
     "w": 616,
@@ -146,17 +146,17 @@
   },
   "plasma_lancer_idle_03": {
    "frame": {
-    "x": 220,
+    "x": 230,
     "y": 2,
-    "w": 104,
+    "w": 106,
     "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
+    "x": 249,
     "y": 243,
-    "w": 104,
+    "w": 106,
     "h": 188
    },
    "sourceSize": {
@@ -170,18 +170,18 @@
   },
   "plasma_lancer_idle_03_team": {
    "frame": {
-    "x": 1906,
+    "x": 1810,
     "y": 2,
-    "w": 89,
-    "h": 171
+    "w": 90,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 255,
-    "y": 237,
-    "w": 89,
-    "h": 171
+    "x": 254,
+    "y": 243,
+    "w": 90,
+    "h": 164
    },
    "sourceSize": {
     "w": 616,
@@ -194,18 +194,18 @@
   },
   "plasma_lancer_idle_04": {
    "frame": {
-    "x": 442,
-    "y": 193,
-    "w": 103,
-    "h": 187
+    "x": 2,
+    "y": 2,
+    "w": 117,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 249,
-    "y": 244,
-    "w": 103,
-    "h": 187
+    "x": 251,
+    "y": 234,
+    "w": 117,
+    "h": 195
    },
    "sourceSize": {
     "w": 616,
@@ -218,16 +218,16 @@
   },
   "plasma_lancer_idle_04_team": {
    "frame": {
-    "x": 1119,
-    "y": 368,
+    "x": 584,
+    "y": 564,
     "w": 89,
     "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 253,
-    "y": 238,
+    "x": 257,
+    "y": 235,
     "w": 89,
     "h": 170
    },
@@ -242,18 +242,18 @@
   },
   "plasma_lancer_idle_05": {
    "frame": {
-    "x": 111,
-    "y": 2,
-    "w": 105,
-    "h": 192
+    "x": 2,
+    "y": 201,
+    "w": 106,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
-    "y": 238,
-    "w": 105,
-    "h": 192
+    "x": 249,
+    "y": 237,
+    "w": 106,
+    "h": 195
    },
    "sourceSize": {
     "w": 616,
@@ -266,18 +266,18 @@
   },
   "plasma_lancer_idle_05_team": {
    "frame": {
-    "x": 1443,
-    "y": 182,
+    "x": 1321,
+    "y": 179,
     "w": 92,
-    "h": 175
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 251,
-    "y": 234,
+    "x": 253,
+    "y": 237,
     "w": 92,
-    "h": 175
+    "h": 172
    },
    "sourceSize": {
     "w": 616,
@@ -290,18 +290,18 @@
   },
   "plasma_lancer_walk_00": {
    "frame": {
-    "x": 1001,
-    "y": 187,
-    "w": 114,
-    "h": 180
+    "x": 1347,
+    "y": 355,
+    "w": 118,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 250,
-    "w": 114,
-    "h": 180
+    "x": 241,
+    "y": 255,
+    "w": 118,
+    "h": 171
    },
    "sourceSize": {
     "w": 616,
@@ -314,18 +314,18 @@
   },
   "plasma_lancer_walk_00_team": {
    "frame": {
-    "x": 2515,
-    "y": 2,
-    "w": 96,
-    "h": 159
+    "x": 2055,
+    "y": 328,
+    "w": 93,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 260,
-    "y": 253,
-    "w": 96,
-    "h": 159
+    "x": 257,
+    "y": 254,
+    "w": 93,
+    "h": 158
    },
    "sourceSize": {
     "w": 616,
@@ -338,18 +338,18 @@
   },
   "plasma_lancer_walk_01": {
    "frame": {
-    "x": 2092,
-    "y": 2,
-    "w": 123,
-    "h": 165
+    "x": 1213,
+    "y": 356,
+    "w": 130,
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 240,
-    "y": 266,
-    "w": 123,
-    "h": 165
+    "x": 230,
+    "y": 259,
+    "w": 130,
+    "h": 172
    },
    "sourceSize": {
     "w": 616,
@@ -362,18 +362,18 @@
   },
   "plasma_lancer_walk_01_team": {
    "frame": {
-    "x": 333,
-    "y": 385,
-    "w": 93,
-    "h": 153
+    "x": 1948,
+    "y": 168,
+    "w": 92,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 261,
-    "y": 258,
-    "w": 93,
-    "h": 153
+    "x": 258,
+    "y": 251,
+    "w": 92,
+    "h": 160
    },
    "sourceSize": {
     "w": 616,
@@ -386,18 +386,18 @@
   },
   "plasma_lancer_walk_02": {
    "frame": {
-    "x": 1119,
-    "y": 186,
-    "w": 123,
-    "h": 178
+    "x": 331,
+    "y": 385,
+    "w": 127,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 242,
-    "y": 252,
-    "w": 123,
-    "h": 178
+    "x": 235,
+    "y": 244,
+    "w": 127,
+    "h": 186
    },
    "sourceSize": {
     "w": 616,
@@ -410,18 +410,18 @@
   },
   "plasma_lancer_walk_02_team": {
    "frame": {
-    "x": 2096,
-    "y": 344,
-    "w": 92,
-    "h": 165
+    "x": 677,
+    "y": 564,
+    "w": 93,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 264,
-    "y": 245,
-    "w": 92,
-    "h": 165
+    "x": 260,
+    "y": 242,
+    "w": 93,
+    "h": 167
    },
    "sourceSize": {
     "w": 616,
@@ -434,18 +434,18 @@
   },
   "plasma_lancer_walk_03": {
    "frame": {
-    "x": 549,
-    "y": 191,
-    "w": 116,
-    "h": 185
+    "x": 462,
+    "y": 383,
+    "w": 118,
+    "h": 184
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
-    "y": 238,
-    "w": 116,
-    "h": 185
+    "x": 243,
+    "y": 242,
+    "w": 118,
+    "h": 184
    },
    "sourceSize": {
     "w": 616,
@@ -458,18 +458,18 @@
   },
   "plasma_lancer_walk_03_team": {
    "frame": {
-    "x": 1621,
+    "x": 1522,
     "y": 2,
     "w": 94,
-    "h": 173
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 262,
-    "y": 235,
+    "x": 258,
+    "y": 239,
     "w": 94,
-    "h": 173
+    "h": 166
    },
    "sourceSize": {
     "w": 616,
@@ -482,18 +482,18 @@
   },
   "plasma_lancer_walk_04": {
    "frame": {
-    "x": 1246,
-    "y": 362,
-    "w": 114,
-    "h": 176
+    "x": 1090,
+    "y": 359,
+    "w": 119,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 250,
-    "y": 250,
-    "w": 114,
-    "h": 176
+    "x": 241,
+    "y": 255,
+    "w": 119,
+    "h": 173
    },
    "sourceSize": {
     "w": 616,
@@ -506,18 +506,18 @@
   },
   "plasma_lancer_walk_04_team": {
    "frame": {
-    "x": 2219,
-    "y": 2,
-    "w": 96,
-    "h": 163
+    "x": 1653,
+    "y": 342,
+    "w": 93,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 260,
-    "y": 253,
-    "w": 96,
-    "h": 163
+    "x": 257,
+    "y": 254,
+    "w": 93,
+    "h": 165
    },
    "sourceSize": {
     "w": 616,
@@ -530,18 +530,18 @@
   },
   "plasma_lancer_walk_05": {
    "frame": {
-    "x": 2535,
-    "y": 329,
-    "w": 128,
-    "h": 157
+    "x": 1142,
+    "y": 2,
+    "w": 132,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
-    "y": 266,
-    "w": 128,
-    "h": 157
+    "x": 228,
+    "y": 252,
+    "w": 132,
+    "h": 173
    },
    "sourceSize": {
     "w": 616,
@@ -554,18 +554,18 @@
   },
   "plasma_lancer_walk_05_team": {
    "frame": {
-    "x": 2541,
-    "y": 165,
-    "w": 93,
-    "h": 154
+    "x": 2001,
+    "y": 2,
+    "w": 91,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 260,
-    "y": 259,
-    "w": 93,
-    "h": 154
+    "x": 258,
+    "y": 252,
+    "w": 91,
+    "h": 160
    },
    "sourceSize": {
     "w": 616,
@@ -578,17 +578,17 @@
   },
   "plasma_lancer_walk_06": {
    "frame": {
-    "x": 1757,
-    "y": 355,
-    "w": 127,
+    "x": 1388,
+    "y": 2,
+    "w": 130,
     "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 238,
-    "y": 251,
-    "w": 127,
+    "x": 233,
+    "y": 250,
+    "w": 130,
     "h": 171
    },
    "sourceSize": {
@@ -602,18 +602,18 @@
   },
   "plasma_lancer_walk_06_team": {
    "frame": {
-    "x": 2192,
-    "y": 338,
-    "w": 94,
-    "h": 163
+    "x": 1904,
+    "y": 2,
+    "w": 93,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 261,
-    "y": 246,
-    "w": 94,
-    "h": 163
+    "x": 259,
+    "y": 243,
+    "w": 93,
+    "h": 162
    },
    "sourceSize": {
     "w": 616,
@@ -626,18 +626,18 @@
   },
   "plasma_lancer_walk_07": {
    "frame": {
-    "x": 765,
-    "y": 2,
-    "w": 121,
-    "h": 184
+    "x": 786,
+    "y": 373,
+    "w": 120,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 244,
-    "y": 236,
-    "w": 121,
-    "h": 184
+    "x": 241,
+    "y": 241,
+    "w": 120,
+    "h": 179
    },
    "sourceSize": {
     "w": 616,
@@ -650,18 +650,18 @@
   },
   "plasma_lancer_walk_07_team": {
    "frame": {
-    "x": 779,
-    "y": 376,
-    "w": 95,
-    "h": 161
+    "x": 2055,
+    "y": 490,
+    "w": 93,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 260,
-    "y": 236,
-    "w": 95,
-    "h": 161
+    "x": 258,
+    "y": 240,
+    "w": 93,
+    "h": 158
    },
    "sourceSize": {
     "w": 616,
@@ -674,8 +674,8 @@
   },
   "plasma_lancer_attack_00": {
    "frame": {
-    "x": 333,
-    "y": 194,
+    "x": 222,
+    "y": 390,
     "w": 105,
     "h": 187
    },
@@ -698,8 +698,8 @@
   },
   "plasma_lancer_attack_00_team": {
    "frame": {
-    "x": 2002,
-    "y": 350,
+    "x": 1716,
+    "y": 2,
     "w": 90,
     "h": 166
    },
@@ -722,18 +722,18 @@
   },
   "plasma_lancer_attack_01": {
    "frame": {
-    "x": 1326,
-    "y": 2,
+    "x": 910,
+    "y": 372,
     "w": 176,
-    "h": 176
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 247,
-    "y": 254,
+    "y": 252,
     "w": 176,
-    "h": 176
+    "h": 178
    },
    "sourceSize": {
     "w": 616,
@@ -746,18 +746,18 @@
   },
   "plasma_lancer_attack_01_team": {
    "frame": {
-    "x": 2129,
-    "y": 171,
+    "x": 1842,
+    "y": 170,
     "w": 102,
-    "h": 163
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 253,
-    "y": 246,
+    "y": 247,
     "w": 102,
-    "h": 163
+    "h": 162
    },
    "sourceSize": {
     "w": 616,
@@ -770,18 +770,18 @@
   },
   "plasma_lancer_attack_02": {
    "frame": {
-    "x": 1649,
-    "y": 179,
+    "x": 953,
+    "y": 2,
     "w": 185,
-    "h": 172
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 241,
-    "y": 258,
+    "y": 255,
     "w": 185,
-    "h": 172
+    "h": 175
    },
    "sourceSize": {
     "w": 616,
@@ -794,18 +794,18 @@
   },
   "plasma_lancer_attack_02_team": {
    "frame": {
-    "x": 2415,
-    "y": 2,
+    "x": 1955,
+    "y": 332,
     "w": 96,
-    "h": 160
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 251,
-    "y": 250,
+    "y": 251,
     "w": 96,
-    "h": 160
+    "h": 159
    },
    "sourceSize": {
     "w": 616,
@@ -818,18 +818,18 @@
   },
   "plasma_lancer_attack_03": {
    "frame": {
-    "x": 1719,
-    "y": 2,
+    "x": 1186,
+    "y": 536,
     "w": 183,
-    "h": 171
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 234,
-    "y": 259,
+    "y": 258,
     "w": 183,
-    "h": 171
+    "h": 172
    },
    "sourceSize": {
     "w": 616,
@@ -842,8 +842,8 @@
   },
   "plasma_lancer_attack_03_team": {
    "frame": {
-    "x": 549,
-    "y": 380,
+    "x": 2096,
+    "y": 2,
     "w": 97,
     "h": 158
    },
@@ -866,18 +866,18 @@
   },
   "plasma_lancer_attack_04": {
    "frame": {
-    "x": 1364,
-    "y": 362,
+    "x": 757,
+    "y": 2,
     "w": 192,
-    "h": 175
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 265,
-    "y": 256,
+    "y": 248,
     "w": 192,
-    "h": 175
+    "h": 183
    },
    "sourceSize": {
     "w": 616,
@@ -890,8 +890,8 @@
   },
   "plasma_lancer_attack_04_team": {
    "frame": {
-    "x": 1539,
-    "y": 179,
+    "x": 1278,
+    "y": 2,
     "w": 106,
     "h": 173
    },
@@ -914,18 +914,18 @@
   },
   "plasma_lancer_attack_05": {
    "frame": {
-    "x": 1246,
-    "y": 182,
+    "x": 560,
+    "y": 2,
     "w": 193,
-    "h": 176
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 279,
-    "y": 261,
+    "y": 254,
     "w": 193,
-    "h": 176
+    "h": 183
    },
    "sourceSize": {
     "w": 616,
@@ -938,18 +938,18 @@
   },
   "plasma_lancer_attack_05_team": {
    "frame": {
-    "x": 1888,
-    "y": 352,
+    "x": 1373,
+    "y": 530,
     "w": 110,
-    "h": 169
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 290,
-    "y": 253,
+    "y": 254,
     "w": 110,
-    "h": 169
+    "h": 168
    },
    "sourceSize": {
     "w": 616,
@@ -962,18 +962,18 @@
   },
   "plasma_lancer_attack_06": {
    "frame": {
-    "x": 545,
-    "y": 2,
+    "x": 2,
+    "y": 400,
     "w": 216,
-    "h": 185
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 284,
-    "y": 282,
+    "y": 274,
     "w": 216,
-    "h": 185
+    "h": 193
    },
    "sourceSize": {
     "w": 616,
@@ -986,8 +986,8 @@
   },
   "plasma_lancer_attack_06_team": {
    "frame": {
-    "x": 216,
-    "y": 393,
+    "x": 2446,
+    "y": 153,
     "w": 109,
     "h": 140
    },
@@ -1010,18 +1010,18 @@
   },
   "plasma_lancer_attack_07": {
    "frame": {
-    "x": 1123,
-    "y": 2,
+    "x": 786,
+    "y": 556,
     "w": 199,
-    "h": 176
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 284,
-    "y": 273,
+    "y": 271,
     "w": 199,
-    "h": 176
+    "h": 178
    },
    "sourceSize": {
     "w": 616,
@@ -1034,18 +1034,18 @@
   },
   "plasma_lancer_attack_07_team": {
    "frame": {
-    "x": 650,
-    "y": 380,
+    "x": 2197,
+    "y": 2,
     "w": 110,
-    "h": 155
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 296,
-    "y": 265,
+    "y": 266,
     "w": 110,
-    "h": 155
+    "h": 154
    },
    "sourceSize": {
     "w": 616,
@@ -1058,18 +1058,18 @@
   },
   "plasma_lancer_attack_08": {
    "frame": {
-    "x": 1560,
-    "y": 356,
+    "x": 989,
+    "y": 554,
     "w": 193,
-    "h": 172
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 265,
-    "y": 259,
+    "y": 256,
     "w": 193,
-    "h": 172
+    "h": 175
    },
    "sourceSize": {
     "w": 616,
@@ -1082,8 +1082,8 @@
   },
   "plasma_lancer_attack_08_team": {
    "frame": {
-    "x": 2415,
-    "y": 334,
+    "x": 1935,
+    "y": 501,
     "w": 116,
     "h": 159
    },
@@ -1106,8 +1106,8 @@
   },
   "plasma_lancer_attack_09": {
    "frame": {
-    "x": 436,
-    "y": 2,
+    "x": 328,
+    "y": 194,
     "w": 105,
     "h": 187
    },
@@ -1130,8 +1130,8 @@
   },
   "plasma_lancer_attack_09_team": {
    "frame": {
-    "x": 2035,
-    "y": 174,
+    "x": 1487,
+    "y": 523,
     "w": 90,
     "h": 166
    },
@@ -1154,17 +1154,17 @@
   },
   "plasma_lancer_hit_00": {
    "frame": {
-    "x": 1506,
-    "y": 2,
-    "w": 111,
+    "x": 1203,
+    "y": 179,
+    "w": 114,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
-    "y": 261,
-    "w": 111,
+    "x": 219,
+    "y": 262,
+    "w": 114,
     "h": 173
    },
    "sourceSize": {
@@ -1178,18 +1178,18 @@
   },
   "plasma_lancer_hit_00_team": {
    "frame": {
-    "x": 2638,
-    "y": 154,
-    "w": 101,
-    "h": 146
+    "x": 2446,
+    "y": 2,
+    "w": 111,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 266,
-    "w": 101,
-    "h": 146
+    "x": 214,
+    "y": 267,
+    "w": 111,
+    "h": 147
    },
    "sourceSize": {
     "w": 616,
@@ -1202,18 +1202,18 @@
   },
   "plasma_lancer_hit_01": {
    "frame": {
-    "x": 890,
-    "y": 187,
-    "w": 107,
-    "h": 181
+    "x": 437,
+    "y": 193,
+    "w": 112,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 254,
-    "w": 107,
-    "h": 181
+    "x": 218,
+    "y": 250,
+    "w": 112,
+    "h": 186
    },
    "sourceSize": {
     "w": 616,
@@ -1226,18 +1226,18 @@
   },
   "plasma_lancer_hit_01_team": {
    "frame": {
-    "x": 442,
-    "y": 384,
-    "w": 103,
-    "h": 154
+    "x": 2044,
+    "y": 166,
+    "w": 109,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 259,
-    "w": 103,
-    "h": 154
+    "x": 213,
+    "y": 255,
+    "w": 109,
+    "h": 158
    },
    "sourceSize": {
     "w": 616,
@@ -1250,18 +1250,18 @@
   },
   "plasma_lancer_hit_02": {
    "frame": {
-    "x": 2,
-    "y": 207,
-    "w": 100,
-    "h": 199
+    "x": 112,
+    "y": 201,
+    "w": 103,
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 243,
-    "y": 234,
-    "w": 100,
-    "h": 199
+    "x": 240,
+    "y": 241,
+    "w": 103,
+    "h": 192
    },
    "sourceSize": {
     "w": 616,
@@ -1274,18 +1274,18 @@
   },
   "plasma_lancer_hit_02_team": {
    "frame": {
-    "x": 1941,
-    "y": 177,
-    "w": 90,
-    "h": 169
+    "x": 1581,
+    "y": 523,
+    "w": 96,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 246,
-    "y": 240,
-    "w": 90,
-    "h": 169
+    "x": 240,
+    "y": 244,
+    "w": 96,
+    "h": 165
    },
    "sourceSize": {
     "w": 616,
@@ -1298,9 +1298,9 @@
   },
   "plasma_lancer_hit_03": {
    "frame": {
-    "x": 1009,
-    "y": 2,
-    "w": 110,
+    "x": 763,
+    "y": 189,
+    "w": 111,
     "h": 180
    },
    "rotated": false,
@@ -1308,7 +1308,7 @@
    "spriteSourceSize": {
     "x": 248,
     "y": 251,
-    "w": 110,
+    "w": 111,
     "h": 180
    },
    "sourceSize": {
@@ -1322,18 +1322,18 @@
   },
   "plasma_lancer_hit_03_team": {
    "frame": {
-    "x": 2319,
-    "y": 2,
+    "x": 1859,
+    "y": 336,
     "w": 92,
-    "h": 163
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 253,
-    "y": 244,
+    "x": 254,
+    "y": 246,
     "w": 92,
-    "h": 163
+    "h": 161
    },
    "sourceSize": {
     "w": 616,
@@ -1346,18 +1346,18 @@
   },
   "plasma_lancer_hit_04": {
    "frame": {
-    "x": 328,
+    "x": 340,
     "y": 2,
     "w": 104,
-    "h": 188
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 248,
-    "y": 243,
+    "y": 244,
     "w": 104,
-    "h": 188
+    "h": 187
    },
    "sourceSize": {
     "w": 616,
@@ -1370,9 +1370,9 @@
   },
   "plasma_lancer_hit_04_team": {
    "frame": {
-    "x": 890,
-    "y": 372,
-    "w": 92,
+    "x": 1623,
+    "y": 172,
+    "w": 91,
     "h": 166
    },
    "rotated": false,
@@ -1380,7 +1380,7 @@
    "spriteSourceSize": {
     "x": 252,
     "y": 241,
-    "w": 92,
+    "w": 91,
     "h": 166
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "plasma_lancer_die_00": {
    "frame": {
-    "x": 2290,
-    "y": 336,
-    "w": 121,
-    "h": 162
+    "x": 1718,
+    "y": 172,
+    "w": 120,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 258,
-    "y": 268,
-    "w": 121,
-    "h": 162
+    "x": 225,
+    "y": 266,
+    "w": 120,
+    "h": 164
    },
    "sourceSize": {
     "w": 616,
@@ -1418,18 +1418,18 @@
   },
   "plasma_lancer_die_00_team": {
    "frame": {
-    "x": 2615,
-    "y": 2,
+    "x": 222,
+    "y": 581,
     "w": 102,
-    "h": 148
+    "h": 149
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 265,
+    "x": 232,
     "y": 261,
     "w": 102,
-    "h": 148
+    "h": 149
    },
    "sourceSize": {
     "w": 616,
@@ -1442,18 +1442,18 @@
   },
   "plasma_lancer_die_01": {
    "frame": {
-    "x": 216,
-    "y": 198,
-    "w": 113,
-    "h": 191
+    "x": 878,
+    "y": 189,
+    "w": 117,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 279,
-    "y": 235,
-    "w": 113,
-    "h": 191
+    "x": 260,
+    "y": 249,
+    "w": 117,
+    "h": 179
    },
    "sourceSize": {
     "w": 616,
@@ -1466,18 +1466,18 @@
   },
   "plasma_lancer_die_01_team": {
    "frame": {
-    "x": 1838,
-    "y": 177,
-    "w": 99,
-    "h": 171
+    "x": 1750,
+    "y": 340,
+    "w": 105,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 289,
-    "y": 231,
-    "w": 99,
-    "h": 171
+    "x": 270,
+    "y": 242,
+    "w": 105,
+    "h": 163
    },
    "sourceSize": {
     "w": 616,
@@ -1490,18 +1490,18 @@
   },
   "plasma_lancer_die_02": {
    "frame": {
-    "x": 106,
-    "y": 207,
-    "w": 106,
-    "h": 193
+    "x": 1681,
+    "y": 511,
+    "w": 152,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 259,
-    "y": 235,
-    "w": 106,
-    "h": 193
+    "x": 253,
+    "y": 252,
+    "w": 152,
+    "h": 163
    },
    "sourceSize": {
     "w": 616,
@@ -1514,18 +1514,18 @@
   },
   "plasma_lancer_die_02_team": {
    "frame": {
-    "x": 986,
-    "y": 372,
-    "w": 92,
-    "h": 166
+    "x": 2311,
+    "y": 2,
+    "w": 131,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 264,
-    "y": 238,
-    "w": 92,
-    "h": 166
+    "x": 276,
+    "y": 249,
+    "w": 131,
+    "h": 152
    },
    "sourceSize": {
     "w": 616,
@@ -1538,18 +1538,18 @@
   },
   "plasma_lancer_die_03": {
    "frame": {
-    "x": 890,
-    "y": 2,
-    "w": 115,
-    "h": 181
+    "x": 1469,
+    "y": 352,
+    "w": 180,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 233,
-    "w": 115,
-    "h": 181
+    "x": 252,
+    "y": 252,
+    "w": 180,
+    "h": 167
    },
    "sourceSize": {
     "w": 616,
@@ -1562,18 +1562,18 @@
   },
   "plasma_lancer_die_03_team": {
    "frame": {
-    "x": 2430,
-    "y": 166,
-    "w": 107,
-    "h": 159
+    "x": 2157,
+    "y": 288,
+    "w": 162,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 232,
-    "w": 107,
-    "h": 159
+    "x": 276,
+    "y": 263,
+    "w": 162,
+    "h": 121
    },
    "sourceSize": {
     "w": 616,
@@ -1586,18 +1586,18 @@
   },
   "plasma_lancer_die_04": {
    "frame": {
-    "x": 2721,
-    "y": 2,
-    "w": 174,
-    "h": 141
+    "x": 2,
+    "y": 597,
+    "w": 210,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 263,
-    "w": 174,
-    "h": 141
+    "x": 259,
+    "y": 316,
+    "w": 210,
+    "h": 129
    },
    "sourceSize": {
     "w": 616,
@@ -1610,18 +1610,18 @@
   },
   "plasma_lancer_die_04_team": {
    "frame": {
-    "x": 2,
-    "y": 410,
-    "w": 151,
-    "h": 127
+    "x": 2152,
+    "y": 524,
+    "w": 163,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 260,
-    "w": 151,
-    "h": 127
+    "x": 283,
+    "y": 312,
+    "w": 163,
+    "h": 106
    },
    "sourceSize": {
     "w": 616,
@@ -1634,18 +1634,18 @@
   },
   "plasma_lancer_die_05": {
    "frame": {
-    "x": 2899,
-    "y": 2,
-    "w": 165,
-    "h": 124
+    "x": 2322,
+    "y": 419,
+    "w": 216,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 135,
-    "y": 312,
-    "w": 165,
-    "h": 124
+    "x": 251,
+    "y": 333,
+    "w": 216,
+    "h": 106
    },
    "sourceSize": {
     "w": 616,
@@ -1658,18 +1658,18 @@
   },
   "plasma_lancer_die_05_team": {
    "frame": {
-    "x": 2899,
-    "y": 130,
-    "w": 144,
-    "h": 100
+    "x": 2319,
+    "y": 529,
+    "w": 199,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 327,
-    "w": 144,
-    "h": 100
+    "x": 278,
+    "y": 339,
+    "w": 199,
+    "h": 88
    },
    "sourceSize": {
     "w": 616,
@@ -1682,18 +1682,18 @@
   },
   "plasma_lancer_die_06": {
    "frame": {
-    "x": 2667,
-    "y": 304,
-    "w": 189,
-    "h": 114
+    "x": 2197,
+    "y": 160,
+    "w": 180,
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 299,
-    "w": 189,
-    "h": 114
+    "x": 276,
+    "y": 313,
+    "w": 180,
+    "h": 124
    },
    "sourceSize": {
     "w": 616,
@@ -1706,18 +1706,18 @@
   },
   "plasma_lancer_die_06_team": {
    "frame": {
-    "x": 2850,
-    "y": 422,
-    "w": 175,
-    "h": 100
+    "x": 2152,
+    "y": 413,
+    "w": 166,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
-    "y": 304,
-    "w": 175,
-    "h": 100
+    "x": 294,
+    "y": 316,
+    "w": 166,
+    "h": 107
    },
    "sourceSize": {
     "w": 616,
@@ -1730,18 +1730,18 @@
   },
   "plasma_lancer_die_07": {
    "frame": {
-    "x": 2667,
-    "y": 422,
-    "w": 179,
-    "h": 114
+    "x": 2323,
+    "y": 297,
+    "w": 190,
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 315,
-    "w": 179,
-    "h": 114
+    "x": 273,
+    "y": 320,
+    "w": 190,
+    "h": 118
    },
    "sourceSize": {
     "w": 616,
@@ -1754,18 +1754,162 @@
   },
   "plasma_lancer_die_07_team": {
    "frame": {
-    "x": 2860,
-    "y": 234,
-    "w": 156,
-    "h": 98
+    "x": 2152,
+    "y": 634,
+    "w": 177,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 323,
-    "w": 156,
-    "h": 98
+    "x": 295,
+    "y": 325,
+    "w": 177,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_00": {
+   "frame": {
+    "x": 999,
+    "y": 181,
+    "w": 200,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 254,
+    "y": 263,
+    "w": 200,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_00_team": {
+   "frame": {
+    "x": 331,
+    "y": 575,
+    "w": 118,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 263,
+    "y": 255,
+    "w": 118,
+    "h": 159
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_01": {
+   "frame": {
+    "x": 584,
+    "y": 379,
+    "w": 198,
+    "h": 181
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 252,
+    "y": 255,
+    "w": 198,
+    "h": 181
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_01_team": {
+   "frame": {
+    "x": 462,
+    "y": 571,
+    "w": 118,
+    "h": 163
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 260,
+    "y": 249,
+    "w": 118,
+    "h": 163
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_02": {
+   "frame": {
+    "x": 553,
+    "y": 192,
+    "w": 206,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 252,
+    "y": 251,
+    "w": 206,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 616,
+    "h": 504
+   },
+   "anchor": {
+    "x": 0.49026,
+    "y": 0.82143
+   }
+  },
+  "plasma_lancer_ready_02_team": {
+   "frame": {
+    "x": 1509,
+    "y": 177,
+    "w": 110,
+    "h": 167
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 258,
+    "y": 243,
+    "w": 110,
+    "h": 167
    },
    "sourceSize": {
     "w": 616,
@@ -1782,17 +1926,23 @@
    "plasma_lancer_idle_00",
    "plasma_lancer_idle_01",
    "plasma_lancer_idle_02",
+   "plasma_lancer_idle_01",
+   "plasma_lancer_idle_00",
    "plasma_lancer_idle_03",
    "plasma_lancer_idle_04",
-   "plasma_lancer_idle_05"
+   "plasma_lancer_idle_05",
+   "plasma_lancer_idle_03"
   ],
   "idle_team": [
    "plasma_lancer_idle_00_team",
    "plasma_lancer_idle_01_team",
    "plasma_lancer_idle_02_team",
+   "plasma_lancer_idle_01_team",
+   "plasma_lancer_idle_00_team",
    "plasma_lancer_idle_03_team",
    "plasma_lancer_idle_04_team",
-   "plasma_lancer_idle_05_team"
+   "plasma_lancer_idle_05_team",
+   "plasma_lancer_idle_03_team"
   ],
   "walk": [
    "plasma_lancer_walk_00",
@@ -1862,7 +2012,7 @@
    "plasma_lancer_die_04",
    "plasma_lancer_die_05",
    "plasma_lancer_die_06",
-   "plasma_lancer_die_06",
+   "plasma_lancer_die_07",
    "plasma_lancer_die_07",
    "plasma_lancer_die_07"
   ],
@@ -1874,9 +2024,21 @@
    "plasma_lancer_die_04_team",
    "plasma_lancer_die_05_team",
    "plasma_lancer_die_06_team",
-   "plasma_lancer_die_06_team",
+   "plasma_lancer_die_07_team",
    "plasma_lancer_die_07_team",
    "plasma_lancer_die_07_team"
+  ],
+  "ready": [
+   "plasma_lancer_ready_00",
+   "plasma_lancer_ready_01",
+   "plasma_lancer_ready_02",
+   "plasma_lancer_ready_01"
+  ],
+  "ready_team": [
+   "plasma_lancer_ready_00_team",
+   "plasma_lancer_ready_01_team",
+   "plasma_lancer_ready_02_team",
+   "plasma_lancer_ready_01_team"
   ]
  },
  "meta": {
@@ -1885,15 +2047,15 @@
   "image": "plasma_lancer.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3072,
-   "h": 540
+   "w": 2560,
+   "h": 736
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.plasma_lancer",
    "name": "Plasma Lancer",
    "heightLu": 72,
-   "widthLu": 37.0,
+   "widthLu": 37.4,
    "pxPerLu": 2.46,
    "feetPx": [
     302,
@@ -1920,44 +2082,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      329,
+      230,
+      405,
+      285,
+      318,
+      230,
+      372,
+      208,
+      296
      ],
-     "durationMs": 920,
+     "durationMs": 2673,
+     "timing": "idle.small",
+     "tempo": 1.095,
      "anchorsLu": {
       "lanceTip": [
        [
-        9.4,
-        63.2
+        8.8,
+        63.5
        ],
        [
-        9.2,
+        10.0,
+        66.0
+       ],
+       [
+        11.9,
+        68.0
+       ],
+       [
+        13.7,
+        64.1
+       ],
+       [
+        19.5,
         64.2
        ],
        [
-        11.0,
-        65.6
-       ],
-       [
-        12.9,
-        66.2
-       ],
-       [
-        13.2,
-        65.5
-       ],
-       [
-        11.4,
-        64.2
+        13.1,
+        63.0
        ]
       ]
      }
@@ -1992,57 +2162,57 @@
      "anchorsLu": {
       "lanceTip": [
        [
-        -16.8,
-        62.4
+        -20.4,
+        60.6
        ],
        [
-        -21.0,
-        55.2
+        -25.3,
+        55.9
        ],
        [
-        -20.0,
-        60.7
+        -23.0,
+        60.9
        ],
        [
-        -17.9,
-        67.2
+        -19.8,
+        65.8
        ],
        [
-        -16.8,
-        62.4
+        -20.4,
+        60.6
        ],
        [
-        -22.4,
-        56.1
+        -25.9,
+        56.4
        ],
        [
-        -22.0,
-        61.9
+        -24.0,
+        61.6
        ],
        [
-        -19.4,
-        68.0
+        -20.6,
+        66.2
        ]
       ]
      },
-     "naturalSpeedLuPerS": 86.7,
-     "strideLu": 53.4,
-     "plantedDriftLu": 0.12,
+     "naturalSpeedLuPerS": 87.7,
+     "strideLu": 54.0,
+     "plantedDriftLu": 0.05,
      "contacts": [
       {
-       "step": 0,
+       "step": 1,
        "foot": "r",
        "atLu": [
-        10.6,
-        -1.8
+        8.8,
+        -2.1
        ]
       },
       {
-       "step": 4,
+       "step": 5,
        "foot": "l",
        "atLu": [
-        12.7,
-        1.5
+        10.9,
+        1.1
        ]
       }
      ]
@@ -2138,30 +2308,32 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      35,
+      55,
+      50,
+      50,
+      60
      ],
-     "durationMs": 310,
+     "durationMs": 250,
+     "timing": "hit.light",
+     "tempo": 1.0,
      "anchorsLu": {
       "lanceTip": [
        [
-        -6.3,
-        58.1
+        -17.1,
+        57.8
        ],
        [
-        -12.4,
-        60.9
+        -19.5,
+        62.4
        ],
        [
-        0.9,
-        68.9
+        0.8,
+        66.0
        ],
        [
-        15.0,
-        62.8
+        15.2,
+        62.7
        ],
        [
         10.3,
@@ -2181,78 +2353,118 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
       60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      76,
+      87,
+      76,
+      66,
+      55,
+      49,
+      93,
+      109,
+      126
      ],
-     "durationMs": 695,
+     "durationMs": 797,
+     "timing": "die.d1.trip",
+     "tempo": 1.092,
+     "contactStep": 5,
+     "maxTurnDeg": 24.0,
+     "groundAtMs": 365,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 365,
        "offsetLu": [
-        0,
-        25.9
+        20.1,
+        10.1
        ],
-       "scale": 0.462
+       "scale": 0.467
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 509,
        "offsetLu": [
-        0,
-        39.6
+        20.1,
+        21.6
        ],
        "loops": 2,
-       "scale": 0.68
+       "scale": 0.684
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 797,
      "anchorsLu": {
       "lanceTip": [
        [
-        24.5,
-        53.4
+        -26.4,
+        49.4
        ],
        [
-        28.0,
-        68.9
+        -8.4,
+        61.2
        ],
        [
-        11.4,
-        68.2
+        -5.4,
+        58.0
        ],
        [
-        -25.4,
-        69.4
+        26.4,
+        61.6
        ],
        [
-        -63.0,
-        47.9
+        63.5,
+        22.9
        ],
        [
-        -64.0,
-        17.1
+        58.0,
+        4.9
        ],
        [
-        -74.5,
-        26.6
+        48.6,
+        4.7
        ],
        [
-        -68.1,
-        17.3
+        51.1,
+        4.8
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      193,
+      159,
+      215,
+      170
+     ],
+     "durationMs": 737,
+     "timing": "ready.small",
+     "tempo": 1.133,
+     "anchorsLu": {
+      "lanceTip": [
+       [
+        57.6,
+        8.3
+       ],
+       [
+        55.9,
+        14.9
+       ],
+       [
+        53.8,
+        22.0
        ]
       ]
      }

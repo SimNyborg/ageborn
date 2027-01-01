@@ -9,14 +9,15 @@ small gravity orbs (violet with white cores) circle his head on a faint ring. Un
 palms together the stars around him crumple inward."
 
 Animation (ANIM_SPEC G8 hover drift, the odometer at 60 x 1.25 = 75 lu/s; the hover bob is code motion):
-  idle      floats cross-legged, breathing, the orbs circling, the beard swaying, eyes closed and calm, a blink
+  idle      item 57 C4: floats cross-legged on two uneven breaths, the orbs circling, the beard lagging, calm
   walk      levitating drift: leaning 6 degrees into the motion, the robe and beard trailing, the orbs circling
   attack    ORB FLING: draws the near hand back with an orb gathering in it (the held extreme), then flings it
             forward (an arc smear, the orb leaves the hand)
   attack_b  PALMS TOGETHER: spreads both arms wide (the held extreme), then claps the palms together in front, a
             ring of crushed stars, the orb shoots from between the hands
-  hit       a tilt and a drop on his lift glow, the head snaps back, eyes squeezed
-  die       D3 dizzy: spins, drops out of the air and sits down hard, spiral eyes, the orbs fall
+  hit       item 57 C3 (light table): a tilt and a drop on his lift glow, the head snaps back, eyes squeezed
+  die       item 57 C1 (d1.blast table, his own poses): his gravity well bursts, he is popped up out of his float,
+            drops onto his crossed legs, bounces and keels over onto his back, spiral eyes, the orbs fall
 
 W4 (the detail standard): the lap robe's and the robe top's team-dark folds, the mantle's folds, the beard's
 locks, the pads' ridges, the sleeves' creases; energy damage spots (a torn robe, motes off the orbs). No
@@ -29,6 +30,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_cosmic_wave as CW
 from ageborn_art import kit_medieval as KM
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -142,6 +144,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -165,6 +168,16 @@ def _detail(rig):
     FW.folds(rig, "arm_r", pf, [[FW.sc(pf, -4.0, 39.4, c[1] - 4.8), FW.sc(pf, 0.4, 41.0, c[1] - 5.2),
                                  FW.sc(pf, 4.6, 39.4, c[1] - 4.8)]], w=0.75, team=True)
     FW.cosmic_legs(rig, team_shin=False, boots=False)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal
+    shards growing from the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet
+    (the shards behind the sage's own halo, never round the head)"""
+    rig.mark_spot_at("token", "torso", -9.0, 22.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (-4.0, -2.0, 60.9), 18.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -5.6, 42.6, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
@@ -196,12 +209,14 @@ def _halo(f, n=6, step=None):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    pose = merge(STANCE, _halo(f), {"hips": {"z": LIFT + 1.0 * c}, "torso": {"r": -2.0 + 1.4 * c}, "head": {"r": -2 * lag},
-                                    "lift": {"s": 1.0 + 0.08 * c}, "beard": {"r": 2 * lag}})
-    e = ("blink",) if f in (1, 2) else ()
-    return merge(pose, FC.expr(*e)) if e else pose
+    # item 57 C4 (the idle table's two uneven breaths, moves.IDLE_V3_KEYS): he floats cross-legged, sinking a little on
+    # each out-breath with the lift glow dimming, the torso leaning to the weight key, the head and the beard following
+    # a beat late; eyes closed and calm, a blink on the second breath
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    pose = merge(STANCE, _halo(f), {"hips": {"z": LIFT - 1.2 * c}, "torso": {"r": -2.0 + 1.4 * c - 1.2 * sh},
+                                    "head": {"r": -2 * lag}, "lift": {"s": 1.0 - 0.08 * c}, "beard": {"r": 3 * lag}})
+    return merge(pose, FC.expr("blink")) if f == 4 else pose
 
 
 SPEED = 60.0
@@ -276,29 +291,60 @@ def _attack_b():
 
 
 def _hit(k):
-    pose = merge(STANCE, KC.hit_flyer(k, (0, 0, 30)), {"head": {"r": 14 * M.HIT_AMT[k]}, "torso": {"r": 8 * M.HIT_AMT[k]},
-                                                        "beard": {"r": 10 * M.HIT_AMT[k]}})
+    # item 57 C3 light (the hit table's amounts, no stretch): a tilt and a drop on his lift glow, the head snaps back,
+    # the beard whips a beat behind
+    h = M.HIT_V2["light"]
+    a = h["amt"][k] * h["gain"]
+    # (push 21: a smaller head snap, so the halo swings less wide)
+    pose = merge(STANCE, {"head": {"r": 7 * a}, "torso": {"r": 6 * a}, "beard": {"r": 10 * M.HIT_V2["light"]["amt"][k - 1]},
+                          "lift": {"s": 1.0 - 0.3 * max(a, 0)}},
+                 M.body_about((0, 0, 30), x=-4.0 * max(a, 0), z=-4.0 * max(a, 0), r=6 * a, q=h["q"][k]))
     return merge(pose, FC.expr("squeeze", "grit") if k <= 1 else FC.expr("o") if k == 2 else {})
 
 
+# die (C1, C10): the "d1.blast" table with his own poses, not a standing body's: his own gravity well bursts under
+# him, he flinches from the flash, is popped up out of his float with the arms flung out, his lift glow gone, drops
+# onto his crossed legs (contact, squash), bounces once and keels over backward onto his back, the orbs dropping
+# round him
+DIE_NAME = "d1.blast"
+DIE_PATH = [dict(x=-1.0, z=-2.0, r=-6.0, q=-0.10), dict(x=-4.0, z=3.0, r=10.0, q=0.06),
+            dict(x=-7.0, z=7.0, r=18.0, q=0.02), dict(x=-10.0, z=4.0, r=24.0, q=0.0),
+            dict(x=-11.0, z=-LIFT, r=12.0, q=-0.18), dict(x=-11.5, z=-LIFT + 1.5, r=8.0, q=0.05),
+            dict(x=-12.0, z=-LIFT, r=32.0, q=0.0), dict(x=-12.0, z=-LIFT, r=52.0, q=-0.03)]
+DIE_DZ = [0.0, 0.0, 0.0, 0.0, -8.5, -7.8, -4.7, -3.6]      # the seat and the back on the ground (measured)
+FLING = [0.2, 1.0, 0.9, 0.6, 0.1, 0.3, 0.2, 0.0]
+
+
 def _die(k):
-    t = [0, 0, 0.1, 0.3, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=34.0, height=HEIGHT_LU), {
-        "hips": {"z": LIFT * (1.0 - t)}, "torso": {"r": 24 * t}, "head": {"r": -10 * t, "rx": 14 * t},
-        "arm_r": {"r": 40 * t}, "arm_l": {"r": -36 * t}, "lift": {"s": max(0.05, 1.0 - 1.2 * t)},
-        "halo": {"z": -40 * t, "s": max(0.3, 1.0 - 0.6 * t), "rz": 60 * k}})
-    e = ("squeeze", "grit") if k == 0 else (("o",) if k < 3 else ("spiral", "tongue"))
+    d = DIE_PATH[k]
+    fl = FLING[k]
+    pose = merge(STANCE, arms((8.0 + 14 * fl, 24.0 + 14 * fl), (8.0 - 10 * fl, 25.0 + 16 * fl)), {
+        "head": {"r": [6, -10, -8, 0, 10, 4, -6, -10][k]}, "beard": {"r": 24 * fl},
+        "lift": {"s": [1.4, 0.6, 0.2, 0.05, 0.05, 0.05, 0.05, 0.05][k]},
+        "halo": {"z": [0, 0, 0, -10, -24, -30, -34, -36][k], "s": [1.0, 0.85, 0.7, 0.6, 0.55, 0.5, 0.5, 0.5][k],   # (push 21) the halo shrinks as his power goes
+                 "rz": 60 * k}},
+        M.body_about((0, 0, 30), x=d["x"], z=d["z"] + DIE_DZ[k], r=d["r"], q=d["q"]))
+    e = ("squeeze", "grit") if k == 0 else (("o",) if k < 4 else ("spiral", "tongue"))
     return merge(pose, FC.expr(*e))
+
+
+def _die_clip():
+    c = D3.contact_pose(DIE_NAME)
+    # (push 21: a smaller burst and a lower jolt keep the first frames inside the sheet's +2%)
+    ov = {0: [{"kind": "burst", "joint": "root", "point": (0.0, 0.0, LIFT + 4.0), "r0_lu": 5.0, "r1_lu": 10.0, "n": 7,
+               "a0": 0.0, "color": "#C9A6FF"}],
+          c: [M.ground_dust(-8.0, size_lu=10.0, seed=96, puffs=3, spread=1.4, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=-8.0, path=DIE_PATH,
+                      overlays=ov, seq=D3.seq(DIE_NAME))
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=900, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=900, attack_impact_at=0.5))

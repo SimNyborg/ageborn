@@ -17,11 +17,12 @@ import os
 TIERS = (4, 7, 10)
 LAYERS = ("front", "behind")
 # the kit's pieces by tier (art/blender/marks/kit_<age>.py renders them; the runtime picks the size class closest to
-# the spot's size). Shared names across ages; each age's kit draws them in its own vocabulary.
+# the spot's size), named for what they are: Stone's clay, ivory and hide, Bronze's olive, palm and wool.
 KIT_PIECES = {
-    4: ("stripes", "stripes_long", "dots"),
-    7: ("crescent", "pins", "cap"),
-    10: ("tassel",),
+    4: ("stripes", "stripes_long", "dots", "wreath", "wreath_long", "sprig", "favour", "favour_long",
+        "gorget", "belt_plate", "medal", "patch", "stripe", "stud"),
+    7: ("crescent", "pins", "cap", "palm", "palm_bronze", "crest", "hackle", "anchor", "goggles", "cog", "scrim", "foliage", "fin", "vane", "shards", "spire"),
+    10: ("tassel", "ribbons", "mantling", "sash", "aiguillette", "scarf", "cape", "hardlight", "chimes"),
 }
 # the grammar's floors (design 2.5): a token 5-8 lu (a beast's or a Legendary's up to 14), a crest at least 10 lu
 # (a cap on an antler tine is one of several: at least 5), a moving piece at least 12 lu
@@ -114,11 +115,51 @@ def write_bundle(age, units):
     return p
 
 
+UNITS_DIR = os.path.join(REPO, "public", "art", "units")
+SHEET_FILES = ("{slug}.json", "{slug}.x.json")   # the core sheet and its extras, the frames the probe measured
+# The 1x pose sheets (`<slug>.sig.x.json`, `<slug>.sig1.x.json`, ...): the probe measures their clips as well
+# (N1, motion-b45 R5), so a pose re-render must restamp the marks too. Their HD twins (`.x.hd.json`) are left out:
+# they mirror the 1x sheet and the probe never reads them.
+POSE_SHEET_RE = r"^{slug}\.sig[0-9]*\.x\.json$"
+
+
+def sheet_files(age, slug):
+    """The installed sheet files a marks entry is measured against, in hashing order: the core sheet, its extras
+    sheet when present, then the 1x pose sheets sorted by file name (plain code-point order, as the test sorts)."""
+    import re
+    d = os.path.join(UNITS_DIR, age)
+    core = os.path.join(d, SHEET_FILES[0].format(slug=slug))
+    if not os.path.exists(core):
+        raise FileNotFoundError(f"{core}: no installed sheet to measure the marks of {slug} against")
+    out = [core]
+    extras = os.path.join(d, SHEET_FILES[1].format(slug=slug))
+    if os.path.exists(extras):
+        out.append(extras)
+    pose = re.compile(POSE_SHEET_RE.format(slug=re.escape(slug)))
+    out += [os.path.join(d, n) for n in sorted(os.listdir(d)) if pose.match(n)]
+    return out
+
+
+def sheet_hash(age, slug):
+    """The installed sheets a marks entry was measured against: sha256 over the bytes of the unit's 1x core sheet
+    JSON, its extras sheet JSON when it has one, and its 1x pose sheet JSONs (see `sheet_files`), first 16 hex
+    digits. A re-render rewrites them, so a test (`tests/integrity/levelMarksStale.test.ts`) fails when a sheet
+    changes and its marks are not measured again."""
+    import hashlib
+    h = hashlib.sha256()
+    for p in sheet_files(age, slug):
+        with open(p, "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:16]
+
+
 def merge_entries(age, entries):
-    """Replaces (or adds) these units' entries in the age's marks bundle; the other units stay."""
+    """Replaces (or adds) these units' entries in the age's marks bundle, each stamped with the hash of the installed
+    sheet it was measured against (the install copies the sheet first); the other units stay."""
     b = read_bundle(age)
     units = dict(b["units"])
-    units.update(entries)
+    for slug, e in entries.items():
+        units[slug] = {**{k: v for k, v in e.items() if k != "sheet"}, "sheet": sheet_hash(age, slug)}
     return write_bundle(age, units)
 
 

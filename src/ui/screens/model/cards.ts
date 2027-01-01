@@ -5,7 +5,7 @@
  */
 import type { Content } from '@/content/types';
 import type { AgeId, CardId, DamageMod, Foil, FortDef, PowerDef, Rarity, SaveDoc, SkinDef, TurretDef, UnitDef } from '@/contracts';
-import { counterClasses as classCounters, isLegendaryUnit, takesCounterFloor, unitClass, type CardClass, type UnitClass } from '@/core/cardClass';
+import { counterClasses as classCounters, isLegendaryUnit, takesCounterFloor, UNIT_CLASSES, unitClass, type CardClass, type UnitClass } from '@/core/cardClass';
 import type { CardTileData } from '../../components/CardTile';
 import { roleGlyph, type GlyphKind } from '../../components/icons';
 import { reachGlyph, reloadSeconds } from '../../components/powerInfo';
@@ -36,7 +36,7 @@ export function cardClassOf(def: AnyCardDef): CardClass {
 }
 
 /** The classes a unit beats and loses to, from the compiled counter lists (B4), with the triangle as a floor (A18.9.1). */
-export function counterClasses(content: Content, def: AnyCardDef): { strong: UnitClass[]; weak: UnitClass[] } {
+export function counterClasses(content: Pick<Content, 'units'>, def: AnyCardDef): { strong: UnitClass[]; weak: UnitClass[] } {
   // A fort's Strong vs / Weak vs are its kind rows per age (A16.14.1), with no triangle floor.
   if (def.kind === 'fort') return classCounters(def.strongVs, def.weakVs, content.units);
   if (def.kind !== 'unit') return { strong: [], weak: [] };
@@ -44,14 +44,16 @@ export function counterClasses(content: Content, def: AnyCardDef): { strong: Uni
 }
 
 /**
- * The card detail's class line beside a signature's "Strong:" and "Weak:" lines (F1, PLAN 10.3): `counterClasses`
- * without the classes those lines contradict. A class the line calls a strength goes when the Weak line names a card
- * of it (the signature's `counters`), and a class it calls a weakness goes when the Strong line names one (a troop of
- * the card's age whose name the line reads), so "Strong vs Infantry" never sits above "Weak: the Sabertooth". The
- * class table (`@/core/cardClass`) and every other class line stay as they are; a card without a signature (every
- * live card) keeps its line.
+ * The class rows every card screen shows (the card detail beside a signature's "Strong:" and "Weak:" lines, F1, PLAN
+ * 10.3; the card tips of the Album and every tile, and the battle tray's tip, R2F UI S2-4): `counterClasses` without the
+ * classes those lines contradict. A class the line calls a strength goes when the Weak line names a card of it (the
+ * signature's `counters`), and a class it calls a weakness goes when the Strong line names one (a troop of the card's
+ * age whose name the line reads), so "Strong vs Infantry" never sits above "Weak: the Sabertooth", and the tip a
+ * player hovers in battle says what the card detail says. The Weak row itself is the classes of the named counters
+ * (DROP2-FIX), so it never names a class the Weak line does not back. The class table (`@/core/cardClass`) stays as it is; a card
+ * without a signature (every live card) keeps its rows.
  */
-export function detailCounterClasses(content: Content, def: AnyCardDef, t: Translate): { strong: UnitClass[]; weak: UnitClass[] } {
+export function detailCounterClasses(content: Pick<Content, 'units'>, def: AnyCardDef, t: Translate): { strong: UnitClass[]; weak: UnitClass[] } {
   const base = counterClasses(content, def);
   if (def.kind !== 'unit' || !def.signature) return base;
   const weakNamed = new Set<UnitClass>();
@@ -60,11 +62,18 @@ export function detailCounterClasses(content: Content, def: AnyCardDef, t: Trans
     if (u) weakNamed.add(unitClass(u));
   }
   const strongNamed = new Set(namedTroops(content, def, t(def.signature.strongKey), t).map((u) => unitClass(u)));
-  return { strong: base.strong.filter((c) => !weakNamed.has(c)), weak: base.weak.filter((c) => !strongNamed.has(c)) };
+  // DROP2-FIX (UI review S2-1, S3-1): the Weak row is built from the named counters' classes, so it agrees with the
+  // Weak line (the Sapper's "Riveter or Coal Miners" read Weak vs Infantry, never the table's Ranged, which cannot reach
+  // it underground); a class the Strong line names, or one the measured table calls a strength (review round 1, F3:
+  // the Cuirassier's named Hussar is Infantry, which it beats), stays out of it
+  return {
+    strong: base.strong.filter((c) => !weakNamed.has(c)),
+    weak: UNIT_CLASSES.filter((c) => weakNamed.has(c) && !strongNamed.has(c) && !base.strong.includes(c)),
+  };
 }
 
 /** The troops of a card's age (itself and hidden ones aside) that a line of text names, as one or several. */
-export function namedTroops(content: Content, def: UnitDef, line: string, t: Translate): UnitDef[] {
+export function namedTroops(content: Pick<Content, 'units'>, def: UnitDef, line: string, t: Translate): UnitDef[] {
   return Object.values(content.units).filter((u) => u.age === def.age && u.id !== def.id && !u.hidden && readsName(line, t(u.nameKey)));
 }
 
@@ -191,7 +200,8 @@ export function cardTile(save: SaveDoc, content: Content, id: CardId, t: Transla
     ...(def.kind === 'power' && def.slot ? { power: { slot: def.slot, reach: reachGlyph(def), reloadS: reloadSeconds(def) } } : {}),
     ...(def.kind === 'fort' ? { fort: { kind: def.fortKind, pop: def.pop, pads: def.pads } } : {}),
     legendary: def.kind === 'unit' && isLegendaryUnit(def),
-    ...counterClasses(content, def),
+    // the tip's rows say what the card detail says (R2F UI S2-4)
+    ...detailCounterClasses(content, def, t),
   };
 }
 

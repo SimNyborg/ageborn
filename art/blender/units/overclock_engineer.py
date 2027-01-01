@@ -9,14 +9,16 @@ near hand a chunky multitool zapper: a charcoal body, a white nozzle with two pr
 
 Animation (ANIM_SPEC G1 jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns; the sim's 0.6 s wind-up
 loops the charge hold):
-  idle      taps the holo-tablet on his forearm (it brightens), checks it, a blink and a happy glyph
+  idle      moves.idle_v3 (item 57 C4): two breaths; on the second he taps the holo-tablet on his forearm (it
+            brightens), checks it, a happy glyph
   walk      walk v3 jog with the zapper held up by the shoulder, the tablet arm pumping
   attack    TWO-HANDED ZAP: braces the zapper with both hands at chest height, the prongs charge
             (the held extreme, looping a crackle), the zap snaps out, the tool kicks up
   attack_b  HIP ZAP AND TAP: one-handed from the hip while the far hand jabs the tablet (the held
             extreme), a quick zap, he blows on the nozzle
-  hit       light: the head snaps back, eyes > <
-  die       D1 fling and spin, the zapper flung away, X eyes
+  hit       moves.hit_v2 light (item 57 C3): knocked back and down, eyes > <
+  die       deaths_v3 d3.rock (item 57 C1, C10): a hard sit, the zapper jolted out of his fist, a roll onto the
+            shoulders and a decaying rock to rest on his back, X eyes
 """
 import math
 
@@ -25,6 +27,8 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -109,6 +113,17 @@ def build(rig):
     FW.wave_trooper(rig, helmet_kind="hardhat", team_greave=True)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -9.0, 28.0, 8.0, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.8), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
@@ -135,18 +150,20 @@ STANCE = merge(aim(*LOW), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    tap = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the zapper riding the breath a beat late; on the second he taps
+    # the holo-tablet on his forearm (keys 3-5: it brightens, he checks it with a happy glyph)
+    tap = [0.0, 0.0, 0.0, 0.6, 1.0, 0.3][f]
 
     def extra(ctx):
         # the near hand's fingers (the tool) tap the tablet held up on the far forearm
-        return merge(aim((7.0 + 1.0 * tap, 24.0 + 3.0 * tap), 30.0 - 30 * tap, (8.0 + 2 * tap, 30.0 + 3 * tap)),
-                     {"head": {"r": -8 * tap}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, blink=5, face_blink=KF.glyph("g_blink"))
-    if f in (2, 3):
+        return merge(aim((7.0 + 1.0 * tap, 24.0 + 3.0 * tap - 0.3 * ctx["lag"]), 30.0 - 30 * tap + 2 * ctx["lag"],
+                         (8.0 + 2 * tap, 30.0 + 3 * tap)), {"head": {"r": -8 * tap}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
         pose["tablet_glow"] = {"show": True}
-    if f == 3:
+    if f == 4:
         pose = merge(pose, KF.glyph("g_happy"))
-    return KI.ground_feet(RIG, pose, LEGS)
+    return pose
 
 
 SPEED = 81.25
@@ -240,12 +257,42 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}}
-    return W.hit_pose(k, base, lambda a: aim((7.0 - 2 * max(a, 0), 24.0 + 3 * max(a, 0)), 30.0 + 30 * a, (8.0, 30.0)))
+    # item 57 C3 light: knocked back and down, the zapper kicks up in his fist
+    def recoil(a):
+        up = max(a, 0)
+        return aim((7.0 - 2 * up, 24.0 + 3 * up), 30.0 + 30 * a, (8.0, 30.0))
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): deaths_v3 "d3.rock", the age's only sit-and-roll. Zapped, he totters back and sits down hard, the
+# zapper jolting out of his fist on the sit (it clatters down beside him); he rolls back onto his shoulders with the
+# boots in the air, rocks a little way forward and sinks back to rest on his back. The rock decays as the Drum
+# Shaman's does (push 20): the library's last key sits him up to 46 degrees on nothing
+DIE_NAME = "d3.rock"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_OVER = {6: dict(r=50.0, q=0.02), 7: dict(r=61.0, q=-0.03)}
+DIE_CZ, DIE_LIE = 27.0, 11.0
+DIE_DZ = [0.0, 0.5, -0.6, -0.1, -6.0, -9.6, -5.8, -7.4]      # settles each pose on the ground (measured)
+TOOL_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(8.0, -6.0), v0=(40.0, 70.0), floor_z=-15.4,
+                         r0=-20.0, spin_dps=-420.0, g=1600.0, bounce=0.25, lie_at=-90.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1(k, STANCE, HEIGHT_LU, prop="tool", prop_path=W.PROP_PATH)
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}}
+        if TOOL_FALL[kk] is not None:
+            x, z, r = TOOL_FALL[kk]
+            out.update({"tool": {"hide": True}, "tool_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    face=KF.death_face, over=DIE_OVER)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU, over=DIE_OVER)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.0, seed=73, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       over=DIE_OVER, fall_from=2)   # the hard sit starts on step 2 (the WP4 ask for d3.rock)
 
 
 def clips():
@@ -255,12 +302,11 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

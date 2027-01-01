@@ -1,15 +1,18 @@
 /** The app shell (DESIGN A9 flow, Phase 1): one screen per route over the persistent canvas. */
 import type { ComponentChildren } from 'preact';
-import { useEffect, useErrorBoundary, useMemo } from 'preact/hooks';
+import { useEffect, useErrorBoundary, useMemo, useRef, useState } from 'preact/hooks';
 import { asContent } from '@/content';
 import { CurrencyContext, FoundItemsContext } from '@/capsule/summary';
 import { primeCollectArt } from '@/ui/components/collect';
+import { useKeyboardFocus } from '@/ui/components/keyboardFocus';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { showcaseMount } from '@/render';
 import { menuStages } from '@/render/showcase';
 import { DioramaContext } from '@/ui/components/diorama';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { HomeStageContext } from '@/ui/screens/home/homeStage';
+import { createRouter, ScreenHost, type UiEnv } from '@/ui/screens';
+import type { BattleHandle } from '../battle';
 import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics/art';
 import { CapsuleHost } from '../capsules/CapsuleHost';
 import { CapsuleShows } from '../capsules/capsuleFlow';
@@ -18,7 +21,13 @@ import { boardUrlFromBuild } from '../board/config';
 import { attachActivity } from '../stopping';
 import { takeAbandonNotice } from '../abandon';
 import { ReplayScreen } from '../screens/replay/ReplayScreen';
-import { resultActionKey, resultPathAfterCapsule } from '@/ui/screens/result/ResultScreen';
+import {
+  resultActionKey,
+  resultContinuesAfterCapsule,
+  resultOffersTryEasy,
+  resultPathAfterCapsule,
+  resultStaysAfterCapsule,
+} from '@/ui/screens/result/ResultScreen';
 import { firstUpgradePending, pendingUnlock } from '@/ui/screens/model/warPath';
 import { isMetaRules } from '../uiServices';
 import { AgeDialog } from './AgeDialog';
@@ -56,12 +65,11 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const ui = p.ui;
     const shows = p.shows;
     const content = ui.services.content;
-    const commit = (next: typeof save) => ui.controller.setSave(next, { immediate: true });
     const onboarding = show.kind === 'capsules' && show.onboarding !== null;
     const onboardingStep = show.kind === 'capsules' ? show.onboarding : null;
     // Opened from the Result: the summary's primary continues the Result's path (ui-plan 2.5).
     const top = p.meta?.router.current.peek();
-    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info) : null;
+    const path = !onboarding && top?.id === 'result' ? resultPathAfterCapsule(top.info, resultOffersTryEasy(top.info, save, asContent(content))) : null;
     // FTUE audit 2026-10-01 #3: while a Home unlock or the first upgrade waits, the primary is Home and
     // the Result's path ("Next battle") the secondary, so a player who follows the primary sees Home.
     // Otherwise Home is the secondary (bug hunt #8: it was missing).
@@ -73,6 +81,9 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     const altLabel = path && path !== 'home' ? (homeFirst ? pathLabel : homeLabel) : undefined;
     // Which way Done goes: Home (homeFirst), or the Result's path; the alt button takes the other.
     const choice = { home: homeFirst };
+    // Esc is the way back (U7, H7; item 61 review F3): from the Result, whichever button is Home, never the Result's
+    // own path (the next ranked battle, Try again); the onboarding's Continue and the Capsules tab's Done close.
+    const back: 'done' | 'alt' = altLabel && !homeFirst ? 'alt' : 'done';
     const goHome = () => p.meta?.router.reset({ id: 'home' });
     return (
       <ShowGuard
@@ -93,6 +104,8 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
           t={ui.t}
           {...(ui.narration ? { narration: ui.narration } : {})}
           allowMore={!onboarding}
+          back={back}
+          {...(shows.atSummary ? { atSummary: true } : {})}
           {...(doneLabel ? { doneLabel } : {})}
           {...(altLabel
             ? {
@@ -102,21 +115,15 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
                 },
               }
             : {})}
-          onEquip={(card) => {
-            const s = ui.controller.save.peek();
-            if (s) commit(m.equipNow(s, card, content));
-          }}
-          onEquipSkin={(skin) => {
-            const s = ui.controller.save.peek();
-            const target = asContent(content).skins[skin]?.target;
-            if (!s || !target) return;
-            const res = m.equipSkin(s, target, skin, content);
-            if (res.ok) commit(res.value);
-          }}
           {...(p.meta && !onboarding
             ? {
-                onUpgrade: (card) => {
-                  shows.done();
+                // Item 61: a card's tile in the summary opens its card detail, where Upgrade and Use live. Back from
+                // it shows the summary again with its buttons (R6 flows review, finding 5); if the player goes on
+                // elsewhere, the Result (when the capsule came from one) stays instead of going on to its next battle.
+                onOpenCard: (card) => {
+                  if (path !== null && top?.id === 'result') resultStaysAfterCapsule(top.info);
+                  shows.park(p.meta!.router.stack.peek().length);
+                  ui.services.audio.music.setCue('music.menu', { fadeMs: 600 });
                   p.meta?.router.go({ id: 'cardDetail', card });
                 },
               }
@@ -142,7 +149,7 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
         <TitleScreen />
       );
     case 'battle':
-      return <BattleScreen battle={r.battle} />;
+      return <OnboardingBattle battle={r.battle} meta={p.meta} ui={p.ui} />;
     case 'result':
       return <ResultScreen result={r.result} />;
     case 'replay':
@@ -150,6 +157,60 @@ function Screen(p: { ui: AppUi; meta: MetaUi | null; shows: CapsuleShows | null 
     default:
       return null;
   }
+}
+
+/**
+ * The app's own battle (the onboarding matches, the training match, `?quick=`) with Settings over its Pause (item 61:
+ * every Pause offers Resume, Settings and one leave). Settings opens over the paused battle in its own small screen
+ * host, as the meta flow's Pause opens it; closing it shows the Pause again.
+ */
+function OnboardingBattle(p: { battle: BattleHandle; meta: MetaUi | null; ui: AppUi }) {
+  const [settings, setSettings] = useState(false);
+  // a battle that resumes (a hidden tab, the dev fast-forward) closes Settings with the Pause under it
+  const paused = p.battle.session.status.value === 'paused';
+  useEffect(() => {
+    if (!paused) setSettings(false);
+  }, [paused]);
+  return (
+    <>
+      <BattleScreen battle={p.battle} covered={settings} {...(p.meta ? { onSettings: () => setSettings(true) } : {})} />
+      {settings && p.meta ? <PauseSettings meta={p.meta} ui={p.ui} onClose={() => setSettings(false)} /> : null}
+    </>
+  );
+}
+
+/** Settings over the onboarding battle's Pause: a router of its own whose base draws nothing (the battle shows through). */
+function PauseSettings(p: { meta: MetaUi; ui: AppUi; onClose: () => void }) {
+  const { meta, ui } = p;
+  const router = useMemo(() => {
+    const r = createRouter({ id: 'boot' });
+    r.go({ id: 'settings' }, { overlay: true });
+    return r;
+  }, []);
+  const close = useRef(p.onClose);
+  close.current = p.onClose;
+  // Settings' Back (and Escape) pops it: the stack is back at its empty base, so the Pause shows again
+  useEffect(() => router.stack.subscribe((st) => (st.length <= 1 ? close.current() : undefined)), [router]);
+  const env: UiEnv = useMemo(
+    () => ({
+      save: meta.save,
+      content: asContent(ui.services.content),
+      t: ui.t,
+      locale: 'en',
+      now: () => ui.services.clock.now(),
+      router,
+      services: meta.services,
+      portrait: ui.art.portrait.bind(ui.art),
+      toasts: meta.toasts,
+      sound: (id: string, o?: { pitchBp?: number }) => ui.services.audio.play(id, o),
+    }),
+    [meta, ui, router],
+  );
+  return (
+    <div class="ab-meta" data-base="battle" data-testid="pause-settings-host">
+      <ScreenHost env={env} />
+    </div>
+  );
 }
 
 export function AppRoot(p: { ui: AppUi }) {
@@ -206,6 +267,17 @@ export function AppRoot(p: { ui: AppUi }) {
       meta.dispose();
     };
   }, [meta]);
+  // A summary parked for a card's detail comes back when that card is left with Back (item 61, capsuleFlow `follow`).
+  useEffect(
+    () =>
+      meta && shows
+        ? meta.router.stack.subscribe((st) => {
+            const top = st[st.length - 1]?.route;
+            if (shows.follow(st) && top?.id === 'result') resultContinuesAfterCapsule(top.info);
+          })
+        : undefined,
+    [meta, shows],
+  );
   // Onboarding capsules 1 and 2 (A8): the scripted capsule opens as soon as its step comes up.
   const step = p.ui.controller.step.value;
   const routeId = p.ui.controller.route.value.id;
@@ -216,6 +288,8 @@ export function AppRoot(p: { ui: AppUi }) {
     if (!scripted || !shows.open([scripted.id], step)) p.ui.controller.finishCapsuleStep();
   }, [shows, step, routeId]);
   const reduceMotion = p.ui.controller.save.value?.settings.reduceMotion ?? false;
+  // the focus frame shows only while the player navigates with the keyboard (item 59)
+  useKeyboardFocus();
   // The live card showcase (owner request 2026-10-07): Card detail and the first forced upgrade play the
   // card's real battle art when the app provides a mount (docs/requests/wp11-card-showcase-wiring.md).
   const showcase = useMemo(() => showcaseMount(p.ui.art, { content: p.ui.services.content }), [p.ui.art, p.ui.services.content]);
@@ -265,10 +339,7 @@ export function AppRoot(p: { ui: AppUi }) {
                       {shows?.current.value ? null : <FirstUpgrade />}
                       <AgeDialog />
                       <TesterDialog />
-                      <div class="ab-rotate" data-testid="rotate">
-                        <div class="ab-rotate-phone" aria-hidden="true" />
-                        <span>{p.ui.t('app.rotate')}</span>
-                      </div>
+                      {/* the "turn your screen" cover is the loading screen's own scene, kept by main.tsx (item 60) */}
                     </div>
                   </CurrencyContext.Provider>
                 </FoundItemsContext.Provider>

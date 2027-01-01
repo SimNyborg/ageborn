@@ -10,7 +10,8 @@ arrows on the back, laced sandals, a bracer on the bow arm. The bow is a short c
 recurve: horn-pale limbs that curl forward at the tips, a plum grip, held in the near hand.
 
 Animation (cartoon kit v2, built on the Longbowman's draw-and-nock rig):
-  idle    checks the spare arrow down its shaft, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he lifts the spare arrow to his eye and
+          squints down the shaft, blink
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, card 60 x 1.25 = 75 lu/s): the bow low in
           the bow hand, tipped forward, the draw hand pumping with the spare arrow
   attack_b  STANDING HIGH SHOT: stays on his feet, draws to the cheek aimed high (held extreme,
@@ -21,8 +22,9 @@ Animation (cartoon kit v2, built on the Longbowman's draw-and-nock rig):
           kneeling (held extreme: full draw aimed high), rises onto his feet as he looses (the
           string snaps, a twang ring, the bow arm follows through), then reaches back into
           the quiver. The arrow leaves `muzzle` on the release frame.
-  hit     light: head snaps back, the cap tip flicks
-  die     D1 fling and spin
+  hit     moves.hit_v2 light (C3): head snaps back, the cap tip flicks
+  die     deaths_v3 "d1.fell" turned forward (C1, C10): shot through, he jackknifes at the waist and goes over stiff onto
+          his face, the bow still in his hand
 """
 import math
 
@@ -35,6 +37,8 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import rigs_bronze as BZ
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_medieval as B
 from ageborn_art.anim import merge, squash
 from ageborn_art.geometry import Geo
@@ -241,6 +245,16 @@ def build(rig):
     H.pin_head(rig, (1.82, 51.64))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
+    the near upper arm, on its light skin (the bow and the arrow hand cross his chest in the idle and the walk), the palm in his
+    hair at the back of the head, the ribbons from its root."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 36.0, 7.5, 4, "wreath")
+    rig.mark_spot("crest", "head", (-10.0, -3.0, 63.0), 16.0, 7, "palm", turn=35)
+    rig.mark_spot("motion", "head", (-10.0, -5.0, 60.0), 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
@@ -298,20 +312,17 @@ def spare(show=True, r=0.0):
 
 
 def _idle(f):
-    # breathing; on 2-4 he lifts the spare arrow up to his eye and squints down the shaft
-    look = [0.0, 0.3, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths; on the second he lifts the spare arrow to his eye (key 3) and
+    # squints down the shaft (key 4), then lowers it (key 5)
+    look = [0.0, 0.0, 0.1, 0.8, 1.0, 0.3][f]
 
     def extra(ctx):
         return merge(B.arm("l", -78 + 88 * look, -62 + 150 * look), {
-            "arm_r": {"r": 2 * ctx["lag"]}, "hand_r": {"r": -3 * ctx["lag"]},
+            "arm_r": {"r": 2 * ctx["c"]}, "hand_r": {"r": -3 * ctx["c"]},
             "head": {"r": -4 * look}, "arrow_hand": {"r": 70 * look},
             "brow": {"z": -0.6 * look}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    pose = M.idle_v2(f, merge(base, spare()), frames=6, extra=extra, blink=5,
-                     face_blink=F.expr("blink"))
-    if f in (2, 3):
-        pose = merge(pose, {"lids": {"show": True}}) if False else pose
-    return pose
+    return M.idle_v3(f, merge(base, spare()), extra=extra, blink=1, face_blink=F.expr("blink"))
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 60 x 1.25 = 75 lu/s), 8 x 80 ms ----------------
@@ -446,41 +457,46 @@ def _attack_b():
 
 def _hit(k):
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.6 * max(a, 0)}, "tail": {"r": 10 * a}}
-    return M.hit_light(k, merge(STANCE, spare()), recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 10 * a}, "tail": {"r": 10 * a}}
+    return K2.hit_v2(k, merge(STANCE, spare()), extra=recoil, face_hurt=F.expr("squeeze", "grit"))
+
+
+# die (C1, C10): deaths_v3 "d1.fell" turned round. Shot through, he jackknifes at the waist, teeters forward on his
+# toes and goes over stiff onto his face, the bow arm thrown out ahead. The library's d1.fell falls backward (the
+# Atlatl Thrower's felled post); his timing table stays d1.fell's, only the body angles are his own (R5 review: he
+# fell on his back while the card said onto his face). Not the Phalangite's timber: the fold at the waist comes first
+DIE_NAME = "d1.fell"
+DIE_OVER = {0: dict(x=-1.5, r=8.0), 1: dict(x=0.5, r=-6.0), 2: dict(x=1.0, r=-14.0), 3: dict(x=1.0, r=-34.0),
+            4: dict(x=1.0, r=-60.0), 5: dict(x=1.0, r=-90.0), 6: dict(x=1.0, r=-85.0), 7: dict(x=1.0, r=-89.0)}
+FOLD = [0.0, 30.0, 38.0, 30.0, 18.0, 4.0, 8.0, 4.0]      # the jackknife at the waist, straightening as he lands
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_DZ = [0.1, 0.6, 1.4, 3.5, 3.6, 9.2, 8.3, 10.4]      # settles each pose on the ground (measured)
+BOW_ARM = [0.0, -10.0, -20.0, -70.0, -70.0, -110.0, -100.0, -104.0]   # the bow arm thrown out ahead of the fall
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "hand_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        # the spare arrow drops from his fingers at the blow
+        return {"body": {"z": DIE_DZ[kk]}, "tail": {"r": 14 * ctx["flail"]}, "arrow_hand": {"hide": kk >= 1},
+                "arm_r": {"r": BOW_ARM[kk]}, "torso": {"r": -FOLD[kk]}, "head": {"r": -0.4 * FOLD[kk]}}
+    return D3.biped(k, DIE_NAME, merge(STANCE, spare()), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    over=DIE_OVER)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU, over=DIE_OVER)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=85, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       over=DIE_OVER)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=799, attack_impact_at=0.5419))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=799, attack_impact_at=0.5419))

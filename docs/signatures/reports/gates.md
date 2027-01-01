@@ -263,6 +263,11 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
 - **War Hound:** hidden, no matrix row: its G2 rows are reported, not judged (CONTENT's question 2); the
   signatures-per-age check counts collectable cards only (Bronze 21 with the Legion, Medieval 20).
 
+## Drop 2, F2 cloud round 3 (2026-12-26, a89f0b8, against drop 1)
+
+The table and the read: `docs/signatures/reports/f2r3-gates.md`. The whole table:
+`reports/f2r3/reports/sig2-release/gates.md` (force-added).
+
 ## Drop 2, F2 cloud round 2 (2026-12-25, 3665de6, against drop 1, with the raider hold-back)
 
 Drop 2 content `05253a87` (f2-lead 6efc1d5c: chargers at +25% pace, Highlander HP 330, Voltigeurs damage 18, War Cry
@@ -279,7 +284,7 @@ every 8 s, Iron Mantlet Cover 1,500), matrix `sig2-08564c53`, against drop 1 `d2
 | G3, G4 | FAIL, 35 of 40; 4 pairs | same | as round 1 |
 | G5 | FAIL, 47 of 52 | 47 of 52 | `siege_turtle` 0% in all four formats; `line_ball` Short against its control (drop 1's row). `raider_rush` in `short.medieval` 24.5% [20.5, 28.9] (ceiling 25%); `cover_ball` against drop 1's rules -8.2 to +0.0 |
 | G6 | FAIL, members 1 of 8, breakers 14 of 24 | 0 of 8, 15 of 24 | pass: the Fusilier's Firing Line +3.5 [1.1, 5.9] (round 1 -1.1). Under +2: the Wedge forced in threes +0.8 and +0.1, the Drillers' Phalanx +0.4, the Square +0.6 and +1.1, the Carbineer's Firing Line -0.1, the Mantlet's Shield Wall -1.1. The Square's breakers read it further ahead (Spark Scientist value 39.2, Trench Mortar 16.3, Grenadier 12.7); the Harpoon Gunner's brace now cuts the Industrial Wedge only 4.8 |
-| G7 (part) | FAIL, 189 pass, 7 fail | 219 pass, 8 fail | `shield_ball` Standard 43.3% against drop 1's 24.9% (+18.4); the Industrial camp's Bell -13.0; Full War casts per stay 1.0; no research vs research in Standard 31.1%; the three A2.14 duels (drop 1's too). Not played: the Short B12 rows and `sigrows` (round 1's Mono Anti-heavy vs mono Heavy 22.1% unmeasured) |
+| G7 (part) | FAIL, 189 pass, 7 fail | 219 pass, 8 fail | `shield_ball` Standard 43.3% against drop 1's 24.9% (+18.4); the Industrial camp's Bell -13.0; Full War casts per stay 1.0; no research vs research in Standard 31.1%; the three A2.14 duels (drop 1's too). Now passing: Mono Anti-heavy vs mono Heavy in Gunpowder 75.0% [70.5, 79.0] (round 1 22.1%; the lane batch, corrected 2026-12-25: an earlier version of this row called it unmeasured). Not played: the Short B12 rows and `sigrows` |
 | G8 (part) | PASS, 22 of 22 | 22 of 22 | Cuirassier vs Corsair holds |
 
 **The raider hold-back beside the drop** (`reports/f2r2/reports/sig2-holdback`; the Powder Monkey and the Dispatch

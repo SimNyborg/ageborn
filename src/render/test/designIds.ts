@@ -66,6 +66,11 @@ export const A14_EFFECT_IDS = new Set([
   // Overrun, Rampage and Spotting
   'fx.burn', 'fx.burn_tick', 'fx.focus_heat', 'fx.backstep_dust', 'fx.tunnel_burst', 'fx.tunnel_mound', 'fx.tunnel_trail',
   'fx.surface_crack', 'fx.trample', 'fx.rampage', 'fx.spot_mark',
+  // Signatures drop 3 (DESIGN A18.17.18, docs/signatures/PLAN-3.md 6.6; track VIEW-3): Fuse, Dive, the hardlight Cover
+  // and the EMP switch, the Sandbag's glance and the primed glint
+  'fx.fuse_charge', 'fx.fuse_blast', 'fx.fuse_dud', 'fx.fuse_hand', 'fx.dive_shadow', 'fx.strafe_line', 'fx.dive_bomb',
+  'fx.strafe_stitch', 'fx.dive_spoiled', 'fx.hardlight_glance', 'fx.sand_glance', 'fx.hardlight_panel', 'fx.hardlight_off',
+  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
@@ -152,10 +157,20 @@ const SIGNATURES2_SOUND_IDS = [
 
 /** The menus' reward moments and the Mint's own (UI-SOUNDS; the A13 rows "Reward moments" and "The Mint"). */
 const UI_SOUNDS_SOUND_IDS = ['rank_up', 'rank_top', 'frame_on', 'mark_arrive', 'mint_payout', 'mint_close', 'mint_collapse'];
+/** Item 55 audit 2, P7 (AUDIO, 2026-12-25): the machines' and energy blades' swings (audio-5) and the era ambience (AA-6). */
+const P7_SOUND_IDS = [
+  'swing_servo', 'swing_energy',
+  // the era ambience (AA-6)
+  'ambience_ancient', 'amb_ancient_horn', 'amb_ancient_cry', 'amb_ancient_drums',
+  'ambience_powder', 'amb_powder_volley', 'amb_powder_cannon', 'amb_powder_fife',
+  'ambience_machine', 'amb_machine_shell', 'amb_machine_whistle', 'amb_machine_engine',
+  'ambience_future', 'amb_future_zap', 'amb_future_flyby', 'amb_future_pulse',
+];
 
 export const A13_SOUND_IDS = new Set([
   ...COMBAT38_SOUND_IDS,
   ...UI_SOUNDS_SOUND_IDS,
+  ...P7_SOUND_IDS,
   ...SIGNATURES1_SOUND_IDS,
   ...SIGNATURES2_SOUND_IDS,
   ...DAMAGE40_SOUND_IDS,

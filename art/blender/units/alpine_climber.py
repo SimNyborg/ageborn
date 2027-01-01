@@ -9,7 +9,7 @@ haft with an iron spike and a steel head (a pick in front, a flat adze behind).
 walk with a steady climber's stride, the axe in his fist and the rope coil bouncing."
 
 Animation (ANIM_SPEC G1, appendix B for an axe: overhead chop, leaping chop, low hook):
-  idle      taps the axe against his boot to knock the snow off, the feather bobs, blink
+  idle      moves.idle_v3 (item 57 C4): knocks the snow off his boot, then shades his eyes up at a peak
   walk      walk v3 bounce jog at ground speed (card 85 x 1.25 = 106.25 lu/s): the axe held low in
             the near fist, the far fist pumping, the rope coil and feather a frame late
   attack    OVERHEAD ICE-AXE CHOP: the axe reared back over his head with the far arm thrown out for
@@ -18,8 +18,10 @@ Animation (ANIM_SPEC G1, appendix B for an axe: overhead chop, leaping chop, low
             air), lands into the chop with a deep squash and a dust ring
   attack_c  LOW HOOK: crouches with the axe trailing behind his knee, then hooks the pick up and
             across into the target's legs
-  hit       light: the head snaps back, the hat lifts, eyes squeezed
-  die       D1 fling and spin: the hat pops off, the axe flies, X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the hat lifts, the rope swings
+  die       deaths_v3 d1.fell (C1, C10): loses his footing, topples back rigid reaching for a hold, slaps down;
+            the axe flies ahead (C7)
+  ready     moves.ready_v1 (C6): low and wide as on a slope, the axe cocked back
 
 Detail standard (art round W3, Track INDUSTRIAL): a mountaineer's wool and tweed. The loden jacket's cog whole
 (conforming), team-dark yoke and back seams and two pocket flaps; the knickerbockers' side seam; the knee socks
@@ -28,6 +30,8 @@ on the axe's pick and grain down its haft. The red-brown beard's saturation is c
 sheet broke the A11 colour rule, 12.6%). Damage spots (posed frames measured): the jacket's back (r 7.5), the hat's
 crown, the near sleeve, the knickerbockers, a strip from the jacket's hem.
 """
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -182,6 +186,7 @@ def build(rig):
     H.pin_head(rig, (2.5, 47.98), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _wool_and_tweed(rig, jface):
@@ -200,6 +205,16 @@ def _wool_and_tweed(rig, jface):
         IW.folds(rig, f"shin_{s_}", F.Face(rig, f"shin_{s_}", [shin]),
                  [[(x, 10.6), (x + 0.3, 6.4)] for x in (-1.8, 0.0, 1.8)], w=0.6, team=False,
                  fill=SOCK_RIB if s_ == "r" else "#A69D8A")
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it; the goggles
+    on the Tyrolean hat, beside its feather; the ace's scarf knotted at the near side of the collar, so its ends
+    stream back over his shoulder and clear of the rope coil."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 7.5, 4, "medal", team=True)
+    rig.mark_spot("crest", "hat", (2.0, -2.0, 67.0), 14.0, 7, "goggles")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -240,12 +255,16 @@ STANCE = merge(grip(-80.0, -30.0, 50.0, -76.0, -40.0, lean=-2.0), {"torso": {"r"
 
 
 def _idle(f):
-    tap = [0.0, 0.5, 1.0, -0.3, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he knocks the snow off his boot with the axe (keys 1-2, two
+    # taps, the head ducking to look); on the second he shades his eyes and looks up at a peak (keys 4-5)
+    tap = [0.0, 1.0, 0.4, 0.0, 0.0, 0.0][f]
+    look = [0.0, 0.0, 0.0, 0.4, 1.0, 0.6][f]
 
     def extra(ctx):
-        return merge(grip(-80.0 - 10 * tap, -30.0 - 40 * tap, 50.0 - 70 * tap, -76.0, -40.0 + 4 * ctx["lag"], lean=-2.0),
-                     {"head": {"r": 5 * max(tap, 0)}, "rope": {"r": 4 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+        return merge(grip(-80.0 - 10 * tap, -30.0 - 40 * tap, 50.0 - 70 * tap, -76.0 - 70 * look, -40.0 + 120 * look
+                          + 4 * ctx["lag"], lean=-2.0),
+                     {"head": {"r": 8 * tap - 12 * look}, "pupils": {"z": 0.8 * look}, "rope": {"r": 4 * ctx["lag"]}})
+    return M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, face_blink=F.expr("blink"), blink=3)
 
 
 SPEED = 106.25
@@ -406,57 +425,60 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back, the hat lifts, the coil of rope swings
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 14 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, CARRY, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"hand_r": {"r": 12 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 10 * a}, "rope": {"r": 10 * a}}
+    return K2.hit_v2(k, CARRY, extra=recoil, arms=False)   # his own arms (the flung arms widened the sheet)
 
 
-AXE_PATH = [None, (6, 20, 60), (10, 36, 170), (14, 40, 300), (18, 30, 420), (21, 14, 520),
-             (23, 0, 590), (24, -6, 612), (24, -6, 612), (24, -6, 612)]
+# die (C1, C10; deaths_v3 "d1.fell"): the climber loses his footing as on a ledge: rigid, he topples over backward,
+# his boots skidding out and the arms reaching up ahead for a hold that isn't there, and slaps down flat on his back; the ice axe flies out of
+# his fist as the arms come up and drops flat at his boots, a hop (C7; a short drop keeps the wide lying frames
+# inside the sheet's +2% budget)
+DIE_NAME = "d1.fell"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 30.0
+FEET_SLIP = [0.0, 0.0, 1.0, 4.0, 8.0, 11.0, 11.0, 11.0]   # the boots skid out forward (else his head ran off
+#                                                         the left of the canvas)
+AXE_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=2, start=(6.0, 20.0), v0=(55.0, 110.0), floor_z=-FIST[2] + 7.0,
+                        r0=70.0, spin_dps=90.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(CARRY, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    hp = KI.HAT_POP[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    wp = AXE_PATH[k]
-    if wp is not None:
-        x, z, r = wp
-        pose["pick"] = {"hide": True}
-        pose["pick_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"rope": {"r": 14 * ctx["flail"]}, "body": {"x": FEET_SLIP[kk]}}
+        if AXE_FALL[kk] is not None:
+            x, z, r = AXE_FALL[kk]
+            out.update({"pick": {"hide": True}, "pick_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, CARRY, HEIGHT_LU, extra=extra, center_z=DIE_CZ)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU) + FEET_SLIP[5]
+    ov = {5: [M.ground_dust(land, size_lu=9.5, seed=169, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       tempo=DIE_TEMPO)
+
+
+# ready (C6): low and wide like on a slope, the axe cocked back at shoulder height, the far hand out for balance
+def _ready(f):
+    def extra(ctx):
+        return grip(-130.0 + 4 * ctx["rock"], -100.0 + 4 * ctx["lift"], 60.0, -40.0, -10.0, lean=-4.0)
+    guard = merge({"torso": {"r": -9}, "head": {"r": 7}, "thigh_r": {"r": 18}, "shin_r": {"r": -16},
+                   "thigh_l": {"r": -14}, "shin_l": {"r": -8}, "hips": {"z": -2.2}}, F.expr("grit"))
+    return KI.ground_feet(RIG, M.ready_v1(f, guard, bob=1.4, rock=1.5, extra=extra), LEGS)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

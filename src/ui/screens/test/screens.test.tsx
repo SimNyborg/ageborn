@@ -5,7 +5,7 @@
  */
 import { content } from '@/content';
 import { i18n } from '@/i18n';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Route } from '../../router';
 import {
   FIXTURE_PLAYER,
@@ -111,10 +111,24 @@ export const CASES: Case[] = [
 ];
 
 
+// Item 55 design-8 folds Conquest into the War Path (`CONQUEST_FOLD_LIVE`, on). The Conquest board still renders here
+// with the switch off, for its own cases only; the getter reads the flag on every use.
+const fold = vi.hoisted(() => ({ live: true }));
+vi.mock('@/content/conquestFold', async (orig) => {
+  const mod = await orig<typeof import('@/content/conquestFold')>();
+  return {
+    ...mod,
+    get CONQUEST_FOLD_LIVE() {
+      return fold.live;
+    },
+  };
+});
+
 let m: Mounted | null = null;
 afterEach(() => {
   m?.unmount();
   m = null;
+  fold.live = true;
 });
 
 describe('every WP9 screen renders in every fixture state', () => {
@@ -126,6 +140,7 @@ describe('every WP9 screen renders in every fixture state', () => {
   for (const state of STATES) {
     for (const c of CASES) {
       it(`${c.name} (${state})`, () => {
+        if (c.screen === 'conquest') fold.live = false;
         m = mount({ state, routes: c.routes() });
         const root = m.q('[data-testid="ui-root"]');
         expect(root).not.toBeNull();
@@ -254,9 +269,14 @@ describe('AI labeling on every surface (A7.1)', () => {
     expect(text(m.q('[data-testid="about-ai"]')!)).toBe('All opponents in this version are AI.');
   });
 
-  it('Mode select carries the difficulty help text', () => {
-    m = mount({ routes: [{ id: 'home' }, { id: 'modeSelect' }] });
-    expect(text(m.q('[data-testid="mode-ladder"]')!)).toContain('Opponent difficulty adapts to your recent results.');
+  it('Ladder · vs AI carries the AI badge in the Modes panel and on the plate (item 61)', () => {
+    const s = saveFor('mid');
+    m = mount({ save: { ...s, flags: { ...s.flags, 'ui-homeMode.ladderAi': true } } });
+    expect(m.q('[data-testid="home-opponent"] [data-testid="ai-badge"]')).not.toBeNull();
+    expect(text(m.q('[data-testid="home-modes"]')!)).toContain('vs AI');
+    m.click('[data-testid="home-modes"]');
+    expect(m.q('[data-testid="mode-ladderAi"] [data-testid="ai-badge"]')).not.toBeNull();
+    expect(m.q('[data-testid="mode-ladder"] [data-testid="ai-badge"]')).toBeNull();
   });
 });
 
@@ -319,16 +339,18 @@ describe('VS disclosures (A7.1, A6.3, A7.4)', () => {
     expect(m.q('[data-testid="vs-mod-gold_rush"]')).not.toBeNull();
   });
 
-  it('shows the plan level against the AI level', () => {
+  it('shows the average level against the AI tier and level (item 61: with the gap to the arena on Ladder vs AI)', () => {
     m = mount({ state: 'maxed', routes: CASES.find((c) => c.name === 'vs-general')!.routes() });
-    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Plan Lv 10.0');
-    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Lv 4');
+    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Average level 10.0');
+    const arena = content.arenas.list[Math.min(content.arenas.list.length - 1, m.save.value.arenaIndex)]!.botLevel;
+    const gap = arena - 4;
+    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe(gap === 0 ? 'Tier III · Level 4' : `Tier III · Level 4 · ${Math.abs(gap)} ${gap > 0 ? 'below' : 'above'} the arena`);
   });
 
   it('the Daily Challenge shows both sides at L7, not the owned plan level (A9.1)', () => {
     m = mount({ state: 'new', routes: CASES.find((c) => c.name === 'vs-daily')!.routes() });
-    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Plan Lv 7.0');
-    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Lv 7');
+    expect(text(m.q('[data-testid="vs-plan-level"]')!)).toBe('Average level 7.0');
+    expect(text(m.q('[data-testid="vs-ai-level"]')!)).toBe('Tier IV · Level 7');
     expect(m.q('[data-testid="vs-standard"]')).not.toBeNull();
   });
 });

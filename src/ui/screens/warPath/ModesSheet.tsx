@@ -6,19 +6,23 @@
  * starts a match: Battle on Home plays the selected mode (MR-120: the card's icon flies into the switcher).
  *
  * - **vs players** (first): Ranked, the Ladder as online ranked play (the default; owner decision
- *   2026-10-07: Battle searches and finds a player, the match is played against the AI), and Friend
- *   Duel, shown now as a locked card that says it arrives with online play and what it will be (owner
- *   request 2026-10-01: Home should lead towards 2-player online battles). The real Online Battle
- *   joins when it works (M4); the dev mock shows it.
- * - **vs AI**: Quick Battle, Daily Challenge (opens at 6 wins), Skirmish ("Set up" opens its setup;
- *   once a setup has been played the card selects it), Conquest (opens its board, until A18.7.10
- *   folds it into the map).
+ *   2026-10-07: Battle searches and finds a player, the match is played against the AI). Online Battle and
+ *   Friend Duel join when online play works (M4); the dev mock shows them. Friend Duel's locked "coming with
+ *   online play" card left on 2026-12-25 (item 55, ui-12: a greyed-out promise is a roadmap shipped as UI).
+ * - **vs AI**: Ladder · vs AI (the same Ladder against the labelled AI General, no search; item 61), Quick
+ *   Battle, Daily Challenge (opens at 6 wins), Skirmish (the first time its row opens the setup; once a setup
+ *   has been played it selects it, and the plate's Change opens the setup), Conquest (opens its board, until
+ *   A18.7.10 folds it into the map).
+ *
+ * Item 61 (finding 9): every row is one tap and nothing else; the "All options" screen and the rows' side
+ * buttons are gone, so the sheet is the one place a mode is chosen.
  *
  * No timers, no countdowns, no player counts. Mode cards use neutral surfaces (U5).
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { Button } from '../../components/Button';
+import { AiBadge } from '../../components/Chips';
 import { AmberIcon, CalendarIcon, CapsuleIcon, CastleIcon, CheckIcon, FriendsIcon, GlobeIcon, LockIcon, QuickBattleIcon, SkirmishIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
 import { Sheet } from '../../components/Modal';
 import { useUi } from '../context';
@@ -35,8 +39,8 @@ interface Card {
   reward?: ComponentChildren;
   /** Why it cannot be picked yet (its line replaces the description). */
   lock?: string | null;
-  /** A side action on the card (Skirmish's Set up). */
-  side?: ComponentChildren;
+  /** The AI chip beside the name (a row whose name alone does not say it is played against the AI). */
+  ai?: boolean;
   /** More words that a tap on a locked card reveals (Friend Duel). */
   more?: string;
 }
@@ -76,6 +80,23 @@ export function ModesSheet(p: {
     ),
   };
   const ai: Card[] = [
+    // Item 61: the Ladder without the search, against the labelled AI General (A7.1: the AI chip on the row).
+    ...(featureOpen(s, content, 'ladder')
+      ? [
+          {
+            id: 'ladderAi' as const,
+            icon: <TrophyIcon size={30} />,
+            title: t('ui.mode.ladder.title'),
+            desc: t('ui.switcher.ladderAi'),
+            ai: true,
+            reward: (
+              <>
+                <TrophyIcon size={16} /> {t('ui.modesPanel.ladderReward')}
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       id: 'quick',
       icon: <QuickBattleIcon size={30} />,
@@ -104,32 +125,20 @@ export function ModesSheet(p: {
       icon: <SkirmishIcon size={30} />,
       title: t('warPath.ui.skirmish'),
       desc: t('warPath.ui.skirmishDesc'),
-      side: (
-        <Button kind="secondary" size="s" testid="skirmish-open" onClick={setUp}>
-          {t('warPath.ui.skirmishSetUp')}
-        </Button>
+      reward: (
+        <>
+          <AmberIcon size={16} /> {t('ui.mode.skirmish.reward', { n: content.arenas.ladder.skirmishWinAmber })}
+        </>
       ),
     },
-    ...(u.conquest
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its card leaves with the switch on.
+    ...(u.conquest && !CONQUEST_FOLD_LIVE
       ? [
           {
             id: 'conquest' as const,
             icon: <CastleIcon size={28} />,
             title: t('warPath.ui.conquest'),
             desc: t('warPath.ui.conquestDesc'),
-            side: (
-              <Button
-                kind="secondary"
-                size="s"
-                testid="conquest-open"
-                onClick={() => {
-                  p.onClose();
-                  router.go({ id: 'conquest' });
-                }}
-              >
-                {t('warPath.ui.conquestOpen')}
-              </Button>
-            ),
           },
         ]
       : []),
@@ -151,14 +160,18 @@ export function ModesSheet(p: {
           },
         ]
       : []),
-    {
-      id: 'friend',
-      icon: <FriendsIcon size={30} />,
-      title: t('ui.modesPanel.friend'),
-      desc: t('ui.modesPanel.friendDesc'),
-      lock: p.online ? null : t('ui.modesPanel.friendSoon'),
-      more: t('ui.modesPanel.friendInfo'),
-    },
+    // Item 55, ui-12: no locked "coming with online play" card; Friend Duel shows only where it can be played.
+    ...(p.online
+      ? [
+          {
+            id: 'friend' as const,
+            icon: <FriendsIcon size={30} />,
+            title: t('ui.modesPanel.friend'),
+            desc: t('ui.modesPanel.friendDesc'),
+            more: t('ui.modesPanel.friendInfo'),
+          },
+        ]
+      : []),
   ];
 
   function tap(c: Card, el: HTMLElement) {
@@ -191,7 +204,7 @@ export function ModesSheet(p: {
           aria-expanded={c.lock && c.more ? open : undefined}
           aria-label={`${c.title}. ${c.lock ?? c.desc}`}
           title={c.desc}
-          class={`md-card${on ? ' is-on' : ''}${c.lock ? ' is-locked' : ''}${c.side ? ' has-side' : ''}`}
+          class={`md-card${on ? ' is-on' : ''}${c.lock ? ' is-locked' : ''}`}
           data-testid={`mode-${c.id}`}
           onClick={(e) => tap(c, e.currentTarget)}
         >
@@ -204,7 +217,10 @@ export function ModesSheet(p: {
             ) : null}
           </span>
           <span class="md-card__text">
-            <span class="md-card__title">{c.title}</span>
+            <span class="md-card__title">
+              {c.title}
+              {c.ai ? <AiBadge size="sm" /> : null}
+            </span>
             {c.lock ? <span class="md-card__desc is-lock">{c.lock}</span> : null}
             {c.reward && !c.lock ? <span class="md-card__reward">{c.reward}</span> : null}
           </span>
@@ -214,7 +230,6 @@ export function ModesSheet(p: {
             </span>
           ) : null}
         </button>
-        {c.side ? <span class="md-card__side">{c.side}</span> : null}
         {open && c.more ? (
           <p class="md-card__more" role="note" data-testid={`mode-${c.id}-more`} ref={(el) => el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })}>
             {c.more}
@@ -231,21 +246,6 @@ export function ModesSheet(p: {
       closeRef={close}
       testid="modes-sheet"
       icon={<SwordsIcon size={24} />}
-      actions={{
-        tertiary: (
-          <Button
-            kind="tertiary"
-            size="s"
-            testid="modes-all"
-            onClick={() => {
-              p.onClose();
-              router.go({ id: 'modeSelect' });
-            }}
-          >
-            {t('warPath.ui.moreOptions')}
-          </Button>
-        ),
-      }}
     >
       {/* vs players leads: the game is built for 2-player online battles (owner request 2026-10-01). */}
       {(['players', 'ai'] as const).map((g) => (

@@ -1,7 +1,8 @@
 """Jetpack Trooper: Future Age epic air gunship (CONTENT_PLAN 5.7). Beam rifle and a jetpack, ~70 lu.
 
 Look (A11, Future palette): a trooper in glossy white armour over a charcoal suit, the Pulse Trooper
-helmet with a team cap and crest over a dark visor (mint eyes that act), a team chest plate with the hex,
+helmet with a team cap and crest over a dark visor (mint eyes that act), flight goggles pushed up on
+the brow and a breathing hose to the pack (item 55 audit 2, art-7: the Future troopers wore one helmet), a team chest plate with the hex,
 team shoulder pads and shin guards, and a big white jetpack with two team thruster pods and long
 white-mint exhaust flames. He carries a sleek beam rifle with a magenta muzzle ring. Flyers are authored
 with the origin at their lowest point (the boot tips); the battle view lifts air units to their altitude.
@@ -10,14 +11,15 @@ with the origin at their lowest point (the boot tips); the battle view lifts air
 him back; flames pulse."
 
 Animation (ANIM_SPEC G8 fly, the odometer at 80 x 1.25 = 100 lu/s; the hover bob is code motion):
-  idle      hovering upright, legs dangling and kicking a little, the flames pulse, a blink
+  idle      item 57 C4: the hover on the idle table's two breaths, legs dangling and kicking, flames pulse
   walk      flight: leaning 20 degrees forward, legs trailing back, the flames swept back and pulsing
   attack    BRACED AIR SHOT: tucks his knees, shoulders the rifle (the held extreme), one beam, the
             recoil drifts him back with the legs swinging forward
   attack_b  DIVE STRAFE: pitches nose-down 25 degrees with the rifle low at the hip (the held extreme),
             fires down the lane, the flames flare
-  hit       flyer: a tilt and a drop, the legs flail
-  die       D8 spiral down, the jetpack sputters smoke, a bounce, X eyes
+  hit       item 57 C3 (light table): a tilt and a drop, the legs flail
+  die       item 57 C11 (fall.d8): the pack coughs and dies, he pitches forward and falls face down (the
+            runtime drops him), lands on his front with the pack smoking, X eyes
 """
 import math
 
@@ -116,9 +118,11 @@ def build(rig):
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0.0, 0.0, 0.0))
     FW.wave_trooper(rig, helmet_kind="dome", team_greave=True)
+    FW.flight_goggles(rig)
     _pack_detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _pack_detail(rig):
@@ -137,6 +141,16 @@ def _pack_detail(rig):
     kf = FC.Face(rig, "torso", [Geo().capsule((px - 3.0, -7.5, pz + 8.0), (px - 3.0, -7.5, pz - 8.0), 3.6)])
     FW.folds(rig, "torso", kf, [[FW.sc(kf, px - 4.6, pz + 9.6, -10.6), FW.sc(kf, px - 4.6, pz - 9.6, -10.6)]], w=0.7,
              team=True)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -11.0, 30.0, 7.5, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 65.8), 21.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
@@ -171,11 +185,16 @@ STANCE = merge(hold(*LOW), legs(14, -22, -6, -16), {"body": {"z": 4.0}})
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
-    lag = math.cos(2 * math.pi * (f - 1) / 6)
-    pose = merge(STANCE, jets(f, 1.05), legs(14 + 6 * lag, -22 - 8 * lag, -6 - 6 * lag, -16 + 6 * lag),
-                 {"body": {"z": 4.0 + 1.2 * c}, "torso": {"r": 1.5 * lag}})
-    if f == 4:
+    # item 57 C4: the hover on the idle table's two uneven "breaths" (moves.IDLE_V3_KEYS): he sinks as the
+    # thrusters ease and rises as they push, the dangling legs swinging a beat late and kicking on the second breath
+    # (the weight key leans him), the flames pulsing harder on the rise
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    kick = max(0.0, acc)
+    pose = merge(STANCE, jets(f, 1.0 - 0.08 * c), legs(14 + 6 * lag + 10 * kick, -22 - 8 * lag - 14 * kick,
+                                                       -6 - 6 * lag, -16 + 6 * lag),
+                 {"body": {"z": 4.0 - 1.4 * c}, "torso": {"r": 1.5 * lag - 1.2 * sh}, "head": {"r": -1.5 * c}})
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -251,29 +270,49 @@ def _ov():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 light (the hit table's amounts, no stretch): a tilt and a drop in the air, the legs flail, sparks
+    h = M.HIT_V2["light"]
+    a = h["amt"][k] * h["gain"]
     pose = merge(STANCE, jets(k), legs(14 + 30 * a, -22 - 30 * a, -6 + 20 * a, -16 - 20 * a),
                  {"head": {"r": 14 * a}, "sparks": {"show": k == 0}},
-                 M.body_about((0, 0, 30), x=-4.0 * max(a, 0), z=4.0 - 4.0 * max(a, 0), r=16 * a))
+                 M.body_about((0, 0, 30), x=-4.0 * max(a, 0), z=4.0 - 4.0 * max(a, 0), r=16 * a, q=h["q"][k]))
     return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
-D8 = [dict(x=-2, z=4, r=10), dict(x=-4, z=0, r=40), dict(x=-4, z=-4, r=80), dict(x=-2, z=-8, r=110),
-      dict(x=0, z=-10, r=150), dict(x=2, z=-8, r=170), dict(x=3, z=-12, r=176), dict(x=3, z=-12, r=178),
-      dict(x=3, z=-12, r=180), dict(x=3, z=-12, r=180)]
+# die (C11): the fall.d8 table, the runtime drops the body (motion-runtime C11). The pack is hit: it coughs (sparks,
+# the flames gutter), he jerks upright, the flames die and he pitches forward, falling face down with the legs
+# trailing and the arms out; he hits the ground on his front (the runtime's squash) with the dead pack smoking on his
+# back. Not the drones' tumble: a man falls, arms and legs loose
+DIE_NAME = "fall.d8"
+DIE_PATH = [dict(x=-2.0, z=0.0, r=8.0), dict(x=-3.0, z=0.0, r=-6.0), dict(x=-2.0, z=0.0, r=-30.0),
+            dict(x=0.0, z=0.0, r=-55.0), dict(x=2.0, z=0.0, r=-75.0), dict(x=4.0, z=0.0, r=-90.0),
+            dict(x=5.0, z=0.0, r=-84.0), dict(x=5.0, z=0.0, r=-88.0)]
+DIE_DZ = [0.0, 0.0, 0.0, 0.0, -6.0, -12.6, -13.6, -13.9]   # the lying poses on the ground (measured; the runtime drops the origin onto it)
+GUN_DEG = [-4.0, 10.0, 30.0, 55.0, 72.0, 84.0, 80.0, 84.0]   # the rifle swings up as he pitches over, flat under him
+FLAIL = [0.4, 0.2, 0.8, 1.0, 0.9, 0.3, 0.4, 0.0]
 
 
 def _die(k):
-    d = D8[k]
-    flail = [0.3, 1.0, 1.0, 0.8, 0.4, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, legs(20 + 40 * flail, -30 * flail - 10, -10 - 30 * flail, -20), {
-        "jet_r": {"s": [0.7, 0.4, 0.5, 0.2, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
-        "jet_l": {"s": [0.6, 0.5, 0.3, 0.25, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
-        "smoke": {"show": 1 <= k <= 6, "z": 2.0 * k}, "sparks": {"show": k in (0, 2)},
-        "arm_r": {"r": 60 * flail + 20}, "arm_l": {"r": 100 * flail + 30},
-    }, M.body_about((0, 0, 30), x=d["x"], z=d["z"], r=d["r"]))
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
-    return merge(pose, KF.glyph(g))
+    d = DIE_PATH[k]
+    fl = FLAIL[k]
+    down = k >= 5
+    pose = merge(STANCE, legs(20 + 30 * fl - 14 * down, -20 * fl - 10 + 26 * down, -10 - 24 * fl + 6 * down,
+                              -20 + 16 * down, foot=-30.0 + 20 * down), {
+        "jet_r": {"s": [0.6, 0.35, 0.15, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
+        "jet_l": {"s": [0.5, 0.4, 0.1, 0.01, 0.01, 0.01, 0.01, 0.01][k]},
+        "smoke": {"show": k >= 1, "z": 1.5 * min(k, 5)}, "sparks": {"show": k in (0, 2)},
+        "arm_l": {"r": 100 * fl + 30 - 60 * down},
+        "head": {"r": -10 * fl + 12 * down},
+    }, hold(LOW[0], LOW[1], GUN_DEG[k]), M.body_about((0, 0, 30), x=d["x"], z=d["z"] + DIE_DZ[k], r=d["r"]))
+    return merge(pose, KF.glyph(["g_hurt", "g_wide", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x",
+                                 "eyes_x"][k]))
+
+
+def _die_clip():
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(4.0, size_lu=9.0, seed=77, puffs=3, spread=1.3, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=4.0, path=DIE_PATH,
+                      overlays=ov)
 
 
 def clips():
@@ -287,12 +326,11 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack if v.name.startswith("attack_down") else attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], M.WALK_MS, loop=True),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=600, attack_impact_at=0.5))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=600, attack_impact_at=0.5))

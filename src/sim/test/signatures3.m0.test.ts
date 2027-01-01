@@ -8,11 +8,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, CompiledContent, UnitDef } from '@/contracts';
 import { contentFor } from '@/content/drops';
-import { devSpawn, simCtx, stepN } from '../debug';
+import { devClearLane, devSpawn, simCtx, stepN } from '../debug';
 import { hashState } from '../hashState';
 import { rulesFor } from '../rules';
 import { arena, fixture, fixtureSig1, matchConfig, runMatch, scriptedPlayer, sideConfig, STRATEGIES } from './helpers';
 import { rt, sigFixture } from './sigHelpers';
+import { sig3aFixture } from './signatures3aHelpers';
 
 const DIVE: AbilityDef = {
   kind: 'dive',
@@ -61,7 +62,7 @@ function drop3Fixture(o: { empSwitch?: boolean } = {}): CompiledContent {
 /** Every drop-3 compile stub is empty on this content. */
 function expectStubsEmpty(c: CompiledContent, name: string): void {
   const r = rulesFor(c);
-  expect(r.sig3, name).toEqual({ dive: false, hardlightOff: false });
+  expect(r.sig3, name).toEqual({ dive: false, hardlightOff: false, draw: false });
   for (const u of r.unitList) {
     const at = `${name} ${u.id}`;
     expect(u.dive, at).toBeNull();
@@ -130,7 +131,7 @@ describe('drop 3 M0: the stubs read the fields, the slots are set at spawn and h
   const r = rulesFor(c);
 
   it('compiles each field into runtime units', () => {
-    expect(r.sig3).toEqual({ dive: true, hardlightOff: true });
+    expect(r.sig3).toEqual({ dive: true, hardlightOff: true, draw: true });
     const fuse = r.units.pebbler!.attacks[0]!;
     expect(fuse.fuse).toEqual({ delayTicks: 40, nowBp: 3000, blastBp: 7000, radius: 40000, needsPlanter: true });
     expect(fuse.volleyStep).toBe(40000);
@@ -196,11 +197,33 @@ describe('drop 3 M0: the stubs read the fields, the slots are set at spawn and h
     );
     expect(r.ticks).toBeGreaterThan(1000);
     // Nothing changes a slot before its kind is built. The dive is live since SIM-A3's K3a (its own tests cover
-    // `diveAt` and `diveLockTick`), so only the hardlight and draw slots are checked here; SIM-B3 and SIM-C3 drop
-    // theirs in the commit that builds the rule (the lead's ruling, PLAN-3 section 14).
+    // `diveAt` and `diveLockTick`), and the First Cut since SIM-C3 (`signatures3c.draw.test.ts`), so only the hardlight
+    // slot is checked here; SIM-B3 drops it in the commit that builds the rule (the lead's ruling, PLAN-3 section 14).
     for (const u of simCtx(r.sim).s.units) {
       if (u.coverOffUntil !== undefined) expect(u.coverOffUntil).toBe(0);
-      if (u.draw !== undefined) expect(u.draw.phase).toBe('ready');
     }
+  });
+});
+
+describe('devClearLane (dev and preview pages) with drop 3 pending impacts', () => {
+  it('drops a pending Fuse charge with the lane, so nothing lands on a cleared lane, and hashes like a fresh list', () => {
+    const c3 = sig3aFixture();
+    const sim = arena({ content: c3, sides: [sideConfig(c3, { plan: { warPath: 9 } }), sideConfig(c3, { isBot: true, plan: { warPath: 9 } })] });
+    devSpawn(sim, 0, 'sticky_bomber', { p: 980 });
+    devSpawn(sim, 1, 'tankette', { p: 1000 });
+    const ctx = simCtx(sim);
+    for (let i = 0; i < 200 && (ctx.s.delayed?.length ?? 0) === 0; i += 1) stepN(sim, 1);
+    expect(ctx.s.delayed?.length ?? 0).toBeGreaterThan(0);
+    devClearLane(sim);
+    expect(ctx.s.delayed).toEqual([]);
+    expect(ctx.s.units).toEqual([]);
+    // an empty list hashes like an absent one
+    const cleared = hashState(ctx.s);
+    delete ctx.s.delayed;
+    expect(hashState(ctx.s)).toBe(cleared);
+    ctx.s.delayed = [];
+    // the charge's blast tick passes with no fuse event and no hit
+    const ev = stepN(sim, 80);
+    expect(ev.filter((e) => e.e === 'fuse' || e.e === 'hit')).toEqual([]);
   });
 });

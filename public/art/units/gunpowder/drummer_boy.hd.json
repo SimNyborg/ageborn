@@ -2,18 +2,18 @@
  "frames": {
   "drummer_boy_idle_00": {
    "frame": {
-    "x": 559,
-    "y": 217,
+    "x": 321,
+    "y": 784,
     "w": 93,
-    "h": 189
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 221,
-    "y": 223,
+    "y": 224,
     "w": 93,
-    "h": 189
+    "h": 188
    },
    "sourceSize": {
     "w": 514,
@@ -26,9 +26,9 @@
   },
   "drummer_boy_idle_00_team": {
    "frame": {
-    "x": 696,
-    "y": 590,
-    "w": 79,
+    "x": 1315,
+    "y": 2,
+    "w": 80,
     "h": 165
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 218,
-    "w": 79,
+    "w": 80,
     "h": 165
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "drummer_boy_idle_01": {
    "frame": {
-    "x": 230,
-    "y": 217,
-    "w": 92,
-    "h": 190
+    "x": 100,
+    "y": 206,
+    "w": 98,
+    "h": 194
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 222,
-    "y": 221,
-    "w": 92,
-    "h": 190
+    "y": 216,
+    "w": 98,
+    "h": 194
    },
    "sourceSize": {
     "w": 514,
@@ -74,18 +74,18 @@
   },
   "drummer_boy_idle_01_team": {
    "frame": {
-    "x": 257,
-    "y": 590,
+    "x": 966,
+    "y": 353,
     "w": 79,
-    "h": 167
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 216,
+    "x": 225,
+    "y": 210,
     "w": 79,
-    "h": 167
+    "h": 170
    },
    "sourceSize": {
     "w": 514,
@@ -98,18 +98,18 @@
   },
   "drummer_boy_idle_02": {
    "frame": {
-    "x": 779,
+    "x": 99,
     "y": 2,
-    "w": 90,
-    "h": 196
+    "w": 88,
+    "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
-    "y": 214,
-    "w": 90,
-    "h": 196
+    "x": 224,
+    "y": 209,
+    "w": 88,
+    "h": 200
    },
    "sourceSize": {
     "w": 514,
@@ -122,18 +122,18 @@
   },
   "drummer_boy_idle_02_team": {
    "frame": {
-    "x": 938,
-    "y": 411,
-    "w": 79,
-    "h": 172
+    "x": 810,
+    "y": 544,
+    "w": 78,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
-    "y": 209,
-    "w": 79,
-    "h": 172
+    "x": 226,
+    "y": 204,
+    "w": 78,
+    "h": 171
    },
    "sourceSize": {
     "w": 514,
@@ -146,18 +146,18 @@
   },
   "drummer_boy_idle_03": {
    "frame": {
-    "x": 686,
-    "y": 2,
-    "w": 89,
-    "h": 199
+    "x": 119,
+    "y": 816,
+    "w": 90,
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 226,
-    "y": 210,
-    "w": 89,
-    "h": 199
+    "y": 217,
+    "w": 90,
+    "h": 193
    },
    "sourceSize": {
     "w": 514,
@@ -170,18 +170,18 @@
   },
   "drummer_boy_idle_03_team": {
    "frame": {
-    "x": 334,
-    "y": 411,
-    "w": 78,
-    "h": 174
+    "x": 892,
+    "y": 531,
+    "w": 80,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 228,
-    "y": 205,
-    "w": 78,
-    "h": 174
+    "y": 213,
+    "w": 80,
+    "h": 170
    },
    "sourceSize": {
     "w": 514,
@@ -194,18 +194,18 @@
   },
   "drummer_boy_idle_04": {
    "frame": {
-    "x": 873,
-    "y": 2,
-    "w": 90,
-    "h": 196
+    "x": 2,
+    "y": 413,
+    "w": 92,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 213,
-    "w": 90,
-    "h": 196
+    "x": 227,
+    "y": 211,
+    "w": 92,
+    "h": 198
    },
    "sourceSize": {
     "w": 514,
@@ -218,17 +218,17 @@
   },
   "drummer_boy_idle_04_team": {
    "frame": {
-    "x": 1021,
-    "y": 411,
-    "w": 79,
+    "x": 810,
+    "y": 180,
+    "w": 88,
     "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
-    "y": 207,
-    "w": 79,
+    "x": 229,
+    "y": 209,
+    "w": 88,
     "h": 172
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "drummer_boy_idle_05": {
    "frame": {
-    "x": 1688,
+    "x": 536,
     "y": 2,
-    "w": 100,
-    "h": 192
+    "w": 92,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
-    "y": 219,
-    "w": 100,
-    "h": 192
+    "x": 224,
+    "y": 222,
+    "w": 92,
+    "h": 189
    },
    "sourceSize": {
     "w": 514,
@@ -266,18 +266,18 @@
   },
   "drummer_boy_idle_05_team": {
    "frame": {
-    "x": 1897,
-    "y": 411,
-    "w": 79,
-    "h": 169
+    "x": 1145,
+    "y": 2,
+    "w": 84,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
-    "y": 213,
-    "w": 79,
-    "h": 169
+    "x": 226,
+    "y": 216,
+    "w": 84,
+    "h": 168
    },
    "sourceSize": {
     "w": 514,
@@ -290,8 +290,8 @@
   },
   "drummer_boy_walk_00": {
    "frame": {
-    "x": 769,
-    "y": 217,
+    "x": 460,
+    "y": 389,
     "w": 124,
     "h": 184
    },
@@ -314,8 +314,8 @@
   },
   "drummer_boy_walk_00_team": {
    "frame": {
-    "x": 531,
-    "y": 590,
+    "x": 1152,
+    "y": 174,
     "w": 79,
     "h": 166
    },
@@ -338,8 +338,8 @@
   },
   "drummer_boy_walk_01": {
    "frame": {
-    "x": 1536,
-    "y": 217,
+    "x": 588,
+    "y": 382,
     "w": 119,
     "h": 178
    },
@@ -362,8 +362,8 @@
   },
   "drummer_boy_walk_01_team": {
    "frame": {
-    "x": 693,
-    "y": 411,
+    "x": 656,
+    "y": 742,
     "w": 79,
     "h": 173
    },
@@ -386,8 +386,8 @@
   },
   "drummer_boy_walk_02": {
    "frame": {
-    "x": 2,
-    "y": 217,
+    "x": 320,
+    "y": 199,
     "w": 114,
     "h": 190
    },
@@ -410,8 +410,8 @@
   },
   "drummer_boy_walk_02_team": {
    "frame": {
-    "x": 416,
-    "y": 411,
+    "x": 647,
+    "y": 564,
     "w": 78,
     "h": 174
    },
@@ -434,8 +434,8 @@
   },
   "drummer_boy_walk_03": {
    "frame": {
-    "x": 967,
-    "y": 2,
+    "x": 98,
+    "y": 413,
     "w": 118,
     "h": 194
    },
@@ -458,8 +458,8 @@
   },
   "drummer_boy_walk_03_team": {
    "frame": {
-    "x": 173,
-    "y": 590,
+    "x": 1131,
+    "y": 347,
     "w": 80,
     "h": 167
    },
@@ -482,8 +482,8 @@
   },
   "drummer_boy_walk_04": {
    "frame": {
-    "x": 1407,
-    "y": 217,
+    "x": 518,
+    "y": 577,
     "w": 125,
     "h": 178
    },
@@ -506,8 +506,8 @@
   },
   "drummer_boy_walk_04_team": {
    "frame": {
-    "x": 614,
-    "y": 590,
+    "x": 1233,
+    "y": 2,
     "w": 78,
     "h": 166
    },
@@ -530,8 +530,8 @@
   },
   "drummer_boy_walk_05": {
    "frame": {
-    "x": 1516,
-    "y": 411,
+    "x": 827,
+    "y": 719,
     "w": 127,
     "h": 170
    },
@@ -554,8 +554,8 @@
   },
   "drummer_boy_walk_05_team": {
    "frame": {
-    "x": 776,
-    "y": 411,
+    "x": 729,
+    "y": 544,
     "w": 77,
     "h": 173
    },
@@ -578,8 +578,8 @@
   },
   "drummer_boy_walk_06": {
    "frame": {
-    "x": 1171,
-    "y": 217,
+    "x": 632,
+    "y": 2,
     "w": 118,
     "h": 182
    },
@@ -602,8 +602,8 @@
   },
   "drummer_boy_walk_06_team": {
    "frame": {
-    "x": 250,
-    "y": 411,
+    "x": 572,
+    "y": 759,
     "w": 80,
     "h": 174
    },
@@ -626,8 +626,8 @@
   },
   "drummer_boy_walk_07": {
    "frame": {
-    "x": 1792,
-    "y": 2,
+    "x": 131,
+    "y": 611,
     "w": 116,
     "h": 191
    },
@@ -650,8 +650,8 @@
   },
   "drummer_boy_walk_07_team": {
    "frame": {
-    "x": 1813,
-    "y": 411,
+    "x": 976,
+    "y": 527,
     "w": 80,
     "h": 169
    },
@@ -674,7 +674,7 @@
   },
   "drummer_boy_attack_00": {
    "frame": {
-    "x": 1454,
+    "x": 309,
     "y": 2,
     "w": 113,
     "h": 193
@@ -698,8 +698,8 @@
   },
   "drummer_boy_attack_00_team": {
    "frame": {
-    "x": 1356,
-    "y": 411,
+    "x": 902,
+    "y": 178,
     "w": 76,
     "h": 171
    },
@@ -722,8 +722,8 @@
   },
   "drummer_boy_attack_01": {
    "frame": {
-    "x": 448,
-    "y": 217,
+    "x": 438,
+    "y": 196,
     "w": 107,
     "h": 189
    },
@@ -746,8 +746,8 @@
   },
   "drummer_boy_attack_01_team": {
    "frame": {
-    "x": 2,
-    "y": 590,
+    "x": 1049,
+    "y": 351,
     "w": 78,
     "h": 169
    },
@@ -770,8 +770,8 @@
   },
   "drummer_boy_attack_02": {
    "frame": {
-    "x": 326,
-    "y": 217,
+    "x": 251,
+    "y": 591,
     "w": 118,
     "h": 189
    },
@@ -794,8 +794,8 @@
   },
   "drummer_boy_attack_02_team": {
    "frame": {
-    "x": 1647,
-    "y": 411,
+    "x": 982,
+    "y": 177,
     "w": 77,
     "h": 170
    },
@@ -818,8 +818,8 @@
   },
   "drummer_boy_attack_03": {
    "frame": {
-    "x": 588,
-    "y": 2,
+    "x": 2,
+    "y": 208,
     "w": 94,
     "h": 201
    },
@@ -842,8 +842,8 @@
   },
   "drummer_boy_attack_03_team": {
    "frame": {
-    "x": 1187,
-    "y": 411,
+    "x": 739,
+    "y": 721,
     "w": 84,
     "h": 171
    },
@@ -866,7 +866,7 @@
   },
   "drummer_boy_attack_04": {
    "frame": {
-    "x": 380,
+    "x": 2,
     "y": 2,
     "w": 93,
     "h": 202
@@ -890,8 +890,8 @@
   },
   "drummer_boy_attack_04_team": {
    "frame": {
-    "x": 600,
-    "y": 411,
+    "x": 711,
+    "y": 367,
     "w": 89,
     "h": 173
    },
@@ -914,8 +914,8 @@
   },
   "drummer_boy_attack_05": {
    "frame": {
-    "x": 120,
-    "y": 217,
+    "x": 426,
+    "y": 2,
     "w": 106,
     "h": 190
    },
@@ -938,8 +938,8 @@
   },
   "drummer_boy_attack_05_team": {
    "frame": {
-    "x": 1728,
-    "y": 411,
+    "x": 958,
+    "y": 705,
     "w": 81,
     "h": 169
    },
@@ -962,8 +962,8 @@
   },
   "drummer_boy_attack_06": {
    "frame": {
-    "x": 128,
-    "y": 411,
+    "x": 754,
+    "y": 2,
     "w": 118,
     "h": 174
    },
@@ -986,8 +986,8 @@
   },
   "drummer_boy_attack_06_team": {
    "frame": {
-    "x": 779,
-    "y": 590,
+    "x": 1399,
+    "y": 170,
     "w": 91,
     "h": 164
    },
@@ -1010,8 +1010,8 @@
   },
   "drummer_boy_attack_07": {
    "frame": {
-    "x": 897,
-    "y": 217,
+    "x": 549,
+    "y": 195,
     "w": 118,
     "h": 183
    },
@@ -1034,8 +1034,8 @@
   },
   "drummer_boy_attack_07_team": {
    "frame": {
-    "x": 84,
-    "y": 590,
+    "x": 1063,
+    "y": 175,
     "w": 85,
     "h": 168
    },
@@ -1058,8 +1058,8 @@
   },
   "drummer_boy_attack_08": {
    "frame": {
-    "x": 1912,
-    "y": 2,
+    "x": 220,
+    "y": 396,
     "w": 114,
     "h": 191
    },
@@ -1082,8 +1082,8 @@
   },
   "drummer_boy_attack_08_team": {
    "frame": {
-    "x": 857,
-    "y": 411,
+    "x": 804,
+    "y": 367,
     "w": 77,
     "h": 173
    },
@@ -1106,7 +1106,7 @@
   },
   "drummer_boy_attack_09": {
    "frame": {
-    "x": 1336,
+    "x": 191,
     "y": 2,
     "w": 114,
     "h": 193
@@ -1130,8 +1130,8 @@
   },
   "drummer_boy_attack_09_team": {
    "frame": {
-    "x": 1436,
-    "y": 411,
+    "x": 958,
+    "y": 2,
     "w": 76,
     "h": 171
    },
@@ -1154,8 +1154,8 @@
   },
   "drummer_boy_attack_10": {
    "frame": {
-    "x": 1571,
-    "y": 2,
+    "x": 2,
+    "y": 816,
     "w": 113,
     "h": 193
    },
@@ -1178,8 +1178,8 @@
   },
   "drummer_boy_attack_10_team": {
    "frame": {
-    "x": 1275,
-    "y": 411,
+    "x": 885,
+    "y": 356,
     "w": 77,
     "h": 171
    },
@@ -1202,18 +1202,18 @@
   },
   "drummer_boy_hit_00": {
    "frame": {
-    "x": 1019,
-    "y": 217,
-    "w": 148,
-    "h": 182
+    "x": 418,
+    "y": 777,
+    "w": 150,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 228,
-    "w": 148,
-    "h": 182
+    "x": 164,
+    "y": 237,
+    "w": 150,
+    "h": 178
    },
    "sourceSize": {
     "w": 514,
@@ -1226,18 +1226,18 @@
   },
   "drummer_boy_hit_00_team": {
    "frame": {
-    "x": 970,
-    "y": 590,
-    "w": 109,
-    "h": 160
+    "x": 1241,
+    "y": 680,
+    "w": 138,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 220,
-    "w": 109,
-    "h": 160
+    "x": 171,
+    "y": 230,
+    "w": 138,
+    "h": 152
    },
    "sourceSize": {
     "w": 514,
@@ -1250,18 +1250,18 @@
   },
   "drummer_boy_hit_01": {
    "frame": {
-    "x": 112,
-    "y": 2,
-    "w": 138,
-    "h": 209
+    "x": 373,
+    "y": 586,
+    "w": 141,
+    "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 200,
-    "w": 138,
-    "h": 209
+    "x": 163,
+    "y": 228,
+    "w": 141,
+    "h": 187
    },
    "sourceSize": {
     "w": 514,
@@ -1274,18 +1274,18 @@
   },
   "drummer_boy_hit_01_team": {
    "frame": {
-    "x": 1659,
-    "y": 217,
-    "w": 105,
-    "h": 177
+    "x": 1150,
+    "y": 518,
+    "w": 123,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 188,
-    "y": 193,
-    "w": 105,
-    "h": 177
+    "x": 170,
+    "y": 221,
+    "w": 123,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -1298,18 +1298,18 @@
   },
   "drummer_boy_hit_02": {
    "frame": {
-    "x": 254,
-    "y": 2,
-    "w": 122,
-    "h": 203
+    "x": 2,
+    "y": 615,
+    "w": 125,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
-    "y": 207,
-    "w": 122,
-    "h": 203
+    "x": 207,
+    "y": 215,
+    "w": 125,
+    "h": 197
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "drummer_boy_hit_02_team": {
    "frame": {
-    "x": 1768,
-    "y": 217,
-    "w": 88,
-    "h": 176
+    "x": 1043,
+    "y": 700,
+    "w": 90,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
-    "y": 200,
-    "w": 88,
-    "h": 176
+    "x": 211,
+    "y": 208,
+    "w": 90,
+    "h": 167
    },
    "sourceSize": {
     "w": 514,
@@ -1346,18 +1346,18 @@
   },
   "drummer_boy_hit_03": {
    "frame": {
-    "x": 656,
-    "y": 217,
-    "w": 109,
-    "h": 188
+    "x": 213,
+    "y": 806,
+    "w": 104,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 222,
-    "w": 109,
-    "h": 188
+    "x": 225,
+    "y": 220,
+    "w": 104,
+    "h": 190
    },
    "sourceSize": {
     "w": 514,
@@ -1370,18 +1370,18 @@
   },
   "drummer_boy_hit_03_team": {
    "frame": {
-    "x": 442,
-    "y": 590,
-    "w": 85,
-    "h": 166
+    "x": 1060,
+    "y": 524,
+    "w": 86,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 218,
-    "w": 85,
-    "h": 166
+    "x": 225,
+    "y": 217,
+    "w": 86,
+    "h": 167
    },
    "sourceSize": {
     "w": 514,
@@ -1394,18 +1394,18 @@
   },
   "drummer_boy_hit_04": {
    "frame": {
-    "x": 1089,
-    "y": 2,
+    "x": 202,
+    "y": 199,
     "w": 114,
-    "h": 194
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 220,
-    "y": 216,
+    "y": 217,
     "w": 114,
-    "h": 194
+    "h": 193
    },
    "sourceSize": {
     "w": 514,
@@ -1418,17 +1418,17 @@
   },
   "drummer_boy_hit_04_team": {
    "frame": {
-    "x": 1104,
-    "y": 411,
-    "w": 79,
+    "x": 876,
+    "y": 2,
+    "w": 78,
     "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
+    "x": 226,
     "y": 209,
-    "w": 79,
+    "w": 78,
     "h": 172
    },
    "sourceSize": {
@@ -1442,17 +1442,17 @@
   },
   "drummer_boy_die_00": {
    "frame": {
-    "x": 1860,
-    "y": 217,
-    "w": 136,
+    "x": 671,
+    "y": 188,
+    "w": 135,
     "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 228,
-    "w": 136,
+    "x": 205,
+    "y": 235,
+    "w": 135,
     "h": 175
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "drummer_boy_die_00_team": {
    "frame": {
-    "x": 1083,
-    "y": 590,
-    "w": 90,
-    "h": 154
+    "x": 1215,
+    "y": 344,
+    "w": 91,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 221,
-    "w": 90,
-    "h": 154
+    "x": 211,
+    "y": 227,
+    "w": 91,
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -1490,18 +1490,18 @@
   },
   "drummer_boy_die_01": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 106,
-    "h": 211
+    "x": 338,
+    "y": 393,
+    "w": 118,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 193,
-    "w": 106,
-    "h": 211
+    "x": 191,
+    "y": 221,
+    "w": 118,
+    "h": 189
    },
    "sourceSize": {
     "w": 514,
@@ -1514,18 +1514,18 @@
   },
   "drummer_boy_die_01_team": {
    "frame": {
-    "x": 1293,
-    "y": 217,
-    "w": 110,
-    "h": 182
+    "x": 1038,
+    "y": 2,
+    "w": 103,
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 185,
-    "w": 110,
-    "h": 182
+    "x": 195,
+    "y": 214,
+    "w": 103,
+    "h": 169
    },
    "sourceSize": {
     "w": 514,
@@ -1538,18 +1538,18 @@
   },
   "drummer_boy_die_02": {
    "frame": {
-    "x": 477,
+    "x": 1399,
     "y": 2,
-    "w": 107,
-    "h": 201
+    "w": 128,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 203,
-    "w": 107,
-    "h": 201
+    "x": 189,
+    "y": 244,
+    "w": 128,
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -1562,18 +1562,18 @@
   },
   "drummer_boy_die_02_team": {
    "frame": {
-    "x": 498,
-    "y": 411,
-    "w": 98,
-    "h": 173
+    "x": 1137,
+    "y": 695,
+    "w": 100,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 195,
-    "w": 98,
-    "h": 173
+    "x": 194,
+    "y": 236,
+    "w": 100,
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -1586,18 +1586,18 @@
   },
   "drummer_boy_die_03": {
    "frame": {
-    "x": 1207,
-    "y": 2,
-    "w": 125,
-    "h": 193
+    "x": 1383,
+    "y": 610,
+    "w": 139,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 220,
-    "w": 125,
-    "h": 193
+    "x": 182,
+    "y": 268,
+    "w": 139,
+    "h": 140
    },
    "sourceSize": {
     "w": 514,
@@ -1610,18 +1610,18 @@
   },
   "drummer_boy_die_03_team": {
    "frame": {
-    "x": 874,
-    "y": 590,
-    "w": 92,
-    "h": 163
+    "x": 1277,
+    "y": 506,
+    "w": 100,
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
-    "y": 218,
-    "w": 92,
-    "h": 163
+    "x": 194,
+    "y": 265,
+    "w": 100,
+    "h": 140
    },
    "sourceSize": {
     "w": 514,
@@ -1634,18 +1634,18 @@
   },
   "drummer_boy_die_04": {
    "frame": {
-    "x": 1877,
-    "y": 590,
-    "w": 166,
-    "h": 127
+    "x": 1000,
+    "y": 878,
+    "w": 161,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 272,
-    "w": 166,
-    "h": 127
+    "x": 135,
+    "y": 259,
+    "w": 161,
+    "h": 137
    },
    "sourceSize": {
     "w": 514,
@@ -1658,18 +1658,18 @@
   },
   "drummer_boy_die_04_team": {
    "frame": {
-    "x": 1740,
-    "y": 590,
-    "w": 133,
-    "h": 129
+    "x": 1383,
+    "y": 338,
+    "w": 136,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 265,
-    "w": 133,
-    "h": 129
+    "x": 141,
+    "y": 252,
+    "w": 136,
+    "h": 148
    },
    "sourceSize": {
     "w": 514,
@@ -1682,18 +1682,18 @@
   },
   "drummer_boy_die_05": {
    "frame": {
-    "x": 2,
-    "y": 411,
-    "w": 122,
-    "h": 175
+    "x": 656,
+    "y": 919,
+    "w": 171,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 245,
-    "w": 122,
-    "h": 175
+    "x": 102,
+    "y": 289,
+    "w": 171,
+    "h": 109
    },
    "sourceSize": {
     "w": 514,
@@ -1706,18 +1706,18 @@
   },
   "drummer_boy_die_05_team": {
    "frame": {
-    "x": 340,
-    "y": 590,
-    "w": 98,
-    "h": 166
+    "x": 1383,
+    "y": 490,
+    "w": 148,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 237,
-    "w": 98,
-    "h": 166
+    "x": 109,
+    "y": 283,
+    "w": 148,
+    "h": 116
    },
    "sourceSize": {
     "w": 514,
@@ -1730,18 +1730,18 @@
   },
   "drummer_boy_die_06": {
    "frame": {
-    "x": 1177,
-    "y": 590,
-    "w": 149,
-    "h": 149
+    "x": 1235,
+    "y": 172,
+    "w": 159,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 164,
-    "y": 260,
-    "w": 149,
-    "h": 149
+    "x": 139,
+    "y": 257,
+    "w": 159,
+    "h": 139
    },
    "sourceSize": {
     "w": 514,
@@ -1754,18 +1754,18 @@
   },
   "drummer_boy_die_06_team": {
    "frame": {
-    "x": 1330,
-    "y": 590,
-    "w": 137,
-    "h": 147
+    "x": 1165,
+    "y": 860,
+    "w": 132,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
-    "y": 253,
-    "w": 137,
-    "h": 147
+    "x": 145,
+    "y": 249,
+    "w": 132,
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -1778,18 +1778,18 @@
   },
   "drummer_boy_die_07": {
    "frame": {
-    "x": 1471,
-    "y": 590,
-    "w": 137,
-    "h": 147
+    "x": 831,
+    "y": 893,
+    "w": 165,
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
-    "y": 261,
-    "w": 137,
-    "h": 147
+    "x": 125,
+    "y": 267,
+    "w": 165,
+    "h": 130
    },
    "sourceSize": {
     "w": 514,
@@ -1802,18 +1802,18 @@
   },
   "drummer_boy_die_07_team": {
    "frame": {
-    "x": 1612,
-    "y": 590,
-    "w": 124,
-    "h": 142
+    "x": 1383,
+    "y": 754,
+    "w": 133,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 254,
-    "w": 124,
-    "h": 142
+    "x": 131,
+    "y": 264,
+    "w": 133,
+    "h": 137
    },
    "sourceSize": {
     "w": 514,
@@ -1830,17 +1830,23 @@
    "drummer_boy_idle_00",
    "drummer_boy_idle_01",
    "drummer_boy_idle_02",
+   "drummer_boy_idle_01",
+   "drummer_boy_idle_00",
    "drummer_boy_idle_03",
    "drummer_boy_idle_04",
-   "drummer_boy_idle_05"
+   "drummer_boy_idle_05",
+   "drummer_boy_idle_03"
   ],
   "idle_team": [
    "drummer_boy_idle_00_team",
    "drummer_boy_idle_01_team",
    "drummer_boy_idle_02_team",
+   "drummer_boy_idle_01_team",
+   "drummer_boy_idle_00_team",
    "drummer_boy_idle_03_team",
    "drummer_boy_idle_04_team",
-   "drummer_boy_idle_05_team"
+   "drummer_boy_idle_05_team",
+   "drummer_boy_idle_03_team"
   ],
   "walk": [
    "drummer_boy_walk_00",
@@ -1910,7 +1916,7 @@
    "drummer_boy_die_04",
    "drummer_boy_die_05",
    "drummer_boy_die_06",
-   "drummer_boy_die_06",
+   "drummer_boy_die_07",
    "drummer_boy_die_07",
    "drummer_boy_die_07"
   ],
@@ -1922,7 +1928,7 @@
    "drummer_boy_die_04_team",
    "drummer_boy_die_05_team",
    "drummer_boy_die_06_team",
-   "drummer_boy_die_06_team",
+   "drummer_boy_die_07_team",
    "drummer_boy_die_07_team",
    "drummer_boy_die_07_team"
   ]
@@ -1933,8 +1939,8 @@
   "image": "drummer_boy.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 764
+   "w": 1536,
+   "h": 1036
   },
   "scale": "3",
   "ageborn": {
@@ -1972,19 +1978,27 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      326,
+      228,
+      402,
+      283,
+      315,
+      228,
+      370,
+      207,
+      293
      ],
-     "durationMs": 920,
+     "durationMs": 2652,
+     "timing": "idle.small",
+     "tempo": 1.087,
      "anchorsLu": {
       "stick_r": [
        [
@@ -1992,50 +2006,50 @@
         20.4
        ],
        [
-        6.3,
-        20.8
-       ],
-       [
-        1.0,
+        5.6,
         22.2
        ],
        [
-        6.1,
-        23.2
+        0.2,
+        23.7
        ],
        [
-        0.4,
-        22.9
+        10.1,
+        21.4
        ],
        [
-        3.0,
-        21.1
+        14.8,
+        42.8
+       ],
+       [
+        3.1,
+        20.2
        ]
       ],
       "stick_l": [
        [
-        5.3,
-        29.0
-       ],
-       [
-        1.1,
-        32.0
-       ],
-       [
-        5.7,
-        31.2
-       ],
-       [
-        1.3,
-        34.1
-       ],
-       [
         3.3,
-        31.5
+        29.6
        ],
        [
-        0.6,
-        31.7
+        0.5,
+        32.5
+       ],
+       [
+        4.9,
+        31.6
+       ],
+       [
+        1.5,
+        32.7
+       ],
+       [
+        1.9,
+        34.3
+       ],
+       [
+        1.4,
+        31.9
        ]
       ],
       "muzzle": [
@@ -2044,24 +2058,24 @@
         18.9
        ],
        [
-        12.9,
-        19.2
+        12.2,
+        20.5
        ],
        [
-        12.7,
+        12.0,
+        21.8
+       ],
+       [
+        13.0,
+        19.3
+       ],
+       [
+        13.0,
         20.2
        ],
        [
-        12.5,
-        21.0
-       ],
-       [
-        12.4,
-        20.7
-       ],
-       [
-        12.5,
-        19.7
+        13.1,
+        18.7
        ]
       ]
      }
@@ -2421,78 +2435,80 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      36,
+      56,
+      51,
+      51,
+      61
      ],
-     "durationMs": 310,
+     "durationMs": 255,
+     "timing": "hit.light",
+     "tempo": 1.023,
      "anchorsLu": {
       "stick_r": [
        [
-        19.1,
-        25.4
+        13.8,
+        21.1
        ],
        [
-        14.4,
-        34.8
+        11.7,
+        23.8
        ],
        [
-        18.4,
-        26.1
+        17.5,
+        21.8
        ],
        [
-        19.6,
-        17.0
+        20.5,
+        18.3
        ],
        [
-        20.0,
-        20.6
+        19.9,
+        20.3
        ]
       ],
       "stick_l": [
        [
-        24.3,
-        31.8
+        16.2,
+        42.0
        ],
        [
-        19.0,
-        40.1
+        12.2,
+        46.7
        ],
        [
-        23.0,
-        31.6
+        23.8,
+        33.9
        ],
        [
-        23.9,
-        22.8
+        22.7,
+        21.3
        ],
        [
-        24.4,
-        26.2
+        24.6,
+        26.4
        ]
       ],
       "muzzle": [
        [
-        8.7,
-        19.5
+        6.1,
+        18.3
        ],
        [
-        5.4,
-        25.3
+        4.6,
+        20.6
        ],
        [
-        9.5,
-        22.2
+        9.9,
+        20.5
        ],
        [
-        13.1,
-        18.4
+        13.0,
+        18.6
        ],
        [
         12.4,
-        20.1
+        20.0
        ]
       ]
      }
@@ -2508,146 +2524,152 @@
       4,
       5,
       6,
-      6,
+      7,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      51,
+      69,
+      74,
+      42,
+      88,
+      111,
+      97,
+      102,
+      111,
+      120
      ],
-     "durationMs": 695,
+     "durationMs": 865,
+     "timing": "die.d3.rock",
+     "tempo": 0.923,
+     "contactStep": 3,
+     "maxTurnDeg": 30.0,
+     "groundAtMs": 194,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 194,
        "offsetLu": [
-        0,
-        23.0
+        -5.4,
+        9.0
        ],
        "scale": 0.396
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 364,
        "offsetLu": [
-        0,
-        35.2
+        -5.4,
+        19.2
        ],
        "loops": 2,
        "scale": 0.629
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 865,
+     "fallFromStep": 2,
      "anchorsLu": {
       "stick_r": [
        [
-        16.7,
-        41.1
+        16.8,
+        33.8
        ],
        [
-        7.9,
-        55.6
+        -5.7,
+        46.3
        ],
        [
-        1.6,
-        56.8
+        -9.9,
+        42.3
        ],
        [
-        -10.2,
-        49.9
+        -1.6,
+        33.7
        ],
        [
-        -15.6,
-        37.3
+        -38.2,
+        25.3
        ],
        [
-        -17.0,
-        44.1
+        -41.7,
+        8.9
        ],
        [
-        -9.1,
-        40.2
+        -34.2,
+        35.7
        ],
        [
-        -3.4,
-        37.9
+        -34.9,
+        35.4
        ]
       ],
       "stick_l": [
        [
-        27.7,
-        40.2
+        26.6,
+        35.0
        ],
        [
-        -10.5,
-        53.1
+        11.5,
+        52.2
        ],
        [
-        -20.9,
-        45.6
+        3.0,
+        51.0
        ],
        [
-        21.8,
-        33.6
+        6.6,
+        41.8
        ],
        [
-        16.2,
-        23.0
+        -32.6,
+        45.4
        ],
        [
-        12.4,
-        21.6
+        -48.2,
+        29.7
        ],
        [
-        13.7,
-        19.7
+        -25.3,
+        49.0
        ],
        [
-        12.1,
-        18.0
+        -27.7,
+        46.1
        ]
       ],
       "muzzle": [
        [
         12.0,
-        21.4
+        18.4
        ],
        [
-        11.6,
-        28.2
+        9.0,
+        20.4
        ],
        [
-        -21.6,
-        31.7
+        8.4,
+        14.6
        ],
        [
-        -1.4,
-        17.0
+        8.7,
+        9.5
        ],
        [
-        3.6,
-        15.7
+        -2.2,
+        19.6
        ],
        [
-        1.8,
-        13.9
+        -12.0,
+        23.1
        ],
        [
-        2.6,
-        15.0
+        -2.0,
+        19.4
        ],
        [
-        1.9,
-        14.9
+        -6.2,
+        21.7
        ]
       ]
      }

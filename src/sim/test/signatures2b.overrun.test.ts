@@ -7,9 +7,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts';
 import { BP } from '@/core';
-import { devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
+import { contentFor } from '@/content/drops';
+import { withUpgradePaths } from '@/content/upgradePaths';
+import { devGrantResearch, devPlaceFort, devSpawn, simCtx, stepN } from '../debug';
 import { hashState } from '../hashState';
 import { FORM_SQUARE } from '../sigRules';
+import { pathBraced } from '../paths';
 import { overrunPassable } from '../systems/overrun';
 import { unitRules } from '../units';
 import { arena, ofKind, pLu, stun } from './helpers';
@@ -74,6 +77,19 @@ describe('Overrun: who stops it (A18.17.17)', () => {
     expect(pLu(sim, m)).toBeGreaterThan(400 + 50);
   });
 
+  it('a foe braced by Phalanx (item 12 upgrade paths) stops it like a Brace', () => {
+    const sim = arena({ content: withUpgradePaths(OVR as Parameters<typeof withUpgradePaths>[0]) as typeof OVR });
+    const m = devSpawn(sim, 0, 'mammoth_matriarch', { p: 400 }).id;
+    const ctx = simCtx(sim);
+    const mr = unitRules(ctx, rt(sim, m));
+    const before = rt(sim, devSpawn(sim, 1, 'bonker', { p: 100 }).id);
+    expect(overrunPassable(mr, before, unitRules(ctx, before))).toBe(true);
+    devGrantResearch(sim, 1, 'troops.infantry.phalanx');
+    const braced = rt(sim, devSpawn(sim, 1, 'bonker', { p: 120 }).id);
+    expect(pathBraced(braced)).toBe(true);
+    expect(overrunPassable(mr, braced, unitRules(ctx, braced))).toBe(false);
+  });
+
   it('a braced foe (Brace, or a Square) stops it; so does a larger one with maxSize small', () => {
     const sim = arena({ content: OVR });
     const m = devSpawn(sim, 0, 'mammoth_matriarch', { p: 400 }).id;
@@ -93,6 +109,27 @@ describe('Overrun: who stops it (A18.17.17)', () => {
     stepN(sim2, 300);
     expect(rt(sim2, m2).x).toBeGreaterThan(rt(sim2, bonk2).x);
     expect(rt(sim2, m2).x).toBeLessThan(rt(sim2, spear2).x);
+  });
+
+  it('another Overrun troop stops it, whatever its size: two of a kind fight (drop 3, the Board Bandit)', () => {
+    const rider = (u: UnitDef): UnitDef => ({ ...u, hp: 20000, abilities: [OVERRUN('small')] });
+    const sim = arena({ content: sigFixture({ units: { bonker: rider } }) });
+    const a = devSpawn(sim, 0, 'bonker', { p: 700 }).id;
+    const b = devSpawn(sim, 1, 'bonker', { p: 700 }).id;
+    const ev = stepN(sim, 400);
+    expect(rt(sim, a).x).toBeLessThan(rt(sim, b).x);
+    expect(ofKind(ev, 'trampled')).toEqual([]);
+    expect(ofKind(ev, 'hit').length).toBeGreaterThan(0);
+    const ctx = simCtx(sim);
+    expect(overrunPassable(unitRules(ctx, rt(sim, a)), rt(sim, b), unitRules(ctx, rt(sim, b)))).toBe(false);
+  });
+
+  it('the overrunner rule moves nothing before drop 3: no earlier overrunner could pass another', () => {
+    const rank = ['small', 'medium', 'large', 'huge'];
+    for (const signatures of [0, 1, 2]) {
+      const over = Object.values(contentFor({ signatures }).units).flatMap((u) => u.abilities.flatMap((a) => (a.kind === 'overrun' ? [{ u, max: a.maxSize }] : [])));
+      for (const x of over) for (const y of over) expect(rank.indexOf(y.u.size), `${x.u.id} and ${y.u.id}`).toBeGreaterThan(rank.indexOf(x.max));
+    }
   });
 
   it('a fort stops it, and the base', () => {

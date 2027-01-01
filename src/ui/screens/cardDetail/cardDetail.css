@@ -41,6 +41,21 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/* The smallest phones (item 59: at 667 px the rarity read "Legenda" beside both wallets): the age pill keeps its
+   glyph and drops its word (the card's frame and the stats name the age too). */
+@container ui-root (max-width: 719.98px) {
+  .cd-sub__pill--age {
+    padding: 0 6px;
+  }
+  .cd-sub__pill--age .cd-sub__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .cd {
   display: grid;
   grid-template-columns: minmax(360px, 42%) minmax(0, 1fr);
@@ -67,7 +82,7 @@
   position: relative;
   height: 100%;
   min-height: 0;
-  border: 1px solid rgba(107, 120, 144, 0.4);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-lg);
   box-shadow: var(--ui-e1);
   overflow: hidden;
@@ -349,7 +364,7 @@
     text-shadow var(--ui-dur-micro) var(--ui-ease-out);
 }
 .cd.is-armed .cd-stat.has-delta {
-  border-color: rgba(95, 208, 138, 0.55);
+  border-color: rgb(95, 208, 138);
 }
 /* The key figures (item 55, T-U7) light their gains the same way while the upgrade is armed. */
 .cd.is-armed .ui-keystat__delta {
@@ -361,8 +376,7 @@
 }
 .cd.is-armed .ui-keystat.has-delta {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(95, 208, 138, 0.55);
+    inset 0 0 0 var(--ui-rim-w) var(--ui-rim);
 }
 /* MR-39 charge (300 ms): the card trembles while the glow builds. */
 .cd-stage.is-charge .cd-stage__card {
@@ -609,7 +623,7 @@
   align-items: center;
   gap: 2px var(--ui-s3);
   padding: var(--ui-s2) var(--ui-s3);
-  border: 1px solid rgba(107, 120, 144, 0.3);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   border-left-width: 3px;
   border-radius: var(--ui-r-md);
   background: var(--ui-surface-1);
@@ -800,8 +814,8 @@
   background: rgba(238, 243, 251, 0.12);
 }
 .cd-foil--holo.is-on {
-  border-color: #ff9bf0;
-  background: linear-gradient(90deg, rgba(255, 90, 200, 0.22), rgba(90, 200, 255, 0.22), rgba(120, 255, 160, 0.22));
+  border-color: #eef3fb;
+  background: repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.22) 0 5px, rgba(150, 230, 215, 0.2) 5px 10px, rgba(255, 190, 170, 0.2) 10px 15px);
 }
 
 /* ---- Action bar ----------------------------------------------------------------------------- */
@@ -1130,7 +1144,7 @@
 .cd-show > button {
   pointer-events: auto;
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: var(--ui-rim-w) solid var(--ui-rim);
   background: rgba(13, 16, 22, 0.62);
   color: var(--ui-text);
   -webkit-backdrop-filter: blur(4px);
@@ -1144,10 +1158,6 @@
 .cd-show > button:active {
   transform: scale(0.94);
   transition-duration: var(--ui-dur-press);
-}
-.cd-show > button:focus-visible {
-  outline: 2px solid var(--ui-primary-light, #ffd36b);
-  outline-offset: 2px;
 }
 .cd-show__move {
   display: inline-flex;
@@ -1203,4 +1213,15 @@
 [data-reduce-motion='true'] .cd-show,
 [data-reduce-motion='true'] .cd-show__label {
   animation-name: ui-fade;
+}
+/* Item 61: at rest the showcase plays without controls over it; a tap on the stage brings them up for 3 s
+   (CardStage), and keyboard focus brings them up too. Faded out, they let taps through to the stage. */
+.cd-show {
+  transition: opacity var(--ui-dur-small) var(--ui-ease-out);
+}
+.cd-show.is-hidden:not(:focus-within) {
+  opacity: 0;
+}
+.cd-show.is-hidden:not(:focus-within) > button {
+  pointer-events: none;
 }

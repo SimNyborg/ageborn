@@ -25,7 +25,8 @@
   --hud-ink: #0b0e14;
   --hud-panel: rgba(20, 25, 34, 0.88);
   --hud-panel-hi: rgba(37, 44, 57, 0.94);
-  --hud-edge: rgba(255, 255, 255, 0.1);
+  /* item 59: the panels' rim is the HUD's ink, 2 px, as every bar and button (no light hairline) */
+  --hud-edge: var(--hud-ink);
   --hud-text: var(--ui-text, #f4efe4);
   --hud-dim: var(--ui-text-2, #c3bcae);
   --hud-gold: #ffd466;
@@ -153,10 +154,7 @@
   cursor: default;
 }
 
-.hud button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
+/* Keyboard focus: the UI's one drawn frame, only while the player uses Tab or the arrows (theme.css, item 59). */
 
 .hud img {
   display: block;
@@ -171,8 +169,8 @@
   top: 3px;
   left: 4px;
   min-width: 17px;
-  padding: 0 4px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0 3px;
+  border: 2px solid var(--hud-edge);
   border-radius: 5px;
   background: rgba(8, 10, 14, 0.85);
   color: var(--hud-text);
@@ -180,6 +178,95 @@
   text-align: center;
   pointer-events: none;
   animation: hud-pop var(--ui-dur-micro) var(--ui-ease-back);
+}
+
+/* A tray card's number key (R5 review R13): a narrow cap on the card's left edge under the cost pill, half in the gap
+   before the card, so it covers the art's margin and not the unit's face (inside the card under the pill it sat on the
+   face of a phone's small card; at the pill's own corner it was hidden). It sits beside the card button in the slot
+   (Tray.tsx), outside the card's clipped box, and reaches across the gap exactly. Card 1's cap reaches into the tray's
+   gap after the cluster, which is why Evolve's E sits inside its button (below). Narrow rows hang it under the card
+   instead (further down). `--hud-card-key-h` is the cap's height: its line (15 px, 11 on phones) and the 2 px rim above
+   and below. */
+.hud-card-slot > .hud-key {
+  --hud-card-key-h: 19px;
+  top: 24px;
+  left: calc(-1 * var(--hud-card-gap));
+  z-index: 6;
+}
+
+/* The tray's one-letter keys (the cards' 1-7, Council's G, Evolve's E, the Fort button's D) share one narrow cap, 19 px
+   square, 15 px on phones: a 7 px glyph needs no 27 px plate, and a wide E hung 6 px past Evolve over card 1's key
+   ("E1", R5-FIX review F1). Still 11 px, the HUD's floor and every key's size. */
+.hud-card-slot > .hud-key,
+.hud-cbtn .hud-key,
+.hud-evolve .hud-key,
+.hud-fort .hud-key {
+  min-width: 9px;
+}
+
+@container hud (max-height: 499px) {
+  .hud-card-slot > .hud-key {
+    --hud-card-key-h: 15px;
+    top: 23px;
+  }
+
+  .hud-card-slot > .hud-key,
+  .hud-cbtn .hud-key,
+  .hud-evolve .hud-key,
+  .hud-fort .hud-key {
+    min-width: 7px;
+    padding: 0 2px;
+    line-height: 11px;
+  }
+}
+
+/* Narrow rows: a card too narrow for its key beside its wait pill (the pill is centred) put the key on the pill on the
+   left edge ("14s" read "4s", R5-FIX review K1). There the key hangs under the card's bottom-left corner, in the
+   tray's margin under the cards: just under the card where the margin holds the cap, else as low as the tray allows,
+   1 px above its foot (the cards sit in the middle of the tray's height). A wide row leaves as little as 6 px of margin
+   on a phone, so its key stays on the edge. `--hud-card-key-hung` is that top; the two thresholds below choose it.
+   - Any HUD, sized for phones: cards under about 53 px, a 400 px row (seven cards on a phone up to 868 px wide, four
+     on one up to about 800 px). The margin is 10-35 px; where that is too little for the 15 px cap, its top sits
+     1-6 px up the card's foot (3 at 844 x 390, 5.4 at 868 x 390), on its border, below the name's letters. Past
+     400 px the cap on the edge keeps 2.8 px or more from a two-digit wait (the narrow pill, further down).
+   - Desktop heights (a HUD 500 px tall or more): the cap is 19 px and the gap 8 px, so a 400 px row still meant 50 px
+     cards, and up to 55 px the cap on the edge sat on the wait and on the name's first letters ("310s" at 1076 x 720,
+     R5-FIX review K1b). There cards under 56 px hang the key, a 440 px row (seven cards in a window up to about 1110 px
+     wide, four up to about 1000 px): the 128 px tray leaves 27 px or more under cards that narrow, so the cap hangs
+     1 px under the card, clear of its name. Past 440 px the cap on the edge keeps 3 px or more from the wait. */
+.hud-card-slot > .hud-key {
+  --hud-card-key-hung: min(calc(100% + 1px), calc((var(--hud-tray-h) + 100%) / 2 - var(--hud-card-key-h) - 1px));
+}
+
+@container hudcards (max-width: 400px) {
+  .hud-card-slot > .hud-key {
+    top: var(--hud-card-key-hung);
+  }
+}
+
+@container hud (min-height: 500px) {
+  @container hudcards (max-width: 440px) {
+    .hud-card-slot > .hud-key {
+      top: var(--hud-card-key-hung);
+    }
+  }
+}
+
+/* Card 1's hung key sits under the card's own corner, not half in the gap before it: that gap is the tray's gap after
+   the cluster, where the hung cap came within 1.8 px of Evolve's label at 667 x 375 (found by hud.spec once its key check
+   measured every tag, R5 delta review). */
+@container hudcards (max-width: 400px) {
+  .hud-card-flip:first-child > .hud-card-slot > .hud-key {
+    left: 0;
+  }
+}
+
+@container hud (min-height: 500px) {
+  @container hudcards (max-width: 440px) {
+    .hud-card-flip:first-child > .hud-card-slot > .hud-key {
+      left: 0;
+    }
+  }
 }
 
 /* ---------------------------------------------------------------- denied press (MR-03) */
@@ -318,6 +405,8 @@
 /* ---------------------------------------------------------------- top band */
 
 .hud-top {
+  /* the minimap strip's width, which also places the foe's age-up banner on it */
+  --mm-w: clamp(280px, 40cqw, 560px);
   position: absolute;
   top: 0;
   left: 0;
@@ -340,7 +429,7 @@
   height: calc(var(--hud-top-h) - 4px);
   padding: 0 8px 0 4px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -389,6 +478,18 @@
   height: 14px;
   font-size: 12px;
   line-height: 14px;
+  container: hud-name / inline-size;
+}
+/* A narrow name row (item 59: "Captain Ke..." at 667 px): the AI chip keeps its word and drops its robot, so the name
+   has the room; the name matters more than the chip's picture. (The row is the container, so only what is inside it
+   can change here.) */
+@container hud-name (max-width: 150px) {
+  .hud-ai-chip {
+    padding: 0 4px;
+  }
+  .hud-ai-chip > svg {
+    display: none;
+  }
 }
 
 .hud-name-text {
@@ -454,7 +555,7 @@
   height: var(--hud-hp-h);
   border-radius: 5px;
   background: rgba(8, 10, 14, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   overflow: hidden;
 }
 
@@ -521,7 +622,7 @@
   height: var(--hud-xp-h);
   border-radius: 4px;
   background: rgba(8, 10, 14, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--hud-edge);
   overflow: hidden;
 }
 
@@ -648,7 +749,7 @@
   height: calc(var(--hud-top-h) - 4px);
   padding: 0 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -883,7 +984,7 @@
   grid-template-columns: repeat(3, auto);
   gap: 4px;
   padding: 6px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--ui-e3);
@@ -911,60 +1012,83 @@
   pointer-events: auto;
 }
 
-/* Scouted (n): a 72 x 44 chip that drops down its list and collapses after 3 s (MR-76). */
-.hud-scouted {
-  position: relative;
-  pointer-events: auto;
+/* The foe panel grows by the eye badge's width when it holds Enemy cards seen, into the room the Scouted chip left, so
+   the name and both bars are as long as before (item 61 review FIX 3). The name row runs over the badge's column; the
+   bars stop short of it. */
+.hud-foe.has-seen {
+  width: calc(var(--hud-foe-w) + 26px);
 }
 
-.hud-chip {
+.hud-foe-seen :is(.hud-hp, .hud-xp) {
+  margin-right: 26px;
+}
+
+/* Enemy cards seen (item 61, finding 5): from match 3 the foe block itself is the button. It keeps the panel's look;
+   an eye and the count sit on its lower right, and a press dims it like any HUD press. The hit area reaches 44 px
+   on phones (the panel is 40 px there) by running over the panel's own border. */
+.hud-foe-seen {
   position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: var(--hud-btn-hit);
-  min-width: var(--hud-btn-hit);
-  padding: 0 8px;
+  align-self: stretch;
+  /* the band's full 44 px; the camera buttons' hit boxes start under it (review FIX 4) */
+  margin: -4px 0;
+  padding: 4px 0;
+  min-height: var(--hud-btn-hit);
   border: none;
+  border-radius: 10px;
   background: none;
-  white-space: nowrap;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--ui-dur-release) var(--ui-ease-back),
+    filter var(--ui-dur-release) var(--ui-ease-out);
 }
 
-.hud-chip::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--hud-btn-hit) - var(--hud-btn)) / 2) 0;
-  z-index: -1;
-  border-radius: var(--ui-r-pill, 999px);
-  background: var(--hud-face);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 0 0 1px rgba(8, 10, 14, 0.9),
-    0 2px 0 rgba(0, 0, 0, 0.45);
-  transition: transform var(--ui-dur-release) var(--ui-ease-back);
+.hud-foe-seen:hover:not(:disabled) {
+  filter: brightness(1.12);
 }
 
-.hud-chip:active::before {
-  transform: scale(var(--ui-press-scale));
+.hud-foe-seen:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.92);
   transition-duration: var(--ui-dur-press);
 }
 
-.hud-scouted-text {
-  font-size: 12px;
-}
-
-.hud-scouted-n {
-  min-width: 18px;
+.hud-foe-seen-n {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   height: 18px;
-  padding: 0 4px;
+  padding: 0 5px 0 4px;
   box-sizing: border-box;
   border-radius: 9px;
   background: rgba(8, 10, 14, 0.7);
+  color: var(--hud-text);
   font-size: 12px;
   line-height: 18px;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--ui-dur-small) var(--ui-ease-out);
+}
+
+.hud-foe-seen-n svg {
+  opacity: 0.8;
+}
+
+.hud-foe-seen[aria-expanded='true'] .hud-foe-seen-n {
+  background: var(--hud-gold-face);
+  color: var(--ui-ink, #1d1405);
+}
+
+/* The list drops from under the foe panel, its right edge on the panel's. */
+.hud-foe-drop {
+  top: calc(100% + 6px);
+  right: -2px;
+  min-width: 220px;
 }
 
 /* The only element that may briefly cover the lane band, and only on request (A9.2). */
@@ -976,7 +1100,7 @@
   max-height: 44cqh;
   overflow: auto;
   padding: 8px 10px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--ui-e3);
@@ -1024,7 +1148,7 @@
   overflow: hidden;
   border-radius: 7px;
   background: var(--ui-surface-1, #1a1f29);
-  box-shadow: 0 0 0 1px var(--hud-edge);
+  box-shadow: 0 0 0 2px var(--hud-edge);
 }
 
 .hud-scouted-class {
@@ -1072,8 +1196,10 @@
   z-index: 3;
 }
 
+/* On the minimap strip's foe end, 40 px in from the edge: clear of the foe's marker there and of the follow button just
+   past it, in every kind of match (R7 screens review, finding 1, and R7's delta review; simple-hud.spec measures it). */
 .hud-banner-foe {
-  right: 0;
+  right: calc(50% - var(--mm-w) / 2 + 40px);
 }
 
 @keyframes hud-pop {
@@ -1170,10 +1296,12 @@
   height: var(--hud-round);
 }
 
-/* Gold counter: the gold on one line, the income under it, aligned with the digits; a tap opens Economy research. The
+/* Gold counter: the gold on one line, the income under it, aligned with the digits; a readout, never a button (item 61). The
    army counter is a badge on the stance (A9.2 item 3, A16.1), so four digits fit on every phone. The face is drawn
    inside the 44 px hit box, so the cluster fits the tray (4.7). */
 .hud-gold {
+  /* a readout since item 61, but it still takes its taps, so a tap on the number never reaches the lane */
+  pointer-events: auto;
   --coin: 22px;
   --coin-gap: 5px;
   --gold-px: 22px;
@@ -1199,7 +1327,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow:
@@ -1223,11 +1351,6 @@
     inset: 1px 0 6px;
     border-radius: 10px;
   }
-}
-
-.hud-gold:active {
-  transform: scale(var(--ui-press-scale));
-  transition-duration: var(--ui-dur-press);
 }
 
 .hud-gold-main {
@@ -1305,15 +1428,16 @@
   bottom: calc(100% - 3px);
   z-index: 1;
   translate: -50% 0;
-  padding: 0 7px;
-  border: 1px solid var(--hud-edge);
+  /* the 2 px ink rim (item 59) takes no room: the badge keeps its size on the stance */
+  padding: 0 6px;
+  border: 2px solid var(--hud-edge);
   border-radius: 99px;
   background: var(--hud-panel);
   box-shadow: var(--ui-highlight), 0 1px 0 rgba(0, 0, 0, 0.45);
   color: var(--hud-dim);
   font-size: 12px;
   font-weight: 800;
-  line-height: 15px;
+  line-height: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
@@ -1321,7 +1445,7 @@
 
 .hud-army-count.is-full {
   color: var(--hud-bad);
-  border-color: rgba(255, 122, 107, 0.5);
+  border-color: rgb(255, 122, 107);
 }
 
 /* Coins landing pop the counter up (MR-79). */
@@ -1521,6 +1645,13 @@
   .hud-card-class svg {
     width: 14px;
     height: 14px;
+  }
+
+  /* and the wait pill is nearly as tight as the cost pill, 4 px a side ("88s" 26 px wide, not 30): where the row is too
+     wide to hang the keys, a key on the card's left edge keeps 2.8 px or more from it, not 1-2 (R5-FIX review of K1).
+     The card's class raises the rule over the base rule further down. */
+  .hud-card .hud-card-wait {
+    padding: 0 4px;
   }
 }
 
@@ -1928,12 +2059,13 @@
 }
 
 /* MR-64: an affordable card glows (the ramp is the transition) and rests; it never keeps moving. */
+/* ready: a hard gold rim between two inks (item 59: no soft halo; the state is drawn, not glowing) */
 .hud-card.state-ready {
   border-color: #6b5316;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 0 2px rgba(255, 212, 102, 0.9),
-    0 0 12px 1px rgba(242, 181, 44, 0.5),
+    0 0 0 3px #ffd466,
+    0 0 0 5px var(--hud-ink),
     0 3px 0 rgba(0, 0, 0, 0.5);
 }
 
@@ -1972,39 +2104,6 @@
   pointer-events: none;
 }
 
-/* The one padlock slot for a card the match unlocks later. */
-.hud-card.is-locked {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed rgba(195, 188, 174, 0.5);
-  background: rgba(8, 10, 14, 0.5);
-  box-shadow: none;
-}
-
-.hud-card-lock {
-  position: relative;
-  width: 22px;
-  height: 17px;
-  margin-top: 10px;
-  border: 2.5px solid var(--hud-dim);
-  border-radius: 4px;
-  background: var(--ui-surface-3, #313a4b);
-}
-
-.hud-card-lock::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  width: 12px;
-  height: 11px;
-  translate: -50% 1px;
-  border: 2.5px solid var(--hud-dim);
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-}
-
 /* Foil frames (A5.1). */
 .hud-card.foil-bronze {
   border-color: #b8702a;
@@ -2014,11 +2113,12 @@
   border-color: #d5dde8;
 }
 
+/* holo is a material, never a rainbow border (item 59): the silver rim and narrow diffraction bands on the face */
 .hud-card.foil-holo {
-  border-color: transparent;
+  border-color: #eef3fb;
   background:
-    linear-gradient(180deg, #3a4558, #1d2330) padding-box,
-    conic-gradient(#ff7ad9, #7af0ff, #b3ff7a, #ffe07a, #ff7ad9) border-box;
+    repeating-linear-gradient(115deg, rgba(255, 236, 170, 0.12) 0 5px, rgba(150, 230, 215, 0.1) 5px 10px, rgba(255, 190, 170, 0.1) 10px 15px),
+    linear-gradient(180deg, #3a4558, #1d2330);
 }
 
 /* The card tip: hover on desktop (after 350 ms), a long-press on touch (pinned until a tap elsewhere). */
@@ -2076,7 +2176,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 10px 12px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: linear-gradient(180deg, var(--ui-surface-2, #252c39), var(--ui-surface-1, #1a1f29));
   box-shadow: var(--ui-e3);
@@ -2249,10 +2349,12 @@
   box-shadow: 0 0 0 1.5px var(--hud-ink);
 }
 
+/* On the button's shoulder, inside its box: card 1's key reaches into the gap on its right, so the E stops 2 px short of
+   the edge and the two caps keep 2 px or more between them at every size (R5-FIX review F1; they met at 6 px out). */
 .hud-evolve .hud-key {
   top: -4px;
   left: auto;
-  right: -6px;
+  right: 2px;
 }
 
 .hud-evolve:active .hud-evolve-disc,
@@ -2332,7 +2434,7 @@
   height: 100%;
   padding: 0 0 2px;
   overflow: hidden;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 14px;
   background: var(--hud-face);
   box-shadow:
@@ -2398,11 +2500,10 @@
   gap: 8px;
   height: 48px;
   padding: 0 10px 0 6px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel-hi);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 1px rgba(8, 10, 14, 0.9),
     0 6px 14px rgba(0, 0, 0, 0.45);
   text-align: left;
@@ -2420,14 +2521,12 @@
   background: var(--ui-surface-3, #313a4b);
   transform: translateX(-4px) scale(1.03);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 2px var(--hud-gold),
     0 6px 14px rgba(0, 0, 0, 0.45);
 }
 
 .hud-stance-opt.is-on {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 2px var(--hud-green),
     0 6px 14px rgba(0, 0, 0, 0.45);
 }
@@ -2931,7 +3030,7 @@
   max-width: 260px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel-hi);
   color: var(--hud-text);
@@ -3609,7 +3708,7 @@
   max-width: 250px;
   padding: 10px;
   translate: 18px -50%;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   /* A dark scrim edge so it reads over the lane (UA-26). */
@@ -3688,7 +3787,7 @@
   overflow: hidden;
   border-radius: 8px;
   background: var(--ui-surface-1, #1a1f29);
-  box-shadow: 0 0 0 1px var(--hud-edge);
+  box-shadow: 0 0 0 2px var(--hud-edge);
 }
 
 .hud-pop-name {
@@ -3858,7 +3957,7 @@
 .hud-mm-strip {
   position: relative;
   flex: none;
-  width: clamp(280px, 40cqw, 560px);
+  width: var(--mm-w);
   height: var(--mm-h);
   box-sizing: border-box;
   border-radius: 99px;
@@ -3866,7 +3965,6 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),
     repeating-linear-gradient(90deg, rgba(37, 44, 57, 0.92) 0 8px, rgba(26, 31, 41, 0.92) 8px 16px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 0 1.5px var(--hud-ink),
     0 3px 10px rgba(0, 0, 0, 0.3);
   pointer-events: auto;
@@ -3998,6 +4096,25 @@
   border: none;
   background: none;
   color: var(--hud-me);
+}
+
+/* Phones: the camera buttons' 44 px hit areas started under the band's panels (y 36), and from match 3 the foe panel is
+   a button (Enemy cards seen) filling the 44 px band. So each camera button's hit box starts at the band's foot (8 px
+   lower) and its face sits 2 px lower than before (the rest moved back up), and the follow button takes the presses on
+   its face (item 61 review FIX 4). */
+@container hud (max-height: 499px) {
+  .hud-mm-btn {
+    translate: 0 8px;
+  }
+  .hud-mm-btn::before,
+  .hud-mm-btn > * {
+    translate: 0 -6px;
+  }
+}
+
+/* Match 1 holds the camera buttons' places (item 61): the strip keeps its width and the buttons arrive in match 2. */
+.hud-mm-btn.is-staged {
+  visibility: hidden;
 }
 
 .hud-mm-btn::before {
@@ -4241,19 +4358,14 @@
 /* ---------------------------------------------------------------- narrow phones */
 
 @container hud (max-height: 499px) and (max-width: 819px) {
-  .hud-scouted-text,
   .hud-next-phase {
     display: none;
-  }
-
-  .hud-chip {
-    padding: 0 4px;
   }
 }
 
 @container hud (max-height: 499px) and (max-width: 719px) {
-  .hud-mm-strip {
-    width: 36cqw;
+  .hud-top {
+    --mm-w: 36cqw;
   }
 }
 
@@ -4360,7 +4472,7 @@
   width: auto;
   height: var(--hud-stance);
   padding: 3px;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: 14px;
   background: rgba(8, 10, 14, 0.55);
 }
@@ -4519,7 +4631,7 @@
   max-width: min(420px, 90cqw);
   padding: 8px 10px;
   translate: -50% 0;
-  border: 1px solid var(--hud-edge);
+  border: 2px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);
   background: var(--hud-panel);
   box-shadow: var(--hud-shadow);
@@ -4659,4 +4771,376 @@
 }
 .hud[data-reduce-motion='true'] .hud-clock.hud-rope .hud-phase-tag {
   animation: none !important;
+}
+
+/* ------------------------------------------------- the new framing (item 38; off: frameSwitch.ts) */
+
+/* Every rule here hangs on the HUD root's `data-frame="2"` (Tray.tsx), so the live HUD is untouched until the switch. */
+
+/* The narrowest phones (an iPhone SE or a 740 x 360 Android, up to 785 px): the tray's other groups give their slack to
+   the seven cards, which reach the 44 px target width with every control on show (667 x 375: 34 px before). */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray {
+    --hud-edge-pad: 6px;
+    --hud-cluster-w: 90px;
+    --hud-card-w: 56px;
+    --hud-card-h: 76px;
+    --hud-card-gap: 2px;
+    gap: clamp(3px, calc((100cqw - 716px) / 5), 8px);
+  }
+
+  .hud[data-frame='2'] .hud-stance-seg {
+    gap: 2px;
+    padding: 1px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 44px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col {
+    --hud-pw: 52px;
+    --hud-pw-gap: 4px;
+  }
+
+  /* a match with one power kept an empty place for the second; these sizes give it to the cards */
+  .hud[data-frame='2'] .hud-pw-slot.is-gap {
+    display: none;
+  }
+}
+
+/* Desktop-height windows under 1,100 px: the side groups kept their full size and squeezed the cards to 9-27 px. They
+   step down to sizes between the phone's and the desktop's. */
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  .hud[data-frame='2'] .hud-tray {
+    --hud-cluster-w: 116px;
+    --hud-round: 54px;
+    --hud-card-gap: 5px;
+    gap: 8px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 48px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 72px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col {
+    --hud-pw: 72px;
+    --hud-pw-gap: 6px;
+  }
+
+  .hud[data-frame='2'] .hud-pw-slot.is-gap {
+    display: none;
+  }
+}
+
+@container hud (min-height: 500px) and (max-width: 899px) {
+  .hud[data-frame='2'] > * {
+    --hud-me-w: 190px;
+    --hud-foe-w: 210px;
+    --hud-gap: 8px;
+  }
+
+  .hud[data-frame='2'] .hud-tray {
+    --hud-edge-pad: 9px;
+    --hud-cluster-w: 98px;
+    --hud-round: 48px;
+    --hud-card-gap: 3px;
+    gap: 6px;
+  }
+}
+
+/* the Fort's kind badge stays over its own button: 5 px out, it met the price of the power beside it */
+.hud[data-frame='2'] .hud-tray .hud-fort-kind {
+  right: 1px;
+}
+
+/* and the "drag me" arrow sits at the upper right rim, across from the price it used to touch */
+.hud[data-frame='2'] .hud-tray .hud-pw .hud-power-grab {
+  left: 82%;
+  top: -5px;
+}
+
+/* Two rows at the right of these trays, as soon as there is a Fort or a second power: the Fort and the powers above, the
+   stance below them. A power is the costliest and most timed tap of a match, so it never shares its place (orchestrator's
+   early notes, 1): each of the three has a cell of its own, with its price beside or on its own picture. */
+@container hud ((max-height: 499px) and (max-width: 785px)) or ((min-height: 500px) and (max-width: 899px)) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    display: grid;
+    grid-template: auto auto / var(--hud-cluster-w) minmax(0, 1fr) auto auto;
+    align-content: end;
+    align-items: center;
+    row-gap: 3px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > :is(.hud-cluster, .hud-cards-area) {
+    grid-row: 1 / 3;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-cluster {
+    align-self: end;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-fort-col {
+    grid-area: 1 / 3;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-power-col {
+    grid-area: 1 / 4;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-stance-wrap {
+    grid-area: 2 / 3 / 3 / 5;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+    height: 54px;
+    box-sizing: border-box;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-btn {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* on phones the picture is 44 px and the price and the badge stand beside it, inside the same tap area */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    --cell-side: 30px;
+    align-content: center;
+    column-gap: 3px;
+    row-gap: 2px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+    height: 46px;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+    left: 0;
+    bottom: calc(100% + 46px);
+    translate: 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+    --hud-fort: 44px;
+    padding-right: var(--cell-side);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+    --hud-pw: 44px;
+    --hud-pw-gap: calc(var(--cell-side) + 3px);
+    padding-right: var(--cell-side);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw)::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--cell-side)) 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw).is-ready {
+    translate: 0 -1px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw .hud-power-grab {
+    left: 50%;
+    top: -12px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw-frame {
+    bottom: -3%;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) {
+    left: calc(100% + 1px);
+    top: 3px;
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) svg {
+    display: none;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-kind, .hud-pw-reach) {
+    left: calc(100% + 5px);
+    right: auto;
+    top: auto;
+    bottom: 1px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* The smallest phone there is (an iPhone SE of 2016, 568 x 320), up to 639 px: the cells are 46 px, so the price rides the
+   picture's lower rim and the badge its upper right; the Fort's army size moves to its tip. The top band's panels give
+   the clock and the emote button their place back. */
+@container hud (max-height: 499px) and (max-width: 639px) {
+  .hud[data-frame='2'] > * {
+    --hud-me-w: 140px;
+    --hud-foe-w: 150px;
+    --hud-gap: 5px;
+  }
+
+  .hud[data-frame='2'] .hud-tray {
+    --hud-edge-pad: 4px;
+    --hud-round: 44px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    --cell-side: 0px;
+    column-gap: 2px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+    --hud-pw-gap: 2px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) {
+    left: 50%;
+    top: auto;
+    bottom: -1px;
+    height: 15px;
+    line-height: 15px;
+    translate: -50% 0;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-kind, .hud-pw-reach) {
+    left: auto;
+    right: -1px;
+    top: -1px;
+    bottom: auto;
+    width: 16px;
+    height: 16px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+    gap: 1px;
+    border-width: 0;
+  }
+
+  /* clear of the kind badge */
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+    bottom: calc(100% + 54px);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-kind svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-pop {
+    display: none;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw .hud-power-grab {
+    left: 11px;
+    top: -5px;
+    width: 18px;
+    height: 18px;
+    margin-left: -11px;
+  }
+}
+
+/* and under 330 px of height the gold is one line */
+@container hud (max-height: 329px) {
+  .hud[data-frame='2'] .hud-gold-rate {
+    display: none;
+  }
+}
+
+/* windows use the free height above their tray instead: the three keep the size they have today (96 px) from 785 px up */
+@container hud (min-height: 500px) and (max-width: 899px) {
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+    --cell: clamp(78px, calc((100cqw - 478px) / 3), 96px);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+    --hud-fort: calc(var(--cell) - 4px);
+    width: var(--cell);
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+    --hud-pw: var(--cell);
+    --hud-pw-gap: 6px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+    left: 2px;
+    bottom: calc(100% + var(--cell) + 9px);
+    translate: 0 0;
+  }
+}
+
+/* and cards under about 70 px drop the cost's coin, as the narrow phone cards do: "150" met the class icon */
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  @container hudcards (max-width: 520px) {
+    .hud[data-frame='2'] .hud-card-cost {
+      padding: 0 4px;
+    }
+
+    .hud[data-frame='2'] .hud-card-cost svg {
+      display: none;
+    }
+  }
+}
+
+/* "Research complete" on phones: a one-line-high chip under your own panel, where your age banner hangs, instead of a
+   card over the middle of the lane (R7 screens review, finding 5). The badge, the pick's name and the sound carry it; a
+   tap still closes it. */
+@container hud (max-height: 499px) {
+  .hud[data-frame='2'] .hud-cdone {
+    left: max(8px, env(safe-area-inset-left));
+    top: 48px;
+    bottom: auto;
+    gap: 7px;
+    max-width: 196px;
+    min-height: 44px;
+    padding: 2px 12px 2px 5px;
+    border-width: 2px;
+    border-radius: 12px;
+    translate: 0 0;
+    transform-origin: 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-badge {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-rays {
+    left: 21px;
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-name {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-kicker {
+    line-height: 14px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-desc {
+    display: none;
+  }
+
+  /* your age banner hangs in the same place: the chip waits under it */
+  .hud[data-frame='2']:has(.hud-me .hud-banner) .hud-cdone {
+    top: 74px;
+  }
 }

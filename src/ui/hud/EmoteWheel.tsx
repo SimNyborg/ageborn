@@ -6,12 +6,15 @@
  *   lines from the content; there is no free text chat anywhere (A5.8, A7.1).
  * - Cooldowns: the sim's emote cooldown (`economy.emoteCooldownMs`) covers every emote and quote;
  *   quotes also wait `quoteCooldownMs` locally so a match never turns into a wall of text.
+ * - Layout (item 61, finding 5): the equipped faces in one row, then one block of at most four lines (equipped
+ *   quotes first, at most half while a live match's quick chat can fill the rest; fewer when eight faces are equipped, so the wheel
+ *   never holds more than 11 options), then Mute. Every option is at least 44 px tall.
  * - Mute: one tap mutes the opponent's emotes and quotes for the rest of the match (no bubble, no
- *   sound); the Settings switch mutes every opponent.
+ *   sound); the Settings switch mutes every opponent. The wheel is the one place for it in a match (the live
+ *   menu no longer repeats it, item 61).
  * - A live (online) match (queue item 34): emotes and quotes go to the opponent through the live layer
  *   (not the sim), a row of quick chat lines joins the wheel (a fixed list, `chat.<id>`; never free text,
- *   with the quotes' gap), and the mute covers their chat too (the live menu has the same switch, both for
- *   this match only). A chat line that says what an equipped quote says ("Good luck!" next to "Good luck,
+ *   with the quotes' gap), and the mute covers their chat too (this match only). A chat line that says what an equipped quote says ("Good luck!" next to "Good luck,
  *   have fun!") is left out, so the wheel never shows a line twice (review O S4). Their speed proposal closes
  *   the wheel, as it closes the live menu: its card would sit on top of it.
  */
@@ -24,7 +27,9 @@ import { Avatar, generalLook, type ResolvedLook } from '../components/Avatar';
 import { EmoteHead } from '../components/avatar/EmoteHead';
 import { CosmeticImage, QuoteBubble } from '../components/cosmeticArt';
 import type { EmoteWheel, HudCtx } from './context';
+import { frameV2Enabled } from './frameSwitch';
 import { EmoteGlyph, SmileIcon } from './icons';
+import { twinInCharge } from './model';
 
 export const STARTER_EMOTES: readonly BaseEmoteId[] = ['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg'];
 
@@ -35,6 +40,22 @@ const isQuote = (e: EmoteId): boolean => e.startsWith('quote.');
 
 /** Quick chat lines that say what a starter quote says: shown only when that quote is not equipped. */
 export const CHAT_QUOTE_TWIN: Readonly<Record<string, EmoteId>> = { glhf: 'quote.glhf', wp: 'quote.well_played' };
+
+/** The wheel never holds more than this many options: faces, lines and Mute (item 61). */
+export const WHEEL_MAX_OPTIONS = 11;
+/** At most this many lines (quotes, then quick chat), and never fewer than `WHEEL_MIN_LINES` when there are some. */
+export const WHEEL_MAX_LINES = 4;
+export const WHEEL_MIN_LINES = 2;
+
+/** The lines the wheel shows: equipped quotes first (at most half while quick chat has lines), then quick chat, capped so faces + lines + Mute stay within 11. */
+export function wheelLines(faces: number, quotes: readonly EmoteId[], chat: readonly string[]): ({ quote: EmoteId } | { chat: string })[] {
+  const cap = Math.max(WHEEL_MIN_LINES, Math.min(WHEEL_MAX_LINES, WHEEL_MAX_OPTIONS - 1 - faces));
+  // equipped quotes take at most half the lines while quick chat has lines to fill the rest, so "Nice" and
+  // "Well played" are always a tap away; either side fills what the other leaves
+  const q = Math.min(quotes.length, Math.max(cap - chat.length, Math.ceil(cap / 2)));
+  const c = Math.min(chat.length, cap - q);
+  return [...quotes.slice(0, q).map((quote) => ({ quote })), ...chat.slice(0, c).map((line) => ({ chat: line }))];
+}
 
 /** The quick chat lines the wheel shows next to these quotes (a line and its twin quote never both). */
 export function wheelChat(lines: readonly string[], quotes: readonly EmoteId[]): string[] {
@@ -91,6 +112,32 @@ function foeSpeaker(c: HudCtx | undefined): EmoteSpeaker {
   if (foe?.online?.avatar) return { spec: foe.online.avatar };
   const general = c.wheel?.foeGeneral;
   return general ? { look: generalLook(general, fnv1a32(`${general}|${foe?.label ?? ''}`)) } : null;
+}
+
+/** Ada & Ivo's two looks, seeded as on their portrait (`GeneralPortrait`). */
+const TWIN_SEED = { twins: 1, twins_b: 2 } as const;
+
+/**
+ * Ada or Ivo performing an emote (item 55, D2-04): the head of whoever runs the foe's current age. An evolve while the
+ * bubble shows hands it over with a short cross-fade.
+ */
+function TwinsHead(p: { emote: BaseEmoteId; size: number; twin: 'twins' | 'twins_b'; still: boolean }) {
+  const seen = useRef({ twin: p.twin, from: null as 'twins' | 'twins_b' | null });
+  if (seen.current.twin !== p.twin) seen.current = { twin: p.twin, from: seen.current.twin };
+  const { from } = seen.current;
+  const head = (twin: 'twins' | 'twins_b') => <EmoteHead emote={p.emote} size={p.size} still={p.still} look={generalLook(twin, TWIN_SEED[twin])} />;
+  return (
+    <span class="hud-twins-head" data-twin={p.twin}>
+      <span key={p.twin} class={from ? 'hud-twins-in' : ''}>
+        {head(p.twin)}
+      </span>
+      {from ? (
+        <span key={`${from}-out`} class="hud-twins-out" aria-hidden="true">
+          {head(from)}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 /** A quote's rarity from the content (Common when unknown). */
@@ -155,9 +202,15 @@ export function EmoteBubble(p: { id: number; emote?: EmoteId; chat?: string; sid
   // a starter emote is the speaker's General performing it (yours, or the opponent's look)
   const who: EmoteSpeaker = p.side === 'me' ? (p.c?.wheel?.speaker ? { spec: p.c.wheel.speaker } : null) : foeSpeaker(p.c);
   const head = isStarter(emote) && who !== null;
+  // Ada & Ivo: the face of the twin in charge of the foe's age (behind the framing switch until the owner's look)
+  const twins = p.side === 'foe' && p.c !== undefined && p.c.wheel?.foeGeneral === 'twins' && !p.c.config.sides[p.c.side === 0 ? 1 : 0]?.online?.avatar && frameV2Enabled();
   return (
     <div key={p.id} ref={root} class={`hud-bubble hud-bubble-${p.side}${head ? ' hud-bubble--head' : ''}`} data-testid={`hud-bubble-${p.side}`} data-emote={emote}>
-      <EmoteArt emote={emote} size={head ? 48 : 34} t={p.t} speaker={who} still={still} />
+      {twins && p.c && isStarter(emote) ? (
+        <TwinsHead emote={emote} size={48} twin={twinInCharge(p.c.m, p.c.config)} still={still} />
+      ) : (
+        <EmoteArt emote={emote} size={head ? 48 : 34} t={p.t} speaker={who} still={still} />
+      )}
     </div>
   );
 }
@@ -218,6 +271,7 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
     if (foeAsks) setOpen(false);
   }, [foeAsks]);
   const chat = live ? wheelChat(live.quickChat, wheel.quotes) : [];
+  const lines = wheelLines(wheel.emotes.length, wheel.quotes, chat);
   const send = (e: EmoteId) => {
     setOpen(false);
     startCooling();
@@ -249,10 +303,8 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
         aria-expanded={open}
         disabled={off}
         onClick={() => {
-          if (cooling) {
-            c.act({ k: 'deny', target: 'emote' });
-            return;
-          }
+          // the wheel opens while the emotes cool down (their picks wait, dimmed), so Mute, which lives only here
+          // since item 61, is never out of reach right after you sent something
           c.audio?.play('ui_click');
           setOpen(!open);
         }}
@@ -271,44 +323,42 @@ export function EmoteButton(p: { c: HudCtx; onEmote: (e: EmoteId) => void }) {
                 title={c.t(emoteLabelKey(e))}
                 aria-label={c.t(emoteLabelKey(e))}
                 data-testid={`hud-pick-${e}`}
+                disabled={cooling}
                 onClick={() => send(e)}
               >
                 <EmoteArt emote={e} size={isStarter(e) && me ? 36 : 30} t={c.t} speaker={me} still={still} />
               </button>
             ))}
           </div>
-          {wheel.quotes.length > 0 ? (
-            <div class={`hud-wheel-quotes${quoteCooling ? ' is-cooling' : ''}`}>
-              {wheel.quotes.map((q, i) => (
-                <button
-                  key={q}
-                  role="menuitem"
-                  class="hud-quote-pick"
-                  style={{ animationDelay: `${80 + i * 30}ms` }}
-                  disabled={quoteCooling}
-                  data-testid={`hud-pick-${q}`}
-                  onClick={() => send(q)}
-                >
-                  {c.t(emoteLabelKey(q))}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {chat.length > 0 ? (
-            <div class={`hud-wheel-chat${quoteCooling ? ' is-cooling' : ''}`} data-testid="hud-wheel-chat">
-              {chat.map((line, i) => (
-                <button
-                  key={line}
-                  role="menuitem"
-                  class="hud-chat-pick"
-                  style={{ animationDelay: `${110 + i * 25}ms` }}
-                  disabled={quoteCooling}
-                  data-testid={`hud-chat-${line}`}
-                  onClick={() => say(line)}
-                >
-                  {c.t(`chat.${line}`)}
-                </button>
-              ))}
+          {lines.length > 0 ? (
+            <div class={`hud-wheel-lines${quoteCooling ? ' is-cooling' : ''}`} data-testid="hud-wheel-chat">
+              {lines.map((l, i) =>
+                'quote' in l ? (
+                  <button
+                    key={l.quote}
+                    role="menuitem"
+                    class="hud-quote-pick"
+                    style={{ animationDelay: `${80 + i * 30}ms` }}
+                    disabled={quoteCooling}
+                    data-testid={`hud-pick-${l.quote}`}
+                    onClick={() => send(l.quote)}
+                  >
+                    {c.t(emoteLabelKey(l.quote))}
+                  </button>
+                ) : (
+                  <button
+                    key={l.chat}
+                    role="menuitem"
+                    class="hud-chat-pick"
+                    style={{ animationDelay: `${80 + i * 30}ms` }}
+                    disabled={quoteCooling}
+                    data-testid={`hud-chat-${l.chat}`}
+                    onClick={() => say(l.chat)}
+                  >
+                    {c.t(`chat.${l.chat}`)}
+                  </button>
+                ),
+              )}
             </div>
           ) : null}
           <button role="menuitemcheckbox" aria-checked={muted} class={`hud-mute${muted ? ' is-on' : ''}`} data-testid="hud-mute" onClick={mute}>

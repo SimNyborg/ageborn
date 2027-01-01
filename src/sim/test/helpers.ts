@@ -26,6 +26,7 @@ import { raw as fixtureRaw } from '../../../tests/fixtures/content';
 import { rawLast } from '../../../tests/fixtures/lastBase';
 import { rawBronzeWave } from '../../../tests/fixtures/bronzeWave';
 import { rawSignatures1 } from '../../../tests/fixtures/signatures1';
+import { rawReachRetarget } from '../../../tests/fixtures/reachRetarget';
 import { rawX0 } from '../../../tests/fixtures/x0';
 import { createSim } from '../createSim';
 import { applyStatus } from '../damage';
@@ -62,6 +63,9 @@ export const fixtureBronze: CompiledContent = compileForSim(rawBronzeWave);
 
 /** Signatures drop 1 on the frozen fixture (A18.17; `tests/fixtures/signatures1.ts`, golden 18). */
 export const fixtureSig1: CompiledContent = compileForSim(rawSignatures1);
+
+/** The frozen fixture with the A2.7 reach retarget on (SIM_VERSION 10.1.0; `tests/fixtures/reachRetarget.ts`, golden 19). */
+export const fixtureReach: CompiledContent = compileForSim(rawReachRetarget);
 
 /** Lane length in whole lu (A17.2: 2,000). Tests place side-1 units at `L - p`. */
 export const L = LANE_MLU / MILLI;

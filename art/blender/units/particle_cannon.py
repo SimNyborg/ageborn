@@ -11,15 +11,18 @@ thing hops back."
 
 Animation (ANIM_SPEC G6 tracked at card 45 x 1.25 = 56.25 lu/s: the track scrolls two grouser spacings
 per 8-step cycle, the road wheels turn the same distance; the sim's 1.75 s wind-up loops the charge):
-  idle      the dish breathes and tilts, the rings flicker, the pennant waves, a blink
+  idle      item 57 C4: the reactor hums on the idle table's two breaths, the dish tilts, the rings flicker
   walk      the tracks scroll, the hull bobs on its suspension, the dish arm lags, exhaust puffs, dust
   attack    CHARGE AND SNAP: the dish tilts to aim, the rings light up one by one and a ball of light
             swells at the spike (the held extreme, looping), the beam snaps out, the hull hops back
             and rocks
   attack_b  LOW QUICK SHOT: the dish dips low and level, a quick charge, the shot rocks the hull back
             onto its rear road wheels
-  hit       vehicle: the hull bounces on its suspension, sparks
-  die       D7 wreck: the dish arm snaps and the dish drops, the hull sags nose-down, smoke, X eyes
+  hit       item 57 C3 (medium table): the hull rocks back on its suspension, sparks
+  die       item 57 C12 (vehicle table, no hop): the dish overloads and jerks up, the arm snaps and the dish
+            crashes onto the front deck, the hull rocks and settles listing, smoke, X eyes
+  aim       (signatures drop 3, Aimed Shot; a pose sheet) THE HELD CHARGE: the dish tilted on its target and the
+            ball of light pulsing at the spike, A's held extreme and its partner reused (no new pixels)
 """
 import math
 
@@ -151,6 +154,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -187,6 +191,15 @@ def _detail(rig):
     rig.part("arm", g, FW.GUN_LT, finish="metal", outline=0.4)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the hull side; the hardlight vane on the deck behind the dish as its finial; the hardlight ribbons
+    from the back of the hull"""
+    rig.mark_spot_at("token", "hull", -10.0, 24.0, 12.0, 4, "stripe")
+    rig.mark_spot("crest", "hull", (-14.0, -2.0, 35.0), 21.0, 7, "vane")
+    rig.mark_spot_at("motion", "hull", -34.0, 32.0, 20.0, 10, "hardlight", turn=-50, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, vehicle: dents and scorches; the vehicle burns), measured in the posed
     frames: the team skirt, the white hull, the cockpit, the dish's team rim; smoke (and fire) from the engine deck
@@ -209,13 +222,17 @@ def rings(n):
 
 
 def _idle(f):
-    t = 2 * math.pi * f / 6
-    pose = merge(_tracks(0, False), rings([0, 1, 0, 0, 1, 0][f]), {
-        "hull": dict(squash(0.01 * math.cos(2 * t)), z=0.4 * math.cos(2 * t)),
-        "arm": {"r": 1.5 * math.sin(t)}, "dish": {"r": 2.5 * math.sin(t - 0.8)},
-        "exhaust": {"show": f in (1, 4), "z": [0, 0, 0, 0, 2, 0][f]},
+    # item 57 C4: the idle table's two uneven "breaths" (moves.IDLE_V3_KEYS) as the reactor's hum: the hull settles
+    # and lifts on its suspension, the dish arm follows a beat late and the dish tilts toward the weight key; on the
+    # second breath the rings flicker and the exhaust puffs
+    c, sh, acc = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[f - 1][0]
+    pose = merge(_tracks(0, False), rings(1 if acc > 0 else 0), {
+        "hull": dict(squash(-0.012 * c), z=-0.5 * c),
+        "arm": {"r": -1.5 * lag}, "dish": {"r": 2.5 * sh - 1.0 * lag},
+        "exhaust": {"show": f in (4, 5), "z": [0, 0, 0, 0, 0, 2][f]},
     })
-    if f == 4:
+    if f == 1:
         pose = merge(pose, KF.glyph("g_blink"))
     return pose
 
@@ -300,22 +317,46 @@ def _ov():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 medium (the hit table's amounts, no stretch): the hull rocks back on its suspension, the dish
+    # whips a beat behind, sparks
+    h = M.HIT_V2["medium"]
+    a = h["amt"][k] * h["gain"]
     pose = merge(_tracks(0, False), {
-        "body": {"x": -3.0 * max(a, 0)}, "hull": dict(squash([-0.06, 0.03, 0.0, -0.02, 0.0][k]), r=5.0 * a, z=1.5 * a),
+        "body": {"x": -3.0 * max(a, 0)}, "hull": dict(squash(h["q"][k]), r=5.0 * a, z=1.5 * max(a, 0)),
         "arm": {"r": 6 * a}, "dish": {"r": 8 * a}, "sparks": {"show": k == 0}})
     return merge(pose, KF.glyph("g_hurt" if k <= 1 else ("g_angry" if k == 2 else "eyes")))
 
 
+# die (C12): the vehicle table, but not the Hover Bike's hop: a heavy tracked gun does not leave the ground. The blow
+# overloads the dish: the rings flare all at once and it jerks up on its arm (held), the arm snaps and the dish comes
+# down onto the front deck (contact: the front suspension squashes, the nose dips), the hull rocks back and settles
+# listing, smoking, the antenna whipping
+DIE_NAME = "vehicle"
+HULL_R = [3.0, 5.0, 4.0, 0.0, -6.0, 2.0, -3.0, -2.5]
+HULL_Z = [0.0, 0.5, 0.5, 0.0, -2.0, 0.0, -1.5, -1.5]
+HULL_Q = [-0.08, 0.02, 0.0, 0.0, -0.12, 0.03, -0.03, -0.02]
+ARM_R = [8.0, 14.0, 16.0, -24.0, -58.0, -54.0, -58.0, -58.0]
+DISH_R = [10.0, 18.0, 22.0, -30.0, -66.0, -62.0, -66.0, -66.0]
+DISH_Z = [0.0, 0.0, 0.0, -2.0, -10.0, -9.0, -10.0, -10.0]
+DIE_PATH = [dict(r=r) for r in HULL_R]
+
+
 def _die(k):
-    t = min(1.0, k / 4.0)
-    pose = merge(_tracks(0, False), {
-        "hull": {"r": -5.0 * t, "z": -3.0 * t}, "arm": {"r": -40.0 * t}, "dish": {"r": -50.0 * t, "z": -6.0 * t},
-        "sparks": {"show": k in (0, 2, 4)}, "smoke": {"show": 2 <= k <= 9, "s": 0.6 + 0.06 * k, "z": 1.5 * k},
-        "antenna": {"r": [0, 20, -16, 10, -6, 0, 0, 0, 0, 0][k]},
+    pose = merge(_tracks(0, False), rings(3 if k in (1, 2) else 0), {
+        "hull": dict(squash(HULL_Q[k]), r=HULL_R[k], z=HULL_Z[k]), "arm": {"r": ARM_R[k]},
+        "dish": {"r": DISH_R[k], "z": DISH_Z[k]},
+        "sparks": {"show": k in (0, 3, 4)}, "smoke": {"show": k >= 3, "s": 0.6 + 0.06 * k, "z": 1.5 * k},
+        "antenna": {"r": [0, 14, 10, -16, 20, -10, 6, 0][k]},
     })
-    g = ["g_hurt", "g_wide", "g_spiral", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
+    g = ["g_hurt", "g_wide", "g_wide", "g_spiral", "eyes_x", "eyes_x", "eyes_x", "eyes_x"][k]
     return merge(pose, KF.glyph(g))
+
+
+def _die_clip():
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(30.0, size_lu=11.0, seed=80, puffs=3, spread=1.4, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=30.0, path=DIE_PATH,
+                      overlays=ov)
 
 
 def clips():
@@ -329,12 +370,14 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack if v.name.startswith("attack_down") else attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "medium", SLUG),
         _walk_clip(),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.3684))
+    # aim (signatures drop 3, Aimed Shot: the long hold, as the Ghillie Sniper's; a pose sheet, pipeline.POSE_CLIPS): A's
+    # held charge and its partner frame (the hold loop's two steps), slowed to a calm pulse while it waits on its target
+    aim = M.clip("aim", [_a_pose(2), _a_pose(3)], [260, 200], loop=True, reuse={0: ("attack", 2), 1: ("attack", 3)})
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.3684) + [aim])

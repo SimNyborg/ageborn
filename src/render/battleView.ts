@@ -48,11 +48,12 @@ import { aimedPath, attackAt, firesVisual, leanFor, lineDeg, lineDegXY, pickAimV
 import { aimWantDeg } from './aim';
 import { CAMERA, Camera, type CameraHold } from './camera';
 import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type HitTier } from './combatFeel';
+import { CouncilMarksSync } from './councilMarks';
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ } from './depth';
 import { CROWD_FRAME_CAP, crowdTargets, stepSpread, type CrowdUnit } from './crowdSpread';
-import { EventMapper, crumbleStage, decodeTurretSource, type UnitInfo } from './eventMapper';
+import { EventMapper, crumbleStage, decodeTurretSource, stingerLine, type UnitInfo } from './eventMapper';
 import { newGait, stepGait, tickVelocity, walkDurationForSpeed, type GaitState } from './gait';
 import { FeelDirector } from './feel/director';
 import { SlowMotion } from './feel/hitstop';
@@ -92,6 +93,9 @@ import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsF
 import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
 import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
+
+/** How near my Hold flag a formation's glyph steps the flag's pill back (lu; drop2fix-hud-tells 3). */
+const HOLD_FLAG_COVER_LU = 40;
 
 export interface BattleViewOptions {
   /** The running sim (or anything with read-only state and config, such as a replay). */
@@ -202,7 +206,8 @@ interface UnitEntry {
   /** The tick its last melee swing landed or will land (the sim clears it after the blow): mirror exchanges (A1). */
   impactTick: number;
   /** A2: a sim knockback drawn over `ms` (the jump `dx` lu, the tick it happened, game ms since). */
-  kb: { tick: number; dx: number; t: number; ms: number } | null;
+  /** A2: a knockback's jump being drawn; `toX`: where the sim put the unit (lu), for a body that dies in that tick. */
+  kb: { tick: number; dx: number; t: number; ms: number; toX: number } | null;
   /**
    * A4: the slide of a falling body along the killing blow (lu, signed world x) and its time; it also settles `dy` lu
    * back in depth from the row `y0` it fell in (review A, N7: the winner walking on passes in front of the body).
@@ -501,6 +506,8 @@ export class BattleView {
   private readonly markers: MountMarkers;
   /** Traps on the lane (A16.14.3; not units). */
   private readonly trapViews: TrapViews;
+  /** War Council III marks (queue item 12 prototype, `councilMarks.ts`); inert on live content. */
+  private readonly councilMarks: CouncilMarksSync;
   /** Your Hold flag on the lane (A18.4.2) and the p a flag drag previews (null when not dragging). */
   private readonly holdFlag = new HoldFlagMarker();
   /** Lead a troop (queue item 28 prototype): the plume, the ring, the strike glow and burst; idle without a lead. */
@@ -708,6 +715,7 @@ export class BattleView {
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
     this.trapViews = new TrapViews(o.art, this.layers.ground, this.config.content, () => this.settings.teamPreset, (p, side) => (side === 0 ? p : LANE_LU * MILLI_LU - p));
+    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset);
 
     this.applySettings(this.settings);
     this.resize(1280, 720);
@@ -1468,6 +1476,16 @@ export class BattleView {
     return { x: foot.x, y: foot.y, top: top.y };
   }
 
+  /**
+   * Drop 2 (docs/requests/drop2fix-hud-tells.md 3): is one of my formations' glyphs drawn within 40 lu of my Hold flag
+   * now? The HUD steps the flag's pill back while it is. Content without formations never has one.
+   */
+  holdFlagCovered(): boolean {
+    const me = this.sim.state.sides[this.mySide];
+    if (this.spectator || this.ended || me.stance !== 'hold') return false;
+    return this.sigOverlay.formationNear(pToX(me.holdP / MILLI_LU, this.mySide), this.mySide, HOLD_FLAG_COVER_LU);
+  }
+
   /** Own-side p (lu, unclamped) under a client point, or null off the lane band: for the flag drag. */
   flagPAt(clientX: number, clientY: number): number | null {
     const r = this.inputEl?.getBoundingClientRect();
@@ -1497,6 +1515,35 @@ export class BattleView {
   laneScreen(p: number): { x: number; y: number; scale: number } {
     const pt = this.camera.worldToScreen(pToX(p, this.mySide), 0);
     return { x: pt.x, y: pt.y, scale: this.camera.scale };
+  }
+
+  /**
+   * A troop's drawn box in view-local CSS px (its feet to its head, its body's width, a little margin), or null when
+   * it is not drawn: the tutorial bubble keeps clear of a caption's subject (REVIEW-D3V: the Dive warning covered the
+   * plane it named). Flyers included: their depth is their height in the air.
+   */
+  unitScreenRect(id: number): { x: number; y: number; w: number; h: number } | null {
+    const e = this.units.get(id);
+    if (!e || !e.view.root.visible) return null;
+    const feet = this.camera.worldToScreen(e.drawX, e.y);
+    const head = this.camera.worldToScreen(e.drawX, e.y + e.view.anchors.head.y);
+    const top = Math.min(feet.y, head.y);
+    const bottom = Math.max(feet.y, head.y);
+    // a craft is drawn about twice as wide as it is tall, far wider than its body size; a troop about half as wide
+    const half = Math.max(12, e.sizeLu * 0.5 * this.camera.scale, (bottom - top) * (e.air ? 1.2 : 0.4));
+    return { x: feet.x - half - 6, y: top - 8, w: 2 * half + 12, h: bottom - top + 16 };
+  }
+
+  /**
+   * A stretch of the road around world x `xLu` (± `halfLu`, at least 16 px each way) in view-local CSS px, from a
+   * little above the ground line to just below it: a dive's shadow or strip, a pulse's ring, a charge's blast point.
+   */
+  groundSpanScreen(xLu: number, halfLu: number): { x: number; y: number; w: number; h: number } {
+    const a = this.camera.worldToScreen(xLu - halfLu, 0);
+    const b = this.camera.worldToScreen(xLu + halfLu, 0);
+    const left = Math.min(a.x, b.x, (a.x + b.x) / 2 - 16);
+    const right = Math.max(a.x, b.x, (a.x + b.x) / 2 + 16);
+    return { x: left, y: a.y - 28, w: right - left, h: 40 };
   }
 
   /** The slot the HUD aims now (A2.9.10: the dock has a Home and a Field button). */
@@ -2406,6 +2453,7 @@ export class BattleView {
     }
     for (const e of this.turrets?.values() ?? []) withMotion(e.view, this.viewMotion());
     for (const e of this.units?.values() ?? []) withMotion(e.fort ? e.fort.fort : e.view, this.viewMotion());
+    this.councilMarks?.setMotion(this.viewMotion());
   }
 
   private viewMotion(): ViewMotion {
@@ -2641,7 +2689,11 @@ export class BattleView {
         e.loopClip = null;
         e.bar.shown = false;
         // a knockback still in flight finishes its travel under the falling body (it used to pop by what was left of the
-        // jump, up to about 20 lu, review A N2); the hop's arc lands on its own
+        // jump, up to about 20 lu, review A N2). WP4 kill hop: a body killed in its knockback's own tick is compacted out of
+        // the sim before the view ever takes it at its new x (`syncUnits`), so it is taken there now: the eased jump then
+        // draws it from where it stood (it jumped back toward its killer by the whole knockback and travelled to where it
+        // had stood). Its view folds the hop into the death (`dieWith`): no corpse riding the arc up upright.
+        if (e.kb && e.kb.tick === this.sim.state.tick) e.x = e.kb.toX;
         this.dropAura(e);
         const cv = e.view as UnitView & CombatView & ExtentView;
         if (!e.fort && a.dir !== undefined && typeof cv.dieWith === 'function') {
@@ -2687,12 +2739,12 @@ export class BattleView {
         const slide = this.mapper.sig.shoved.has(a.id);
         const lift = slide ? SHOVE_SLIDE_LIFT_LU : Math.max(k.minLu, Math.min(k.maxLu, Math.abs(a.dx) * k.share));
         if (typeof cv.airborne === 'function') {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
           const size = bodySizeOf(e.def);
           const dir: 1 | -1 = a.dx < 0 ? -1 : 1;
           cv.airborne({ ms: a.ms, liftLu: lift, kind: 'knockback', tumble: !slide && size === 's' && Math.abs(a.dx) >= 20, onLand: () => this.landed(e.id, `knock.land.${size}`, dir) });
         } else if (Math.abs(a.dx) > KNOCK_LOCK_LU) {
-          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
+          e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms, toX: this.knockToX(e, a.dx) };
         }
         return;
       }
@@ -2890,9 +2942,16 @@ export class BattleView {
       case 'duck':
         this.director.duck(a.db, a.ms);
         return;
-      case 'musicCue':
+      case 'musicCue': {
         this.director.musicCue(a.cue, a.fadeMs);
+        // the result's stinger (the collapse's stinger beat, or at once without a collapse): the announcer says the
+        // outcome with it (P7). It goes as a cue through `play`, which a live match's silent catch-up holds back
+        // (`app/live/silence.ts` forwards no duck-typed method), and the audio service says it only where the
+        // announcer is on and speaks the game's language (`announcerOn`: ANNOUNCER_LIVE and the English-only guard).
+        const line = stingerLine(a.cue);
+        if (line) this.audio.play(`announce_${line}`);
         return;
+      }
       case 'musicTranspose':
         this.director.transpose(a.semitones);
         return;
@@ -3033,6 +3092,15 @@ export class BattleView {
     const reduce = this.settings.reduceMotion;
     if (!lite && !reduce) return null;
     return { ...(lite ? { lite: 1 } : {}), ...(reduce ? { reduce: 1 } : {}) };
+  }
+
+  /**
+   * WP4 kill hop: where a knockback put the unit (lu): its sim x now, or, once a death in the same tick has compacted it
+   * out of the sim, where it was drawn from plus the jump.
+   */
+  private knockToX(e: UnitEntry, dx: number): number {
+    const u = this.sim.state.units.find((v) => v.id === e.id);
+    return u ? u.x / MILLI_LU : e.x + dx;
   }
 
   /**
@@ -3292,6 +3360,7 @@ export class BattleView {
       // R7: one seed per unit (idle phase, jitter, hover phase); the id offsets its attack variants (R4)
       (view as GaitView).setIdentity?.({ id, seed: (id ^ this.config.seed) >>> 0 });
       withMotion(view, this.viewMotion());
+      this.councilMarks.unit(view, side, card, this.sim.state.sides[side].research);
     }
     // it starts on the row the staging gives it among the units on the field (A1; refined every frame), kept as its
     // sticky row so the next frame's staging does not move it at once (review A, N5)
@@ -3462,7 +3531,7 @@ export class BattleView {
   private stageUnits(gameDt: number): Map<number, number> {
     const r = stage(this.stageInput(true), this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS);
     // items 51/52: linked formation members in neighbouring rows, the Legion's shell in its two (drop-1 content only)
-    this.sigOverlay.stage(r.row, r.pairs, gameDt);
+    this.sigOverlay.stage(r.row, r.pairs, gameDt, r.engaged);
     this.stageRows = r.row;
     for (const e of this.units.values()) {
       // a falling body stays where it was drawn (its slide along the blow is A4's)
@@ -3541,7 +3610,13 @@ export class BattleView {
         // C11: the fall follows the view's own clock (gravity, the impact beat); a view without one drops on an ease-in
         const share = (e.view as FallView).fallShare?.() ?? (sl.t / sl.ms) ** 2;
         e.y = sl.y0 + sl.dy * Math.max(0, Math.min(1, e.crashed ? 1 : share));
-      } else if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
+      } else if (sl.dy !== 0) {
+        // the settle back in depth waits for the body's fall (a view that says when it falls), so an upright troop does
+        // not glide back through its stagger above its own landing dust (WP4 request death-fling-lift); a smoothstep,
+        // so a quick fall still eases in and out (its peak is half an out-cubic's)
+        const fallen = (e.view as FallView).settleShare?.();
+        e.y = sl.y0 + sl.dy * (fallen === null || fallen === undefined ? k : smoothstep(fallen));
+      }
     }
     // items 51/52: a closed legionary gathers toward its shell's middle (view only)
     e.drawX = e.x + off + e.spread + this.sigOverlay.gatherOf(e.id);
@@ -4294,6 +4369,7 @@ export class BattleView {
         // item 44: the barrel follows the turret's target as drawn, so it already points there when it fires
         if (e && t && !e.selling && !e.wrecked) this.trackTurretTarget(e, t.attack.targetId);
         e?.view.update(gameDt);
+        if (e && t) this.councilMarks.turret(e.view, side, t, gameDt);
       }
     }
     if (this.leavingTurrets.length > 0) {
@@ -4338,6 +4414,11 @@ export class BattleView {
 /** Item 57 C11 (atlas unit views): how far a crashing flyer has fallen (0 in the air, 1 on the ground). */
 interface FallView {
   fallShare?(): number;
+  /**
+   * WP4 request death-fling-lift (atlas unit views): how far a dying ground body has settled back in depth (0 while its
+   * die clip still stands, rising over its fall to 1), or null to settle from the blow.
+   */
+  settleShare?(): number | null;
 }
 
 interface GaitView {
@@ -4470,8 +4551,9 @@ const ENGAGED_Z_LU = 5;
 /** A falling or lying body sorts this much (lu of depth) behind the living (review A, N7). */
 const LYING_Z_LU = 8;
 /**
- * And it settles this far back in depth as it falls (lu, over its slide), so a winner walking on in the duel's row
- * passes in front of the body instead of standing in it (review A, N7).
+ * And it settles this far back in depth as it falls (lu: over its fall when the view says when that is, `settleShare`,
+ * else over its slide), so a winner walking on in the duel's row passes in front of the body instead of standing in it
+ * (review A, N7).
  */
 const LYING_BACK_LU = 8;
 /** Item 57 C11: a falling flyer drifts along the killing blow this much longer and further than a falling body. */
@@ -4562,6 +4644,12 @@ const AMBIENCE_FULL_UNITS = 12;
 function easeOut3(t: number): number {
   const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return 1 - (1 - c) * (1 - c) * (1 - c);
+}
+
+/** Smoothstep (0..1): soft start and soft landing (a falling body's settle back in depth). */
+function smoothstep(t: number): number {
+  const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  return c * c * (3 - 2 * c);
 }
 
 /** Optional motion hooks of the world views (WP4 atlas views; the art contract stays unchanged). */

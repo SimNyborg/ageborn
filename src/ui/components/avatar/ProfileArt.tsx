@@ -119,6 +119,7 @@ const CODEX_FRAMES: Record<string, FrameArt> = {
   },
 };
 
+// Queue item 35: the founder frame (`founderArt.ts`) joins with the founder screens, shown only to Founders
 const FRAMES: Record<string, FrameArt> = { ...CODEX_FRAMES, ...SERVICE_FRAMES };
 
 /** The frame as a standalone SVG (`live`: with its glint, shimmer, pulse or twinkle), or null for none and unknown ids. */
@@ -163,6 +164,7 @@ export const FRAME_COLORS: Record<string, string> = {
   chrome: '#e9ecf0',
   aeon: '#e8b23a',
   ...SERVICE_FRAME_COLORS,
+  // the founder frame's stone joins with the founder screens (`installFounderArt`)
 };
 
 /**
@@ -186,7 +188,7 @@ export function frameStyle(id: string): Record<string, string> {
 
 type Hex = `#${string}`;
 
-interface BannerLook {
+export interface BannerLook {
   cloth: Hex;
   trim: Hex;
   /** The embroidered emblem (cel parts centred near (20, 23)). */
@@ -279,6 +281,7 @@ const BANNERS: Record<string, BannerLook> = {
       { d: 'M23.6 12L18.8 19.4L23.8 22.2L18 31', c: '#fff0fa', st: true, ln: 0.8 },
     ],
   },
+  // Queue item 35: the founder banner (`cave_wall`) joins with the founder screens (`installFounderArt`)
 };
 
 const CLOTH = 'M5 5.4H35V45.6L20 38.6L5 45.6Z';
@@ -374,7 +377,8 @@ export function BannerArt(p: { id: string; width?: number; class?: string; testi
 // ---------------------------------------------------------------------------------------------
 
 /** How a title's ribbon looks, by how it is earned (PLAN 2a "Titles"). */
-export type RibbonTier = 'parchment' | 'bronze' | 'silver' | 'gold' | 'seal' | 'leaf';
+/** `ochre` is the Founder title's own (queue item 35): limestone with an ochre hand stencil over the left end. */
+export type RibbonTier = 'parchment' | 'bronze' | 'silver' | 'gold' | 'seal' | 'leaf' | 'ochre';
 
 /**
  * A title's ribbon style from its unlock: the basics stay parchment; milestones get bronze, silver or
@@ -416,6 +420,32 @@ export function titleTier(t: Pick<TitleDef, 'unlock'> | undefined): RibbonTier {
   }
 }
 
+/** The Founder ribbon's stencil: a sprayed ochre halo with the bare-stone hand inside (`founderArt.ts`, installed). */
+let RIBBON_HAND = '';
+
+/** The founder looks as `founderArt.ts` draws them, for {@link installFounderArt}. */
+export interface FounderArt {
+  frames: Record<string, FrameArt>;
+  frameColors: Record<string, string>;
+  banners: Record<string, BannerLook>;
+  /** The Founder ribbon's stencil shapes (24-unit box). */
+  ribbonHand: Shape[];
+}
+
+/**
+ * Adds the founder looks (queue item 35) to the frames, the frame colours, the banners and the Founder ribbon. The
+ * founder screens' pack calls it when it loads (R4 follow-up D14): the art ships with the screens, behind the founder
+ * switch, and is in place before any screen draws a founder look.
+ */
+export function installFounderArt(a: FounderArt): void {
+  Object.assign(FRAMES, a.frames);
+  Object.assign(FRAME_COLORS, a.frameColors);
+  Object.assign(BANNERS, a.banners);
+  const m = shapesMarkup(a.ribbonHand, 'rh');
+  RIBBON_HAND = `<svg viewBox="0 0 24 24" width="24" height="24"><defs>${m.defs}</defs>${m.body}</svg>`;
+  frameUrlCache.clear();
+}
+
 /** The title as a ribbon with folded ends; `tier` dresses it by how it was earned ({@link titleTier}). */
 export function TitleRibbon(p: { text: string; tier?: RibbonTier; class?: string; testid?: string }) {
   const tier = p.tier ?? 'parchment';
@@ -423,6 +453,7 @@ export function TitleRibbon(p: { text: string; tier?: RibbonTier; class?: string
     <span class={`av-ribbon av-ribbon--${tier} ${p.class ?? ''}`} data-testid={p.testid} data-tier={tier}>
       <span class="av-ribbon__end av-ribbon__end--l" aria-hidden="true" />
       {tier === 'seal' ? <span class="av-ribbon__seal" aria-hidden="true" /> : null}
+      {tier === 'ochre' && RIBBON_HAND ? <span class="av-ribbon__hand" aria-hidden="true" dangerouslySetInnerHTML={{ __html: RIBBON_HAND }} /> : null}
       <span class="av-ribbon__text">{p.text}</span>
       <span class="av-ribbon__end av-ribbon__end--r" aria-hidden="true" />
     </span>

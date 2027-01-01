@@ -122,6 +122,9 @@
  * 40. `mint_turtle`: `turret_turtle` plus Granary and Market, re-placing a Mint on pad 160 whenever the rules allow.
  * 40b. `mint_steady_turtle`: item 58's steady opener with two turrets (`steady_two_turrets`) plus Granary and Market,
  *     re-placing a Mint on pad 160: a turtle that wins some matches without the Mint, so its row can fail.
+ * 40c. `greed_mint` and `steady_turtle_mint` (ECON-MEASURE, the exploit suite's Mint option): `mint_rush` and
+ *     `mint_steady_turtle` carrying their Mint seat themselves (`mintSeat`, the same rule through `MintPlacer`), so the
+ *     exploit suite plays them through its ordinary jobs against tier VII. Played by `exploits --mint`.
  *
  * Skill board scripts (item 58 change 0, `tools/skill.ts`; DEPTH-BOARD, 2026-12-25). The design's scratch policies
  * (the depth58 notes) are not in the repo; these are rebuilt from item58-strategic-depth.md 3.1 and section 4:
@@ -168,7 +171,7 @@ import { pickWeighted, randInt, seedSfc32, type Sfc32State } from '../src/core/r
 import { starterLoadout } from '../src/tutorial/scripts';
 import { LeadHabit, type LeadHabitKind } from './leadHabits';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
-import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaiderCard, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
+import { hasCover, isDraw, isFocus, isHardened, isLine, isMarker, isMomentum, isRaiderCard, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
 export type ProxyId =
   | 'balanced'
@@ -227,6 +230,10 @@ export type ProxyId =
   | 'tunnel_stack'
   | 'line_ball'
   | 'focus_wall'
+  // Item 15 phase 4 (the Samurai Age, `--shogun`; item15-samurai-age.md 4.10 G5)
+  | 'mono_draw'
+  | 'draw_hold'
+  | 'spot_ball'
   | 'lead_balanced'
   | 'lead_spam'
   | 'lead_kite'
@@ -237,6 +244,14 @@ export type ProxyId =
   | 'mint_rush'
   | 'mint_turtle'
   | 'mint_steady_turtle'
+  | 'greed_mint'
+  | 'ctrbank_ranked'
+  | 'ranked_fall_back'
+  | 'steady_turtle_mint'
+  // Queue item 12 prototype (addendum A.7; rows meant for `--upgrades 1`)
+  | 'no_upgrades'
+  | 'turret_rank_turtle'
+  | 'keep_turtle'
   // Item 58's skill board (design item58-strategic-depth 3.1): the steady opener and its knob and lever variants
   | 'steady'
   | 'steady_wave'
@@ -275,7 +290,7 @@ export type PowerHabit = 'hoard' | 'spam' | 'never' | 'homeWave' | 'drop' | 'run
  * Mono family groups (A16.5): Heavy, anti-air and Ranged; Anti-heavy for the per-age lane gate (A2.6); the
  * signature groups of drop 1 (A18.17.14 G5: raiders, Momentum, Hardened, the testudo), read from content fields.
  */
-export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo' | 'tunnel';
+export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo' | 'tunnel' | 'draw';
 
 export interface Strategy {
   id: ProxyId;
@@ -352,6 +367,20 @@ export interface Strategy {
   researchFromMs?: number;
   /** Mounts to fill with turrets. */
   turrets: number;
+  /**
+   * Queue item 12 prototype (content with turret paths only, addendum A.7): the rank every built turret is taken to
+   * as gold allows (rank III takes `rankBranch`, default Heavy Shot). On top of it the old Defences picks map to
+   * ranks there, as they left the Council (A.4): `defences.arsenal` asks rank I, `defences.quick_loaders` rank II.
+   * Off the switch it does nothing.
+   */
+  turretRanks?: number;
+  rankBranch?: 0 | 1;
+  /**
+   * The Mint option of the exploit suite (ECON-MEASURE; Mint content only): the script places its Fort card, a Mint, by
+   * the forts tool's Mint seat rule (`MintPlacer`: `rush` from 0:20 on a quiet lane, saving for it; `pad0` on pad 160
+   * whenever allowed). Its plan must carry the Mint in the Fort slot (`withMintPlan`); without one it never places.
+   */
+  mintSeat?: MintDriverOptions;
   modernise: boolean;
   /**
    * `hold` at `holdP` (default the 320 line), `fallback` (A18.4.2), `massThenCharge` holds until the pop
@@ -639,6 +668,63 @@ function lineBallPlan(content: CompiledContent): Plan {
   return plan;
 }
 
+/**
+ * Item 15 phase 4 (`item15-samurai-age.md` 4.10 G5), roles from content fields: `mono_draw` and `draw_hold` put the
+ * age's First Cut troop (the `draw` ability) in the sixth troop slot where the age has one; `draw_hold` adds its Cover
+ * troop in front (the Infantry slot) and keeps the Anti-heavy slot (the Teppo Gunner in the Samurai Age). Both change
+ * only ages that hold a First Cut troop; every other age keeps the baseline plan's cards (push 19 FIX 1), played the
+ * proxy's way: `draw_hold` with its own weights and stance, `mono_draw` by the mono rule (its First Cut troop where the
+ * age has one, else a uniform pick over the tray; not by weights). So a G5 row over a mixed format reads the Samurai Age's build and, elsewhere, the baseline cards played
+ * that way.
+ */
+function drawPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const cut = unitsWith(content, age, isDraw)[0]?.id;
+    if (cut && !l.units.includes(cut)) setSlot(l, 5, cut);
+  }
+  return plan;
+}
+
+function drawHoldPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const cut = unitsWith(content, age, isDraw)[0]?.id;
+    if (!cut) continue;
+    // the Cover troop takes the Infantry slot first; the First Cut troop it may displace goes to the sixth slot
+    const cover = unitsWith(content, age, hasCover)[0]?.id;
+    if (cover && !l.units.includes(cover)) setSlot(l, 0, cover);
+    if (!l.units.includes(cut)) setSlot(l, 5, cut);
+  }
+  return plan;
+}
+
+/** The age's spotter: a Ranged marker that is not its Long range card (the Whistle Archer in the Samurai Age). */
+const isSpotter = (u: UnitDef): boolean => u.group === 'ranged' && isMarker(u) && !isLongRange(u);
+
+/**
+ * `spot_ball`: the spotted long-range ball: the age's spotter (the Whistle Archer) in the Ranged slot, its Long range
+ * Rare (the Far Shot) in the seventh slot and its siege range Epic (the Province Breaker) in the sixth, held at the
+ * flag. Read from fields: `isSpotter`, `isLongRange`, `isSiegeRange`. Only ages with a spotter change; every other age
+ * keeps the baseline plan's cards, played with this proxy's weights (push 19 FIX 1).
+ */
+function spotBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const spotter = unitsWith(content, age, isSpotter)[0]?.id;
+    if (!spotter) continue;
+    if (!l.units.includes(spotter)) setSlot(l, 1, spotter);
+    const far = unitsOfAge(content, age).find(isLongRange)?.id;
+    if (far && !l.units.includes(far)) setSlot(l, 6, far);
+    const siege = unitsWith(content, age, isSiegeRange)[0]?.id;
+    if (siege && !l.units.includes(siege)) setSlot(l, 5, siege);
+  }
+  return plan;
+}
+
 /** `focus_wall`: the Cover troop in the Infantry slot and the Focus troop in the Anti-heavy slot (a Phalanx). */
 function focusWallPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));
@@ -744,6 +830,14 @@ export const BAIT_SWITCH_SCORE = 0.6;
 /** The A16.5 mono family set-up (mono groups at m = 100%): no turrets, no research, powers when full. */
 const MONO: Omit<Strategy, 'id' | 'title'> = { ...BALANCED, train: 'mono', income: 0, research: [], turrets: 0, modernise: false, power: 'full' };
 
+/**
+ * The Mint seats a script can carry (`Strategy.mintSeat`): the forts tool's `MINT_SEATS` (`tools/lib/fortMatch.ts`),
+ * restated here because that module imports this one. `rush`: from 0:20 while no enemy ground unit is within 600 lu
+ * of the gate, saving for it, on the most rearward safe Home pad; `pad0`: on pad 0 (p 160) whenever the rules allow.
+ */
+export const MINT_SEAT_RUSH: MintDriverOptions = { fromTick: 400, clearLu: 600, pad: 'rear', save: true };
+export const MINT_SEAT_PAD0: MintDriverOptions = { fromTick: 0, clearLu: null, pad: 0, save: false };
+
 export const STRATEGIES: Record<ProxyId, Strategy> = {
   balanced: BALANCED,
   eco_greed: {
@@ -796,6 +890,33 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     lastStandFoes: 4,
   },
   no_research: { ...BALANCED, id: 'no_research', title: 'Balanced without research', income: 0, research: [] },
+  // Queue item 12 prototype (addendum A.7): rows for `--upgrades 1`; off the switch they play as their names allow.
+  no_upgrades: { ...BALANCED, id: 'no_upgrades', title: 'Balanced without research or turret ranks', income: 0, research: [], turretRanks: 0 },
+  turret_rank_turtle: {
+    ...BALANCED,
+    id: 'turret_rank_turtle',
+    title: 'Turret rank turtle (Hold at 320, 4 turrets ranked to III, Watchtowers, Thick Walls, Keep Walls)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 4,
+    turretRanks: 3,
+    stance: 'hold',
+    holdP: 320,
+    reserve: 50,
+    research: ['defences.watchtowers', 'defences.thick_walls', 'defences.keep_walls', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
+  keep_turtle: {
+    ...BALANCED,
+    id: 'keep_turtle',
+    title: 'Keep turtle (Fall back, 3 turrets, Thick Walls, Keep Walls, Bastion, Last Stand Drill)',
+    weights: [2, 4, 1, 3, 1],
+    turrets: 3,
+    turretRanks: 1,
+    stance: 'fallback',
+    reserve: 50,
+    research: ['defences.thick_walls', 'defences.keep_walls', 'defences.bastion', 'command.last_stand_drill', 'troops.ranged.long_draw', 'economy.market'],
+    researchFromMs: 0,
+  },
   drill_rush: {
     ...BALANCED,
     id: 'drill_rush',
@@ -1004,6 +1125,29 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     holdP: 640,
     plan: focusWallPlan,
   },
+  // Item 15 phase 4 (the Samurai Age, `--shogun`; 4.10 G5). Roles from content fields.
+  mono_draw: { ...MONO, id: 'mono_draw', title: 'Mono First Cut (only First Cut troops, Charge)', mono: 'draw', plan: drawPlan },
+  draw_hold: {
+    ...BALANCED,
+    id: 'draw_hold',
+    title: 'Draw hold (Hold at 800: ready First Cut troops behind Cover, Anti-heavy shooters behind)',
+    weights: [3, 1, 0, 3, 1, 4, 0],
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: drawHoldPlan,
+  },
+  spot_ball: {
+    ...BALANCED,
+    id: 'spot_ball',
+    title: 'Spot ball (Hold at 800: markers, Long range and siege range held at the flag)',
+    weights: [1, 3, 0, 1, 1, 3, 3],
+    savePick: true,
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: spotBallPlan,
+  },
   // SIG-AI job 2 (2026-12-21): the held long-range ball, `legion_screen` without the Legion (the sixth troop slot
   // stays empty, so its weight is 0); it saves for its picks like the Legion screen.
   longrange_ball: {
@@ -1043,6 +1187,9 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   },
   // Queue item 42 (design 5.5): the STEADY family's nearest turtle (item 58) with the collector stack.
   mint_steady_turtle: { ...STEADY, id: 'mint_steady_turtle', title: 'Steady, two turrets, Granary and Market, a Mint on pad 160', turrets: 2, income: 2 },
+  // ECON-MEASURE: the same two with their Mint seat built in, for the exploit suite (`exploits --mint`).
+  greed_mint: { ...BALANCED, id: 'greed_mint', title: 'Collector rush with its Mint (Granary and Market first, a Mint whenever it is quiet)', income: 2, incomeFirst: true, researchFromMs: 0, mintSeat: MINT_SEAT_RUSH },
+  steady_turtle_mint: { ...STEADY, id: 'steady_turtle_mint', title: 'Steady, two turrets, Granary and Market, its Mint on pad 160', turrets: 2, income: 2, mintSeat: MINT_SEAT_PAD0 },
   lead_balanced: { ...BALANCED, id: 'lead_balanced', title: 'Balanced, leading sensibly (saves and strikes)', leadHabit: 'balanced' },
   lead_spam: { ...BALANCED, id: 'lead_spam', title: 'Balanced, leading whenever the ring allows (strongest troop forward, Strike on reload)', leadHabit: 'spam' },
   lead_kite: { ...BALANCED, id: 'lead_kite', title: 'Balanced, kiting its best shooter', leadHabit: 'kite' },
@@ -1072,6 +1219,10 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   ctrbank_siege_aware: { ...STEADY_CTRBANK, id: 'ctrbank_siege_aware', title: 'Counter and bank + Siege aware (stage past the middle at Siege − 30 s)', siegeAware: true },
   ctrbank_cheap_answer: { ...STEADY_CTRBANK, id: 'ctrbank_cheap_answer', title: 'Counter and bank + the cheapest answer that holds', train: 'cheapAnswer' },
   ctrbank_fall_back: { ...STEADY_CTRBANK, id: 'ctrbank_fall_back', title: 'Counter and bank + fall back to the turrets when out-valued ×1.3', fallBack: true },
+  // Change 7 on item 12's tree (ECON-MEASURE): the reference and the fall-back script with their turret ranked to III
+  // (Tar Shot) as gold allows; off the switch they play as `steady_ctrbank` and `ctrbank_fall_back`.
+  ctrbank_ranked: { ...STEADY_CTRBANK, id: 'ctrbank_ranked', title: 'Counter and bank, its turret ranked to III (Tar Shot) on the upgrade paths', turretRanks: 3, rankBranch: 1 },
+  ranked_fall_back: { ...STEADY_CTRBANK, id: 'ranked_fall_back', title: 'Counter and bank, turret ranked to III (Tar Shot) + fall back to the turrets when out-valued ×1.3', turretRanks: 3, rankBranch: 1, fallBack: true },
   // SK9b: a new player's matches 3-20 (starter plan at L1; the level is the job's).
   new_player: {
     ...BALANCED,
@@ -1109,6 +1260,8 @@ export const SKILL_PROXIES: readonly ProxyId[] = [
   'ctrbank_siege_aware',
   'ctrbank_cheap_answer',
   'ctrbank_fall_back',
+  'ctrbank_ranked',
+  'ranked_fall_back',
   'new_player',
 ];
 
@@ -1123,6 +1276,7 @@ export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
   if (g === 'hardened') return isHardened(u);
   if (g === 'testudo') return isTestudo(u);
   if (g === 'tunnel') return isTunneler(u);
+  if (g === 'draw') return isDraw(u);
   return u.group === 'ranged';
 }
 
@@ -1162,6 +1316,23 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
 ];
 
 /** Every other proxy the tools know (run with `--proxies`). */
+/**
+ * Queue item 12 prototype (addendum A.7): the rank a script takes every turret to on content with turret paths, its
+ * own `turretRanks` or what its old Defences picks map to (Arsenal rank I, Quick Loaders rank II); 0 off the switch.
+ */
+export function rankGoalOf(st: Strategy, content: CompiledContent): number {
+  if (!content.turretPaths) return 0;
+  let goal = st.turretRanks ?? 0;
+  if (st.turretRanks === undefined) {
+    if (st.research.includes('defences.arsenal')) goal = Math.max(goal, 1);
+    if (st.research.includes('defences.quick_loaders')) goal = Math.max(goal, 2);
+  }
+  return goal;
+}
+
+/** The exploit suite's Mint proxies (ECON-MEASURE): played with the Mint content only (`exploits --mint`). */
+export const MINT_EXPLOIT_PROXIES: readonly ProxyId[] = ['greed_mint', 'steady_turtle_mint'];
+
 export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair', 'mono_antiheavy', 'few_then_evolve', 'rush', 'save_counter', 'no_research', 'no_power', 'plain_wave', 'bait_wave', 'gate_sniper', 'idle', 'rope_runner'];
 
 /**
@@ -1172,6 +1343,12 @@ export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
   1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
   2: ['tunnel_rush', 'line_ball', 'focus_wall', 'tunnel_stack'],
 };
+
+/**
+ * The Samurai Age's exploit proxies (item 15 phase 4, `item15-samurai-age.md` 4.10 G5): played by `exploits --shogun`
+ * after the drops' sets, until the age is live.
+ */
+export const SHOGUN_PROXIES: readonly ProxyId[] = ['mono_draw', 'draw_hold', 'spot_ball'];
 
 /** The signature proxies of drops 1..`drop`, in drop order. */
 export function signatureProxies(drop: number): ProxyId[] {
@@ -1317,11 +1494,24 @@ export class ScriptedPlayer implements BotController {
     this.maxAgeIndex = (content.formats[format]?.ages.length ?? 1) - 1;
     this.reach = powerReachRules(content.economy);
     this.leadHabit = strategy.leadHabit ? new LeadHabit(strategy.leadHabit, content, side, strategy.leadEveryTicks ?? 6, PROXY_DELAY_TICKS) : null;
+    this.rankGoal = rankGoalOf(strategy, content);
     const siegeMs = content.formats[format]?.siegeMs ?? null;
     this.siegeTick = siegeMs === null ? null : Math.trunc(siegeMs / 50);
+    this.mintPlacer = strategy.mintSeat ? new MintPlacer(strategy.mintSeat, PROXY_DELAY_TICKS) : null;
   }
 
+  /** Queue item 12 prototype: the turret rank this script takes its turrets to (0 off the switch). */
+  private readonly rankGoal: number;
+
+  /** `mintSeat` (ECON-MEASURE): the script places its own Mint, as the forts tool's `MintDriver` does; null otherwise. */
+  private readonly mintPlacer: MintPlacer | null;
+
   onTick(obs: Observation): Command[] {
+    const out = this.scriptTick(obs);
+    return this.mintPlacer ? this.mintPlacer.apply(obs, out) : out;
+  }
+
+  private scriptTick(obs: Observation): Command[] {
     const macro = this.macroTick(obs);
     if (!this.leadHabit) return macro;
     const lead = this.leadHabit.step(obs);
@@ -1470,6 +1660,15 @@ export class ScriptedPlayer implements BotController {
         const price = cost - credit;
         if (gold >= price + keep) {
           out.push({ t: 'replaceTurret', side, mount: m as 0 | 1 | 2 | 3, slot });
+          gold -= price;
+          this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
+        }
+      } else if (t !== null && this.rankGoal > 0) {
+        // queue item 12 prototype: the next rank while the window has it open and gold allows (after the reserve)
+        const rank = (t.rank ?? 0) + 1;
+        const price = this.content.turretPaths?.cost[rank - 1] ?? 0;
+        if (rank <= this.rankGoal && rank <= me.research.ranksOpen && price > 0 && gold >= price + st.reserve + keep) {
+          out.push({ t: 'turretRank', side, mount: m as 0 | 1 | 2 | 3, ...(rank === 3 ? { branch: st.rankBranch ?? 0 } : {}) });
           gold -= price;
           this.mountBusyUntil[m] = obs.tick + this.mountWaitTicks;
         }
@@ -2161,20 +2360,22 @@ export interface MintDriverOptions {
 
 const SPENDING: ReadonlySet<Command['t']> = new Set<Command['t']>(['train', 'buildTurret', 'replaceTurret', 'buyMount', 'research']);
 
-export class MintDriver implements BotController {
-  readonly snapshotDelayTicks: number;
+/**
+ * The Mint placement rule of {@link MintDriver} on its own: given the wrapped controller's commands for an observation,
+ * returns them with a `fort` command added (or, saving, with the spending held back). Stateful only through its retry
+ * pause. Shared by `MintDriver` (the forts tool's Mint seats) and by a script that carries `mintSeat` itself (the
+ * exploit suite's Mint proxies, ECON-MEASURE), so both place exactly alike.
+ */
+export class MintPlacer {
   private waitUntil = -1;
   constructor(
-    private readonly inner: BotController,
     private readonly o: MintDriverOptions,
-  ) {
-    this.snapshotDelayTicks = inner.snapshotDelayTicks;
-  }
-  onTick(obs: Observation): Command[] {
-    const out = this.inner.onTick(obs);
+    private readonly delayTicks: number,
+  ) {}
+  apply(obs: Observation, out: Command[]): Command[] {
     const f = obs.me.fort;
     if (!f || obs.phase === 'siege' || obs.phase === 'ended' || obs.tick < this.o.fromTick) return out;
-    if (f.readyTicks > this.snapshotDelayTicks + 1 || f.alive > 0) return out;
+    if (f.readyTicks > this.delayTicks + 1 || f.alive > 0) return out;
     const clear = this.o.clearLu;
     if (clear !== null && obs.units.some((u) => u.side !== obs.side && !u.air && !u.fort && u.hp > 0 && u.p < clear * 1000)) return out;
     const pad = this.padFor(f.pads);
@@ -2195,6 +2396,21 @@ export class MintDriver implements BotController {
       if (back < 0 || p.p < (pads[back]?.p ?? 0)) back = i;
     });
     return safe >= 0 ? safe : back;
+  }
+}
+
+export class MintDriver implements BotController {
+  readonly snapshotDelayTicks: number;
+  private readonly placer: MintPlacer;
+  constructor(
+    private readonly inner: BotController,
+    o: MintDriverOptions,
+  ) {
+    this.snapshotDelayTicks = inner.snapshotDelayTicks;
+    this.placer = new MintPlacer(o, inner.snapshotDelayTicks);
+  }
+  onTick(obs: Observation): Command[] {
+    return this.placer.apply(obs, this.inner.onTick(obs));
   }
 }
 

@@ -2,18 +2,18 @@
  "frames": {
   "asteroid_golem_idle_00": {
    "frame": {
-    "x": 812,
-    "y": 2,
-    "w": 100,
-    "h": 114
+    "x": 282,
+    "y": 242,
+    "w": 102,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 177,
-    "w": 100,
-    "h": 114
+    "x": 131,
+    "y": 179,
+    "w": 102,
+    "h": 112
    },
    "sourceSize": {
     "w": 359,
@@ -26,17 +26,17 @@
   },
   "asteroid_golem_idle_00_team": {
    "frame": {
-    "x": 1717,
-    "y": 2,
-    "w": 73,
+    "x": 1764,
+    "y": 184,
+    "w": 71,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 186,
-    "w": 73,
+    "x": 151,
+    "y": 188,
+    "w": 71,
     "h": 86
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "asteroid_golem_idle_01": {
    "frame": {
-    "x": 875,
-    "y": 120,
-    "w": 91,
-    "h": 114
+    "x": 270,
+    "y": 2,
+    "w": 89,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 177,
-    "w": 91,
-    "h": 114
+    "x": 133,
+    "y": 175,
+    "w": 89,
+    "h": 116
    },
    "sourceSize": {
     "w": 359,
@@ -74,18 +74,18 @@
   },
   "asteroid_golem_idle_01_team": {
    "frame": {
-    "x": 1330,
-    "y": 95,
-    "w": 71,
-    "h": 88
+    "x": 1574,
+    "y": 94,
+    "w": 72,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 184,
-    "w": 71,
-    "h": 88
+    "x": 150,
+    "y": 186,
+    "w": 72,
+    "h": 87
    },
    "sourceSize": {
     "w": 359,
@@ -98,18 +98,18 @@
   },
   "asteroid_golem_idle_02": {
    "frame": {
-    "x": 1067,
-    "y": 237,
-    "w": 91,
-    "h": 113
+    "x": 180,
+    "y": 2,
+    "w": 86,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 178,
-    "w": 91,
-    "h": 113
+    "x": 136,
+    "y": 172,
+    "w": 86,
+    "h": 119
    },
    "sourceSize": {
     "w": 359,
@@ -122,18 +122,18 @@
   },
   "asteroid_golem_idle_02_team": {
    "frame": {
-    "x": 1676,
-    "y": 183,
-    "w": 73,
-    "h": 86
+    "x": 1364,
+    "y": 94,
+    "w": 70,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 187,
-    "w": 73,
-    "h": 86
+    "x": 150,
+    "y": 184,
+    "w": 70,
+    "h": 88
    },
    "sourceSize": {
     "w": 359,
@@ -146,18 +146,18 @@
   },
   "asteroid_golem_idle_03": {
    "frame": {
-    "x": 875,
-    "y": 238,
+    "x": 535,
+    "y": 2,
     "w": 91,
-    "h": 112
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 179,
+    "x": 135,
+    "y": 176,
     "w": 91,
-    "h": 112
+    "h": 115
    },
    "sourceSize": {
     "w": 359,
@@ -170,18 +170,18 @@
   },
   "asteroid_golem_idle_03_team": {
    "frame": {
-    "x": 1745,
-    "y": 92,
+    "x": 1344,
+    "y": 2,
     "w": 73,
-    "h": 86
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 188,
+    "x": 151,
+    "y": 185,
     "w": 73,
-    "h": 86
+    "h": 88
    },
    "sourceSize": {
     "w": 359,
@@ -194,18 +194,18 @@
   },
   "asteroid_golem_idle_04": {
    "frame": {
-    "x": 970,
-    "y": 237,
-    "w": 93,
-    "h": 113
+    "x": 187,
+    "y": 125,
+    "w": 91,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 142,
-    "y": 178,
-    "w": 93,
-    "h": 113
+    "x": 140,
+    "y": 174,
+    "w": 91,
+    "h": 117
    },
    "sourceSize": {
     "w": 359,
@@ -218,18 +218,18 @@
   },
   "asteroid_golem_idle_04_team": {
    "frame": {
-    "x": 1794,
+    "x": 1421,
     "y": 2,
-    "w": 71,
-    "h": 86
+    "w": 70,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
-    "y": 187,
-    "w": 71,
-    "h": 86
+    "x": 154,
+    "y": 184,
+    "w": 70,
+    "h": 88
    },
    "sourceSize": {
     "w": 359,
@@ -242,18 +242,18 @@
   },
   "asteroid_golem_idle_05": {
    "frame": {
-    "x": 916,
-    "y": 2,
-    "w": 88,
-    "h": 114
+    "x": 718,
+    "y": 121,
+    "w": 90,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 177,
-    "w": 88,
-    "h": 114
+    "x": 132,
+    "y": 178,
+    "w": 90,
+    "h": 113
    },
    "sourceSize": {
     "w": 359,
@@ -266,18 +266,18 @@
   },
   "asteroid_golem_idle_05_team": {
    "frame": {
-    "x": 1666,
-    "y": 93,
-    "w": 75,
-    "h": 86
+    "x": 1629,
+    "y": 2,
+    "w": 72,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
-    "y": 186,
-    "w": 75,
-    "h": 86
+    "x": 150,
+    "y": 187,
+    "w": 72,
+    "h": 87
    },
    "sourceSize": {
     "w": 359,
@@ -290,8 +290,8 @@
   },
   "asteroid_golem_walk_00": {
    "frame": {
-    "x": 1177,
-    "y": 2,
+    "x": 907,
+    "y": 232,
     "w": 75,
     "h": 111
    },
@@ -314,8 +314,8 @@
   },
   "asteroid_golem_walk_00_team": {
    "frame": {
-    "x": 1885,
-    "y": 182,
+    "x": 1965,
+    "y": 89,
     "w": 62,
     "h": 83
    },
@@ -338,7 +338,7 @@
   },
   "asteroid_golem_walk_01": {
    "frame": {
-    "x": 1162,
+    "x": 823,
     "y": 235,
     "w": 80,
     "h": 111
@@ -362,8 +362,8 @@
   },
   "asteroid_golem_walk_01_team": {
    "frame": {
-    "x": 1930,
-    "y": 90,
+    "x": 1897,
+    "y": 2,
     "w": 64,
     "h": 84
    },
@@ -386,8 +386,8 @@
   },
   "asteroid_golem_walk_02": {
    "frame": {
-    "x": 727,
-    "y": 2,
+    "x": 633,
+    "y": 121,
     "w": 81,
     "h": 115
    },
@@ -410,8 +410,8 @@
   },
   "asteroid_golem_walk_02_team": {
    "frame": {
-    "x": 1753,
-    "y": 182,
+    "x": 1775,
+    "y": 93,
     "w": 63,
     "h": 86
    },
@@ -434,8 +434,8 @@
   },
   "asteroid_golem_walk_03": {
    "frame": {
-    "x": 796,
-    "y": 121,
+    "x": 717,
+    "y": 2,
     "w": 75,
     "h": 115
    },
@@ -458,7 +458,7 @@
   },
   "asteroid_golem_walk_03_team": {
    "frame": {
-    "x": 1476,
+    "x": 1510,
     "y": 94,
     "w": 60,
     "h": 88
@@ -482,8 +482,8 @@
   },
   "asteroid_golem_walk_04": {
    "frame": {
-    "x": 709,
-    "y": 122,
+    "x": 630,
+    "y": 2,
     "w": 83,
     "h": 115
    },
@@ -506,8 +506,8 @@
   },
   "asteroid_golem_walk_04_team": {
    "frame": {
-    "x": 1323,
-    "y": 2,
+    "x": 1301,
+    "y": 97,
     "w": 59,
     "h": 89
    },
@@ -530,8 +530,8 @@
   },
   "asteroid_golem_walk_05": {
    "frame": {
-    "x": 970,
-    "y": 120,
+    "x": 544,
+    "y": 240,
     "w": 96,
     "h": 113
    },
@@ -554,7 +554,7 @@
   },
   "asteroid_golem_walk_05_team": {
    "frame": {
-    "x": 1256,
+    "x": 1277,
     "y": 2,
     "w": 63,
     "h": 91
@@ -578,8 +578,8 @@
   },
   "asteroid_golem_walk_06": {
    "frame": {
-    "x": 1246,
-    "y": 233,
+    "x": 980,
+    "y": 117,
     "w": 101,
     "h": 110
    },
@@ -603,7 +603,7 @@
   "asteroid_golem_walk_06_team": {
    "frame": {
     "x": 102,
-    "y": 254,
+    "y": 253,
     "w": 70,
     "h": 92
    },
@@ -626,8 +626,8 @@
   },
   "asteroid_golem_walk_07": {
    "frame": {
-    "x": 1070,
-    "y": 119,
+    "x": 388,
+    "y": 242,
     "w": 99,
     "h": 112
    },
@@ -650,8 +650,8 @@
   },
   "asteroid_golem_walk_07_team": {
    "frame": {
-    "x": 1386,
-    "y": 2,
+    "x": 1363,
+    "y": 190,
     "w": 71,
     "h": 88
    },
@@ -674,8 +674,8 @@
   },
   "asteroid_golem_walk_08": {
    "frame": {
-    "x": 457,
-    "y": 242,
+    "x": 187,
+    "y": 246,
     "w": 91,
     "h": 107
    },
@@ -698,8 +698,8 @@
   },
   "asteroid_golem_walk_08_team": {
    "frame": {
-    "x": 1256,
-    "y": 97,
+    "x": 1289,
+    "y": 200,
     "w": 70,
     "h": 89
    },
@@ -722,8 +722,8 @@
   },
   "asteroid_golem_walk_09": {
    "frame": {
-    "x": 1173,
-    "y": 118,
+    "x": 897,
+    "y": 117,
     "w": 79,
     "h": 111
    },
@@ -746,8 +746,8 @@
   },
   "asteroid_golem_walk_09_team": {
    "frame": {
-    "x": 1930,
-    "y": 2,
+    "x": 1842,
+    "y": 92,
     "w": 68,
     "h": 84
    },
@@ -770,8 +770,8 @@
   },
   "asteroid_golem_attack_00": {
    "frame": {
-    "x": 557,
-    "y": 2,
+    "x": 374,
+    "y": 122,
     "w": 81,
     "h": 116
    },
@@ -794,8 +794,8 @@
   },
   "asteroid_golem_attack_00_team": {
    "frame": {
-    "x": 1592,
-    "y": 2,
+    "x": 1650,
+    "y": 93,
     "w": 60,
     "h": 87
    },
@@ -818,8 +818,8 @@
   },
   "asteroid_golem_attack_01": {
    "frame": {
-    "x": 1008,
-    "y": 2,
+    "x": 739,
+    "y": 238,
     "w": 80,
     "h": 113
    },
@@ -842,7 +842,7 @@
   },
   "asteroid_golem_attack_01_team": {
    "frame": {
-    "x": 1605,
+    "x": 1714,
     "y": 93,
     "w": 57,
     "h": 87
@@ -890,7 +890,7 @@
   },
   "asteroid_golem_attack_02_team": {
    "frame": {
-    "x": 1529,
+    "x": 1566,
     "y": 2,
     "w": 59,
     "h": 88
@@ -914,7 +914,7 @@
   },
   "asteroid_golem_attack_03": {
    "frame": {
-    "x": 176,
+    "x": 102,
     "y": 128,
     "w": 81,
     "h": 121
@@ -938,7 +938,7 @@
   },
   "asteroid_golem_attack_03_team": {
    "frame": {
-    "x": 1490,
+    "x": 1573,
     "y": 186,
     "w": 59,
     "h": 88
@@ -962,8 +962,8 @@
   },
   "asteroid_golem_attack_04": {
    "frame": {
-    "x": 1092,
-    "y": 2,
+    "x": 812,
+    "y": 119,
     "w": 81,
     "h": 112
    },
@@ -986,7 +986,7 @@
   },
   "asteroid_golem_attack_04_team": {
    "frame": {
-    "x": 1656,
+    "x": 1769,
     "y": 2,
     "w": 57,
     "h": 87
@@ -1010,8 +1010,8 @@
   },
   "asteroid_golem_attack_05": {
    "frame": {
-    "x": 378,
-    "y": 2,
+    "x": 282,
+    "y": 122,
     "w": 88,
     "h": 116
    },
@@ -1034,8 +1034,8 @@
   },
   "asteroid_golem_attack_05_team": {
    "frame": {
-    "x": 1461,
-    "y": 2,
+    "x": 1438,
+    "y": 186,
     "w": 64,
     "h": 88
    },
@@ -1082,8 +1082,8 @@
   },
   "asteroid_golem_attack_06_team": {
    "frame": {
-    "x": 1405,
-    "y": 94,
+    "x": 1495,
+    "y": 2,
     "w": 67,
     "h": 88
    },
@@ -1130,8 +1130,8 @@
   },
   "asteroid_golem_attack_07_team": {
    "frame": {
-    "x": 1351,
-    "y": 187,
+    "x": 1438,
+    "y": 94,
     "w": 68,
     "h": 88
    },
@@ -1154,8 +1154,8 @@
   },
   "asteroid_golem_attack_08": {
    "frame": {
-    "x": 624,
-    "y": 122,
+    "x": 450,
+    "y": 2,
     "w": 81,
     "h": 116
    },
@@ -1178,7 +1178,7 @@
   },
   "asteroid_golem_attack_08_team": {
    "frame": {
-    "x": 1423,
+    "x": 1506,
     "y": 186,
     "w": 63,
     "h": 88
@@ -1202,8 +1202,8 @@
   },
   "asteroid_golem_attack_09": {
    "frame": {
-    "x": 642,
-    "y": 2,
+    "x": 459,
+    "y": 122,
     "w": 81,
     "h": 116
    },
@@ -1226,8 +1226,8 @@
   },
   "asteroid_golem_attack_09_team": {
    "frame": {
-    "x": 1540,
-    "y": 94,
+    "x": 1636,
+    "y": 185,
     "w": 61,
     "h": 87
    },
@@ -1250,18 +1250,18 @@
   },
   "asteroid_golem_hit_00": {
    "frame": {
-    "x": 446,
-    "y": 122,
+    "x": 981,
+    "y": 2,
     "w": 88,
-    "h": 116
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 172,
+    "x": 159,
+    "y": 180,
     "w": 88,
-    "h": 116
+    "h": 110
    },
    "sourceSize": {
     "w": 359,
@@ -1274,18 +1274,18 @@
   },
   "asteroid_golem_hit_00_team": {
    "frame": {
-    "x": 1615,
-    "y": 184,
-    "w": 57,
-    "h": 87
+    "x": 1965,
+    "y": 2,
+    "w": 63,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 182,
-    "w": 57,
-    "h": 87
+    "x": 158,
+    "y": 188,
+    "w": 63,
+    "h": 83
    },
    "sourceSize": {
     "w": 359,
@@ -1298,18 +1298,18 @@
   },
   "asteroid_golem_hit_01": {
    "frame": {
-    "x": 352,
-    "y": 122,
-    "w": 90,
-    "h": 116
+    "x": 886,
+    "y": 2,
+    "w": 91,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 172,
-    "w": 90,
-    "h": 116
+    "x": 151,
+    "y": 180,
+    "w": 91,
+    "h": 111
    },
    "sourceSize": {
     "w": 359,
@@ -1322,18 +1322,18 @@
   },
   "asteroid_golem_hit_01_team": {
    "frame": {
-    "x": 1869,
-    "y": 2,
-    "w": 57,
-    "h": 86
+    "x": 1839,
+    "y": 183,
+    "w": 60,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 154,
-    "y": 182,
-    "w": 57,
-    "h": 86
+    "y": 187,
+    "w": 60,
+    "h": 85
    },
    "sourceSize": {
     "w": 359,
@@ -1346,18 +1346,18 @@
   },
   "asteroid_golem_hit_02": {
    "frame": {
-    "x": 261,
-    "y": 125,
-    "w": 87,
-    "h": 117
+    "x": 644,
+    "y": 240,
+    "w": 91,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 156,
-    "y": 172,
-    "w": 87,
-    "h": 117
+    "x": 148,
+    "y": 179,
+    "w": 91,
+    "h": 113
    },
    "sourceSize": {
     "w": 359,
@@ -1370,17 +1370,17 @@
   },
   "asteroid_golem_hit_02_team": {
    "frame": {
-    "x": 1553,
-    "y": 185,
-    "w": 58,
+    "x": 1701,
+    "y": 184,
+    "w": 59,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 182,
-    "w": 58,
+    "x": 153,
+    "y": 186,
+    "w": 59,
     "h": 87
    },
    "sourceSize": {
@@ -1394,18 +1394,18 @@
   },
   "asteroid_golem_hit_03": {
    "frame": {
-    "x": 470,
-    "y": 2,
-    "w": 83,
-    "h": 116
+    "x": 544,
+    "y": 121,
+    "w": 85,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
-    "y": 173,
-    "w": 83,
-    "h": 116
+    "x": 157,
+    "y": 175,
+    "w": 85,
+    "h": 115
    },
    "sourceSize": {
     "w": 359,
@@ -1418,18 +1418,18 @@
   },
   "asteroid_golem_hit_03_team": {
    "frame": {
-    "x": 1820,
-    "y": 182,
-    "w": 61,
-    "h": 86
+    "x": 1705,
+    "y": 2,
+    "w": 60,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
-    "y": 183,
-    "w": 61,
-    "h": 86
+    "x": 158,
+    "y": 184,
+    "w": 60,
+    "h": 87
    },
    "sourceSize": {
     "w": 359,
@@ -1442,17 +1442,17 @@
   },
   "asteroid_golem_hit_04": {
    "frame": {
-    "x": 538,
-    "y": 122,
-    "w": 82,
+    "x": 363,
+    "y": 2,
+    "w": 83,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
+    "x": 161,
     "y": 173,
-    "w": 82,
+    "w": 83,
     "h": 116
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "asteroid_golem_hit_04_team": {
    "frame": {
-    "x": 1822,
-    "y": 92,
-    "w": 61,
+    "x": 1830,
+    "y": 2,
+    "w": 63,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 161,
+    "x": 160,
     "y": 183,
-    "w": 61,
+    "w": 63,
     "h": 86
    },
    "sourceSize": {
@@ -1490,18 +1490,18 @@
   },
   "asteroid_golem_die_00": {
    "frame": {
-    "x": 552,
-    "y": 242,
-    "w": 91,
-    "h": 103
+    "x": 1082,
+    "y": 231,
+    "w": 92,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 186,
-    "w": 91,
-    "h": 103
+    "x": 154,
+    "y": 184,
+    "w": 92,
+    "h": 104
    },
    "sourceSize": {
     "w": 359,
@@ -1514,18 +1514,18 @@
   },
   "asteroid_golem_die_00_team": {
    "frame": {
-    "x": 1951,
-    "y": 264,
+    "x": 1903,
+    "y": 180,
     "w": 64,
-    "h": 82
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 189,
+    "x": 154,
+    "y": 190,
     "w": 64,
-    "h": 82
+    "h": 81
    },
    "sourceSize": {
     "w": 359,
@@ -1538,18 +1538,18 @@
   },
   "asteroid_golem_die_01": {
    "frame": {
-    "x": 180,
+    "x": 1073,
     "y": 2,
-    "w": 86,
-    "h": 119
+    "w": 97,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 168,
-    "w": 86,
-    "h": 119
+    "x": 140,
+    "y": 184,
+    "w": 97,
+    "h": 108
    },
    "sourceSize": {
     "w": 359,
@@ -1562,18 +1562,18 @@
   },
   "asteroid_golem_die_01_team": {
    "frame": {
-    "x": 292,
-    "y": 246,
-    "w": 56,
-    "h": 91
+    "x": 2,
+    "y": 269,
+    "w": 80,
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 176,
-    "w": 56,
-    "h": 91
+    "x": 142,
+    "y": 190,
+    "w": 80,
+    "h": 85
    },
    "sourceSize": {
     "w": 359,
@@ -1586,18 +1586,18 @@
   },
   "asteroid_golem_die_02": {
    "frame": {
-    "x": 102,
-    "y": 128,
-    "w": 70,
-    "h": 122
+    "x": 796,
+    "y": 2,
+    "w": 86,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 140,
-    "y": 156,
-    "w": 70,
-    "h": 122
+    "x": 138,
+    "y": 179,
+    "w": 86,
+    "h": 113
    },
    "sourceSize": {
     "w": 359,
@@ -1610,18 +1610,18 @@
   },
   "asteroid_golem_die_02_team": {
    "frame": {
-    "x": 2,
-    "y": 269,
-    "w": 73,
-    "h": 81
+    "x": 1926,
+    "y": 265,
+    "w": 86,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 136,
-    "y": 178,
-    "w": 73,
-    "h": 81
+    "x": 134,
+    "y": 198,
+    "w": 86,
+    "h": 80
    },
    "sourceSize": {
     "w": 359,
@@ -1634,18 +1634,18 @@
   },
   "asteroid_golem_die_03": {
    "frame": {
-    "x": 352,
-    "y": 242,
-    "w": 101,
-    "h": 108
+    "x": 986,
+    "y": 231,
+    "w": 92,
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 166,
-    "w": 101,
-    "h": 108
+    "x": 135,
+    "y": 184,
+    "w": 92,
+    "h": 106
    },
    "sourceSize": {
     "w": 359,
@@ -1658,18 +1658,18 @@
   },
   "asteroid_golem_die_03_team": {
    "frame": {
-    "x": 1351,
-    "y": 279,
-    "w": 79,
-    "h": 71
+    "x": 1636,
+    "y": 276,
+    "w": 88,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 189,
-    "w": 79,
-    "h": 71
+    "x": 129,
+    "y": 206,
+    "w": 88,
+    "h": 78
    },
    "sourceSize": {
     "w": 359,
@@ -1682,18 +1682,18 @@
   },
   "asteroid_golem_die_04": {
    "frame": {
-    "x": 270,
-    "y": 2,
-    "w": 104,
-    "h": 116
+    "x": 1178,
+    "y": 220,
+    "w": 107,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 183,
-    "w": 104,
-    "h": 116
+    "x": 126,
+    "y": 194,
+    "w": 107,
+    "h": 96
    },
    "sourceSize": {
     "w": 359,
@@ -1706,18 +1706,18 @@
   },
   "asteroid_golem_die_04_team": {
    "frame": {
-    "x": 1951,
-    "y": 178,
-    "w": 77,
-    "h": 82
+    "x": 1535,
+    "y": 278,
+    "w": 93,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 202,
-    "w": 77,
-    "h": 82
+    "x": 125,
+    "y": 214,
+    "w": 93,
+    "h": 69
    },
    "sourceSize": {
     "w": 359,
@@ -1730,18 +1730,18 @@
   },
   "asteroid_golem_die_05": {
    "frame": {
-    "x": 647,
-    "y": 242,
-    "w": 113,
-    "h": 101
+    "x": 1174,
+    "y": 2,
+    "w": 99,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 74,
-    "y": 184,
-    "w": 113,
-    "h": 101
+    "x": 131,
+    "y": 187,
+    "w": 99,
+    "h": 99
    },
    "sourceSize": {
     "w": 359,
@@ -1754,18 +1754,18 @@
   },
   "asteroid_golem_die_05_team": {
    "frame": {
-    "x": 1434,
-    "y": 278,
-    "w": 85,
-    "h": 65
+    "x": 1363,
+    "y": 282,
+    "w": 83,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 216,
-    "w": 85,
-    "h": 65
+    "x": 131,
+    "y": 211,
+    "w": 83,
+    "h": 72
    },
    "sourceSize": {
     "w": 359,
@@ -1778,18 +1778,18 @@
   },
   "asteroid_golem_die_06": {
    "frame": {
-    "x": 176,
-    "y": 253,
-    "w": 112,
-    "h": 97
+    "x": 1085,
+    "y": 114,
+    "w": 102,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 188,
-    "w": 112,
-    "h": 97
+    "x": 132,
+    "y": 183,
+    "w": 102,
+    "h": 102
    },
    "sourceSize": {
     "w": 359,
@@ -1802,18 +1802,18 @@
   },
   "asteroid_golem_die_06_team": {
    "frame": {
-    "x": 1523,
+    "x": 1450,
     "y": 278,
-    "w": 83,
-    "h": 62
+    "w": 81,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 218,
-    "w": 83,
-    "h": 62
+    "x": 135,
+    "y": 205,
+    "w": 81,
+    "h": 72
    },
    "sourceSize": {
     "w": 359,
@@ -1826,18 +1826,18 @@
   },
   "asteroid_golem_die_07": {
    "frame": {
-    "x": 764,
-    "y": 241,
-    "w": 103,
-    "h": 95
+    "x": 1191,
+    "y": 105,
+    "w": 106,
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 83,
-    "y": 189,
-    "w": 103,
-    "h": 95
+    "x": 127,
+    "y": 193,
+    "w": 106,
+    "h": 91
    },
    "sourceSize": {
     "w": 359,
@@ -1850,18 +1850,18 @@
   },
   "asteroid_golem_die_07_team": {
    "frame": {
-    "x": 1610,
-    "y": 276,
-    "w": 77,
-    "h": 62
+    "x": 1839,
+    "y": 272,
+    "w": 83,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 219,
-    "w": 77,
-    "h": 62
+    "x": 136,
+    "y": 202,
+    "w": 83,
+    "h": 82
    },
    "sourceSize": {
     "w": 359,
@@ -1878,17 +1878,23 @@
    "asteroid_golem_idle_00",
    "asteroid_golem_idle_01",
    "asteroid_golem_idle_02",
+   "asteroid_golem_idle_01",
+   "asteroid_golem_idle_00",
    "asteroid_golem_idle_03",
    "asteroid_golem_idle_04",
-   "asteroid_golem_idle_05"
+   "asteroid_golem_idle_05",
+   "asteroid_golem_idle_03"
   ],
   "idle_team": [
    "asteroid_golem_idle_00_team",
    "asteroid_golem_idle_01_team",
    "asteroid_golem_idle_02_team",
+   "asteroid_golem_idle_01_team",
+   "asteroid_golem_idle_00_team",
    "asteroid_golem_idle_03_team",
    "asteroid_golem_idle_04_team",
-   "asteroid_golem_idle_05_team"
+   "asteroid_golem_idle_05_team",
+   "asteroid_golem_idle_03_team"
   ],
   "walk": [
    "asteroid_golem_walk_00",
@@ -1957,29 +1963,25 @@
   "die": [
    "asteroid_golem_die_00",
    "asteroid_golem_die_01",
-   "asteroid_golem_die_01",
    "asteroid_golem_die_02",
    "asteroid_golem_die_03",
    "asteroid_golem_die_04",
-   "asteroid_golem_die_04",
-   "asteroid_golem_die_05",
    "asteroid_golem_die_05",
    "asteroid_golem_die_06",
-   "asteroid_golem_die_06",
+   "asteroid_golem_die_07",
+   "asteroid_golem_die_07",
    "asteroid_golem_die_07"
   ],
   "die_team": [
    "asteroid_golem_die_00_team",
    "asteroid_golem_die_01_team",
-   "asteroid_golem_die_01_team",
    "asteroid_golem_die_02_team",
    "asteroid_golem_die_03_team",
    "asteroid_golem_die_04_team",
-   "asteroid_golem_die_04_team",
-   "asteroid_golem_die_05_team",
    "asteroid_golem_die_05_team",
    "asteroid_golem_die_06_team",
-   "asteroid_golem_die_06_team",
+   "asteroid_golem_die_07_team",
+   "asteroid_golem_die_07_team",
    "asteroid_golem_die_07_team"
   ]
  },
@@ -1990,14 +1992,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2048,
-   "h": 352
+   "h": 356
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.asteroid_golem",
    "name": "Asteroid Golem",
    "heightLu": 104,
-   "widthLu": 74.8,
+   "widthLu": 76.0,
    "pxPerLu": 1.23,
    "feetPx": [
     187.0,
@@ -2024,44 +2026,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      545,
+      370,
+      672,
+      468,
+      526,
+      370,
+      614,
+      351,
+      487
      ],
-     "durationMs": 900,
+     "durationMs": 4403,
+     "timing": "idle.large",
+     "tempo": 0.974,
      "anchorsLu": {
       "clubHead": [
        [
-        -13.5,
-        46.9
+        -18.4,
+        42.9
        ],
        [
-        -13.7,
-        46.7
+        -17.3,
+        46.3
        ],
        [
-        -12.3,
-        46.4
+        -15.5,
+        48.4
        ],
        [
-        -10.7,
-        46.4
+        -15.6,
+        45.5
        ],
        [
-        -10.5,
-        47.0
+        -12.2,
+        47.8
        ],
        [
-        -11.9,
-        47.5
+        -17.6,
+        43.4
        ]
       ]
      }
@@ -2235,33 +2245,35 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      63,
+      115,
+      126,
+      126,
+      144
      ],
-     "durationMs": 310,
+     "durationMs": 574,
+     "timing": "hit.heavy",
+     "tempo": 1.148,
      "anchorsLu": {
       "clubHead": [
        [
-        7.7,
-        33.9
+        10.6,
+        28.9
        ],
        [
-        6.4,
-        34.7
+        8.0,
+        29.8
        ],
        [
-        9.7,
-        32.9
+        6.6,
+        30.7
        ],
        [
-        11.9,
+        9.2,
         31.7
        ],
        [
-        11.1,
+        10.7,
         32.2
        ]
       ]
@@ -2273,87 +2285,88 @@
      "sequence": [
       0,
       1,
-      1,
       2,
       3,
       4,
-      4,
-      5,
       5,
       6,
-      6,
+      7,
+      7,
       7
      ],
      "durationsMs": [
-      60,
-      70,
-      80,
-      80,
-      60,
-      70,
-      80,
-      90,
-      90,
-      100,
-      100,
-      110
+      57,
+      72,
+      93,
+      83,
+      47,
+      83,
+      72,
+      93,
+      114,
+      124
      ],
-     "durationMs": 990,
+     "durationMs": 838,
+     "timing": "die.d3.slump",
+     "tempo": 1.034,
+     "contactStep": 4,
+     "maxTurnDeg": 34.0,
+     "groundAtMs": 305,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 305,
        "offsetLu": [
-        0,
-        37.4
+        -7.0,
+        14.6
        ],
-       "scale": 0.935
+       "scale": 0.95
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 475,
        "offsetLu": [
-        0,
-        57.2
+        -7.0,
+        31.2
        ],
        "loops": 2,
-       "scale": 0.967
+       "scale": 0.975
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 838,
      "anchorsLu": {
       "clubHead": [
        [
-        18.0,
-        26.5
+        9.2,
+        29.1
        ],
        [
-        26.2,
-        35.4
+        3.3,
+        33.3
        ],
        [
-        -4.5,
-        49.3
+        -4.9,
+        37.0
        ],
        [
-        -36.0,
-        50.5
-       ],
-       [
-        -53.9,
+        -8.4,
         35.1
        ],
        [
-        -56.1,
-        37.7
+        -7.3,
+        27.9
        ],
        [
-        -55.5,
-        36.5
+        -6.9,
+        33.8
        ],
        [
-        -51.5,
-        35.9
+        -13.2,
+        39.5
+       ],
+       [
+        -20.3,
+        35.6
        ]
       ]
      }

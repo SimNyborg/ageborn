@@ -2,18 +2,18 @@
  "frames": {
   "elk_chieftain_idle_00": {
    "frame": {
-    "x": 1959,
-    "y": 376,
-    "w": 321,
-    "h": 366
+    "x": 309,
+    "y": 775,
+    "w": 322,
+    "h": 364
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 341,
-    "y": 246,
-    "w": 321,
-    "h": 366
+    "x": 340,
+    "y": 248,
+    "w": 322,
+    "h": 364
    },
    "sourceSize": {
     "w": 874,
@@ -26,18 +26,18 @@
   },
   "elk_chieftain_idle_00_team": {
    "frame": {
-    "x": 3232,
-    "y": 1333,
+    "x": 1006,
+    "y": 1947,
     "w": 247,
-    "h": 206
+    "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 333,
-    "y": 269,
+    "x": 332,
+    "y": 270,
     "w": 247,
-    "h": 206
+    "h": 204
    },
    "sourceSize": {
     "w": 874,
@@ -50,18 +50,18 @@
   },
   "elk_chieftain_idle_01": {
    "frame": {
-    "x": 1653,
-    "y": 2,
-    "w": 319,
-    "h": 370
+    "x": 2,
+    "y": 398,
+    "w": 317,
+    "h": 373
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 342,
-    "y": 241,
-    "w": 319,
-    "h": 370
+    "x": 340,
+    "y": 236,
+    "w": 317,
+    "h": 373
    },
    "sourceSize": {
     "w": 874,
@@ -74,18 +74,18 @@
   },
   "elk_chieftain_idle_01_team": {
    "frame": {
-    "x": 3423,
-    "y": 1067,
-    "w": 244,
-    "h": 206
+    "x": 1250,
+    "y": 1730,
+    "w": 243,
+    "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 334,
-    "y": 264,
-    "w": 244,
-    "h": 206
+    "x": 333,
+    "y": 258,
+    "w": 243,
+    "h": 212
    },
    "sourceSize": {
     "w": 874,
@@ -98,18 +98,18 @@
   },
   "elk_chieftain_idle_02": {
    "frame": {
-    "x": 1321,
-    "y": 1122,
-    "w": 314,
-    "h": 378
+    "x": 872,
+    "y": 2,
+    "w": 311,
+    "h": 381
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 230,
-    "w": 314,
-    "h": 378
+    "x": 344,
+    "y": 224,
+    "w": 311,
+    "h": 381
    },
    "sourceSize": {
     "w": 874,
@@ -122,18 +122,18 @@
   },
   "elk_chieftain_idle_02_team": {
    "frame": {
-    "x": 3413,
-    "y": 661,
-    "w": 240,
-    "h": 214
+    "x": 2103,
+    "y": 1503,
+    "w": 239,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 338,
-    "y": 252,
-    "w": 240,
-    "h": 214
+    "x": 336,
+    "y": 247,
+    "w": 239,
+    "h": 216
    },
    "sourceSize": {
     "w": 874,
@@ -146,18 +146,18 @@
   },
   "elk_chieftain_idle_03": {
    "frame": {
-    "x": 1321,
-    "y": 737,
-    "w": 313,
-    "h": 381
+    "x": 2528,
+    "y": 2,
+    "w": 318,
+    "h": 374
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 346,
-    "y": 225,
-    "w": 313,
-    "h": 381
+    "x": 347,
+    "y": 236,
+    "w": 318,
+    "h": 374
    },
    "sourceSize": {
     "w": 874,
@@ -170,18 +170,18 @@
   },
   "elk_chieftain_idle_03_team": {
    "frame": {
-    "x": 3209,
-    "y": 2,
-    "w": 240,
-    "h": 218
+    "x": 1996,
+    "y": 1730,
+    "w": 243,
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 338,
-    "y": 247,
-    "w": 240,
-    "h": 218
+    "x": 339,
+    "y": 259,
+    "w": 243,
+    "h": 210
    },
    "sourceSize": {
     "w": 874,
@@ -194,18 +194,18 @@
   },
   "elk_chieftain_idle_04": {
    "frame": {
-    "x": 990,
-    "y": 737,
-    "w": 316,
-    "h": 378
+    "x": 556,
+    "y": 2,
+    "w": 312,
+    "h": 384
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 345,
-    "y": 230,
-    "w": 316,
-    "h": 378
+    "x": 352,
+    "y": 223,
+    "w": 312,
+    "h": 384
    },
    "sourceSize": {
     "w": 874,
@@ -218,18 +218,18 @@
   },
   "elk_chieftain_idle_04_team": {
    "frame": {
-    "x": 3212,
-    "y": 224,
-    "w": 242,
-    "h": 216
+    "x": 715,
+    "y": 1503,
+    "w": 239,
+    "h": 220
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 338,
-    "y": 252,
-    "w": 242,
-    "h": 216
+    "x": 344,
+    "y": 245,
+    "w": 239,
+    "h": 220
    },
    "sourceSize": {
     "w": 874,
@@ -242,18 +242,18 @@
   },
   "elk_chieftain_idle_05": {
    "frame": {
-    "x": 1328,
-    "y": 362,
+    "x": 1339,
+    "y": 398,
     "w": 321,
-    "h": 370
+    "h": 369
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 342,
-    "y": 241,
+    "x": 345,
+    "y": 243,
     "w": 321,
-    "h": 370
+    "h": 369
    },
    "sourceSize": {
     "w": 874,
@@ -266,18 +266,18 @@
   },
   "elk_chieftain_idle_05_team": {
    "frame": {
-    "x": 2911,
-    "y": 1119,
-    "w": 247,
-    "h": 210
+    "x": 3010,
+    "y": 1730,
+    "w": 245,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 334,
-    "y": 264,
-    "w": 247,
-    "h": 210
+    "x": 337,
+    "y": 265,
+    "w": 245,
+    "h": 208
    },
    "sourceSize": {
     "w": 874,
@@ -290,8 +290,8 @@
   },
   "elk_chieftain_walk_00": {
    "frame": {
-    "x": 347,
-    "y": 1118,
+    "x": 2199,
+    "y": 2,
     "w": 325,
     "h": 374
    },
@@ -314,8 +314,8 @@
   },
   "elk_chieftain_walk_00_team": {
    "frame": {
-    "x": 2025,
-    "y": 1484,
+    "x": 496,
+    "y": 1730,
     "w": 248,
     "h": 212
    },
@@ -338,8 +338,8 @@
   },
   "elk_chieftain_walk_01": {
    "frame": {
-    "x": 2,
-    "y": 1161,
+    "x": 1986,
+    "y": 398,
     "w": 341,
     "h": 368
    },
@@ -362,8 +362,8 @@
   },
   "elk_chieftain_walk_01_team": {
    "frame": {
-    "x": 1278,
-    "y": 1504,
+    "x": 1598,
+    "y": 1503,
     "w": 249,
     "h": 218
    },
@@ -386,8 +386,8 @@
   },
   "elk_chieftain_walk_02": {
    "frame": {
-    "x": 990,
-    "y": 375,
+    "x": 1954,
+    "y": 775,
     "w": 334,
     "h": 358
    },
@@ -410,8 +410,8 @@
   },
   "elk_chieftain_walk_02_team": {
    "frame": {
-    "x": 3312,
-    "y": 444,
+    "x": 250,
+    "y": 1730,
     "w": 242,
     "h": 213
    },
@@ -434,8 +434,8 @@
   },
   "elk_chieftain_walk_03": {
    "frame": {
-    "x": 2298,
-    "y": 2,
+    "x": 2292,
+    "y": 775,
     "w": 311,
     "h": 358
    },
@@ -458,8 +458,8 @@
   },
   "elk_chieftain_walk_03_team": {
    "frame": {
-    "x": 3671,
-    "y": 1067,
+    "x": 2,
+    "y": 1947,
     "w": 241,
     "h": 208
    },
@@ -482,8 +482,8 @@
   },
   "elk_chieftain_walk_04": {
    "frame": {
-    "x": 1959,
-    "y": 1113,
+    "x": 2667,
+    "y": 398,
     "w": 317,
     "h": 367
    },
@@ -506,8 +506,8 @@
   },
   "elk_chieftain_walk_04_team": {
    "frame": {
-    "x": 3558,
-    "y": 431,
+    "x": 2243,
+    "y": 1730,
     "w": 245,
     "h": 209
    },
@@ -530,8 +530,8 @@
   },
   "elk_chieftain_walk_05": {
    "frame": {
-    "x": 724,
-    "y": 2,
+    "x": 1010,
+    "y": 398,
     "w": 325,
     "h": 369
    },
@@ -554,8 +554,8 @@
   },
   "elk_chieftain_walk_05_team": {
    "frame": {
-    "x": 1392,
-    "y": 2,
+    "x": 748,
+    "y": 1730,
     "w": 248,
     "h": 212
    },
@@ -578,8 +578,8 @@
   },
   "elk_chieftain_walk_06": {
    "frame": {
-    "x": 320,
-    "y": 749,
+    "x": 2988,
+    "y": 398,
     "w": 343,
     "h": 365
    },
@@ -602,8 +602,8 @@
   },
   "elk_chieftain_walk_06_team": {
    "frame": {
-    "x": 1531,
-    "y": 1504,
+    "x": 1851,
+    "y": 1503,
     "w": 248,
     "h": 218
    },
@@ -626,8 +626,8 @@
   },
   "elk_chieftain_walk_07": {
    "frame": {
-    "x": 1053,
-    "y": 2,
+    "x": 2607,
+    "y": 775,
     "w": 335,
     "h": 356
    },
@@ -650,8 +650,8 @@
   },
   "elk_chieftain_walk_07_team": {
    "frame": {
-    "x": 3807,
-    "y": 431,
+    "x": 1497,
+    "y": 1730,
     "w": 241,
     "h": 212
    },
@@ -674,8 +674,8 @@
   },
   "elk_chieftain_walk_08": {
    "frame": {
-    "x": 2597,
-    "y": 364,
+    "x": 2,
+    "y": 1144,
     "w": 313,
     "h": 355
    },
@@ -698,8 +698,8 @@
   },
   "elk_chieftain_walk_08_team": {
    "frame": {
-    "x": 3483,
-    "y": 1279,
+    "x": 247,
+    "y": 1947,
     "w": 240,
     "h": 207
    },
@@ -722,8 +722,8 @@
   },
   "elk_chieftain_walk_09": {
    "frame": {
-    "x": 2280,
-    "y": 1113,
+    "x": 1328,
+    "y": 775,
     "w": 317,
     "h": 363
    },
@@ -746,8 +746,8 @@
   },
   "elk_chieftain_walk_09_team": {
    "frame": {
-    "x": 3657,
-    "y": 647,
+    "x": 3259,
+    "y": 1730,
     "w": 243,
     "h": 208
    },
@@ -770,8 +770,8 @@
   },
   "elk_chieftain_attack_00": {
    "frame": {
-    "x": 369,
-    "y": 361,
+    "x": 2331,
+    "y": 398,
     "w": 332,
     "h": 367
    },
@@ -794,8 +794,8 @@
   },
   "elk_chieftain_attack_00_team": {
    "frame": {
-    "x": 3701,
-    "y": 2,
+    "x": 2757,
+    "y": 1730,
     "w": 249,
     "h": 208
    },
@@ -818,8 +818,8 @@
   },
   "elk_chieftain_attack_01": {
    "frame": {
-    "x": 2,
-    "y": 382,
+    "x": 961,
+    "y": 775,
     "w": 363,
     "h": 363
    },
@@ -842,8 +842,8 @@
   },
   "elk_chieftain_attack_01_team": {
    "frame": {
-    "x": 603,
-    "y": 1509,
+    "x": 491,
+    "y": 1947,
     "w": 259,
     "h": 206
    },
@@ -866,8 +866,8 @@
   },
   "elk_chieftain_attack_02": {
    "frame": {
-    "x": 362,
-    "y": 2,
+    "x": 2946,
+    "y": 775,
     "w": 358,
     "h": 355
    },
@@ -890,8 +890,8 @@
   },
   "elk_chieftain_attack_02_team": {
    "frame": {
-    "x": 705,
-    "y": 375,
+    "x": 1257,
+    "y": 1947,
     "w": 263,
     "h": 202
    },
@@ -914,8 +914,8 @@
   },
   "elk_chieftain_attack_03": {
    "frame": {
-    "x": 2284,
-    "y": 747,
+    "x": 982,
+    "y": 1144,
     "w": 324,
     "h": 346
    },
@@ -938,8 +938,8 @@
   },
   "elk_chieftain_attack_03_team": {
    "frame": {
-    "x": 3706,
-    "y": 1490,
+    "x": 3243,
+    "y": 1947,
     "w": 247,
     "h": 197
    },
@@ -962,7 +962,7 @@
   },
   "elk_chieftain_attack_04": {
    "frame": {
-    "x": 2,
+    "x": 1508,
     "y": 2,
     "w": 356,
     "h": 376
@@ -986,8 +986,8 @@
   },
   "elk_chieftain_attack_04_team": {
    "frame": {
-    "x": 347,
-    "y": 1509,
+    "x": 2994,
+    "y": 1503,
     "w": 252,
     "h": 214
    },
@@ -1010,8 +1010,8 @@
   },
   "elk_chieftain_attack_05": {
    "frame": {
-    "x": 676,
-    "y": 732,
+    "x": 242,
+    "y": 2,
     "w": 310,
     "h": 389
    },
@@ -1034,8 +1034,8 @@
   },
   "elk_chieftain_attack_05_team": {
    "frame": {
-    "x": 1783,
-    "y": 1493,
+    "x": 473,
+    "y": 1503,
     "w": 238,
     "h": 221
    },
@@ -1058,8 +1058,8 @@
   },
   "elk_chieftain_attack_06": {
    "frame": {
-    "x": 2911,
-    "y": 723,
+    "x": 2,
+    "y": 2,
     "w": 236,
     "h": 392
    },
@@ -1082,8 +1082,8 @@
   },
   "elk_chieftain_attack_06_team": {
    "frame": {
-    "x": 3483,
-    "y": 1490,
+    "x": 2,
+    "y": 1503,
     "w": 219,
     "h": 223
    },
@@ -1106,8 +1106,8 @@
   },
   "elk_chieftain_attack_07": {
    "frame": {
-    "x": 1976,
-    "y": 2,
+    "x": 1664,
+    "y": 398,
     "w": 318,
     "h": 369
    },
@@ -1130,8 +1130,8 @@
   },
   "elk_chieftain_attack_07_team": {
    "frame": {
-    "x": 3151,
-    "y": 719,
+    "x": 1524,
+    "y": 1947,
     "w": 258,
     "h": 200
    },
@@ -1154,8 +1154,8 @@
   },
   "elk_chieftain_attack_08": {
    "frame": {
-    "x": 676,
-    "y": 1125,
+    "x": 1187,
+    "y": 2,
     "w": 317,
     "h": 380
    },
@@ -1178,8 +1178,8 @@
   },
   "elk_chieftain_attack_08_team": {
    "frame": {
-    "x": 2988,
-    "y": 1333,
+    "x": 2346,
+    "y": 1503,
     "w": 240,
     "h": 215
    },
@@ -1202,8 +1202,8 @@
   },
   "elk_chieftain_attack_09": {
    "frame": {
-    "x": 1638,
-    "y": 736,
+    "x": 2850,
+    "y": 2,
     "w": 317,
     "h": 374
    },
@@ -1226,8 +1226,8 @@
   },
   "elk_chieftain_attack_09_team": {
    "frame": {
-    "x": 3453,
-    "y": 2,
+    "x": 2,
+    "y": 1730,
     "w": 244,
     "h": 213
    },
@@ -1250,18 +1250,18 @@
   },
   "elk_chieftain_hit_00": {
    "frame": {
-    "x": 2284,
-    "y": 375,
-    "w": 309,
-    "h": 368
+    "x": 642,
+    "y": 1144,
+    "w": 336,
+    "h": 347
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 323,
-    "y": 238,
-    "w": 309,
-    "h": 368
+    "x": 332,
+    "y": 262,
+    "w": 336,
+    "h": 347
    },
    "sourceSize": {
     "w": 874,
@@ -1274,18 +1274,18 @@
   },
   "elk_chieftain_hit_00_team": {
    "frame": {
-    "x": 3162,
-    "y": 1127,
-    "w": 254,
-    "h": 202
+    "x": 2191,
+    "y": 1947,
+    "w": 261,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 314,
-    "y": 272,
-    "w": 254,
-    "h": 202
+    "x": 324,
+    "y": 283,
+    "w": 261,
+    "h": 197
    },
    "sourceSize": {
     "w": 874,
@@ -1298,18 +1298,18 @@
   },
   "elk_chieftain_hit_01": {
    "frame": {
-    "x": 2612,
-    "y": 723,
-    "w": 285,
-    "h": 369
+    "x": 319,
+    "y": 1144,
+    "w": 319,
+    "h": 353
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 317,
-    "y": 236,
-    "w": 285,
-    "h": 369
+    "x": 325,
+    "y": 254,
+    "w": 319,
+    "h": 353
    },
    "sourceSize": {
     "w": 874,
@@ -1322,18 +1322,18 @@
   },
   "elk_chieftain_hit_01_team": {
    "frame": {
-    "x": 3162,
-    "y": 923,
-    "w": 257,
-    "h": 200
+    "x": 2456,
+    "y": 1947,
+    "w": 261,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 308,
-    "y": 277,
-    "w": 257,
-    "h": 200
+    "x": 317,
+    "y": 282,
+    "w": 261,
+    "h": 197
    },
    "sourceSize": {
     "w": 874,
@@ -1346,18 +1346,18 @@
   },
   "elk_chieftain_hit_02": {
    "frame": {
-    "x": 1959,
-    "y": 746,
-    "w": 321,
-    "h": 363
+    "x": 1649,
+    "y": 775,
+    "w": 301,
+    "h": 362
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 333,
-    "y": 244,
-    "w": 321,
-    "h": 363
+    "x": 323,
+    "y": 245,
+    "w": 301,
+    "h": 362
    },
    "sourceSize": {
     "w": 874,
@@ -1370,18 +1370,18 @@
   },
   "elk_chieftain_hit_02_team": {
    "frame": {
-    "x": 3657,
-    "y": 859,
-    "w": 247,
-    "h": 204
+    "x": 2721,
+    "y": 1947,
+    "w": 259,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 324,
-    "y": 268,
-    "w": 247,
-    "h": 204
+    "x": 315,
+    "y": 280,
+    "w": 259,
+    "h": 197
    },
    "sourceSize": {
     "w": 874,
@@ -1394,18 +1394,18 @@
   },
   "elk_chieftain_hit_03": {
    "frame": {
-    "x": 1639,
-    "y": 1114,
-    "w": 316,
-    "h": 375
+    "x": 635,
+    "y": 775,
+    "w": 322,
+    "h": 364
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 346,
-    "y": 235,
-    "w": 316,
-    "h": 375
+    "x": 336,
+    "y": 244,
+    "w": 322,
+    "h": 364
    },
    "sourceSize": {
     "w": 874,
@@ -1418,18 +1418,18 @@
   },
   "elk_chieftain_hit_03_team": {
    "frame": {
-    "x": 3701,
-    "y": 214,
-    "w": 243,
-    "h": 213
+    "x": 754,
+    "y": 1947,
+    "w": 248,
+    "h": 206
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 338,
-    "y": 257,
-    "w": 243,
-    "h": 213
+    "x": 327,
+    "y": 266,
+    "w": 248,
+    "h": 206
    },
    "sourceSize": {
     "w": 874,
@@ -1442,17 +1442,17 @@
   },
   "elk_chieftain_hit_04": {
    "frame": {
-    "x": 997,
-    "y": 1119,
-    "w": 320,
+    "x": 323,
+    "y": 398,
+    "w": 317,
     "h": 373
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 340,
+    "x": 341,
     "y": 236,
-    "w": 320,
+    "w": 317,
     "h": 373
    },
    "sourceSize": {
@@ -1466,18 +1466,18 @@
   },
   "elk_chieftain_hit_04_team": {
    "frame": {
-    "x": 2959,
-    "y": 2,
+    "x": 1000,
+    "y": 1730,
     "w": 246,
-    "h": 213
+    "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 333,
-    "y": 257,
+    "y": 258,
     "w": 246,
-    "h": 213
+    "h": 212
    },
    "sourceSize": {
     "w": 874,
@@ -1490,18 +1490,18 @@
   },
   "elk_chieftain_die_00": {
    "frame": {
-    "x": 2601,
-    "y": 1097,
-    "w": 306,
-    "h": 363
+    "x": 2,
+    "y": 775,
+    "w": 303,
+    "h": 365
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 318,
+    "x": 321,
     "y": 231,
-    "w": 306,
-    "h": 363
+    "w": 303,
+    "h": 365
    },
    "sourceSize": {
     "w": 874,
@@ -1514,18 +1514,18 @@
   },
   "elk_chieftain_die_00_team": {
    "frame": {
-    "x": 2,
-    "y": 1533,
-    "w": 262,
-    "h": 192
+    "x": 2984,
+    "y": 1947,
+    "w": 255,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 310,
-    "y": 271,
-    "w": 262,
-    "h": 192
+    "x": 313,
+    "y": 268,
+    "w": 255,
+    "h": 197
    },
    "sourceSize": {
     "w": 874,
@@ -1538,18 +1538,18 @@
   },
   "elk_chieftain_die_01": {
    "frame": {
-    "x": 2,
-    "y": 749,
-    "w": 314,
-    "h": 408
+    "x": 1310,
+    "y": 1144,
+    "w": 348,
+    "h": 339
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 263,
-    "y": 193,
-    "w": 314,
-    "h": 408
+    "x": 336,
+    "y": 261,
+    "w": 348,
+    "h": 339
    },
    "sourceSize": {
     "w": 874,
@@ -1562,18 +1562,18 @@
   },
   "elk_chieftain_die_01_team": {
    "frame": {
-    "x": 997,
-    "y": 1504,
-    "w": 277,
-    "h": 220
+    "x": 1348,
+    "y": 1503,
+    "w": 246,
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 256,
-    "y": 238,
-    "w": 277,
-    "h": 220
+    "x": 339,
+    "y": 271,
+    "w": 246,
+    "h": 219
    },
    "sourceSize": {
     "w": 874,
@@ -1586,18 +1586,18 @@
   },
   "elk_chieftain_die_02": {
    "frame": {
-    "x": 2914,
-    "y": 564,
-    "w": 394,
-    "h": 151
+    "x": 1662,
+    "y": 1144,
+    "w": 384,
+    "h": 316
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 379,
-    "w": 394,
-    "h": 151
+    "x": 324,
+    "y": 288,
+    "w": 384,
+    "h": 316
    },
    "sourceSize": {
     "w": 874,
@@ -1610,18 +1610,18 @@
   },
   "elk_chieftain_die_02_team": {
    "frame": {
-    "x": 3727,
-    "y": 1279,
-    "w": 300,
-    "h": 124
+    "x": 225,
+    "y": 1503,
+    "w": 244,
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 389,
-    "w": 300,
-    "h": 124
+    "x": 361,
+    "y": 301,
+    "w": 244,
+    "h": 221
    },
    "sourceSize": {
     "w": 874,
@@ -1634,18 +1634,18 @@
   },
   "elk_chieftain_die_03": {
    "frame": {
-    "x": 2280,
-    "y": 1480,
-    "w": 412,
-    "h": 243
+    "x": 2050,
+    "y": 1144,
+    "w": 426,
+    "h": 301
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 239,
-    "y": 344,
-    "w": 412,
-    "h": 243
+    "x": 309,
+    "y": 297,
+    "w": 426,
+    "h": 301
    },
    "sourceSize": {
     "w": 874,
@@ -1658,18 +1658,18 @@
   },
   "elk_chieftain_die_03_team": {
    "frame": {
-    "x": 2988,
-    "y": 1552,
-    "w": 306,
-    "h": 125
+    "x": 958,
+    "y": 1503,
+    "w": 386,
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 249,
-    "y": 410,
-    "w": 306,
-    "h": 125
+    "x": 331,
+    "y": 318,
+    "w": 386,
+    "h": 219
    },
    "sourceSize": {
     "w": 874,
@@ -1682,18 +1682,18 @@
   },
   "elk_chieftain_die_04": {
    "frame": {
-    "x": 2613,
-    "y": 2,
-    "w": 342,
-    "h": 279
+    "x": 2925,
+    "y": 1144,
+    "w": 443,
+    "h": 254
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 271,
-    "y": 327,
-    "w": 342,
-    "h": 279
+    "x": 292,
+    "y": 347,
+    "w": 443,
+    "h": 254
    },
    "sourceSize": {
     "w": 874,
@@ -1706,18 +1706,18 @@
   },
   "elk_chieftain_die_04_team": {
    "frame": {
-    "x": 3423,
-    "y": 879,
-    "w": 230,
-    "h": 159
+    "x": 1786,
+    "y": 1947,
+    "w": 401,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 303,
-    "y": 370,
-    "w": 230,
-    "h": 159
+    "x": 308,
+    "y": 372,
+    "w": 401,
+    "h": 198
    },
    "sourceSize": {
     "w": 874,
@@ -1730,18 +1730,18 @@
   },
   "elk_chieftain_die_05": {
    "frame": {
-    "x": 1653,
-    "y": 376,
-    "w": 297,
-    "h": 286
+    "x": 2480,
+    "y": 1144,
+    "w": 441,
+    "h": 265
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 323,
-    "y": 332,
-    "w": 297,
-    "h": 286
+    "x": 297,
+    "y": 338,
+    "w": 441,
+    "h": 265
    },
    "sourceSize": {
     "w": 874,
@@ -1754,18 +1754,18 @@
   },
   "elk_chieftain_die_05_team": {
    "frame": {
-    "x": 3908,
-    "y": 647,
-    "w": 182,
-    "h": 112
+    "x": 2590,
+    "y": 1503,
+    "w": 400,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 359,
-    "y": 423,
-    "w": 182,
-    "h": 112
+    "x": 311,
+    "y": 364,
+    "w": 400,
+    "h": 214
    },
    "sourceSize": {
     "w": 874,
@@ -1776,20 +1776,20 @@
     "y": 0.875
    }
   },
-  "elk_chieftain_die_06": {
+  "elk_chieftain_ready_00": {
    "frame": {
-    "x": 2914,
-    "y": 285,
-    "w": 294,
-    "h": 275
+    "x": 644,
+    "y": 398,
+    "w": 362,
+    "h": 370
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 326,
-    "y": 337,
-    "w": 294,
-    "h": 275
+    "x": 344,
+    "y": 246,
+    "w": 362,
+    "h": 370
    },
    "sourceSize": {
     "w": 874,
@@ -1800,20 +1800,20 @@
     "y": 0.875
    }
   },
-  "elk_chieftain_die_06_team": {
+  "elk_chieftain_ready_00_team": {
    "frame": {
-    "x": 3298,
-    "y": 1543,
-    "w": 181,
-    "h": 109
+    "x": 2492,
+    "y": 1730,
+    "w": 261,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 360,
-    "y": 424,
-    "w": 181,
-    "h": 109
+    "x": 335,
+    "y": 269,
+    "w": 261,
+    "h": 208
    },
    "sourceSize": {
     "w": 874,
@@ -1824,20 +1824,20 @@
     "y": 0.875
    }
   },
-  "elk_chieftain_die_07": {
+  "elk_chieftain_ready_01": {
    "frame": {
-    "x": 2696,
-    "y": 1464,
-    "w": 288,
-    "h": 258
+    "x": 3171,
+    "y": 2,
+    "w": 345,
+    "h": 373
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 328,
-    "y": 346,
-    "w": 288,
-    "h": 258
+    "x": 343,
+    "y": 236,
+    "w": 345,
+    "h": 373
    },
    "sourceSize": {
     "w": 874,
@@ -1848,20 +1848,68 @@
     "y": 0.875
    }
   },
-  "elk_chieftain_die_07_team": {
+  "elk_chieftain_ready_01_team": {
    "frame": {
-    "x": 3916,
-    "y": 763,
-    "w": 176,
-    "h": 104
+    "x": 1742,
+    "y": 1730,
+    "w": 250,
+    "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 362,
-    "y": 426,
-    "w": 176,
-    "h": 104
+    "x": 336,
+    "y": 258,
+    "w": 250,
+    "h": 211
+   },
+   "sourceSize": {
+    "w": 874,
+    "h": 672
+   },
+   "anchor": {
+    "x": 0.51945,
+    "y": 0.875
+   }
+  },
+  "elk_chieftain_ready_02": {
+   "frame": {
+    "x": 1868,
+    "y": 2,
+    "w": 327,
+    "h": 374
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 344,
+    "y": 225,
+    "w": 327,
+    "h": 374
+   },
+   "sourceSize": {
+    "w": 874,
+    "h": 672
+   },
+   "anchor": {
+    "x": 0.51945,
+    "y": 0.875
+   }
+  },
+  "elk_chieftain_ready_02_team": {
+   "frame": {
+    "x": 3250,
+    "y": 1503,
+    "w": 244,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 336,
+    "y": 247,
+    "w": 244,
+    "h": 214
    },
    "sourceSize": {
     "w": 874,
@@ -1878,17 +1926,23 @@
    "elk_chieftain_idle_00",
    "elk_chieftain_idle_01",
    "elk_chieftain_idle_02",
+   "elk_chieftain_idle_01",
+   "elk_chieftain_idle_00",
    "elk_chieftain_idle_03",
    "elk_chieftain_idle_04",
-   "elk_chieftain_idle_05"
+   "elk_chieftain_idle_05",
+   "elk_chieftain_idle_03"
   ],
   "idle_team": [
    "elk_chieftain_idle_00_team",
    "elk_chieftain_idle_01_team",
    "elk_chieftain_idle_02_team",
+   "elk_chieftain_idle_01_team",
+   "elk_chieftain_idle_00_team",
    "elk_chieftain_idle_03_team",
    "elk_chieftain_idle_04_team",
-   "elk_chieftain_idle_05_team"
+   "elk_chieftain_idle_05_team",
+   "elk_chieftain_idle_03_team"
   ],
   "walk": [
    "elk_chieftain_walk_00",
@@ -1958,31 +2012,43 @@
   ],
   "die": [
    "elk_chieftain_die_00",
+   "elk_chieftain_die_00",
    "elk_chieftain_die_01",
-   "elk_chieftain_die_01",
+   "elk_chieftain_die_02",
    "elk_chieftain_die_02",
    "elk_chieftain_die_03",
    "elk_chieftain_die_04",
    "elk_chieftain_die_04",
    "elk_chieftain_die_05",
    "elk_chieftain_die_05",
-   "elk_chieftain_die_06",
-   "elk_chieftain_die_06",
-   "elk_chieftain_die_07"
+   "elk_chieftain_die_05",
+   "elk_chieftain_die_05"
   ],
   "die_team": [
    "elk_chieftain_die_00_team",
+   "elk_chieftain_die_00_team",
    "elk_chieftain_die_01_team",
-   "elk_chieftain_die_01_team",
+   "elk_chieftain_die_02_team",
    "elk_chieftain_die_02_team",
    "elk_chieftain_die_03_team",
    "elk_chieftain_die_04_team",
    "elk_chieftain_die_04_team",
    "elk_chieftain_die_05_team",
    "elk_chieftain_die_05_team",
-   "elk_chieftain_die_06_team",
-   "elk_chieftain_die_06_team",
-   "elk_chieftain_die_07_team"
+   "elk_chieftain_die_05_team",
+   "elk_chieftain_die_05_team"
+  ],
+  "ready": [
+   "elk_chieftain_ready_00",
+   "elk_chieftain_ready_01",
+   "elk_chieftain_ready_02",
+   "elk_chieftain_ready_01"
+  ],
+  "ready_team": [
+   "elk_chieftain_ready_00_team",
+   "elk_chieftain_ready_01_team",
+   "elk_chieftain_ready_02_team",
+   "elk_chieftain_ready_01_team"
   ]
  },
  "meta": {
@@ -1991,15 +2057,15 @@
   "image": "elk_chieftain.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 1728
+   "w": 3584,
+   "h": 2160
   },
   "scale": "2.5",
   "ageborn": {
    "visualId": "unit.elk_chieftain",
    "name": "Elk Chieftain",
    "heightLu": 172,
-   "widthLu": 154.6,
+   "widthLu": 155.1,
    "pxPerLu": 2.05,
    "feetPx": [
     454,
@@ -2026,44 +2092,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      636,
+      432,
+      784,
+      545,
+      613,
+      432,
+      716,
+      409,
+      568
      ],
-     "durationMs": 900,
+     "durationMs": 5135,
+     "timing": "idle.large",
+     "tempo": 1.136,
      "anchorsLu": {
       "rackTip": [
        [
-        71.3,
-        132.8
+        71.2,
+        132.2
        ],
        [
-        70.8,
-        134.9
+        69.3,
+        137.4
        ],
        [
-        70.6,
-        138.7
+        68.7,
+        142.0
        ],
        [
-        70.9,
-        140.4
+        72.9,
+        135.5
        ],
        [
-        71.4,
-        138.2
+        73.2,
+        139.7
        ],
        [
-        71.6,
-        134.4
+        73.2,
+        133.0
        ]
       ]
      }
@@ -2274,125 +2348,159 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      59,
+      107,
+      118,
+      118,
+      134
      ],
-     "durationMs": 310,
+     "durationMs": 536,
+     "timing": "hit.heavy",
+     "tempo": 1.07,
      "anchorsLu": {
       "rackTip": [
        [
-        55.2,
-        140.4
+        72.2,
+        126.8
        ],
        [
-        44.1,
-        137.0
+        61.2,
+        130.2
        ],
        [
-        67.1,
-        140.8
+        53.6,
+        131.7
        ],
        [
-        71.7,
-        132.3
+        68.8,
+        137.6
        ],
        [
-        70.3,
-        136.8
+        69.5,
+        136.7
        ]
       ]
      }
     },
     "die": {
-     "frames": 8,
+     "frames": 6,
      "loop": false,
      "sequence": [
       0,
+      0,
       1,
-      1,
+      2,
       2,
       3,
       4,
       4,
       5,
       5,
-      6,
-      6,
-      7
+      5,
+      5
      ],
      "durationsMs": [
-      60,
-      70,
       80,
+      103,
+      126,
+      161,
+      126,
+      126,
       80,
-      60,
-      70,
-      80,
-      90,
-      90,
-      100,
-      100,
-      110
+      115,
+      138,
+      149,
+      161,
+      184
      ],
-     "durationMs": 990,
+     "durationMs": 1549,
+     "timing": "die.heavy.l",
+     "tempo": 1.149,
+     "contactStep": 6,
+     "maxTurnDeg": 10.0,
+     "groundAtMs": 722,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 740,
+       "atMs": 722,
        "offsetLu": [
-        0,
-        61.9
+        10.0,
+        24.1
        ],
-       "scale": 1.932
+       "scale": 1.939
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 820,
+       "atMs": 957,
        "offsetLu": [
-        0,
-        94.6
+        10.0,
+        43.0
        ],
        "loops": 2,
-       "scale": 1.39
+       "scale": 1.392
       }
      ],
-     "hideUnitAtMs": 990,
+     "hideUnitAtMs": 1549,
      "anchorsLu": {
       "rackTip": [
        [
-        50.4,
+        50.8,
         144.5
        ],
        [
-        31.9,
-        157.8
+        83.4,
+        106.5
        ],
        [
-        53.6,
-        53.5
+        95.0,
+        76.8
        ],
        [
-        71.6,
-        13.6
+        93.3,
+        84.8
        ],
        [
-        55.5,
-        6.1
+        102.9,
+        68.5
        ],
        [
-        57.4,
-        -0.9
+        103.9,
+        59.5
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      289,
+      227,
+      310,
+      248
+     ],
+     "durationMs": 1074,
+     "timing": "ready.large",
+     "tempo": 1.032,
+     "anchorsLu": {
+      "rackTip": [
+       [
+        93.8,
+        108.2
        ],
        [
-        57.6,
-        1.4
+        85.5,
+        121.5
        ],
        [
-        56.2,
-        4.8
+        77.8,
+        133.6
        ]
       ]
      }

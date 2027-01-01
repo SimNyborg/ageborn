@@ -6,7 +6,7 @@
  *   the starter War Plan as preset A (Arena 1's gate reward).
  * - 12 ready Sundial capsules (A6.3), the first 10 capsules free, an empty Clay meter, a fresh 200-slot bag; the
  *   Supply Capsule unlocks after capsule 2 (A6.3; retired 2026-09-30, only its one-time capsule stays).
- * - An auto-generated editable name ("Chief-4821"), a procedural avatar seed, the Tar Pit banner and
+ * - An auto-generated editable name ("Chief Flintfoot"), a procedural avatar seed, the Tar Pit banner and
  *   the Recruit title; Codex Level 1; MMR 1,000; today's quests.
  * - All currencies at 0: nothing is sold, everything is earned (A6.2).
  *
@@ -17,12 +17,14 @@ import type { CompiledContent, SaveDoc, Settings } from '@/contracts';
 import { playerName, type Content } from '@/content';
 import { fnv1a32, seedSfc32 } from '@/core';
 import { zeroPity } from './capsules/pity';
+import { FIVE_TIERS_FLAG } from './capsules/retire';
 import { initialQuests } from './quests';
 import { SAVE_VERSION } from './rules';
 import { allStarterPowers, isStarterCard, tables } from './tables';
 import { dayKeyOf, gameDay, type LocalTime } from './time';
 import { defaultLoadout } from './cosmetics';
 import { unlockTitles } from './titles';
+import { grantFounder } from './founder';
 import { starterPlan } from './warplan';
 
 /** Default settings of a new profile (A9 #15). */
@@ -120,8 +122,10 @@ export function newSaveAt(c: CompiledContent, lt: LocalTime, seed: number): Save
     settings: defaultSettings(),
     tutorial: { step: 0, hintsShown: {} },
     lastExportAt: null,
-    flags: {},
+    // Item 55 P1: a new save starts on the five-tier ladder, so the first tick has nothing to move.
+    flags: { [FIVE_TIERS_FLAG]: true },
   };
   const withQuests: SaveDoc = { ...base, quests: initialQuests(base, t, day) };
-  return unlockTitles(withQuests, t).save;
+  // Queue item 35: a save started in the open founder window is a Founder from its first moment
+  return grantFounder(unlockTitles(withQuests, t).save, t, now);
 }

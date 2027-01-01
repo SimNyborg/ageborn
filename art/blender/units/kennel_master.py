@@ -9,7 +9,8 @@ a two-part plaited lash on its own joints (it trails, coils and cracks).
 "A viewer expects him to crack a whip and whistle his hounds forward, and to stride after them."
 
 Animation (ANIM_SPEC G1 stride, appendix B for a whip: overhead crack, side-arm lash):
-  idle      blows the bone whistle, the empty leashes swing, the lash coils at his feet, blink
+  idle      moves.idle_v3 (item 57 C4): watches after his hounds, then blows the bone whistle; the empty leashes
+            swing, the lash sways at his feet
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s): leaning forward as if
             pulled by his hounds, the whip trailing, the leashes swinging late
   attack    OVERHEAD CRACK: cocks the whip hand high behind his head with the lash hanging down his
@@ -17,8 +18,10 @@ Animation (ANIM_SPEC G1 stride, appendix B for a whip: overhead crack, side-arm 
             (a lash smear and a crack burst at the tip)
   attack_b  SIDE-ARM LASH: turns away with the lash trailing low behind him, then lashes it round flat
             at knee height
-  hit       light: the head snaps back, the cap flies up a little
-  die       D1 fling and spin: the whip flies off, X eyes and tongue
+  hit       moves.hit_v2 light (C3): knocked back, the cap jumps, the lash whips back
+  die       deaths_v3 "d1.heap" (C10): drops onto his knees where he stands, the whip slipping from his fingers
+            (moves.prop_fall, C7), and slumps over sideways into a heap
+  ready     (C6) the whip hand cocked at the shoulder, the lash trailing, bobbing on his toes
 
 Detail standard (art round W2, Track MEDIEVAL): the jerkin quilted in team-dark channels and its shoulder caps
 team-dark (the team zone in two tones), pleats down its skirt, a stitched border and a pocket on the leather apron, an
@@ -27,6 +30,8 @@ the skirt.
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
@@ -191,6 +196,15 @@ def build(rig):
     H.pin_head(rig, (3.87, 45.18))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his whip arm, the bear paw on his flat cap and the mantling from the cap's back over the ear flap."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
+    rig.mark_spot("crest", "cap", (1.0, -2.0, 64.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "cap", -10.0, 58.0, 22.0, 10, "mantling", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -215,14 +229,21 @@ STANCE = merge(whip(-70, -20, 30, -60, -100), B.arm("l", -80, -50), {"torso": {"
 
 
 def _idle(f):
-    blow = [0.0, 0.3, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): watches ahead after his hounds through the first breath, the lash swaying at his
+    # feet; on the second he puts the bone whistle to his lips and blows (key 4: cheeks out, eyes squeezed) and lets
+    # it fall back on its cord (key 5)
+    blow = [0.0, 0.0, 0.0, 0.35, 1.0, 0.25][f]
 
     def extra(ctx):
-        return merge(whip(-70, -20, 30 + 4 * ctx["lag"], -60 + 10 * ctx["lag"], -100 - 10 * ctx["lag"]),
+        return merge(whip(-70, -20, 30 + 4 * ctx["lag"], -60 + 10 * ctx["lag"], -100 - 12 * ctx["lag"]),
                      B.arm("l", -80 + 120 * blow, -50 + 170 * blow),
-                     {"head": {"r": 4 * blow}, "leash": {"r": 6 * ctx["lag"]}})
+                     {"head": {"r": 4 * blow}, "leash": {"r": 6 * ctx["lag"] + 4 * ctx["sh"]},
+                      "brow": {"z": 0.4 * blow}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "lash1", "lash2", "arm_l", "fore_l", "hand_l")}
-    return M.idle_v2(f, base, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+    pose = M.idle_v3(f, base, extra=extra, face_blink=F.expr("blink"), blink=1)
+    if f == 4:
+        pose = merge(pose, F.expr("squeeze", "o"))
+    return pose
 
 
 SPEED = 81.25
@@ -317,49 +338,63 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the cap jumps, the lash whips back after the hand
     def recoil(a):
-        return {"head": {"r": 14 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -22 * max(a, 0)},
-                "arm_r": {"r": 18 * a}, "lash1": {"r": 20 * a}, "lash2": {"r": 20 * a},
-                "arm_l": {"r": 22 * a}, "cap": {"z": 1.6 * max(a, 0), "r": -6 * a},
-                "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"arm_r": {"r": 10 * a}, "lash1": {"r": -18 * a}, "lash2": {"r": -22 * a},
+                "cap": {"z": 1.6 * max(a, 0), "r": -6 * a}, "leash": {"r": -10 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=F.expr("squeeze", "o"))
 
 
-WHIP = {1: (12.0, 16.0, 80.0), 2: (22.0, 24.0, 200.0), 3: (32.0, 16.0, 300.0), 4: (38.0, -2.0, 360.0),
-        5: (40.0, -22.0, 380.0), 6: (41.0, -26.0, 390.0), 7: (41.0, -26.0, 390.0), 9: (41.0, -26.0, 390.0)}
+# die (C1, C10): deaths_v3 "d1.heap", the big man's collapse: the knees buckle and he drops straight down onto them,
+# the whip slipping from his fingers to the ground (moves.prop_fall, C7), sags, and the hips slide out as he slumps
+# over sideways into a heap where he stood
+DIE_NAME = "d1.heap"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 28.0
+# the whip leaves the opening hand on pose 1 (rest of the loose copy: (0, 30); the hand is at about (4, 21))
+WHIP_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(4.0, -11.0), v0=(25.0, 15.0), floor_z=-28.6,
+                         r0=10.0, spin_dps=-120.0, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    fl = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * fl}, "head": {"r": 14 * fl - 6},
-        "arm_r": {"r": 80 * fl + 20}, "arm_l": {"r": 100 * fl + 30}, "fore_l": {"r": 40 * fl},
-        "thigh_r": {"r": 40 * fl + 20}, "shin_r": {"r": -30 * fl},
-        "thigh_l": {"r": -20 * fl + 10}, "shin_l": {"r": -20 * fl},
-    })
-    if k in WHIP:
-        x, z, r = WHIP[k]
-        pose["whip"] = {"hide": True}
-        pose["whip_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"leash": {"r": 18 * ctx["flail"]}, "cap": {"r": -10 * ctx["knees"]}}
+        if WHIP_FALL[kk] is not None:
+            x, z, r = WHIP_FALL[kk]
+            out.update({"whip": {"hide": True}, "lash1": {"hide": True}, "lash2": {"hide": True},
+                        "whip_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=12.0)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=9.5, seed=105, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov,
+                       tempo=DIE_TEMPO)
+
+
+# ready (C6): squared up with the whip hand cocked at the shoulder and the lash trailing behind, ready to crack it
+# at the foe in front; bobbing on his toes, the lash swinging a beat late
+def _ready(f):
+    def extra(ctx):
+        return whip(-20 + 6 * ctx["lift"], 70, 110 + 8 * ctx["rock"], -140 - 10 * ctx["lift"],
+                    -170 - 14 * ctx["down"])
+    guard = merge({j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r", "lash1", "lash2")},
+                  {"torso": {"r": -4}, "head": {"r": 4}, "thigh_r": {"r": 12}, "shin_r": {"r": -12},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 7, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 7, 7, 8], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -15,6 +15,7 @@
  */
 import './settings.css';
 import type { Bus, Settings } from '@/contracts';
+import { DEPTH_B_LIVE } from '@/core';
 import { useContext, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { Pill } from '../../components/Chips';
@@ -40,6 +41,7 @@ import { useUi } from '../context';
 import { arenaOf } from '../model/progress';
 import { isTesterProfile } from '../model/tester';
 import { BoardSettings } from '../board/BoardSettings';
+import { founderCloseDate, founderOf, founderShown } from '../founder/lazy';
 import { SettingsLiveContext, type SettingsLiveMatch } from './liveMatch';
 
 const BUSES: { bus: Bus; key: string }[] = [
@@ -57,6 +59,15 @@ export const BACKUP_REMINDER_MS = 5 * 24 * 3600 * 1000;
 
 export function needsBackup(lastExportAt: number | null, createdAt: number, now: number): boolean {
   return now - (lastExportAt ?? createdAt) > BACKUP_REMINDER_MS;
+}
+
+/**
+ * Edge scroll moves the camera when a mouse nears the screen edge, so its toggle shows only with a fine
+ * pointer that hovers (item 61: Settings shows only rows that do something on this device). Unknown: shown.
+ */
+export function fineMouse(): boolean {
+  if (typeof matchMedia !== 'function') return true;
+  return matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
 type Dialog = null | 'export' | 'import' | 'reset1' | 'reset2' | 'odds' | 'credits' | 'parents';
@@ -89,7 +100,7 @@ function LiveBar(p: { live: SettingsLiveMatch; t: (key: string, params?: Record<
 }
 
 export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
-  const { save, content, t, router, services, toasts, now } = useUi();
+  const { save, content, t, locale, router, services, toasts, now } = useUi();
   const s = save.value;
   const st = s.settings;
   // a live match runs under this screen: the bar, and no Import or Reset until it is over
@@ -154,7 +165,62 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
             {narrator ? volumeSlider(VOICE) : null}
           </Panel>
 
-          <Panel title={t('ui.settings.graphics')} icon={<InfoIcon size={24} />} testid="set-graphics" labelledBy="set-graphics-t">
+          <Panel title={t('ui.settings.game')} icon={<ScrollIcon size={24} />} testid="set-game" labelledBy="set-game-t">
+            <div class="set-row">
+              <span class="set-row__label">
+                {t('ui.settings.defaultSpeed')}
+                <small class="set-row__hint">{t('ui.settings.defaultSpeedHint')}</small>
+              </span>
+              <Segmented
+                label={t('ui.settings.defaultSpeed')}
+                value={st.defaultSpeed}
+                onChange={(defaultSpeed) => set({ defaultSpeed })}
+                size="sm"
+                testid="set-speed"
+                options={([1, 1.5, 2] as const).map((v) => ({ value: v, label: t('ui.speed.x', { n: v }) }))}
+              />
+            </div>
+            <Toggle
+              label={t('ui.settings.autoCamera')}
+              checked={st.autoCamera !== false}
+              onChange={(autoCamera) => set({ autoCamera })}
+              testid="set-auto-camera"
+            />
+            {fineMouse() ? (
+              <Toggle
+                label={t('ui.settings.edgeScroll')}
+                checked={st.edgeScroll !== false}
+                onChange={(edgeScroll) => set({ edgeScroll })}
+                testid="set-edge-scroll"
+              />
+            ) : null}
+            <Toggle
+              label={t('ui.settings.muteEmotes')}
+              hint={t('ui.settings.muteEmotesHint')}
+              checked={st.mutedEmotes}
+              onChange={(mutedEmotes) => set({ mutedEmotes })}
+              testid="set-mute-emotes"
+            />
+            <Toggle
+              label={t('ui.settings.quickReveal')}
+              hint={t('ui.settings.quickRevealHint')}
+              checked={st.quickReveal === true}
+              onChange={(quickReveal) => set({ quickReveal })}
+              testid="set-quick-reveal"
+            />
+            <Toggle
+              label={t('ui.settings.breakReminder')}
+              hint={t('ui.settings.breakReminderHint')}
+              checked={st.breakReminder !== false}
+              onChange={(breakReminder) => set({ breakReminder })}
+              testid="set-break"
+            />
+            <Toggle label={t('ui.settings.vibrate')} checked={st.vibrate} onChange={(vibrate) => set({ vibrate })} testid="set-vibrate" />
+            {/* the graphics rows follow the play rows, after a rule (item 61: one Game panel instead of two) */}
+            <hr class="set-rule" aria-hidden="true" />
+            <h3 class="set-sub" data-testid="set-graphics-head">
+              {t('ui.settings.graphics')}
+            </h3>
             <div class="set-row">
               <span>{t('ui.settings.preset')}</span>
               <Segmented
@@ -223,135 +289,77 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
             </div>
           </Panel>
 
-          <Panel title={t('ui.settings.about')} icon={<RobotIcon size={24} />} testid="set-about" labelledBy="set-about-t">
-            <ul class="set-about">
-              <li data-testid="about-ai">{t('ui.ai.allAi')}</li>
-              <li>{t('ui.ai.adapts')}</li>
-              <li>{t('ui.settings.offline')}</li>
-              {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
-            </ul>
-            <div class="set-buttons">
-              {/* Settings has no primary action (bug hunt 2026-10-01 #27): For parents is a secondary like its neighbours. */}
-              <Button kind="secondary" size="sm" icon={<ProfileIcon size={20} />} testid="parents" onClick={() => setDialog('parents')}>
-                {t('ui.settings.parents')}
-              </Button>
-              <Button kind="secondary" size="sm" icon={<InfoIcon size={20} />} testid="odds-overview" onClick={() => setDialog('odds')}>
-                {t('ui.settings.odds')}
-              </Button>
-              <Button kind="secondary" size="sm" testid="credits" onClick={() => setDialog('credits')}>
-                {t('ui.settings.credits')}
-              </Button>
-            </div>
-          </Panel>
+          {/* Save, the leaderboard (when on) and About share one column beside Game (item 61). */}
+          <div class="set-stack">
+            <Panel title={t('ui.settings.save')} icon={<DownloadIcon size={24} />} testid="set-save" labelledBy="set-save-t">
+              {isTesterProfile(s) ? (
+                <p class="set-tester" data-testid="tester-note">
+                  <Pill tone="neutral" testid="tester-chip">
+                    {t('tester.chip')}
+                  </Pill>
+                  <span>{t('tester.chipNote')}</span>
+                </p>
+              ) : null}
+              <p class="set-note">{t('ui.settings.saveLocal')}</p>
+              {live ? (
+                <p class="set-note set-live-note" data-testid="set-live-note">
+                  {t('ui.settings.liveSaveNote')}
+                </p>
+              ) : null}
+              <div class="set-buttons">
+                <Button kind="secondary" size="sm" icon={<CopyIcon size={20} />} testid="export-code" onClick={openExport}>
+                  {t('ui.settings.exportCode')}
+                </Button>
+                <Button
+                  kind="secondary"
+                  size="sm"
+                  icon={<DownloadIcon size={20} />}
+                  testid="export-file"
+                  onClick={() => services.downloadSave()}
+                >
+                  {t('ui.settings.exportFile')}
+                </Button>
+                <Button kind="progress" size="sm" icon={<UploadIcon size={20} />} testid="import" {...saveLock} onClick={() => setDialog('import')}>
+                  {t('ui.settings.import')}
+                </Button>
+                <Button kind="destructive" size="sm" icon={<TrashIcon size={20} />} testid="reset" {...saveLock} onClick={() => setDialog('reset1')}>
+                  {t('ui.settings.reset')}
+                </Button>
+              </div>
+              <div class="set-buttons">
+                <Button kind="secondary" size="sm" testid="export-log" onClick={() => services.exportEventLog()}>
+                  {t('ui.settings.exportLog')}
+                </Button>
+              </div>
+            </Panel>
 
-          <Panel title={t('ui.settings.gameplay')} icon={<ScrollIcon size={24} />} testid="set-gameplay" labelledBy="set-gameplay-t">
-            <div class="set-row">
-              <span class="set-row__label">
-                {t('ui.settings.defaultSpeed')}
-                <small class="set-row__hint">{t('ui.settings.defaultSpeedHint')}</small>
-              </span>
-              <Segmented
-                label={t('ui.settings.defaultSpeed')}
-                value={st.defaultSpeed}
-                onChange={(defaultSpeed) => set({ defaultSpeed })}
-                size="sm"
-                testid="set-speed"
-                options={([1, 1.5, 2] as const).map((v) => ({ value: v, label: t('ui.speed.x', { n: v }) }))}
-              />
-            </div>
-            <Toggle
-              label={t('ui.settings.autoCamera')}
-              checked={st.autoCamera !== false}
-              onChange={(autoCamera) => set({ autoCamera })}
-              testid="set-auto-camera"
-            />
-            <Toggle
-              label={t('ui.settings.edgeScroll')}
-              checked={st.edgeScroll !== false}
-              onChange={(edgeScroll) => set({ edgeScroll })}
-              testid="set-edge-scroll"
-            />
-            <Toggle label={t('ui.settings.vibrate')} checked={st.vibrate} onChange={(vibrate) => set({ vibrate })} testid="set-vibrate" />
-            <Toggle
-              label={t('ui.settings.breakReminder')}
-              hint={t('ui.settings.breakReminderHint')}
-              checked={st.breakReminder !== false}
-              onChange={(breakReminder) => set({ breakReminder })}
-              testid="set-break"
-            />
-            <Toggle
-              label={t('ui.settings.quickReveal')}
-              hint={t('ui.settings.quickRevealHint')}
-              checked={st.quickReveal === true}
-              onChange={(quickReveal) => set({ quickReveal })}
-              testid="set-quick-reveal"
-            />
-            <Toggle
-              label={t('ui.settings.muteEmotes')}
-              hint={t('ui.settings.muteEmotesHint')}
-              checked={st.mutedEmotes}
-              onChange={(mutedEmotes) => set({ mutedEmotes })}
-              testid="set-mute-emotes"
-            />
-            <div class="set-row">
-              <span>{t('ui.settings.language')}</span>
-              <Segmented
-                label={t('ui.settings.language')}
-                value={st.locale}
-                onChange={(l) => set({ locale: l })}
-                size="sm"
-                testid="set-language"
-                options={[
-                  { value: 'en', label: t('ui.settings.langEn') },
-                  { value: 'da', label: t('ui.settings.langDa'), disabled: true, hint: t('ui.settings.langSoon') },
-                ]}
-              />
-            </div>
-          </Panel>
+            {services.board ? <BoardSettings board={services.board} /> : null}
 
-          {services.board ? <BoardSettings board={services.board} /> : null}
-
-          <Panel title={t('ui.settings.save')} icon={<DownloadIcon size={24} />} testid="set-save" labelledBy="set-save-t">
-            {isTesterProfile(s) ? (
-              <p class="set-tester" data-testid="tester-note">
-                <Pill tone="neutral" testid="tester-chip">
-                  {t('tester.chip')}
-                </Pill>
-                <span>{t('tester.chipNote')}</span>
-              </p>
-            ) : null}
-            <p class="set-note">{t('ui.settings.saveLocal')}</p>
-            {live ? (
-              <p class="set-note set-live-note" data-testid="set-live-note">
-                {t('ui.settings.liveSaveNote')}
-              </p>
-            ) : null}
-            <div class="set-buttons">
-              <Button kind="secondary" size="sm" icon={<CopyIcon size={20} />} testid="export-code" onClick={openExport}>
-                {t('ui.settings.exportCode')}
-              </Button>
-              <Button
-                kind="secondary"
-                size="sm"
-                icon={<DownloadIcon size={20} />}
-                testid="export-file"
-                onClick={() => services.downloadSave()}
-              >
-                {t('ui.settings.exportFile')}
-              </Button>
-              <Button kind="progress" size="sm" icon={<UploadIcon size={20} />} testid="import" {...saveLock} onClick={() => setDialog('import')}>
-                {t('ui.settings.import')}
-              </Button>
-              <Button kind="destructive" size="sm" icon={<TrashIcon size={20} />} testid="reset" {...saveLock} onClick={() => setDialog('reset1')}>
-                {t('ui.settings.reset')}
-              </Button>
-            </div>
-            <div class="set-buttons">
-              <Button kind="secondary" size="sm" testid="export-log" onClick={() => services.exportEventLog()}>
-                {t('ui.settings.exportLog')}
-              </Button>
-            </div>
-          </Panel>
+            <Panel title={t('ui.settings.about')} icon={<RobotIcon size={24} />} testid="set-about" labelledBy="set-about-t">
+              <ul class="set-about">
+                <li data-testid="about-ai">{t('ui.ai.allAi')}</li>
+                <li>{t('ui.ai.adapts')}</li>
+                {/* Item 58 change 3 step 6 (behind DEPTH_B_LIVE): the level step's one line. */}
+                {DEPTH_B_LIVE ? <li data-testid="about-level-step">{t('ui.ai.levelStep')}</li> : null}
+                <li>{t('ui.settings.offline')}</li>
+                {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
+                {/* Queue item 35: the founder rule, for everyone, only while the switch is on (design 4.4) */}
+                {founderShown(content) ? <li data-testid="about-founder">{t('founder.about', { date: founderCloseDate(content, locale) })}</li> : null}
+              </ul>
+              <div class="set-buttons">
+                {/* Settings has no primary action (bug hunt 2026-10-01 #27): For parents is a secondary like its neighbours. */}
+                <Button kind="secondary" size="sm" icon={<ProfileIcon size={20} />} testid="parents" onClick={() => setDialog('parents')}>
+                  {t('ui.settings.parents')}
+                </Button>
+                <Button kind="secondary" size="sm" icon={<InfoIcon size={20} />} testid="odds-overview" onClick={() => setDialog('odds')}>
+                  {t('ui.settings.odds')}
+                </Button>
+                <Button kind="secondary" size="sm" testid="credits" onClick={() => setDialog('credits')}>
+                  {t('ui.settings.credits')}
+                </Button>
+              </div>
+            </Panel>
+          </div>
         </div>
       </div>
 
@@ -467,6 +475,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           }
         >
           <p>{t('ui.settings.resetBody2')}</p>
+          {founderOf(save.value, content) ? <p data-testid="reset-founder">{t('founder.reset.kept')}</p> : null}
           {services.board?.state.value.joined ? <p data-testid="reset-board">{t('ui.board.resetLeave')}</p> : null}
         </Modal>
       ) : null}

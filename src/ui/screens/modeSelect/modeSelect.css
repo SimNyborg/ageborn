@@ -1,335 +1,4 @@
-/* Mode select (A9 #3). */
-
-.modes {
-  /* UI-1 (UA-01): one row of cards that scrolls sideways, never 4 + 1, never a clipped body, so every
-     picker is on screen and tappable. The Modes panel replaces this screen in UI-2. */
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(250px, 1fr);
-  grid-template-columns: none;
-  gap: var(--ui-s3);
-  height: 100%;
-  min-height: 0;
-  /* room for the selected card's lift and ring */
-  padding-block: 4px 2px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior: contain;
-}
-
-.mode-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 3px solid var(--ui-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, var(--ui-panel-hi), var(--ui-panel) 40%, var(--ui-panel-lo));
-  box-shadow: var(--ui-shadow-drop), inset 0 2px 0 rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-  cursor: pointer;
-  animation: ui-enter 360ms var(--ui-ease-out) both;
-  /* the lift uses `translate`, which the entrance's `transform` keyframes do not hold down */
-  transition:
-    translate var(--ui-dur-small) var(--ui-ease-back),
-    box-shadow var(--ui-dur-small) var(--ui-ease-out);
-}
-.mode-card:nth-child(2) {
-  animation-delay: 60ms;
-}
-.mode-card:nth-child(3) {
-  animation-delay: 120ms;
-}
-.mode-card:nth-child(4) {
-  animation-delay: 180ms;
-}
-.mode-card:nth-child(5) {
-  animation-delay: 240ms;
-}
-/* The selected card (item 55, T-U5): the one gold on the screen, its ring and its primary; it rises a little. The
-   ring is drawn over the card's edge inside its ink border (over the stage too), so the row never shifts. */
-.mode-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: 17px;
-  box-shadow: inset 0 0 0 3px var(--ui-gold);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--ui-dur-small) var(--ui-ease-out);
-}
-.mode-card.is-selected {
-  cursor: default;
-  translate: 0 -3px;
-  box-shadow:
-    var(--ui-shadow-drop),
-    inset 0 2px 0 rgba(255, 255, 255, 0.1),
-    0 10px 26px rgba(255, 197, 61, 0.16);
-}
-.mode-card.is-selected::after {
-  opacity: 1;
-}
-.mode-card.is-locked {
-  cursor: default;
-}
-.mode-card__head {
-  position: relative;
-  flex: 0 0 auto;
-  min-height: 38%;
-  border-bottom: 3px solid var(--ui-ink);
-}
-.mode-card .ui-seg {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-.mode-card .ui-seg__opt {
-  justify-content: flex-start;
-}
-.mode-card__title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 8px;
-  z-index: 2;
-  padding: 0 10px;
-  color: var(--ui-text);
-  font: 400 clamp(20px, 3.6vh, 27px) / 1.05 var(--ui-font-display);
-  letter-spacing: 0.01em;
-  text-align: center;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 5px var(--ui-ink);
-  text-shadow: 0 3px 0 var(--ui-ink);
-}
-.mode-card.is-selected .mode-card__title {
-  color: var(--ui-gold-hi);
-}
-
-/* ---- The stage and its pictures (ModeArt.tsx) ---------------------------------------------- */
-/* The same dusk sky over a strip of lane on every card: no card has a colour of its own. */
-.mode-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  container: modestage / size;
-  background:
-    radial-gradient(85% 55% at 50% 96%, rgba(255, 208, 145, 0.16), transparent 72%),
-    linear-gradient(180deg, #303a4e 0%, #262e3e 56%, #1d232e 100%);
-}
-/* the lane: worn earth with a lit rim, in front of the sky and behind the picture */
-.mode-stage::after {
-  content: '';
-  position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: -24%;
-  height: 44%;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #5a4a36, #3a3024 55%, #2a231b);
-  box-shadow:
-    inset 0 3px 0 rgba(255, 226, 170, 0.18),
-    0 -2px 0 rgba(10, 8, 6, 0.4);
-}
-.mode-art {
-  position: absolute;
-  inset: 6% 6% 12%;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  animation: mode-art-in var(--ui-dur-medium) var(--ui-ease-out) both;
-}
-@keyframes mode-art-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-  }
-}
-.mode-art__base {
-  position: relative;
-  flex: none;
-  width: min(54cqw, 88cqh);
-  aspect-ratio: 1;
-  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
-}
-.mode-art__base .cos-base,
-.mode-art__base .cos-img {
-  width: 100%;
-  height: 100%;
-}
-/* the foe's base faces left: the mirror sits on the picture inside (as on Home's island) */
-.mode-art__base--foe > * {
-  transform: scaleX(-1);
-}
-.mode-art--bases {
-  justify-content: space-between;
-  inset: 4% -5% 11%;
-}
-/* a General's bust as a medal: the portrait's own plate in a round ink frame */
-.mode-art__medal {
-  position: relative;
-  flex: none;
-  width: min(60cqw, 82cqh);
-  aspect-ratio: 1;
-  border: 3px solid var(--ui-ink);
-  border-radius: 50%;
-  overflow: hidden;
-  background: #3a4458;
-  box-shadow:
-    0 4px 0 rgba(0, 0, 0, 0.4),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.14);
-}
-.mode-art__medal .ui-general {
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-  border-radius: 0;
-}
-.mode-art--general {
-  align-items: center;
-  inset: 5% 6% 18%;
-}
-.mode-art--conquest {
-  inset: 6% 4% 13%;
-  justify-content: flex-end;
-}
-.mode-art--conquest .mode-art__base {
-  width: min(66cqw, 96cqh);
-  margin-right: -6%;
-}
-.mode-art--conquest .mode-art__medal {
-  position: absolute;
-  left: 4%;
-  bottom: 2%;
-  width: min(42cqw, 58cqh);
-}
-.mode-art--skirmish {
-  align-items: center;
-  inset: 5% 4% 20%;
-}
-.mode-art--skirmish .mode-art__medal {
-  width: min(34cqw, 58cqh);
-}
-.mode-art--skirmish .mode-art__medal--1 {
-  z-index: 1;
-  width: min(42cqw, 72cqh);
-  margin: 0 -6%;
-}
-.mode-art--daily {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  inset: 4% 6% 10%;
-}
-.mode-art__pedestal {
-  position: absolute;
-  bottom: 0;
-  width: min(62cqw, 86cqh);
-  height: auto;
-}
-.mode-art__prize {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  margin-bottom: min(18cqw, 22cqh);
-  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
-  animation: ui-bob 3s ease-in-out infinite;
-}
-.mode-art__prize .ui-icon {
-  width: min(40cqw, 62cqh);
-  height: min(40cqw, 62cqh);
-}
-.mode-card.is-locked .mode-art {
-  filter: grayscale(0.9) brightness(0.7);
-}
-.mode-card__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  min-height: 0;
-  overflow: auto;
-}
-.mode-card__desc {
-  font-weight: 800;
-  font-size: 14px;
-}
-.mode-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 13px;
-}
-.mode-card__reward {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgba(10, 8, 26, 0.45);
-  font-weight: 900;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.mode-card__rewardLabel {
-  font-size: 12px;
-  letter-spacing: 0.01em;
-  color: var(--ui-gold-hi);
-}
-.mode-card__rewardItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  animation: ui-enter 240ms var(--ui-ease-out) both;
-}
-.mode-card__help {
-  color: var(--ui-muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-/* Today's modifier on slate (item 55, T-U5): gold is the choice's alone, and a modifier is a fact about the day. */
-.mode-card__mod {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  padding: 6px 10px;
-  border: 2px solid var(--ui-surface-3);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--ui-text-2);
-  font-size: 13px;
-}
-.mode-card__mod b {
-  color: var(--ui-text);
-  font-size: 15px;
-}
-.mode-card__foot {
-  padding: 8px 12px 12px;
-}
-.mode-card.is-locked .mode-card__body {
-  opacity: 0.6;
-}
-.mode-card__lock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  border: 3px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 14px;
-  font-weight: 900;
-  font-size: 14px;
-  color: var(--ui-muted);
-  text-align: center;
-}
-
-/* Skirmish setup */
+/* Skirmish setup (item 61: the mode cards are gone; Skirmish is the only setup screen, reached from Home). */
 .skirmish {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -424,138 +93,100 @@
   font-weight: 700;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .skirmish {
     grid-template-columns: 1fr;
   }
 }
+/* Item 61: the Skirmish setup is its own screen; on a phone in landscape the Generals and the options sit side by side
+   so the difficulty, the format and Standard levels are on screen without scrolling. */
 @container ui-root (max-height: 480px) {
-  .mode-card__body {
+  .skirmish {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 12px;
+  }
+  .skirmish__generals {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .skirmish__gen {
     gap: 6px;
-    padding: 6px 10px;
+    padding: 4px 2px;
   }
-  .mode-card__help {
-    display: none;
+  .skirmish__gen .ui-general {
+    width: 44px !important;
+    height: 44px !important;
   }
-  /* A phone in landscape: the picture as a small window beside the title, so Quick Battle's picker and its
-     opponent line fit. */
-  .mode-card__head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 0;
-    padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.03);
+  .skirmish__gen .ui-general svg {
+    width: 100%;
+    height: 100%;
   }
-  .mode-stage {
-    position: relative;
-    inset: auto;
-    flex: none;
-    width: 88px;
-    height: 48px;
-    border: 2px solid var(--ui-ink);
-    border-radius: 10px;
+  .skirmish__opts {
+    gap: 6px;
   }
-  .mode-card.is-selected .mode-stage {
-    border-color: var(--ui-gold);
-  }
-  .mode-card__title {
-    position: static;
-    padding: 0;
-    font-size: 19px;
-    text-align: left;
-    -webkit-text-stroke-width: 4px;
-    text-shadow: 0 2px 0 var(--ui-ink);
+  .skirmish__who {
+    font-size: 14px;
   }
 }
-/* A phone with the browser's bars showing (844 x 340, 800 x 360): a slimmer header leaves the pickers their room. */
-@container ui-root (max-height: 380px) {
-  .mode-card__head {
-    gap: 8px;
-    padding: 4px 8px;
-  }
-  .mode-stage {
-    width: 76px;
-    height: 40px;
-  }
-  .mode-card__title {
-    font-size: 18px;
-  }
-}
-
-/* Daily difficulty (A15.7): one row of three */
-.mode-card__diff {
-  width: 100%;
-}
-.mode-card .mode-card__diff .ui-seg {
-  flex-direction: row;
+/* The pickers fill the options column (item 61 review): every segment shares the width, at least 48 px, so Easy and
+   Hard are as easy to hit as Legendary. The label stays on the left while the five fit; below that it goes above. */
+.skirmish__row {
   flex-wrap: nowrap;
-  padding: 2px;
-  gap: 2px;
 }
-.mode-card .mode-card__diff .ui-seg__opt {
-  flex: 1 1 0;
-  justify-content: center;
+.skirmish__label {
+  flex: none;
+  min-width: 76px;
+}
+.skirmish-diff,
+.skirmish__row > .ui-seg {
+  flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
-  padding-inline: 2px;
-  font-size: 12px;
 }
-@container ui-root (max-height: 480px) {
-  .mode-card__desc {
-    font-size: 12px;
-  }
-  .mode-card__mod span {
-    display: none;
-  }
-  .mode-card__reward {
-    padding: 3px 8px;
-    font-size: 13px;
-    gap: 4px 8px;
-  }
-  .mode-card__rewardLabel {
-    display: none;
-  }
-}
-
-/* Quick Battle and Skirmish difficulty (owner feedback 2026-09-28): five steps, wrapping 3 + 2. */
-.mode-card .mode-card__diff [data-testid='quick-difficulty'].ui-seg,
-.mode-card .mode-card__diff .ui-seg[data-testid='quick-difficulty'] {
-  flex-wrap: wrap;
-}
-.mode-card .mode-card__diff [data-testid='quick-difficulty'] .ui-seg__opt {
-  flex: 1 1 30%;
-  min-height: 44px;
-  font-size: 13px;
-}
-/* The ladder format picker: one row of three, so it fits a 340 px tall phone. */
-.mode-card .ui-seg[data-testid='ladder-format'] {
+.skirmish .ui-seg {
+  display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
 }
-.mode-card .ui-seg[data-testid='ladder-format'] .ui-seg__opt {
+.skirmish .ui-seg__opt {
   flex: 1 1 0;
   justify-content: center;
-  min-width: 0;
+  min-width: 48px;
   padding-inline: 4px;
-  white-space: normal;
-  line-height: 1.1;
   text-align: center;
 }
-.skirmish__row--diff {
-  flex-wrap: wrap;
+@container ui-root (max-width: 700px) {
+  .skirmish__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .skirmish-diff,
+  .skirmish__row > .ui-seg {
+    width: 100%;
+  }
 }
-.skirmish__row--diff .mode-card__diff {
-  flex: 1 1 320px;
+/* A desktop: the medium size, so the setup reads as a page of its own, not a phone layout stretched out. */
+@container ui-root (min-height: 481px) {
+  .skirmish .ui-seg--sm .ui-seg__opt {
+    min-height: 52px;
+    font-size: 15px;
+  }
+  .skirmish__label {
+    min-width: 96px;
+    font-size: 17px;
+  }
 }
-.skirmish__row--diff .ui-seg {
-  flex-wrap: wrap;
-}
-
-/* Desktop: all five battle cards fit side by side instead of the last one being cut at the edge
-   (review fix); phones keep the sideways scroll. */
-@media (min-width: 1180px) {
-  .modes {
-    grid-auto-columns: minmax(212px, 1fr);
+/* The smallest phones (667 x 375): the labels sit above the pickers, so the column is tighter here, which brings the
+   top of the Standard levels toggle above the action bar as a sign that the column scrolls (item 61 P2 review r2,
+   nit 1). Every picker keeps its 44 px options. */
+@container ui-root (max-width: 700px) and (max-height: 480px) {
+  .skirmish__opts {
+    gap: 3px;
+  }
+  .skirmish__row {
+    gap: 2px;
+  }
+  .skirmish__note {
+    padding-block: 3px;
   }
 }

@@ -10,7 +10,7 @@ far hand.
 high-kneed parade march in time with the music."
 
 Animation (ANIM_SPEC G1 march, appendix B for an instrument support: aimed blast, baton flourish):
-  idle      taps the baton in the air keeping time, the plume bobs, blink
+  idle      moves.idle_v3 (item 57 C4): beats time with the baton, two beats a breath, the plume bobbing behind
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), a strut with high
             knees, the baton swinging, the cornet held at his chest
   attack    CORNET BLAST: raises the cornet to his lips, leans back with puffed cheeks (the held
@@ -18,8 +18,9 @@ Animation (ANIM_SPEC G1 march, appendix B for an instrument support: aimed blast
             rings at the bell, he rocks forward
   attack_b  BATON FLOURISH: whips the baton up and over and points it at the foe like a sword; the
             note flies off the baton tip (rings)
-  hit       light: the head snaps back, the tall cap tips
-  die       D1 fling and spin: the cap pops off, the cornet flies, X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the tall cap tips, the baton flicks up
+  die       heavy.m timing with his own poses (C1, C10): affronted, he puffs up; his knees go, he kneels a beat,
+            then topples forward onto his round belly, bounces once on it and lies face down, the cap rolled off
 
 Detail standard (art round W3, Track INDUSTRIAL): the frogging laid round the chest as cream cords with knotted ends,
 the frock coat's team-dark back seams, yoke and skirt pleats, a vent down the coattail, team-dark creases at the
@@ -33,6 +34,7 @@ strip from the coat's skirt.
 import math
 
 from ageborn_art import aimed as AIMED
+from ageborn_art import biped_v2 as K2
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
@@ -177,6 +179,7 @@ def build(rig):
     H.pin_head(rig, (3.67, 48.41), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _coat_detail(rig):
@@ -202,6 +205,16 @@ def _coat_detail(rig):
              team=False, fill=DENIM_DK)
     shin = Geo().capsule((0.5, ly, KI.V3_KNEE_Z), (1.0, ly, KI.V3_ANKLE_Z + 0.6), 3.9, 3.3)
     IW.seam(rig, "shin_r", F.Face(rig, "shin_r", [shin]), [(1.4, 11.6), (1.9, 8.2)], fill=DENIM_DK, w=0.6)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the long-
+    service medal pinned at the near breast by the shoulder, where his arms and his tool never cover it, beside the
+    frogging; the goggles on the tall cap beside its plume; the ace's scarf knotted at the near side of the collar,
+    so its ends stream back over his shoulder."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 7.5, 4, "medal", team=True)
+    rig.mark_spot("crest", "hat", (2.0, -2.0, 66.0), 14.5, 7, "goggles")
+    rig.mark_spot_at("motion", "arm_r", -3.0, 38.0, 18.0, 10, "scarf", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -267,12 +280,14 @@ STANCE = merge(arms(-60.0, 60.0, -50.0, 20.0, lean=-4.0, w=90.0, wl=60.0), {"tor
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): he keeps time with the baton, a beat on each half of the breath (keys 1 and 3) and a
+    # small one on the second breath's turn (key 5), the head nodding with it and the plume bobbing a beat behind
     beat = [0.0, 1.0, 0.0, 1.0, 0.0, 0.5][f]
 
     def extra(ctx):
         return merge(arms(-60.0, 60.0, -50.0 + 20 * beat, 20.0 + 40 * beat, lean=-4.0, w=90.0, wl=60.0 + 30 * beat),
                      {"head": {"r": 3 * beat}, "plume": {"r": 4 * ctx["lag"]}})
-    return M.idle_v2(f, {"torso": {"r": -4.0}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, {"torso": {"r": -4.0}}, extra=extra, face_blink=F.expr("blink"), blink=4)
 
 
 SPEED = 81.25
@@ -419,45 +434,47 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): knocked back, the tall cap tips, the baton flicks up
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_l": {"r": 40 * a}, "fore_l": {"r": 20 * a},
-                "hat": {"z": 3.0 * max(a, 0), "r": 14 * a}, "brow": {"z": 1.6 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return {"arm_l": {"r": 30 * a}, "fore_l": {"r": 16 * a}, "hat": {"z": 3.0 * max(a, 0), "r": 14 * a}}
+    return KI.ground_feet(RIG, K2.hit_v2(k, STANCE, extra=recoil, arms=False), LEGS, keep_lift=4.0)
 
 
-CORNET_PATH = [None, (6, 20, 60), (10, 34, 170), (14, 38, 300), (18, 28, 420), (21, 12, 520),
-               (23, -2, 590), (24, -8, 612), (24, -8, 612), (24, -8, 612)]
+# die (C1, C10): the round Bandmaster goes down like a dropped drum, on the heavy.m timing (unused by the other
+# Industrial troops; its held kneel and slow settle fit his weight) with his own biped poses. Struck, he puffs up,
+# affronted (held); his knees go and he kneels a beat (held), then topples forward onto his round belly (the contact,
+# squash and dust), bounces once on it, and his head drops; he lies face down with the cornet still in his hand,
+# the cap tipped off over his brow and rolled forward.
+DIE_NAME = "heavy.m"
+DIE_CZ = 30.0
+#        struck  knees  KNEEL  tip    BELLY  bounce head  lies
+D_R = [6.0, -4.0, -18.0, -48.0, -78.0, -72.0, -80.0, -79.0]   # at most 30 degrees a step (the table's turn)
+D_X = [-1.0, 0.0, 1.0, 5.0, 10.0, 10.5, 11.0, 11.0]
+D_Z = [0.0, -2.0, -6.5, -12.0, -16.0, -12.5, -16.0, -16.0]
+D_Q = [0.06, 0.0, -0.04, 0.02, -0.14, 0.06, -0.05, -0.02]
+D_KN = [0.0, 0.45, 1.0, 1.0, 0.5, 0.4, 0.3, 0.3]
+D_FL = [0.2, 0.5, 0.3, 0.9, 0.3, 0.6, 0.2, 0.0]
+DIE_PATH = [dict(r=r, rx=0.0, rz=0.0) for r in D_R]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.5, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
+    kn, fl = D_KN[k], D_FL[k]
+    tip = [0.0, 0.1, 0.2, 0.5, 1.0, 1.0, 1.0, 1.0][k]
+    pose = merge(STANCE, M.body_about((0, 0, DIE_CZ), x=D_X[k], z=D_Z[k], r=D_R[k], q=D_Q[k]), {
+        "thigh_r": {"r": 30 * kn}, "shin_r": {"r": -100 * kn}, "thigh_l": {"r": 22 * kn}, "shin_l": {"r": -96 * kn},
+        "foot_r": {"r": 20 * kn}, "foot_l": {"r": 20 * kn},
+        "torso": {"r": -4 + 6 * (1 if k == 0 else 0)}, "head": {"r": [8, 2, 0, -6, 10, 4, 16, 14][k]},
+        "arm_r": {"r": 50 * fl}, "arm_l": {"r": 70 * fl + 20 * tip}, "fore_l": {"r": 20 * fl},
+        "hat": {"r": -26 * tip, "x": 2.5 * tip, "z": -1.5 * tip},
     })
-    hp = KI.hat_pop(land=58.0, back=60.0)[k]
-    if hp is not None:
-        x, z, r = hp
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    cp = CORNET_PATH[k]
-    if cp is not None:
-        x, z, r = cp
-        pose["cornet"] = {"hide": True}
-        pose["cornet_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    return merge(pose, merge(F.expr("squeeze", "o"), {"brow": {"z": 2.4}}) if k == 0 else
+                 merge(F.expr("o"), {"brow": {"z": 2.0}}) if k < 4 else F.expr("x", "tongue"))
+
+
+def _die_clip():
+    ov = {4: [M.ground_dust(D_X[4] + 22.0, size_lu=9, seed=173, puffs=3, spread=1.2, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=D_X[4] + 22.0,
+                      path=DIE_PATH, overlays=ov, seq=M.HEAVY_SEQ)
 
 
 def clips():
@@ -470,13 +487,12 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    out = M.check_variants(M.check_contract(cl))
+    out = M.check_variants(M.check_contract_v2(cl))
     return out + aimed_a + aimed_b

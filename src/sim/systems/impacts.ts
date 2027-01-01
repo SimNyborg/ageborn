@@ -20,16 +20,25 @@ import { isUnder } from '../sig2bRules';
 import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
+import { pathBraced, pathKbImmune, pathKbResist, pierceImpact, pierceTarget, tarSnareFor } from '../paths';
 import { applyBurn } from './burn';
 import { sig3aImpact } from './delayedImpact';
 import { breakFocus } from './focus';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit, rangeOf } from './targeting';
 import { dropShell } from './testudo';
+import { cutDropped, cutsFirst, cutSpoil, drawCaught } from './draw';
 
 export function impactSystem(ctx: Ctx): void {
   const list = ctx.impacts;
-  for (let i = 0; i < list.length; i += 1) resolveImpact(ctx, list[i] as Impact);
+  // The First Cut (item 15 4.2 rule 2): the cuts resolve before every other impact of the tick (no change without one).
+  if (ctx.rules.sig3.draw) cutsFirst(list);
+  for (let i = 0; i < list.length; i += 1) {
+    const imp = list[i] as Impact;
+    // A swing a cut spoiled this tick, before its impact resolved, is lost.
+    if (cutDropped(imp)) continue;
+    resolveImpact(ctx, imp);
+  }
   list.length = 0;
   applyKnocks(ctx);
 }
@@ -201,6 +210,9 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   }
   const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
+  // The First Cut (item 15 4.2 rules 3 and 4): a melee hit on a ready troop spends its cut; a cut spoils its target.
+  if (t.draw !== undefined) drawCaught(ctx, imp, t);
+  if (primary && imp.draw === true) cutSpoil(ctx, ctx.impacts, t);
   // Lead (queue item 28): the strike landed (the view's impact beat).
   if (primary && imp.strikeBp !== undefined && !t.fort) emit(ctx, { e: 'struck', side: imp.side, id: imp.sourceId, targetId: t.id, x: t.x });
   // A shield stopped part of the shot (A18.17.4): the glance for the view.
@@ -208,6 +220,8 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   // A power's statuses land after its damage (fields, A2.9.7), on survivors only; a trap's likewise (A16.14.3).
   if (imp.powerStatuses && t.hp > 0) for (const st of imp.powerStatuses) applyPowerStatus(ctx, t, st);
   if (imp.trapStatuses && t.hp > 0) for (const st of imp.trapStatuses) applyStatus(ctx, t, st, imp.sourceId);
+  // Turret paths and War Council III (queue item 12 prototype): Tar Shot snares, Fire Arrows burn, Pierce follows on.
+  if (imp.path && !t.fort) pathAfterHit(ctx, imp, t, dmg, primary);
   const a = imp.atk;
   if (withOnHit && a && a.onHit.length > 0 && t.hp > 0) {
     // Burn (A18.17.17) burns for a share of this hit's damage.
@@ -220,7 +234,7 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   // Forts ignore knockback, pulls and drags (A16.14.2).
   if (t.fort) return;
   // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
-  if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
+  if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE && !(t.fx?.path && pathBraced(t))) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
   // Shove (A18.17.3): the primary is staggered (its windup spoiled) and slides back by the shove's knockback, never out
   // of the shover's reach; size, Brace and air resist the push in `applyKnock` (A2.7), never the spoil.
   if (primary && imp.shove) ctx.knocks.push({ id: t.id, dp: -shovePush(ctx, imp, t, tr), drag: false, spoil: true });
@@ -255,6 +269,21 @@ function wedgeHit(ctx: Ctx, imp: Impact, t: UnitRt): void {
   // Lead (queue item 28): a strike is for its primary only.
   if (second.strikeBp !== undefined) delete second.strikeBp;
   hitUnit(ctx, second, best, true);
+}
+
+/** Turret paths and War Council III after a hit on a troop (queue item 12 prototype; `paths.ts`). */
+function pathAfterHit(ctx: Ctx, imp: Impact, t: UnitRt, dmg: number, primary: boolean): void {
+  const sp = imp.path;
+  if (!sp) return;
+  if (t.hp > 0 && sp.snare) {
+    const st = tarSnareFor(imp, unitRules(ctx, t));
+    if (st) applyStatus(ctx, t, st, imp.sourceId);
+  }
+  if (t.hp > 0 && sp.burn) applyBurn(ctx, t, sp.burn, imp, dmg);
+  if (primary && sp.pierceBp > 0) {
+    const e = pierceTarget(ctx, imp, t, (x) => hittable(ctx, imp, x));
+    if (e) hitUnit(ctx, pierceImpact(imp, e), e, true);
+  }
 }
 
 /**
@@ -302,7 +331,10 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   if (!u || !alive(u) || isLeaping(u) || u.fort || isUnder(u)) return;
   const r = unitRules(ctx, u);
   // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7); a Square braces (A18.17.5).
-  const resist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;
+  const formResist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;
+  // Phalanx and Juggernaut (queue item 12 prototype): full resist; Juggernaut is not dragged either.
+  if (u.fx?.path && k.drag && pathKbImmune(u)) return;
+  const resist = u.fx?.path ? pathKbResist(u, formResist) : formResist;
   let dp = Math.trunc((k.dp * (BP - resist)) / BP);
   if (dp === 0) {
     stagger(ctx, u, k);
@@ -329,6 +361,7 @@ function applyKnock(ctx: Ctx, k: Knock): void {
     if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
+    if (a.cutSwing) a.cutSwing = false;
   }
   // Focus (A18.17.17): a knockback, pull or drag ends the attacker's runs of hits.
   breakFocus(u.attacks);
@@ -345,7 +378,8 @@ function applyKnock(ctx: Ctx, k: Knock): void {
  */
 function stagger(ctx: Ctx, u: UnitRt, k: Knock): void {
   if (!k.spoil) return;
-  const spoiled = windupPending(u);
+  // The First Cut: a swing the cut dropped this tick counts as spoiled although no windup is pending any more.
+  const spoiled = windupPending(u) || k.cutDropped === true;
   cancelWindups(u);
   emit(ctx, spoiled ? { e: 'knockback', id: u.id, fromX: u.x, toX: u.x, spoiled: true } : { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
 }

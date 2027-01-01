@@ -113,8 +113,8 @@ export interface SigCard {
    * that blows later (`AttackDef.fuse`); it duds if the planter is stopped first.
    */
   fuse: boolean;
-  /** Dive: its `dive` ability (shape, half width in milli-lu, telegraph in ticks), or null. */
-  dive: { shape: DiveShape; half: number; telegraphTicks: number } | null;
+  /** Dive: its `dive` ability (shape, half width and search reach in milli-lu, telegraph in ticks), or null. */
+  dive: { shape: DiveShape; half: number; search: number; telegraphTicks: number } | null;
   /** Hardlight Cover (`cover.hardlight`): an enemy EMP switch turns it off for a while. */
   hardlight: boolean;
   /** The EMP switch (`emp.hardlightOffMs`): its pulse radius (milli-lu) and how long a wall stays off (ticks), or null. */
@@ -131,6 +131,11 @@ export interface SigCard {
   timeStop: boolean;
   /** The pulse status (`timeStop.statuses`): its radius (milli-lu), the mark's duration (ticks) and size (bp), or null. */
   pulse: { radius: number; markTicks: number; markBp: number } | null;
+  /**
+   * The First Cut (the Samurai Age, `item15-samurai-age.md` 4.8; `firstCut.ts`): the card has the `draw` ability, so its
+   * first swing on a fresh foe is a cut while it is ready (`Observation.units[].ready`).
+   */
+  draw: boolean;
 }
 
 /** Siege range (A18.17.3): range 560-600 with a minimum range of 150; live content has no first attack this long. */
@@ -223,6 +228,11 @@ export interface UnitCard {
   size: UnitDef['size'];
   /** The card's signature facts, or null for a card without any drop field (every card of live content). */
   sig: SigCard | null;
+  /**
+   * A Common card (its rarity, public on the card detail). Set only where the First Cut is in play
+   * (`CardBook.drawActive`), for the bait pick (`firstCut.ts` `cutBaitSlot`); absent on every other content.
+   */
+  common?: true;
 }
 
 /** A Fort card as a bot knows it (A16.14.4; card detail numbers). */
@@ -283,6 +293,11 @@ export interface PowerInfo {
   aiValueBp: number;
   /** A drop's summoned card value, whole gold (card cost × count); 0 for other kinds. */
   dropValue: number;
+  /**
+   * A drop of a Draw troop's plain value (value × count), for the `first-cut-off` rule; set only on such a drop (the
+   * Samurai Age's Reed Beds), absent everywhere else.
+   */
+  plainDropValue?: number;
 }
 
 export interface CardBook {
@@ -320,6 +335,11 @@ export interface CardBook {
    * rule (`sig3.ts`) sleeps there.
    */
   sig3Active: boolean;
+  /**
+   * The Samurai Age's First Cut is in play (item 15 4.8, `firstCut.ts`): a card has the `draw` ability. False on every
+   * content without the age, so its rules sleep there.
+   */
+  drawActive: boolean;
   /** The formation table (`economy.formation.links`, A18.17.5), or null (live content). */
   links: FormationLinkRules | null;
   /** Drop 2's Spotting (A18.17.17, `economy.spotting`): the reach beyond range at a marked enemy, milli-lu; null = none. */
@@ -482,6 +502,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
   let deathBlast = false;
   let timeStop = false;
   let pulse: SigCard['pulse'] = null;
+  let draw = false;
   for (const ab of u.abilities) {
     switch (ab.kind) {
       case 'raider':
@@ -515,7 +536,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         rampage = true;
         break;
       case 'dive':
-        dive = { shape: ab.shape, half: ab.halfLu * MILLI, telegraphTicks: msToTicks(ab.telegraphMs) };
+        dive = { shape: ab.shape, half: ab.halfLu * MILLI, search: ab.searchLu * MILLI, telegraphTicks: msToTicks(ab.telegraphMs) };
         break;
       case 'emp':
         if ((ab.hardlightOffMs ?? 0) > 0) empSwitch = { radius: ab.radius * MILLI, offTicks: msToTicks(ab.hardlightOffMs ?? 0) };
@@ -525,6 +546,9 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         break;
       case 'onDeathExplode':
         deathBlast = true;
+        break;
+      case 'draw':
+        draw = true;
         break;
       case 'timeStop': {
         if (ab.freezeMs > 0) timeStop = true;
@@ -555,7 +579,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
   const fuse = u.attacks.some((x) => x.fuse !== undefined);
   const primed = u.signature?.primed === true;
   const drop3 = fuse || dive !== null || hardlight || empSwitch !== null || healTags !== null || pulse !== null || primed;
-  return drop1 || drop2 || drop3
+  return drop1 || drop2 || drop3 || draw
     ? {
         raider,
         plunder,
@@ -588,6 +612,7 @@ export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigC
         primed,
         timeStop,
         pulse,
+        draw,
       }
     : null;
 }
@@ -686,6 +711,7 @@ export function cardBook(content: CompiledContent): CardBook {
   const units: Record<CardId, UnitCard> = {};
   let sigActive = false;
   let sig3Active = false;
+  let drawActive = false;
   // Drop 2's Spotting (A18.17.17): the statuses that mark an enemy for Long range and siege range shots.
   const spotMarks: readonly StatusKind[] = e.spotting?.marks ?? [];
   for (const id of Object.keys(content.units).sort()) {
@@ -698,6 +724,7 @@ export function cardBook(content: CompiledContent): CardBook {
     const sig = sigCard(u, spotMarks);
     if (sig) sigActive = true;
     if (sig && (sig.fuse || sig.dive !== null || sig.hardlight || sig.empSwitch !== null || sig.healTags !== null || sig.pulse !== null || sig.primed)) sig3Active = true;
+    if (sig?.draw === true) drawActive = true;
     const diver = u.abilities.some((a) => a.kind === 'pounce');
     const follower = u.abilities.some((a) => a.kind === 'followSupport');
     const cry = u.abilities.find((a) => a.kind === 'periodicShieldAura');
@@ -787,10 +814,20 @@ export function cardBook(content: CompiledContent): CardBook {
     const p = content.powers[id];
     if (!p) continue;
     const info = powerInfo(p);
-    if (p.effect.kind === 'paradrop') info.dropValue = (units[p.effect.card]?.value ?? 0) * p.effect.count;
+    if (p.effect.kind === 'paradrop') {
+      const card = p.effect.card;
+      const value = (units[card]?.value ?? 0) * p.effect.count;
+      // A Draw troop lands ready, so its first swing is a cut (item 15 4.8; the orchestrator's ruling 3 on push 35's
+      // review): value × count × the cut's multBp / BP. Only the Samurai Age has the `draw` ability.
+      const draw = content.units[card]?.abilities?.find((ab) => ab.kind === 'draw');
+      info.dropValue = draw?.kind === 'draw' ? Math.trunc((value * draw.multBp) / BP) : value;
+      if (draw?.kind === 'draw') info.plainDropValue = value;
+    }
     infos[id] = info;
   }
 
+  // The First Cut's bait pick (item 15 4.8) reads a card's rarity, only where the age is in play.
+  if (drawActive) for (const id of Object.keys(units)) if (content.units[id]?.rarity === 'common') (units[id] as UnitCard).common = true;
   const links: FormationLinkRules | null = e.formation?.links ?? null;
   const book: CardBook = {
     content,
@@ -805,6 +842,7 @@ export function cardBook(content: CompiledContent): CardBook {
     sigActive: sigActive || links !== null,
     sig2Active: e.spotting !== undefined || e.burn !== undefined || links?.firingLine !== undefined || links?.square !== undefined,
     sig3Active,
+    drawActive,
     links,
     spotting: e.spotting ? { extra: e.spotting.extraLu * MILLI } : null,
     econ: {

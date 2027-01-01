@@ -12,18 +12,22 @@ in the attack he plucks his arrows from a sheaf stuck in the ground in front of 
 loose it high into the sky, and to jog along with the bow carried low."
 
 Animation (ANIM_SPEC G1, appendix B for a bow: high-arc full draw, kneeling shot):
-  idle      leans on the great bow and tests the string with a thumb, blink
+  idle      moves.idle_v3 (item 57 C4): squints down the spare arrow's shaft, then tests the great bow's string
+            with a thumb and lets it twang
   walk      walk v3 bounce jog at ground speed (card 60 x 1.25 = 75 lu/s): the bow carried low and
             tipped forward, the spare arrow in the pumping hand, the hat feather late
   attack    HIGH ARC: bends and plucks an arrow from the sheaf in the ground, nocks it, leans far back
             into a full draw aimed high at the sky (the held extreme; a hold loop with a draw quiver
             while the sim wind-up lasts), the big string snaps (twang rings), the great bow kicks
   attack_b  KNEEL AND LOOSE: drops to one knee and looses on a lower arc
-  hit       light: the head snaps back, the hat brim flips up
-  die       D1 fling and spin: the hat flies, X eyes and tongue
+  hit       moves.hit_v2 light (C3): knocked back, the hat brim flips up
+  die       deaths_v3 "d3.sag" (C1, C10): slides down his great bow onto his seat, then folds forward over his
+            knees as the bow tips over ahead, the hat slipping over his eyes
 """
 import math
 
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
@@ -251,6 +255,15 @@ def build(rig):
     H.apply_build(rig, BUILD)
     H.pin_head(rig, (2.61, 47.1))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a favour round
+    the sleeve of his bow arm, the bear paw on the crown of his hat and the mantling from its back brim."""
+    rig.mark_spot_at("token", "arm_r", -3.0, 36.0, 8.5, 4, "favour", team=True)
+    rig.mark_spot("crest", "hat", (5.0, -2.0, 67.0), 16.0, 7, "crest")
+    rig.mark_spot_at("motion", "hat", -9.0, 58.0, 22.0, 10, "mantling", team=True, turn=-50, surface=False)
 
 
 def _damage_spots(rig):
@@ -304,20 +317,20 @@ def spare(show=True, r=0.0):
 
 
 def _idle(f):
-    # breathing; on 2-4 he lifts the spare arrow up to his eye and squints down the shaft
-    look = [0.0, 0.3, 1.0, 1.0, 0.4, 0.0][f]
+    # item 57 C4 (moves.idle_v3): on the first breath he lifts the spare arrow to his eye and squints down the shaft
+    # (keys 1-2), lowers it (3); on the second he tests the great bow's string with a thumb (key 4: a tug, the bow
+    # hand checks the bow) and lets it go (5)
+    look = [0.0, 0.7, 1.0, 0.35, 0.0, 0.0][f]
+    tug = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(B.arm("l", -78 + 88 * look, -62 + 150 * look), {
-            "arm_r": {"r": 2 * ctx["lag"]}, "hand_r": {"r": -3 * ctx["lag"]},
-            "head": {"r": -4 * look}, "arrow_hand": {"r": 70 * look},
-            "brow": {"z": -0.6 * look}})
+        return merge(B.arm("l", -78 + 88 * look + 30 * tug, -62 + 150 * look + 40 * tug), {
+            "arm_r": {"r": 2 * ctx["lag"] - 4 * tug}, "hand_r": {"r": -3 * ctx["lag"] + 5 * tug},
+            "head": {"r": -4 * look - 3 * tug}, "arrow_hand": {"r": 70 * look},
+            "brow": {"z": -0.6 * look + 0.5 * tug}, "feather": {"r": 4 * ctx["sh"]}}, strings(4 if f == 5 else 0))
     base = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l")}
-    pose = M.idle_v2(f, merge(base, spare(), {"sheaf": {"show": True}}), frames=6, extra=extra, blink=5,
+    return M.idle_v3(f, merge(base, spare(), {"sheaf": {"show": True}}), extra=extra, blink=0,
                      face_blink=F.expr("blink"))
-    if f in (2, 3):
-        pose = merge(pose, {"lids": {"show": True}}) if False else pose
-    return pose
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 60 x 1.25 = 75 lu/s), 8 x 77 ms -------------
@@ -440,47 +453,50 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the hat brim flips up, the great bow rocks in his hand
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-                "arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a},
-                "arm_l": {"r": 30 * a}, "fore_l": {"r": 20 * a},
-                "brow": {"z": 1.6 * max(a, 0)}, "hat": {"r": 10 * a}}
-    return M.hit_light(k, merge(STANCE, spare()), recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        # the arms are his own (arms=False): the spare-arrow hand flies back, clear of the string, so the recoil
+        # never reads as a draw
+        return {"arm_r": {"r": 16 * a}, "hand_r": {"r": 12 * a}, "arm_l": {"r": -14 * a}, "fore_l": {"r": -10 * a},
+                "hat": {"r": 10 * a}, "feather": {"r": -12 * a}}
+    return K2.hit_v2(k, merge(STANCE, spare()), extra=recoil, arms=False, face_hurt=F.expr("squeeze", "grit"))
+
+
+# die (C1, C10): deaths_v3 "d3.sag", the archer who leans on his great bow: the knees go and he slides down it onto his
+# seat, the bow still upright in his fist, bounces, then folds forward over his knees and the bow tips over ahead;
+# the hat slips down over his eyes
+DIE_NAME = "d3.sag"
+DIE_CZ = 28.0
+#          struck slide  slide  sat   bounce fold  down  still
+D_BOW_A = [-45.0, -45.0, -45.0, -45.0, -45.0, -45.0, -45.0, -45.0]   # the bow arm's swing (body space)
+D_BOW_W = [48.0, 42.0, 34.0, 26.0, 28.0, 24.0, 38.0, 42.0]       # the bow hand: the bow upright, then tipping ahead
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "hand_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if k >= 1:
-        pose["hat"] = {"hide": True}
-        x, z, r = [(0, 0, 0), (-8, 12, 60), (-16, 22, 150), (-24, 18, 240), (-30, 0, 320), (-34, -40, 350),
-                   (-35, -52, 360), (-35, -54, 360), (-35, -54, 360), (-35, -54, 360)][k]
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("yell"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        return merge(bow(D_BOW_A[kk], -12.0, D_BOW_W[kk]), spare(show=kk < 3), {
+            "hat": {"r": -14.0 if kk >= 5 else 6 * ctx["flail"], "z": -2.0 if kk >= 5 else 0.0},
+            "feather": {"r": 20 * ctx["flail"]}, "hem": {"r": -8 * ctx["sit"]}})
+    base = {j: v for j, v in STANCE.items() if j not in ("arm_r", "fore_r", "hand_r")}
+    return D3.biped(k, DIE_NAME, base, HEIGHT_LU, extra=extra, center_z=DIE_CZ, skip=("arm_r", "fore_r"),
+                    face=lambda kk, c: (F.expr("squeeze", "yell") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.8}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=7.5, seed=97, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=799, attack_impact_at=0.5419))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=799, attack_impact_at=0.5419))

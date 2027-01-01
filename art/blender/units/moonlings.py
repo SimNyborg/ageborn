@@ -11,14 +11,18 @@ pellet."
 
 Animation (ANIM_SPEC G1 bouncy jog at card 65 x 1.25 = 81.25 lu/s, appendix B throwers/spitters; the sim fires
 every 1.0 s):
-  idle      bobs on its feet, the antennae wobble, looks around, a blink
+  idle      moves.idle_v3 (item 57 C4): two bouncy breaths, the antennae a beat late; looks round on the second
   walk      walk v3 bouncy waddle: a big bob, a side sway, the arms flapping, the antennae trailing
   attack    HOP SPIT: squats, puffs its cheeks (the held extreme), hops up leaning forward and spits a pellet
             from the mouth (a mint flash), lands
   attack_b  LEAN-BACK SPIT: leans far back with the head tipped up and the cheeks puffed (the held extreme),
             then snaps forward from the hips and spits low
-  hit       light: the head snaps back, eyes squeezed, the antennae whip
-  die       D1 fling and spin, X eyes and the tongue out
+  hit       moves.hit_v2 light (C3): knocked back and down, eyes squeezed, the antennae whip
+  die       D3 v2 "wobble" (C9): dazed, it wobbles away and back, arms flapping, and sits down hard; spiral eyes
+            and the tongue out
+  hop_back  (signatures drop 3, Backstep; a pose sheet) A STARTLED HOP BACK: it squats with its eyes gone wide, springs
+            off both feet with the little arms flung up, tucks its knees under the round belly (the antennae whip a
+            beat late), reaches down and lands in a squat, cheeks puffed and ready to spit again
 
 W4 (the detail standard): the moon head as stone with more craters and their lit rims, the team suit's seams
 (team-dark), a buckle on the belt, the air pack's bands, the pads' ridges, the legs' creases, team shin bands and boot
@@ -35,6 +39,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_cosmic_wave as CW
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as KM
+from ageborn_art import biped_v2 as K2
 from ageborn_art import moves as M
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge
@@ -119,6 +124,7 @@ def build(rig):
     _detail(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
     return face
 
 
@@ -162,6 +168,15 @@ def _detail(rig):
         FW.band(rig, f"foot_{s}", (2.8, y, 2.4), (4.4, 4.7, 2.5), 2.9, 3.0, 3.6, fill=FW.LINE_ON_VIOLET, taper=(1.02, 0.84))
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back plate of the cuirass, below the shoulder, the crystal shards growing from the crown of the helmet,
+    swept back, the crystal chimes hanging from the back of the helmet, all on the lead moonling"""
+    rig.mark_spot_at("token", "torso", -10.4, 30.3, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (4.0, -2.0, 60.6), 17.5, 7, "shards")
+    rig.mark_spot_at("motion", "head", -6.5, 41.6, 19.0, 10, "chimes", turn=-30, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, beast: scuffs, a torn suit, no blood; a breath puff when tired): the
     near team pad, the team hips, the moon head behind the eyes, the air pack; breath at the mouth. (r31b: the team
@@ -183,9 +198,11 @@ STANCE = merge(arms((-75, -50), (-100, -70)), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two bouncy breaths, the arms a beat late; on the second it turns its big head to
+    # look round (keys 3-5)
     def extra(ctx):
-        return {"head": {"rz": [0, 8, 14, 8, 0, -6][f]}, "arm_r": {"r": 4 * ctx["lag"]}, "arm_l": {"r": -4 * ctx["lag"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.8, chest=0.04, extra=extra, blink=4, face_blink=FC.expr("blink"))
+        return {"head": {"rz": [0, 0, 0, 8, 14, 6][f]}, "arm_r": {"r": 4 * ctx["lag"]}, "arm_l": {"r": -4 * ctx["lag"]}}
+    pose = M.idle_v3(f, STANCE, bob=1.8, chest=0.04, extra=extra, blink=1, face_blink=FC.expr("blink"))
     return KI.ground_feet(RIG, pose, LEGS)
 
 
@@ -275,22 +292,63 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the little arms thrown up
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 12 * a}, "arm_r": {"r": 30 * max(a, 0)}, "arm_l": {"r": 24 * max(a, 0)},
-                "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=FC.expr("squeeze", "grit"), face_back=FC.expr("o") if k == 2 else None)
+        return {"arm_r": {"r": 30 * max(a, 0)}, "arm_l": {"r": 24 * max(a, 0)}}
+    return K2.hit_v2(k, STANCE, extra=recoil, arms=False)
+
+
+# die D3 v2 "wobble" (C9): dazed, it wobbles away and back on its stubby legs, the big head lolling and the arms
+# flapping, then sits down hard with spiral eyes and the tongue out
+DIE_NAME = "d3.wobble"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ = 26.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=26.0, lie_z=11.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 60 * flail + 20}, "arm_l": {"r": 110 * flail + 30},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    e = ("squeeze", "yell") if k == 0 else (("o",) if k < 4 else ("x", "tongue"))
-    return merge(pose, FC.expr(*e))
+    def extra(kk, ctx):
+        flap = [0.4, 1.0, -0.6, 0.8, 0.3, 0.1, 0.0, 0.0][kk]
+        return {"arm_r": {"r": 40 * flap + 30 * ctx["sit"]}, "arm_l": {"r": -40 * flap + 40 * ctx["sit"]},
+                "head": {"rz": [0, 10, -12, 8, 0, 0, 0, 0][kk]}}
+    return K2.die_d3v2(k, "wobble", STANCE, HEIGHT_LU, center_z=DIE_CZ, extra=extra, arms=False)
+
+
+def _die_clip():
+    x = M.D3_V2["wobble"]["poses"][4]["x"] * max(0.7, min(1.4, HEIGHT_LU / 68.0))
+    ov = {4: [M.ground_dust(x, size_lu=8.0, seed=215, puffs=3, spread=1.3, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=x, overlays=ov)
+
+
+# -- hop_back (signatures drop 3, Backstep: A18.17.17; pipeline.POSE_CLIPS, a pose sheet) ------------------------------
+# The view plays it over the sim's hop (`unitLeap`: the arc, the take-off stretch, the landing squash and dust are the
+# view's), so the body stays over its feet here and the clip draws the legs, arms and face. Timed like the Voltigeurs'
+# (drop 2's 300 ms hop, the only Backstep hop the content has): 6 unique frames, 350 ms, the landing frame at 290 ms.
+HOP_MS = [40, 50, 70, 70, 60, 60]
+#       body (x, z, q), torso, head, arms (r, l), legs (thigh, shin) or None for planted feet
+HOP = [((1.0, -6.0, -0.10), -12, 10, ((-120, -90), (-130, -100)), None),        # spring: a deep squat, arms back
+       ((-1.0, 3.0, 0.08), 6, -4, ((-50, -20), (-60, -30)), (-6, -4)),           # push: legs whip straight
+       ((-2.0, 8.0, 0.04), 2, -8, ((-25, 15), (-35, 5)), (64, -96)),             # tuck: knees under the belly,
+       ((-2.5, 7.0, 0.0), -2, -6, ((-30, 10), (-40, 0)), (58, -88)),             #   the arms out front for balance
+       ((-1.5, 2.5, 0.02), -6, -2, ((-60, -30), (-70, -40)), (16, -22)),         # reach for the ground
+       ((0.5, -6.5, -0.12), -14, 8, ((-110, -80), (-120, -90)), None)]           # land: the squat, cheeks puffed
+
+
+def _hop_pose(f):
+    (bx, bz, q), lean, head, (ar, al), legs = HOP[f]
+    pose = merge(arms(ar, al), {"torso": {"r": lean}, "head": {"r": head}, "cheeks": {"show": f == 5}},
+                 M.body_about((0, 0, 24), x=bx, z=bz, q=q))
+    if legs is None:
+        pose = KI.ground_feet(RIG, pose, LEGS)
+    else:
+        th, sh = legs
+        pose = merge(pose, {"thigh_r": {"r": th}, "shin_r": {"r": sh}, "thigh_l": {"r": th - 6}, "shin_l": {"r": sh + 4}})
+    if f in (1, 2, 3):
+        return merge(pose, FC.expr("o"))
+    return merge(pose, FC.expr("squeeze" if f == 5 else "o"))
+
+
+def _hop_back():
+    return M.clip("hop_back", [_hop_pose(f) for f in range(len(HOP_MS))], HOP_MS)
 
 
 def clips():
@@ -302,12 +360,11 @@ def clips():
     for v in aimed:
         AIMED.check_timing(attack_b if v.name.startswith("attack_b_") else attack, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ] + aimed
-    return M.check_variants(M.check_contract(cl, attack_ms=700, attack_impact_at=0.5))
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+    ] + aimed + [_hop_back()]
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=700, attack_impact_at=0.5))

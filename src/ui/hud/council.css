@@ -169,10 +169,16 @@
   opacity: 0;
 }
 
+/* On the button's outer rim, half across the ring like a tray card's number on the card's edge, 3 px above the label
+   (or the research time, on the same line). Each shoulder already holds a tag: the green "upgrade ready" dot the top
+   right (there the G covered 8-12 px of the dot's 18, R5-FIX review nit) and the underdog sale tag the top left at
+   desktop heights (there the G sat inside it and "−20%" read "−G%", R5 delta review), which it now clears by 8 px. On
+   a notched iPhone it sits below the sensor housing (`--hud-notch` in hud.css: the housing ends at most 40 px below the
+   tray's top edge; the G starts 56 px or more below it). */
 .hud-cbtn .hud-key {
-  top: -6px;
-  left: auto;
-  right: -8px;
+  top: auto;
+  bottom: 18px;
+  left: -4px;
 }
 
 .hud-cbtn.is-denied .hud-cbtn-ring {
@@ -244,6 +250,8 @@
   right: 0;
   bottom: 0;
   z-index: 6;
+  /* its content box is the safe width (the padding carries the notch insets): the narrow layout below reads it */
+  container: council / inline-size;
   display: flex;
   flex-direction: column;
   height: max(24%, 172px);
@@ -371,6 +379,13 @@
   font-weight: 900;
   white-space: nowrap;
   animation: hud-pop 260ms var(--ui-ease-back, ease-out);
+}
+
+/* The discount: the sentence on wide screens; on phones the tag says only "−15%" and the sentence takes the hint
+   line while nothing is researching (item 61: the sentence clipped in the phone's 118 px head). */
+.hud-council-sale-short,
+.hud-council-sale-hint {
+  display: none;
 }
 
 .hud-council-close {
@@ -1279,6 +1294,16 @@ button.hud-track:active {
     font-size: 12px;
   }
 
+  .hud-council-sale-long,
+  .hud-council-hint:has(.hud-council-sale-hint) .hud-council-idle {
+    display: none;
+  }
+
+  .hud-council-sale-short,
+  .hud-council-sale-hint {
+    display: inline;
+  }
+
   .hud-council-close {
     position: absolute;
     top: -22px;
@@ -1346,8 +1371,9 @@ button.hud-track:active {
     gap: 4px;
   }
 
+  /* every class line keeps a 44 px wide target on phones (item 61, finding 18) */
   .hud-class-line {
-    min-width: 40px;
+    min-width: 44px;
     padding: 3px 1px 3px;
   }
 
@@ -1410,6 +1436,50 @@ button.hud-track:active {
 
   .hud-cdone-desc {
     font-size: 12px;
+  }
+}
+
+/* ---------------------------------------------------------------- the smallest phones (item 59) */
+
+/* Under 760 px of safe width (667 x 375, iPhone SE/8, and the notched phones up to 852 x 393, among them 844 x 390
+   with its 47 px insets: 750 px) the four cards ran 9 px off the screen, their names were cut ("Defenc", "Econom",
+   "Comman") and the close button sat on the Command card's price, or in the notch's band (R5 review R14: the old
+   740 px threshold missed the 844 x 390 notch, where the X sat 37 px into the right band). The close button takes its
+   own corner inside the sheet and the safe area, the plain cards drop their badge (the name carries them) and the
+   class buttons narrow, so every name fits. */
+@container council (max-width: 759px) {
+  .hud-council-close {
+    top: 6px;
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .hud-council-body {
+    padding-right: 50px;
+  }
+
+  .hud-council-tracks {
+    justify-content: flex-start;
+  }
+
+  .hud-track:not(.hud-track-troops) .hud-track-badge {
+    display: none;
+  }
+
+  .hud-track:not(.hud-track-troops) {
+    padding: 12px 6px 6px 8px;
+  }
+
+  .hud-track-name {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .hud-track-troops .hud-track-name {
+    font-size: 14px;
+  }
+
+  .hud-class-line {
+    min-width: 34px;
   }
 }
 

@@ -14,11 +14,13 @@ import { emit } from './events';
 import { escalationNow } from './escalation';
 import { HEAVY_HIT_BP, type StatusRules, type UnitRules } from './rules';
 import { pOf } from './geometry';
+import { pathBraced, pathStructure, pathTypeModBp, pathVsBuff, veteranBp } from './paths';
 import { FORM_SQUARE } from './sigRules';
 import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
 import { burnHealBp } from './systems/burn';
+import { stunSpendsCut } from './systems/draw';
 import { rampageBp } from './systems/rampage';
 import { dropShell, shellBp } from './systems/testudo';
 import { underPowerBp } from './systems/tunnel';
@@ -95,7 +97,14 @@ export function frenzyBp(ctx: Ctx, u: UnitRt, stat: 0 | 1): number {
 export function unitDamageBonusBp(ctx: Ctx, u: UnitRt): number {
   // A formation's damage bonus (Phalanx, Firing Line; A18.17.5) sits inside the cap like research.
   // Rampage (A18.17.17): its stacks sit inside the cap too.
-  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0) + u.formDamageBp + (u.kills !== undefined ? rampageBp(ctx, u) : 0);
+  const fixed =
+    (u.fx ? u.fx.damageBp : 0) +
+    hornsDamageBp(ctx, u) +
+    frenzyBp(ctx, u, 0) +
+    u.formDamageBp +
+    (u.kills !== undefined ? rampageBp(ctx, u) : 0) +
+    // Veterans (queue item 12 prototype): its kills sit inside the cap like Rampage's.
+    (u.kills !== undefined && u.fx?.path ? veteranBp(u) : 0);
   return capSum(fixed, damageBuffBp(u), ctx.econ.caps.damageBp);
 }
 
@@ -126,6 +135,8 @@ export function cancelWindups(u: UnitRt): void {
     if (a.strikeSwing) a.strikeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
+    // The First Cut (item 15 4.2): a cancelled cut is lost (its phase is already spent).
+    if (a.cutSwing) a.cutSwing = false;
     // Focus (A18.17.17): a stun or a stagger breaks the run of hits.
     if (a.focusStep) a.focusStep = 0;
   }
@@ -151,7 +162,11 @@ export function applyStatus(ctx: Ctx, u: UnitRt, st: StatusRules, sourceId: numb
     u.statuses.push({ kind: st.kind, magnitudeBp: st.magnitudeBp, untilTick: until, amount, frozen: st.frozen, sourceId });
   }
   if (st.kind === 'shield' && amount > u.shield) u.shield = amount;
-  if (st.kind === 'stun') cancelWindups(u);
+  if (st.kind === 'stun') {
+    cancelWindups(u);
+    // The First Cut (item 15 4.2 rule 5): a stun on a ready troop spends the cut.
+    stunSpendsCut(ctx, u);
+  }
   emit(ctx, { e: 'statusApplied', id: u.id, kind: st.kind, ms: st.ticks * 50, frozen: st.frozen });
   // The Legion's testudo (A18.17.6): a stun drops the shell open; the relock wait starts when the stun ends.
   if (st.kind === 'stun' && u.testudo !== undefined) dropShell(ctx, u);
@@ -190,14 +205,16 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   let v = imp.dmg;
   // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7), and so does a Square (A18.17.5).
   // Lead (queue item 28): a strike applies to braced troops too; with a first-hit or charge bonus the larger that applies
-  // to this target is used, never both.
-  const fh = primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE ? imp.bonusBp : BP;
+  // to this target is used, never both. Phalanx (queue item 12 prototype) braces from research.
+  const fh = primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE && !(target.fx?.path && pathBraced(target)) ? imp.bonusBp : BP;
   const mult = primary && imp.strikeBp !== undefined && imp.strikeBp > fh ? imp.strikeBp : fh;
   if (mult !== BP) v = Math.trunc((v * mult) / BP);
   // Focus (A18.17.17) rides the same step, outside the cap, and Brace does not cancel it.
   if (primary && imp.focusBp !== undefined) v = Math.trunc((v * imp.focusBp) / BP);
   // 2. type mod
-  const modBp = imp.atk ? typeModBp(imp.atk.mods, tr) : BP;
+  const ownMod = imp.atk ? typeModBp(imp.atk.mods, tr) : BP;
+  // Heavy Shot (queue item 12 prototype): the branch's mod after the attack's own mods.
+  const modBp = imp.path ? pathTypeModBp(imp, tr, ownMod) : ownMod;
   if (modBp !== BP) v = Math.trunc((v * modBp) / BP);
   // 3. area secondary (exempt: powers, Last Stand, death explosions)
   if (!primary && imp.area !== 'blast') v = Math.trunc((v * ctx.econ.areaSecondaryBp) / BP);
@@ -238,6 +255,11 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // 5. attacker damage buff (already capped at fire time), plus research against the target's tags (Hunters)
   let buff = imp.dmgBuffBp;
   if (imp.vsBp > 0 && (tr.tags & imp.vsTags) !== 0) buff = capSum(imp.vsBp, buff, caps.damageBp);
+  // Tank Killers (queue item 12 prototype): the second tag bonus, inside the same cap.
+  if (imp.path) {
+    const vs2 = pathVsBuff(imp, tr);
+    if (vs2 > 0) buff = capSum(vs2 + (imp.vsBp > 0 && (tr.tags & imp.vsTags) !== 0 ? imp.vsBp : 0), imp.dmgBuffBp, caps.damageBp);
+  }
   if (buff !== 0) v = Math.trunc((v * (BP + buff)) / BP);
   // 6. mark
   const mark = isMarked(target);
@@ -284,6 +306,8 @@ function fortDamage(ctx: Ctx, imp: Impact, primary: boolean): { dmg: number; mod
     else if (f && imp.srcRange >= f.rangedMin) modBp = f.rangedTakenBp;
   }
   if (modBp !== BP) v = Math.trunc((v * modBp) / BP);
+  // Breaker (queue item 12 prototype): a structure type mod.
+  if (imp.path) v = pathStructure(imp, v);
   // 3. area secondary (death explosions are exempt, as for units)
   if (!primary && imp.area !== 'blast') v = Math.trunc((v * ctx.econ.areaSecondaryBp) / BP);
   // 5. attacker damage buffs
@@ -338,6 +362,7 @@ export function dealDamage(ctx: Ctx, imp: Impact, target: UnitRt, dmg: number, m
     x: target.x,
     dmgType: imp.dmgType,
     ...(burn ? { burn: true as const } : {}),
+    ...(imp.draw === true ? { draw: true as const } : {}),
   });
 }
 
@@ -351,6 +376,8 @@ export function damageBase(ctx: Ctx, baseSide: Side, imp: Impact | null, raw: nu
   let v = raw;
   if (imp) {
     if (imp.dmgBuffBp !== 0) v = Math.trunc((v * (BP + imp.dmgBuffBp)) / BP);
+    // Breaker (queue item 12 prototype): a structure type mod.
+    if (imp.path) v = pathStructure(imp, v);
     if (ctx.s.phase === 'siege') v = Math.trunc((v * siegeBaseBp(ctx)) / BP);
     if (v < 100) v = 100;
     // A18.7.3 "Take the tower": every hit aimed at this base also hits its marked turret.

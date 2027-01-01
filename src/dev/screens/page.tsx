@@ -9,8 +9,9 @@
  *
  * Dev pages are internal tools and are exempt from the i18n rule.
  */
-import { content as liveContent, ranksPreview } from '@/content';
-import { contentFor } from '@/content/drops';
+import { content as liveContent, founderPreview, ranksPreview } from '@/content';
+import { SHOGUN } from '@/content/ages';
+import { shogunStep } from '@/save/shogun/step';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -30,12 +31,13 @@ import { onlineMock, type OnlineMock } from '@/ui/screens/home/online';
 import { rankedPreview } from '@/ui/screens/home/ranked';
 import { momentPreview, VICTORY_MOVES, type VictoryMoveDef } from '@/ui/screens/result/victory/moves';
 import { shellTabs, TAB_ROOTS } from '@/ui/screens/warPath/shell';
-import type { OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
+import type { CardId, OpponentSpec, SaveDoc, ShowcaseHandle, ShowcaseMount } from '@/contracts';
 import { setFortSlotPreview } from '@/ui/screens/model/plan';
 import { CosmeticArtContext, CosmeticPicturesContext } from '@/ui/components/cosmeticArt';
 import { providerDropPortrait } from '@/ui/components/kit';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { showcaseMount } from '@/render/showcase';
+import { loadLazyPacks } from '@/app/lazyPacks';
 import { createArtProvider } from '@/visuals';
 import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics/art';
 import { signal } from '@preact/signals';
@@ -52,12 +54,57 @@ export const title = 'Meta UI screens (WP9)';
  */
 const RANKS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ranks') === '1';
 /**
- * Queue item 15: `&merge=1` (dev builds only) previews every screen on the Future and Cosmic merge
+ * Queue item 15: `&merge=1` (dev and owner preview builds only, `src/app/devSwitches.ts`) previews every screen on the Future and Cosmic merge
  * (`contentFor({ signatures: 0, merge15: true })`). The live game never builds this content.
  */
-const MERGE15_PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
-const base = MERGE15_PREVIEW ? contentFor({ signatures: 0, merge15: true }) : liveContent;
-const content = RANKS_PREVIEW ? ranksPreview(base) : base;
+const MERGE15_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === '1';
+/**
+ * Item 15 phase 3: `&shogun=1` (dev and owner preview builds only) previews every screen with the Samurai Age, on
+ * the merge and signature drop 2 (`contentFor({ signatures: 2, merge15: true, shogun: true })`). The live game never builds it.
+ */
+const SHOGUN_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
+// loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
+let base: typeof liveContent = liveContent;
+/**
+ * Queue item 35: `&founder=1` previews every screen with the founder switch on (`founderPreview`: the open window and
+ * a preview close date); the `founder-*` variants make the fixture save a Founder. The live game never builds this.
+ */
+const FOUNDER_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('founder') === '1';
+const previewOf = (b: typeof liveContent): typeof liveContent => {
+  const withRanks = RANKS_PREVIEW ? ranksPreview(b) : b;
+  return FOUNDER_PREVIEW ? founderPreview(withRanks) : withRanks;
+};
+let content = previewOf(base);
+/**
+ * Resolves once the merged content (with `merge=1`, or the Samurai build with `shogun=1`) and the packs the content needs are in: the founder screens and
+ * drop 3's beats load for the content shown, as the app loads them (R4 follow-up D14). The page renders after it. No
+ * top-level await here: a module with one anywhere in the build turns off Rolldown's chunk merging for every chunk.
+ */
+const ready: Promise<void> = (async () => {
+  if (SHOGUN_PREVIEW) {
+    base = (await import('@/content/drops')).contentFor({ signatures: 2, merge15: true, shogun: true });
+    content = previewOf(base);
+  } else if (MERGE15_PREVIEW) {
+    base = (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true });
+    content = previewOf(base);
+  }
+  await loadLazyPacks(content);
+})();
+
+/**
+ * The fixture save as a player's would read after the Samurai Age's switch-on: the planned save step
+ * (`save/shogun/step.ts`) grants the starter kit, writes the starter loadouts and catches up the Road items. The
+ * fixture's own Samurai loadouts (built before it owned the kit) are dropped first, so the step writes them.
+ */
+function withShogunKit(s: SaveDoc): SaveDoc {
+  const plans = s.warPlans.map((p) => {
+    const loadouts = { ...p.loadouts } as Partial<Record<string, unknown>>;
+    delete loadouts[SHOGUN];
+    return { ...p, loadouts };
+  });
+  const stepped = shogunStep.up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
+  return { ...stepped, v: s.v };
+}
 
 // Queue item 48: `?step=1` steps the collect moments (the Result's Amber and Dust) frame by frame for captures
 installCollectCapture();
@@ -111,6 +158,12 @@ function firstLaunch(s: SaveDoc): SaveDoc {
     warPath: { ...s.warPath, stars: {}, crowns: {}, legacy: false },
     flags: {},
   };
+}
+
+/** Two stars on every main-path level up to this one (map order). */
+function starsThrough(level: string): Record<string, number> {
+  const order = content.warPath.order;
+  return Object.fromEntries(order.slice(0, order.indexOf(level) + 1).map((id) => [id, 2]));
 }
 
 /** The level just beaten is shown as not yet celebrated, so Home plays MR-41 (and MR-42 for a boss). */
@@ -269,11 +322,64 @@ const BOARD_VARIANTS: Variant[] = [
   { id: 'leaderboard-season', label: 'Leaderboard: season', board: 'joined', route: () => [{ id: 'progress' }, { id: 'leaderboard', tab: 'season' }] },
   { id: 'progress-board', label: 'Progress tab: leaderboard joined', board: 'joined', route: () => [{ id: 'progress' }] },
   { id: 'progress-board-new', label: 'Progress tab: leaderboard to join', board: 'new', route: () => [{ id: 'progress' }] },
-  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true }) },
-  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
-  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true, 'power.field': true, 'fort.slot': true }) },
+  { id: 'home-daily-board-later', label: 'Home: Daily, leaderboard before the Field and Fort slots', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(120, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true, 'power.field': false, 'fort.slot': false }) },
+  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'power.field': true, 'fort.slot': true }) },
+  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'power.field': true, 'fort.slot': true }) },
   { id: 'settings-board', label: 'Settings: leaderboard joined', board: 'joined', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'settings-board-new', label: 'Settings: leaderboard not joined', board: 'new', route: () => [{ id: 'home' }, { id: 'settings' }] },
+];
+
+/**
+ * Queue item 35: the fixture save as a Founder with `hands` filled (their looks owned and, with `wear`, worn), `wins`
+ * counting wins on the wall and the skin choice as given. Open with `&founder=1`.
+ */
+function founderSave(hands: number, o: { wins?: number; skin?: 'pending' | 'dust' | null | string; wear?: boolean; welcome?: boolean } = {}) {
+  return (s: SaveDoc): SaveDoc => {
+    const f = content.founder;
+    const looks = [hands >= 1 ? f.banner.id : null, hands >= 1 ? f.title.id : null, hands >= 2 ? f.frame.id : null].filter((x): x is string => x !== null);
+    const amberPaid = f.hands.slice(0, hands).reduce((a, h) => a + h.amber, 0);
+    const skin = o.skin !== undefined ? o.skin : hands >= 3 ? 'pending' : null;
+    const owned = typeof skin === 'string' && skin !== 'pending' && skin !== 'dust' ? [...s.skins.owned, skin] : s.skins.owned;
+    return {
+      ...s,
+      founder: { since: Date.UTC(2027, 1, 12), grantedAt: Date.UTC(2027, 1, 12), wins: o.wins ?? (f.hands[hands - 1]?.wins ?? 0), hands, skin, amberPaid },
+      cosmetics: { ...s.cosmetics, owned: [...s.cosmetics.owned.filter((x) => !looks.includes(x)), ...looks] },
+      skins: { ...s.skins, owned },
+      profile: o.wear ? { ...s.profile, banner: hands >= 1 ? f.banner.id : s.profile.banner, title: hands >= 1 ? f.title.id : s.profile.title, frame: hands >= 2 ? f.frame.id : s.profile.frame } : s.profile,
+      flags: o.welcome ? { ...s.flags, 'notice.founder': true } : s.flags,
+    };
+  };
+}
+
+/** Queue item 35: a counting win that fills hand `hand` of the Founders' Wall. */
+const founderResult = (hand: 1 | 2 | 3): Variant => {
+  const f = content.founder;
+  const h = f.hands[hand - 1]!;
+  return {
+    id: `founder-result-${hand}`,
+    label: `Founder: Result, hand ${hand}`,
+    save: founderSave(hand),
+    route: () => {
+      const info = fixtureResult(content, 'player');
+      const step = { kind: 'founder' as const, hand, banner: h.banner ? f.banner.id : null, title: h.title ? f.title.id : null, frame: h.frame ? f.frame.id : null, skinPick: h.skinPick === true, amber: h.amber, dust: 0 };
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, step] } }];
+    },
+  };
+};
+
+const FOUNDER_VARIANTS: Variant[] = [
+  { id: 'founder-welcome', label: 'Founder: welcome on Home', route: () => [{ id: 'home' }], save: founderSave(0, { welcome: true }) },
+  { id: 'founder-profile-0', label: 'Founder: Profile, no hands', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(0) },
+  { id: 'founder-profile-2', label: 'Founder: Profile, two hands, worn', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(2, { wins: 5, wear: true }) },
+  { id: 'founder-profile-3', label: 'Founder: Profile, skin to pick', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(3, { wear: true }) },
+  { id: 'founder-profile-done', label: 'Founder: Profile, wall full', route: () => [{ id: 'home' }, { id: 'profile' }], save: founderSave(3, { wear: true, skin: 'dust' }) },
+  founderResult(1),
+  founderResult(2),
+  founderResult(3),
+  { id: 'founder-customize', label: 'Founder: Customize, Special rows', route: () => [{ id: 'home' }, { id: 'customize', tab: 'general' }], save: founderSave(2, { wear: true }) },
+  { id: 'founder-settings', label: 'Founder: Settings, About line', route: () => [{ id: 'home' }, { id: 'settings' }], save: founderSave(2) },
+  { id: 'founder-home', label: 'Founder: Home, looks worn', route: () => [{ id: 'home' }], save: founderSave(2, { wear: true }) },
 ];
 
 const VARIANTS: Variant[] = [
@@ -310,6 +416,44 @@ const VARIANTS: Variant[] = [
     route: () => [{ id: 'home' }, { id: 'warPath' }],
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
+  },
+  // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
+  {
+    id: 'warPath-moon',
+    label: 'War Path: the Moon chapter (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.cosmic.l02') } }),
+  },
+  {
+    id: 'warPath-chapter',
+    label: 'War Path: the City boss opens the Moon (with &merge=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.future.l10') } }),
+    prime: ceremony('wp.future.l10', 0),
+  },
+  // Item 15 phase 3 (with &shogun=1): the Samurai region between the Medieval and Gunpowder regions
+  {
+    id: 'warPath-shogun',
+    label: 'War Path: the Samurai region (with &shogun=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l03') } }),
+  },
+  {
+    // the region's boss is next: tap Lady Angler's lair to see her level sheet (her stand-in face and her quote)
+    id: 'warPath-shogun-boss',
+    label: 'War Path: Lady Angler next (with &shogun=1)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.shogun.l09') } }),
+  },
+  {
+    // Item 15 7.1 (with &shogun=1): Lady Angler on the VS screen, her line and her quote, her tagged stand-in face
+    id: 'vs-angler',
+    label: 'VS: Lady Angler (with &shogun=1)',
+    route: () => {
+      const o = fixtureOpponent(content, 'general');
+      const name = content.generals.list['angler' as 'pip']?.nameKey ?? 'angler';
+      return [{ id: 'home' }, { id: 'vs', request: fixtureRequest('general'), opponent: { ...o, generalId: 'angler', displayName: name, tier: 6, level: 4, side: { ...o.side, label: name } } }];
+    },
   },
   { id: 'capsules', label: 'Capsules tab', route: () => [{ id: 'capsules' }] },
   // As the app shows it, under the tab bar (item 43: the stage is far shorter there on a short phone).
@@ -390,11 +534,37 @@ const VARIANTS: Variant[] = [
   result('warPath'),
   result('warPathLoss'),
   result('retreat'),
+  // Item 61 P3b (finding 6): a loss with a capsule, and the stopping cards, on the simplified Result.
+  {
+    id: 'result-lossCapsule',
+    label: 'Result: Ranked loss with a Sundial capsule (item 61)',
+    route: () => {
+      const info = fixtureResult(content, 'loss');
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, { kind: 'capsule', capsuleId: 'cap-mid-1' }] } }];
+    },
+  },
+  {
+    id: 'result-warPathLossCapsule',
+    label: 'Result: War Path loss with a capsule (item 61)',
+    route: () => {
+      const info = fixtureResult(content, 'warPathLoss');
+      return [{ id: 'home' }, { id: 'result', info: { ...info, rewards: [...info.rewards, { kind: 'capsule', capsuleId: 'cap-mid-1' }] } }];
+    },
+  },
+  { id: 'result-tilt', label: 'Result: tilt card (A15.6)', route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), card: { kind: 'tilt', watchIndex: 0 } } }] },
+  {
+    id: 'result-wrap',
+    label: 'Result: wrap card (A15.6)',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'win'), card: { kind: 'wrap', wins: 3, losses: 1, newCards: 2, chargesOut: true } } }],
+  },
+  { id: 'result-break', label: 'Result: break card (A15.6)', route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'win'), card: { kind: 'break' } } }] },
   ...MOMENTS,
   { id: 'warPlan', label: 'War Plan', route: () => [{ id: 'home' }, { id: 'warPlan' }] },
   { id: 'army', label: 'Army tab', tab: 'army', route: () => [{ id: 'warPlan' }] },
   { id: 'army-bronze', label: 'Army tab: Bronze', tab: 'army', route: () => [{ id: 'warPlan', age: 'bronze' }] },
   { id: 'army-future', label: 'Army tab: Future (with &merge=1: the merged age)', tab: 'army', route: () => [{ id: 'warPlan', age: 'future' }] },
+  { id: 'army-shogun', label: 'Army tab: Samurai (with &shogun=1)', tab: 'army', route: () => [{ id: 'warPlan', age: SHOGUN }] },
+  { id: 'card-shogun', label: 'Card detail: Foot Samurai (with &shogun=1)', route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: 'foot_samurai' as CardId }] },
   {
     id: 'army-warn',
     label: 'Army tab: advice and a gap',
@@ -454,9 +624,42 @@ const VARIANTS: Variant[] = [
   { id: 'settings', label: 'Settings', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'conquest', label: 'Conquest', route: () => [{ id: 'home' }, { id: 'conquest' }] },
   ...BOARD_VARIANTS,
+  ...FOUNDER_VARIANTS,
   ...(['general', 'troops', 'bases', 'backdrops', 'flags', 'decorations', 'emotes', 'quotes', 'look'] as const).map(
     (tab): Variant => ({ id: `customize-${tab}`, label: `Customize: ${tab}`, route: () => [{ id: 'home' }, { id: 'customize', tab }] }),
   ),
+  // Item 61 P4: Army's first open in the onboarding (board, new card and hint only) and a card not found yet.
+  {
+    id: 'army-first-open',
+    label: 'Army tab: first open (onboarding)',
+    tab: 'army',
+    route: () => [{ id: 'warPlan', age: 'stone' }],
+    save: (s) => ({ ...s, tutorial: { ...s.tutorial, step: 2 }, flags: { ...s.flags, 'ui-seen.army': false } }),
+  },
+  {
+    id: 'card-unowned',
+    label: 'Card: not found yet (spear_hunter)',
+    route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: 'spear_hunter' }],
+    save: (s) => {
+      const collection = { ...s.collection };
+      delete collection['spear_hunter'];
+      return { ...s, collection };
+    },
+  },
+  // Item 61 P3a: Ladder vs AI with the AI's level off the arena's (owner item 58 Q3: the gap shows on VS), in Arena 4.
+  ...([2, -1] as const).map(
+    (gap): Variant => ({
+      id: `vs-ladder-gap${gap > 0 ? 'up' : 'down'}`,
+      label: `VS: Ladder vs AI, level ${gap > 0 ? `+${gap}` : gap} from the arena's`,
+      save: (s) => ({ ...s, arenaIndex: 3 }),
+      route: () => {
+        const o = fixtureOpponent(content, 'commander');
+        return [{ id: 'home' }, { id: 'vs', request: { mode: 'ladder', format: 'short' }, opponent: { ...o, level: (content.arenas.list[3]?.botLevel ?? 1) + gap } }];
+      },
+    }),
+  ),
+  // Item 61, P2: the Ladder against the labelled AI (no search), selected in the Modes panel.
+  { id: 'home-ladderAi', label: 'Home: Ladder vs AI selected', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.ladderAi': true }) },
 ];
 
 const VIEWPORTS = ['fill', '1280x720', '1920x1080', '844x390', '667x375', '1024x768', '390x844'] as const;
@@ -480,9 +683,8 @@ levelMarksUi.value = levelMarksEnabled();
  * Card detail's live showcase (owner request 2026-10-07), as the app injects it. Live stages are listed
  * in `window.__showcaseStages` so screenshots can pause one (`setVisible(false)`) and step it.
  */
-const mountShowcase = showcaseMount(art, { content });
 const showcase: ShowcaseMount = (host, req) => {
-  const h = mountShowcase(host, req);
+  const h = showcaseMount(art, { content })(host, req);
   const w = window as Window & { __showcaseStages?: ShowcaseHandle[] };
   (w.__showcaseStages ??= []).push(h);
   return h;
@@ -492,6 +694,8 @@ const showcase: ShowcaseMount = (host, req) => {
  * showcase's hits and swings can then be checked from Playwright; the dev page has no audio).
  */
 const logSounds = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sfx') === 'log';
+/** `&hold=1`: no battle begins, so a VS stays up instead of starting the match (darkMode.spec shoots it). */
+const holdBattle = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hold') === '1';
 const soundLog = (id: string, o?: { pitchBp?: number; volumeDb?: number }): void => {
   const w = window as Window & { __uiSounds?: { id: string; volumeDb?: number; t: number }[] };
   const list = (w.__uiSounds ??= []);
@@ -512,6 +716,14 @@ const bar: Record<string, string | number> = {
 };
 
 export default function ScreensPage() {
+  const [isReady, setReady] = useState(false);
+  useEffect(() => {
+    void ready.then(() => setReady(true));
+  }, []);
+  return isReady ? <ScreensPageReady /> : null;
+}
+
+function ScreensPageReady() {
   const initial = parseHash();
   const [variant, setVariant] = useState(initial.variant);
   const [state, setState] = useState<FixtureState>(initial.state);
@@ -522,7 +734,7 @@ export default function ScreensPage() {
   const v = VARIANTS.find((x) => x.id === variant) ?? VARIANTS[0]!;
   const env = useMemo(() => {
     setFortSlotPreview(v.forts === true);
-    const base = fixtureSave(content, state);
+    const base = SHOGUN_PREVIEW ? withShogunKit(fixtureSave(content, state)) : fixtureSave(content, state);
     const initial = v.save ? v.save(base) : base;
     primeWarPathSeen(null);
     onlineMock.value = null;
@@ -531,7 +743,7 @@ export default function ScreensPage() {
     v.prime?.(initial);
     const save = signal(initial);
     const router = createRouter({ id: 'home' });
-    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}) });
+    const services = createPreviewServices({ save, content, router, opponent: v.opponent, ...(v.board ? { board: fixtureBoard(content, v.board) } : {}), ...(holdBattle ? { hold: true } : {}) });
     applyRoutes(router, v.route(), v.tab);
     return {
       save,

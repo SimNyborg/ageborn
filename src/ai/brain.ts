@@ -65,6 +65,7 @@ import {
   shieldWallValue,
 } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
+import { baitCountOf, bigHitter, CUT_REST_TICKS, cutBaitEnd, cutBaitSlot, cutHoldWanted, drawOn, readyDraws, type CutBaitState, type CutBaitTally } from './firstCut';
 import {
   COUNTER_RADIUS,
   counterScore,
@@ -163,6 +164,7 @@ import {
 import type { HomeTraceEntry, RuleKit } from './rules';
 import type { TierParams } from './tiers';
 import { foeValueIn, type PowerSlotView, type View, type WeightsBp } from './view';
+import { calmRankScore, chooseTurretRank, foeWaveGathering, pairDraw, RANK3_HORIZON_TICKS, RANK_BEFORE_WAVE_BONUS, researchGapWith, turretRankScore } from './paths';
 
 /** A scored candidate action. */
 export interface Scored {
@@ -407,6 +409,22 @@ const BAIT_TRAIN_SCORE = 16000;
 const LOW_BASE_BP = 2500;
 /** Tempest casts into the burst right after the foe evolves. */
 const FOE_EVOLVE_WINDOW = 5 * TICKS_PER_SECOND;
+/**
+ * Lady Angler (`Personality` `ambush`, the Samurai Age's build; item15-samurai-age.md 7.1). Rule 2, the lure: a foe Heavy,
+ * charger or Legendary within 300 lu of her front makes her fall back for 4 s, then hold again; at most one lure every
+ * 12 s, so she gives ground without running. Rule 4: from 85% of the foe's XP bar she banks (no training or other
+ * spending) for at most 15 s per foe age, and for 20 s after the foe evolves she charges, unless outnumbered two to one.
+ */
+const LURE_REACH = 300 * MILLI;
+const LURE_TICKS = 4 * TICKS_PER_SECOND;
+const LURE_COOLDOWN_TICKS = 12 * TICKS_PER_SECOND;
+const EVOLVE_PUSH_TICKS = 20 * TICKS_PER_SECOND;
+const BANK_FROM_XP_BP = 8500;
+const BANK_MAX_TICKS = 15 * TICKS_PER_SECOND;
+/** Rule 3, the ambush: her drop power waits for the foe's front to pass mid-lane with this many shooters behind it. */
+const AMBUSH_SHOOTERS = 2;
+/** A shooter for the ambush: its first attack reaches 100 lu or more (the coverage rule's ranged line). */
+const AMBUSH_SHOOTER_RANGE = 100 * MILLI;
 /**
  * Stance: Hold when myArmy < 0.7 × m_hold × foeArmy with ≥ 2 turrets, or, on the 2,000 lu lane (A17.13
  * retune), against a one-type army (A16.3 rule 3 factor ≥ ×1.5, a 60% role-group share) with any turrets:
@@ -680,6 +698,16 @@ export class Brain {
   /** Item 58 `last-stand` rule: when the current hold around the enemy horn began, and when the next may start. */
   private lsHoldSince: number | null = null;
   private lsNextHold = 0;
+  /** Lady Angler (`ambush`): the lure under way and when the next may start; the bank before the foe's evolve. */
+  private lureSince: number | null = null;
+  private lureNext = 0;
+  private bankSince: number | null = null;
+  private bankDoneAge = -1;
+  /** The First Cut (item 15 4.8; `firstCut.ts`): the bait episode under way and when the next may start (V+). */
+  private cutBait: CutBaitState | null = null;
+  private cutBaitRest = 0;
+  /** The bait episodes opened and how each ended (the tools' firing rows read it; no decision does). */
+  readonly cutTally: CutBaitTally = { episodes: 0, drawn: 0, none: 0, wait: 0, cut: 0 };
   /** Item 58 `age-window` rule: the bot's age at its last decision and when it last reached a new age. */
   private ageSeen = 0;
   private ageUpTick = -1000000;
@@ -949,7 +977,7 @@ export class Brain {
       // In a quiet moment a level is only worth it while it still pays back by 6:00.
       const paysBack = nextTreasury !== null && v.now + Math.trunc((nextTreasury * TICKS_PER_SECOND) / incomePerSec) <= incomeWindow.paybackBy;
       // SIG-AI job 2 (V+): no War Council item while a set long-range ball masses; the gold goes into the army.
-      const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng) : null;
+      const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng, clock) : null;
       if (nextTreasury !== null && v.treasury < treasuryMax && (rushing || (((gateFailed && !keepPace) || (quietGate && paysBack)) && v.now < incomeWindow.before) || (quietGate && this.passiveTreasury(v, mem, nextTreasury, incomePerSec)))) {
         this.goal = { kind: 'treasury', amount: nextTreasury };
       } else if (fortSave?.why === 'camp' || fortSave?.why === 'mint') {
@@ -1039,10 +1067,13 @@ export class Brain {
       // The bait: the cheapest tray unit while the bait stays within 150 gold.
       const b = this.bait;
       const cheap = v.tray.filter((x) => !x.card.legendary && v.popCommitted + x.card.pop <= e.popCap).sort((a, c) => a.card.cost - c.card.cost || a.slot - c.slot)[0];
-      if (cheap && b.spent + cheap.card.cost <= BAIT_SPEND && v.gold >= cheap.card.cost && v.queue.length < e.queueMax) {
+      if (cheap && b.spent + cheap.card.cost <= BAIT_SPEND && v.gold >= cheap.card.cost && v.queue.length < v.queueMax) {
         add({ kind: 'train', slot: cheap.slot, card: cheap.card.id, cost: cheap.card.cost }, BAIT_TRAIN_SCORE);
       }
     }
+    // The First Cut (item 15 4.8, V+): bait before the hit; the big hitter's train waits for the cut to be drawn.
+    if (t.cutBait && drawOn(book) && !allIn && !siege && !urgent && !v.ageUncertain) this.cutBaitTrains(v, cand, add, e.popCap);
+    else this.endCutBait();
     // Over-commit (mistake): keep feeding units forward while the push gate says bank.
     if (banking && trains.eager) opts.overCommit = trains.eager;
     if (trains.noAntiAir) opts.forgetAntiAir = trains.noAntiAir;
@@ -1065,6 +1096,17 @@ export class Brain {
     if (t.turretRebuild && !v.ageUncertain) {
       const mod = this.chooseModernise(v, v.gold);
       if (mod) add(mod, mulBp(SCORE.modernise, mulBp(W.turret, fSpare(v.gold, mod.cost))) + wantModernise);
+    }
+    // Turret paths (queue item 12 prototype, paths.ts): rank a turret beside Modernise; none on live content.
+    // VII+ time it: never while their own wave is out (a wave going with troops past mid-lane), and sooner while an
+    // enemy wave gathers in its half.
+    const waveOut = this.wavePeak !== null && v.mine.some((u) => !u.air && !u.summoned && u.p >= e.midLane);
+    if (!v.ageUncertain && !P.neverRanksTurrets && !(t.turretRankTiming && waveOut)) {
+      const rank = chooseTurretRank(book, v, t.turretRankMax, t.turretRebuild);
+      const before = t.turretRankTiming && rank !== null && foeWaveGathering(v.foes, e.midLane) ? mulBp(RANK_BEFORE_WAVE_BONUS, fSpare(v.gold, rank.cost)) : 0;
+      // Gate 2 option (a) (A.7; only on an overlay that carries it): a rank in a calm moment, no enemy on the bot's half.
+      const calm = rank !== null ? calmRankScore(book.content, rank, v.gold, !v.foes.some((u) => u.p <= e.midLane)) : 0;
+      if (rank) add(rank, turretRankScore(rank, v.gold, W.turret, P.turretRankBiasBp, this.popCapped(v)) + before + calm);
     }
 
     // Economy income research (the Treasury before A18.5.4).
@@ -1124,16 +1166,21 @@ export class Brain {
     // A tier without Hold of its own charges again once the horn is past.
     if (!lsHold && this.lsHoldSince === null && this.cfg.kit?.rules.lastStand === true && !t.hold && !P.holdAnyTier && v.stance === 'hold' && v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
+    // Lady Angler's lure and push (7.1 rules 2 and 4): her stance before the shared rules, past the stance dwell.
+    const amb = stanceTier && !siege && !allIn && (P.lure || P.evolvePush) ? this.ambushStance(v, mem) : null;
+    // The First Cut (item 15 4.8, VII+): the bot's own samurai Hold against two or more scouted chargers or leapers.
+    // After Lady Angler's stance, before the shared rules.
+    const cutWant = stanceTier && !siege && !allIn && t.cutHold && drawOn(book) && cutHoldWanted(v.mine, v.tray, v.foes) ? 'hold' : null;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
     // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
     const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
-    if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
+    if (stanceTier && v.stanceReady && (siege || amb !== null || cutWant !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
       const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-      const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
+      const want = amb ?? cutWant ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
       // lane clear for their run-up. Drop-1 facts only, so live play never waits here.
@@ -1185,7 +1232,14 @@ export class Brain {
       for (let i = cand.length - 1; i >= 0; i -= 1) {
         const c = cand[i] as Scored;
         const k = c.action.kind;
-        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'research' || k === 'fort' || (k === 'train' && c.score !== BAIT_TRAIN_SCORE)) cand.splice(i, 1);
+        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'turretRank' || k === 'research' || k === 'fort' || (k === 'train' && c.score !== BAIT_TRAIN_SCORE)) cand.splice(i, 1);
+      }
+    }
+    // Lady Angler banks before the foe's evolve (7.1 rule 4): the same spending stops, casts, stance and Evolve stay.
+    if (P.evolvePush && !siege && !allIn && this.ambushBank(v, foeOnMyHalf)) {
+      for (let i = cand.length - 1; i >= 0; i -= 1) {
+        const k = (cand[i] as Scored).action.kind;
+        if (k === 'build' || k === 'mount' || k === 'modernise' || k === 'turretRank' || k === 'research' || k === 'fort' || k === 'train') cand.splice(i, 1);
       }
     }
     cand.sort((a, b) => b.score - a.score);
@@ -1328,12 +1382,20 @@ export class Brain {
     return Math.trunc((cost * TICKS_PER_SECOND) / incomePerSec) <= PASSIVE_PAYBACK_TICKS;
   }
 
+  /** Turret paths (queue item 12 prototype): no tray troop fits under the pop cap, so troops cannot take the gold. */
+  private popCapped(v: View): boolean {
+    const e = this.cfg.book.econ;
+    let fits = false;
+    for (const s of v.tray) if (v.popCommitted + s.card.pop <= e.popCap) fits = true;
+    return v.tray.length > 0 && !fits;
+  }
+
   /** The research the bot is saving for: kept until bought or no longer startable, then chosen afresh. */
-  private plannedResearch(v: View, mem: BotMemory, rng: Sfc32State): ResearchPickDef | null {
+  private plannedResearch(v: View, mem: BotMemory, rng: Sfc32State, clock: MatchClock): ResearchPickDef | null {
     const open = startableFor(this.cfg.book.content, v);
     const kept = this.researchPlan ? open.find((p) => p.id === this.researchPlan) : undefined;
     if (kept) return kept;
-    const pick = this.chooseResearch(v, mem, rng);
+    const pick = this.chooseResearch(v, mem, rng, clock);
     this.researchPlan = pick ? pick.id : null;
     return pick;
   }
@@ -1347,7 +1409,8 @@ export class Brain {
     // A2.10.1: with no Final Bell (Last Base Standing) the war goes on through Siege, so research does too.
     if (v.research.current !== null || (v.phase === 'siege' && clock.finalBell !== null)) return false;
     if (clock.finalBell !== null && clock.finalBell - v.now < RESEARCH_HORIZON_TICKS) return false;
-    return v.now >= t.researchFromTicks && v.now - this.researchTick >= t.researchGapTicks;
+    // Gate 2 option (b) (A.7; only on an overlay that carries it): a shorter gap between research starts.
+    return v.now >= t.researchFromTicks && v.now - this.researchTick >= researchGapWith(this.cfg.book.content, t.researchGapTicks);
   }
 
   /**
@@ -1420,7 +1483,7 @@ export class Brain {
    * (research compatibility, A18.5.2); the income picks are the Treasury logic's. Tiers 0-I pick at
    * random, II-IV by `aiHint` with a fixed preference, V and up read the visible enemy army.
    */
-  private chooseResearch(v: View, mem: BotMemory, rng: Sfc32State): ResearchPickDef | null {
+  private chooseResearch(v: View, mem: BotMemory, rng: Sfc32State, clock: MatchClock): ResearchPickDef | null {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const content = book.content;
     const classes = new Set<string>();
@@ -1436,15 +1499,19 @@ export class Brain {
     // Anti-heavy card whose Troops line can start, the other Troops lines wait (the gold goes to the answer).
     const aaLine =
       t.counterDepth > 0 && heavyDominant(v.foes) && classes.has('antiArmor') && startableFor(content, v).some((p) => p.group === 'antiArmor');
-    const picks = startableFor(content, v).filter(
-      (p) =>
+    // `income`: the Treasury buys income picks (A18.5.8); the research choice only reaches one as the other side of
+    // a pair, under the overlay's pair rule (queue item 12 prototype, `pairDraw`).
+    const allowed = (p: ResearchPickDef, income: boolean): boolean =>
         (p.group === null || classes.has(p.group)) &&
         (!aaLine || p.group === null || p.group === 'antiArmor') &&
-        !(p.track === 'economy' && pickIncomeMilliPerSec(p) > 0) &&
+        (income || !(p.track === 'economy' && pickIncomeMilliPerSec(p) > 0)) &&
         P.researchBiasBp[p.id] !== -BP &&
         (p.track !== 'defences' || defencesOk) &&
-        (holds || !p.effects.some((fx) => fx.kind === 'firstHit' && fx.whileHolding === true)),
-    );
+        (holds || !p.effects.some((fx) => fx.kind === 'firstHit' && fx.whileHolding === true)) &&
+        // War Council III (queue item 12 prototype): a rank III item needs 2:00 before the Final Bell to pay.
+        (p.rank < 3 || clock.finalBell === null || clock.finalBell - v.now >= RANK3_HORIZON_TICKS);
+    const startable = startableFor(content, v);
+    const picks = startable.filter((p) => allowed(p, false));
     if (picks.length === 0) return null;
     // The General's research style (A18.5.8), by pick id, track and Troops class.
     const style = (p: ResearchPickDef): number =>
@@ -1514,7 +1581,9 @@ export class Brain {
         bestScore = score;
       }
     }
-    return best;
+    // Queue item 12 prototype, gate 5 (overlay only; live play returns `best` untouched): a pair's two sides, for the
+    // tiers that plan a Council (counter scoring, V+). Tiers II-IV keep taking the side the moment asks for.
+    return best && counter ? pairDraw(content, best, startable.filter((p) => allowed(p, true)), matches, rng) : best;
   }
 
   /** Shares (bp) of the bot's own army (lane and queue) by War Council class. */
@@ -1625,7 +1694,7 @@ export class Brain {
         if (v.gold >= c.cost) bestAffordable = Math.max(bestAffordable, fc);
       }
       if (heavyAnswer && bestTray >= HEAVY_ANSWER_HAVE_BP && fc < HEAVY_ANSWER_SKIP_BELOW_BP) continue;
-      if (v.gold < c.cost || v.queue.length >= e.queueMax) continue;
+      if (v.gold < c.cost || v.queue.length >= v.queueMax) continue;
       const goal = this.goal;
       const saving = goal !== null && !((goal.kind === 'legendary' || goal.kind === 'counter') && goal.card === c.id) && v.gold - c.cost < goal.amount;
       let base =
@@ -1821,6 +1890,8 @@ export class Brain {
     const { book, tier: t } = this.cfg;
     const targets = counterTargets(v.foes, v.myFront, t.counterDepth);
     let now = sampleOfUnits(targets, v.mine);
+    // The `first-cut-off` rule (item 15 4.8): no ×1.5 against a ready Draw troop.
+    if (t.cutHints === false) now = now.map(({ ready: _ready, ...s }) => s);
     if (now.length === 0 && t.remembersComposition) now = sampleOfMemory(mem.remembered(), book);
     // A16.14.7 answering forts: enemy forts within 500 lu of the bot's front join at 2 × their price with
     // the structure row; Rook answers every fort on the lane and a scouted Fort card before it is built.
@@ -1986,9 +2057,113 @@ export class Brain {
    * max(0, s − 0.4), capped at 2) the train among `ts` that counters that group best.
    */
   private counterFloor(v: View, ts: readonly Scored[], rng: Sfc32State): BotAction | null {
-    const plan = floorCounterPlan(this.cfg.book, v.foes, ts.map((c) => c.action));
+    // The `first-cut-off` rule (item 15 4.8): ready Draw troops read as plain here too.
+    const foes = this.cfg.tier.cutHints === false ? v.foes.map(({ ready: _ready, ...u }) => u) : v.foes;
+    const plan = floorCounterPlan(this.cfg.book, foes, ts.map((c) => c.action));
     if (plan === null || !chanceBp(rng, plan.chanceBp)) return null;
     return plan.action;
+  }
+
+  /**
+   * Lady Angler's stance (7.1): the push in the 20 s after the foe evolves (rule 4), else the lure (rule 2): Back for 4 s
+   * when a foe Heavy, charger or Legendary comes within 300 lu of her front, then Hold. Null leaves the stance to the
+   * shared rules.
+   */
+  private ambushStance(v: View, mem: BotMemory): 'charge' | 'fallback' | 'hold' | null {
+    const P = this.cfg.persona;
+    if (P.evolvePush && v.now - mem.foeEvolvedTick <= EVOLVE_PUSH_TICKS && v.myArmy > 0 && v.myArmy * 2 >= v.foeArmy) {
+      this.lureSince = null;
+      return 'charge';
+    }
+    if (!P.lure) return null;
+    if (this.lureSince !== null) {
+      if (v.now - this.lureSince < LURE_TICKS) return 'fallback';
+      this.lureSince = null;
+      this.lureNext = v.now + LURE_COOLDOWN_TICKS;
+      return 'hold';
+    }
+    const front = v.myFront;
+    if (v.now < this.lureNext || front === null) return null;
+    const bait = v.foes.some((u) => {
+      const d = u.def;
+      if (!d || u.summoned || u.levy || u.air) return false;
+      return (d.group === 'heavy' || d.legendary || (d.sig?.momentum ?? null) !== null) && u.p >= front && u.p - front <= LURE_REACH;
+    });
+    if (!bait) return null;
+    this.lureSince = v.now;
+    return 'fallback';
+  }
+
+  /** Ends a running bait episode without its own ending: an urgent, siege, all-in or age-uncertain decision cut it short. */
+  private endCutBait(): void {
+    if (this.cutBait === null) return;
+    this.cutTally.cut += 1;
+    this.cutBait = null;
+  }
+
+  /**
+   * Bait before the hit (item 15 4.8, V+). When the bot's best train is a big hitter (`bigHitter`) while enemy Draw troops
+   * are ready, it trains the bait first (`cutBaitSlot`, as the bait check picks it) and drops every big hitter's train
+   * until a remembered Draw troop is seen drawn, none is ready, or 3 s pass (`cutBaitEnd`). Then it rests 6 s. An
+   * episode cut short by an urgent, siege, all-in or age-uncertain decision ends as `cut` (`endCutBait`).
+   */
+  private cutBaitTrains(v: View, cand: Scored[], add: (a: BotAction, score: number) => void, popCap: number): void {
+    const book = this.cfg.book;
+    const end = this.cutBait ? cutBaitEnd(this.cutBait, v.foes, v.now) : null;
+    if (end !== null) {
+      this.cutTally[end] += 1;
+      this.cutBait = null;
+      this.cutBaitRest = v.now + CUT_REST_TICKS;
+    }
+    const big = (x: Scored): boolean => x.action.kind === 'train' && bigHitter(book.units[x.action.card]);
+    if (!this.cutBait) {
+      if (v.now < this.cutBaitRest) return;
+      let best: Scored | null = null;
+      for (const x of cand) if (x.action.kind === 'train' && (!best || x.score > best.score)) best = x;
+      if (!best || !big(best)) return;
+      const ready = readyDraws(v.foes);
+      if (ready.length === 0) return;
+      const reach = ready.reduce((m, u) => Math.max(m, u.def?.range ?? 0), 0);
+      const slot = cutBaitSlot(v.tray.filter((x) => v.popCommitted + x.card.pop <= popCap), reach);
+      if (!slot) return;
+      this.cutBait = { since: v.now, ids: ready.map((u) => u.id), bait: slot.card.id, baitCount: baitCountOf(v.mine, v.queue, slot.card.id) };
+      this.cutTally.episodes += 1;
+    }
+    const st = this.cutBait;
+    let top = 1;
+    for (let i = cand.length - 1; i >= 0; i -= 1) {
+      const x = cand[i] as Scored;
+      if (x.action.kind === 'train') top = Math.max(top, x.score + 1);
+      if (big(x)) cand.splice(i, 1);
+    }
+    // Trained: the bait walks in ahead, and the big hitter waits for the draw.
+    if (baitCountOf(v.mine, v.queue, st.bait) > st.baitCount) return;
+    const slot = v.tray.find((x) => x.card.id === st.bait);
+    if (slot && v.gold >= slot.card.cost && v.queue.length < v.queueMax) add({ kind: 'train', slot: slot.slot, card: slot.card.id, cost: slot.card.cost }, top);
+  }
+
+  /** Lady Angler banks from 85% of the foe's XP bar, at most 15 s per foe age, never with foes in her half (7.1 rule 4). */
+  private ambushBank(v: View, foeOnMyHalf: boolean): boolean {
+    const foe = v.obs.foe;
+    if (foeOnMyHalf || foe.xpBp < BANK_FROM_XP_BP || this.bankDoneAge === foe.ageIndex) {
+      this.bankSince = null;
+      return false;
+    }
+    if (this.bankSince === null) this.bankSince = v.now;
+    if (v.now - this.bankSince >= BANK_MAX_TICKS) {
+      this.bankSince = null;
+      this.bankDoneAge = foe.ageIndex;
+      return false;
+    }
+    return true;
+  }
+
+  /** Lady Angler's ambush (7.1 rule 3): the foe's front is past mid-lane with two or more shooters behind it. */
+  private ambushReady(v: View): boolean {
+    const front = v.foeFront;
+    if (front === null || front >= this.cfg.book.econ.midLane) return false;
+    const shooters = v.foes.filter((u) => !u.summoned && !u.levy && u.p > front && (u.def?.range ?? 0) >= AMBUSH_SHOOTER_RANGE).length;
+    return shooters >= AMBUSH_SHOOTERS;
   }
 
   /** `last-stand`: true while the bot should hold off the enemy's armed or charging horn. */
@@ -2022,6 +2197,7 @@ export class Brain {
     const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
     return {
       ...(sig3Bp ? { sig3Bp } : {}),
+      ...(t.cutHints === false ? { plainDrops: true as const } : {}),
       reach: e.powerReach,
       turretCover: e.turretCover,
       legendaryPowerDamageBp: e.legendaryPowerDamageBp,
@@ -2051,6 +2227,12 @@ export class Brain {
     let onFew: BotAction | null = null;
     for (const sv of v.powerSlots) {
       if (!sv.reloaded || !sv.affordable || (sv.slot === 'field' && !t.fieldSlot)) continue;
+      // Lady Angler's drop waits for the ambush and then goes at once, whatever its value reads (7.1 rule 3).
+      if (P.ambushDrop && sv.info.def.effect.kind === 'paradrop') {
+        if (!this.ambushReady(v)) continue;
+        best = { opt: powerOption(v, sv.slot, sv.info, ctx), sv, net: Number.MAX_SAFE_INTEGER };
+        continue;
+      }
       const opt = powerOption(v, sv.slot, sv.info, ctx);
       if (opt.value <= 0) continue;
       let bar = this.powerBar();

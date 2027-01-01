@@ -14,7 +14,10 @@
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
+// First: in the owner preview build this puts the preview's own storage in place before any module stores anything.
+import './ownerPreviewStorage';
 import { render } from 'preact';
+import { effect } from '@preact/signals';
 import type { FormatId, Sim } from '@/contracts';
 import { DevRouter, isDevMode } from '@/dev/router';
 import { AutoVerdict, BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
@@ -25,8 +28,11 @@ import type { KeyValueStore } from './eventLog';
 import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
-import { documentVisibility, type SessionView } from './session';
+import { coveredVisibility, documentVisibility, type SessionView } from './session';
+import { UPRIGHT_QUERY } from '@/ui/components/upright';
+import { keepCoverLine } from './coverLine';
 import { mintFromUrl, mintStorage } from './mintSwitch';
+import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
 import { isPreview, previewFromUrl, previewStorage, type PreviewLike } from './sigSwitch';
 import { stakesOn } from './stakesSwitch';
 import { AppRoot } from './ui/AppRoot';
@@ -48,8 +54,9 @@ function safeStorage(): KeyValueStore | null {
 }
 
 function previewKv(s: KeyValueStore | null, drop: PreviewLike): KeyValueStore | null {
-  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's
-  return s ? previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop) : null;
+  // a Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`) keeps its own records too, outside a signatures preview's,
+  // and the upgrade paths preview (`?dev=1&paths=1`) keeps its records apart on top (`pathsSwitch.ts`)
+  return s ? pathsStorage(previewStorage(mintStorage(s, mintFromUrl(window.location.search)), drop), pagePaths()) : null;
 }
 
 function idle(task: () => void): void {
@@ -133,7 +140,7 @@ async function start(root: HTMLElement): Promise<void> {
       timeScaleHost: true,
       settings: viewSettings(),
       isMobile,
-      arena,
+      arena: arenas?.list?.[controller.save.peek()?.arenaIndex ?? -1]?.id ?? arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
       autoStart: autoVerdict.start,
       stakes: stakesOn(window.location.search),
@@ -173,7 +180,8 @@ async function start(root: HTMLElement): Promise<void> {
     save: booted.save,
     createView: (sim) => createView(sim, 0),
     scheduler: pixi.scheduler,
-    visibility: documentVisibility(),
+    // item 60: a battle against the AI also pauses under the "turn your screen" cover (the splash, below)
+    visibility: coveredVisibility(documentVisibility(), UPRIGHT_QUERY),
     autopilot: flags.autopilot,
     countdown: true,
     homeScreen: true,
@@ -253,15 +261,17 @@ async function start(root: HTMLElement): Promise<void> {
        * the decoded bytes by kind (`kinds`: unit sheets HD and 1x, baked parts, world sheets, backdrops) and the
        * provider's portrait cache (`portraits`: its data URLs' bytes within its bound; `visuals/portraitCache.ts`).
        * `audio`: the decoded audio the audio service holds once a tap has unlocked it (effect sheets, music, the ZzFX
-       * fallback; `audio/service.ts` `decodedStats`), outside `total`, which counts images only (MEM follow-up).
+       * fallback; `audio/service.ts` `decodedStats`), outside `total`, which counts images only (MEM follow-up);
+       * `withAudio`: the two together (POLISH-PERF D12), the decoded memory the game holds.
        */
       memory(o: { detail?: number } = {}): unknown {
         const sheets = (art as { atlas?: { sheetStats?: () => unknown } }).atlas?.sheetStats?.() ?? null;
         const fallbacks = (art as { fallbacks?: { units: number; last: string } }).fallbacks ?? null;
         const plan = (art as { sheetPlan?: () => unknown }).sheetPlan?.() ?? null;
         const portraits = (art as { portraitStats?: () => unknown }).portraitStats?.() ?? null;
-        const audio = (services.audio as { decodedStats?: () => unknown }).decodedStats?.() ?? null;
-        return { ...textureMemory(pixi.app.renderer, { ...o, kinds: true }), sheets, fallbacks, plan, portraits, audio };
+        const audio = (services.audio as { decodedStats?: () => { bytes: number } }).decodedStats?.() ?? null;
+        const images = textureMemory(pixi.app.renderer, { ...o, kinds: true });
+        return { ...images, sheets, fallbacks, plan, portraits, audio, withAudio: images.total + (audio?.bytes ?? 0) };
       },
       /** Client (page) point of your turret mount `i` on the battle on screen, for e2e taps. */
       mountPoint(i: number): { x: number; y: number } | null {
@@ -274,10 +284,22 @@ async function start(root: HTMLElement): Promise<void> {
         return { x: box.left + p.x, y: box.top + p.y };
       },
     };
+    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev and owner preview builds).
+    if ((import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
-  hideSplash();
+  hideSplash(true);
+  // the cover's line, an alert written each time the screen turns upright and in the current language (R5 review R5)
+  const coverLineEl = document.querySelector<HTMLElement>('#splash .sp-line');
+  if (coverLineEl && typeof window.matchMedia === 'function') {
+    keepCoverLine({ line: coverLineEl, query: window.matchMedia(UPRIGHT_QUERY), text: () => ui.t('app.rotate'), onLocale: (cb) => services.i18n.onChange(cb) });
+  }
+  // the cover follows Settings › Reduce motion as the game does (it is outside the app's root)
+  effect(() => {
+    const reduce = controller.save.value?.settings.reduceMotion ?? false;
+    document.getElementById('splash')?.toggleAttribute('data-reduce-motion', reduce);
+  });
 }
 
 /**
@@ -297,20 +319,29 @@ function stylesReady(): Promise<void> {
   });
 }
 
-/** Fades out the static splash of index.html once the first screen has painted (two frames later). */
-function hideSplash(): void {
+/**
+ * Fades out the static splash of index.html once the first screen has painted (two frames later). The game keeps it
+ * as its one "turn your screen" cover (item 60): with `cover` the splash stays in the page, hidden while the screen
+ * is sideways, and index.html's upright rule shows it, with its line under the turning phone (`keepCoverLine`),
+ * whenever the phone or tablet is held upright (`UPRIGHT_QUERY`). Dev pages remove it.
+ */
+function hideSplash(cover = false): void {
   const el = document.getElementById('splash');
   if (!el) return;
+  if (cover) el.removeAttribute('aria-hidden');
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       el.classList.add('is-out');
-      setTimeout(() => el.remove(), 400);
+      setTimeout(() => (cover ? el.classList.add('is-gone') : el.remove()), 400);
     }),
   );
 }
 
 const root = document.getElementById('app');
 if (!root) throw new Error('#app element missing');
+
+// The owner preview's "Preview" tag, over every screen and dev page (preview build only: a build-time literal).
+if (__AGEBORN_OWNER_PREVIEW__) void import('./ownerPreviewTag').then((m) => m.mountPreviewTag(document));
 
 /**
  * `?dev=1` shows the dev page list, unless the game is asked for (`&autopilot=1`, `&game=1`, or `&sig=1` without a
@@ -319,7 +350,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
+  ((isPreview(previewFromUrl(window.location.search)) || mintFromUrl(window.location.search) || pathsFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

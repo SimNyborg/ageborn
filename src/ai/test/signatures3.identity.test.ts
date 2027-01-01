@@ -27,37 +27,57 @@ const ROWS: readonly Row[] = [
   {
     drop: 0,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
-    at: { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1384209779 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1384209779 }
+    at: { ticks: 5480, winner: 0, commands: 97, commandHash: 504203855, finalHash: 1313878487 },
   },
   {
     drop: 0,
     k: { name: 'w1.future twins VIII vs boomsworth VI', format: 'w1.future', seed: 306, generals: ['twins', 'boomsworth'], tiers: [8, 6], level: 7, plans: 'general' },
-    at: { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 },
+    // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada's new Future plan; same winner, at the window's end.
+    // Was { ticks: 5797, winner: 1, commands: 124, commandHash: 4187320986, finalHash: 1140641142 }
+    // Ada & Ivo's weight swap (`src/ai/controller.ts`): Ada's weights in the Future; the higher
+    // tier (the Twins, VIII) now wins. Was { ticks: 7200, winner: 1, commands: 171, commandHash: 120280283, finalHash: 3516225505 }
+    // Review round 3: the Future keeps its old troops (Ada shows by the Cryo Pod and her weights); Boomsworth wins again,
+    // as before item 55. Was { ticks: 7200, winner: 0, commands: 177, commandHash: 3935317855, finalHash: 2720749484 }
+    at: { ticks: 6300, winner: 1, commands: 130, commandHash: 281339078, finalHash: 2059363234 },
   },
   {
     drop: 1,
     k: { name: 'short boomsworth VI vs twins VII', format: 'short', seed: 304, generals: ['boomsworth', 'twins'], tiers: [6, 7], level: 7, plans: 'general' },
-    at: { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 },
+    // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; the higher tier (the Twins, VII) now wins.
+    // Was { ticks: 8932, winner: 0, commands: 217, commandHash: 262468635, finalHash: 1151405784 }
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 9520, winner: 1, commands: 233, commandHash: 1809660801, finalHash: 2283932200 }
+    at: { ticks: 9480, winner: 1, commands: 222, commandHash: 4003180206, finalHash: 710728612 },
   },
   {
     drop: 2,
     k: { name: 'w1.gunpowder ledger V vs tempest VII', format: 'w1.gunpowder', seed: 301, generals: ['ledger', 'tempest'], tiers: [5, 7], level: 7, plans: 'general' },
-    at: { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 },
+    // DROP2-NUMBERS (2027-01-01; drop 2 content a6c6e5b2: the Grenadier's HP 262, the matrices regenerated): the
+    // window ends the other way. Was { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 }
+    at: { ticks: 7200, winner: 1, commands: 165, commandHash: 583586548, finalHash: 2927205244 },
   },
   {
     drop: 2,
     k: { name: 'w1.industrial rook VII vs moss VIII', format: 'w1.industrial', seed: 302, generals: ['rook', 'moss'], tiers: [7, 8], level: 7, plans: 'general' },
-    at: { ticks: 6380, winner: 0, commands: 146, commandHash: 950023701, finalHash: 465141308 },
+    // re-recorded at F2 round 3 (f2-lead; drop 2 content 8fd22de2: the raiders held back, the Steam Golem at today's
+    // charge pace, the Iron Mantlet's HP 380, the Armoured Car's Hardened 11, X2 regenerated); was 6380 ticks, 146 commands
+    // re-recorded at round 3's reading (f2-lead-r3; drop 2 content 30643b66: the Iron Mantlet's HP 410, X2 regenerated);
+    // same winner, at the window's end. Was { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 }
+    at: { ticks: 7200, winner: 0, commands: 167, commandHash: 2391243388, finalHash: 3913716084 },
   },
   {
     drop: 2,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
-    at: { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 },
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 }
+    at: { ticks: 7200, winner: 0, commands: 145, commandHash: 3434967233, finalHash: 2642669671 },
   },
   {
     drop: 2,
     k: { name: 'standard echo IX vs warden VII', format: 'standard', seed: 303, generals: ['echo', 'warden'], tiers: [9, 7], level: 7, plans: 'general' },
-    at: { ticks: 13780, winner: 0, commands: 328, commandHash: 2161042124, finalHash: 1022530083 },
+    // re-recorded at F2 round 3 (as above, and the Grand Marshal's War Cry every 7 s); was 13780 ticks, 328 commands
+    // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 }
+    // DROP2-NUMBERS (as above); same winner. Was { ticks: 13840, winner: 0, commands: 330, commandHash: 2215075046, finalHash: 3503703529 }
+    at: { ticks: 13217, winner: 0, commands: 314, commandHash: 1187842221, finalHash: 965628850 },
   },
 ];
 

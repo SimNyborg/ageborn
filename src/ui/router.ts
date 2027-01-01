@@ -21,6 +21,7 @@ import { computed, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, CardId, FormatId, MatchResultInput, OpponentSpec, RewardStep, SkirmishOptions, WarPathDifficulty } from '@/contracts';
 import type { FlagRegion } from '@/content/types';
 import type { BoardRunTicket } from './screens/board/types';
+import type { LedgerStory } from './screens/result/story/model';
 
 /**
  * How a match is started (A9 Mode select, A9.1 Daily, A6.10 Conquest, A8 onboarding). The onboarding
@@ -50,7 +51,7 @@ export type DailyDifficulty = 'recruit' | 'veteran' | 'warlord';
 /** What the Pause overlay shows (A9 #6). The app snapshots it from the HUD model when pausing. */
 export interface PauseInfo {
   mode: MatchMode;
-  /** Opponent cards seen so far (A3 Scouted list). */
+  /** Opponent cards seen so far (A3; "Enemy cards seen" since item 61). */
   scouted: CardId[];
   clockMs: number;
   /** Retreat is open (from the start since 2026-10-07) and counts as a loss with no rewards (A2.10, A6.3). */
@@ -59,6 +60,8 @@ export interface PauseInfo {
   retreatAfterMs: number | null;
   /** A leaderboard run (queue item 41): the battle keeps running under the menu. */
   running?: boolean;
+  /** The match number (A3 staging): "Enemy cards seen" shows from match 3 (item 61). Absent: shown. */
+  matchNumber?: number;
 }
 
 /** What the Result screen shows (A9 #7). `rewards` come from `meta.applyMatchResult`. */
@@ -69,7 +72,7 @@ export interface ResultInfo {
   replayIndex: number | null;
   /**
    * What "Next battle" starts: normally the request that started this match (same mode again); after
-   * onboarding match 1 the app passes the match 2 request. Null opens Mode select.
+   * onboarding match 1 the app passes the match 2 request. Null goes Home (item 61: Mode select is the Skirmish setup alone).
    */
   request: MatchRequest | null;
   /** At most one stopping card after the staged rewards (A15.6); the app's session counters pick it. */
@@ -85,6 +88,11 @@ export interface ResultInfo {
   tipAge?: string;
   /** The match time a tip names ("Their Last Stand broke your army at {time}", queue item 58 change 2), ms. */
   tipAtMs?: number;
+  /**
+   * The match story the battle recorded (queue item 58 change 6), drawn as the recap's war ledger. Only while the
+   * match-story switch is on (`MATCH_STORY_RELEASED`, or `?dev=1&story=1`); absent, the Result is as before.
+   */
+  story?: LedgerStory | null;
 }
 
 /**
@@ -245,6 +253,13 @@ export interface Router {
   /** The top route. */
   readonly current: ReadonlySignal<Route>;
   readonly canGoBack: ReadonlySignal<boolean>;
+  /**
+   * Whether the top screen shows a Back button (item 61, finding 8): the stack within the tab is deeper than one, or
+   * the top entry came from a cross-tab jump ("Edit army", "Upgrade", "Try it on"), whose Back returns to the origin.
+   * False on a tab root, where the tab bar is the way to move; {@link canGoBack} is unchanged there, so Esc, the
+   * browser and hardware back on a tab root still go to Battle.
+   */
+  readonly showsBack: ReadonlySignal<boolean>;
   /** Pushes a route. Overlay by default only for screens marked so in {@link SCREENS}. */
   go(route: Route, o?: { overlay?: boolean }): void;
   /** Replaces the top entry, keeping its overlay flag unless given. */
@@ -296,6 +311,7 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
   const tab = signal<TabId | null>(null);
   const kept = new Map<TabId, readonly RouteEntry[]>();
   const canGoBack = computed(() => stack.value.length > 1 || (tab.value !== null && tab.value !== HOME_TAB));
+  const showsBack = computed(() => stack.value.length > 1 || stack.value[stack.value.length - 1]!.origin !== undefined);
 
   function trim(list: RouteEntry[]): RouteEntry[] {
     if (list.length <= MAX_STACK) return list;
@@ -306,6 +322,7 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
     stack,
     current,
     canGoBack,
+    showsBack,
     go(route, o) {
       const overlay = o?.overlay ?? SCREENS[route.id].overlay;
       stack.value = trim([...stack.value, entry(route, overlay)]);
@@ -352,9 +369,10 @@ export function createRouter(initial: Route = { id: 'home' }): Router {
       const cur = tab.value;
       const clean = (list: readonly RouteEntry[]) => list.filter((e) => !e.origin);
       if (cur === next) {
-        // Tapping the active tab returns it to its root.
+        // Tapping the active tab returns it to its root. A jump that landed as the tab's only entry is not its
+        // root either: its origin would keep a Back on what looks like the root (item 61, Step 0 note).
         const list = stack.value;
-        stack.value = list.length > 1 ? [clean(list)[0] ?? entry(root, false)] : list;
+        stack.value = list.length > 1 || list[0]!.origin ? [clean(list)[0] ?? entry(root, false)] : list;
         return;
       }
       if (cur) kept.set(cur, clean(stack.value));

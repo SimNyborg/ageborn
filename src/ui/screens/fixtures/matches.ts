@@ -53,9 +53,19 @@ export function fixtureOpponent(content: Content, which: OpponentFixture): Oppon
   switch (which) {
     case 'player': {
       const bot = opponent({ generalId: 'commander:kettle:bonker', displayName: FIXTURE_PLAYER.name, tier: 3, level: 4, format: 'short' });
+      // Item 55 design-1: VS reads a found player's per-card levels (its level, each card −1, 0 or +1), so the
+      // fixture carries the spread the game draws around its level 4 (VS reads "Average level 3.9").
+      const spread = [-1, 0, 0, 1, 0, 0, -1];
+      const levels = { ...bot.side.levels };
+      Object.keys(bot.side.loadouts)
+        .sort()
+        .flatMap((age) => [...(bot.side.loadouts[age as 'stone']?.units ?? []), ...(bot.side.loadouts[age as 'stone']?.turrets ?? [])])
+        .forEach((id, i) => {
+          if (id !== null) levels[id] = bot.level + (spread[i % spread.length] ?? 0);
+        });
       return {
         ...bot,
-        side: { ...bot.side, label: FIXTURE_PLAYER.name, online: FIXTURE_PLAYER, look: { baseFlag: 'baseFlag.cogwheel', nationalFlag: 'nationalFlag.jp', baseSkins: {}, decorations: ['decoration.iron_brazier', null, null] } },
+        side: { ...bot.side, levels, label: FIXTURE_PLAYER.name, online: FIXTURE_PLAYER, look: { baseFlag: 'baseFlag.cogwheel', nationalFlag: 'nationalFlag.jp', baseSkins: {}, decorations: ['decoration.iron_brazier', null, null] } },
       };
     }
     case 'general':

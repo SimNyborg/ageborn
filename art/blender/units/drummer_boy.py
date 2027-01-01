@@ -8,7 +8,8 @@ a zigzag of cream cords hangs at his near hip on a cream sling; he holds a drums
 "A viewer expects him to rattle a drumroll and boom the drum at the foe, and to march drumming."
 
 Animation (ANIM_SPEC G1 march, appendix B for a drum: roll and boom, cross-stick flourish):
-  idle      taps a soft paradiddle, chin up, blink
+  idle      moves.idle_v3 (item 57 C4): taps a soft paradiddle a beat behind his breath, then spins a stick
+            and catches it, chin up
   walk      walk v3 march at ground speed (card 65 x 1.25 = 81.25 lu/s), high knees, both sticks
             beating the drum on the contact frames, the pompom bobbing
   attack    DRUMROLL BOOM: a fast roll (both sticks low over the head of the drum), then both
@@ -16,12 +17,15 @@ Animation (ANIM_SPEC G1 march, appendix B for a drum: roll and boom, cross-stick
             lasts), then BOOM: both sticks smash down and a ring blasts from the drum
   attack_b  CROSS-STICK FLOURISH: crosses the sticks high over his head and twirls them (the held
             extreme, a tall X silhouette), then a single big beat on the rim
-  hit       light: head snaps back, the shako tips, eyes squeezed
-  die       D3 dizzy sit: the drum in his lap, the sticks fly, spiral eyes
+  hit       biped_v2 light (C3): knocked back, the drum bumps his hip, the shako tips, eyes squeezed
+  die       deaths_v3 d3.rock (C9, C10): sits down hard, rolls onto his shoulders with the drum on his tummy
+            and the shoes in the air, rocks forward and settles on his elbows, the shako over his eyes
 """
 import math
 
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
@@ -212,6 +216,17 @@ def build(rig):
     H.pin_head(rig, (2.18, 46.55))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at his collar on the near side, where it shows over the shoulder (his chin and his weapon hide the throat
+    itself), the white hackle on the side of the shako and the crimson sash at the back of the hip, clear of the
+    drum at the front."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 33.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "hat", (-4.0, -2.0, 69.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -235,14 +250,19 @@ STANCE = merge(sticks(*REST), {"torso": {"r": -2}})
 
 
 def _idle(f):
-    tap = [0.0, 1.0, 0.0, 1.0, 0.0, 0.5][f]
-    tapl = [1.0, 0.0, 1.0, 0.0, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two breaths, the sticks ticking soft on the skin a beat behind them (a paradiddle:
+    # right, left, right-right); on the second breath he spins the near stick once in his fingers and catches it
+    # (keys 4-5), proud of it, chin up
+    tap = [0.0, 1.0, 0.0, 0.0, 0.0, 0.4][f]
+    tapl = [0.6, 0.0, 1.0, 0.0, 0.0, 0.0][f]
+    spin = [0.0, 0.0, 0.0, 0.3, 1.0, 0.0][f]
 
     def extra(ctx):
-        return merge(sticks(REST[0] + 10 * tap, REST[1] + 18 * tap, REST[2] + 30 * tap,
+        return merge(sticks(REST[0] + 10 * tap + 20 * spin, REST[1] + 18 * tap + 40 * spin,
+                            REST[2] + 30 * tap + 150 * spin,
                             REST[3] + 10 * tapl, REST[4] + 18 * tapl, REST[5] + 30 * tapl),
-                     {"head": {"r": -4 + 2 * ctx["lag"]}, "drum": {"r": 1.5 * ctx["lag"]}})
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                     {"head": {"r": -4 + 2 * ctx["lag"] - 6 * spin}, "drum": {"r": 1.5 * ctx["lag"]}})
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 SPEED = 81.25
@@ -342,38 +362,54 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back a step, the drum bumps against his hip, the shako tips, the sticks jump
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "arm_r": {"r": 20 * a}, "arm_l": {"r": 20 * a}, "drum": {"r": 8 * a},
-                "hat": {"r": 10 * a, "z": 2.0 * max(a, 0)}, "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+        return {"drum": {"r": 8 * a}, "hat": {"r": 10 * a, "z": 2.0 * max(a, 0)}, "brow": {"z": 1.4 * max(a, 0)},
+                "hand_r": {"r": 20 * a}, "hand_l": {"r": 16 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.rock", the round body's sit: he totters back under the weight of the drum, sits down
+# hard, rolls back onto his shoulders with his shoes in the air and the drum on his tummy, rocks forward and settles
+# reclined on his elbows, the shako tipped down over his eyes; the sticks stay in his fists, beating the air
+DIE_NAME = "d3.rock"
+DIE_CZ = 22.0
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=24.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "arm_r": {"r": 70 * flail + 20}, "arm_l": {"r": 60 * flail + 20},
-        "hand_r": {"r": 80 * flail}, "hand_l": {"r": -60 * flail}, "drum": {"r": -10 * flail},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        f = ctx["flail"]
+        sit = ctx["sit"]
+        # rolled back, he tucks his knees up behind the drum (the legs out straight widened the sheet past its +2%
+        # budget, as on the Friar)
+        roll = max(0.0, D3.V3[DIE_NAME]["poses"][kk]["r"] - 10.0) / 52.0
+        return {"drum": {"r": -14 * f - 20 * sit}, "hand_r": {"r": 70 * f}, "hand_l": {"r": -50 * f},
+                "hat": {"r": -22 * sit, "x": 1.5 * sit, "z": -1.5 * sit},
+                "thigh_r": {"r": 40 * roll}, "shin_r": {"r": -60 * roll},
+                "thigh_l": {"r": 40 * roll}, "shin_l": {"r": -60 * roll}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lift=0.25,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.6}}) if kk < c else
+                                        F.expr("spiral", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=7.5, seed=131, puffs=3, spread=1.2, soft=True)]}
+    c = D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+    # R5 review (d3.rock): the runtime's gravity drop starts on step 2, where he drops into the sit, not at the
+    # path's start; clip meta only, the d3.rock row in timing_tables.json stays as it is (a fallFrom there re-times)
+    c.extra["fallFromStep"] = 2
+    return c
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

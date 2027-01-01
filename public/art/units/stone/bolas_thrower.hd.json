@@ -2,17 +2,17 @@
  "frames": {
   "bolas_thrower_idle_00": {
    "frame": {
-    "x": 527,
-    "y": 179,
-    "w": 98,
+    "x": 442,
+    "y": 358,
+    "w": 97,
     "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 180,
+    "x": 181,
     "y": 181,
-    "w": 98,
+    "w": 97,
     "h": 171
    },
    "sourceSize": {
@@ -26,8 +26,8 @@
   },
   "bolas_thrower_idle_00_team": {
    "frame": {
-    "x": 912,
-    "y": 2,
+    "x": 1081,
+    "y": 322,
     "w": 87,
     "h": 153
    },
@@ -50,18 +50,18 @@
   },
   "bolas_thrower_idle_01": {
    "frame": {
-    "x": 244,
-    "y": 720,
+    "x": 123,
+    "y": 381,
     "w": 98,
-    "h": 172
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 179,
+    "x": 178,
+    "y": 174,
     "w": 98,
-    "h": 172
+    "h": 176
    },
    "sourceSize": {
     "w": 438,
@@ -74,18 +74,18 @@
   },
   "bolas_thrower_idle_01_team": {
    "frame": {
-    "x": 669,
-    "y": 1008,
+    "x": 851,
+    "y": 329,
     "w": 87,
-    "h": 153
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 184,
+    "x": 178,
+    "y": 179,
     "w": 87,
-    "h": 153
+    "h": 157
    },
    "sourceSize": {
     "w": 438,
@@ -98,18 +98,18 @@
   },
   "bolas_thrower_idle_02": {
    "frame": {
-    "x": 416,
-    "y": 2,
-    "w": 99,
-    "h": 175
+    "x": 106,
+    "y": 196,
+    "w": 101,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 183,
-    "y": 175,
-    "w": 99,
-    "h": 175
+    "x": 175,
+    "y": 167,
+    "w": 101,
+    "h": 181
    },
    "sourceSize": {
     "w": 438,
@@ -122,18 +122,18 @@
   },
   "bolas_thrower_idle_02_team": {
    "frame": {
-    "x": 656,
-    "y": 848,
-    "w": 88,
-    "h": 156
+    "x": 757,
+    "y": 2,
+    "w": 89,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 180,
-    "w": 88,
-    "h": 156
+    "x": 175,
+    "y": 172,
+    "w": 89,
+    "h": 162
    },
    "sourceSize": {
     "w": 438,
@@ -146,18 +146,18 @@
   },
   "bolas_thrower_idle_03": {
    "frame": {
-    "x": 2,
-    "y": 777,
-    "w": 97,
-    "h": 179
+    "x": 316,
+    "y": 2,
+    "w": 98,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 181,
-    "y": 170,
-    "w": 97,
-    "h": 179
+    "y": 175,
+    "w": 98,
+    "h": 175
    },
    "sourceSize": {
     "w": 438,
@@ -170,18 +170,18 @@
   },
   "bolas_thrower_idle_03_team": {
    "frame": {
-    "x": 823,
-    "y": 2,
-    "w": 85,
-    "h": 158
+    "x": 860,
+    "y": 490,
+    "w": 87,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 181,
-    "y": 176,
-    "w": 85,
-    "h": 158
+    "y": 180,
+    "w": 87,
+    "h": 156
    },
    "sourceSize": {
     "w": 438,
@@ -194,17 +194,17 @@
   },
   "bolas_thrower_idle_04": {
    "frame": {
-    "x": 2,
-    "y": 593,
-    "w": 99,
+    "x": 210,
+    "y": 2,
+    "w": 102,
     "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
+    "x": 179,
     "y": 168,
-    "w": 99,
+    "w": 102,
     "h": 180
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "bolas_thrower_idle_04_team": {
    "frame": {
-    "x": 540,
-    "y": 703,
-    "w": 88,
+    "x": 649,
+    "y": 510,
+    "w": 91,
     "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
+    "x": 179,
     "y": 173,
-    "w": 88,
+    "w": 91,
     "h": 161
    },
    "sourceSize": {
@@ -242,18 +242,18 @@
   },
   "bolas_thrower_idle_05": {
    "frame": {
-    "x": 105,
+    "x": 418,
     "y": 2,
-    "w": 101,
-    "h": 180
+    "w": 97,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
-    "y": 169,
-    "w": 101,
-    "h": 180
+    "x": 182,
+    "y": 178,
+    "w": 97,
+    "h": 173
    },
    "sourceSize": {
     "w": 438,
@@ -266,114 +266,18 @@
   },
   "bolas_thrower_idle_05_team": {
    "frame": {
-    "x": 549,
-    "y": 522,
-    "w": 89,
-    "h": 160
+    "x": 951,
+    "y": 488,
+    "w": 87,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
-    "y": 174,
-    "w": 89,
-    "h": 160
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_idle_06": {
-   "frame": {
-    "x": 144,
-    "y": 958,
-    "w": 100,
-    "h": 176
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 174,
-    "w": 100,
-    "h": 176
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_idle_06_team": {
-   "frame": {
-    "x": 729,
-    "y": 2,
-    "w": 90,
-    "h": 158
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 175,
-    "y": 178,
-    "w": 90,
-    "h": 158
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_idle_07": {
-   "frame": {
-    "x": 422,
-    "y": 181,
-    "w": 101,
-    "h": 173
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 178,
-    "w": 101,
-    "h": 173
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_idle_07_team": {
-   "frame": {
-    "x": 771,
-    "y": 504,
-    "w": 89,
-    "h": 155
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 177,
-    "y": 182,
-    "w": 89,
-    "h": 155
+    "x": 181,
+    "y": 183,
+    "w": 87,
+    "h": 154
    },
    "sourceSize": {
     "w": 438,
@@ -386,8 +290,8 @@
   },
   "bolas_thrower_walk_00": {
    "frame": {
-    "x": 244,
-    "y": 542,
+    "x": 225,
+    "y": 545,
     "w": 108,
     "h": 174
    },
@@ -410,8 +314,8 @@
   },
   "bolas_thrower_walk_00_team": {
    "frame": {
-    "x": 1003,
-    "y": 2,
+    "x": 1185,
+    "y": 158,
     "w": 96,
     "h": 150
    },
@@ -434,8 +338,8 @@
   },
   "bolas_thrower_walk_01": {
    "frame": {
-    "x": 428,
-    "y": 358,
+    "x": 439,
+    "y": 542,
     "w": 105,
     "h": 171
    },
@@ -458,8 +362,8 @@
   },
   "bolas_thrower_walk_01_team": {
    "frame": {
-    "x": 839,
-    "y": 824,
+    "x": 1022,
+    "y": 808,
     "w": 92,
     "h": 151
    },
@@ -482,8 +386,8 @@
   },
   "bolas_thrower_walk_02": {
    "frame": {
-    "x": 519,
-    "y": 2,
+    "x": 250,
+    "y": 723,
     "w": 97,
     "h": 173
    },
@@ -506,8 +410,8 @@
   },
   "bolas_thrower_walk_02_team": {
    "frame": {
-    "x": 844,
-    "y": 164,
+    "x": 1042,
+    "y": 488,
     "w": 95,
     "h": 153
    },
@@ -530,8 +434,8 @@
   },
   "bolas_thrower_walk_03": {
    "frame": {
-    "x": 311,
-    "y": 2,
+    "x": 225,
+    "y": 366,
     "w": 101,
     "h": 175
    },
@@ -554,8 +458,8 @@
   },
   "bolas_thrower_walk_03_team": {
    "frame": {
-    "x": 760,
-    "y": 980,
+    "x": 922,
+    "y": 808,
     "w": 96,
     "h": 151
    },
@@ -578,8 +482,8 @@
   },
   "bolas_thrower_walk_04": {
    "frame": {
-    "x": 445,
-    "y": 1066,
+    "x": 636,
+    "y": 344,
     "w": 118,
     "h": 162
    },
@@ -602,8 +506,8 @@
   },
   "bolas_thrower_walk_04_team": {
    "frame": {
-    "x": 956,
-    "y": 626,
+    "x": 1400,
+    "y": 298,
     "w": 98,
     "h": 140
    },
@@ -626,8 +530,8 @@
   },
   "bolas_thrower_walk_05": {
    "frame": {
-    "x": 720,
-    "y": 665,
+    "x": 962,
+    "y": 163,
     "w": 116,
     "h": 155
    },
@@ -650,8 +554,8 @@
   },
   "bolas_thrower_walk_05_team": {
    "frame": {
-    "x": 1178,
-    "y": 607,
+    "x": 1398,
+    "y": 442,
     "w": 97,
     "h": 138
    },
@@ -674,8 +578,8 @@
   },
   "bolas_thrower_walk_06": {
    "frame": {
-    "x": 537,
-    "y": 354,
+    "x": 548,
+    "y": 516,
     "w": 97,
     "h": 164
    },
@@ -698,8 +602,8 @@
   },
   "bolas_thrower_walk_06_team": {
    "frame": {
-    "x": 1184,
-    "y": 304,
+    "x": 1300,
+    "y": 307,
     "w": 94,
     "h": 142
    },
@@ -722,8 +626,8 @@
   },
   "bolas_thrower_walk_07": {
    "frame": {
-    "x": 248,
-    "y": 896,
+    "x": 337,
+    "y": 542,
     "w": 98,
     "h": 172
    },
@@ -746,8 +650,8 @@
   },
   "bolas_thrower_walk_07_team": {
    "frame": {
-    "x": 1071,
-    "y": 156,
+    "x": 1239,
+    "y": 2,
     "w": 96,
     "h": 149
    },
@@ -770,8 +674,8 @@
   },
   "bolas_thrower_attack_00": {
    "frame": {
-    "x": 346,
-    "y": 720,
+    "x": 351,
+    "y": 718,
     "w": 97,
     "h": 172
    },
@@ -794,8 +698,8 @@
   },
   "bolas_thrower_attack_00_team": {
    "frame": {
-    "x": 748,
-    "y": 824,
+    "x": 1148,
+    "y": 2,
     "w": 87,
     "h": 152
    },
@@ -818,8 +722,8 @@
   },
   "bolas_thrower_attack_01": {
    "frame": {
-    "x": 728,
-    "y": 175,
+    "x": 744,
+    "y": 510,
     "w": 112,
     "h": 158
    },
@@ -842,17 +746,17 @@
   },
   "bolas_thrower_attack_01_team": {
    "frame": {
-    "x": 1176,
-    "y": 461,
-    "w": 95,
+    "x": 1400,
+    "y": 152,
+    "w": 94,
     "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
+    "x": 172,
     "y": 194,
-    "w": 95,
+    "w": 94,
     "h": 142
    },
    "sourceSize": {
@@ -868,15 +772,15 @@
    "frame": {
     "x": 2,
     "y": 201,
-    "w": 97,
+    "w": 100,
     "h": 194
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
+    "x": 167,
     "y": 157,
-    "w": 97,
+    "w": 100,
     "h": 194
    },
    "sourceSize": {
@@ -890,8 +794,8 @@
   },
   "bolas_thrower_attack_02_team": {
    "frame": {
-    "x": 447,
-    "y": 715,
+    "x": 543,
+    "y": 346,
     "w": 89,
     "h": 166
    },
@@ -938,17 +842,17 @@
   },
   "bolas_thrower_attack_03_team": {
    "frame": {
-    "x": 349,
-    "y": 1072,
-    "w": 92,
+    "x": 519,
+    "y": 175,
+    "w": 93,
     "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 169,
-    "w": 92,
+    "w": 93,
     "h": 167
    },
    "sourceSize": {
@@ -962,8 +866,8 @@
   },
   "bolas_thrower_attack_04": {
    "frame": {
-    "x": 2,
-    "y": 399,
+    "x": 105,
+    "y": 2,
     "w": 101,
     "h": 190
    },
@@ -986,8 +890,8 @@
   },
   "bolas_thrower_attack_04_team": {
    "frame": {
-    "x": 467,
-    "y": 885,
+    "x": 590,
+    "y": 684,
     "w": 96,
     "h": 161
    },
@@ -1010,8 +914,8 @@
   },
   "bolas_thrower_attack_05": {
    "frame": {
-    "x": 105,
-    "y": 593,
+    "x": 2,
+    "y": 768,
     "w": 135,
     "h": 177
    },
@@ -1034,8 +938,8 @@
   },
   "bolas_thrower_attack_05_team": {
    "frame": {
-    "x": 943,
-    "y": 159,
+    "x": 1172,
+    "y": 317,
     "w": 124,
     "h": 150
    },
@@ -1058,17 +962,17 @@
   },
   "bolas_thrower_attack_06": {
    "frame": {
-    "x": 1071,
-    "y": 309,
-    "w": 109,
+    "x": 1285,
+    "y": 155,
+    "w": 111,
     "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 201,
     "y": 199,
-    "w": 109,
+    "w": 111,
     "h": 148
    },
    "sourceSize": {
@@ -1082,17 +986,17 @@
   },
   "bolas_thrower_attack_06_team": {
    "frame": {
-    "x": 2,
-    "y": 1142,
-    "w": 109,
+    "x": 1370,
+    "y": 711,
+    "w": 111,
     "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 193,
     "y": 211,
-    "w": 109,
+    "w": 111,
     "h": 123
    },
    "sourceSize": {
@@ -1106,8 +1010,8 @@
   },
   "bolas_thrower_attack_07": {
    "frame": {
-    "x": 225,
-    "y": 362,
+    "x": 211,
+    "y": 186,
     "w": 91,
     "h": 176
    },
@@ -1130,8 +1034,8 @@
   },
   "bolas_thrower_attack_07_team": {
    "frame": {
-    "x": 840,
-    "y": 663,
+    "x": 1049,
+    "y": 645,
     "w": 92,
     "h": 151
    },
@@ -1154,8 +1058,8 @@
   },
   "bolas_thrower_attack_08": {
    "frame": {
-    "x": 248,
-    "y": 1072,
+    "x": 519,
+    "y": 2,
     "w": 97,
     "h": 169
    },
@@ -1178,8 +1082,8 @@
   },
   "bolas_thrower_attack_08_team": {
    "frame": {
-    "x": 864,
-    "y": 495,
+    "x": 1141,
+    "y": 479,
     "w": 88,
     "h": 151
    },
@@ -1202,17 +1106,17 @@
   },
   "bolas_thrower_attack_09": {
    "frame": {
-    "x": 210,
-    "y": 182,
-    "w": 95,
+    "x": 121,
+    "y": 586,
+    "w": 100,
     "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
+    "x": 181,
     "y": 175,
-    "w": 95,
+    "w": 100,
     "h": 176
    },
    "sourceSize": {
@@ -1226,17 +1130,17 @@
   },
   "bolas_thrower_attack_09_team": {
    "frame": {
-    "x": 632,
-    "y": 686,
-    "w": 84,
+    "x": 758,
+    "y": 336,
+    "w": 89,
     "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
+    "x": 181,
     "y": 179,
-    "w": 84,
+    "w": 89,
     "h": 158
    },
    "sourceSize": {
@@ -1250,17 +1154,17 @@
   },
   "bolas_thrower_attack_10": {
    "frame": {
-    "x": 309,
-    "y": 182,
-    "w": 109,
+    "x": 141,
+    "y": 766,
+    "w": 105,
     "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
+    "x": 174,
     "y": 175,
-    "w": 109,
+    "w": 105,
     "h": 175
    },
    "sourceSize": {
@@ -1274,17 +1178,17 @@
   },
   "bolas_thrower_attack_10_team": {
    "frame": {
-    "x": 567,
-    "y": 1030,
-    "w": 98,
+    "x": 850,
+    "y": 2,
+    "w": 97,
     "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
+    "x": 171,
     "y": 179,
-    "w": 98,
+    "w": 97,
     "h": 157
    },
    "sourceSize": {
@@ -1298,18 +1202,18 @@
   },
   "bolas_thrower_hit_00": {
    "frame": {
-    "x": 638,
-    "y": 342,
-    "w": 143,
-    "h": 158
+    "x": 942,
+    "y": 329,
+    "w": 135,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 191,
-    "w": 143,
-    "h": 158
+    "x": 137,
+    "y": 200,
+    "w": 135,
+    "h": 155
    },
    "sourceSize": {
     "w": 438,
@@ -1322,18 +1226,18 @@
   },
   "bolas_thrower_hit_00_team": {
    "frame": {
-    "x": 1060,
-    "y": 461,
-    "w": 112,
-    "h": 147
+    "x": 1118,
+    "y": 800,
+    "w": 102,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 188,
-    "w": 112,
-    "h": 147
+    "x": 158,
+    "y": 195,
+    "w": 102,
+    "h": 145
    },
    "sourceSize": {
     "w": 438,
@@ -1346,18 +1250,18 @@
   },
   "bolas_thrower_hit_01": {
    "frame": {
-    "x": 103,
-    "y": 777,
-    "w": 137,
-    "h": 177
+    "x": 620,
+    "y": 2,
+    "w": 133,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 171,
-    "w": 137,
-    "h": 177
+    "x": 136,
+    "y": 191,
+    "w": 133,
+    "h": 164
    },
    "sourceSize": {
     "w": 438,
@@ -1370,18 +1274,18 @@
   },
   "bolas_thrower_hit_01_team": {
    "frame": {
-    "x": 620,
+    "x": 1044,
     "y": 2,
-    "w": 105,
-    "h": 169
+    "w": 100,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 164,
-    "w": 105,
-    "h": 169
+    "x": 157,
+    "y": 186,
+    "w": 100,
+    "h": 155
    },
    "sourceSize": {
     "w": 438,
@@ -1394,18 +1298,18 @@
   },
   "bolas_thrower_hit_02": {
    "frame": {
-    "x": 107,
-    "y": 392,
-    "w": 114,
-    "h": 177
+    "x": 330,
+    "y": 365,
+    "w": 108,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 167,
-    "y": 173,
-    "w": 114,
-    "h": 177
+    "x": 164,
+    "y": 179,
+    "w": 108,
+    "h": 173
    },
    "sourceSize": {
     "w": 438,
@@ -1418,18 +1322,18 @@
   },
   "bolas_thrower_hit_02_team": {
    "frame": {
-    "x": 629,
-    "y": 175,
-    "w": 95,
-    "h": 163
+    "x": 690,
+    "y": 675,
+    "w": 97,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 172,
-    "w": 95,
-    "h": 163
+    "x": 164,
+    "y": 178,
+    "w": 97,
+    "h": 159
    },
    "sourceSize": {
     "w": 438,
@@ -1442,18 +1346,18 @@
   },
   "bolas_thrower_hit_03": {
    "frame": {
-    "x": 356,
-    "y": 539,
-    "w": 97,
-    "h": 172
+    "x": 410,
+    "y": 181,
+    "w": 105,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 178,
-    "w": 97,
-    "h": 172
+    "x": 173,
+    "y": 177,
+    "w": 105,
+    "h": 173
    },
    "sourceSize": {
     "w": 438,
@@ -1466,18 +1370,18 @@
   },
   "bolas_thrower_hit_03_team": {
    "frame": {
-    "x": 1103,
-    "y": 2,
-    "w": 90,
-    "h": 150
+    "x": 1082,
+    "y": 161,
+    "w": 99,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 186,
-    "w": 90,
-    "h": 150
+    "x": 169,
+    "y": 184,
+    "w": 99,
+    "h": 152
    },
    "sourceSize": {
     "w": 438,
@@ -1490,18 +1394,18 @@
   },
   "bolas_thrower_hit_04": {
    "frame": {
-    "x": 210,
-    "y": 2,
-    "w": 97,
-    "h": 176
+    "x": 306,
+    "y": 186,
+    "w": 100,
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 174,
-    "w": 97,
-    "h": 176
+    "x": 177,
+    "y": 175,
+    "w": 100,
+    "h": 175
    },
    "sourceSize": {
     "w": 438,
@@ -1514,18 +1418,18 @@
   },
   "bolas_thrower_hit_04_team": {
    "frame": {
-    "x": 567,
-    "y": 868,
-    "w": 85,
-    "h": 158
+    "x": 951,
+    "y": 2,
+    "w": 89,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 178,
-    "w": 85,
-    "h": 158
+    "x": 177,
+    "y": 179,
+    "w": 89,
+    "h": 157
    },
    "sourceSize": {
     "w": 438,
@@ -1538,8 +1442,8 @@
   },
   "bolas_thrower_die_00": {
    "frame": {
-    "x": 642,
-    "y": 504,
+    "x": 833,
+    "y": 168,
     "w": 125,
     "h": 157
    },
@@ -1547,7 +1451,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 185,
+    "y": 192,
     "w": 125,
     "h": 157
    },
@@ -1562,17 +1466,17 @@
   },
   "bolas_thrower_die_00_team": {
    "frame": {
-    "x": 1171,
-    "y": 156,
-    "w": 103,
+    "x": 1145,
+    "y": 634,
+    "w": 111,
     "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 185,
-    "w": 103,
+    "x": 169,
+    "y": 192,
+    "w": 111,
     "h": 144
    },
    "sourceSize": {
@@ -1586,18 +1490,18 @@
   },
   "bolas_thrower_die_01": {
    "frame": {
-    "x": 103,
-    "y": 201,
-    "w": 103,
-    "h": 187
+    "x": 2,
+    "y": 399,
+    "w": 117,
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 169,
-    "y": 158,
-    "w": 103,
-    "h": 187
+    "x": 181,
+    "y": 162,
+    "w": 117,
+    "h": 183
    },
    "sourceSize": {
     "w": 438,
@@ -1610,18 +1514,18 @@
   },
   "bolas_thrower_die_01_team": {
    "frame": {
-    "x": 457,
-    "y": 533,
-    "w": 88,
-    "h": 166
+    "x": 616,
+    "y": 175,
+    "w": 113,
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
+    "x": 176,
     "y": 165,
-    "w": 88,
-    "h": 166
+    "w": 113,
+    "h": 165
    },
    "sourceSize": {
     "w": 438,
@@ -1635,16 +1539,16 @@
   "bolas_thrower_die_02": {
    "frame": {
     "x": 2,
-    "y": 960,
-    "w": 138,
+    "y": 586,
+    "w": 115,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
-    "y": 164,
-    "w": 138,
+    "x": 163,
+    "y": 168,
+    "w": 115,
     "h": 178
    },
    "sourceSize": {
@@ -1658,18 +1562,18 @@
   },
   "bolas_thrower_die_02_team": {
    "frame": {
-    "x": 350,
-    "y": 896,
-    "w": 113,
-    "h": 166
+    "x": 733,
+    "y": 170,
+    "w": 96,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 136,
-    "y": 162,
-    "w": 113,
-    "h": 166
+    "x": 170,
+    "y": 170,
+    "w": 96,
+    "h": 162
    },
    "sourceSize": {
     "w": 438,
@@ -1682,18 +1586,18 @@
   },
   "bolas_thrower_die_03": {
    "frame": {
-    "x": 320,
-    "y": 361,
-    "w": 104,
-    "h": 174
+    "x": 452,
+    "y": 717,
+    "w": 134,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 170,
-    "w": 104,
-    "h": 174
+    "x": 159,
+    "y": 183,
+    "w": 134,
+    "h": 170
    },
    "sourceSize": {
     "w": 438,
@@ -1706,18 +1610,18 @@
   },
   "bolas_thrower_die_03_team": {
    "frame": {
-    "x": 956,
-    "y": 475,
-    "w": 100,
-    "h": 147
+    "x": 791,
+    "y": 672,
+    "w": 127,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 182,
-    "w": 100,
-    "h": 147
+    "x": 156,
+    "y": 184,
+    "w": 127,
+    "h": 156
    },
    "sourceSize": {
     "w": 438,
@@ -1730,18 +1634,18 @@
   },
   "bolas_thrower_die_04": {
    "frame": {
-    "x": 860,
-    "y": 1123,
-    "w": 163,
-    "h": 139
+    "x": 1339,
+    "y": 2,
+    "w": 142,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 202,
-    "w": 163,
-    "h": 139
+    "x": 142,
+    "y": 205,
+    "w": 142,
+    "h": 146
    },
    "sourceSize": {
     "w": 438,
@@ -1754,18 +1658,18 @@
   },
   "bolas_thrower_die_04_team": {
    "frame": {
-    "x": 1122,
-    "y": 893,
-    "w": 148,
-    "h": 127
+    "x": 791,
+    "y": 832,
+    "w": 119,
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 202,
-    "w": 148,
-    "h": 127
+    "x": 149,
+    "y": 203,
+    "w": 119,
+    "h": 138
    },
    "sourceSize": {
     "w": 438,
@@ -1778,18 +1682,18 @@
   },
   "bolas_thrower_die_05": {
    "frame": {
-    "x": 785,
-    "y": 337,
-    "w": 127,
-    "h": 154
+    "x": 1370,
+    "y": 584,
+    "w": 152,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 137,
-    "y": 202,
-    "w": 127,
-    "h": 154
+    "x": 128,
+    "y": 228,
+    "w": 152,
+    "h": 123
    },
    "sourceSize": {
     "w": 438,
@@ -1802,18 +1706,18 @@
   },
   "bolas_thrower_die_05_team": {
    "frame": {
-    "x": 1060,
-    "y": 612,
-    "w": 114,
-    "h": 142
+    "x": 1366,
+    "y": 838,
+    "w": 134,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 134,
-    "y": 203,
-    "w": 114,
-    "h": 142
+    "x": 129,
+    "y": 227,
+    "w": 134,
+    "h": 122
    },
    "sourceSize": {
     "w": 438,
@@ -1826,18 +1730,18 @@
   },
   "bolas_thrower_die_06": {
    "frame": {
-    "x": 935,
-    "y": 818,
-    "w": 146,
-    "h": 138
+    "x": 922,
+    "y": 650,
+    "w": 123,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 207,
-    "w": 146,
-    "h": 138
+    "x": 145,
+    "y": 198,
+    "w": 123,
+    "h": 154
    },
    "sourceSize": {
     "w": 438,
@@ -1850,18 +1754,18 @@
   },
   "bolas_thrower_die_06_team": {
    "frame": {
-    "x": 1122,
-    "y": 758,
-    "w": 129,
-    "h": 131
+    "x": 1233,
+    "y": 471,
+    "w": 105,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 209,
-    "w": 129,
-    "h": 131
+    "x": 147,
+    "y": 197,
+    "w": 105,
+    "h": 144
    },
    "sourceSize": {
     "w": 438,
@@ -1874,18 +1778,18 @@
   },
   "bolas_thrower_die_07": {
    "frame": {
-    "x": 916,
-    "y": 321,
-    "w": 140,
-    "h": 150
+    "x": 1224,
+    "y": 782,
+    "w": 138,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 131,
-    "y": 199,
-    "w": 140,
-    "h": 150
+    "x": 136,
+    "y": 212,
+    "w": 138,
+    "h": 137
    },
    "sourceSize": {
     "w": 438,
@@ -1898,114 +1802,18 @@
   },
   "bolas_thrower_die_07_team": {
    "frame": {
-    "x": 1005,
-    "y": 960,
-    "w": 113,
-    "h": 135
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 142,
-    "y": 205,
-    "w": 113,
-    "h": 135
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_die_08": {
-   "frame": {
-    "x": 860,
-    "y": 979,
-    "w": 141,
-    "h": 140
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 130,
-    "y": 204,
-    "w": 141,
-    "h": 140
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_die_08_team": {
-   "frame": {
-    "x": 1027,
-    "y": 1099,
+    "x": 1260,
+    "y": 619,
     "w": 106,
-    "h": 130
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 149,
-    "y": 209,
+    "x": 152,
+    "y": 210,
     "w": 106,
-    "h": 130
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_die_09": {
-   "frame": {
-    "x": 1137,
-    "y": 1024,
-    "w": 135,
-    "h": 125
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 134,
-    "y": 213,
-    "w": 135,
-    "h": 125
-   },
-   "sourceSize": {
-    "w": 438,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.50685,
-    "y": 0.86979
-   }
-  },
-  "bolas_thrower_die_09_team": {
-   "frame": {
-    "x": 144,
-    "y": 1138,
-    "w": 100,
-    "h": 118
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 153,
-    "y": 215,
-    "w": 100,
-    "h": 118
+    "h": 134
    },
    "sourceSize": {
     "w": 438,
@@ -2022,21 +1830,23 @@
    "bolas_thrower_idle_00",
    "bolas_thrower_idle_01",
    "bolas_thrower_idle_02",
+   "bolas_thrower_idle_01",
+   "bolas_thrower_idle_00",
    "bolas_thrower_idle_03",
    "bolas_thrower_idle_04",
    "bolas_thrower_idle_05",
-   "bolas_thrower_idle_06",
-   "bolas_thrower_idle_07"
+   "bolas_thrower_idle_03"
   ],
   "idle_team": [
    "bolas_thrower_idle_00_team",
    "bolas_thrower_idle_01_team",
    "bolas_thrower_idle_02_team",
+   "bolas_thrower_idle_01_team",
+   "bolas_thrower_idle_00_team",
    "bolas_thrower_idle_03_team",
    "bolas_thrower_idle_04_team",
    "bolas_thrower_idle_05_team",
-   "bolas_thrower_idle_06_team",
-   "bolas_thrower_idle_07_team"
+   "bolas_thrower_idle_03_team"
   ],
   "walk": [
    "bolas_thrower_walk_00",
@@ -2100,6 +1910,7 @@
   ],
   "die": [
    "bolas_thrower_die_00",
+   "bolas_thrower_die_00",
    "bolas_thrower_die_01",
    "bolas_thrower_die_02",
    "bolas_thrower_die_03",
@@ -2107,10 +1918,10 @@
    "bolas_thrower_die_05",
    "bolas_thrower_die_06",
    "bolas_thrower_die_07",
-   "bolas_thrower_die_08",
-   "bolas_thrower_die_09"
+   "bolas_thrower_die_07"
   ],
   "die_team": [
+   "bolas_thrower_die_00_team",
    "bolas_thrower_die_00_team",
    "bolas_thrower_die_01_team",
    "bolas_thrower_die_02_team",
@@ -2119,8 +1930,7 @@
    "bolas_thrower_die_05_team",
    "bolas_thrower_die_06_team",
    "bolas_thrower_die_07_team",
-   "bolas_thrower_die_08_team",
-   "bolas_thrower_die_09_team"
+   "bolas_thrower_die_07_team"
   ]
  },
  "meta": {
@@ -2129,8 +1939,8 @@
   "image": "bolas_thrower.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 1268
+   "w": 1536,
+   "h": 972
   },
   "scale": "3",
   "ageborn": {
@@ -2158,62 +1968,58 @@
    "gait": "biped",
    "clips": {
     "idle": {
-     "frames": 8,
+     "frames": 6,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
       5,
-      6,
-      7
+      3
      ],
      "durationsMs": [
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115,
-      115
+      274,
+      192,
+      337,
+      237,
+      264,
+      192,
+      310,
+      173,
+      246
      ],
-     "durationMs": 920,
+     "durationMs": 2225,
+     "timing": "idle.small",
+     "tempo": 0.912,
      "anchorsLu": {
       "muzzle": [
        [
-        9.9,
+        9.8,
         8.3
        ],
        [
-        13.0,
-        8.5
-       ],
-       [
-        14.0,
-        9.2
-       ],
-       [
-        12.3,
+        7.9,
         9.7
        ],
        [
-        9.1,
-        10.1
+        6.6,
+        10.9
+       ],
+       [
+        10.6,
+        8.7
+       ],
+       [
+        13.9,
+        9.8
        ],
        [
         6.1,
-        10.5
-       ],
-       [
-        5.1,
-        10.2
-       ],
-       [
-        6.5,
-        9.1
+        8.8
        ]
       ]
      }
@@ -2320,23 +2126,25 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
+      25,
       35,
-      20,
-      120,
       60,
-      50,
+      90,
+      45,
+      35,
+      55,
+      95,
+      90,
       70,
-      90
+      80
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.sling.small",
+     "tempo": 1.0,
      "holdStep": 3,
      "holdLoop": [
       3,
@@ -2414,42 +2222,45 @@
       4
      ],
      "durationsMs": [
+      32,
+      50,
       45,
-      75,
-      60,
-      60,
-      70
+      45,
+      55
      ],
-     "durationMs": 310,
+     "durationMs": 227,
+     "timing": "hit.light",
+     "tempo": 0.909,
      "anchorsLu": {
       "muzzle": [
        [
-        18.2,
-        13.6
+        9.3,
+        6.8
        ],
        [
-        16.3,
-        21.8
+        8.3,
+        8.0
        ],
        [
-        13.8,
-        12.7
+        9.0,
+        8.6
        ],
        [
-        6.0,
-        8.4
+        8.8,
+        8.8
        ],
        [
-        9.9,
-        9.3
+        9.4,
+        9.2
        ]
       ]
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
+      0,
       0,
       1,
       2,
@@ -2458,85 +2269,81 @@
       5,
       6,
       7,
-      8,
-      9
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
       50,
-      60,
-      70,
-      90,
-      90,
-      100
+      55,
+      78,
+      82,
+      78,
+      68,
+      41,
+      73,
+      91,
+      109
      ],
-     "durationMs": 695,
+     "durationMs": 725,
+     "timing": "die.d3.wobble",
+     "tempo": 0.912,
+     "contactStep": 6,
+     "maxTurnDeg": 36.0,
+     "groundAtMs": 411,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 411,
        "offsetLu": [
-        0,
-        23.0
+        -5.6,
+        9.0
        ],
        "scale": 0.426
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 565,
        "offsetLu": [
-        0,
-        35.2
+        -5.6,
+        19.2
        ],
        "loops": 2,
        "scale": 0.653
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 725,
      "anchorsLu": {
       "muzzle": [
        [
         17.3,
-        17.2
+        14.2
        ],
        [
-        11.2,
-        25.3
+        21.7,
+        19.9
        ],
        [
-        -30.1,
-        28.8
+        12.7,
+        19.4
        ],
        [
-        3.2,
-        12.0
+        19.2,
+        18.7
        ],
        [
-        19.3,
-        25.6
+        16.0,
+        35.9
        ],
        [
-        6.6,
-        39.9
+        8.5,
+        32.1
        ],
        [
-        2.8,
-        41.9
+        10.3,
+        37.1
        ],
        [
-        -0.8,
-        45.5
-       ],
-       [
-        -2.6,
-        44.4
-       ],
-       [
-        0.2,
-        40.9
+        10.5,
+        34.3
        ]
       ]
      }

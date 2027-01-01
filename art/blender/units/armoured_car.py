@@ -11,13 +11,13 @@ turret hatch (leather cap, goggles).
 bobbing, a crew face peeking from the hatch; and to roll along on its wheels."
 
 Animation (ANIM_SPEC G6 wheeled):
-  idle      the engine idles (the hull shivers), the commander looks round, the turret twitches
+  idle      moves idle_v3 keys (item 57 C4): the commander scans the road, the turret follows; the engine coughs
   walk      the wheels turn 2 lug spacings per 544 ms cycle at the ground speed (55 x 1.25 = 68.75
             lu/s), the hull bobs on its springs, an exhaust puff, dust from the rear wheel
   attack    BURST: the gun flashes (one flash per sim shot), the barrel kicks, a casing flies, the
             commander squints
   attack_b  TRAVERSE BURST: the turret swings toward the camera and fires, the hull rocks
-  hit       vehicle: a suspension bounce, the commander ducks into the hatch
+  hit       heavy (C3): rocks back on its springs a step late, the commander ducks into the hatch
   die       wreck: a fire flash, the turret pops up askew, a wheel rolls off, black smoke
 
 Detail standard (art round W3, Track INDUSTRIAL): riveted steel. The team side panel bolted on (proud rivets painted
@@ -215,6 +215,16 @@ def build(rig):
     rig.damage_spot_at("wing", "hull", 20.0, 25.0, 5.0, "metal", fill="#454A51")
     rig.damage_spot("engine", "hull", (30.0, 0.0, 34.0), 6.0, "smoke", kind="emit", normal=(0, 0, 1))
     rig.damage_spot("exhaust", "hull", (-40.0, 6.0, 14.0), 5.0, "smoke", kind="emit", normal=(-1, 0, 0))
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Industrial vocabulary): the medal as a
+    plate on the team side panel; the cog as a finial on the turret roof; the scarf on the commander peeking from
+    the hatch, streaming back."""
+    rig.mark_spot_at("token", "hull", -18.0, 27.0, 12.0, 4, "medal", team=True)
+    rig.mark_spot("crest", "turret", (2.0, -2.0, 52.0), 17.5, 7, "cog")
+    rig.mark_spot_at("motion", "cmdr", -14.0, 55.0, 18.0, 10, "scarf", turn=-50, surface=False)
 
 
 def _hull_detail(rig, pface):
@@ -283,11 +293,16 @@ def _roll(d):
 
 
 def _idle(f):
-    c = math.cos(2 * math.pi * f / 6)
+    # item 57 C4 (the idle_v3 keys on the idle.small table): the hull rides on its springs a beat behind the engine's
+    # idle. On the first breath the commander scans the road (keys 1-3), the turret following him a beat late; on the
+    # second the engine coughs: a puff from the exhaust and a shudder through the hull (key 4)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    scan = [0.0, 14.0, 22.0, 8.0, -6.0, 0.0][f]
+    cough = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
     return merge(_roll(0), {
-        "hull": dict(squash(0.01 * ((-1) ** f)), z=0.3 * ((-1) ** f)),
-        "cmdr": {"rz": [0, 10, 20, 10, 0, -10][f], "z": 0.4 * c}, "turret": {"rz": [0, 0, 4, 4, 0, 0][f]},
-        "exhaust": {"show": f in (1, 4), "s": 0.8},
+        "hull": dict(squash(-0.012 * c + 0.03 * cough), z=-0.5 * c + 0.8 * cough, r=0.5 * sh - 0.8 * cough),
+        "cmdr": {"rz": scan, "z": -0.4 * c}, "turret": {"rz": [0, 2, 8, 12, 4, 0][f]},
+        "exhaust": {"show": f in (4, 5), "s": 0.7 + 0.4 * cough},
     })
 
 
@@ -347,11 +362,14 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
-    duck = [0.8, 1.0, 0.6, 0.1, 0.0][k]
+    # item 57 C3 heavy (a vehicle): the car takes the blow a step late and rocks back on its springs, the commander
+    # ducks into the hatch and comes back up, the turret knocked aside
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
+    duck = max(a, 0) / max(h["amt"])
     return merge(_roll(-3 * a), {
-        "body": dict(squash([-0.06, 0.04, 0.02, -0.02, 0.0][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
-        "hull": {"r": 2.5 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]},
+        "body": dict(squash(h["q"][k]), x=-3.0 * max(a, 0) + 1.0 * min(a, 0)),
+        "hull": {"r": 2.5 * a, "z": 1.2 * a},
         "cmdr": {"z": -5.0 * duck}, "turret": {"rz": 6 * a},
     })
 
@@ -394,13 +412,13 @@ def clips():
     for v in aimed_b:
         AIMED.check_timing(attack_b, v)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)], [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], [WALK_MS] * 8, loop=True, overlays=WALK_DUST),
         attack,
         attack_b,
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
         M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
                extra=M.die_meta(HEIGHT_LU, heavy=True)),
     ]
-    out = M.check_variants(M.check_contract(cl, heavy=True, attack_ms=250, attack_impact_at=0.24))
+    out = M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=250, attack_impact_at=0.24))
     return out + aimed_a + aimed_b

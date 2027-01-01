@@ -2,18 +2,18 @@
  "frames": {
   "armoured_train_idle_00": {
    "frame": {
-    "x": 1434,
+    "x": 718,
     "y": 352,
     "w": 354,
-    "h": 150
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 225,
+    "y": 211,
     "w": 354,
-    "h": 150
+    "h": 164
    },
    "sourceSize": {
     "w": 642,
@@ -26,8 +26,104 @@
   },
   "armoured_train_idle_00_team": {
    "frame": {
-    "x": 1171,
-    "y": 1256,
+    "x": 718,
+    "y": 1117,
+    "w": 224,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 221,
+    "y": 236,
+    "w": 224,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 642,
+    "h": 392
+   },
+   "anchor": {
+    "x": 0.53583,
+    "y": 0.90051
+   }
+  },
+  "armoured_train_idle_01": {
+   "frame": {
+    "x": 2,
+    "y": 1151,
+    "w": 354,
+    "h": 177
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 167,
+    "y": 198,
+    "w": 354,
+    "h": 177
+   },
+   "sourceSize": {
+    "w": 642,
+    "h": 392
+   },
+   "anchor": {
+    "x": 0.53583,
+    "y": 0.90051
+   }
+  },
+  "armoured_train_idle_01_team": {
+   "frame": {
+    "x": 590,
+    "y": 1356,
+    "w": 222,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 222,
+    "y": 235,
+    "w": 222,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 642,
+    "h": 392
+   },
+   "anchor": {
+    "x": 0.53583,
+    "y": 0.90051
+   }
+  },
+  "armoured_train_idle_02": {
+   "frame": {
+    "x": 1076,
+    "y": 353,
+    "w": 354,
+    "h": 149
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 167,
+    "y": 226,
+    "w": 354,
+    "h": 149
+   },
+   "sourceSize": {
+    "w": 642,
+    "h": 392
+   },
+   "anchor": {
+    "x": 0.53583,
+    "y": 0.90051
+   }
+  },
+  "armoured_train_idle_02_team": {
+   "frame": {
+    "x": 1267,
+    "y": 1190,
     "w": 220,
     "h": 82
    },
@@ -48,20 +144,20 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_01": {
+  "armoured_train_idle_03": {
    "frame": {
     "x": 360,
-    "y": 351,
+    "y": 182,
     "w": 354,
-    "h": 164
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 211,
+    "y": 209,
     "w": 354,
-    "h": 164
+    "h": 166
    },
    "sourceSize": {
     "w": 642,
@@ -72,19 +168,19 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_01_team": {
+  "armoured_train_idle_03_team": {
    "frame": {
-    "x": 1529,
-    "y": 1195,
-    "w": 221,
+    "x": 1491,
+    "y": 1123,
+    "w": 222,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 222,
-    "y": 235,
-    "w": 221,
+    "y": 236,
+    "w": 222,
     "h": 81
    },
    "sourceSize": {
@@ -96,20 +192,20 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_02": {
+  "armoured_train_idle_04": {
    "frame": {
-    "x": 1076,
-    "y": 2,
+    "x": 2,
+    "y": 590,
     "w": 354,
-    "h": 172
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 203,
+    "y": 192,
     "w": 354,
-    "h": 172
+    "h": 183
    },
    "sourceSize": {
     "w": 642,
@@ -120,19 +216,19 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_02_team": {
+  "armoured_train_idle_04_team": {
    "frame": {
-    "x": 944,
-    "y": 1258,
-    "w": 223,
+    "x": 1269,
+    "y": 1359,
+    "w": 220,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
-    "y": 236,
-    "w": 223,
+    "x": 223,
+    "y": 235,
+    "w": 220,
     "h": 81
    },
    "sourceSize": {
@@ -144,10 +240,10 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_03": {
+  "armoured_train_idle_05": {
    "frame": {
     "x": 718,
-    "y": 673,
+    "y": 672,
     "w": 354,
     "h": 147
    },
@@ -168,58 +264,10 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_03_team": {
+  "armoured_train_idle_05_team": {
    "frame": {
-    "x": 794,
-    "y": 1344,
-    "w": 224,
-    "h": 81
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 221,
-    "y": 237,
-    "w": 224,
-    "h": 81
-   },
-   "sourceSize": {
-    "w": 642,
-    "h": 392
-   },
-   "anchor": {
-    "x": 0.53583,
-    "y": 0.90051
-   }
-  },
-  "armoured_train_idle_04": {
-   "frame": {
-    "x": 718,
-    "y": 353,
-    "w": 354,
-    "h": 164
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 167,
-    "y": 211,
-    "w": 354,
-    "h": 164
-   },
-   "sourceSize": {
-    "w": 642,
-    "h": 392
-   },
-   "anchor": {
-    "x": 0.53583,
-    "y": 0.90051
-   }
-  },
-  "armoured_train_idle_04_team": {
-   "frame": {
-    "x": 1076,
-    "y": 1171,
+    "x": 816,
+    "y": 1375,
     "w": 223,
     "h": 81
    },
@@ -240,58 +288,10 @@
     "y": 0.90051
    }
   },
-  "armoured_train_idle_05": {
-   "frame": {
-    "x": 2,
-    "y": 964,
-    "w": 354,
-    "h": 178
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 167,
-    "y": 197,
-    "w": 354,
-    "h": 178
-   },
-   "sourceSize": {
-    "w": 642,
-    "h": 392
-   },
-   "anchor": {
-    "x": 0.53583,
-    "y": 0.90051
-   }
-  },
-  "armoured_train_idle_05_team": {
-   "frame": {
-    "x": 1754,
-    "y": 1256,
-    "w": 221,
-    "h": 81
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 222,
-    "y": 235,
-    "w": 221,
-    "h": 81
-   },
-   "sourceSize": {
-    "w": 642,
-    "h": 392
-   },
-   "anchor": {
-    "x": 0.53583,
-    "y": 0.90051
-   }
-  },
   "armoured_train_walk_00": {
    "frame": {
-    "x": 1076,
-    "y": 350,
+    "x": 718,
+    "y": 182,
     "w": 354,
     "h": 166
    },
@@ -314,8 +314,8 @@
   },
   "armoured_train_walk_00_team": {
    "frame": {
-    "x": 1303,
-    "y": 1171,
+    "x": 1043,
+    "y": 1361,
     "w": 222,
     "h": 81
    },
@@ -339,7 +339,7 @@
   "armoured_train_walk_01": {
    "frame": {
     "x": 2,
-    "y": 1146,
+    "y": 1332,
     "w": 354,
     "h": 177
    },
@@ -362,8 +362,8 @@
   },
   "armoured_train_walk_01_team": {
    "frame": {
-    "x": 1249,
-    "y": 1342,
+    "x": 360,
+    "y": 1443,
     "w": 226,
     "h": 79
    },
@@ -386,8 +386,8 @@
   },
   "armoured_train_walk_02": {
    "frame": {
-    "x": 1434,
-    "y": 961,
+    "x": 360,
+    "y": 824,
     "w": 354,
     "h": 145
    },
@@ -410,8 +410,8 @@
   },
   "armoured_train_walk_02_team": {
    "frame": {
-    "x": 1792,
-    "y": 829,
+    "x": 360,
+    "y": 1358,
     "w": 226,
     "h": 81
    },
@@ -434,8 +434,8 @@
   },
   "armoured_train_walk_03": {
    "frame": {
-    "x": 718,
-    "y": 824,
+    "x": 1434,
+    "y": 676,
     "w": 354,
     "h": 146
    },
@@ -459,7 +459,7 @@
   "armoured_train_walk_03_team": {
    "frame": {
     "x": 1792,
-    "y": 310,
+    "y": 844,
     "w": 224,
     "h": 83
    },
@@ -483,7 +483,7 @@
   "armoured_train_walk_04": {
    "frame": {
     "x": 360,
-    "y": 182,
+    "y": 352,
     "w": 354,
     "h": 165
    },
@@ -506,8 +506,8 @@
   },
   "armoured_train_walk_04_team": {
    "frame": {
-    "x": 1529,
-    "y": 1110,
+    "x": 1717,
+    "y": 1190,
     "w": 222,
     "h": 81
    },
@@ -530,8 +530,8 @@
   },
   "armoured_train_walk_05": {
    "frame": {
-    "x": 2,
-    "y": 1327,
+    "x": 360,
+    "y": 2,
     "w": 354,
     "h": 176
    },
@@ -554,8 +554,8 @@
   },
   "armoured_train_walk_05_team": {
    "frame": {
-    "x": 1249,
-    "y": 1425,
+    "x": 1269,
+    "y": 1276,
     "w": 226,
     "h": 79
    },
@@ -578,8 +578,8 @@
   },
   "armoured_train_walk_06": {
    "frame": {
-    "x": 718,
-    "y": 1110,
+    "x": 1076,
+    "y": 960,
     "w": 354,
     "h": 144
    },
@@ -602,8 +602,8 @@
   },
   "armoured_train_walk_06_team": {
    "frame": {
-    "x": 1792,
-    "y": 914,
+    "x": 585,
+    "y": 1271,
     "w": 226,
     "h": 81
    },
@@ -626,8 +626,8 @@
   },
   "armoured_train_walk_07": {
    "frame": {
-    "x": 360,
-    "y": 1110,
+    "x": 1434,
+    "y": 826,
     "w": 354,
     "h": 145
    },
@@ -651,7 +651,7 @@
   "armoured_train_walk_07_team": {
    "frame": {
     "x": 1792,
-    "y": 397,
+    "y": 931,
     "w": 224,
     "h": 83
    },
@@ -674,7 +674,7 @@
   },
   "armoured_train_attack_00": {
    "frame": {
-    "x": 1434,
+    "x": 1076,
     "y": 506,
     "w": 354,
     "h": 148
@@ -698,8 +698,8 @@
   },
   "armoured_train_attack_00_team": {
    "frame": {
-    "x": 1792,
-    "y": 999,
+    "x": 815,
+    "y": 1203,
     "w": 222,
     "h": 82
    },
@@ -722,7 +722,7 @@
   },
   "armoured_train_attack_01": {
    "frame": {
-    "x": 1076,
+    "x": 718,
     "y": 520,
     "w": 354,
     "h": 148
@@ -746,8 +746,8 @@
   },
   "armoured_train_attack_01_team": {
    "frame": {
-    "x": 1792,
-    "y": 1085,
+    "x": 816,
+    "y": 1289,
     "w": 222,
     "h": 82
    },
@@ -771,7 +771,7 @@
   "armoured_train_attack_02": {
    "frame": {
     "x": 360,
-    "y": 676,
+    "y": 673,
     "w": 354,
     "h": 147
    },
@@ -794,8 +794,8 @@
   },
   "armoured_train_attack_02_team": {
    "frame": {
-    "x": 1022,
-    "y": 1343,
+    "x": 1042,
+    "y": 1276,
     "w": 223,
     "h": 81
    },
@@ -818,8 +818,8 @@
   },
   "armoured_train_attack_03": {
    "frame": {
-    "x": 360,
-    "y": 827,
+    "x": 1076,
+    "y": 810,
     "w": 354,
     "h": 146
    },
@@ -843,7 +843,7 @@
   "armoured_train_attack_03_team": {
    "frame": {
     "x": 1792,
-    "y": 484,
+    "y": 1018,
     "w": 225,
     "h": 82
    },
@@ -866,8 +866,8 @@
   },
   "armoured_train_attack_04": {
    "frame": {
-    "x": 1076,
-    "y": 824,
+    "x": 718,
+    "y": 823,
     "w": 354,
     "h": 146
    },
@@ -891,7 +891,7 @@
   "armoured_train_attack_04_team": {
    "frame": {
     "x": 1792,
-    "y": 570,
+    "y": 1104,
     "w": 225,
     "h": 82
    },
@@ -914,7 +914,7 @@
   },
   "armoured_train_attack_05": {
    "frame": {
-    "x": 718,
+    "x": 360,
     "y": 521,
     "w": 354,
     "h": 148
@@ -938,8 +938,8 @@
   },
   "armoured_train_attack_05_team": {
    "frame": {
-    "x": 1792,
-    "y": 742,
+    "x": 360,
+    "y": 1271,
     "w": 221,
     "h": 83
    },
@@ -986,8 +986,8 @@
   },
   "armoured_train_attack_06_team": {
    "frame": {
-    "x": 1718,
-    "y": 1425,
+    "x": 1737,
+    "y": 1434,
     "w": 210,
     "h": 78
    },
@@ -1034,8 +1034,8 @@
   },
   "armoured_train_attack_07_team": {
    "frame": {
-    "x": 794,
-    "y": 1429,
+    "x": 1269,
+    "y": 1444,
     "w": 230,
     "h": 77
    },
@@ -1083,7 +1083,7 @@
   "armoured_train_attack_08_team": {
    "frame": {
     "x": 1792,
-    "y": 222,
+    "y": 756,
     "w": 222,
     "h": 84
    },
@@ -1107,7 +1107,7 @@
   "armoured_train_attack_09": {
    "frame": {
     "x": 1434,
-    "y": 658,
+    "y": 524,
     "w": 354,
     "h": 148
    },
@@ -1130,8 +1130,8 @@
   },
   "armoured_train_attack_09_team": {
    "frame": {
-    "x": 718,
-    "y": 1258,
+    "x": 1041,
+    "y": 1190,
     "w": 222,
     "h": 82
    },
@@ -1154,18 +1154,18 @@
   },
   "armoured_train_hit_00": {
    "frame": {
-    "x": 1076,
-    "y": 974,
+    "x": 360,
+    "y": 973,
     "w": 354,
-    "h": 136
+    "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 239,
+    "y": 237,
     "w": 354,
-    "h": 136
+    "h": 138
    },
    "sourceSize": {
     "w": 642,
@@ -1178,18 +1178,18 @@
   },
   "armoured_train_hit_00_team": {
    "frame": {
-    "x": 1479,
-    "y": 1361,
-    "w": 235,
-    "h": 75
+    "x": 1076,
+    "y": 1108,
+    "w": 236,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 211,
-    "y": 245,
-    "w": 235,
-    "h": 75
+    "x": 213,
+    "y": 242,
+    "w": 236,
+    "h": 78
    },
    "sourceSize": {
     "w": 642,
@@ -1202,18 +1202,18 @@
   },
   "armoured_train_hit_01": {
    "frame": {
-    "x": 360,
-    "y": 519,
+    "x": 718,
+    "y": 973,
     "w": 354,
-    "h": 153
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 222,
+    "y": 235,
     "w": 354,
-    "h": 153
+    "h": 140
    },
    "sourceSize": {
     "w": 642,
@@ -1226,18 +1226,18 @@
   },
   "armoured_train_hit_01_team": {
    "frame": {
-    "x": 1028,
-    "y": 1428,
-    "w": 216,
-    "h": 77
+    "x": 1499,
+    "y": 1275,
+    "w": 233,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
-    "y": 233,
-    "w": 216,
-    "h": 77
+    "x": 212,
+    "y": 241,
+    "w": 233,
+    "h": 76
    },
    "sourceSize": {
     "w": 642,
@@ -1251,17 +1251,17 @@
   "armoured_train_hit_02": {
    "frame": {
     "x": 1434,
-    "y": 810,
+    "y": 975,
     "w": 354,
-    "h": 147
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 228,
+    "y": 231,
     "w": 354,
-    "h": 147
+    "h": 144
    },
    "sourceSize": {
     "w": 642,
@@ -1274,18 +1274,18 @@
   },
   "armoured_train_hit_02_team": {
    "frame": {
-    "x": 1718,
-    "y": 1341,
-    "w": 219,
-    "h": 80
+    "x": 1722,
+    "y": 1355,
+    "w": 229,
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
-    "y": 234,
-    "w": 219,
-    "h": 80
+    "x": 213,
+    "y": 240,
+    "w": 229,
+    "h": 75
    },
    "sourceSize": {
     "w": 642,
@@ -1299,17 +1299,17 @@
   "armoured_train_hit_03": {
    "frame": {
     "x": 360,
-    "y": 1259,
+    "y": 1123,
     "w": 354,
-    "h": 145
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 167,
-    "y": 230,
+    "y": 231,
     "w": 354,
-    "h": 145
+    "h": 144
    },
    "sourceSize": {
     "w": 642,
@@ -1322,18 +1322,18 @@
   },
   "armoured_train_hit_03_team": {
    "frame": {
-    "x": 1792,
-    "y": 656,
+    "x": 1493,
+    "y": 1359,
     "w": 225,
-    "h": 82
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
+    "x": 218,
     "y": 237,
     "w": 225,
-    "h": 82
+    "h": 79
    },
    "sourceSize": {
     "w": 642,
@@ -1347,7 +1347,7 @@
   "armoured_train_hit_04": {
    "frame": {
     "x": 1076,
-    "y": 672,
+    "y": 658,
     "w": 354,
     "h": 148
    },
@@ -1370,18 +1370,18 @@
   },
   "armoured_train_hit_04_team": {
    "frame": {
-    "x": 1755,
-    "y": 1171,
+    "x": 590,
+    "y": 1442,
     "w": 222,
-    "h": 81
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
+    "x": 221,
     "y": 236,
     "w": 222,
-    "h": 81
+    "h": 80
    },
    "sourceSize": {
     "w": 642,
@@ -1395,7 +1395,7 @@
   "armoured_train_die_00": {
    "frame": {
     "x": 1076,
-    "y": 178,
+    "y": 181,
     "w": 354,
     "h": 168
    },
@@ -1418,8 +1418,8 @@
   },
   "armoured_train_die_00_team": {
    "frame": {
-    "x": 1479,
-    "y": 1280,
+    "x": 1503,
+    "y": 1442,
     "w": 230,
     "h": 77
    },
@@ -1466,8 +1466,8 @@
   },
   "armoured_train_die_01_team": {
    "frame": {
-    "x": 578,
-    "y": 1408,
+    "x": 1792,
+    "y": 664,
     "w": 212,
     "h": 88
    },
@@ -1514,8 +1514,8 @@
   },
   "armoured_train_die_02_team": {
    "frame": {
-    "x": 360,
-    "y": 1408,
+    "x": 1792,
+    "y": 563,
     "w": 214,
     "h": 97
    },
@@ -1538,7 +1538,7 @@
   },
   "armoured_train_die_03": {
    "frame": {
-    "x": 718,
+    "x": 1076,
     "y": 2,
     "w": 354,
     "h": 175
@@ -1563,7 +1563,7 @@
   "armoured_train_die_03_team": {
    "frame": {
     "x": 1792,
-    "y": 2,
+    "y": 343,
     "w": 226,
     "h": 106
    },
@@ -1586,8 +1586,8 @@
   },
   "armoured_train_die_04": {
    "frame": {
-    "x": 718,
-    "y": 181,
+    "x": 1434,
+    "y": 352,
     "w": 354,
     "h": 168
    },
@@ -1610,8 +1610,8 @@
   },
   "armoured_train_die_04_team": {
    "frame": {
-    "x": 822,
-    "y": 974,
+    "x": 1792,
+    "y": 230,
     "w": 229,
     "h": 109
    },
@@ -1634,7 +1634,7 @@
   },
   "armoured_train_die_05": {
    "frame": {
-    "x": 360,
+    "x": 718,
     "y": 2,
     "w": 354,
     "h": 176
@@ -1658,8 +1658,8 @@
   },
   "armoured_train_die_05_team": {
    "frame": {
-    "x": 360,
-    "y": 977,
+    "x": 1792,
+    "y": 2,
     "w": 227,
     "h": 110
    },
@@ -1683,7 +1683,7 @@
   "armoured_train_die_06": {
    "frame": {
     "x": 2,
-    "y": 590,
+    "y": 777,
     "w": 354,
     "h": 183
    },
@@ -1706,8 +1706,8 @@
   },
   "armoured_train_die_06_team": {
    "frame": {
-    "x": 591,
-    "y": 977,
+    "x": 1792,
+    "y": 116,
     "w": 227,
     "h": 110
    },
@@ -1731,7 +1731,7 @@
   "armoured_train_die_07": {
    "frame": {
     "x": 2,
-    "y": 777,
+    "y": 964,
     "w": 354,
     "h": 183
    },
@@ -1755,7 +1755,7 @@
   "armoured_train_die_07_team": {
    "frame": {
     "x": 1792,
-    "y": 112,
+    "y": 453,
     "w": 222,
     "h": 106
    },
@@ -1782,17 +1782,23 @@
    "armoured_train_idle_00",
    "armoured_train_idle_01",
    "armoured_train_idle_02",
+   "armoured_train_idle_01",
+   "armoured_train_idle_00",
    "armoured_train_idle_03",
    "armoured_train_idle_04",
-   "armoured_train_idle_05"
+   "armoured_train_idle_05",
+   "armoured_train_idle_03"
   ],
   "idle_team": [
    "armoured_train_idle_00_team",
    "armoured_train_idle_01_team",
    "armoured_train_idle_02_team",
+   "armoured_train_idle_01_team",
+   "armoured_train_idle_00_team",
    "armoured_train_idle_03_team",
    "armoured_train_idle_04_team",
-   "armoured_train_idle_05_team"
+   "armoured_train_idle_05_team",
+   "armoured_train_idle_03_team"
   ],
   "walk": [
    "armoured_train_walk_00",
@@ -1892,7 +1898,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 2048,
-   "h": 1508
+   "h": 1524
   },
   "scale": "1.25",
   "ageborn": {
@@ -1926,70 +1932,78 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150
+      525,
+      356,
+      647,
+      450,
+      507,
+      356,
+      591,
+      338,
+      469
      ],
-     "durationMs": 900,
+     "durationMs": 4239,
+     "timing": "idle.large",
+     "tempo": 0.938,
      "anchorsLu": {
       "muzzle": [
        [
-        75.5,
-        91.9
+        77.1,
+        89.3
+       ],
+       [
+        76.6,
+        90.2
        ],
        [
         76.0,
-        91.2
+        91.4
        ],
        [
-        76.8,
-        89.9
+        76.2,
+        90.8
        ],
        [
-        77.2,
-        89.2
+        75.4,
+        92.2
        ],
        [
-        76.8,
-        89.9
-       ],
-       [
-        76.0,
-        91.2
+        76.5,
+        90.1
        ]
       ],
       "mgMuzzle": [
        [
+        -29.3,
+        103.6
+       ],
+       [
         -28.8,
+        105.0
+       ],
+       [
+        -28.4,
         106.4
        ],
        [
-        -28.9,
-        105.6
-       ],
-       [
-        -29.2,
-        104.2
-       ],
-       [
         -29.4,
-        103.5
+        104.8
        ],
        [
         -29.2,
-        104.2
+        106.1
        ],
        [
-        -28.9,
-        105.6
+        -29.5,
+        104.0
        ]
       ]
      }
@@ -2242,56 +2256,58 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      58,
+      105,
+      116,
+      116,
+      131
      ],
-     "durationMs": 310,
+     "durationMs": 526,
+     "timing": "hit.heavy",
+     "tempo": 1.05,
      "anchorsLu": {
       "muzzle": [
        [
-        75.3,
-        87.8
+        79.5,
+        85.6
        ],
        [
-        66.8,
-        103.8
+        74.6,
+        91.7
        ],
        [
-        72.0,
-        96.4
+        71.5,
+        95.9
        ],
        [
-        78.1,
-        86.7
+        74.2,
+        93.1
        ],
        [
-        76.1,
-        90.8
+        75.8,
+        91.2
        ]
       ],
       "mgMuzzle": [
        [
-        -35.4,
-        96.4
+        -32.5,
+        97.8
        ],
        [
-        -34.2,
-        110.3
+        -35.1,
+        100.3
        ],
        [
-        -31.3,
-        107.4
+        -36.2,
+        102.6
        ],
        [
-        -29.3,
-        102.7
+        -32.0,
+        104.2
        ],
        [
-        -29.3,
-        104.9
+        -29.6,
+        105.0
        ]
       ]
      }

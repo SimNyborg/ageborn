@@ -8,8 +8,8 @@
  *
  * - **Framing.** The ground line sits where the still's ground does (83% down); about 440 lu of world
  *   show above it, so the base fills the left third with its flags, and the lane runs off to the right
- *   with the scene's midground (`dioramaFraming`). Each age stands on the arena ground that suits its
- *   classic scene (`DIORAMA_GROUND`).
+ *   with the scene's midground (`dioramaFraming`). Each age stands on its own ground (the one that suits
+ *   its scene, `visuals/ageGround.ts`), with no arena's weather or verge strip (`DIORAMA_ARENA`).
  * - **Lazy and light.** The stage leases what it draws from the provider first (`dioramaLease`,
  *   duck-typed: the base model, the two turret sheets, the scene's files and the ground; the files come
  *   from the caches the stills already filled) and goes live only once they are in, so the still never
@@ -108,17 +108,11 @@ interface MotionView {
 // ---------------------------------------------------------------------------------------------
 // Tuning
 
-/** The ground (an arena's ground strip) each age's half stands on: the one that suits its classic scene. */
-export const DIORAMA_GROUND: Readonly<Record<AgeId, string>> = {
-  stone: 'tar_pits',
-  bronze: 'powder_bay',
-  medieval: 'kingsmoat',
-  gunpowder: 'powder_bay',
-  industrial: 'iron_front',
-  modern: 'neon_harbor',
-  future: 'orbital_ring',
-  cosmic: 'chrono_rift',
-};
+/**
+ * The stage's arena: none (item 55 audit 2, art-1). The age owns the ground (`visuals/ageGround.ts` picks it from the
+ * age and its scene), and a stage shows no arena's weather or verge strip (`NO_ARENA` in the backdrop view).
+ */
+export const DIORAMA_ARENA = 'none';
 
 /** The ground line's height in the stage (the still's ground strip is the bottom 17%). */
 const GROUND_AT = 0.83;
@@ -680,7 +674,7 @@ export class DioramaStage implements DioramaHandle {
 
   private leaseFor(l: DioramaLook): { ready: Promise<void>; release(): void } | null {
     const art = this.art as ArtProvider & LeasingArt;
-    if (art.dioramaLease) return art.dioramaLease({ age: l.age, skin: l.skin, turrets: l.turrets, scene: l.scene, arena: DIORAMA_GROUND[l.age], decorations: l.dressing.decorations ?? [] });
+    if (art.dioramaLease) return art.dioramaLease({ age: l.age, skin: l.skin, turrets: l.turrets, scene: l.scene, arena: DIORAMA_ARENA, decorations: l.dressing.decorations ?? [] });
     if (art.showcaseLease) return art.showcaseLease({ visuals: [{ visualId: `base.${l.age}`, skin: l.skin }, ...l.turrets.map((visualId) => ({ visualId }))] });
     return null;
   }
@@ -714,7 +708,7 @@ export class DioramaStage implements DioramaHandle {
     const view = this.art.createBackdrop({
       left: look.age,
       right: look.age,
-      arena: DIORAMA_GROUND[look.age],
+      arena: DIORAMA_ARENA,
       skins: { left: look.sky, right: look.sky },
       scenes: { left: scenes, right: scenes },
     });

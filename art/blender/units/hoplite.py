@@ -10,8 +10,9 @@ and a bronze butt spike is held in the far hand.
 
 Animation (cartoon kit v2, `ageborn_art/moves.py`; a viewer expects a shield-and-spear man to
 shove with the shield and stab over it):
-  idle    taps the spear butt on the ground on the beat, weight shift, blink
-  walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1): the spear sloped back over the far
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths; on the second he lifts the spear and thumps its butt down
+  ready   (C6) behind the aspis, the spear cocked overhand over the rim, bobbing on bent knees
+  walk    C8 march (G2, no flight): the spear sloped back over the far
           shoulder, the shield swinging on the near forearm, planted feet
   attack_b  UNDERARM LOW THRUST: crouches behind the shield with the spear drawn back at the hip,
           then lunges and drives it low under the rim
@@ -21,9 +22,10 @@ shove with the shield and stab over it):
           (dust, bash lines), rocks back with the spear cocked overhand by the ear (the held
           extreme), then drives the spear forward over the rim (streak smear, yell); impact on
           the stab, the spear overshoots and he recovers behind the shield
-  hit     armoured: dips behind the shield, the helmet clanks down over his eyes
-  die     D2 topple: a wobble, then he goes over backwards stiff as a plank; the helmet pops
-          off, spins up and rolls away; X eyes and tongue
+  hit     moves.hit_v2 medium (C3): dips behind the shield, the helmet clanks down over his eyes
+  die     D1 v2 "back" (C1): snapped off his feet, he lands flat on his back; the helmet pops off and flies one
+          arc back over him (C7) and lies on its side; X eyes and tongue
+  attack_b, attack_c  on the thrust beat (C5, moves.attack_ms("thrust"))
   shield_lock  (items 51/52, extras sheet) THE PHALANX FRONT: a dip, the aspis slammed down with a squash and
           dust as the spear swings level over the rim, then a held crouch behind the aspis
 """
@@ -36,6 +38,7 @@ from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -225,6 +228,18 @@ def build(rig):
     H.pin_head(rig, (3.51, 48.48))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath
+    hung on the aspis' upper rim, off the lambda (the chiton is behind the shield in every clip, and his Marble skin
+    already puts a laurel round the helmet; victors hung wreaths on shields they dedicated), the victor's palm
+    standing behind his back (his helmet carries the big team crest, so the palm rises past the shoulder, never from
+    the helmet), the ribbons tied to its root."""
+    rig.mark_spot_at("token", "hand_r", -5.0, 26.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (-12.0, 0.0, 40.0), 21.0, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
@@ -254,23 +269,24 @@ SPEAR_HAND_LESS = {k: v for k, v in STANCE.items() if k not in ("arm_l", "fore_l
 
 
 def _idle(f):
-    # the spear butt taps the ground on the beat: lifted on 1-2, dropped on 3 (a small dip)
-    lift = [0.0, 0.6, 1.0, -0.5, 0.1, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths; on the second he lifts the spear (key 4) and thumps its butt
+    # down on the beat (key 5, a small dip, the helmet nodding with it); the shield sags and comes up with the breath
+    lift = [0.0, 0.0, 0.2, 0.3, 1.0, -0.5][f]
 
     def extra(ctx):
         return merge(spear(-30 + 8 * lift, 50 + 8 * lift, 62 + 3 * lift), {
             "body": {"sz": 1.0 - 0.02 * max(0.0, -lift)},
-            "arm_r": {"r": -2 * ctx["lag"]}, "hand_r": {"r": 2 * ctx["lag"]},
+            "arm_r": {"r": -2 * ctx["c"]}, "hand_r": {"r": 2 * ctx["c"]},
             "helm": {"z": -0.4 * max(0.0, -lift)},
         })
-    return M.idle_v2(f, SPEAR_HAND_LESS, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+    return M.idle_v3(f, SPEAR_HAND_LESS, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 70 x 1.25 = 87.5 lu/s), 8 x 77 ms --------------
 RIG = None
 SPEED = 87.5
 LEGS = B.walk_legs_v3()
-GAIT = B.jog_gait(SPEED, LEGS)
+GAIT = M.march_gait(B.jog_gait(SPEED, LEGS))   # C8: the jog's stride and contacts, no flight
 # walk carry: the spear trailed low in the far hand, point forward (the crest hides a shouldered
 # spear), pumping with the far arm; the shield high on the near forearm, swinging a frame late
 
@@ -279,14 +295,13 @@ def _walk(f, report=None):
     def extra(ctx):
         lag = ctx["bob_lag"] / max(ctx["amp"], 1e-3)
         c = -math.cos(ctx["lag_p"])                  # +1 = the near (shield) arm forward
-        a = -46 + 10 * c
-        sa = -80 - 20 * c                            # the far (spear) arm swings against it
-        return merge(shield(a, a + 74 + 6 * c, 92),
-                     spear(sa, sa + 62 - 6 * c, 34 + 5 * c - 3 * lag),
+        a = -46 + 3 * c                              # the shield held steady on the forearm
+        sa = -80 - 7 * c                             # the far (spear) arm swings a little against it
+        return merge(shield(a, a + 74 + 2 * c - 1.5 * lag, 92),
+                     spear(sa, sa + 62 - 2 * c, 34 + 2 * c - 2 * lag),
                      {"helm": {"z": 0.35 * lag}})
     base = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
-    return M.walk_v3(RIG, f, base, GAIT, legs=LEGS, lean=-10.0, twist=6.0, nod=3.0, extra=extra,
-                     report=report)
+    return M.march_v1(RIG, f, base, GAIT, legs=LEGS, lean=-5.0, extra=extra, report=report)
 
 
 def _feet(pose, fr, fl, lr=0.0, ll=0.0, ar=0.0, al=0.0):
@@ -405,8 +420,9 @@ def _attack_b():
             {"kind": "dust", "ground": (-6.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 12, "spread": 0.7}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 8: ("attack", 8), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse)
+    # item 57 C5: the thrust's own beat (a short wind-up into a long aim, a snap, a quick recover)
+    return M.clip("attack_b", [_b_pose(i) for i in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse, extra=M.attack_timing("thrust", holdStep=3))
 
 
 # -- attack C: overhead downward drive, the shield raised high ----------------------------------
@@ -460,47 +476,69 @@ def _attack_c():
             {"kind": "dust", "ground": (-4.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 22, "spread": 0.7}],
     }
     reuse = {0: ("attack", 0), 1: ("attack", 1), 8: ("attack", 8), 9: ("attack", 9), 10: ("attack", 10)}
-    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.SMALL_MELEE_MS,
-                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse)
+    return M.clip("attack_c", [_c_pose(i) for i in range(11)], M.attack_ms("thrust"),
+                  impact=M.SMALL_MELEE_IMPACT, overlays=ov, reuse=reuse, extra=M.attack_timing("thrust", holdStep=3))
 
 
 def _hit(k):
+    # item 57 C3 (medium: the armour takes some of it): he dips behind the shield, the hips sink, the helmet clanks
+    # down over his eyes on the held step; a squash, never a stretch
     def recoil(a):
         return merge(shield(-56 + 18 * max(a, 0), -18 + 22 * max(a, 0), 92),
-                     {"arm_l": {"r": 12 * a}, "spear": {"r": 10 * a},
+                     {"arm_l": {"r": 12 * a}, "spear": {"r": 10 * a}, "head": {"r": 10 * a}, "torso": {"r": 7 * a},
+                      "thigh_r": {"r": 6 * max(a, 0)}, "shin_r": {"r": -10 * max(a, 0)},
                       "brow": {"z": 1.2 * max(a, 0)}})
     base = {k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r")}
-    return B.hit_armoured(k, base, recoil, face_hurt=F.expr("squeeze", "grit"))
+    pose = M.hit_v2(k, "medium", base, recoil, face_hurt=F.expr("squeeze", "grit"))
+    return merge(pose, {"helm": {"z": [-1.0, -2.4, -0.8, 0.3, 0.0][k], "r": [3, -4, 2, -1, 0][k]}})
 
 
-# D2: the helmet pops off on step 3, spins up over him and lands in front, rolling
-LOOSE = [None, None, None, (-8, 16, 60), (-4, 30, 190), (2, 20, 300), (8, -6, 380), (13, -38, 440),
-         (16, -41, 470), (17, -41, 480)]
-SPEAR_LOOSE = [0, 20, 40, 70, 95, 90, 95, 95, 95, 95]
+# die D1 v2 "back" (C1, C10): the blow snaps him back off his feet, he flies over backwards stiff and lands flat on
+# his back (a hard squash, one bounce); the helmet pops off as he goes, flies one arc back over him (C7) and lands
+# on its side; the spear drops from his hand
+DIE_NAME = "d1.back"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_DIST = round(M.vary(SLUG, "d1.dist", 0.85, 1.0), 3)
+DIE_CZ, DIE_LIE = 28.0, 13.0
+LOOSE = M.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(-29.0, 7.0), v0=(-55.0, 110.0), floor_z=-30.0, r0=-30.0,
+                    spin_dps=-520.0, g=1700.0, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.4, 0.3, 0.9, 1.0, 0.3, 0.6, 0.1, 0.0, 0.0, 0.0][k]
-    stiff = min(1.0, k / 3.0)
-    pose = merge(STANCE, B.die_d2(k, center_z=28.0, lie_z=10.0, height=HEIGHT_LU), {
-        "torso": {"r": -4 * stiff}, "head": {"r": 10 * flail - 4},
-        "arm_r": {"r": 60 * flail + 30 * stiff}, "fore_r": {"r": 20 * flail},
-        "arm_l": {"r": 90 * flail + 40 * stiff}, "fore_l": {"r": 30 * flail},
-        "hand_l": {"r": -SPEAR_LOOSE[k] * 0.5},
-        "thigh_r": {"r": 6 * flail}, "shin_r": {"r": -4 * flail},
-        "thigh_l": {"r": -6 * flail}, "shin_l": {"r": -4 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, z, r = LOOSE[k]
-        pose["helm"] = dict(pose.get("helm", {}), hide=True)
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        # the spear arm is posed here (skip): it flings out with the flail, and the spear turns to lie flat along
+        # the ground behind him instead of standing in the air or digging in
+        lie = M.D1_V2["back"]["poses"][kk].get("lie", 0.0)
+        fl = ctx["flail"] * (1.0 - 0.8 * lie)
+        out = {"arm_l": {"r": 40 * fl + 20 * lie}, "fore_l": {"r": 20 * fl},
+               "hand_l": {"r": 10 * fl}, "spear": {"r": 26 * lie}}
+        if LOOSE[kk] is not None:
+            x, z, r = LOOSE[kk]
+            out["helm"] = {"hide": True}
+            out["helm_loose"] = {"show": True, "x": x, "z": z, "r": r}
+        return out
+    return K2.die_d1v2(k, "back", STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, dist=DIE_DIST,
+                       skip=("arm_l", "fore_l"))
+
+
+def _die_clip():
+    land = M.D1_V2["back"]["poses"][4]["x"] * DIE_DIST
+    ov = {4: [M.ground_dust(land - 4.0, size_lu=8.5, seed=71, puffs=3, spread=1.2, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
+
+
+# ready (C6): behind the aspis with the spear cocked overhand over its rim, point a little down at the foe; he bobs
+# on bent knees and the spear point twitches with each bob
+def _ready(f):
+    def extra(ctx):
+        return merge(shield(-58 + 2 * ctx["rock"], -30, 92), spear(32 - 3 * ctx["lift"], 22 - 3 * ctx["lift"],
+                                                                     -6 + 3 * ctx["lift"]))
+    guard = merge({k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                    "hand_l")},
+                  {"torso": {"r": -9}, "head": {"r": 6}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}, "pupils": {"x": 0.5}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- items 51/52 pose: shield_lock (the Phalanx front; the extras sheet, pipeline.POSE_CLIPS) ---------------------
@@ -549,14 +587,14 @@ def _shield_lock():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
         _shield_lock(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

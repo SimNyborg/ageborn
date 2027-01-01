@@ -1337,7 +1337,7 @@
    "visualId": "unit.particle_cannon",
    "name": "Particle Cannon",
    "heightLu": 92,
-   "widthLu": 84.1,
+   "widthLu": 85.0,
    "pxPerLu": 1.23,
    "feetPx": [
     187.0,
@@ -1644,7 +1644,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

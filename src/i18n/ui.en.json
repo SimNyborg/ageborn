@@ -36,6 +36,7 @@
       "sameRules": "Plays by the same rules as you",
       "allAi": "All opponents in this version are AI.",
       "adapts": "Opponent difficulty adapts to your recent results.",
+      "levelStep": "Opponents' card levels can differ from your arena's to keep matches even.",
       "boardReal": "The leaderboard lists real players who joined it. Every opponent you fight is still AI."
     },
     "card": {
@@ -45,7 +46,7 @@
       "level": "Lv {n}",
       "notOwned": "Not owned",
       "upgradeReady": "Upgrade ready",
-      "new": "NEW",
+      "new": "New",
       "foils": "Foils",
       "hitsGround": "Hits ground",
       "hitsAir": "Hits air",
@@ -56,7 +57,7 @@
       "weakVs": "Weak vs",
       "nextDelta": "+{n}",
       "maxLevel": "Max level",
-      "craftUnlock": "Craft a copy with Dust to unlock this card.",
+      "craftUnlock": "Unlocks this card",
       "crafted": "Crafted",
       "powerOwned": "Unlocked",
       "powerFromRoad": "Unlocks on the Trophy Road at {n}",
@@ -81,8 +82,6 @@
       "inArmy": "In army",
       "use": "Use",
       "usedIn": "In your {age} army",
-      "showOdds": "Capsule odds",
-      "oddsTitle": "Capsule odds",
       "stats": "Stats",
       "traits": "Traits",
       "counterCards": "Card by card",
@@ -120,7 +119,8 @@
         "strong": "Strong:",
         "weak": "Weak:"
       },
-      "moreStats": "More stats"
+      "moreStats": "More stats",
+      "foundIn": "Found in {place}"
     },
     "stat": {
       "hp": "HP",
@@ -139,13 +139,12 @@
     },
     "clay": {
       "label": "Clay meter",
-      "progress": "Clay meter {n}/{max}"
+      "progress": "Clay meter {n}/{max}",
+      "left": "{n} more trophy battles without a capsule make a Clay Capsule.",
+      "leftOne": "1 more trophy battle without a capsule makes a Clay Capsule."
     },
     "age": {
       "picker": "Age"
-    },
-    "rotate": {
-      "text": "Rotate your device"
     },
     "error": {
       "generic": "That didn't work. Try again.",
@@ -154,7 +153,8 @@
     },
     "lock": {
       "afterTraining": "Unlocks after the training match",
-      "arena": "Unlocks in Arena {n}"
+      "arena": "Unlocks in Arena {n}",
+      "winsProgress": "{n}/{max} wins"
     },
     "reward": {
       "wardrobe": "Wardrobe Crate"
@@ -194,7 +194,6 @@
     "home": {
       "gameName": "Ageborn",
       "title": "Home",
-      "suggested": "Next: {name}",
       "openProfile": "Open your profile",
       "battle": "Battle",
       "nextOpponent": "Next opponent",
@@ -213,8 +212,14 @@
       "roadDone": "Trophy Road complete",
       "arenaN": "Arena {n}",
       "warChest": "War Chest {n}/{max}",
-      "warChestHint": "Ladder and Daily wins fill it. Its progress never expires.",
-      "supply": "Supply Capsule"
+      "warChestHint": "Ranked, Ladder and Daily wins fill it. Its progress never expires.",
+      "supply": "Supply Capsule",
+      "choiceChip": "{title}: {value}. Change",
+      "choiceChipText": "{value}. Change",
+      "lengthTitle": "War length",
+      "difficultyTitle": "Difficulty",
+      "difficultyChip": "{value} difficulty",
+      "difficultyRow": "{tier} · {general}"
     },
     "quest": {
       "claim": "Claim",
@@ -223,11 +228,14 @@
       "reroll": "Swap quest (once a day)",
       "none": "New quests arrive at 04:00",
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
-      "queueInfo": "How quests arrive"
+      "queueInfo": "How quests arrive",
+      "swap": "Swap",
+      "swapAsk": "Swap?",
+      "swapLeft": "{n} left today"
     },
     "odds": {
       "title": "Odds and pity",
-      "honest": "The result was decided when you earned this capsule. Tapping only reveals it.",
+      "honest": "Your taps swing the hammer. What is inside was decided when you earned it.",
       "bagTitle": "Sundial Capsule bag",
       "bagLine": "Exactly {list} in every {size} Sundial Capsules.",
       "perHundred": "{n} in {size}",
@@ -277,46 +285,27 @@
       "extraLegendarySecond": "Second Legendary: {n} copy."
     },
     "mode": {
-      "title": "Choose a battle",
       "format": "Format",
       "formatWindow": "{from} to {to}. {desc}",
-      "speed": "Speed",
-      "start": "Start",
       "play": "Play",
-      "quick": {
-        "title": "Quick Battle",
-        "help": "No trophies. {n} Amber per win. Claims a ready Sundial Capsule."
-      },
       "ladder": {
-        "title": "Ladder",
-        "help": "Opponent difficulty adapts to your recent results.",
-        "winPays": "A win pays"
-      },
-      "conquest": {
-        "title": "Conquest",
-        "open": "Open board",
-        "rules": "Long War. No trophies."
+        "title": "Ladder"
       },
       "skirmish": {
         "title": "Skirmish",
-        "help": "No trophies.",
-        "setup": "Set up",
         "general": "Opponent",
         "echo": "AI · Echo of You: an AI playing your War Plan",
         "standardLevels": "Standard levels",
-        "standardLevelsHint": "Every card on both sides at Lv {n}",
+        "standardLevelsHint": "Every card on both sides at level {n}",
         "reward": "{n} Amber per win",
         "threeUnits": "{age} plays with 3 units until you get its Anti-heavy card."
       },
       "daily": {
         "title": "Daily Challenge",
-        "wonToday": "Won today. More wins: {n} Amber",
-        "rules": "Changes no trophies.",
         "difficulty": "Difficulty",
         "recruit": "Recruit",
         "veteran": "Veteran",
-        "warlord": "Warlord",
-        "bankReady": "Next win: Age Capsule ({n} ready)"
+        "warlord": "Warlord"
       }
     },
     "capsules": {
@@ -330,14 +319,17 @@
       "crate": "Wardrobe Crate",
       "emptyTitle": "No capsules right now",
       "sundialTitle": "The Sundial",
-      "sundialReady": "{n} of {max} ready",
-      "sundialNone": "None ready yet",
-      "sundialNext": "Next one at {time}",
-      "sundialNextDay": "Next one {day} {time}",
-      "sundialFull": "Full",
+      "sundialBattles": "Your next {n} battles each bring a capsule, win or lose.",
+      "sundialBattlesOne": "Your next battle brings a capsule, win or lose.",
+      "sundialFullBattles": "Full: your next {n} battles each bring a capsule, win or lose.",
+      "sundialNextAt": "Next Sundial capsule at {time}.",
+      "sundialNextAtDay": "Next Sundial capsule {day} at {time}.",
+      "more": "+{n}",
+      "moreLabel": "Show {n} more",
+      "showAll": "Show all",
+      "showLess": "Show less",
       "supplyLegacy": "Supply allowance left: {n} · {m} more matches",
       "supplyLegacyOne": "Supply allowance left: {n} · 1 more match",
-      "clayNote": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
       "from": {
         "win": "From the Sundial",
         "daily": "From finishing matches",
@@ -369,9 +361,7 @@
       "tier": "Tier {tier}",
       "tierRookie": "Rookie",
       "aiLevel": "Lv {n}",
-      "planLevel": "Plan Lv {n}",
-      "planLevelNone": "Plan Lv -",
-      "standardLevels": "Both sides: every card Lv {n}",
+      "standardLevels": "Every card at level {n}",
       "warmUp": "Warm-up match",
       "skip": "Tap to start now",
       "ready": "Get ready",
@@ -385,8 +375,18 @@
         "ranked": "Ranked"
       },
       "lastRow": "No clock · Siege rises every {every} min from {from} · Crumble from {crumble}",
-      "ropeTitle": "Push or crumble",
-      "ropeRow": "Siege from {from}: the side fighting in its own half crumbles"
+      "matchPill": "{mode} · {length}",
+      "tierLevel": "{tier} · Level {n}",
+      "tierGap": "{tier} · {level}",
+      "levelN": "Level {n}",
+      "avgLevel": "Average level {n}",
+      "avgLevelNone": "Average level: none yet",
+      "gapAbove": "{d} above the arena",
+      "gapAboveOne": "1 above the arena",
+      "levelAbove": "Level {n} · {d} above the arena",
+      "levelAboveOne": "Level {n} · 1 above the arena",
+      "levelBelow": "Level {n} · {d} below the arena",
+      "levelBelowOne": "Level {n} · 1 below the arena"
     },
     "pause": {
       "title": "Paused",
@@ -395,10 +395,11 @@
       "retreat": "Retreat",
       "retreatTitle": "Retreat?",
       "retreatBody": "Counts as a loss. No rewards.",
-      "quitSkirmish": "Quit battle",
-      "quitBody": "No rewards.",
-      "scouted": "Scouted ({n})",
-      "scoutedNone": "None yet"
+      "leaveTraining": "Leave battle",
+      "leaveTrainingTitle": "Leave battle?",
+      "leaveTrainingBody": "It won't count. You'll play it again next time.",
+      "scouted": "Enemy cards seen ({n})",
+      "scoutedNone": "None seen yet"
     },
     "result": {
       "victory": "Victory",
@@ -439,7 +440,6 @@
       "newTitles": "{n} new titles",
       "tapToSkip": "Tap to skip",
       "home": "Home",
-      "replay": "Watch replay",
       "openCapsule": "Open capsule",
       "next": "Next battle",
       "featFound": "Feat found: {name}",
@@ -467,7 +467,16 @@
       "outcomeDraw": "Draw",
       "continue": "Continue",
       "tryAgain": "Try again",
-      "tipArmy": "Open Army"
+      "tipArmy": "Open Army",
+      "chip": {
+        "amber": "+{n} Amber",
+        "dust": "+{n} Dust",
+        "questDone": "Quest done",
+        "questsDone": "{n} quests done",
+        "quest": "Quest {n}/{max}",
+        "clay": "Clay Capsule {n}/{max}",
+        "star": "Star {n} of 3"
+      }
     },
     "warplan": {
       "hasWarnings": "Has warnings",
@@ -484,22 +493,18 @@
     "army": {
       "cosmicDeck": {
         "title": "Your Cosmic deck",
-        "body": "The Cosmic joined the Future. These were your Cosmic picks: put them in this loadout?",
+        "body": "The Cosmic Age is part of the Future now. These were your Cosmic picks: put them in this loadout?",
         "use": "Use",
         "keep": "Keep mine"
       },
       "title": "Army",
       "undo": "Undo",
-      "undoNone": "Nothing to undo",
       "autoFilled": "Auto-filled {n} slots",
       "autoFilledOne": "Auto-filled 1 slot",
+      "autoFilledAges": "Auto-filled {n} slots across {ages} ages",
       "autoFilledNone": "Already your best cards",
-      "avg": "Avg Lv {n}",
-      "avgShort": "Lv {n}",
       "avgLabel": "Average level of your {age} army",
       "counters": "Who beats whom",
-      "moreAges": "More ages",
-      "moreAgesReason": "Climb arenas or win War Path levels to reach more ages",
       "ageShort": {
         "stone": "Stone",
         "bronze": "Bronze",
@@ -508,7 +513,8 @@
         "industrial": "Industrial",
         "modern": "Modern",
         "future": "Future",
-        "cosmic": "Cosmic"
+        "cosmic": "Cosmic",
+        "shogun": "Samurai"
       },
       "status": {
         "ok": "Full and ready",
@@ -536,8 +542,19 @@
       "adviceMore": "+{n}",
       "cardsTitle": "Cards",
       "deckTitle": "Your army · {age}",
-      "fortLockedPath": "Bronze 4",
-      "fortLockedOr": "or"
+      "fortLockedPath": "War Path Bronze 4",
+      "fortLockedOr": "or",
+      "more": "More",
+      "ageEmpty": {
+        "one": "1 empty slot",
+        "other": "{n} empty slots"
+      },
+      "avgLevel": "Average level {n}",
+      "albumRow": "Album · {n}/{max} found",
+      "agePrev": "Previous age",
+      "ageNext": "Next age",
+      "ageLocked": "{age} opens as you win War Path levels or climb arenas",
+      "renameDeck": "Rename deck {name}"
     },
     "decks": {
       "title": "Decks",
@@ -576,6 +593,8 @@
       "troops": "Troops",
       "bases": "Bases",
       "emotes": "Emotes",
+      "groupBattlefield": "Battlefield",
+      "groupEmotes": "Emotes",
       "owned": "{n}/{max} skins",
       "howToGet": "Win skins from Wardrobe Crates, the Trophy Road and War Chests, or craft them with Dust."
     },
@@ -597,7 +616,7 @@
         "ageUnlock": "{n} Age Unlock Capsules",
         "conquest": "Conquest opens",
         "skin": "Skin: {name}",
-        "warden": "{name} joins the ladder",
+        "warden": "{name} joins the Ladder vs AI",
         "format": "New format: {name}"
       }
     },
@@ -630,7 +649,7 @@
       "frames": "Service frames",
       "promoted": "Promoted",
       "calledUp": "Called up: {army}",
-      "newFrame": "New frame",
+      "newFrame": "Earned",
       "wear": "Wear it",
       "worn": "Wearing it",
       "infoLabel": "About ranks",
@@ -640,7 +659,6 @@
       "milestones": "Collection milestones",
       "codex": "Codex Level",
       "name": "Name",
-      "editName": "Change name",
       "best": "Best trophies",
       "record": "Wins, losses, draws",
       "recordValue": "{w}-{l}-{d}",
@@ -660,12 +678,16 @@
       "win": "Win",
       "loss": "Loss",
       "draw": "Draw",
-      "watch": "Watch replay",
       "oldReplay": "Recorded in an older version; it can't be played.",
       "oldReplayShort": "Older version",
+      "replay": "Replay",
       "highestTier": "Highest AI tier beaten",
       "none": "None yet",
-      "moreStats": "More stats"
+      "moreStats": "More stats",
+      "edit": "Edit",
+      "editTitle": "Edit profile",
+      "changeLook": "Change look",
+      "watchRow": "Watch replay: {result} vs {name}, {format}"
     },
     "settings": {
       "audio": "Sound",
@@ -694,14 +716,10 @@
       "teamDefault": "Default",
       "teamBlueYellow": "Blue/Yellow",
       "teamHighContrast": "High contrast",
-      "gameplay": "Gameplay",
+      "game": "Game",
       "defaultSpeed": "Default speed",
       "vibrate": "Vibration",
       "muteEmotes": "Mute opponents in every match",
-      "language": "Language",
-      "langEn": "English",
-      "langDa": "Dansk",
-      "langSoon": "Danish arrives in the next update.",
       "save": "Save",
       "saveLocal": "Saved in this browser. Back it up to keep it safe.",
       "backupReminder": "Back up your progress?",
@@ -757,8 +775,8 @@
       "supplyRule": "Your leftover Supply allowance still turns into a Supply Capsule every {n} matches.",
       "daily": "Daily Challenge rewards",
       "dailyRule": "+1 each day. A Daily Challenge win uses one and pays an Age Capsule.",
-      "clayRule": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
-      "rookie": "Your first opponents make extra mistakes while you learn. After that, ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
+      "clayRule": "Trophy battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
+      "rookie": "Your first opponents make extra mistakes while you learn. After that, your Ranked and Ladder opponents adapt to your recent results. In Quick Battle and Skirmish you pick the difficulty."
     },
     "parents": {
       "noMoney": "Nothing in Ageborn can be bought, and it shows no ads.",
@@ -793,6 +811,7 @@
         "beats": "{a} beats {b}",
         "armor": "Armor shrugs off blows.",
         "pierce": "Spears and rockets pierce armor.",
+        "fuse": "Its charges stick to armor and blow.",
         "swarm": "Cheap and many.",
         "melee": "Melee cannot reach the sky.",
         "shootDown": "Shots bring fliers down.",
@@ -805,6 +824,19 @@
         "title": "The Sundial",
         "body": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules, and your Supply allowance still pays out.",
         "bodyNoSupply": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules."
+      },
+      "conquestFold": {
+        "title": "Conquest is part of the War Path now",
+        "body": "Your Conquest stars moved to each General's level on the map. They count toward the Conqueror chests there.",
+        "bodyWithWins": "Your Conquest stars moved to each General's level on the map. With the stars you won there, they count toward the Conqueror chests.",
+        "chestTitle": "Conqueror chest",
+        "chestBody": "Your stars on the nine Conqueror levels of the War Path have already filled this chest.",
+        "chestBodyMany": "Your stars on the nine Conqueror levels of the War Path have already filled these chests.",
+        "carriedOne": "{name}: 1 star carried over",
+        "carried": "{name}: {n} stars carried over",
+        "chest": "Conqueror chest for {n} stars",
+        "inTray": "{capsule} in your tray",
+        "open": "Go to War Path"
       },
       "capsuleLadder": {
         "title": "Two new capsule tiers",
@@ -900,8 +932,6 @@
       },
       "lockedField": "War Path Stone 5 or 150 trophies",
       "lockedFieldShort": "Opens at Stone 5",
-      "fieldSoon": "Field powers join battles in a coming update",
-      "fieldSoonShort": "Coming soon",
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"
@@ -936,12 +966,9 @@
       "dailyLine": "Today: {modifier} · {format}",
       "dailyDone": "Today's capsule collected · wins pay {n} Amber",
       "skirmishLine": "{difficulty} · {format}",
-      "skirmishStd": "every card Lv {n}",
+      "skirmishStd": "every card at level {n}",
       "change": "Change",
-      "difficulty": "Difficulty",
-      "createRoom": "Create room",
-      "easier": "Easier",
-      "harder": "Harder"
+      "createRoom": "Create room"
     },
     "armyAge": {
       "battle": "In battle",
@@ -954,9 +981,6 @@
       "poolForts": "Forts",
       "availableEmpty": "All your cards are in battle.",
       "locked": "Locked · {n}",
-      "lockedOwned": "{n}/{max} found",
-      "lockedNone": "All {max} found",
-      "albumShort": "Album",
       "albumMissing": "{age} in the Card Album",
       "issue": {
         "tooFewUnits": "Needs 3 troops",
@@ -993,6 +1017,7 @@
       "percent": "{pct}%",
       "complete": "Complete",
       "ageCount": "{n}/{max}",
+      "agePick": "{age} · {n}/{max}",
       "number": "No. {n}",
       "missing": "Not found yet",
       "jump": "Jump to an age",
@@ -1060,8 +1085,9 @@
       "quick": "Quick",
       "daily": "Daily",
       "skirmish": "Skirmish",
-      "friend": "Friend Duel",
-      "online": "Online"
+      "friend": "Duel",
+      "online": "Online",
+      "ladderAi": "Climb the arenas against AI Generals, no waiting."
     },
     "modesPanel": {
       "groupAi": "vs AI",
@@ -1209,6 +1235,7 @@
       "howItWorks": "How the leaderboard works",
       "playDaily": "Play the Daily",
       "runCounts": "Counts for the leaderboard",
+      "opensWithSlots": "Leaderboard runs open once your Field and Fort slots do.",
       "runRules": "No pause. It keeps running in another tab.",
       "warmUp": "Warm-up: this run is practice.",
       "practice": "Practice. Your leaderboard run at this difficulty is done.",

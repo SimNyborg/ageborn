@@ -11,8 +11,8 @@ black bicorne worn athwart (brass edge, team cockade), with a brass telescope. O
 anchor) is the gondola's lowest point; the battle view lifts air units to flight altitude.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.py`):
-  idle    hovers; the envelope breathes a beat behind the gondola, the pennant flutters, the
-          sandbags sway, the admiral scans with the telescope and blinks
+  idle    idle_v3 keys, large (item 57 C4): the envelope breathes a beat behind the gondola, the burner
+          roars, the sandbags swing, the admiral scans with the telescope
   walk    walk v3 flight (ANIM_SPEC G8): nose down 6 degrees into the wind, the burner flame
           flickering on a 2-3 frame beat, the envelope breathing +-2% a beat behind, the gondola,
           sandbags and pennant trailing; the hover bob itself is added in code (R8)
@@ -25,9 +25,9 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
           its fuse sparking (the held extreme), then it drops (the bomb leaves `muzzle` on the
           release frame), the lightened balloon lurches up (the envelope stretches), squashes
           back and bobs while the sandbags swing and the doors flap shut
-  hit     flyer: tilts and drops, the admiral grabs the rail and squeezes his eyes, a wobble
-  die     D8 spiral down: the envelope tears, sags and deflates while the balloon tips over
-          and sinks spinning, the admiral hangs on with X eyes; a crash bounce at the end
+  hit     flyer, heavy (C3): tilts and drops a step late, the admiral grabs the rail, a slow wobble
+  die     fall.d8 (C11): the envelope tears and the burner dies, the balloon tips and falls (the runtime
+          drops it to the ground), the envelope streams up, the gondola lands and the envelope drapes
 """
 import math
 
@@ -461,6 +461,17 @@ def build(rig):
     H.pin_head(rig, (1.78, 61.92), torso=("envelope",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at the admiral's collar behind his telescope arm, the white hackle pinned to the gondola's back corner beside
+    him (the envelope hides the top of his bicorne) and the crimson sash knotted to the gondola, hanging over its
+    side."""
+    rig.mark_spot_at("token", "torso", -9.0, 45.0, 9.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "gondola", (-15.0, -2.0, 38.0), 16.0, 7, "hackle")
+    rig.mark_spot_at("motion", "gondola", 10.0, 30.0, 20.0, 10, "sash", turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -499,19 +510,24 @@ def _flame(f, k=1.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    scan = [0.0, 0.3, 1.0, 1.0, 0.3, 0.0][f]
-    pose = merge({"torso": {"r": -2}}, scope(-20 + 10 * scan, 40 + 8 * scan, 5 + 10 * scan), {
-        "unit": {"z": 2.0 * c},
-        "envelope": dict(squash(0.025 * lag), z=-0.8 * lag, r=0.6 * lag),
-        "gondola": {"r": 1.2 * c},
-        "torso": {"r": 1.2 * lag},
-        "head": {"r": -2.0 * lag + 3 * scan},
-        "pennant": {"r": [0, 6, 10, 4, -4, -2][f]},
-    }, _flame(f, 0.9))
-    if f == 5:
+    # item 57 C4 (the idle_v3 keys on the idle.large table): the gondola rides the air and the big envelope follows a
+    # beat behind (breathing slower than a soldier, the slow side of the large table), the sandbags swinging after
+    # both; on the first breath the burner roars (keys 1-2, the flame tall), on the second the admiral raises his
+    # telescope and scans along the line (keys 3-5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    lag = M.IDLE_V3_KEYS[(f - 1) % 6][0]
+    roar = [0.0, 0.8, 1.0, 0.2, 0.0, 0.0][f]
+    scan = [0.0, 0.0, 0.0, 0.6, 1.0, 0.8][f]
+    pose = merge({"torso": {"r": -2}}, scope(-20 + 14 * scan, 40 + 10 * scan, 5 + 12 * scan), {
+        "unit": {"z": -1.4 * c},
+        "envelope": dict(squash(-0.025 * lag), z=0.8 * lag, r=0.8 * sh),
+        "gondola": {"r": 1.2 * sh},
+        "torso": {"r": -1.2 * c},
+        "head": {"r": 2.0 * c + 3 * scan},
+        "bag0": {"r": 6 * sh}, "bag1": {"r": 5 * sh},
+        "pennant": {"r": [0, 6, 10, 2, -4, 4][f]},
+    }, _flame(f, 0.85 + 0.45 * roar))
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
     return pose
 
@@ -650,7 +666,10 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the big balloon takes the blow a step late, tilts and drops, wobbling back slowly; the admiral
+    # grabs the rail and squeezes his eyes
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     ab = M.about(UC, r=6 * a)
     pose = merge(STANCE, {
         "unit": {"x": ab["x"] - 3.0 * a, "y": ab["y"], "z": ab["z"] - 4.0 * max(a, 0), "r": 6 * a},
@@ -659,57 +678,65 @@ def _hit(k):
         "torso": {"r": 12 * a}, "head": {"r": 10 * a}, "arm_r": {"r": 18 * a},
         "bag0": {"r": 16 * a}, "bag1": {"r": 16 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-# D8 spiral down: 8 unique poses in the 12 heavy steps (moves.DIE_SEQ_HEAVY). The envelope
-# tears, deflates and flops over to one side while the balloon wobbles and sinks; the gondola
-# hits the ground with a crash bounce (no full spin: the crown would face the camera)
-D_R = [10, -12, 16, -10, 8, 3, 5, 5]            # wobble (+ = leans back)
-D_Z = [2, -3, -7, -12, -18, -14, -18, -18]      # sinks, crash bounce
-D_X = [-2, -4, -6, -8, -9, -9, -9, -9]
-D_Q = [0.0, 0.0, 0.0, 0.0, -0.12, 0.05, -0.06, -0.08]
-D_ESZ = [0.9, 0.78, 0.64, 0.5, 0.36, 0.4, 0.34, 0.32]   # the envelope deflates
-D_ESX = [1.05, 1.12, 1.2, 1.28, 1.36, 1.32, 1.38, 1.38]
-D_ER = [6, 14, 20, 26, 32, 30, 32, 32]
-D_EZ = [-2, -8, -14, -22, -30, -28, -32, -32]
-D_S = [1, 1, 1, 1, 1, 1, 0.97, 0.92]
+# die (item 57 C11, the fall.d8 table): the runtime holds the dead balloon in the air for a beat, then drops it with
+# gravity and squashes and rocks it on the ground (motion-runtime C11), so the clip carries what the balloon itself
+# does: the blast tears the envelope and the burner sputters out (the beat in the air), the envelope sags and the
+# balloon tips as the fall begins, the torn envelope streams up above the falling gondola, the gondola lands level
+# (the contact step) and the empty envelope flops down over it and drapes; the admiral clings to the rail until the
+# landing, then X eyes. No spin: the crown would face the camera.
+DIE_NAME = "fall.d8"
+#       jolt sputter tips  fall  fast CONTACT back  lies
+D_R = [8, -6, 12, 18, 22, 6, 1, 3]                # the balloon's tilt (+ = leans back)
+D_X = [-2, -3, -4, -4, -3, -2, -2, -2]
+D_ESZ = [0.92, 0.82, 0.66, 0.56, 0.52, 0.44, 0.36, 0.33]   # the envelope empties
+D_ESX = [1.03, 1.08, 1.14, 1.08, 1.04, 1.24, 1.34, 1.38]
+D_ER = [4, 8, 14, 10, 6, 22, 30, 32]
+D_EZ = [-1, -4, -8, -7, -5, -18, -28, -32]        # sags as it falls, flops down after the landing (kept low:
+#                                                   the streaming envelope took the Pufferfish skin's sheet past +2%)
+D_FLAME = [1.4, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 
 def _die(k):
-    body = M.about(UC, r=D_R[k], s=D_S[k])
+    body = M.about(UC, r=D_R[k])
     pose = merge(STANCE, {
-        "unit": dict(squash(D_Q[k]), x=body["x"] + D_X[k], y=body["y"], z=body["z"] + D_Z[k],
-                     r=D_R[k], s=D_S[k]),
+        "unit": dict(x=body["x"] + D_X[k], y=body["y"], z=body["z"], r=D_R[k]),
         "envelope": dict(sz=D_ESZ[k], sx=D_ESX[k], sy=D_ESX[k], r=D_ER[k], z=D_EZ[k]),
         "tear": {"show": True},
-        "gondola": {"r": [10, 16, -8, 12, -6, 4, 0, 0][k]},
-        "torso": {"r": [20, 12, 8, 10, 6, 8, 8, 8][k]}, "head": {"r": [16, -6, 8, -4, 6, 0, 0, 0][k]},
-        "arm_r": {"r": [90, 120, 60, 110, 70, 60, 60, 60][k]},
-        "pennant": {"r": [10, 30, -20, 40, -10, 20, 20, 20][k]},
+        "gondola": {"r": [10, -6, 10, 6, 4, -6, 3, 0][k]},
+        "torso": {"r": [20, 12, 8, 14, 16, 4, 8, 8][k]}, "head": {"r": [16, -6, 8, 12, 14, -4, 2, 0][k]},
+        "arm_r": {"r": [90, 120, 110, 130, 130, 70, 60, 60][k]},
+        "pennant": {"r": [10, 30, 20, 50, 60, -10, 20, 20][k]},
         "door_a": {"r": -60}, "door_b": {"r": 60},
-        "bag0": {"r": [20, -20, 16, -12, 30, 10, 20, 20][k]}, "bag1": {"r": [-16, 20, -14, 10, 30, 10, 20, 20][k]},
-    })
+        "bag0": {"r": [20, -20, 16, 40, 50, -10, 20, 20][k]}, "bag1": {"r": [-16, 20, 10, 36, 44, -14, 20, 20][k]},
+    }, _flame(k, D_FLAME[k]) if D_FLAME[k] > 0 else {"flame": {"hide": True}})
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
+    elif k < 5:
         pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
+def _die_clip():
+    ov = {5: [M.ground_dust(0.0, size_lu=15.5, seed=151, puffs=4, spread=1.5, soft=True)]}
+    path = [dict(r=r, rx=0.0) for r in D_R]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov, stars_lu=40.0)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "large", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], [WALK_MS] * 8, loop=True),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True, attack_ms=832, attack_impact_at=0.4002))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True, attack_ms=832, attack_impact_at=0.4002))

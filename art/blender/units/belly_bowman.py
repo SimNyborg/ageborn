@@ -10,7 +10,8 @@ team tuft, greaves and sandals. The gastraphetes: a long wooden stock with a bro
 at the back and a horn-pale composite prod in a bronze housing at the front.
 
 Animation (cartoon kit v2):
-  idle    pats his belly pad, blows out his cheeks, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths, the belly rising with them; on the second he pats his
+          belly pad and blows out his cheeks, blink
   walk    walk v3 bounce jog at ground speed (ANIM_SPEC G1, 81.25 lu/s) with a waddle sway, the
           belly-bow over his shoulder
   attack_b  HIP SHOT: spans it the same way, then braces the stock against his belly and fires from
@@ -20,8 +21,9 @@ Animation (cartoon kit v2):
           shoulders it, squints (held extreme), and the bolt snaps out with a kick that rocks
           him back a step (the bolt leaves `muzzle` on the impact frame)
           A and B hold the aim with a squint wobble while the sim wind-up lasts (holdLoop)
-  hit     light: head snaps back, the belly wobbles
-  die     D1 fling and spin, the belly-bow tumbles away
+  hit     moves.hit_v2 light (C3): head snaps back, the belly wobbles
+  die     deaths_v3 "d1.heap" (C1, C10): the belly-bow drops from his hands, his knees fold and he sinks onto his
+          heels, then slumps forward over his belly
   aim     (items 51/52, extras sheet) the bow spanned, shouldered and held with a squint wobble (Aimed Shot):
           attack A's hold and its partner frame, reused (no new pixels)
 """
@@ -34,6 +36,8 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -181,6 +185,15 @@ def build(rig):
     H.pin_head(rig, (3.51, 47.52))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Bronze vocabulary): an olive wreath on
+    the team chiton, the palm behind his back (the helmet carries the team plume), the ribbons from its root."""
+    rig.mark_spot_at("token", "torso", -5.0, 25.0, 7.5, 4, "wreath", team=True)
+    rig.mark_spot("crest", "torso", (-10.0, 0.0, 40.0), 19.5, 7, "palm", layer="behind", turn=40)
+    rig.mark_spot("motion", "torso", (-11.0, -5.0, 38.0), 16.0, 10, "ribbons")
 
 
 def _damage_spots(rig):
@@ -207,12 +220,14 @@ STANCE = merge(hold(-62, -12, 8, lean=-2), {"torso": {"r": -2}}, string("rest"))
 
 
 def _idle(f):
-    pat = [0.0, 0.6, 1.0, 0.0, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the belly swelling with each; on the second he pats the belly
+    # pad (keys 3 and 4) and blows out his cheeks (key 4)
+    pat = [0.0, 0.0, 0.2, 1.0, 0.6, 0.0][f]
 
     def extra(ctx):
         return merge(hold(-62 + 4 * pat, -12 + 8 * pat, 8 + 4 * pat, lean=-2), {
-            "body": {"sx": 1.0 + 0.02 * pat}, "cheeks": {"show": f == 3}})
-    return M.idle_v2(f, merge(STANCE), frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+            "body": {"sx": 1.0 - 0.015 * ctx["c"] + 0.02 * pat}, "cheeks": {"show": f == 4}})
+    return M.idle_v3(f, merge(STANCE), extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 80 ms, a waddle ------
@@ -334,52 +349,50 @@ def _attack_b():
 
 def _hit(k):
     def recoil(a):
-        return {"head": {"r": 14 * a}, "torso": {"r": 10 * a}, "body": {"sx": 1.0 + 0.04 * max(a, 0)},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -22 * max(a, 0)},
-                "arm_r": {"r": 12 * a}, "arm_l": {"r": 18 * a},
-                "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "grit"))
+        return {"body": {"sx": 1.0 + 0.04 * max(a, 0)}, "arm_r": {"r": 10 * a}, "arm_l": {"r": 14 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=F.expr("squeeze", "grit"))
 
 
-LOOSE = [None, (6, 0, 50, 30), (10, 0, 70, 120), (14, 0, 76, 230), (18, 0, 64, 330),
-         (22, 0, 40, 420), (25, 0, 16, 470), (27, 0, 12, 480), (28, 0, 12, 480), (28, 0, 12, 480)]
+# die (C1, C10): deaths_v3 "d1.heap". The belly-bow drops from his hands on the first step and lands flat, his knees
+# fold and he sinks onto his heels, then slumps forward over the belly. Nobody else in the age heaps where he stands
+DIE_NAME = "d1.heap"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 14.0
+KNEEL_LU = 5.0          # his short legs under the belly: a shallow drop onto the heels
+DIE_DZ = [0.0, -0.3, -3.8, 0.0, 1.7, 2.2, 0.8, 1.3]   # settles each pose on the ground (measured)
+ARM_L_FOLD = [0.0, 0.0, 0.0, 0.0, 0.0, -40.0, -30.0, -30.0]   # the far arm folds in under him as he slumps
+BOW_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(8.0, 44.0), v0=(120.0, 30.0), floor_z=15.4, r0=40.0,
+                       spin_dps=260.0, g=1700.0, bounce=0.12, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.8, 0.2, 0.5, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d1(k, center_z=28.0, lie_z=12.0, height=HEIGHT_LU), {
-        "torso": {"r": 10 * flail}, "head": {"r": 14 * flail - 6},
-        "arm_r": {"r": 70 * flail + 30}, "fore_r": {"r": 30 * flail},
-        "arm_l": {"r": 110 * flail + 30}, "fore_l": {"r": 40 * flail},
-        "thigh_r": {"r": 40 * flail + 20}, "shin_r": {"r": -30 * flail},
-        "thigh_l": {"r": -20 * flail + 10}, "shin_l": {"r": -20 * flail},
-    })
-    if LOOSE[k] is not None:
-        x, y, z, r = LOOSE[k]
-        pose["bow"] = dict(pose.get("bow", {}), hide=True)
-        pose["bow_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}, "arm_l": {"r": ARM_L_FOLD[kk]}, "fore_l": {"r": 0.7 * ARM_L_FOLD[kk]}}
+        if BOW_FALL[kk] is not None:
+            x, z, r = BOW_FALL[kk]
+            out.update({"bow": {"hide": True}, "bow_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, kneel_lu=KNEEL_LU)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8, seed=83, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
         # items 51/52 pose: aim (Aimed Shot's hold: the belly-bow spanned, shouldered and held, his eye squinting
         # along the bolt with a wobble): attack A's HOLD and its squint-wobble partner, reused, so it costs no
         # pixels; the extras sheet, pipeline.POSE_CLIPS
         M.clip("aim", [_attack_pose(4), _attack_pose(5)], [160, 160], loop=True,
                reuse={0: ("attack", 4), 1: ("attack", 5)}),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

@@ -2,9 +2,9 @@
  "frames": {
   "thracian_raider_idle_00": {
    "frame": {
-    "x": 2397,
-    "y": 2,
-    "w": 181,
+    "x": 1712,
+    "y": 203,
+    "w": 182,
     "h": 196
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 291,
     "y": 276,
-    "w": 181,
+    "w": 182,
     "h": 196
    },
    "sourceSize": {
@@ -26,10 +26,10 @@
   },
   "thracian_raider_idle_00_team": {
    "frame": {
-    "x": 3754,
-    "y": 136,
+    "x": 3460,
+    "y": 134,
     "w": 98,
-    "h": 125
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 295,
     "y": 312,
     "w": 98,
-    "h": 125
+    "h": 126
    },
    "sourceSize": {
     "w": 650,
@@ -50,18 +50,18 @@
   },
   "thracian_raider_idle_01": {
    "frame": {
-    "x": 2804,
+    "x": 951,
     "y": 2,
-    "w": 170,
-    "h": 197
+    "w": 171,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 293,
-    "y": 272,
-    "w": 170,
-    "h": 197
+    "x": 291,
+    "y": 267,
+    "w": 171,
+    "h": 201
    },
    "sourceSize": {
     "w": 650,
@@ -74,63 +74,15 @@
   },
   "thracian_raider_idle_01_team": {
    "frame": {
-    "x": 3968,
-    "y": 2,
-    "w": 98,
-    "h": 127
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 296,
-    "y": 307,
-    "w": 98,
-    "h": 127
-   },
-   "sourceSize": {
-    "w": 650,
-    "h": 570
-   },
-   "anchor": {
-    "x": 0.53846,
-    "y": 0.79649
-   }
-  },
-  "thracian_raider_idle_02": {
-   "frame": {
-    "x": 2451,
-    "y": 202,
-    "w": 174,
-    "h": 202
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 296,
-    "y": 267,
-    "w": 174,
-    "h": 202
-   },
-   "sourceSize": {
-    "w": 650,
-    "h": 570
-   },
-   "anchor": {
-    "x": 0.53846,
-    "y": 0.79649
-   }
-  },
-  "thracian_raider_idle_02_team": {
-   "frame": {
-    "x": 3768,
-    "y": 2,
+    "x": 3149,
+    "y": 172,
     "w": 96,
     "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 297,
+    "x": 295,
     "y": 303,
     "w": 96,
     "h": 130
@@ -144,20 +96,68 @@
     "y": 0.79649
    }
   },
-  "thracian_raider_idle_03": {
+  "thracian_raider_idle_02": {
    "frame": {
-    "x": 2629,
-    "y": 206,
-    "w": 166,
-    "h": 206
+    "x": 593,
+    "y": 2,
+    "w": 175,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 295,
+    "x": 292,
     "y": 260,
-    "w": 166,
-    "h": 206
+    "w": 175,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_idle_02_team": {
+   "frame": {
+    "x": 1876,
+    "y": 403,
+    "w": 94,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 296,
+    "y": 299,
+    "w": 94,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_idle_03": {
+   "frame": {
+    "x": 1297,
+    "y": 2,
+    "w": 178,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 294,
+    "y": 269,
+    "w": 178,
+    "h": 200
    },
    "sourceSize": {
     "w": 650,
@@ -170,18 +170,18 @@
   },
   "thracian_raider_idle_03_team": {
    "frame": {
-    "x": 3540,
-    "y": 2,
+    "x": 3249,
+    "y": 135,
     "w": 97,
-    "h": 132
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 296,
-    "y": 297,
+    "y": 305,
     "w": 97,
-    "h": 132
+    "h": 129
    },
    "sourceSize": {
     "w": 650,
@@ -194,17 +194,17 @@
   },
   "thracian_raider_idle_04": {
    "frame": {
-    "x": 1304,
-    "y": 206,
-    "w": 180,
+    "x": 641,
+    "y": 214,
+    "w": 168,
     "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 292,
-    "y": 264,
-    "w": 180,
+    "x": 297,
+    "y": 260,
+    "w": 168,
     "h": 205
    },
    "sourceSize": {
@@ -218,18 +218,18 @@
   },
   "thracian_raider_idle_04_team": {
    "frame": {
-    "x": 3868,
-    "y": 2,
-    "w": 96,
-    "h": 130
+    "x": 1595,
+    "y": 405,
+    "w": 97,
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 295,
-    "y": 303,
-    "w": 96,
-    "h": 130
+    "x": 298,
+    "y": 296,
+    "w": 97,
+    "h": 132
    },
    "sourceSize": {
     "w": 650,
@@ -242,18 +242,18 @@
   },
   "thracian_raider_idle_05": {
    "frame": {
-    "x": 1304,
+    "x": 1479,
     "y": 2,
     "w": 186,
-    "h": 200
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 290,
-    "y": 272,
+    "x": 294,
+    "y": 275,
     "w": 186,
-    "h": 200
+    "h": 198
    },
    "sourceSize": {
     "w": 650,
@@ -266,18 +266,18 @@
   },
   "thracian_raider_idle_05_team": {
    "frame": {
-    "x": 3754,
-    "y": 275,
-    "w": 97,
-    "h": 127
+    "x": 3527,
+    "y": 2,
+    "w": 96,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 295,
-    "y": 310,
-    "w": 97,
-    "h": 127
+    "x": 297,
+    "y": 311,
+    "w": 96,
+    "h": 126
    },
    "sourceSize": {
     "w": 650,
@@ -290,8 +290,8 @@
   },
   "thracian_raider_walk_00": {
    "frame": {
-    "x": 2037,
-    "y": 212,
+    "x": 2745,
+    "y": 188,
     "w": 200,
     "h": 180
    },
@@ -314,8 +314,8 @@
   },
   "thracian_raider_walk_00_team": {
    "frame": {
-    "x": 2365,
-    "y": 416,
+    "x": 3627,
+    "y": 2,
     "w": 111,
     "h": 123
    },
@@ -338,8 +338,8 @@
   },
   "thracian_raider_walk_01": {
    "frame": {
-    "x": 2799,
-    "y": 376,
+    "x": 2949,
+    "y": 185,
     "w": 196,
     "h": 174
    },
@@ -362,8 +362,8 @@
   },
   "thracian_raider_walk_01_team": {
    "frame": {
-    "x": 3768,
-    "y": 406,
+    "x": 3168,
+    "y": 439,
     "w": 102,
     "h": 118
    },
@@ -386,8 +386,8 @@
   },
   "thracian_raider_walk_02": {
    "frame": {
-    "x": 1488,
-    "y": 206,
+    "x": 2457,
+    "y": 2,
     "w": 197,
     "h": 187
    },
@@ -410,8 +410,8 @@
   },
   "thracian_raider_walk_02_team": {
    "frame": {
-    "x": 3641,
-    "y": 2,
+    "x": 3562,
+    "y": 132,
     "w": 102,
     "h": 124
    },
@@ -434,8 +434,8 @@
   },
   "thracian_raider_walk_03": {
    "frame": {
-    "x": 910,
-    "y": 2,
+    "x": 1898,
+    "y": 201,
     "w": 203,
     "h": 194
    },
@@ -458,8 +458,8 @@
   },
   "thracian_raider_walk_03_team": {
    "frame": {
-    "x": 915,
-    "y": 421,
+    "x": 3274,
+    "y": 268,
     "w": 112,
     "h": 128
    },
@@ -482,8 +482,8 @@
   },
   "thracian_raider_walk_04": {
    "frame": {
-    "x": 2241,
-    "y": 209,
+    "x": 2527,
+    "y": 383,
     "w": 206,
     "h": 174
    },
@@ -506,8 +506,8 @@
   },
   "thracian_raider_walk_04_team": {
    "frame": {
-    "x": 2480,
-    "y": 416,
+    "x": 3601,
+    "y": 392,
     "w": 111,
     "h": 123
    },
@@ -530,8 +530,8 @@
   },
   "thracian_raider_walk_05": {
    "frame": {
-    "x": 2799,
-    "y": 206,
+    "x": 3012,
+    "y": 2,
     "w": 206,
     "h": 166
    },
@@ -554,8 +554,8 @@
   },
   "thracian_raider_walk_05_team": {
    "frame": {
-    "x": 3959,
-    "y": 275,
+    "x": 3875,
+    "y": 2,
     "w": 98,
     "h": 118
    },
@@ -578,8 +578,8 @@
   },
   "thracian_raider_walk_06": {
    "frame": {
-    "x": 1829,
-    "y": 207,
+    "x": 2745,
+    "y": 372,
     "w": 204,
     "h": 177
    },
@@ -602,8 +602,8 @@
   },
   "thracian_raider_walk_06_team": {
    "frame": {
-    "x": 3874,
-    "y": 397,
+    "x": 3668,
+    "y": 129,
     "w": 94,
     "h": 123
    },
@@ -626,8 +626,8 @@
   },
   "thracian_raider_walk_07": {
    "frame": {
-    "x": 1097,
-    "y": 200,
+    "x": 2320,
+    "y": 198,
     "w": 203,
     "h": 187
    },
@@ -650,8 +650,8 @@
   },
   "thracian_raider_walk_07_team": {
    "frame": {
-    "x": 2148,
-    "y": 416,
+    "x": 2293,
+    "y": 395,
     "w": 106,
     "h": 131
    },
@@ -674,7 +674,7 @@
   },
   "thracian_raider_attack_00": {
    "frame": {
-    "x": 3166,
+    "x": 1669,
     "y": 2,
     "w": 169,
     "h": 197
@@ -698,8 +698,8 @@
   },
   "thracian_raider_attack_00_team": {
    "frame": {
-    "x": 3553,
-    "y": 138,
+    "x": 3274,
+    "y": 400,
     "w": 100,
     "h": 128
    },
@@ -722,8 +722,8 @@
   },
   "thracian_raider_attack_01": {
    "frame": {
-    "x": 3322,
-    "y": 203,
+    "x": 2013,
+    "y": 2,
     "w": 125,
     "h": 193
    },
@@ -746,8 +746,8 @@
   },
   "thracian_raider_attack_01_team": {
    "frame": {
-    "x": 2595,
-    "y": 416,
+    "x": 3766,
+    "y": 127,
     "w": 114,
     "h": 118
    },
@@ -770,8 +770,8 @@
   },
   "thracian_raider_attack_02": {
    "frame": {
-    "x": 3009,
-    "y": 2,
+    "x": 239,
+    "y": 288,
     "w": 153,
     "h": 222
    },
@@ -794,18 +794,18 @@
   },
   "thracian_raider_attack_02_team": {
    "frame": {
-    "x": 3657,
-    "y": 130,
+    "x": 1394,
+    "y": 410,
     "w": 93,
-    "h": 135
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 292,
+    "x": 291,
     "y": 303,
     "w": 93,
-    "h": 135
+    "h": 134
    },
    "sourceSize": {
     "w": 650,
@@ -818,8 +818,8 @@
   },
   "thracian_raider_attack_03": {
    "frame": {
-    "x": 915,
-    "y": 200,
+    "x": 411,
+    "y": 2,
     "w": 178,
     "h": 217
    },
@@ -842,17 +842,17 @@
   },
   "thracian_raider_attack_03_team": {
    "frame": {
-    "x": 3676,
-    "y": 408,
-    "w": 88,
+    "x": 813,
+    "y": 415,
+    "w": 89,
     "h": 142
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 288,
+    "x": 287,
     "y": 296,
-    "w": 88,
+    "w": 89,
     "h": 142
    },
    "sourceSize": {
@@ -866,8 +866,8 @@
   },
   "thracian_raider_attack_04": {
    "frame": {
-    "x": 254,
-    "y": 2,
+    "x": 2,
+    "y": 288,
     "w": 233,
     "h": 270
    },
@@ -890,17 +890,17 @@
   },
   "thracian_raider_attack_04_team": {
    "frame": {
-    "x": 1522,
-    "y": 397,
-    "w": 94,
+    "x": 1102,
+    "y": 412,
+    "w": 95,
     "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 294,
+    "x": 293,
     "y": 301,
-    "w": 94,
+    "w": 95,
     "h": 138
    },
    "sourceSize": {
@@ -938,17 +938,17 @@
   },
   "thracian_raider_attack_05_team": {
    "frame": {
-    "x": 2033,
-    "y": 416,
-    "w": 111,
+    "x": 1974,
+    "y": 399,
+    "w": 112,
     "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 301,
+    "x": 300,
     "y": 311,
-    "w": 111,
+    "w": 112,
     "h": 131
    },
    "sourceSize": {
@@ -962,17 +962,17 @@
   },
   "thracian_raider_attack_06": {
    "frame": {
-    "x": 2,
-    "y": 314,
-    "w": 238,
+    "x": 396,
+    "y": 224,
+    "w": 241,
     "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 320,
+    "x": 317,
     "y": 316,
-    "w": 238,
+    "w": 241,
     "h": 217
    },
    "sourceSize": {
@@ -986,17 +986,17 @@
   },
   "thracian_raider_attack_06_team": {
    "frame": {
-    "x": 693,
-    "y": 192,
-    "w": 143,
+    "x": 396,
+    "y": 445,
+    "w": 146,
     "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 311,
+    "x": 308,
     "y": 341,
-    "w": 143,
+    "w": 146,
     "h": 112
    },
    "sourceSize": {
@@ -1010,8 +1010,8 @@
   },
   "thracian_raider_attack_07": {
    "frame": {
-    "x": 3009,
-    "y": 228,
+    "x": 254,
+    "y": 2,
     "w": 153,
     "h": 218
    },
@@ -1034,17 +1034,17 @@
   },
   "thracian_raider_attack_07_team": {
    "frame": {
-    "x": 3322,
-    "y": 400,
-    "w": 124,
+    "x": 3884,
+    "y": 124,
+    "w": 131,
     "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 327,
+    "x": 320,
     "y": 338,
-    "w": 124,
+    "w": 131,
     "h": 114
    },
    "sourceSize": {
@@ -1058,17 +1058,17 @@
   },
   "thracian_raider_attack_08": {
    "frame": {
-    "x": 693,
-    "y": 2,
-    "w": 213,
+    "x": 2527,
+    "y": 193,
+    "w": 214,
     "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 325,
+    "x": 324,
     "y": 286,
-    "w": 213,
+    "w": 214,
     "h": 186
    },
    "sourceSize": {
@@ -1082,17 +1082,17 @@
   },
   "thracian_raider_attack_08_team": {
    "frame": {
-    "x": 3856,
+    "x": 3603,
     "y": 260,
-    "w": 99,
+    "w": 102,
     "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 322,
+    "x": 319,
     "y": 319,
-    "w": 99,
+    "w": 102,
     "h": 123
    },
    "sourceSize": {
@@ -1106,17 +1106,17 @@
   },
   "thracian_raider_attack_09": {
    "frame": {
-    "x": 2216,
+    "x": 772,
     "y": 2,
-    "w": 177,
+    "w": 175,
     "h": 203
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 304,
+    "x": 306,
     "y": 268,
-    "w": 177,
+    "w": 175,
     "h": 203
    },
    "sourceSize": {
@@ -1130,17 +1130,17 @@
   },
   "thracian_raider_attack_09_team": {
    "frame": {
-    "x": 3657,
-    "y": 269,
-    "w": 93,
+    "x": 641,
+    "y": 423,
+    "w": 90,
     "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 305,
+    "x": 308,
     "y": 305,
-    "w": 93,
+    "w": 90,
     "h": 135
    },
    "sourceSize": {
@@ -1154,17 +1154,17 @@
   },
   "thracian_raider_attack_10": {
    "frame": {
-    "x": 2629,
-    "y": 2,
-    "w": 171,
+    "x": 1327,
+    "y": 206,
+    "w": 170,
     "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 290,
+    "x": 291,
     "y": 270,
-    "w": 171,
+    "w": 170,
     "h": 200
    },
    "sourceSize": {
@@ -1178,17 +1178,17 @@
   },
   "thracian_raider_attack_10_team": {
    "frame": {
-    "x": 2258,
-    "y": 416,
-    "w": 103,
+    "x": 1491,
+    "y": 410,
+    "w": 100,
     "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 290,
+    "x": 293,
     "y": 307,
-    "w": 103,
+    "w": 100,
     "h": 133
    },
    "sourceSize": {
@@ -1202,18 +1202,18 @@
   },
   "thracian_raider_hit_00": {
    "frame": {
-    "x": 1117,
+    "x": 2840,
     "y": 2,
-    "w": 179,
-    "h": 185
+    "w": 168,
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 268,
-    "y": 285,
-    "w": 179,
-    "h": 185
+    "x": 257,
+    "y": 296,
+    "w": 168,
+    "h": 179
    },
    "sourceSize": {
     "w": 650,
@@ -1226,18 +1226,18 @@
   },
   "thracian_raider_hit_00_team": {
    "frame": {
-    "x": 3856,
-    "y": 136,
-    "w": 102,
-    "h": 120
+    "x": 3709,
+    "y": 256,
+    "w": 106,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 286,
-    "y": 318,
-    "w": 102,
-    "h": 120
+    "x": 278,
+    "y": 324,
+    "w": 106,
+    "h": 119
    },
    "sourceSize": {
     "w": 650,
@@ -1250,18 +1250,18 @@
   },
   "thracian_raider_hit_01": {
    "frame": {
-    "x": 3166,
-    "y": 203,
-    "w": 152,
-    "h": 208
+    "x": 2142,
+    "y": 2,
+    "w": 165,
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 271,
-    "y": 260,
-    "w": 152,
-    "h": 208
+    "x": 251,
+    "y": 283,
+    "w": 165,
+    "h": 192
    },
    "sourceSize": {
     "w": 650,
@@ -1274,18 +1274,18 @@
   },
   "thracian_raider_hit_01_team": {
    "frame": {
-    "x": 3968,
-    "y": 133,
-    "w": 90,
-    "h": 138
+    "x": 3168,
+    "y": 306,
+    "w": 102,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 289,
-    "y": 295,
-    "w": 90,
-    "h": 138
+    "x": 277,
+    "y": 315,
+    "w": 102,
+    "h": 129
    },
    "sourceSize": {
     "w": 650,
@@ -1298,18 +1298,18 @@
   },
   "thracian_raider_hit_02": {
    "frame": {
-    "x": 2037,
-    "y": 2,
-    "w": 175,
-    "h": 206
+    "x": 1018,
+    "y": 207,
+    "w": 170,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 276,
-    "y": 264,
-    "w": 175,
-    "h": 206
+    "x": 272,
+    "y": 271,
+    "w": 170,
+    "h": 201
    },
    "sourceSize": {
     "w": 650,
@@ -1322,18 +1322,18 @@
   },
   "thracian_raider_hit_02_team": {
    "frame": {
-    "x": 3553,
-    "y": 270,
-    "w": 95,
-    "h": 134
+    "x": 2403,
+    "y": 389,
+    "w": 99,
+    "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 290,
-    "y": 303,
-    "w": 95,
-    "h": 134
+    "x": 287,
+    "y": 309,
+    "w": 99,
+    "h": 131
    },
    "sourceSize": {
     "w": 650,
@@ -1346,18 +1346,18 @@
   },
   "thracian_raider_hit_03": {
    "frame": {
-    "x": 1494,
+    "x": 1842,
     "y": 2,
-    "w": 186,
-    "h": 194
+    "w": 167,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 295,
-    "y": 276,
-    "w": 186,
-    "h": 194
+    "y": 275,
+    "w": 167,
+    "h": 195
    },
    "sourceSize": {
     "w": 650,
@@ -1370,18 +1370,18 @@
   },
   "thracian_raider_hit_03_team": {
    "frame": {
-    "x": 1304,
-    "y": 415,
+    "x": 3418,
+    "y": 2,
     "w": 105,
-    "h": 127
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 294,
-    "y": 309,
+    "x": 293,
+    "y": 308,
     "w": 105,
-    "h": 127
+    "h": 128
    },
    "sourceSize": {
     "w": 650,
@@ -1394,17 +1394,17 @@
   },
   "thracian_raider_hit_04": {
    "frame": {
-    "x": 1689,
+    "x": 1126,
     "y": 2,
-    "w": 183,
+    "w": 167,
     "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 288,
+    "x": 287,
     "y": 269,
-    "w": 183,
+    "w": 167,
     "h": 201
    },
    "sourceSize": {
@@ -1418,18 +1418,18 @@
   },
   "thracian_raider_hit_04_team": {
    "frame": {
-    "x": 3575,
-    "y": 408,
-    "w": 97,
-    "h": 130
+    "x": 2953,
+    "y": 363,
+    "w": 99,
+    "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 296,
+    "x": 294,
     "y": 306,
-    "w": 97,
-    "h": 130
+    "w": 99,
+    "h": 131
    },
    "sourceSize": {
     "w": 650,
@@ -1442,18 +1442,18 @@
   },
   "thracian_raider_die_00": {
    "frame": {
-    "x": 1876,
-    "y": 2,
-    "w": 137,
-    "h": 184
+    "x": 1192,
+    "y": 207,
+    "w": 131,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 263,
-    "y": 269,
-    "w": 137,
-    "h": 184
+    "x": 267,
+    "y": 268,
+    "w": 131,
+    "h": 201
    },
    "sourceSize": {
     "w": 650,
@@ -1466,18 +1466,18 @@
   },
   "thracian_raider_die_00_team": {
    "frame": {
-    "x": 3450,
-    "y": 430,
-    "w": 121,
-    "h": 115
+    "x": 3496,
+    "y": 264,
+    "w": 103,
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 272,
-    "y": 314,
-    "w": 121,
-    "h": 115
+    "x": 293,
+    "y": 320,
+    "w": 103,
+    "h": 124
    },
    "sourceSize": {
     "w": 650,
@@ -1490,18 +1490,18 @@
   },
   "thracian_raider_die_01": {
    "frame": {
-    "x": 690,
-    "y": 314,
-    "w": 221,
-    "h": 190
+    "x": 2311,
+    "y": 2,
+    "w": 142,
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
-    "y": 231,
-    "w": 221,
-    "h": 190
+    "x": 292,
+    "y": 281,
+    "w": 142,
+    "h": 192
    },
    "sourceSize": {
     "w": 650,
@@ -1514,18 +1514,18 @@
   },
   "thracian_raider_die_01_team": {
    "frame": {
-    "x": 3166,
-    "y": 430,
-    "w": 143,
-    "h": 111
+    "x": 3350,
+    "y": 135,
+    "w": 106,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 249,
-    "y": 316,
-    "w": 143,
-    "h": 111
+    "x": 291,
+    "y": 315,
+    "w": 106,
+    "h": 128
    },
    "sourceSize": {
     "w": 650,
@@ -1538,18 +1538,18 @@
   },
   "thracian_raider_die_02": {
    "frame": {
-    "x": 1689,
-    "y": 207,
-    "w": 136,
-    "h": 269
+    "x": 1712,
+    "y": 403,
+    "w": 160,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 270,
-    "y": 182,
-    "w": 136,
-    "h": 269
+    "x": 303,
+    "y": 313,
+    "w": 160,
+    "h": 155
    },
    "sourceSize": {
     "w": 650,
@@ -1562,18 +1562,18 @@
   },
   "thracian_raider_die_02_team": {
    "frame": {
-    "x": 1413,
-    "y": 415,
-    "w": 105,
-    "h": 124
+    "x": 3742,
+    "y": 2,
+    "w": 129,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 295,
-    "y": 263,
-    "w": 105,
-    "h": 124
+    "x": 294,
+    "y": 332,
+    "w": 129,
+    "h": 121
    },
    "sourceSize": {
     "w": 650,
@@ -1586,18 +1586,18 @@
   },
   "thracian_raider_die_03": {
    "frame": {
-    "x": 485,
-    "y": 314,
-    "w": 201,
-    "h": 223
+    "x": 2658,
+    "y": 2,
+    "w": 178,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 262,
-    "y": 213,
-    "w": 201,
-    "h": 223
+    "x": 302,
+    "y": 289,
+    "w": 178,
+    "h": 182
    },
    "sourceSize": {
     "w": 650,
@@ -1610,18 +1610,18 @@
   },
   "thracian_raider_die_03_team": {
    "frame": {
-    "x": 3339,
-    "y": 2,
-    "w": 97,
-    "h": 192
+    "x": 3390,
+    "y": 267,
+    "w": 102,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 259,
-    "y": 218,
-    "w": 97,
-    "h": 192
+    "x": 302,
+    "y": 321,
+    "w": 102,
+    "h": 126
    },
    "sourceSize": {
     "w": 650,
@@ -1634,18 +1634,18 @@
   },
   "thracian_raider_die_04": {
    "frame": {
-    "x": 491,
-    "y": 2,
-    "w": 198,
-    "h": 308
+    "x": 2105,
+    "y": 395,
+    "w": 184,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 246,
-    "y": 186,
-    "w": 198,
-    "h": 308
+    "x": 300,
+    "y": 306,
+    "w": 184,
+    "h": 162
    },
    "sourceSize": {
     "w": 650,
@@ -1658,18 +1658,18 @@
   },
   "thracian_raider_die_04_team": {
    "frame": {
-    "x": 3451,
-    "y": 2,
-    "w": 85,
-    "h": 242
+    "x": 3819,
+    "y": 249,
+    "w": 130,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 279,
-    "y": 257,
-    "w": 85,
-    "h": 242
+    "x": 304,
+    "y": 331,
+    "w": 130,
+    "h": 117
    },
    "sourceSize": {
     "w": 650,
@@ -1682,18 +1682,18 @@
   },
   "thracian_raider_die_05": {
    "frame": {
-    "x": 244,
-    "y": 288,
-    "w": 237,
-    "h": 205
+    "x": 1201,
+    "y": 412,
+    "w": 189,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 270,
-    "w": 237,
-    "h": 205
+    "x": 295,
+    "y": 339,
+    "w": 189,
+    "h": 136
    },
    "sourceSize": {
     "w": 650,
@@ -1706,18 +1706,18 @@
   },
   "thracian_raider_die_05_team": {
    "frame": {
-    "x": 3451,
-    "y": 248,
-    "w": 98,
-    "h": 178
+    "x": 3716,
+    "y": 379,
+    "w": 131,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 268,
-    "y": 302,
-    "w": 98,
-    "h": 178
+    "x": 313,
+    "y": 349,
+    "w": 131,
+    "h": 117
    },
    "sourceSize": {
     "w": 650,
@@ -1730,18 +1730,18 @@
   },
   "thracian_raider_die_06": {
    "frame": {
-    "x": 1829,
-    "y": 388,
-    "w": 200,
-    "h": 150
+    "x": 906,
+    "y": 415,
+    "w": 192,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 324,
-    "w": 200,
-    "h": 150
+    "x": 292,
+    "y": 327,
+    "w": 192,
+    "h": 141
    },
    "sourceSize": {
     "w": 650,
@@ -1754,18 +1754,18 @@
   },
   "thracian_raider_die_06_team": {
    "frame": {
-    "x": 3972,
-    "y": 397,
-    "w": 96,
-    "h": 85
+    "x": 3953,
+    "y": 242,
+    "w": 139,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 262,
-    "y": 384,
-    "w": 96,
-    "h": 85
+    "x": 311,
+    "y": 354,
+    "w": 139,
+    "h": 112
    },
    "sourceSize": {
     "w": 650,
@@ -1778,18 +1778,18 @@
   },
   "thracian_raider_die_07": {
    "frame": {
-    "x": 1097,
-    "y": 391,
-    "w": 203,
-    "h": 154
+    "x": 3222,
+    "y": 2,
+    "w": 192,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
-    "y": 326,
-    "w": 203,
-    "h": 154
+    "x": 292,
+    "y": 342,
+    "w": 192,
+    "h": 129
    },
    "sourceSize": {
     "w": 650,
@@ -1802,18 +1802,162 @@
   },
   "thracian_raider_die_07_team": {
    "frame": {
-    "x": 2999,
-    "y": 450,
-    "w": 95,
-    "h": 94
+    "x": 3953,
+    "y": 358,
+    "w": 135,
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 262,
-    "y": 387,
-    "w": 95,
-    "h": 94
+    "x": 310,
+    "y": 365,
+    "w": 135,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_00": {
+   "frame": {
+    "x": 2105,
+    "y": 199,
+    "w": 211,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 307,
+    "y": 285,
+    "w": 211,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_00_team": {
+   "frame": {
+    "x": 3491,
+    "y": 397,
+    "w": 106,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 302,
+    "y": 320,
+    "w": 106,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_01": {
+   "frame": {
+    "x": 1501,
+    "y": 204,
+    "w": 207,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 303,
+    "y": 278,
+    "w": 207,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_01_team": {
+   "frame": {
+    "x": 3378,
+    "y": 400,
+    "w": 109,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 299,
+    "y": 313,
+    "w": 109,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_02": {
+   "frame": {
+    "x": 813,
+    "y": 209,
+    "w": 201,
+    "h": 202
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 300,
+    "y": 270,
+    "w": 201,
+    "h": 202
+   },
+   "sourceSize": {
+    "w": 650,
+    "h": 570
+   },
+   "anchor": {
+    "x": 0.53846,
+    "y": 0.79649
+   }
+  },
+  "thracian_raider_ready_02_team": {
+   "frame": {
+    "x": 3056,
+    "y": 363,
+    "w": 108,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 296,
+    "y": 307,
+    "w": 108,
+    "h": 130
    },
    "sourceSize": {
     "w": 650,
@@ -1830,17 +1974,23 @@
    "thracian_raider_idle_00",
    "thracian_raider_idle_01",
    "thracian_raider_idle_02",
+   "thracian_raider_idle_01",
+   "thracian_raider_idle_00",
    "thracian_raider_idle_03",
    "thracian_raider_idle_04",
-   "thracian_raider_idle_05"
+   "thracian_raider_idle_05",
+   "thracian_raider_idle_03"
   ],
   "idle_team": [
    "thracian_raider_idle_00_team",
    "thracian_raider_idle_01_team",
    "thracian_raider_idle_02_team",
+   "thracian_raider_idle_01_team",
+   "thracian_raider_idle_00_team",
    "thracian_raider_idle_03_team",
    "thracian_raider_idle_04_team",
-   "thracian_raider_idle_05_team"
+   "thracian_raider_idle_05_team",
+   "thracian_raider_idle_03_team"
   ],
   "walk": [
    "thracian_raider_walk_00",
@@ -1906,10 +2056,10 @@
    "thracian_raider_die_00",
    "thracian_raider_die_01",
    "thracian_raider_die_02",
+   "thracian_raider_die_02",
    "thracian_raider_die_03",
    "thracian_raider_die_04",
    "thracian_raider_die_05",
-   "thracian_raider_die_06",
    "thracian_raider_die_06",
    "thracian_raider_die_07",
    "thracian_raider_die_07"
@@ -1918,13 +2068,25 @@
    "thracian_raider_die_00_team",
    "thracian_raider_die_01_team",
    "thracian_raider_die_02_team",
+   "thracian_raider_die_02_team",
    "thracian_raider_die_03_team",
    "thracian_raider_die_04_team",
    "thracian_raider_die_05_team",
    "thracian_raider_die_06_team",
-   "thracian_raider_die_06_team",
    "thracian_raider_die_07_team",
    "thracian_raider_die_07_team"
+  ],
+  "ready": [
+   "thracian_raider_ready_00",
+   "thracian_raider_ready_01",
+   "thracian_raider_ready_02",
+   "thracian_raider_ready_01"
+  ],
+  "ready_team": [
+   "thracian_raider_ready_00_team",
+   "thracian_raider_ready_01_team",
+   "thracian_raider_ready_02_team",
+   "thracian_raider_ready_01_team"
   ]
  },
  "meta": {
@@ -1934,7 +2096,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 552
+   "h": 560
   },
   "scale": "3",
   "ageborn": {
@@ -1968,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      341,
+      239,
+      421,
+      296,
+      330,
+      239,
+      387,
+      216,
+      307
      ],
-     "durationMs": 920,
+     "durationMs": 2776,
+     "timing": "idle.small",
+     "tempo": 1.137,
      "anchorsLu": {
       "bladeTip": [
        [
-        46.2,
-        56.0
+        46.4,
+        55.6
        ],
        [
-        42.6,
-        61.7
+        41.9,
+        64.0
        ],
        [
-        45.4,
-        59.2
-       ],
-       [
-        41.7,
-        66.5
+        44.0,
+        62.2
        ],
        [
         46.0,
-        58.9
+        58.2
        ],
        [
-        47.7,
-        54.4
+        43.1,
+        64.9
+       ],
+       [
+        49.2,
+        51.8
        ]
       ]
      }
@@ -2112,23 +2282,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "bladeTip": [
        [
@@ -2176,8 +2349,7 @@
         62.0
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2190,34 +2362,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      37,
+      58,
+      53,
+      53,
+      64
      ],
-     "durationMs": 310,
+     "durationMs": 265,
+     "timing": "hit.light",
+     "tempo": 1.061,
      "anchorsLu": {
       "bladeTip": [
        [
-        35.9,
-        59.6
+        26.9,
+        60.0
        ],
        [
-        26.0,
-        74.9
+        23.2,
+        66.0
        ],
        [
-        37.6,
-        65.1
+        33.9,
+        65.3
        ],
        [
-        49.8,
-        52.4
+        41.9,
+        60.3
        ],
        [
-        45.5,
-        58.1
+        39.0,
+        63.8
        ]
       ]
      }
@@ -2229,82 +2403,122 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
+      58,
+      80,
+      101,
       90,
-      90,
-      100
+      117,
+      96,
+      53,
+      85,
+      106,
+      127
      ],
-     "durationMs": 695,
+     "durationMs": 913,
+     "timing": "die.d1.kneel",
+     "tempo": 1.062,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 542,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 542,
        "offsetLu": [
-        0,
-        24.5
+        16.0,
+        9.5
        ],
        "scale": 0.849
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 720,
        "offsetLu": [
-        0,
-        37.4
+        16.0,
+        20.4
        ],
        "loops": 2,
        "scale": 0.921
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 913,
      "anchorsLu": {
       "bladeTip": [
        [
-        -25.8,
-        71.3
+        4.2,
+        72.3
        ],
        [
-        -31.4,
-        -3.5
+        49.9,
+        50.0
        ],
        [
-        37.9,
-        36.0
+        61.2,
+        2.1
        ],
        [
-        -30.6,
-        86.6
+        57.3,
+        30.6
        ],
        [
-        -62.2,
-        20.2
+        62.4,
+        11.1
        ],
        [
-        -73.3,
-        -7.8
+        44.7,
+        -42.1
        ],
        [
-        -72.4,
-        20.1
+        48.0,
+        -24.2
        ],
        [
-        -69.3,
-        29.8
+        29.6,
+        -41.8
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      161,
+      133,
+      180,
+      142
+     ],
+     "durationMs": 616,
+     "timing": "ready.small",
+     "tempo": 0.948,
+     "anchorsLu": {
+      "bladeTip": [
+       [
+        64.4,
+        21.6
+       ],
+       [
+        61.3,
+        31.9
+       ],
+       [
+        57.7,
+        41.9
        ]
       ]
      }

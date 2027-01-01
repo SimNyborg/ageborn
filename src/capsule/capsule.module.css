@@ -28,7 +28,7 @@
 .panel {
   background: linear-gradient(180deg, rgba(37, 44, 57, 0.94), rgba(20, 24, 31, 0.94));
   border: 2px solid #7a5f18;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
   border-radius: 14px;
 }
 
@@ -80,24 +80,34 @@
   100% { transform: scale(1); }
 }
 
-/* A 44 px hit area around a compact 12 px chip (4.6 "Odds" chip, 44 hit, 12 px label). */
+/* A compact 12 px chip (4.6 "Odds" chip, 12 px label) on a 44 px tall button (item 61): the button's own box is the hit
+   area, the drawn chip sits in its middle (::before), and the negative margin keeps the row's height as it was. */
 .odds {
   position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -11px 0;
   font: inherit;
   font-size: 12px;
   font-weight: 800;
   color: #1b1a2e;
-  background: #f2c14e;
+  background: transparent;
   border: none;
-  border-radius: 8px;
-  padding: 3px 10px;
+  padding: 0 10px;
   cursor: pointer;
   pointer-events: auto;
 }
-.odds::after {
+.odds::before {
   content: '';
   position: absolute;
-  inset: -12px -6px;
+  inset: 11px 0;
+  z-index: -1;
+  background: #f2c14e;
+  border-radius: 8px;
 }
 
 .amber {
@@ -136,13 +146,13 @@
   height: 26px;
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   background: radial-gradient(circle at 35% 30%, #fff3c4 0 12%, #f5a524 45%, #a4620c 100%);
-  box-shadow: 0 0 12px rgba(245, 165, 36, 0.7);
+  box-shadow: 0 0 0 1.5px #1d1405;
 }
 
 .dustGem {
   composes: amberGem;
-  background: radial-gradient(circle at 35% 30%, #efe6ff 0 12%, #9b7bff 45%, #4b2fa8 100%);
-  box-shadow: 0 0 12px rgba(155, 123, 255, 0.7);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #c9cfd8 45%, #6e7686 100%);
+  box-shadow: 0 0 0 1.5px #1d1405;
 }
 
 /*
@@ -206,30 +216,64 @@
   50% { opacity: 0.4; }
 }
 
-/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary. */
+/* Buttons follow the UI grammar (ui-plan 3.2): gold = go (the one primary), slate = secondary (Skip); the summary's
+   other way on is a quiet text button (item 61). They wear the kit's drawn edge (item 59, theme.css .ui-btn): one
+   rim, the face colour darkened 45%, round the face and its lip together, and one hard-edged highlight band across
+   the top third (16% white on slate, 24% on gold). No hairline border and no white inner line. */
 .btn {
+  --face: var(--ui-primary, #f2b52c);
+  --face-light: var(--ui-primary-light, #ffd466);
+  --lip-c: var(--ui-primary-lip, #b7801a);
+  --rim: color-mix(in srgb, var(--face) 55%, #000);
+  --rim-w: var(--ui-rim-w, 2px);
+  --band: rgba(255, 255, 255, 0.24);
+  --r: 12px;
+  position: relative;
+  isolation: isolate;
   font: inherit;
   font-weight: 800;
   font-size: 16px;
   letter-spacing: 0.01em;
-  color: #1d1405;
-  background: linear-gradient(180deg, #ffd466 0%, #f2b52c 36%, #f2b52c 72%, #d09b25 100%);
-  border: 1px solid #b7801a;
-  border-radius: 12px;
-  padding: 9px 20px;
+  color: var(--ui-ink, #1d1405);
+  background: linear-gradient(180deg, var(--face-light) 0%, var(--face) 36%, var(--face) 72%, color-mix(in srgb, var(--face) 86%, #000) 100%);
+  border: 0;
+  border-radius: var(--r);
+  padding: 10px 21px;
   min-height: 48px;
   cursor: pointer;
-  box-shadow: 0 4px 0 #b7801a, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 4px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 4px 0 var(--rim-w) var(--rim),
+    0 8px 8px rgba(0, 0, 0, 0.35);
   transition: transform 70ms var(--ui-ease-standard, ease-out), box-shadow 70ms ease-out, filter 150ms;
 }
 
+/* the band sits under the label (isolation keeps it above the face) */
+.btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  height: 36%;
+  border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 40% 40% / calc(var(--r) - 2px) calc(var(--r) - 2px) 60% 60%;
+  background: var(--band);
+  pointer-events: none;
+}
+
 .btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
 
 .btn:active {
   transform: translateY(3px) scale(0.96);
-  box-shadow: 0 1px 0 #6b4a10, 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 1px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 1px 0 var(--rim-w) var(--rim),
+    0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
 .btn:disabled {
@@ -237,26 +281,67 @@
   cursor: default;
 }
 
-.btnGhost {
-  composes: btn;
-  color: #f4efe4;
-  background: linear-gradient(180deg, #5d6c86 0%, #46536a 36%, #46536a 72%, #3c475b 100%);
-  border-color: #6b7890;
-  box-shadow: 0 4px 0 #2a3242, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+/* Keyboard focus (item 59, theme.css): the kit's drawn frame, ink, pale gold, ink, round the face, and the lip and the
+   rim stay. Only while the player moves focus with the keyboard (`data-kbd`); a tap never leaves a ring. */
+:global(:root[data-kbd] .ab-root) .btn:focus-visible:not(:disabled) {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 3px;
+  box-shadow:
+    0 4px 0 0 var(--lip-c),
+    0 0 0 var(--rim-w) var(--rim),
+    0 4px 0 var(--rim-w) var(--rim),
+    0 0 0 9px var(--ui-ink, #1d1405);
 }
 
-.btnGreen {
+.btnGhost {
   composes: btn;
-  background: linear-gradient(180deg, #9ff0b8, #4ade80 55%, #1f9d55);
-  border-color: #145c33;
-  box-shadow: 0 4px 0 #145c33, 0 6px 14px rgba(0, 0, 0, 0.35);
+  --face: var(--ui-secondary, #46536a);
+  --face-light: var(--ui-secondary-light, #5d6c86);
+  --lip-c: var(--ui-secondary-lip, #2a3242);
+  --band: rgba(255, 255, 255, 0.16);
+  color: var(--ui-text, #f4efe4);
+}
+
+/* The summary's other way on (item 61: one primary, at most one quiet button): plain parchment text, no face, no
+   rim, so the gold primary is the only button that reads as one. Still a full 48 px target, with a soft plate under
+   the finger on press. */
+.btnText {
+  position: relative;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ui-text-2, #c3bcae);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 18px;
+  min-height: 48px;
+  cursor: pointer;
+  transition: color 150ms var(--ui-ease-standard, ease-out), background-color 150ms var(--ui-ease-standard, ease-out), transform 70ms var(--ui-ease-standard, ease-out);
+}
+
+.btnText:hover {
+  color: var(--ui-text, #f4efe4);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btnText:active {
+  color: var(--ui-text, #f4efe4);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(1px) scale(0.96);
+}
+
+:global(:root[data-kbd] .ab-root) .btnText:focus-visible {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 2px;
 }
 
 .skip {
   composes: btnGhost;
   font-size: 14px;
-  padding: 7px 14px;
-  min-height: 40px;
+  padding: 8px 15px;
+  min-height: 44px;
 }
 
 .skip::after {
@@ -267,7 +352,8 @@
   content: '\25B6\25B6  ';
 }
 
-/* Kind banner (Win, Supply, Starter ...) and the honesty line (A15.3) */
+/* Kind banner (Win, Supply, Starter ...) and the honesty line (A15.3). The honesty line is the kit's parchment slip
+   (item 59, theme.css .ui-odds__honest): ink rim, ink text, here and in the odds panel. */
 
 .kind {
   position: absolute;
@@ -279,7 +365,7 @@
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(60, 44, 20, 0.88), rgba(28, 20, 10, 0.88));
   border: 2px solid #b8892c;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 230, 170, 0.35);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   font-size: clamp(12px, 1.6vw, 16px);
   font-weight: 850;
   letter-spacing: 0.06em;
@@ -323,15 +409,16 @@
   transform: translateX(-50%);
   width: min(70vw, 560px);
   margin: 0;
-  padding: 7px 14px;
+  padding: 6px 13px;
   border-radius: 10px;
-  background: rgba(10, 13, 18, 0.72);
-  border: 1px solid rgba(242, 193, 78, 0.35);
+  background: #e8dfc8;
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   font-size: clamp(11px, 1.35vw, 14px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   text-align: center;
-  color: #efe4c8;
+  color: var(--ui-ink, #1d1405);
   pointer-events: none;
   animation: honestyIn 600ms ease-out 300ms both;
 }
@@ -379,14 +466,14 @@
 
 .oddsHonesty {
   margin: 0 0 10px;
-  padding: 8px 12px;
+  padding: 7px 11px;
   border-radius: 10px;
-  background: rgba(242, 193, 78, 0.12);
-  border: 1px solid rgba(242, 193, 78, 0.45);
+  background: #e8dfc8;
+  border: var(--ui-rim-w, 2px) solid var(--ui-ink, #1d1405);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
-  color: #ffe8b0;
+  color: var(--ui-ink, #1d1405);
 }
 
 .oddsSet h3 {
@@ -420,6 +507,7 @@
 /* Summary */
 
 .summaryWrap {
+  outline: none;
   position: absolute;
   inset: 0;
   display: flex;
@@ -493,9 +581,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 136px));
+  grid-template-columns: repeat(auto-fit, minmax(126px, 148px));
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   overflow-y: auto;
   padding: 4px 2px 8px;
   min-height: 0;
@@ -506,8 +594,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 8px 6px 8px;
+  gap: 6px;
+  padding: 10px 8px 12px;
   border-radius: 12px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.18));
   border: 2px solid var(--rarity);
@@ -519,8 +607,43 @@
 }
 
 .itemNew {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 18px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  animation: land 560ms var(--ui-ease-out, ease-out) both, newGlow 1.8s ease-in-out calc(var(--delay) + 600ms) infinite;
+  box-shadow: 0 0 0 2px var(--rarity), 0 0 0 4px rgba(10, 8, 4, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  animation: land 560ms var(--ui-ease-out, ease-out) both;
+}
+
+/* A card's tile is the way to its card detail (item 61): the whole tile is the target. It lifts under the pointer and
+   presses in on the tap (U12); `translate` and `scale` compose with the landing animation's transform, so the press
+   shows even while the landing holds its last frame. */
+.itemTap {
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 160ms var(--ui-ease-out, ease-out), scale 90ms var(--ui-ease-standard, ease-out), filter 160ms ease-out;
+}
+
+.itemTap:not(.itemWait):hover {
+  translate: 0 -3px;
+  filter: brightness(1.08);
+}
+
+.itemTap:not(.itemWait):active {
+  scale: 0.95;
+  filter: brightness(1.12);
+}
+
+/* Until a tile has landed, and while the taps that hurried the show go on, a press on it does nothing (review F1 and
+   F2, tileArmMs and pressInRun): a tap meant for the show must not open a card. No look of its own: the tile is still
+   flying in, or the player is still tapping. A press of the player's own wakes it at once and gets the press look. */
+.itemWait {
+  cursor: default;
+}
+
+:global(:root[data-kbd] .ab-root) .itemTap:focus-visible {
+  outline: 3px solid var(--ui-primary-light, #ffd466);
+  outline-offset: 4px;
 }
 
 /* A light sweep across new cards once they have landed. */
@@ -544,11 +667,6 @@
   100% { transform: none; opacity: 1; }
 }
 
-@keyframes newGlow {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 14px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-  50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 28px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-}
-
 @keyframes sweep {
   from { background-position: 120% 0; opacity: 1; }
   to { background-position: -20% 0; opacity: 0.2; }
@@ -561,8 +679,8 @@
 }
 
 .portrait {
-  width: 84px;
-  height: 84px;
+  width: 92px;
+  height: 92px;
   border-radius: 10px;
   object-fit: cover;
   background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.3)), var(--rarity-dim);
@@ -593,6 +711,7 @@
 }
 
 .itemSub {
+  display: block;
   margin-top: -2px;
   font-size: 11px;
   font-weight: 650;
@@ -616,7 +735,8 @@
   padding: 2px 7px;
   border-radius: 8px;
   color: #fff;
-  background: #ff6a3d;
+  /* 4.8:1 for the white label (item 61; #ff6a3d gave 2.9:1) */
+  background: #cf3f17;
   border: 2px solid #fff;
   transform: rotate(-6deg);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
@@ -645,11 +765,23 @@
   background: linear-gradient(90deg, #ff9fbf, #ffe08a, #9ff0b8, #8fe3ff, #d0a8ff);
 }
 
+/* The copies bar. Full, it turns the ready green, and once upgrades have been taught a small up arrow pops onto its
+   end (item 61: the bar itself says "this card can level up", with no words and no ribbon). */
 .bar {
   position: relative;
+  display: block;
   width: 100%;
-  height: 16px;
-  border-radius: 7px;
+  /* the bars of a row line up at the tiles' feet, whatever sits above them (a foil note, two-line names) */
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.barTrack {
+  position: relative;
+  display: block;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 8px;
   background: #14121f;
   border: 2px solid #7a5f18;
   overflow: hidden;
@@ -662,14 +794,34 @@
   transition: width 500ms ease-out;
 }
 
+.barReady .barTrack {
+  border-color: #1f8f45;
+}
+
 .barReady .barFill {
-  background: linear-gradient(180deg, #9ff0b8, #4ade80);
+  background: linear-gradient(180deg, #9ff0b8 0%, #4ade80 55%, #2fbf68 100%);
+}
+
+/* a light passes along a full bar once its tile has landed */
+.barReady .barFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: barSheen 900ms ease-out calc(var(--delay) + 620ms) both;
+}
+
+@keyframes barSheen {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
 }
 
 .barText {
   position: absolute;
   inset: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -677,21 +829,54 @@
   text-shadow: 0 1px 0 #000;
 }
 
-.ready {
-  font-size: 11px;
-  font-weight: 900;
-  white-space: nowrap;
-  text-align: center;
-  color: #0f3b22;
-  background: #4ade80;
-  border-radius: 8px;
-  padding: 2px 7px;
-  animation: badgePop 460ms var(--ui-ease-back) calc(var(--delay) + 520ms) both;
+/* The up arrow on a full bar: a green gem with the ink rim and a white arrow, seated on the bar's end. It pops in after
+   the tile lands (anticipation, overshoot, settle) and then stays still (U15: no repeating flash). */
+.barUp {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--ui-ink, #1d1405);
+  background: radial-gradient(circle at 50% 30%, #8ceaa8, #3cc46b 58%, #1f8f45);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  animation: upPop 460ms var(--ui-ease-back, ease-out) calc(var(--delay) + 520ms) both;
 }
 
-@keyframes readyBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+/* the arrow: a head and a shaft, white with a dark green drop */
+.barUp::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 7px solid #fff;
+  filter: drop-shadow(0 1px 0 rgba(15, 59, 34, 0.9));
+}
+
+.barUp::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 5px;
+  height: 7px;
+  margin-left: -2.5px;
+  border-radius: 0 0 1px 1px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(15, 59, 34, 0.9);
+}
+
+@keyframes upPop {
+  0% { transform: translateY(6px) scale(0); }
+  55% { transform: translateY(-3px) scale(1.25); }
+  80% { transform: translateY(1px) scale(0.94); }
+  100% { transform: none; }
 }
 
 .dust {
@@ -700,56 +885,18 @@
   color: #c9b6ff;
 }
 
-.equip {
-  composes: btnGreen;
-  font-size: 13px;
-  padding: 5px 12px;
-  min-height: 44px;
-  border-radius: 10px;
-  color: #1d1405;
-}
-
-/* "Equipped" is a state, not an action: a flat pill with a check (UA-18). */
-.equippedPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid rgba(95, 208, 138, 0.6);
-  border-radius: 999px;
-  color: #5fd08a;
-  font-size: 12px;
-  font-weight: 800;
-}
-/* Equipped in an age the player has not reached yet: neutral, not the green "done" state. */
-.equippedLater {
-  border-color: rgba(154, 166, 188, 0.6);
-  color: #c9d1de;
-  text-align: center;
-  height: auto;
-  min-height: 24px;
-  line-height: 1.2;
-  padding: 2px 8px;
-}
-.equippedLater::before {
-  display: none;
-}
-.equippedPill::before {
-  content: '';
-  width: 10px;
-  height: 6px;
-  border-left: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg) translateY(-2px);
-}
-
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 14px;
+}
+
+/* the one primary is the widest thing in the row */
+.actions .btn {
+  min-width: 168px;
 }
 
 /* Found collection items (A18.9.4, PLAN 2a): a picture tile after the cards. It lands like a card,
@@ -761,11 +908,9 @@
   animation-delay: var(--delay);
 }
 .foundNew {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 0 18px var(--rarity), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  animation:
-    land 560ms var(--ui-ease-out, ease-out) both,
-    newGlow 1.8s ease-in-out infinite;
-  animation-delay: var(--delay), calc(var(--delay) + 600ms);
+  box-shadow: 0 0 0 2px var(--rarity), 0 0 0 4px rgba(10, 8, 4, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  animation: land 560ms var(--ui-ease-out, ease-out) both;
+  animation-delay: var(--delay);
 }
 /* the light sweep of a new card, once the tile has landed */
 .foundNew::after {
@@ -792,9 +937,8 @@
 .foundBursting.foundNew {
   animation:
     land 560ms var(--ui-ease-out, ease-out) both,
-    foundPunch var(--burst-ms) linear both,
-    newGlow 1.8s ease-in-out infinite;
-  animation-delay: var(--delay), var(--burst-at), calc(var(--burst-at) + var(--burst-ms));
+    foundPunch var(--burst-ms) linear both;
+  animation-delay: var(--delay), var(--burst-at);
 }
 /* The windup squashes the card, the pop blasts it out, and it slams back with a bounce (the `scale`
    property, so it never fights the landing's transform). */
@@ -833,6 +977,31 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* A quote's bubble (R6 screens review, finding 8: "great / invent / ion." in a 56 px square): its picture takes the
+   tile's width and the words wrap whole in smaller type: at most 3 lines, 4 on landscape phones, where the picture
+   grows to fit. No hyphens: every quote in the game fits in whole words (all 40 measured at 667x375, 844x390 and
+   1280x720); a word longer than a whole line (a later language) still breaks rather than spill. */
+.foundArt:has(:global(.cos-qb)) {
+  width: min(100%, 120px);
+}
+.foundArt :global(.cos-qb) {
+  width: calc(100% - 6px);
+}
+.foundArt :global(.cos-qb__body) {
+  flex: 1;
+  padding: 7px 5px 7px;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.foundArt :global(.cos-qb__text) {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  hyphens: manual;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 /* the rarity gem in the corner (the cards show their rarity through the frame; an item names it too) */
 .foundGem {
@@ -975,20 +1144,27 @@
   .summary { padding: 8px 10px 10px; }
   .summaryTitle { font-size: 18px; }
   .pity { font-size: 12px; min-width: 150px; }
-  .portrait { width: 56px; height: 56px; }
+  .portrait { width: 64px; height: 64px; }
   .foundArt { width: 56px; height: 56px; }
+  /* a quote's picture grows to the bubble's height (up to 4 lines) instead of cutting it to the 56 px square */
+  .foundArt:has(:global(.cos-qb)) { width: 100%; height: auto; min-height: 56px; padding-block: 4px; }
+  .foundArt :global(.cos-qb__text) { -webkit-line-clamp: 4; line-clamp: 4; }
   .foundWide .foundArt { width: min(100%, 132px); height: auto; }
-  .item { gap: 3px; padding: 6px 5px; }
+  .item { gap: 4px; padding: 8px 6px 9px; }
+  /* five tiles still fit one row beside the pity panel (600 px at 844 x 390) */
   .grid { grid-template-columns: repeat(auto-fit, minmax(96px, 108px)); gap: 8px; }
-  .actions { margin-top: 6px; }
+  .actions { margin-top: 8px; }
+  .actions .btn { min-width: 150px; }
   .kind { font-size: 11px; padding: 4px 12px 5px; }
   .honesty { font-size: 11px; padding: 5px 10px; width: min(56vw, 460px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tap, .ready, .ff { animation: none; }
-  .item, .summary, .badge, .ready, .itemNew::after { animation-duration: 1ms; animation-delay: 0ms; }
+  .tap, .ff { animation: none; }
+  .item, .summary, .badge, .barUp, .itemNew::after, .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
   .itemNew { animation: none; }
+  .itemTap { transition: filter 150ms ease-out; }
+  .itemTap:not(.itemWait):hover { translate: none; }
   /* a found item's burst: only a calm glow in its rarity colour */
   .found, .foundNew, .foundBursting, .foundNew::after { animation: none; }
   .burstRays, .burstRing, .burstSpark, .burstStar, .burstEmber { display: none; }
@@ -1004,12 +1180,15 @@
 .screen[data-reduce-motion] .kind,
 .screen[data-reduce-motion] .honesty,
 .screen[data-reduce-motion] .tap,
-.screen[data-reduce-motion] .ready,
 .screen[data-reduce-motion] .ff { animation: none; }
 .screen[data-reduce-motion] .item,
 .screen[data-reduce-motion] .summary { animation-duration: 1ms; }
 .screen[data-reduce-motion] .badge,
-.screen[data-reduce-motion] .itemNew::after { animation-duration: 1ms; animation-delay: 0ms; }
+.screen[data-reduce-motion] .barUp,
+.screen[data-reduce-motion] .itemNew::after,
+.screen[data-reduce-motion] .barReady .barFill::after { animation-duration: 1ms; animation-delay: 0ms; }
+.screen[data-reduce-motion] .itemTap { transition: filter 150ms ease-out; }
+.screen[data-reduce-motion] .itemTap:not(.itemWait):hover { translate: none; }
 .screen[data-reduce-motion] .itemNew { animation: none; }
 .screen[data-reduce-motion] .found,
 .screen[data-reduce-motion] .foundNew,
@@ -1040,8 +1219,8 @@
   padding: 10px 34px 12px;
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(20, 24, 31, 0.94), rgba(12, 15, 20, 0.94));
-  border: 2px solid rgba(244, 236, 216, 0.75);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 34px color-mix(in srgb, var(--tier) 70%, transparent), inset 0 -3px 0 var(--tier);
+  border: 3px solid #1d1405;
+  box-shadow: 0 0 34px color-mix(in srgb, var(--tier) 70%, transparent), inset 0 -3px 0 var(--tier);
   pointer-events: none;
   white-space: nowrap;
   animation: firstTierIn 520ms var(--ui-ease-back, ease-out) both;

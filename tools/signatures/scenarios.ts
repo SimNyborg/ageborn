@@ -57,15 +57,28 @@
  * - `line`: three of the `line` card hold at 450 behind two Infantry Commons (a Firing Line forms); the counter
  *   (artillery or a lob) attacks behind the same screen with the line's gold. Pass ≥ 60; the Firing Lines formed
  *   and the score with the Firing Line off are reported.
+ *
+ * Item 15's First Cut kinds (`item15-samurai-age.md` 4.10 G2), each reporting the counter's score with the First Cut
+ * off (`draw.off`) on the same seeds; the kind fires when a cut starts (`attackStarted.draw`), so while the sim builds
+ * the cut inert the rows are not judged (`fired: false`), like drop 2's kinds before their rules merged:
+ * - `draw_reach`: a melee counter that outreaches the First Cut troop (the Pike Pair), both on Charge from p 850 (300 lu
+ *   apart, the counter duel's distance) at equal gold. Pass ≥ 60.
+ * - `cut_shoot`: a shooter against the First Cut troop, the `front` set-up behind a screen without the cut, so only
+ *   the threat's side cuts. Pass ≥ 60.
+ * In both only the threat's side has First Cut troops, and the cut only strengthens them: a counter that loses while no
+ * cut fires would lose with it too, so G2 fails such a row (`static.ts`); a win waits for the cut to fire.
+ * The tell scenarios `cut_charge`, `cut_bait` and `cut_brace` are reported, not counter rows (`firstCut.ts`).
  */
 import type { AgeId, CardId, CompiledContent, FormatId, FormationKind, Side, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { BP, LANE_MLU, MILLI } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { devPlaceTurret, devSpawn, simCtx } from '../../src/sim/debug';
+import { edgeDist, pOf } from '../../src/sim/geometry';
+import { canHit, rangeOf } from '../../src/sim/systems/targeting';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
-import { hasCover, isAimed, isAir, isArc, isBackstep, isBraced, isChaff, isFocus, isLarge, isLeaper, isLine, isMelee, isMomentum, isOverrun, isRaider, isShooter, isSiegeRange, isSlow, isTestudo, isTunneler, summonOf } from './roles';
+import { hasCover, isAimed, isAir, isArc, isBackstep, isBraced, isChaff, isDraw, isFocus, isLarge, isLeaper, isLine, isMelee, isMomentum, isOverrun, isRaider, isShooter, isSiegeRange, isSlow, isTestudo, isTunneler, summonOf } from './roles';
 import { contentVariant } from './variants';
 
 /** Seeds per scenario (the sim's jitter and target choice vary by seed; the result is their mean). */
@@ -76,6 +89,8 @@ export const SCENARIO_PASS_BP = 6000;
 export const RAID_KEPT_MAX = 25;
 
 const TICKS_PER_SEC = 20;
+/** `LaneRun.idle`: the idle stretch that counts (2 s). */
+export const IDLE_TICKS = 2 * TICKS_PER_SEC;
 const LANE_LU = LANE_MLU / MILLI;
 
 /** A group of one card: `count` cards (a squad card spawns its members each), at own-side p (whole lu). */
@@ -85,6 +100,25 @@ export interface LaneGroup {
   p: number;
   /** A Momentum card starts with its run-up full (the `charge` scenario). */
   charged?: boolean;
+  /**
+   * Spawned this long after the start (ms), as a card trained after another (item 15's bait check, 4.10); 0 or unset
+   * spawns it at the start. The group spawns at its own `p` on the tick the delay ends, wherever the fight has moved by
+   * then, so with a long delay it can spawn behind enemies that have walked past `p` (it then walks on, the way it
+   * faces, and may never meet them). A side is not counted as wiped while one of its groups is still to come; a group
+   * still to come when the run ends (the other side wiped, or the time up) counts with its full HP, fielded and untouched.
+   */
+  delayMs?: number;
+  /**
+   * Item 15's held-line set-ups (the orchestrator's rulings 2 and 3 on push 34's review): spawned on the tick a condition
+   * first holds, instead of after `delayMs`. `held`: every group of the other side has spawned and none of its units
+   * moved on the last tick (the line stands). `met`: the other side has started its first attack (with the First Cut
+   * live, that is the first cut; with `draw.off`, the swing that would have been one). `{ engaged }`: a unit of this
+   * side's group `engaged` has started an attack or been attacked. A group whose condition never holds counts as a group
+   * still to come (see `delayMs`).
+   */
+  when?: 'held' | 'met' | { engaged: number };
+  /** With `when`: spawn `lu` behind the frontmost live unit of this side's group `group` (own-side p), else at `p`. */
+  behind?: { group: number; lu: number };
 }
 
 export interface LaneSetup {
@@ -121,6 +155,11 @@ export interface LaneRun {
   charges: number;
   /** Charge swings started (`attackStarted.charge`). */
   chargeHits: number;
+  /**
+   * Charge swings whose windup a spoiling hit cancelled before it landed (a `knockback { spoiled }` on the charger
+   * inside the windup): item 15's `cut_charge`, where a First Cut spoils the charge swing (4.2).
+   */
+  chargeSpoiled: number;
   /** Summons and riders counted with their summoner or carrier (A18.17.14's G2 readings: from their spawn), per side. */
   summons: [number, number];
   /** `formed` events per side and kind. */
@@ -133,11 +172,64 @@ export interface LaneRun {
   trampled: number;
   rampages: number;
   focusMax: number;
+  /** Item 15 (4.2): First Cuts started (`attackStarted.draw`), cuts caught by a sheathe-window hit, sheathes begun. */
+  cuts: number;
+  /**
+   * Item 15 (ruling 5 on push 34's review): units that stood idle in contact for at least {@link IDLE_TICKS}: attack 0
+   * aims at a live enemy troop beyond its reach, no windup is pending, and the unit did not move (A2.7's sticky target
+   * holds a blocked troop that neither swings nor retargets; `docs/requests/wp2-sticky-target-out-of-reach.md`). Each
+   * unit counts once. Split (ruling 6 on push 35's review) by what stood in reach when it crossed 2 s:
+   * {@link LaneRun.idleAlt} another live enemy troop within attack 0's reach (`canHit`, `minRange` to `rangeOf`; the case
+   * the A2.7 amendment switches), {@link LaneRun.idleNone} nothing in reach; `idle` is their sum.
+   */
+  idle: number;
+  idleAlt: number;
+  idleNone: number;
+  cutsCaught: number;
+  sheathes: number;
   /** Spotting shots (`projectileFired.spotted`), Burn ticks and their damage (centi-HP), and HP healed, per side healed. */
   spotted: number;
   burnTicks: number;
   burnDamage: number;
   healed: [number, number];
+  /**
+   * The card of the target of each side's first attack (null if the side never attacked), and per side how many of its
+   * units opened on each target card (each unit's first `attackStarted`): the bait check's "who meets whom first".
+   */
+  firstTarget: [CardId | null, CardId | null];
+  openedOn: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
+  /** The same openings by attacker card: `openedBy[side][attacker][target]` units (see {@link engagement}). */
+  openedBy: [Partial<Record<CardId, Partial<Record<CardId, number>>>>, Partial<Record<CardId, Partial<Record<CardId, number>>>>];
+  /** Units spawned per side and card (a squad card counts its members; a delayed group once it spawns). */
+  fielded: [Partial<Record<CardId, number>>, Partial<Record<CardId, number>>];
+}
+
+/** How a side's units of one card engaged: how many were fielded, how many attacked at all, and their first targets. */
+export interface Engagement {
+  fielded: number;
+  opened: number;
+  on: Partial<Record<CardId, number>>;
+}
+
+/**
+ * The engagement of `side`'s `attacker` units in a run (from `fielded` and `openedBy`). The scenario tests pin it, so a
+ * set-up in which the troop under test never meets the unit the scenario is about fails its test (item 15: three set-ups
+ * held the samurai where they could not fight, push 19, push 21 and push 25). Pure.
+ */
+export function engagement(run: Pick<LaneRun, 'fielded' | 'openedBy'>, side: Side, attacker: CardId): Engagement {
+  const on = { ...(run.openedBy[side][attacker] ?? {}) };
+  const opened = Object.values(on).reduce<number>((a, n) => a + (n ?? 0), 0);
+  return { fielded: run.fielded[side][attacker] ?? 0, opened, on };
+}
+
+/**
+ * Whether an engagement meets a scenario's pin: at least `minOpenedBp` of the fielded units attacked, and at least
+ * `minOnBp` of those that attacked opened on one of `targets`. Integer bp; false when none was fielded. Pure.
+ */
+export function engages(e: Engagement, targets: readonly CardId[], minOpenedBp: number, minOnBp: number): boolean {
+  if (e.fielded <= 0) return false;
+  const on = targets.reduce((a, t) => a + (e.on[t] ?? 0), 0);
+  return e.opened * BP >= minOpenedBp * e.fielded && on * BP >= minOnBp * Math.max(1, e.opened) && e.opened > 0;
 }
 
 /** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
@@ -161,6 +253,43 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const ctx = simCtx(sim);
   const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
   const start: [number, number] = [0, 0];
+  const fielded: LaneRun['fielded'] = [{}, {}];
+  const spawnGroup = (side: Side, g: LaneGroup, gi: number): void => {
+    const want = s.counted?.[side] ?? null;
+    const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
+    let p = g.p;
+    if (g.behind !== undefined) {
+      let front = -1;
+      for (const x of ctx.s.units) if (x.hp > 0 && groupOf.get(x.id) === `${side}:${g.behind.group}`) front = Math.max(front, pOf(x.x, side));
+      if (front >= 0) p = Math.max(0, Math.trunc(front / MILLI) - g.behind.lu);
+    }
+    for (let i = 0; i < members; i += 1) {
+      const u = devSpawn(sim, side, g.card, { p, level });
+      groupOf.set(u.id, `${side}:${gi}`);
+      fielded[side][u.card] = (fielded[side][u.card] ?? 0) + 1;
+      if (g.charged === true) fillRunUp(ctx, u.id);
+      if (want === null || want.includes(gi)) {
+        counted[side].add(u.id);
+        start[side] += u.maxHp;
+      }
+    }
+  };
+  /** The groups still to come (a `delayMs` or a `when`), by side, with the tick they spawn at (`when`: never by time). */
+  const pending: { side: Side; g: LaneGroup; gi: number; tick: number }[] = [];
+  for (const side of [0, 1] as const) {
+    s.groups[side].forEach((g, gi) => {
+      if (g.when !== undefined) pending.push({ side, g, gi, tick: Number.MAX_SAFE_INTEGER });
+      else if ((g.delayMs ?? 0) > 0) pending.push({ side, g, gi, tick: Math.ceil(((g.delayMs ?? 0) * TICKS_PER_SEC) / 1000) });
+    });
+  }
+  /** The `when` conditions seen so far: the sides that attacked; the groups engaged, as `side:group`; the lines standing. */
+  const struck: [boolean, boolean] = [false, false];
+  const engagedGroups = new Set<string>();
+  const standing: [boolean, boolean] = [false, false];
+  const groupOf = new Map<number, string>();
+  const lastX = new Map<number, number>();
+  const idleRun = new Map<number, number>();
+  const idled = new Set<number>();
   for (const side of [0, 1] as const) {
     const st = ctx.s.sides[side];
     st.lastStand = 'used';
@@ -170,22 +299,15 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       st.holdP = flag * MILLI;
     }
     (s.turrets?.[side] ?? []).forEach((card, mount) => devPlaceTurret(sim, side, mount, card, level));
-    const want = s.counted?.[side] ?? null;
     s.groups[side].forEach((g, gi) => {
-      const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
-      for (let i = 0; i < members; i += 1) {
-        const u = devSpawn(sim, side, g.card, { p: g.p, level });
-        if (g.charged === true) fillRunUp(ctx, u.id);
-        if (want === null || want.includes(gi)) {
-          counted[side].add(u.id);
-          start[side] += u.maxHp;
-        }
-      }
+      if ((g.delayMs ?? 0) <= 0 && g.when === undefined) spawnGroup(side, g, gi);
     });
   }
   const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const aiming = new Map<number, number>();
+  /** A charger's pending charge swing: the tick its windup ends. */
+  const charging = new Map<number, number>();
   const run: LaneRun = {
     hpLeftBp: [BP, BP],
     scoreBp: BP / 2,
@@ -196,6 +318,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     spoiledAims: 0,
     charges: 0,
     chargeHits: 0,
+    chargeSpoiled: 0,
     summons: [0, 0],
     formed: [{}, {}],
     closed: 0,
@@ -204,17 +327,42 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
     trampled: 0,
     rampages: 0,
     focusMax: 0,
+    cuts: 0,
+    idle: 0,
+    idleAlt: 0,
+    idleNone: 0,
+    cutsCaught: 0,
+    sheathes: 0,
     spotted: 0,
     burnTicks: 0,
     burnDamage: 0,
     healed: [0, 0],
+    firstTarget: [null, null],
+    openedOn: [{}, {}],
+    openedBy: [{}, {}],
+    fielded,
   };
+  const opened = new Set<number>();
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
   const left: [number, number] = [start[0], start[1]];
   /** The riders of a counted carrier that just fell, still to spawn. */
   let riders: { side: Side; card: CardId; left: number } | null = null;
   const max = s.seconds * TICKS_PER_SEC;
   while (sim.state.tick < max && !sim.state.outcome) {
+    const due = (q: { side: Side; g: LaneGroup; tick: number }): boolean => {
+      const w = q.g.when;
+      if (w === undefined) return sim.state.tick >= q.tick;
+      if (w === 'held') return standing[q.side === 0 ? 1 : 0];
+      if (w === 'met') return struck[q.side === 0 ? 1 : 0];
+      return engagedGroups.has(`${q.side}:${w.engaged}`);
+    };
+    for (let i = pending.length - 1; i >= 0; i -= 1) {
+      const q = pending[i];
+      if (q && due(q)) {
+        spawnGroup(q.side, q.g, q.gi);
+        pending.splice(i, 1);
+      }
+    }
     for (const e of sim.step([])) {
       switch (e.e) {
         case 'died': {
@@ -242,10 +390,39 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           }
           break;
         }
-        case 'attackStarted':
+        case 'attackStarted': {
+          // a delayed group's units may not be in the maps yet: read them off the state
+          const side = sideOf.get(e.id) ?? ctx.s.units.find((x) => x.id === e.id)?.side;
+          const tc = cardOf.get(e.targetId) ?? ctx.s.units.find((x) => x.id === e.targetId)?.card;
+          if (side !== undefined && tc !== undefined && !opened.has(e.id)) {
+            opened.add(e.id);
+            if (run.firstTarget[side] === null) run.firstTarget[side] = tc;
+            run.openedOn[side][tc] = (run.openedOn[side][tc] ?? 0) + 1;
+            const ac = cardOf.get(e.id) ?? ctx.s.units.find((x) => x.id === e.id)?.card;
+            if (ac !== undefined) {
+              const by = (run.openedBy[side][ac] ??= {});
+              by[tc] = (by[tc] ?? 0) + 1;
+            }
+          }
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
-          if (e.charge === true) run.chargeHits += 1;
+          if (e.charge === true) {
+            run.chargeHits += 1;
+            charging.set(e.id, e.tick + e.windupTicks);
+          }
           if (e.focus !== undefined && e.focus > run.focusMax) run.focusMax = e.focus;
+          if (e.draw === true) run.cuts += 1;
+          if (side !== undefined) struck[side] = true;
+          for (const id of [e.id, e.targetId]) {
+            const gk = groupOf.get(id);
+            if (gk !== undefined) engagedGroups.add(gk);
+          }
+          break;
+        }
+        case 'drawCaught':
+          run.cutsCaught += 1;
+          break;
+        case 'drawSheathe':
+          run.sheathes += 1;
           break;
         case 'projectileFired':
           aiming.delete(e.from);
@@ -253,6 +430,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           break;
         case 'hit':
           aiming.delete(e.sourceId);
+          charging.delete(e.sourceId);
           if (e.burn === true) {
             run.burnTicks += 1;
             run.burnDamage += e.damage;
@@ -278,6 +456,10 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
         case 'knockback':
         case 'statusApplied': {
           if (e.e === 'statusApplied' && e.kind !== 'stun') break;
+          // a knock or a stun inside a charge windup ends that swing; only a spoiling hit's knock counts as spoiled
+          const end = charging.get(e.id);
+          if (end !== undefined && e.tick <= end && e.e === 'knockback' && e.spoiled === true) run.chargeSpoiled += 1;
+          if (end !== undefined && e.tick <= end) charging.delete(e.id);
           const due = aiming.get(e.id);
           if (due !== undefined && e.tick <= due) {
             run.spoiledAims += 1;
@@ -307,12 +489,58 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
           break;
       }
     }
+    // the lines that stand (every group spawned, nobody moved) and the units idle in contact (ruling 5)
+    for (const side of [0, 1] as const) {
+      let moved = false;
+      let any = false;
+      for (const u of ctx.s.units) {
+        if (u.side !== side || u.hp <= 0 || u.fort) continue;
+        any = true;
+        if (lastX.get(u.id) !== u.x) moved = true;
+      }
+      standing[side] = any && !moved && !pending.some((q) => q.side === side);
+    }
+    /** Another live enemy troop within attack 0's reach of `u` (the A2.7 amendment's case). */
+    const altInReach = (u: (typeof ctx.s.units)[number], half: number, a: NonNullable<(typeof ctx.rules.unitList)[number]>['attacks'][number]): boolean => {
+      const range = rangeOf(ctx, u, a);
+      for (const e of ctx.s.units) {
+        if (e.side === u.side || e.hp <= 0 || e.fort || !canHit(a, e)) continue;
+        const d = edgeDist(u.x, half, e.x, ctx.rules.unitList[e.ci]?.half ?? 0);
+        if (d <= range && d >= a.minRange) return true;
+      }
+      return false;
+    };
+    for (const u of ctx.s.units) {
+      if (u.hp <= 0 || u.fort) continue;
+      const st = u.attacks[0];
+      const r = ctx.rules.unitList[u.ci];
+      const t = st !== undefined && st.targetId > 0 ? ctx.s.units.find((x) => x.id === st.targetId) : undefined;
+      const a = r?.attacks[0];
+      const out = r !== undefined && a !== undefined && t !== undefined && t.hp > 0 && !t.fort && st?.impactTick === 0 && edgeDist(u.x, r.half, t.x, ctx.rules.unitList[t.ci]?.half ?? 0) > rangeOf(ctx, u, a);
+      const n = out && lastX.get(u.id) === u.x ? (idleRun.get(u.id) ?? 0) + 1 : 0;
+      idleRun.set(u.id, n);
+      if (n >= IDLE_TICKS && !idled.has(u.id)) {
+        idled.add(u.id);
+        run.idle += 1;
+        if (a !== undefined && r !== undefined && altInReach(u, r.half, a)) run.idleAlt += 1;
+        else run.idleNone += 1;
+      }
+    }
+    for (const u of ctx.s.units) lastX.set(u.id, u.x);
     left[0] = 0;
     left[1] = 0;
     for (const u of ctx.s.units) {
       if (u.hp > 0 && counted[u.side].has(u.id)) left[u.side] += u.hp;
     }
-    if ((s.until ?? 'wiped') === 'wiped' ? left[0] === 0 || left[1] === 0 : left[0] === 0) break;
+    // a side with a group still to come is not wiped yet
+    const gone = (side: Side): boolean => left[side] === 0 && !pending.some((q) => q.side === side);
+    if ((s.until ?? 'wiped') === 'wiped' ? gone(0) || gone(1) : gone(0)) break;
+  }
+  // a counted group still to come when the run ends is fielded untouched: its HP joins both the start and what is left
+  for (const q of pending) {
+    const before = start[q.side];
+    spawnGroup(q.side, q.g, q.gi);
+    left[q.side] += start[q.side] - before;
   }
   const bp = (side: Side): number => (start[side] > 0 ? Math.trunc((left[side] * BP) / start[side]) : 0);
   run.hpLeftBp = [bp(0), bp(1)];
@@ -321,10 +549,13 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   return run;
 }
 
-export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square' | 'front' | 'charge' | 'focus' | 'backstep' | 'tunnel' | 'overrun' | 'line';
+export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square' | 'front' | 'charge' | 'focus' | 'backstep' | 'tunnel' | 'overrun' | 'line' | 'draw_reach' | 'cut_shoot';
 
 /** Drop 2's scenario kinds (A18.17.17), each played with its kind on and off. */
 export const DROP2_SCENARIOS: readonly ScenarioKind[] = ['focus', 'backstep', 'tunnel', 'overrun', 'line'];
+
+/** Item 15's First Cut kinds (4.10 G2), each played with the cut on and off (`draw.off`). */
+export const DRAW_SCENARIOS: readonly ScenarioKind[] = ['draw_reach', 'cut_shoot'];
 
 /** A fast troop (Backstep's counter "fast melee", A18.17.17): speed at least this (lu/s, the content's `speed`). */
 export const FAST_SPEED = 70;
@@ -363,6 +594,9 @@ export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | 
   // Drop 2's kinds first (A18.17.17); drop 1's cards carry none of their fields, so drop 1's choice is unchanged.
   const d2 = drop2Kind(threat, counter);
   if (d2) return d2;
+  // Item 15's First Cut (4.10 G2); no card without the age has the `draw` ability, so nothing else moves
+  const dk = drawKind(threat, counter);
+  if (dk) return dk;
   if (isTestudo(threat)) return 'testudo';
   if (isRaider(threat)) return 'raider';
   if (hasCover(threat)) return 'cover';
@@ -371,6 +605,18 @@ export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | 
   if (isMomentum(threat) && counter.formation === 'line') return 'square';
   if (isMomentum(threat) && (isSlow(counter) || isChaff(counter))) return 'charge';
   if (isShooter(counter) && isMelee(threat) && !isAir(threat)) return 'front';
+  return null;
+}
+
+/**
+ * Item 15's scenario for `counter` against a First Cut troop (4.10 G2), or null: `draw_reach` for a melee troop that
+ * outreaches it (the Pike Pair: it strikes before the samurai is in reach), `cut_shoot` for a shooter (the Whistle
+ * Archer, from behind a front: the `front` set-up).
+ */
+export function drawKind(threat: UnitDef, counter: UnitDef): ScenarioKind | null {
+  if (!isDraw(threat)) return null;
+  if (isMelee(counter) && !isAir(counter) && (counter.attacks[0]?.range ?? 0) > (threat.attacks[0]?.range ?? 0)) return 'draw_reach';
+  if (isShooter(counter)) return 'cut_shoot';
   return null;
 }
 
@@ -430,9 +676,10 @@ function seeded(content: CompiledContent, seeds: number, setup: (seed: number) =
   return Array.from({ length: seeds }, (_, k) => runLane(content, setup(1 + k)));
 }
 
-/** The counter's mean score over the runs (`counterSide` is the side the counter plays). */
+/** The counter's mean score over the runs (`counterSide` is the side the counter plays), truncated to whole bp. */
 function counterScore(runs: readonly LaneRun[], counterSide: Side): number {
-  return mean(runs.map((r) => (counterSide === 0 ? r.scoreBp : BP - r.scoreBp)));
+  const m = mean(runs.map((r) => (counterSide === 0 ? r.scoreBp : BP - r.scoreBp)));
+  return Number.isFinite(m) ? Math.trunc(m) : m;
 }
 
 function judged(kind: ScenarioKind, threat: UnitDef, counter: UnitDef, scoreBp: number, seeds: number, note: string): ScenarioResult {
@@ -630,6 +877,87 @@ function backstepScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seed
   return { ...judged('backstep', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} running in from p 300 at ${nx} × ${x.id} holding at 450; ${hops} hops over ${seeds} runs; with Backstep off the counter scores ${pctOf(off)}`), fired: hops > 0 };
 }
 
+/**
+ * A First Cut row (`draw_reach`, `cut_shoot`) whose counter lost while no cut fired: only the threat's side has First
+ * Cut troops there and the cut only strengthens them, so the loss stands and G2 fails the row. Pure.
+ */
+export function lostWhileInert(sc: Pick<ScenarioResult, 'kind' | 'pass' | 'fired'>): boolean {
+  return sc.fired === false && sc.pass === false && DRAW_SCENARIOS.includes(sc.kind);
+}
+
+/** The cuts over the runs (`attackStarted.draw`): the First Cut kinds fire when this is above 0. */
+const cutsOf = (runs: readonly LaneRun[]): number => runs.reduce((a, r) => a + r.cuts, 0);
+
+/** `draw_reach`: where each side starts (own-side p, whole lu): 300 lu apart at mid-lane, the counter duel's distance. */
+export const DRAW_REACH_P = 850;
+
+/**
+ * `draw_reach` (item 15 4.10 G2: Pike Pairs against Foot Samurai at equal gold, ≥ 60): both sides on Charge from
+ * {@link DRAW_REACH_P}, 300 lu apart, as the counter duel; reported beside it, the score with the First Cut off
+ * (`draw.off`) and the cuts. The pikes start swinging first (about tick 24 against 35), but their first blows fall on
+ * one samurai, and 13 or 14 of the 14 start their first swing untouched (inert trace, seeds 1-5), so once the cut fires
+ * most samurai will cut: the row measures whether the reach still wins, not that it pre-empts the cut. The distance matters: the
+ * squads string out on a long walk, and from p 440 (1,120 lu apart) the Pike Pair scores about 52% where it scores
+ * about 80% from 300 lu, the matrix's reading (2026-12-27, 10 seeds).
+ */
+export function drawReachSetup(x: UnitDef, c: UnitDef, seed: number): LaneSetup {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  return {
+    groups: [[{ card: c.id, count: nc, p: DRAW_REACH_P }], [{ card: x.id, count: nx, p: DRAW_REACH_P }]],
+    hold: [null, null],
+    seconds: 60,
+    seed,
+  };
+}
+
+function drawReachScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const setup = (seed: number): LaneSetup => drawReachSetup(x, c, seed);
+  const runs = seeded(content, seeds, setup);
+  const cuts = cutsOf(runs);
+  const off = offScore(content, 'draw.off', seeds, setup, 0);
+  return { ...judged('draw_reach', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs ${nx} × ${x.id}, both on Charge from p ${DRAW_REACH_P} (300 lu apart); ${cuts} First Cuts over ${seeds} runs; with the First Cut off the counter scores ${pctOf(off)}`), fired: cuts > 0, offValue: off };
+}
+
+/**
+ * `cut_shoot` (item 15 4.10 G2, a reported tell since the ruling on push 28, not a counter row: Whistle Archers against
+ * Foot Samurai behind a screen; `tools/exploits.ts` `cutShoot` reads it): the `front` set-up, with
+ * the First Cut off (`draw.off`) and the cuts reported. Its screen is the age's first Infantry Common without the cut
+ * (in the Samurai Age the first Infantry Common is the Foot Samurai itself, whose cuts would help the counter's side
+ * too), so only the threat's side cuts.
+ */
+/** `cut_shoot`'s screen: the age's first Infantry Common without the First Cut (the Pike Pair in the Samurai Age). */
+export function cutShootScreen(content: CompiledContent, age: AgeId): UnitDef {
+  const screen = unitsOfAge(content, age).find((u) => u.group === 'infantry' && u.rarity === 'common' && !hasCover(u) && !isRaider(u) && !isDraw(u));
+  if (!screen) throw new Error(`scenarios: ${age} has no Infantry Common without the First Cut`);
+  return screen;
+}
+
+export function cutShootSetup(content: CompiledContent, x: UnitDef, c: UnitDef, seed: number): LaneSetup {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = cutShootScreen(content, x.age);
+  return {
+    groups: [
+      [{ card: c.id, count: nc, p: 440 }, { card: screen.id, count: 2, p: 500 }],
+      [{ card: x.id, count: nx, p: 440 }, { card: screen.id, count: 2, p: 500 }],
+    ],
+    hold: [null, null],
+    counted: [[0], [0]],
+    seconds: 90,
+    seed,
+  };
+}
+
+function cutShootScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = cutShootScreen(content, x.age);
+  const setup = (seed: number): LaneSetup => cutShootSetup(content, x, c, seed);
+  const runs = seeded(content, seeds, setup);
+  const cuts = cutsOf(runs);
+  const off = offScore(content, 'draw.off', seeds, setup, 0);
+  return { ...judged('cut_shoot', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs ${nx} × ${x.id}, both behind a front of 2 × ${screen.id}, both on Charge; ${cuts} First Cuts over ${seeds} runs; with the First Cut off the counter scores ${pctOf(off)}`), fired: cuts > 0, offValue: off };
+}
+
 /** The age's baseline turrets (A2.14's two), the `tunnel` scenario's gate turrets. */
 function turretsOf(content: CompiledContent, age: AgeId): CardId[] {
   return (baselinePlan(content)[age]?.turrets ?? []).filter((t): t is CardId => t !== null);
@@ -798,5 +1126,9 @@ export function runScenario(content: CompiledContent, kind: ScenarioKind, threat
       return overrunScenario(content, x, c, seeds);
     case 'line':
       return lineScenario(content, x, c, seeds);
+    case 'draw_reach':
+      return drawReachScenario(content, x, c, seeds);
+    case 'cut_shoot':
+      return cutShootScenario(content, x, c, seeds);
   }
 }

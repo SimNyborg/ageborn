@@ -291,13 +291,13 @@ describe('Card detail (ui-plan 4.4)', () => {
     expect(text(m.q('[data-testid="class-weak"]')!)).toContain('Armor shrugs off blows.');
   });
 
-  it('Show odds opens the odds panel over the card', () => {
+  it('has no odds link (item 61: odds live on the Capsules tab, the capsule show and Settings › About)', () => {
     m = mount({
       state: 'mid',
       routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }],
     });
-    m.click('[data-testid="card-odds"]');
-    expect(m.q('[data-testid="card-odds-sheet"]')).not.toBeNull();
+    expect(m.q('[data-testid="card-odds"]')).toBeNull();
+    expect(m.q('[data-testid="card-odds-sheet"]')).toBeNull();
   });
 });
 
@@ -307,8 +307,7 @@ describe('the Field power slot on the Army screen (A2.9.1, A2.9.13)', () => {
     const fresh = { ...mid, flags: { ...mid.flags, 'power.field': false } };
     // With battles off, no battle sends a Field power, so the Army never shows one as equipped
     expect(fieldSlotOpen(earned, false)).toBe(false);
-    expect(fieldSlotLockKeys(earned, false)).toEqual({ line: 'ui.power.fieldSoon', short: 'ui.power.fieldSoonShort' });
-    expect(fieldSlotLockKeys(fresh, false)).toEqual({ line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' });
+    expect(fieldSlotLockKeys(fresh)).toEqual({ line: 'ui.power.lockedField', short: 'ui.power.lockedFieldShort' });
     // MVP 2026-10-01: battles play it, so the flag opens it (never "Coming soon")
     expect(fieldSlotOpen(earned)).toBe(true);
     expect(fieldSlotOpen(fresh)).toBe(false);

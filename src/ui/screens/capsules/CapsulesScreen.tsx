@@ -2,13 +2,13 @@
  * The Capsules tab (S8, ui-plan 2.2, 4.6): everything that is opened, in one place.
  *
  * Left: the stage with the best capsule large (its name and where it came from), "Odds" one tap away
- * (task 2.8: odds in 2 taps) and the one primary, Open (gold, bottom-right of the stage). Every
- * capsule can be opened now: the Sundial never blocks opening. Right: the shelf, one tile per capsule
- * or Wardrobe Crate with its name and source; tapping a tile opens that one. Under the shelf the
- * Sundial card (A6.3, 2026-09-30: the dial, "12 of 34 ready" and the local clock time of the next one,
- * never a countdown) and the other banks, each only after its first progress (2.6), each with its
- * A15.3 cap line ("Holds up to N. When full, it stops filling."). "Open all" (secondary) when 2 or
- * more capsules wait.
+ * (task 2.8: odds in 2 taps; item 61: the tab's only Odds entry) and the one primary, Open (gold,
+ * bottom-right of the stage). Every capsule can be opened now: the Sundial never blocks opening. Right:
+ * the shelf, one tile per capsule or Wardrobe Crate with its name; tapping a tile opens that one. At most
+ * SHELF_TILES whole tiles show, the last a "+N" that shows the rest (item 61). Under the shelf the
+ * Sundial card (A6.3: the dial and one sentence, "Your next 12 battles each bring a capsule, win or
+ * lose.", never a countdown) and the other banks, each only after its first progress (2.6): the old
+ * Supply allowance and the Clay row in words. "Open all" (secondary) when 2 or more capsules wait.
  *
  * A Sundial, Supply or Clay meter capsule shows its start tier and kind name until it is opened; a
  * fixed-tier capsule its tier, name and Legendary crests (the 2026-09-29 ladder, A10). The one-time
@@ -22,9 +22,8 @@ import { LadderNotice } from '../../components/LadderNotice';
 import { useState } from 'preact/hooks';
 import { Button, IconButton } from '../../components/Button';
 import { formatInt } from '../../components/format';
-import { CapsuleIcon, CloseIcon, CrateIcon, InfoIcon, SundialIcon } from '../../components/icons';
+import { CapsuleIcon, ChevronIcon, CloseIcon, CrateIcon, InfoIcon, SundialIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
-import { ClayMeter } from '../../components/Meters';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
 import { StonePedestal } from './Pedestal';
@@ -32,6 +31,9 @@ import { CapsuleInfo } from '../home/parts';
 import { chargesView, supplyView, trayCapsules } from '../model/progress';
 import { featureOpen } from '../model/warPath';
 import { SundialCard } from './SundialCard';
+
+/** Tiles on the shelf, the "+N" tile included (item 61: whole tiles that fit beside the stage at 844x390). */
+export const SHELF_TILES = 5;
 
 type ShelfItem = { kind: 'capsule'; c: PendingCapsule } | { kind: 'crate'; c: PendingCrate };
 
@@ -46,6 +48,7 @@ const FROM_KEY: Readonly<Record<PendingCapsule['kind'], string>> = {
   conquest: 'ui.capsules.from.conquest',
   ageUnlock: 'ui.capsules.from.ageUnlock',
   warPath: 'ui.capsules.from.warPath',
+  script: 'ui.capsules.starterSource',
 };
 const CRATE_FROM_KEY: Readonly<Record<PendingCrate['source'], string>> = {
   codex: 'ui.capsules.crateFrom.codex',
@@ -59,9 +62,14 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
   const { save, content, t, router, services, locale, now } = useUi();
   const s = save.value;
   const [info, setInfo] = useState(false);
+  const [allShown, setAllShown] = useState(false);
   const pending = trayCapsules(s, content);
   const items: ShelfItem[] = [...pending.map((c) => ({ kind: 'capsule' as const, c })), ...s.capsules.wardrobe.map((c) => ({ kind: 'crate' as const, c }))];
   const best = items[0] ?? null;
+  // Item 61: on a phone the shelf is one row of whole tiles, at most SHELF_TILES, the last one a "+N" for the
+  // rest (CSS hides the tiles past it); taller screens wrap the row and show every tile, so "+N" is hidden there.
+  const cut = !allShown && items.length > SHELF_TILES;
+  const hidden = items.length - (SHELF_TILES - 1);
   const charges = chargesView(s, content, now());
   const supply = supplyView(s, content);
   const ladder = featureOpen(s, content, 'ladder');
@@ -76,7 +84,8 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
   const icon = (x: ShelfItem, size: number) =>
     x.kind === 'crate' ? <CrateIcon size={size} /> : <CapsuleIcon tier={visibleTier(caps, x.c)} crests={pendingCrests(caps, x.c)} size={size} />;
   const notice = s.flags['notice.capsuleLadder'] === true;
-  const noticeTiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) })).filter((x) => x.crests > 0);
+  // Item 55 P1: the card shows the whole five-tier ladder it announces.
+  const noticeTiers = caps.tierOrder.map((tier) => ({ tier, crests: tierCrests(caps, tier) }));
 
   const sundialNotice = s.flags['notice.sundial'] === true;
   const sundialNoticeEl = (
@@ -102,8 +111,7 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
     <ScreenFrame
       id="capsules"
       title={t('warPath.ui.capsulesTitle')}
-      onBack={() => router.back()}
-      right={<IconButton icon={<InfoIcon size={24} />} label={t('ui.capsules.odds')} onClick={() => setInfo(true)} testid="odds-open" />}
+      onBack={router.showsBack.value ? () => router.back() : undefined}
     >
       <div class={`caps${best ? '' : ' is-empty'}`} data-testid="capsules-tab">
         <section class="caps-stage" aria-label={best ? name(best) : t('ui.home.capsules')} data-testid="caps-stage">
@@ -177,13 +185,14 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                   </Button>
                 ) : null}
               </header>
-              <ul class="caps-shelf__list" data-testid="tray-drums">
+              <ul class={`caps-shelf__list${cut ? ' is-capped' : ''}${allShown ? ' is-all' : ''}`} data-testid="tray-drums">
                 {items.map((x, i) => (
                   <li key={x.c.id} style={{ '--i': Math.min(i, 10) }}>
                     <button
                       type="button"
                       class={`caps-tile${i === 0 ? ' is-best' : ''} caps-tile--${shown(x)}`}
                       data-testid={x.kind === 'crate' ? `crate-${x.c.id}` : `drum-${x.c.id}`}
+                      data-tile=""
                       aria-label={t('ui.home.openOne', { name: name(x) })}
                       onClick={() => open(x)}
                     >
@@ -192,6 +201,35 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                     </button>
                   </li>
                 ))}
+                {cut ? (
+                  <li key="more" class="caps-shelf__more" style={{ '--i': SHELF_TILES - 1 }}>
+                    <button
+                      type="button"
+                      class="caps-tile caps-tile--more"
+                      data-testid="shelf-more"
+                      data-tile=""
+                      aria-label={t('ui.capsules.moreLabel', { n: formatInt(hidden, locale) })}
+                      onClick={() => setAllShown(true)}
+                    >
+                      <span class="caps-tile__icon caps-tile__more ui-num" aria-hidden="true">
+                        {t('ui.capsules.more', { n: formatInt(hidden, locale) })}
+                      </span>
+                      <span class="caps-tile__name">{t('ui.capsules.showAll')}</span>
+                    </button>
+                  </li>
+                ) : null}
+                {allShown && items.length > SHELF_TILES ? (
+                  // Shown all on a phone, the shelf takes several rows and pushes the Sundial down: one tap folds it
+                  // back (P5 r2 nit 3). Hidden where the whole shelf fits anyway, like "+N".
+                  <li key="less" class="caps-shelf__more">
+                    <button type="button" class="caps-tile caps-tile--more" data-testid="shelf-less" data-tile="" onClick={() => setAllShown(false)}>
+                      <span class="caps-tile__icon caps-tile__more caps-tile__less" aria-hidden="true">
+                        <ChevronIcon size={26} />
+                      </span>
+                      <span class="caps-tile__name">{t('ui.capsules.showLess')}</span>
+                    </button>
+                  </li>
+                ) : null}
               </ul>
             </section>
           ) : null}
@@ -210,18 +248,38 @@ export function CapsulesScreen(_p: { route: RouteOf<'capsules'> }) {
                   </span>
                 </div>
               ))}
-              {clay > 0 ? (
-                // The meter says "Clay meter 1/2" itself; its rule is the tooltip and in the info panel (2026-10-07).
-                <div class="caps-bank caps-bank--clay" data-testid="clay" title={t('ui.capsules.clayNote', { n: content.capsules.clayMeterPips })}>
-                  <ClayMeter pips={clay} max={content.capsules.clayMeterPips} />
-                </div>
-              ) : null}
+              {clay > 0 ? <ClayRow pips={clay} max={content.capsules.clayMeterPips} /> : null}
             </section>
           ) : null}
         </div>
       </div>
       {info ? <CapsuleInfo onClose={() => setInfo(false)} /> : null}
     </ScreenFrame>
+  );
+}
+
+/**
+ * The Clay meter in plain words (item 61, finding 11): its pips and "1 more trophy battle without a capsule
+ * makes a Clay Capsule." The rule's long form stays in the info panel.
+ */
+function ClayRow(p: { pips: number; max: number }) {
+  const { t, locale } = useUi();
+  const left = Math.max(1, p.max - p.pips);
+  const line = left === 1 ? t('ui.clay.leftOne') : t('ui.clay.left', { n: formatInt(left, locale) });
+  return (
+    <div class="caps-bank caps-bank--clay" data-testid="clay" role="meter" aria-label={t('ui.clay.label')} aria-valuemin={0} aria-valuemax={p.max} aria-valuenow={p.pips} aria-valuetext={line}>
+      <span class="caps-bank__icon" aria-hidden="true">
+        <CapsuleIcon tier="clay" size={30} />
+      </span>
+      <span class="caps-bank__text">
+        <b data-testid="clay-line">{line}</b>
+        <span class="ui-clay__pips caps-clay__pips" aria-hidden="true">
+          {Array.from({ length: p.max }, (_, i) => (
+            <i key={i} class={`ui-clay__pip${i < p.pips ? ' is-on' : ''}`} />
+          ))}
+        </span>
+      </span>
+    </div>
   );
 }
 

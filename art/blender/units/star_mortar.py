@@ -2,23 +2,25 @@
 ~70 lu.
 
 Look (A11, Cosmic palette): a legion artillerist in the void undersuit and violet armour, the legion dome helmet
-(team brow band and crest, a dark visor with light violet eyes that act), a team chest plate with the pale star,
-team shoulder pads and team greaves. On his shoulder a squat gravity mortar: a star-white bell-mouthed tube with
-a team band and two mint field rings, a violet breech. On his back a rack of three tiny stars in a star-white
-frame. The shot is a tiny white star wrapped in a mint glow.
+(team brow band and crest, a dark visor with light violet eyes that act) with a whip antenna to his spotter, a team
+chest plate with the pale star, team shoulder pads and team greaves, a spare team tube slung across his back on a
+strap, its bell behind his helmet (item 55 audit 2, art-7: the four legion troopers wore one dome). On his shoulder
+a squat gravity mortar: a star-white bell-mouthed tube with a team band and two mint field rings, a violet breech.
+On his back a rack of three tiny stars in a star-white frame. The shot is a tiny white star wrapped in a mint glow.
 
 "A viewer expects a mortarman of the stars: the tube tilts up, the field rings charge around a captured star,
 thoomp, and the star sails high; he reaches back for the next one."
 
 Animation (ANIM_SPEC G1 jog at card 60 x 1.25 = 75 lu/s, appendix B artillery; the sim fires every 2.6 s):
-  idle      the tube on the shoulder, he taps the field ring, a blink
+  idle      item 57 C4: two uneven breaths with the tube on the shoulder, he taps the field ring
   walk      walk v3 jog with the mortar sloped back on the shoulder
   attack    SHOULDER LOB: tilts the tube up, the rings charge around the star (the held extreme, a hold loop with
             the charge flicker), thoomp, the recoil kicks him back, he loads a new star from the back rack
   attack_b  KNEELING HIGH LOB: drops to one knee with the tube near vertical (the held extreme), fires, the
             shot kicks him down onto his heel
-  hit       light: the head snaps back, eyes > <
-  die       D1 fling and spin, the tube flung away, X eyes
+  hit       item 57 C3 (light table): the head snaps back, the muzzle kicks up, eyes > <
+  die       item 57 C1 (deaths_v3 d3.sag): the tube thuds down beside him, he slides onto his seat, sits up on
+            the bounce and folds slowly forward over his legs, X eyes
 
 W4 (the detail standard): the Cosmic body's plates and seams, the dome's seam; the tube in plates (seams round it
 and its bell, bolts on the breech), the back rack's frame seams; soldier damage spots.
@@ -30,6 +32,8 @@ from ageborn_art import kit_cosmic_wave as W
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_cosmic as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -87,6 +91,22 @@ def _tube(rig, j):
 RIG = None
 
 
+def _slung_tube(rig):
+    """(art-7) A spare tube slung across the back behind the rack, team with a star-white bell standing up behind the
+    helmet, on a team strap across the chest. It stays inside the back rack's depth (the sheet's +2% budget) and
+    adds team (the idle's team floor, 18%)."""
+    a, b = (-15.4, 3.0, 24.0), (-10.4, 3.0, 56.0)
+    g = Geo().capsule(a, b, 2.8, 2.8, segs=14, rings=2)
+    rig.part("torso", g, team=True)
+    g = Geo().lathe([(2.6, 0), (4.4, 0.4), (4.6, 3.4), (2.8, 3.8)], (-10.8, 3.0, 53.6), (-9.8, 3.0, 59.4), segs=18)
+    rig.part("torso", g, F.STAR, finish="gloss", outline_hex=F.STAR_TRIM)
+    g = Geo()
+    pts = [(7.0, -9.6, 39.0), (4.0, -10.6, 33.0), (0.0, -10.8, 27.0), (-5.0, -10.0, 21.0)]
+    for p0, p1 in zip(pts, pts[1:]):
+        g.capsule(p0, p1, 1.2, segs=8, rings=2)
+    rig.part("torso", g, team=True, outline=0.5)      # a team strap: it crosses the team chest plate
+
+
 def build(rig):
     rig.visor_rest = "droop"   # Track FACES: this card's resting visor glyph (kit_future)
     global RIG
@@ -122,12 +142,25 @@ def build(rig):
     rig.track("muzzle", "tube", MUZZLE)
     KI.loose(rig, "tube_loose", G0, lambda j: _tube(rig, j))
     FW.cosmic_helmet(rig, "dome")
+    W.antenna(rig)
+    _slung_tube(rig)
     FW.cosmic_body(rig)
     rf = FC.Face(rig, "torso", [Geo().blob((-13.5, 0, 31.0), (2.6, 8.6, 10.0), p=3.4)])
     FW.panel_lines(rig, "torso", rf, [[FW.sc(rf, -13.6, z, -8.4), FW.sc(rf, -15.6, z, -7.4)] for z in (28.0, 34.0)],
                    fill=FW.LINE_ON_STAR, w=0.7)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back plate of the cuirass, below the shoulder, the crystal shards growing from the crown of the helmet,
+    swept back, the crystal chimes hanging from the back of the helmet (the stud on the near upper arm, clear of the
+    tube on the back)"""
+    rig.mark_spot_at("token", "arm_r", -0.9, 30.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 64.8), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -8.0, 45.8, 19.0, 10, "chimes", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
@@ -149,13 +182,18 @@ STANCE = merge(hold(*REST), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    tap = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][f]
-    pose = M.idle_v2(f, STANCE, frames=6, blink=4, face_blink=KF.glyph("g_blink"))
-    pose = merge(pose, {"head": {"r": 6.0 * tap}})
+    # item 57 C4 (moves.idle_v3): two uneven breaths with the tube on the shoulder, its muzzle riding the breath a
+    # beat late; on the second he glances up the lane and taps the field ring with the far hand (keys 3-5)
+    tap = [0.0, 0.0, 0.0, 0.5, 1.0, 0.3][f]
+
+    def extra(ctx):
+        return merge(hold(REST[0], REST[1] - 0.4 * ctx["lag"], REST[2] + 1.5 * ctx["lag"]),
+                     {"head": {"r": 6.0 * tap}})
+    pose = M.idle_v3(f, STANCE, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
     if tap > 0:
         a, fo = F.ik2(F.SH, (REST[0] + 14.0, REST[1] + 8.0 + 2 * tap))
         pose.update(F.arm("l", a, fo))
-    return KI.ground_feet(RIG, pose, LEGS)
+    return pose
 
 
 SPEED = 75.0
@@ -253,26 +291,51 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}}
-    return W.hit_pose(k, base, lambda a: hold(REST[0] - 2 * max(a, 0), REST[1] + 2 * max(a, 0), REST[2] + 18 * a))
+    # item 57 C3 light: the head snaps back, the tube's muzzle kicks up
+    def recoil(a):
+        up = max(a, 0)
+        return hold(REST[0] - 2 * up, REST[1] + 2 * up, REST[2] + 18 * a)
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
 
 
-TUBE_PATH = [None, (6, 14, 60), (10, 26, 170), (14, 28, 300), (18, 16, 430), (22, 0, 560),
-             (24, -22, 700), (25, -26, 720), (25, -26, 720), (25, -26, 720)]
+# die (C1, C10): deaths_v3 "d3.sag", not the Antimatter Rifler's stiff fall. The mortar tube slides off his shoulder
+# and thuds down beside him, his legs go and he slides down onto his seat (contact), sits up once on the bounce, then
+# folds slowly forward over his outstretched legs until his helmet hangs over his knees
+DIE_NAME = "d3.sag"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_DZ = [-0.1, 2.7, 2.6, 2.0, 0.4, 3.1, 3.6, 3.8]      # settles each pose on the ground (measured)
+TUBE_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=1, start=(2.0, 2.0), v0=(40.0, 30.0), floor_z=-22.0,
+                         r0=0.0, spin_dps=-30.0, g=1500.0, bounce=0.2, lie_at=0.0, lie_every=180.0)
 
 
 def _die(k):
-    return W.die_d1(k, STANCE, HEIGHT_LU, prop="tube", prop_path=TUBE_PATH)
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}}
+        if TUBE_FALL[kk] is None:
+            out.update(hold(REST[0], REST[1], REST[2] + 10 * ctx["flail"]))
+        else:
+            x, z, r = TUBE_FALL[kk]
+            out.update({"tube": {"hide": True}, "tube_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    skip = () if TUBE_FALL[k] is not None else ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")
+    return D3.biped(k, DIE_NAME, {"torso": {"r": -2.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=skip, face=KF.death_face)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.0, seed=92, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

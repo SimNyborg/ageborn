@@ -5,13 +5,13 @@
  *
  * - **Menu** (top right, where Pause sits offline; P and the back button open it too): a drop-down that
  *   never pauses, with a "LIVE" pill in the online mint of Home's connected dot and the Player chip (a red
- *   dot read as an unread badge, review O nit 7). Mute opponent (this match), Settings (over the running
- *   battle) and Retreat (asks once more: a loss with no rewards).
- * - **Tempo** (where the speed button sits offline; F too): the current speed with an ask badge. A tap
- *   drops down the three speeds; picking one sends the proposal. While it waits the button wears a
- *   draining ring and "2x?", and a tag under it says who it waits for and the seconds left; then
- *   "2x agreed" (the label pops), "<name> said no" or "No answer". Your next proposal waits a cooldown
- *   (a slate sweep; a tap says how long).
+ *   dot read as an unread badge, review O nit 7). Ask for speed, Settings (over the running battle) and
+ *   Retreat (asks once more: a loss with no rewards). Item 61: the speed button left the live HUD and the
+ *   opponent mute lives in the emote wheel only (Settings › Mute opponents stays the default).
+ * - **Tempo** (the menu's "Ask for speed"; F too): drops down the three speeds; picking one sends the
+ *   proposal. A tag under the menu says who it waits for and the seconds left; then "2x agreed",
+ *   "<name> said no" or "No answer". Your next proposal waits a cooldown (a tap says how long). When the
+ *   agreed speed is not 1x, a small tag by the clock shows it (`SpeedTag`), never a button.
  * - **Their proposal**: a small card under the top band with their head, "2x speed?", Accept and Decline
  *   (Y / N, with key badges once keys are used) and a draining bar. It never blocks the battle; no answer
  *   is a decline. It closes an open drop-down (the HUD does), and its buttons wake 400 ms after it lands,
@@ -30,7 +30,7 @@ import { Avatar } from '../components/Avatar';
 import { haptic } from '../components/haptics';
 import { CheckIcon, CloseIcon, FlagIcon, GearIcon } from '../components/icons';
 import type { HudCtx } from './context';
-import { AskIcon, MenuIcon, MutedIcon, SoundIcon, SpeedIcon } from './icons';
+import { AskIcon, MenuIcon, SpeedIcon } from './icons';
 import { LIVE_SPEEDS, type LiveHud, type LiveMenuActions, type LiveProposal, type LiveSpeed, type LiveTempo } from './live';
 import { formatClock } from './model';
 
@@ -92,25 +92,6 @@ function usePresence<T>(value: T | null, exitMs: number): { value: T | null; lea
   return { value: kept, leaving: kept !== null };
 }
 
-/** A ring that drains from `left0` to 0 over the time left (CSS, timed once at mount so re-renders never re-time it). */
-function DrainRing(p: { total: number; left: number; tone: 'gold' | 'slate' }) {
-  const start = useRef({ total: Math.max(1, p.total), left: Math.max(0, p.left) });
-  const s = start.current;
-  return (
-    <svg class={`hud-tempo-ring ui-rm-own is-${p.tone}`} viewBox="0 0 40 40" aria-hidden="true">
-      <circle class="hud-tempo-ring-track" cx="20" cy="20" r="17" pathLength="100" />
-      <circle
-        class="hud-tempo-ring-fill"
-        cx="20"
-        cy="20"
-        r="17"
-        pathLength="100"
-        style={{ animationDuration: `${s.total}ms`, animationDelay: `${-(s.total - s.left)}ms` }}
-      />
-    </svg>
-  );
-}
-
 /** A bar that drains over the time left (timed once at mount). */
 function DrainBar(p: { total: number; left: number; class: string }) {
   const start = useRef({ total: Math.max(1, p.total), left: Math.max(0, p.left) });
@@ -153,6 +134,7 @@ export function LiveControls(p: { c: HudCtx; live: LiveHud; open: LiveOpen; setO
     c.audio?.play('ui_click');
     p.setOpen(p.open === 'tempo' ? null : 'tempo');
   };
+  // (F and the menu's "Ask for speed" both come here; a refused one closes the menu so its reason shows under it)
   const pick = (s: LiveSpeed): void => {
     p.setOpen(null);
     const why = live.propose(s);
@@ -198,44 +180,25 @@ export function LiveControls(p: { c: HudCtx; live: LiveHud; open: LiveOpen; setO
           {c.t('hud.live.pill')}
         </b>
       </button>
-      <TempoButton c={c} live={live} tempo={tempo} now={now} open={p.open === 'tempo'} ended={ended} onTap={tapTempo} />
-      {p.open === 'menu' ? <LiveMenu c={c} live={live} {...(p.menu ? { actions: p.menu } : {})} onClose={() => p.setOpen(null)} /> : null}
+      {p.open === 'menu' ? <LiveMenu c={c} live={live} {...(p.menu ? { actions: p.menu } : {})} onClose={() => p.setOpen(null)} onAskSpeed={tapTempo} /> : null}
       {p.open === 'tempo' ? <TempoMenu c={c} live={live} tempo={tempo} onPick={pick} /> : null}
       <TempoTag c={c} live={live} tempo={tempo} now={now} refusal={refusal} />
     </div>
   );
 }
 
-function TempoButton(p: { c: HudCtx; live: LiveHud; tempo: LiveTempo; now: number; open: boolean; ended: boolean; onTap: () => void }) {
-  const { c, tempo, now } = p;
-  const asking = tempo.pending?.by === 'me' ? tempo.pending : null;
-  const cooling = !tempo.pending && !p.ended && now < tempo.readyAt;
-  const last = tempo.last;
-  const agreed = last?.result === 'accepted' && now - last.at < 900;
+/**
+ * The agreed speed by the clock (item 61): a small tag when a live match runs faster than 1x, not a button. It pops
+ * in when the speed changes (keyed by the speed).
+ */
+export function SpeedTag(p: { c: HudCtx; live: LiveHud }) {
+  const speed = p.live.tempo.value.speed;
+  if (speed === 1) return null;
   return (
-    <button
-      class={`hud-round hud-speed hud-tempo${asking ? ' is-asking' : ''}${cooling ? ' is-cooling' : ''}${p.open ? ' is-open' : ''}${c.denied('tempo') ? ' is-denied' : ''}`}
-      data-testid="hud-tempo"
-      data-speed={tempo.speed}
-      {...(asking ? { 'data-asking': String(asking.speed) } : {})}
-      aria-label={c.t('hud.live.tempoLabel', { s: tempo.speed, name: p.live.foeName })}
-      aria-haspopup="menu"
-      aria-expanded={p.open}
-      disabled={c.readOnly}
-      onClick={p.onTap}
-    >
-      {asking ? <DrainRing key={`a${asking.id}`} total={asking.until - asking.at} left={asking.until - now} tone="gold" /> : null}
-      {cooling ? <DrainRing key={`c${tempo.readyAt}`} total={Math.max(1, tempo.readyAt - (last?.at ?? now))} left={tempo.readyAt - now} tone="slate" /> : null}
-      {agreed ? <i key={`b${last?.id ?? 0}${last?.by ?? ''}`} class="hud-tempo-burst" aria-hidden="true" /> : null}
-      <span key={`l${tempo.speed}${asking ? 'q' : ''}`} class={`hud-tempo-label${agreed ? ' is-pop' : ''}`}>
-        {asking ? c.t('hud.live.asking', { s: asking.speed }) : c.t('hud.speed', { s: tempo.speed })}
-      </span>
-      {asking ? null : (
-        <i class="hud-tempo-ask" aria-hidden="true">
-          <AskIcon size={14} />
-        </i>
-      )}
-    </button>
+    <span key={speed} class="hud-speed-tag" data-testid="hud-speed-tag" data-speed={speed} role="status" aria-label={p.c.t('hud.live.speedNow', { s: speed })}>
+      <SpeedIcon size={12} />
+      {p.c.t('hud.speedTag', { s: speed })}
+    </span>
   );
 }
 
@@ -304,10 +267,11 @@ function TempoMenu(p: { c: HudCtx; live: LiveHud; tempo: LiveTempo; onPick: (s: 
   );
 }
 
-function LiveMenu(p: { c: HudCtx; live: LiveHud; actions?: LiveMenuActions; onClose: () => void }) {
+function LiveMenu(p: { c: HudCtx; live: LiveHud; actions?: LiveMenuActions; onClose: () => void; onAskSpeed: () => void }) {
   const { c, live } = p;
   const [confirm, setConfirm] = useState(false);
-  const muted = live.muted.value;
+  const tempo = live.tempo.value;
+  const asking = tempo.pending?.by === 'me' ? tempo.pending : null;
   return (
     <div class="hud-live-drop hud-live-menu-drop ui-rm-own" role="menu" aria-label={c.t('hud.live.menuTitle')} data-testid="hud-live-menu-drop">
       {confirm ? (
@@ -338,18 +302,22 @@ function LiveMenu(p: { c: HudCtx; live: LiveHud; actions?: LiveMenuActions; onCl
           </div>
           <div class="hud-live-sub">{c.t('hud.live.menuSub')}</div>
           <button
-            role="menuitemcheckbox"
-            aria-checked={muted}
-            class={`hud-live-item${muted ? ' is-on' : ''}`}
-            data-testid="hud-live-mute"
+            role="menuitem"
+            class={`hud-live-item${asking ? ' is-asking' : ''}`}
+            data-testid="hud-live-speed"
+            aria-haspopup="menu"
             onClick={() => {
-              live.setMuted(!muted);
-              c.audio?.play('ui_toggle');
+              // the speeds open in the menu's place; a refusal closes the menu so its reason shows under the button
+              p.onClose();
+              p.onAskSpeed();
             }}
           >
-            {muted ? <MutedIcon size={20} /> : <SoundIcon size={20} />}
-            <span class="hud-live-item-text">{c.t('hud.live.mute')}</span>
-            <i class={`hud-live-switch${muted ? ' is-on' : ''}`} aria-hidden="true" />
+            <SpeedIcon size={20} />
+            <span class="hud-live-item-text">{c.t('hud.live.tempoTitle')}</span>
+            <b class="hud-live-item-tag" data-testid="hud-live-speed-now">
+              {asking ? c.t('hud.live.asking', { s: asking.speed }) : c.t('hud.speed', { s: tempo.speed })}
+            </b>
+            {c.keys ? <kbd class="hud-key">F</kbd> : null}
           </button>
           {p.actions?.settings ? (
             <button

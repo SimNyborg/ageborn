@@ -15,9 +15,13 @@
  * | Desktop | width ≥ 1,280 | 12% / 64% / 24% | min(width / 1,400, band / 330) |
  *
  * The camera shows a window of the world at that scale (times an optional zoom) and scrolls.
+ *
+ * The new framing (item 38, off: `frameSwitch.ts`) widens a desktop's world scale to `FRAME2_DESKTOP_VIEW_LU` and gives
+ * the layout a second, smaller scale for where a base stands (`baseScale`), so its top shows under the HUD's corners.
  */
 import type { Side } from '@/contracts';
 import { LANE_MLU } from '@/core';
+import { frameV2Enabled } from './frameSwitch';
 
 /** The lane from core (A17.15: 2,000 lu); the world width and the gates follow it. */
 export const LANE_LU = LANE_MLU / 1000;
@@ -49,6 +53,9 @@ export const MIN_WORLD_HEIGHT_LU = 330;
 export const TABLET_VIEW_LU = 1100;
 export const DESKTOP_VIEW_LU = 1400;
 
+/** The new framing (item 38) shows a desktop the tablet's width: troops about 27% larger than at 1,400 lu. */
+export const FRAME2_DESKTOP_VIEW_LU = 1200;
+
 /** The ground line sits this far down the lane band. */
 export const GROUND_IN_BAND = 0.8;
 
@@ -60,6 +67,16 @@ export const GROUND_IN_BAND = 0.8;
 export const TALLEST_LU = 240;
 /** The ground line sits at least this far (CSS px) above the tray's top edge. */
 export const GROUND_ABOVE_TRAY_PX = 12;
+
+/**
+ * The new framing (item 38): the world height (lu) above the ground line that shows clear of the HUD's corner panels
+ * where a base stands: the Colossus Lighthouse's torch with its aura (about 333 lu), the tallest signature a base has.
+ * Only a flag's tip may reach higher. The minimap is no limit there: it hangs between the corners, beside the bases.
+ */
+export const BASE_TOP_LU = 335;
+/** The corner panels' lower edge (CSS px): `--hud-top-h` in hud.css, on phones and on larger screens. */
+export const CORNER_PHONE_PX = 44;
+export const CORNER_PX = 56;
 
 /** The HUD chrome's insets in CSS px: the top band with the minimap, and the tray (with the safe area). */
 export interface HudInsets {
@@ -99,6 +116,8 @@ export interface ScreenLayout {
   groundY: number;
   /** World scale s: px per lu at zoom 1. */
   scale: number;
+  /** World scale where a base stands in view (item 38): at most `scale`, and equal to it with the new framing off. */
+  baseScale: number;
   /** Visible world width (lu) at zoom 1. */
   viewLu: number;
 }
@@ -110,7 +129,7 @@ export interface ScreenLayout {
  * and the scale shrinks when needed so the tallest unit and its HP pips stay under the top band; unit
  * feet and pips never sit under HUD chrome. At 844 × 340 that zooms out rather than cropping units.
  */
-export function screenLayout(width: number, height: number, insets?: HudInsets | null): ScreenLayout {
+export function screenLayout(width: number, height: number, insets?: HudInsets | null, frame2: boolean = frameV2Enabled()): ScreenLayout {
   const w = Math.max(1, width);
   const h = Math.max(1, height);
   const device = deviceClass(w, h);
@@ -124,7 +143,7 @@ export function screenLayout(width: number, height: number, insets?: HudInsets |
   } else {
     topBarH = h * SCREEN_SPLIT.topBar;
     bandH = h * SCREEN_SPLIT.laneBand;
-    scale = Math.min(w / (device === 'desktop' ? DESKTOP_VIEW_LU : TABLET_VIEW_LU), bandH / MIN_WORLD_HEIGHT_LU);
+    scale = Math.min(w / (device !== 'desktop' ? TABLET_VIEW_LU : frame2 ? FRAME2_DESKTOP_VIEW_LU : DESKTOP_VIEW_LU), bandH / MIN_WORLD_HEIGHT_LU);
   }
   const bandY = topBarH;
   const trayY = bandY + bandH;
@@ -140,9 +159,17 @@ export function screenLayout(width: number, height: number, insets?: HudInsets |
     trayH: Math.max(0, h - trayY),
     groundY: bandY + bandH * GROUND_IN_BAND,
     scale,
+    baseScale: scale,
     viewLu: w / scale,
   };
-  return insets ? framed(base, insets) : base;
+  const L = insets ? framed(base, insets) : base;
+  return frame2 ? { ...L, baseScale: baseScaleOf(L) } : L;
+}
+
+/** The scale that keeps `BASE_TOP_LU` above the ground line clear of the corner panels; never above the layout's. */
+function baseScaleOf(L: ScreenLayout): number {
+  const corner = L.device === 'phone' ? CORNER_PHONE_PX : CORNER_PX;
+  return Math.max(0.01, Math.min(L.scale, (L.groundY - corner) / BASE_TOP_LU));
 }
 
 /** The layout fitted between the HUD's insets (see `screenLayout`). */
@@ -157,7 +184,7 @@ function framed(L: ScreenLayout, insets: HudInsets): ScreenLayout {
   const scale = Math.max(0.01, Math.min(L.scale, (groundY - top) / TALLEST_LU));
   const bandH = trayY - top;
   const hudEdge = Math.max(top, Math.min(L.height, insets.bar ?? top));
-  return { ...L, topBarH: top, hudEdge, bandY: top, bandH, trayY, trayH: L.height - trayY, groundY, scale, viewLu: L.width / scale };
+  return { ...L, topBarH: top, hudEdge, bandY: top, bandH, trayY, trayH: L.height - trayY, groundY, scale, baseScale: scale, viewLu: L.width / scale };
 }
 
 /** World x of a base's centre: 70 lu behind its gate. */

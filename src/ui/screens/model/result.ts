@@ -3,6 +3,7 @@
  * (A6.3: trophies tick, Amber, capsule or Clay pip, Codex points, quest progress; each skippable).
  */
 import type { Content } from '@/content/types';
+import { CONQUEST_FOLD_LIVE, conquerorTrack } from '@/content/conquestFold';
 import type { MatchResultInput, RewardStep, SaveDoc } from '@/contracts';
 import type { MatchResultKind } from './profile';
 
@@ -44,7 +45,7 @@ export function earnedCapsule(rewards: readonly RewardStep[]): string | null {
 /** The one progress bar of step 3: whichever is closest to done (A9 #7, A15.13). */
 export interface ResultProgress {
   /** `warPath`: the level's region stars (ui-plan 4.9 "stars earned on the level badge"). */
-  kind: 'road' | 'warChest' | 'conquest' | 'warPath';
+  kind: 'road' | 'warChest' | 'conquest' | 'conqueror' | 'warPath';
   value: number;
   max: number;
   /** Trophies of the next Trophy Road node (road only). */
@@ -65,7 +66,9 @@ export type ResultStage =
   /** A found feat adds its own step (A15.10). */
   | { kind: 'feat'; featId: string }
   /** A promotion (queue item 9, behind the ranks switch): its own step, with its Dust and any new frame. */
-  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> };
+  | { kind: 'rank'; step: Extract<RewardStep, { kind: 'rank' }> }
+  /** A hand of the Founders' Wall (queue item 35, behind its switch): at most three in a save's life. */
+  | { kind: 'founder'; step: Extract<RewardStep, { kind: 'founder' }> };
 
 export interface ResultPlan {
   stages: ResultStage[];
@@ -89,7 +92,11 @@ export function closestProgress(save: SaveDoc, content: Content): ResultProgress
   const chest = Math.max(1, content.quests.weekly.target);
   out.push({ kind: 'warChest', value: Math.min(chest, Math.max(0, save.quests.weekly.progress)), max: chest });
   const arena = content.arenas.list[Math.max(0, Math.min(content.arenas.list.length - 1, save.arenaIndex))];
-  if (arena && arena.index >= content.generals.conquest.unlockArena) {
+  if (CONQUEST_FOLD_LIVE) {
+    // design-8: the Conqueror track on the War Path replaces the Conquest milestones.
+    const track = conquerorTrack(save, content);
+    if (track.next) out.push({ kind: 'conqueror', value: track.stars, max: track.next.stars });
+  } else if (arena && arena.index >= content.generals.conquest.unlockArena) {
     const stars = Object.values(save.conquest.stars).reduce((n, s) => n + s.filter(Boolean).length, 0);
     const m = content.generals.conquest.milestones.find((x) => x.stars > stars);
     if (m) out.push({ kind: 'conquest', value: stars, max: m.stars });
@@ -130,6 +137,13 @@ export function resultPlan(rewards: readonly RewardStep[], save: SaveDoc, conten
   for (const r of list) {
     if (r.kind === 'rank') {
       stages.push({ kind: 'rank', step: r });
+      used.add(r);
+    }
+  }
+  // Queue item 35: a Founders' Wall hand is rarer still (three in a save's life), so it comes before the bar too.
+  for (const r of list) {
+    if (r.kind === 'founder') {
+      stages.push({ kind: 'founder', step: r });
       used.add(r);
     }
   }
@@ -181,31 +195,32 @@ export function dailyResultLine(o: {
 }
 
 /** The Result's actions (ui-plan 4.9, U2). */
-export type ResultActionId = 'continue' | 'openCapsule' | 'tryAgain' | 'tryEasy' | 'next' | 'home' | 'copy' | 'replay';
+export type ResultActionId = 'continue' | 'openCapsule' | 'tryAgain' | 'tryEasy' | 'next' | 'home' | 'copy';
 
 export interface ResultActions {
   /** The one primary, gold, bottom-right (the same spot as Home's Play). */
   primary: ResultActionId;
+  /** At most one other forward action, then Home as the way back where the row has one (item 61). */
   secondary: ResultActionId[];
-  tertiary: ResultActionId[];
 }
 
 /**
- * The action table of ui-plan 4.9, one design for every mode:
+ * The action table of ui-plan 4.9, one design for every mode (item 61 finding 6: one primary, at most one
+ * other forward action, Home as the way back; Watch replay lives in Profile › Last matches only):
  *
  * | Situation | Primary | Secondary |
  * |---|---|---|
  * | War Path (and Conquest) win | Continue | none |
  * | ... with a capsule earned | Open capsule | Continue |
- * | War Path (and Conquest) loss | Try again | Home |
+ * | War Path (and Conquest) loss | Try again | Home (Try Easy after 3 losses in a row) |
+ * | ... with a capsule earned | Open capsule | Try again (Try Easy after 3 losses), Home |
  * | Ladder, Quick Battle, Skirmish | Next battle | Home |
- * | ... with a capsule earned | Open capsule | Next battle, Home |
+ * | ... with a capsule earned (win, loss or draw) | Open capsule | Next battle, Home |
  * | Daily | Home | Copy result |
  * | A stopping card (A15.6) | Home | Continue / Next battle |
  * | Onboarding | Open capsule, else Continue (Try again after a loss) | none |
  *
- * Watch replay is the tertiary wherever a replay was kept (not in onboarding). The next battle is
- * always at most one tap away.
+ * The next battle is always at most one tap away (U2).
  */
 export function resultActions(o: {
   mode: string;
@@ -214,7 +229,6 @@ export function resultActions(o: {
   daily: boolean;
   /** A stopping card (A15.6). */
   stop: boolean;
-  replay: boolean;
   onboarding?: boolean;
   /** Onboarding: a retry is offered (A8). */
   canRetry?: boolean;
@@ -222,18 +236,22 @@ export function resultActions(o: {
   tryEasy?: boolean;
 }): ResultActions {
   if (o.onboarding) {
-    if (o.capsule) return { primary: 'openCapsule', secondary: o.canRetry ? ['tryAgain'] : [], tertiary: [] };
-    if (o.outcome !== 'win' && o.canRetry) return { primary: 'tryAgain', secondary: [], tertiary: [] };
-    return { primary: 'continue', secondary: o.canRetry ? ['tryAgain'] : [], tertiary: [] };
+    if (o.capsule) return { primary: 'openCapsule', secondary: o.canRetry ? ['tryAgain'] : [] };
+    if (o.outcome !== 'win' && o.canRetry) return { primary: 'tryAgain', secondary: [] };
+    return { primary: 'continue', secondary: o.canRetry ? ['tryAgain'] : [] };
   }
-  const tertiary: ResultActionId[] = o.replay ? ['replay'] : [];
   const path = o.mode === 'warPath' || o.mode === 'conquest';
   const won = o.outcome === 'win';
-  if (o.daily) return { primary: 'home', secondary: ['copy'], tertiary };
-  if (o.stop) return { primary: 'home', secondary: path ? (won ? ['continue'] : ['tryAgain']) : ['next'], tertiary };
+  if (o.daily) return { primary: 'home', secondary: ['copy'] };
+  if (o.stop) return { primary: 'home', secondary: path ? (won ? ['continue'] : ['tryAgain']) : ['next'] };
   if (path) {
-    if (!won) return { primary: 'tryAgain', secondary: o.tryEasy ? ['home', 'tryEasy'] : ['home'], tertiary };
-    return o.capsule ? { primary: 'openCapsule', secondary: ['continue'], tertiary } : { primary: 'continue', secondary: [], tertiary };
+    if (!won) {
+      // A loss with a capsule opens it first, like a win; after 3 losses Try Easy takes Try again's place here
+      // (the capsule summary's gold button still leads to Try again).
+      if (o.capsule) return { primary: 'openCapsule', secondary: [o.tryEasy ? 'tryEasy' : 'tryAgain', 'home'] };
+      return { primary: 'tryAgain', secondary: o.tryEasy ? ['home', 'tryEasy'] : ['home'] };
+    }
+    return o.capsule ? { primary: 'openCapsule', secondary: ['continue'] } : { primary: 'continue', secondary: [] };
   }
-  return o.capsule ? { primary: 'openCapsule', secondary: ['next', 'home'], tertiary } : { primary: 'next', secondary: ['home'], tertiary };
+  return o.capsule ? { primary: 'openCapsule', secondary: ['next', 'home'] } : { primary: 'next', secondary: ['home'] };
 }

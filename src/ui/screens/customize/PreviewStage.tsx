@@ -215,6 +215,7 @@ function StageSpots(p: { anchors: StageBox[]; host: RefObject<HTMLElement>; deco
             aria-pressed={p.picked === i}
             aria-label={`${t(`cosmetic.ui.anchor.${i}`)}: ${k ? t(cosmeticNameKey('decoration', k.slice('decoration.'.length))) : t('cosmetic.ui.emptySpot')}`}
             data-testid={`anchor-${i}`}
+            data-tile=""
             data-spot={i}
             onPointerDown={(e) => {
               if (e.button === undefined || e.button === 0) press(e, true);
@@ -304,6 +305,7 @@ export function BaseMock(p: { age: AgeId; look?: Partial<CosmeticLoadout>; skinK
             aria-pressed={p.anchor === i}
             aria-label={`${t(`cosmetic.ui.anchor.${i}`)}: ${k ? t(cosmeticNameKey('decoration', k.slice(11))) : t('cosmetic.ui.emptySpot')}`}
             data-testid={`anchor-${i}`}
+            data-tile=""
             onClick={() => {
               sound?.('ui_toggle');
               p.onAnchor?.(i);

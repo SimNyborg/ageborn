@@ -65,6 +65,10 @@ export interface TierParams {
   /** Rebuilds outdated turrets by modernising them (A7.3 "Hold / turret rebuild"). */
   turretRebuild: boolean;
   maxTurrets: number;
+  /** Turret paths (queue item 12 prototype): the highest turret rank the tier buys (0-II: I, III-IV: II, V+: III). */
+  turretRankMax: number;
+  /** VII and up time their ranks: before a gathering enemy wave crosses mid-lane, never while their own wave is out. */
+  turretRankTiming: boolean;
   /**
    * Owner feedback 2026-09-28 ("too easy"): the craft of the upper tiers, all fair play on the same
    * observation. Off below tier VI, so tiers 0-V play as A7.3 lists them.
@@ -178,6 +182,20 @@ export interface TierParams {
   sig3Answers: boolean;
   sig3Plans: boolean;
   sig3Timing: boolean;
+  /**
+   * The First Cut (the Samurai Age, item15-samurai-age.md 4.8; `firstCut.ts`). They act only on the `draw` ability and
+   * the sim's `ready` report, so every content without the age is unchanged at every tier.
+   *
+   * - `cutBait`: bait before the hit. The next big hitter waits for a cheap bait to take the ready cuts. Off at every tier
+   *   (the orchestrator's ruling 2 on push 37's review: it helped the player where it fired); the `first-cut-bait`
+   *   experiment rule (`rules.ts`) turns it on from tier V. The Hold of a big hitter already on the lane is dropped.
+   * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
+   * - `cutHints` (every tier): a ready enemy Draw troop counts ×1.5 against big hitters in the counter term, and a drop of
+   *   a Draw troop is valued at its cut. The `first-cut-off` experiment rule turns these and `cutHold` off (4d's rows).
+   */
+  cutBait: boolean;
+  cutHold: boolean;
+  cutHints: boolean;
 }
 
 interface Row {
@@ -233,6 +251,9 @@ const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
+/** The First Cut's rules (item 15 4.8): bait before the hit from tier V (only under `first-cut-bait`), Hold against scouted chargers from tier VII. */
+export const CUT_BAIT_FROM = 5;
+const CUT_HOLD_FROM = 7;
 const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
@@ -303,6 +324,8 @@ export function tierParams(tier: number): TierParams {
     hold: t >= HOLD_FROM * 100,
     turretRebuild: t >= HOLD_FROM * 100,
     maxTurrets: lo.maxTurrets,
+    turretRankMax: t < 300 ? 1 : t < 500 ? 2 : 3,
+    turretRankTiming: t >= 700,
     econPlan: t >= CRAFT_FROM * 100,
     waveCommit: t >= CRAFT_FROM * 100,
     baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,
@@ -330,6 +353,9 @@ export function tierParams(tier: number): TierParams {
     sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
+    cutBait: false,
+    cutHold: t >= CUT_HOLD_FROM * 100,
+    cutHints: true,
   };
 }
 
@@ -341,6 +367,63 @@ export function tierParams(tier: number): TierParams {
 export function step4aTier(base: TierParams): TierParams {
   const t: TierParams = { ...base };
   if (t.tier >= 8 && t.tier < 9) t.baseTurrets = Math.min(t.baseTurrets, 1);
+  return t;
+}
+
+/**
+ * A counter depth drawn per decision (item 58 step 4a): `hi` with chance `hiBp`, else `lo`. A fixed depth has
+ * `hiBp` 0 and `lo` = `hi`.
+ */
+export interface CounterSpan {
+  lo: number;
+  hi: number;
+  hiBp: number;
+}
+
+/**
+ * Item 58 change 3 step 4a (phase B, behind `DEPTH_B_LIVE`): the counter depth per whole tier, spread over the paired
+ * tiers. Today a tier takes the lower listed row's depth, so the even tiers add nothing (II = I = random pick, IV = III,
+ * VI = V); the A/B found counter depth to be the one lever that splits a pair. The odd pairs (III over II, V over IV)
+ * are wide from the tiers' other numbers (77% and 74% at 800 a pair), so tiers II and IV take the depth of the tier
+ * above them, which lifts the even pairs into the band and narrows the odd ones; tier VI draws between 5 and all, as
+ * VII over V spans only 57.5%. No tier's depth falls. Data; measured in `docs/reports/cloud-depth-b.md` (step 4a).
+ */
+export const STEP_4A_COUNTER: readonly CounterSpan[] = [
+  { lo: 0, hi: 0, hiBp: 0 },
+  { lo: 0, hi: 0, hiBp: 0 },
+  { lo: 0, hi: 1, hiBp: 5000 },
+  { lo: 1, hi: 1, hiBp: 0 },
+  { lo: 3, hi: 3, hiBp: 0 },
+  { lo: 3, hi: 3, hiBp: 0 },
+  { lo: 5, hi: COUNTER_DEPTH_ALL, hiBp: 5000 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+  { lo: COUNTER_DEPTH_ALL, hi: COUNTER_DEPTH_ALL, hiBp: 0 },
+];
+
+/**
+ * Arena 1's step 4a (the AI rule `depth-b-a1`): the tiers below this one keep today's counter depth, 0. Tier II at
+ * step 4a's depth took the new player from 61% to 43% against it (SK9b, `docs/reports/cloud-depth-b.md`); from Arena 2
+ * the counter floor gives those tiers counters anyway.
+ */
+export const STEP_4A_ARENA1_FROM_TIER = 3;
+
+/** Step 4a's counter depth span of a tier (whole tiers; a fractional tier takes its whole part); `arena1`: Arena 1's. */
+export function step4aCounterSpan(tier: number, arena1 = false): CounterSpan {
+  const t = clamp(Math.trunc(Number.isFinite(tier) ? tier : 0), 0, 10);
+  if (arena1 && t < STEP_4A_ARENA1_FROM_TIER) return { lo: 0, hi: 0, hiBp: 0 };
+  return STEP_4A_COUNTER[t] ?? { lo: 0, hi: 0, hiBp: 0 };
+}
+
+/**
+ * The whole of step 4a on a tier row (the AI rule `depth-b`, and the game once `DEPTH_B_LIVE` is on): tier VIII's one
+ * base turret ({@link step4aTier}) and the spread counter depth. A span that draws per decision starts at its `lo`; the
+ * controller draws each decision's depth.
+ */
+export function depthBTier(base: TierParams, arena1 = false): TierParams {
+  const t = step4aTier(base);
+  t.counterDepth = step4aCounterSpan(t.tier, arena1).lo;
   return t;
 }
 

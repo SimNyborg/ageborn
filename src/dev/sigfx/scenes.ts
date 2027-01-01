@@ -3,7 +3,7 @@
  * on the drop-1 content, the G9 stress battle, and a fake sim that walks its units by script. The real battles are in
  * `real.ts`. Dev only.
  */
-import type { CompiledContent, MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
+import type { AgeId, CompiledContent, MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
 import { content as liveContent } from '@/content';
 import { contentFor, LATEST_SIGNATURE_DROP } from '@/content/drops';
 import { FakeSim } from '@/contracts/fakes/sim';
@@ -11,13 +11,13 @@ import { FakeSim } from '@/contracts/fakes/sim';
 /**
  * The newest drop's content (CONTENT's overlays, `contentFor({ signatures: LATEST_SIGNATURE_DROP })`: drop 1, and drop
  * 2 once CONTENT-2's overlay lands; each drop adds to the one before, so the drop-1 scenes play the same), on the dev
- * server only. The DevRouter ships
+ * server and in the owner preview build (`src/app/devSwitches.ts`) only. The DevRouter ships
  * with the game (`?dev=1` on the live site); a production build never reaches `contentFor` here (the page shows a
  * notice there, `page.tsx`). `@/content/drops` is an entry of its own, so lifting this gate would load the drop-1
  * overlay and its counter matrix lazily with this page, never into the boot content chunk.
  */
 export function sigContent(): CompiledContent {
-  return import.meta.env.DEV ? contentFor({ signatures: LATEST_SIGNATURE_DROP }) : liveContent;
+  return import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__ ? contentFor({ signatures: LATEST_SIGNATURE_DROP }) : liveContent;
 }
 
 export type Moves = Record<number, [from: number, to: number, luPerTick: number][]>;
@@ -29,6 +29,8 @@ export interface Scene {
   /** The ticks worth a still, by name. */
   beats: Record<string, number>;
   live?: boolean;
+  /** The age whose backdrop and lane ground the scene plays on (both halves); Stone's when absent. */
+  age?: AgeId;
 }
 
 export const ev = (tick: number, e: Record<string, unknown>): SimEvent => ({ tick, ...e }) as unknown as SimEvent;

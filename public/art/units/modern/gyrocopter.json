@@ -2,18 +2,18 @@
  "frames": {
   "gyrocopter_idle_00": {
    "frame": {
-    "x": 1484,
-    "y": 2,
-    "w": 118,
-    "h": 94
+    "x": 380,
+    "y": 227,
+    "w": 119,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 121,
-    "w": 118,
-    "h": 94
+    "y": 120,
+    "w": 119,
+    "h": 95
    },
    "sourceSize": {
     "w": 291,
@@ -26,17 +26,17 @@
   },
   "gyrocopter_idle_00_team": {
    "frame": {
-    "x": 1837,
-    "y": 277,
-    "w": 96,
+    "x": 202,
+    "y": 853,
+    "w": 95,
     "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 96,
-    "y": 147,
-    "w": 96,
+    "x": 97,
+    "y": 146,
+    "w": 95,
     "h": 48
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "gyrocopter_idle_01": {
    "frame": {
-    "x": 398,
-    "y": 232,
+    "x": 2,
+    "y": 433,
     "w": 117,
     "h": 98
    },
@@ -59,7 +59,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 115,
+    "y": 116,
     "w": 117,
     "h": 98
    },
@@ -74,8 +74,8 @@
   },
   "gyrocopter_idle_01_team": {
    "frame": {
-    "x": 1738,
-    "y": 237,
+    "x": 204,
+    "y": 718,
     "w": 95,
     "h": 50
    },
@@ -83,7 +83,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 97,
-    "y": 142,
+    "y": 143,
     "w": 95,
     "h": 50
    },
@@ -98,18 +98,18 @@
   },
   "gyrocopter_idle_02": {
    "frame": {
-    "x": 1075,
-    "y": 2,
-    "w": 119,
-    "h": 103
+    "x": 250,
+    "y": 335,
+    "w": 118,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 113,
-    "w": 119,
-    "h": 103
+    "y": 111,
+    "w": 118,
+    "h": 102
    },
    "sourceSize": {
     "w": 291,
@@ -122,18 +122,18 @@
   },
   "gyrocopter_idle_02_team": {
    "frame": {
-    "x": 1914,
-    "y": 114,
-    "w": 94,
-    "h": 51
+    "x": 102,
+    "y": 838,
+    "w": 96,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 143,
-    "w": 94,
-    "h": 51
+    "x": 97,
+    "y": 141,
+    "w": 96,
+    "h": 50
    },
    "sourceSize": {
     "w": 291,
@@ -146,8 +146,8 @@
   },
   "gyrocopter_idle_03": {
    "frame": {
-    "x": 1317,
-    "y": 107,
+    "x": 587,
+    "y": 436,
     "w": 112,
     "h": 100
    },
@@ -155,7 +155,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 118,
+    "y": 114,
     "w": 112,
     "h": 100
    },
@@ -170,8 +170,8 @@
   },
   "gyrocopter_idle_03_team": {
    "frame": {
-    "x": 1837,
-    "y": 223,
+    "x": 270,
+    "y": 654,
     "w": 95,
     "h": 50
    },
@@ -179,8 +179,152 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 97,
-    "y": 147,
+    "y": 143,
     "w": 95,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_04": {
+   "frame": {
+    "x": 522,
+    "y": 225,
+    "w": 119,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 118,
+    "w": 119,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_04_team": {
+   "frame": {
+    "x": 301,
+    "y": 772,
+    "w": 95,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 146,
+    "w": 95,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_05": {
+   "frame": {
+    "x": 248,
+    "y": 441,
+    "w": 117,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 118,
+    "w": 117,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_05_team": {
+   "frame": {
+    "x": 202,
+    "y": 795,
+    "w": 95,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 139,
+    "w": 95,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_06": {
+   "frame": {
+    "x": 471,
+    "y": 432,
+    "w": 112,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 98,
+    "y": 111,
+    "w": 112,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 269
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter_idle_06_team": {
+   "frame": {
+    "x": 70,
+    "y": 687,
+    "w": 96,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 97,
+    "y": 141,
+    "w": 96,
     "h": 50
    },
    "sourceSize": {
@@ -194,8 +338,8 @@
   },
   "gyrocopter_walk_00": {
    "frame": {
-    "x": 825,
-    "y": 2,
+    "x": 396,
+    "y": 116,
     "w": 122,
     "h": 107
    },
@@ -218,8 +362,8 @@
   },
   "gyrocopter_walk_00_team": {
    "frame": {
-    "x": 1895,
-    "y": 2,
+    "x": 438,
+    "y": 652,
     "w": 93,
     "h": 53
    },
@@ -242,8 +386,8 @@
   },
   "gyrocopter_walk_01": {
    "frame": {
-    "x": 701,
-    "y": 2,
+    "x": 256,
+    "y": 223,
     "w": 120,
     "h": 108
    },
@@ -266,8 +410,8 @@
   },
   "gyrocopter_walk_01_team": {
    "frame": {
-    "x": 1816,
-    "y": 60,
+    "x": 399,
+    "y": 824,
     "w": 94,
     "h": 53
    },
@@ -290,8 +434,8 @@
   },
   "gyrocopter_walk_02": {
    "frame": {
-    "x": 1070,
-    "y": 112,
+    "x": 126,
+    "y": 311,
     "w": 120,
     "h": 103
    },
@@ -314,8 +458,8 @@
   },
   "gyrocopter_walk_02_team": {
    "frame": {
-    "x": 1641,
-    "y": 242,
+    "x": 577,
+    "y": 540,
     "w": 93,
     "h": 53
    },
@@ -338,8 +482,8 @@
   },
   "gyrocopter_walk_03": {
    "frame": {
-    "x": 588,
-    "y": 2,
+    "x": 369,
+    "y": 538,
     "w": 109,
     "h": 110
    },
@@ -362,8 +506,8 @@
   },
   "gyrocopter_walk_03_team": {
    "frame": {
-    "x": 1721,
-    "y": 62,
+    "x": 497,
+    "y": 777,
     "w": 91,
     "h": 55
    },
@@ -386,8 +530,8 @@
   },
   "gyrocopter_walk_04": {
    "frame": {
-    "x": 398,
-    "y": 118,
+    "x": 396,
+    "y": 2,
     "w": 122,
     "h": 110
    },
@@ -410,8 +554,8 @@
   },
   "gyrocopter_walk_04_team": {
    "frame": {
-    "x": 1606,
-    "y": 2,
+    "x": 577,
+    "y": 597,
     "w": 92,
     "h": 56
    },
@@ -434,8 +578,8 @@
   },
   "gyrocopter_walk_05": {
    "frame": {
-    "x": 889,
-    "y": 223,
+    "x": 131,
+    "y": 202,
     "w": 121,
     "h": 105
    },
@@ -458,8 +602,8 @@
   },
   "gyrocopter_walk_05_team": {
    "frame": {
-    "x": 1625,
-    "y": 122,
+    "x": 497,
+    "y": 717,
     "w": 91,
     "h": 56
    },
@@ -482,8 +626,8 @@
   },
   "gyrocopter_walk_06": {
    "frame": {
-    "x": 648,
-    "y": 116,
+    "x": 243,
+    "y": 541,
     "w": 108,
     "h": 109
    },
@@ -506,8 +650,8 @@
   },
   "gyrocopter_walk_06_team": {
    "frame": {
-    "x": 1625,
-    "y": 62,
+    "x": 673,
+    "y": 602,
     "w": 92,
     "h": 56
    },
@@ -530,8 +674,8 @@
   },
   "gyrocopter_walk_07": {
    "frame": {
-    "x": 524,
-    "y": 116,
+    "x": 2,
+    "y": 215,
     "w": 120,
     "h": 110
    },
@@ -554,8 +698,8 @@
   },
   "gyrocopter_walk_07_team": {
    "frame": {
-    "x": 1798,
-    "y": 2,
+    "x": 400,
+    "y": 750,
     "w": 93,
     "h": 54
    },
@@ -578,8 +722,8 @@
   },
   "gyrocopter_attack_00": {
    "frame": {
-    "x": 1014,
-    "y": 223,
+    "x": 2,
+    "y": 2,
     "w": 128,
     "h": 104
    },
@@ -602,8 +746,8 @@
   },
   "gyrocopter_attack_00_team": {
    "frame": {
-    "x": 185,
-    "y": 248,
+    "x": 674,
+    "y": 540,
     "w": 92,
     "h": 58
    },
@@ -626,8 +770,8 @@
   },
   "gyrocopter_attack_01": {
    "frame": {
-    "x": 760,
-    "y": 225,
+    "x": 134,
+    "y": 93,
     "w": 125,
     "h": 105
    },
@@ -650,8 +794,8 @@
   },
   "gyrocopter_attack_01_team": {
    "frame": {
-    "x": 1702,
-    "y": 2,
+    "x": 535,
+    "y": 657,
     "w": 92,
     "h": 56
    },
@@ -674,7 +818,7 @@
   },
   "gyrocopter_attack_02": {
    "frame": {
-    "x": 462,
+    "x": 522,
     "y": 2,
     "w": 122,
     "h": 110
@@ -698,8 +842,8 @@
   },
   "gyrocopter_attack_02_team": {
    "frame": {
-    "x": 94,
-    "y": 255,
+    "x": 591,
+    "y": 836,
     "w": 87,
     "h": 63
    },
@@ -722,8 +866,8 @@
   },
   "gyrocopter_attack_03": {
    "frame": {
-    "x": 1198,
-    "y": 2,
+    "x": 471,
+    "y": 326,
     "w": 114,
     "h": 102
    },
@@ -746,8 +890,8 @@
   },
   "gyrocopter_attack_03_team": {
    "frame": {
-    "x": 1734,
-    "y": 181,
+    "x": 2,
+    "y": 838,
     "w": 96,
     "h": 52
    },
@@ -770,8 +914,8 @@
   },
   "gyrocopter_attack_04": {
    "frame": {
-    "x": 1194,
-    "y": 109,
+    "x": 645,
+    "y": 125,
     "w": 119,
     "h": 102
    },
@@ -794,8 +938,8 @@
   },
   "gyrocopter_attack_04_team": {
    "frame": {
-    "x": 1818,
-    "y": 117,
+    "x": 631,
+    "y": 662,
     "w": 92,
     "h": 52
    },
@@ -818,8 +962,8 @@
   },
   "gyrocopter_attack_05": {
    "frame": {
-    "x": 524,
-    "y": 230,
+    "x": 2,
+    "y": 329,
     "w": 120,
     "h": 100
    },
@@ -842,8 +986,8 @@
   },
   "gyrocopter_attack_05_team": {
    "frame": {
-    "x": 1720,
-    "y": 122,
+    "x": 301,
+    "y": 824,
     "w": 94,
     "h": 55
    },
@@ -866,18 +1010,18 @@
   },
   "gyrocopter_hit_00": {
    "frame": {
-    "x": 1511,
-    "y": 198,
-    "w": 126,
-    "h": 89
+    "x": 134,
+    "y": 2,
+    "w": 128,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 131,
-    "w": 126,
-    "h": 89
+    "x": 86,
+    "y": 133,
+    "w": 128,
+    "h": 87
    },
    "sourceSize": {
     "w": 291,
@@ -890,18 +1034,18 @@
   },
   "gyrocopter_hit_00_team": {
    "frame": {
-    "x": 1937,
-    "y": 273,
-    "w": 105,
-    "h": 41
+    "x": 120,
+    "y": 620,
+    "w": 106,
+    "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 86,
-    "y": 161,
-    "w": 105,
-    "h": 41
+    "x": 85,
+    "y": 162,
+    "w": 106,
+    "h": 40
    },
    "sourceSize": {
     "w": 291,
@@ -914,8 +1058,8 @@
   },
   "gyrocopter_hit_01": {
    "frame": {
-    "x": 1262,
-    "y": 215,
+    "x": 263,
+    "y": 119,
     "w": 122,
     "h": 100
    },
@@ -938,8 +1082,8 @@
   },
   "gyrocopter_hit_01_team": {
    "frame": {
-    "x": 1511,
-    "y": 291,
+    "x": 2,
+    "y": 644,
     "w": 102,
     "h": 39
    },
@@ -962,18 +1106,18 @@
   },
   "gyrocopter_hit_02": {
    "frame": {
-    "x": 1146,
-    "y": 219,
-    "w": 112,
-    "h": 103
+    "x": 123,
+    "y": 515,
+    "w": 116,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 115,
-    "w": 112,
-    "h": 103
+    "x": 95,
+    "y": 117,
+    "w": 116,
+    "h": 101
    },
    "sourceSize": {
     "w": 291,
@@ -986,18 +1130,18 @@
   },
   "gyrocopter_hit_02_team": {
    "frame": {
-    "x": 1936,
-    "y": 223,
-    "w": 96,
-    "h": 46
+    "x": 369,
+    "y": 449,
+    "w": 98,
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 151,
-    "w": 96,
-    "h": 46
+    "x": 92,
+    "y": 153,
+    "w": 98,
+    "h": 45
    },
    "sourceSize": {
     "w": 291,
@@ -1010,18 +1154,18 @@
   },
   "gyrocopter_hit_03": {
    "frame": {
-    "x": 1316,
-    "y": 2,
-    "w": 112,
-    "h": 101
+    "x": 589,
+    "y": 332,
+    "w": 113,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 115,
-    "w": 112,
-    "h": 101
+    "x": 97,
+    "y": 116,
+    "w": 113,
+    "h": 100
    },
    "sourceSize": {
     "w": 291,
@@ -1034,18 +1178,18 @@
   },
   "gyrocopter_hit_03_team": {
    "frame": {
-    "x": 1914,
-    "y": 59,
+    "x": 104,
+    "y": 741,
     "w": 96,
-    "h": 51
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 97,
-    "y": 143,
+    "y": 144,
     "w": 96,
-    "h": 51
+    "h": 50
    },
    "sourceSize": {
     "w": 291,
@@ -1058,8 +1202,8 @@
   },
   "gyrocopter_hit_04": {
    "frame": {
-    "x": 1388,
-    "y": 211,
+    "x": 645,
+    "y": 231,
     "w": 119,
     "h": 97
    },
@@ -1082,8 +1226,8 @@
   },
   "gyrocopter_hit_04_team": {
    "frame": {
-    "x": 1914,
-    "y": 169,
+    "x": 170,
+    "y": 664,
     "w": 96,
     "h": 50
    },
@@ -1106,18 +1250,18 @@
   },
   "gyrocopter_die_00": {
    "frame": {
-    "x": 951,
-    "y": 2,
-    "w": 120,
-    "h": 106
+    "x": 522,
+    "y": 116,
+    "w": 119,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 110,
-    "w": 120,
-    "h": 106
+    "x": 101,
+    "y": 112,
+    "w": 119,
+    "h": 105
    },
    "sourceSize": {
     "w": 291,
@@ -1130,18 +1274,18 @@
   },
   "gyrocopter_die_00_team": {
    "frame": {
-    "x": 1641,
-    "y": 182,
-    "w": 89,
-    "h": 56
+    "x": 497,
+    "y": 836,
+    "w": 90,
+    "h": 54
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 135,
-    "w": 89,
-    "h": 56
+    "x": 102,
+    "y": 138,
+    "w": 90,
+    "h": 54
    },
    "sourceSize": {
     "w": 291,
@@ -1154,18 +1298,18 @@
   },
   "gyrocopter_die_01": {
    "frame": {
-    "x": 760,
-    "y": 114,
-    "w": 125,
-    "h": 107
+    "x": 2,
+    "y": 535,
+    "w": 114,
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 111,
-    "w": 125,
-    "h": 107
+    "x": 96,
+    "y": 110,
+    "w": 114,
+    "h": 105
    },
    "sourceSize": {
     "w": 291,
@@ -1179,17 +1323,17 @@
   "gyrocopter_die_01_team": {
    "frame": {
     "x": 2,
-    "y": 255,
-    "w": 88,
-    "h": 64
+    "y": 790,
+    "w": 98,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 132,
-    "w": 88,
-    "h": 64
+    "x": 93,
+    "y": 152,
+    "w": 98,
+    "h": 44
    },
    "sourceSize": {
     "w": 291,
@@ -1202,18 +1346,18 @@
   },
   "gyrocopter_die_02": {
    "frame": {
-    "x": 889,
-    "y": 113,
-    "w": 124,
-    "h": 106
+    "x": 2,
+    "y": 110,
+    "w": 125,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 106,
-    "y": 120,
-    "w": 124,
-    "h": 106
+    "x": 101,
+    "y": 118,
+    "w": 125,
+    "h": 101
    },
    "sourceSize": {
     "w": 291,
@@ -1226,18 +1370,18 @@
   },
   "gyrocopter_die_02_team": {
    "frame": {
-    "x": 1545,
-    "y": 100,
-    "w": 76,
-    "h": 84
+    "x": 663,
+    "y": 718,
+    "w": 85,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 121,
-    "w": 76,
-    "h": 84
+    "x": 106,
+    "y": 128,
+    "w": 85,
+    "h": 68
    },
    "sourceSize": {
     "w": 291,
@@ -1250,18 +1394,18 @@
   },
   "gyrocopter_die_03": {
    "frame": {
-    "x": 211,
-    "y": 2,
-    "w": 111,
-    "h": 116
+    "x": 126,
+    "y": 418,
+    "w": 118,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
-    "y": 118,
-    "w": 111,
-    "h": 116
+    "x": 106,
+    "y": 126,
+    "w": 118,
+    "h": 93
    },
    "sourceSize": {
     "w": 291,
@@ -1274,18 +1418,18 @@
   },
   "gyrocopter_die_03_team": {
    "frame": {
-    "x": 298,
-    "y": 242,
-    "w": 67,
-    "h": 85
+    "x": 682,
+    "y": 790,
+    "w": 80,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
-    "y": 128,
-    "w": 67,
-    "h": 85
+    "x": 110,
+    "y": 123,
+    "w": 80,
+    "h": 76
    },
    "sourceSize": {
     "w": 291,
@@ -1298,18 +1442,18 @@
   },
   "gyrocopter_die_04": {
    "frame": {
-    "x": 298,
-    "y": 122,
-    "w": 96,
-    "h": 116
+    "x": 482,
+    "y": 538,
+    "w": 91,
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
-    "y": 130,
-    "w": 96,
-    "h": 116
+    "x": 114,
+    "y": 116,
+    "w": 91,
+    "h": 109
    },
    "sourceSize": {
     "w": 291,
@@ -1322,18 +1466,18 @@
   },
   "gyrocopter_die_04_team": {
    "frame": {
-    "x": 1433,
-    "y": 105,
-    "w": 54,
-    "h": 97
+    "x": 592,
+    "y": 718,
+    "w": 67,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 128,
-    "y": 126,
-    "w": 54,
-    "h": 97
+    "x": 120,
+    "y": 112,
+    "w": 67,
+    "h": 90
    },
    "sourceSize": {
     "w": 291,
@@ -1346,18 +1490,18 @@
   },
   "gyrocopter_die_05": {
    "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 94,
-    "h": 124
+    "x": 380,
+    "y": 326,
+    "w": 87,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
-    "y": 133,
-    "w": 94,
-    "h": 124
+    "x": 116,
+    "y": 101,
+    "w": 87,
+    "h": 119
    },
    "sourceSize": {
     "w": 291,
@@ -1370,18 +1514,18 @@
   },
   "gyrocopter_die_05_team": {
    "frame": {
-    "x": 1017,
-    "y": 112,
-    "w": 49,
-    "h": 104
+    "x": 2,
+    "y": 687,
+    "w": 64,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 129,
-    "y": 129,
-    "w": 49,
-    "h": 104
+    "x": 122,
+    "y": 98,
+    "w": 64,
+    "h": 99
    },
    "sourceSize": {
     "w": 291,
@@ -1394,18 +1538,18 @@
   },
   "gyrocopter_die_06": {
    "frame": {
-    "x": 326,
+    "x": 648,
     "y": 2,
-    "w": 132,
-    "h": 112
+    "w": 110,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
-    "y": 136,
-    "w": 132,
-    "h": 112
+    "x": 117,
+    "y": 93,
+    "w": 110,
+    "h": 119
    },
    "sourceSize": {
     "w": 291,
@@ -1418,18 +1562,18 @@
   },
   "gyrocopter_die_06_team": {
    "frame": {
-    "x": 1491,
-    "y": 100,
-    "w": 50,
-    "h": 94
+    "x": 703,
+    "y": 436,
+    "w": 63,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 132,
-    "w": 50,
-    "h": 94
+    "x": 123,
+    "y": 101,
+    "w": 63,
+    "h": 89
    },
    "sourceSize": {
     "w": 291,
@@ -1442,18 +1586,18 @@
   },
   "gyrocopter_die_07": {
    "frame": {
-    "x": 100,
+    "x": 266,
     "y": 2,
-    "w": 107,
-    "h": 120
+    "w": 126,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 116,
-    "y": 135,
-    "w": 107,
-    "h": 120
+    "y": 104,
+    "w": 126,
+    "h": 113
    },
    "sourceSize": {
     "w": 291,
@@ -1466,114 +1610,18 @@
   },
   "gyrocopter_die_07_team": {
    "frame": {
-    "x": 648,
-    "y": 229,
-    "w": 49,
-    "h": 101
+    "x": 369,
+    "y": 652,
+    "w": 65,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 130,
-    "y": 131,
-    "w": 49,
-    "h": 101
-   },
-   "sourceSize": {
-    "w": 291,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter_die_08": {
-   "frame": {
-    "x": 157,
-    "y": 126,
-    "w": 137,
-    "h": 118
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 116,
-    "y": 136,
-    "w": 137,
-    "h": 118
-   },
-   "sourceSize": {
-    "w": 291,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter_die_08_team": {
-   "frame": {
-    "x": 1432,
-    "y": 2,
-    "w": 48,
-    "h": 99
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 131,
-    "y": 132,
-    "w": 48,
-    "h": 99
-   },
-   "sourceSize": {
-    "w": 291,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter_die_09": {
-   "frame": {
-    "x": 2,
-    "y": 130,
-    "w": 151,
-    "h": 121
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 116,
-    "y": 134,
-    "w": 151,
-    "h": 121
-   },
-   "sourceSize": {
-    "w": 291,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter_die_09_team": {
-   "frame": {
-    "x": 701,
-    "y": 229,
-    "w": 49,
-    "h": 101
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 130,
-    "y": 131,
-    "w": 49,
-    "h": 101
+    "x": 122,
+    "y": 100,
+    "w": 65,
+    "h": 94
    },
    "sourceSize": {
     "w": 291,
@@ -1590,12 +1638,20 @@
    "gyrocopter_idle_00",
    "gyrocopter_idle_01",
    "gyrocopter_idle_02",
+   "gyrocopter_idle_03",
+   "gyrocopter_idle_04",
+   "gyrocopter_idle_05",
+   "gyrocopter_idle_06",
    "gyrocopter_idle_03"
   ],
   "idle_team": [
    "gyrocopter_idle_00_team",
    "gyrocopter_idle_01_team",
    "gyrocopter_idle_02_team",
+   "gyrocopter_idle_03_team",
+   "gyrocopter_idle_04_team",
+   "gyrocopter_idle_05_team",
+   "gyrocopter_idle_06_team",
    "gyrocopter_idle_03_team"
   ],
   "walk": [
@@ -1654,11 +1710,13 @@
    "gyrocopter_die_02",
    "gyrocopter_die_03",
    "gyrocopter_die_04",
+   "gyrocopter_die_04",
    "gyrocopter_die_05",
    "gyrocopter_die_06",
    "gyrocopter_die_07",
-   "gyrocopter_die_08",
-   "gyrocopter_die_09"
+   "gyrocopter_die_07",
+   "gyrocopter_die_07",
+   "gyrocopter_die_07"
   ],
   "die_team": [
    "gyrocopter_die_00_team",
@@ -1666,11 +1724,13 @@
    "gyrocopter_die_02_team",
    "gyrocopter_die_03_team",
    "gyrocopter_die_04_team",
+   "gyrocopter_die_04_team",
    "gyrocopter_die_05_team",
    "gyrocopter_die_06_team",
    "gyrocopter_die_07_team",
-   "gyrocopter_die_08_team",
-   "gyrocopter_die_09_team"
+   "gyrocopter_die_07_team",
+   "gyrocopter_die_07_team",
+   "gyrocopter_die_07_team"
   ]
  },
  "meta": {
@@ -1679,15 +1739,15 @@
   "image": "gyrocopter.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2048,
-   "h": 332
+   "w": 768,
+   "h": 904
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.gyrocopter",
    "name": "Gyrocopter",
    "heightLu": 66,
-   "widthLu": 90.7,
+   "widthLu": 91.1,
    "pxPerLu": 1.23,
    "feetPx": [
     164.0,
@@ -1708,38 +1768,60 @@
    "gait": "fly",
    "clips": {
     "idle": {
-     "frames": 4,
+     "frames": 7,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      3,
+      4,
+      5,
+      6,
       3
      ],
      "durationsMs": [
-      100,
-      100,
-      100,
-      100
+      120,
+      95,
+      130,
+      105,
+      115,
+      90,
+      140,
+      95
      ],
-     "durationMs": 400,
+     "durationMs": 890,
+     "timing": "idle.flyer_rotor",
+     "tempo": 1.0,
      "anchorsLu": {
       "muzzle": [
        [
-        32.4,
-        9.1
+        32.1,
+        8.5
        ],
        [
-        32.0,
-        10.1
+        31.9,
+        9.3
        ],
        [
-        31.6,
-        7.3
+        31.7,
+        9.7
        ],
        [
-        32.0,
-        6.3
+        31.9,
+        8.9
+       ],
+       [
+        32.1,
+        8.5
+       ],
+       [
+        31.9,
+        9.3
+       ],
+       [
+        31.7,
+        9.7
        ]
       ]
      }
@@ -1888,30 +1970,32 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      44,
+      73,
+      58,
+      58,
+      68
      ],
-     "durationMs": 310,
+     "durationMs": 301,
+     "timing": "hit.medium",
+     "tempo": 0.967,
      "anchorsLu": {
       "muzzle": [
        [
-        33.8,
-        8.7
+        34.4,
+        8.4
        ],
        [
         32.2,
         10.1
        ],
        [
-        31.1,
-        9.6
+        32.0,
+        9.2
        ],
        [
-        31.6,
-        6.4
+        31.9,
+        6.3
        ],
        [
         32.0,
@@ -1921,7 +2005,7 @@
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -1929,88 +2013,91 @@
       2,
       3,
       4,
+      4,
       5,
       6,
       7,
-      8,
-      9
+      7,
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      39,
+      51,
+      158,
+      172,
+      143,
+      115,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 695,
+     "durationMs": 1378,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 20.0,
+     "groundAtMs": 678,
+     "fallFromStep": 2,
+     "fallFromMs": 90,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 678,
        "offsetLu": [
-        0,
-        23.8
+        10.0,
+        9.2
        ],
-       "scale": 1.134
+       "scale": 1.139
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 858,
        "offsetLu": [
-        0,
-        36.3
+        10.0,
+        19.8
        ],
        "loops": 2,
-       "scale": 1.065
+       "scale": 1.067
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1378,
      "anchorsLu": {
       "muzzle": [
        [
-        26.7,
-        5.8
+        29.3,
+        5.7
        ],
        [
-        23.3,
+        32.8,
+        11.9
+       ],
+       [
+        23.6,
+        -0.8
+       ],
+       [
+        19.0,
+        -4.0
+       ],
+       [
+        10.4,
+        -9.3
+       ],
+       [
+        9.6,
+        -6.0
+       ],
+       [
+        8.6,
         1.0
        ],
        [
-        14.1,
-        -10.3
-       ],
-       [
-        9.7,
-        -16.9
-       ],
-       [
-        -0.3,
-        -26.8
-       ],
-       [
-        -2.0,
-        -35.4
-       ],
-       [
-        -3.3,
-        -28.5
-       ],
-       [
-        -3.0,
-        -33.9
-       ],
-       [
-        -3.5,
-        -33.4
-       ],
-       [
-        -2.5,
-        -34.3
+        9.2,
+        -3.1
        ]
       ]
      }

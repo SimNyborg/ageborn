@@ -2,8 +2,8 @@
  * The HUD bottom tray (DESIGN A9.2; docs/ui-plan.md 4.7, 6.5). Actions along the bottom, under the
  * thumbs, left to right:
  *
- * 1. **Left cluster** (100 px on phones): the gold counter with its income under it; a tap opens the
- *    War Council on the Economy track (A18.5.4). On a notched iPhone the gold starts clear of the
+ * 1. **Left cluster** (100 px on phones): the gold counter with its income under it, a readout (item 61:
+ *    the War Council button is the one way into research, A18.5). On a notched iPhone the gold starts clear of the
  *    housing. Under it, side by side, the round War Council button (`Council.tsx`, A18.5.7) and the round
  *    **Evolve** button with its XP ring (moved from the top bar to the left thumb, UA-05). Evolve
  *    glows when ready and breathes only when it is the one pulse (U11); after your evolve it stays dark
@@ -43,9 +43,10 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MOTION_DUR, MOTION_TRANSFORM } from '@/core/motion';
 import type { HudCtx } from './context';
-import { counterClasses, isLegendaryUnit, takesCounterFloor, unitClass } from '@/core/cardClass';
+import { isLegendaryUnit, unitClass } from '@/core/cardClass';
 import { ClassIcon, CLASS_NAME_KEY } from '../components/ClassIcon';
 import { unitKeywords } from '../components/keyword';
+import { detailCounterClasses } from '../screens/model/cards';
 import { KeywordInline } from '../components/KeywordChip';
 import { animate, ease, reducedMotion, scaleOf } from '../components/motion';
 import { haptic } from '../components/haptics';
@@ -62,7 +63,6 @@ import {
   cardTarget,
   evolveIntent,
   fortSlotView,
-  goldIntent,
   heldByEvents,
   lastStandIntent,
   lastStandVisible,
@@ -74,9 +74,11 @@ import { FortButton } from './FortButton';
 import { LeadBar, LeadPad, LeadPip } from './Lead';
 import { PowerDock } from './PowerButton';
 import { rimLabelAvail, useFitLabel } from './fit';
+import { frameV2Enabled } from './frameSwitch';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
+import { CardPips } from './TurretPath';
 import { usePortrait } from './usePortrait';
 
 /**
@@ -150,22 +152,16 @@ function popCard(el: Element | null, peak: number = MOTION_TRANSFORM.lift): void
 }
 
 /**
- * The gold counter: the gold on one line, the income under it (a tap opens Economy research). The army counter is a
+ * The gold counter: the gold on one line, the income under it; a readout, never a button (item 61). The army counter is a
  * badge on the stance (`Stance.tsx`; DESIGN A9.2 item 3, A16.1), so the gold row has room for four digits on every
  * phone and, on a notched iPhone, starts clear of the sensor housing (hud.css, `--hud-notch`).
  */
 function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; bump: boolean; floats: Float[] }) {
   const { c } = p;
   const { m, t } = c;
+  // A readout in every match (item 61): the War Council button is the one way into research (A18.5).
   return (
-    <button
-      ref={p.goldRef}
-      class={cls('hud-gold', p.bump && 'is-bump', c.denied('gold') && 'is-denied')}
-      data-testid="hud-gold"
-      aria-label={t('hud.goldLabel', { n: m.me.gold })}
-      disabled={c.readOnly}
-      onClick={() => c.act(goldIntent(m))}
-    >
+    <div ref={p.goldRef} class={cls('hud-gold', p.bump && 'is-bump', c.denied('gold') && 'is-denied')} data-testid="hud-gold" role="group" aria-label={t('hud.goldText', { n: m.me.gold })}>
       <span class="hud-gold-main">
         <CoinIcon size={c.compact ? 16 : 22} />
         <span class="hud-gold-value" data-testid="hud-gold-value">
@@ -180,16 +176,19 @@ function GoldCounter(p: { c: HudCtx; goldRef: (el: HTMLElement | null) => void; 
             {f.text}
           </span>
         ))}
-    </button>
+    </div>
   );
 }
 
-/** What a card is (hover on desktop, a long-press on touch): class and counters as class icons. */
+/**
+ * What a card is (hover on desktop, a long-press on touch): class and counters as class icons. The rows are the card
+ * detail's (R2F UI S2-4): a class its signature's Strong or Weak line contradicts is left out, so the tip in battle and
+ * the card detail never give opposite advice (live cards have no signature and keep their rows).
+ */
 function CardInfo(p: { c: HudCtx; def: UnitDef; queued: number; pinned: boolean; onCancel: () => void }) {
   const { c, def } = p;
-  const units = c.config.content.units;
   const klass = unitClass(def);
-  const { strong, weak } = counterClasses(def.strongVs, def.weakVs, units, klass, takesCounterFloor(def));
+  const { strong, weak } = detailCounterClasses(c.config.content, def, c.t);
   const row = (key: 'hud.info.strongVs' | 'hud.info.weakVs', list: typeof strong, tone: string) =>
     list.length > 0 ? (
       <div class={cls('hud-card-info-vs', tone)} data-testid={tone === 'is-good' ? 'hud-info-strong' : 'hud-info-weak'}>
@@ -386,7 +385,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   };
   const train = (el: HTMLElement): void => {
     const now = latest.current;
-    const i = trainIntent(now.m, card.slot, now.side, now.config.content.economy.queueMax);
+    const i = trainIntent(now.m, card.slot, now.side, now.m.me.queueMax ?? now.config.content.economy.queueMax);
     now.act(i);
     if (i.k === 'command') {
       if (!quiet) setQuiet(true);
@@ -422,6 +421,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           card.beatsHeavy && 'is-counter',
         )}
         data-testid={`hud-card-${card.slot}`}
+        data-tile=""
         data-state={card.state}
         data-counter={card.beatsHeavy ? 'heavy' : undefined}
         aria-label={card.beatsHeavy ? `${t('hud.cardLabel', { name, cost: card.cost })}. ${t('hud.beatsHeavyLabel', { name })}` : t('hud.cardLabel', { name, cost: card.cost })}
@@ -481,6 +481,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         <span class="hud-card-art" ref={artEl}>
           {url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}
         </span>
+        <CardPips c={c} card={card} cls={t(CLASS_NAME_KEY[klass])} />
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
         <span
@@ -533,8 +534,13 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
             <circle cx="20" cy="20" r="17" pathLength="100" />
           </svg>
         ) : null}
-        {c.keys ? <kbd class="hud-key">{card.slot + 1}</kbd> : null}
       </button>
+      {/* Outside the card's clipped box, so it can rest on the corner (R5 review R13); the card's label names the card. */}
+      {c.keys ? (
+        <kbd class="hud-key" aria-hidden="true" data-badge="key">
+          {card.slot + 1}
+        </kbd>
+      ) : null}
       {card.queued > 0 ? (
         // On the card's top-left corner, above it: never over the name, the cost or the wait (item 55, T-U8).
         <span key={`q${card.queued}`} class="hud-card-queue" data-testid={`hud-card-${card.slot}-queued`} aria-label={t('hud.queued', { n: card.queued })}>
@@ -580,17 +586,6 @@ function EmptySlot(p: { c: HudCtx; slot: number }) {
   return (
     <div class="hud-card-slot">
       <div class="hud-card is-empty" data-testid={`hud-card-${p.slot}-empty`} aria-hidden="true" />
-    </div>
-  );
-}
-
-/** The one padlock slot for a card the match unlocks later (match 1's scripted tray). */
-function LockedSlot(p: { c: HudCtx }) {
-  return (
-    <div class="hud-card-slot">
-      <div class="hud-card is-locked" data-testid="hud-card-locked" aria-label={p.c.t('hud.lockedSlot')}>
-        <span class="hud-card-lock" />
-      </div>
     </div>
   );
 }
@@ -675,14 +670,6 @@ function LastStandButton(p: { c: HudCtx }) {
   );
 }
 
-/** True while the match still has a scripted card unlock for this side ahead (match 1). */
-export function hasPendingUnlock(c: HudCtx): boolean {
-  const script = c.config.training?.script;
-  if (!script) return false;
-  const tick = Math.floor(c.m.clockMs / 50);
-  return script.some((e) => e.side === c.side && e.unlockSlot !== undefined && e.tick > tick);
-}
-
 /** The War Council button's state, owned by `Hud.tsx` (the sheet lives there). */
 export interface TrayCouncil {
   v: CouncilView;
@@ -734,8 +721,8 @@ export function Tray(p: {
   const age = ages[c.m.me.ageIndex] ?? 'stone';
   const fmt = c.config.content.formats[c.config.format];
   const finalAge = !fmt || c.m.me.ageIndex >= fmt.ages.length - 1;
-  // The scripted first match shows only its cards (and a padlock for the one to come); every other
-  // match shows all seven loadout slots, empty ones as quiet sockets.
+  // The scripted first match shows only its cards (a card granted later pops into the next slot, with no padlock
+  // well before it: item 61); every other match shows all seven loadout slots, empty ones as quiet sockets.
   const scripted = c.config.training?.script !== undefined;
   const cards = scripted ? c.m.me.cards.filter((card) => card.state !== 'empty' && card.card) : c.m.me.cards;
   // The Fort button joins the placement dock (A16.14.7); with it the tray uses the tighter 4.7 sizes.
@@ -744,13 +731,26 @@ export function Tray(p: {
   const [powerAiming, setPowerAiming] = useState(false);
   const lead = c.m.me.lead;
   const isLeading = lead?.led != null;
+  // The new framing (item 38, off): the HUD root carries the mark its rules in hud.css hang on. Set before the HUD
+  // measures itself for the camera; an attribute Hud.tsx does not render, so its updates never clear it.
+  const el = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (frameV2Enabled()) el.current?.closest<HTMLElement>('.hud')?.setAttribute('data-frame', '2');
+  }, []);
   const fortCol = hasFort ? (
     <div class="hud-fort-col">
       <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
     </div>
   ) : null;
   return (
-    <div class={`hud-tray${hasFort ? ' has-fort' : ''}`} data-testid="hud-tray" ref={p.trayRef}>
+    <div
+      class={`hud-tray${hasFort ? ' has-fort' : ''}`}
+      data-testid="hud-tray"
+      ref={(x) => {
+        el.current = x;
+        p.trayRef?.(x);
+      }}
+    >
       <div class="hud-cluster">
         <GoldCounter c={c} goldRef={p.goldRef} bump={p.goldBump} floats={floats} />
         <div class={cls('hud-cluster-row', lead && 'hud-lead-swap', isLeading && 'is-leading')}>
@@ -771,7 +771,6 @@ export function Tray(p: {
               <Card c={c} card={card} floats={floats} onFloat={addFloat} />
             </div>
           ))}
-          {hasPendingUnlock(c) ? <LockedSlot c={c} /> : null}
         </div>
       </div>
       {lead ? (

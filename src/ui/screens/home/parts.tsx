@@ -2,11 +2,12 @@
  * The pieces of the Home screen (A9 #2). Each piece reads only the UI environment and the pure view
  * models, so a later illustrated village Home can reuse them as building pop-ups.
  */
+import { CONQUEST_FOLD_LIVE } from '@/content/conquestFold';
 import { arenaNameKey, capsuleKindNameKey, questNameKey } from '@/content/keys';
 import type { QuestReward } from '@/content/types';
 import type { OpponentSpec } from '@/contracts';
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Avatar, GeneralPortrait } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, Badge, CurrencyChip } from '../../components/Chips';
@@ -25,11 +26,9 @@ import {
   GearIcon,
   InfoIcon,
   LockIcon,
-  RefreshIcon,
   RoadIcon,
   ScrollIcon,
   SundialIcon,
-  SwordsIcon,
   TrophyIcon,
 } from '../../components/icons';
 import { pendingCrests, pendingNameKey, visibleTier } from '../../components/capsuleLook';
@@ -44,7 +43,6 @@ import { opponentName } from '../model/opponent';
 import {
   arenaOf,
   bankRules,
-  match2Next,
   pointerDue,
   pointerFlag,
   POINTER_KEYS,
@@ -58,7 +56,6 @@ import {
   type PointerEntry,
   type QuestView,
 } from '../model/progress';
-import { useMatchStarter } from '../shared/MatchStarter';
 import { RoadRewardView } from '../shared/RoadReward';
 import { QuestGlyph, WarChestArt } from '../progress/ProgressArt';
 
@@ -157,7 +154,7 @@ export function RewardIcon(p: { reward: QuestReward; size?: number }) {
   }
 }
 
-function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
+function QuestRow(p: { q: QuestView; rerollLeft: boolean; armed: boolean; onArm: (on: boolean) => void }) {
   const { t, locale, services, toasts, save } = useUi();
   const collect = useCollect();
   const rowRef = useRef<HTMLLIElement>(null);
@@ -219,16 +216,34 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
           {t('ui.quest.claim')}
         </Button>
       ) : typeof q.slot === 'number' && p.rerollLeft ? (
-        <IconButton
-          icon={<RefreshIcon size={22} />}
-          label={t('ui.quest.reroll')}
-          kind="secondary"
+        // Item 61 (finding 13): a word, not a bare arrow, and the spend pattern (rule 14): the first tap arms
+        // it in place and says what it costs ("Swap?" over "1 left today"), the second swaps. A text button
+        // (tertiary) until armed, so Claim stays the row's one emphasised action; its width never changes.
+        <Button
+          kind={p.armed ? 'secondary' : 'tertiary'}
+          size="m"
+          class={`home-quest__swap${p.armed ? ' is-armed' : ''}`}
           testid={`quest-reroll-${q.slot}`}
+          {...(p.armed ? {} : { label: t('ui.quest.reroll') })}
           onClick={() => {
+            if (!p.armed) {
+              p.onArm(true);
+              return;
+            }
+            p.onArm(false);
             const r = services.rerollQuest(q.slot as number);
             if (!r.ok) toasts.show(t('ui.error.generic'), { tone: 'bad' });
           }}
-        />
+        >
+          {p.armed ? (
+            <span class="home-quest__swap-ask" data-swap-armed="">
+              <b>{t('ui.quest.swapAsk')}</b>
+              <small>{t('ui.quest.swapLeft', { n: formatInt(1, locale) })}</small>
+            </span>
+          ) : (
+            t('ui.quest.swap')
+          )}
+        </Button>
       ) : (
         <span class="home-quest__spacer" />
       )}
@@ -236,23 +251,48 @@ function QuestRow(p: { q: QuestView; rerollLeft: boolean }) {
   );
 }
 
+/** How long an armed Swap waits for its second tap before it quietly disarms (item 61). */
+export const SWAP_ARM_MS = 4000;
+
 export function QuestsPanel() {
   const { save, content, t, toasts } = useUi();
   const qv = questViews(save.value, content);
+  // One Swap armed at a time; it disarms by itself after SWAP_ARM_MS, or on a tap anywhere else.
+  const [armed, setArmed] = useState<number | null>(null);
+  useEffect(() => {
+    if (armed === null) return;
+    const id = setTimeout(() => setArmed(null), SWAP_ARM_MS);
+    const doc = typeof document !== 'undefined' && typeof document.addEventListener === 'function' ? document : null;
+    const away = (e: Event) => {
+      const el = e.target as Element | null;
+      if (!el || typeof el.closest !== 'function' || !el.closest('.home-quest__swap.is-armed')) setArmed(null);
+    };
+    doc?.addEventListener('pointerdown', away, true);
+    return () => {
+      clearTimeout(id);
+      doc?.removeEventListener('pointerdown', away, true);
+    };
+  }, [armed]);
+  // The queue rule (A15.3) stays one tap away (owner 2026-10-07: no caption under the list): the panel's
+  // title is that tap (item 61: no separate "i"), with a small info mark so it reads as tappable.
+  const title = (
+    <button type="button" class="home-quests__title" data-testid="quest-info" aria-label={t('ui.quest.queueInfo')} onClick={(e) => toasts.show(t('ui.quest.queueLine'), { anchor: e.currentTarget })}>
+      <span>{t('ui.home.quests')}</span>
+      <InfoIcon size={18} />
+    </button>
+  );
   return (
-    <Panel
-      title={t('ui.home.quests')}
-      icon={<CalendarIcon size={24} />}
-      class="home-quests"
-      testid="home-quests"
-      labelledBy="home-quests-title"
-      // The queue rule (A15.3) is one tap away on the "i"; no caption under the list (owner request 2026-10-07).
-      actions={<IconButton kind="tertiary" icon={<InfoIcon size={22} />} label={t('ui.quest.queueInfo')} testid="quest-info" onClick={() => toasts.show(t('ui.quest.queueLine'))} />}
-    >
+    <Panel title={title} icon={<CalendarIcon size={24} />} class="home-quests" testid="home-quests" labelledBy="home-quests-title">
       {qv.daily.length === 0 && !qv.weekly ? <p class="ui-muted">{t('ui.quest.none')}</p> : null}
       <ul class="home-quests__list">
         {qv.daily.map((q) => (
-          <QuestRow key={String(q.slot)} q={q} rerollLeft={qv.rerollLeft} />
+          <QuestRow
+            key={String(q.slot)}
+            q={q}
+            rerollLeft={qv.rerollLeft}
+            armed={armed !== null && armed === q.slot}
+            onArm={(on) => setArmed(on && typeof q.slot === 'number' ? q.slot : null)}
+          />
         ))}
       </ul>
       <WarChestBar />
@@ -448,44 +488,6 @@ export function OpponentPreview(p: { opponent: OpponentSpec | null }) {
   );
 }
 
-/**
- * The big Battle button: Mode select, or, while onboarding match 2 is next, that match vs Pip
- * (owner feedback 2026-09-28: Home is the hub from right after the training match and capsule 1).
- */
-export function BattleButton() {
-  const { t, router, save, content } = useUi();
-  const starter = useMatchStarter();
-  const suggested = match2Next(save.value);
-  // Onboarding match 2 is always vs Pip (A8); the name comes from the content, not from meta.
-  const pip = suggested ? content.generals.list['pip' as keyof typeof content.generals.list] : undefined;
-  return (
-    <>
-    <button
-      type="button"
-      class={`home-battle${suggested ? ' is-suggested' : ''}`}
-      data-testid="battle-button"
-      data-autofocus=""
-      onClick={() => (suggested ? starter.start({ mode: 'tutorial', match: 2 }) : router.go({ id: 'modeSelect' }))}
-    >
-      <span class="home-battle__face">
-        <span class="home-battle__icon">
-          <SwordsIcon size={46} />
-        </span>
-        <span class="home-battle__text">{t('ui.home.battle')}</span>
-        <i class="home-battle__shine" aria-hidden="true" />
-      </span>
-    </button>
-    {pip ? (
-      <span class="home-battle__next" data-testid="battle-suggested">
-        {t('ui.home.suggested', { name: t(pip.nameKey) })}
-        <AiBadge size="sm" />
-      </span>
-    ) : null}
-    {starter.dialog}
-    </>
-  );
-}
-
 export function RoadBar() {
   const { save, content, t, locale, router } = useUi();
   const rp = roadProgress(save.value, content);
@@ -623,15 +625,20 @@ export function HomeNav() {
       lockKey: '',
       badge: rp.claimable,
     },
-    {
-      id: 'conquest',
-      route: { id: 'conquest' },
-      labelKey: 'ui.nav.conquest',
-      icon: <CastleIcon size={34} />,
-      locked: !u.conquest,
-      lockKey: 'ui.lock.arena',
-      lockParams: { n: u.conquestArena },
-    },
+    // Item 55 design-8: Conquest folds into the War Path (A18.7.10); its entry leaves with the switch on.
+    ...(CONQUEST_FOLD_LIVE
+      ? []
+      : [
+          {
+            id: 'conquest',
+            route: { id: 'conquest' },
+            labelKey: 'ui.nav.conquest',
+            icon: <CastleIcon size={34} />,
+            locked: !u.conquest,
+            lockKey: 'ui.lock.arena',
+            lockParams: { n: u.conquestArena },
+          } satisfies NavItem,
+        ]),
   ];
   // One pointer at a time, in this order, on an open entry the player has not opened yet.
   const pointer = items.find((it) => it.pointer && !it.locked && pointerDue(s, it.pointer))?.pointer ?? null;

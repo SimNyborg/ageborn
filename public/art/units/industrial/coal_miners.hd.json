@@ -2,9 +2,9 @@
  "frames": {
   "coal_miners_idle_00": {
    "frame": {
-    "x": 1105,
-    "y": 182,
-    "w": 97,
+    "x": 931,
+    "y": 183,
+    "w": 98,
     "h": 176
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 213,
     "y": 240,
-    "w": 97,
+    "w": 98,
     "h": 176
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "coal_miners_idle_00_team": {
    "frame": {
-    "x": 2079,
-    "y": 160,
-    "w": 78,
+    "x": 1899,
+    "y": 479,
+    "w": 79,
     "h": 152
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 215,
     "y": 232,
-    "w": 78,
+    "w": 79,
     "h": 152
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "coal_miners_idle_01": {
    "frame": {
-    "x": 2,
-    "y": 500,
-    "w": 99,
-    "h": 178
+    "x": 479,
+    "y": 2,
+    "w": 98,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 237,
-    "w": 99,
-    "h": 178
+    "x": 213,
+    "y": 233,
+    "w": 98,
+    "h": 181
    },
    "sourceSize": {
     "w": 506,
@@ -74,18 +74,18 @@
   },
   "coal_miners_idle_01_team": {
    "frame": {
-    "x": 1436,
-    "y": 526,
-    "w": 89,
-    "h": 152
+    "x": 1733,
+    "y": 493,
+    "w": 78,
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 230,
-    "w": 89,
-    "h": 152
+    "x": 215,
+    "y": 225,
+    "w": 78,
+    "h": 156
    },
    "sourceSize": {
     "w": 506,
@@ -98,18 +98,18 @@
   },
   "coal_miners_idle_02": {
    "frame": {
-    "x": 686,
-    "y": 2,
-    "w": 101,
-    "h": 183
+    "x": 297,
+    "y": 405,
+    "w": 93,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
-    "y": 231,
-    "w": 101,
-    "h": 183
+    "x": 214,
+    "y": 226,
+    "w": 93,
+    "h": 186
    },
    "sourceSize": {
     "w": 506,
@@ -122,18 +122,18 @@
   },
   "coal_miners_idle_02_team": {
    "frame": {
-    "x": 1817,
-    "y": 164,
-    "w": 83,
-    "h": 157
+    "x": 878,
+    "y": 546,
+    "w": 75,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 223,
-    "w": 83,
-    "h": 157
+    "x": 216,
+    "y": 218,
+    "w": 75,
+    "h": 160
    },
    "sourceSize": {
     "w": 506,
@@ -146,18 +146,18 @@
   },
   "coal_miners_idle_03": {
    "frame": {
-    "x": 527,
-    "y": 197,
+    "x": 631,
+    "y": 371,
     "w": 99,
-    "h": 185
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 215,
-    "y": 227,
+    "y": 234,
     "w": 99,
-    "h": 185
+    "h": 180
    },
    "sourceSize": {
     "w": 506,
@@ -170,18 +170,18 @@
   },
   "coal_miners_idle_03_team": {
    "frame": {
-    "x": 1660,
-    "y": 340,
+    "x": 1815,
+    "y": 484,
     "w": 80,
-    "h": 160
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 219,
+    "x": 217,
+    "y": 227,
     "w": 80,
-    "h": 160
+    "h": 154
    },
    "sourceSize": {
     "w": 506,
@@ -194,18 +194,18 @@
   },
   "coal_miners_idle_04": {
    "frame": {
-    "x": 583,
-    "y": 2,
-    "w": 99,
-    "h": 185
+    "x": 199,
+    "y": 215,
+    "w": 100,
+    "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 229,
-    "w": 99,
-    "h": 185
+    "x": 216,
+    "y": 227,
+    "w": 100,
+    "h": 186
    },
    "sourceSize": {
     "w": 506,
@@ -218,18 +218,18 @@
   },
   "coal_miners_idle_04_team": {
    "frame": {
-    "x": 1891,
-    "y": 2,
-    "w": 78,
-    "h": 157
+    "x": 1600,
+    "y": 171,
+    "w": 81,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 222,
-    "w": 78,
-    "h": 157
+    "x": 219,
+    "y": 220,
+    "w": 81,
+    "h": 158
    },
    "sourceSize": {
     "w": 506,
@@ -242,18 +242,18 @@
   },
   "coal_miners_idle_05": {
    "frame": {
-    "x": 905,
+    "x": 930,
     "y": 2,
-    "w": 95,
-    "h": 179
+    "w": 102,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 236,
-    "w": 95,
-    "h": 179
+    "x": 214,
+    "y": 238,
+    "w": 102,
+    "h": 177
    },
    "sourceSize": {
     "w": 506,
@@ -266,18 +266,18 @@
   },
   "coal_miners_idle_05_team": {
    "frame": {
-    "x": 2065,
+    "x": 2061,
     "y": 2,
-    "w": 77,
-    "h": 154
+    "w": 80,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
-    "y": 228,
-    "w": 77,
-    "h": 154
+    "x": 217,
+    "y": 230,
+    "w": 80,
+    "h": 152
    },
    "sourceSize": {
     "w": 506,
@@ -290,8 +290,8 @@
   },
   "coal_miners_walk_00": {
    "frame": {
-    "x": 1306,
-    "y": 2,
+    "x": 1152,
+    "y": 536,
     "w": 117,
     "h": 170
    },
@@ -314,8 +314,8 @@
   },
   "coal_miners_walk_00_team": {
    "frame": {
-    "x": 2024,
-    "y": 483,
+    "x": 1951,
+    "y": 158,
     "w": 89,
     "h": 152
    },
@@ -338,8 +338,8 @@
   },
   "coal_miners_walk_01": {
    "frame": {
-    "x": 1588,
-    "y": 172,
+    "x": 1000,
+    "y": 542,
     "w": 117,
     "h": 164
    },
@@ -362,8 +362,8 @@
   },
   "coal_miners_walk_01_team": {
    "frame": {
-    "x": 2128,
-    "y": 316,
+    "x": 2145,
+    "y": 2,
     "w": 85,
     "h": 150
    },
@@ -386,8 +386,8 @@
   },
   "coal_miners_walk_02": {
    "frame": {
-    "x": 984,
-    "y": 185,
+    "x": 809,
+    "y": 2,
     "w": 117,
     "h": 177
    },
@@ -410,8 +410,8 @@
   },
   "coal_miners_walk_02_team": {
    "frame": {
-    "x": 1800,
-    "y": 2,
+    "x": 1551,
+    "y": 334,
     "w": 87,
     "h": 158
    },
@@ -434,8 +434,8 @@
   },
   "coal_miners_walk_03": {
    "frame": {
-    "x": 867,
-    "y": 186,
+    "x": 692,
+    "y": 2,
     "w": 113,
     "h": 179
    },
@@ -458,8 +458,8 @@
   },
   "coal_miners_walk_03_team": {
    "frame": {
-    "x": 1709,
-    "y": 2,
+    "x": 1460,
+    "y": 345,
     "w": 87,
     "h": 159
    },
@@ -482,8 +482,8 @@
   },
   "coal_miners_walk_04": {
    "frame": {
-    "x": 1534,
-    "y": 342,
+    "x": 1488,
+    "y": 2,
     "w": 122,
     "h": 165
    },
@@ -506,8 +506,8 @@
   },
   "coal_miners_walk_04_team": {
    "frame": {
-    "x": 1904,
-    "y": 163,
+    "x": 1685,
+    "y": 164,
     "w": 89,
     "h": 156
    },
@@ -530,8 +530,8 @@
   },
   "coal_miners_walk_05": {
    "frame": {
-    "x": 1828,
-    "y": 325,
+    "x": 1642,
+    "y": 333,
     "w": 122,
     "h": 156
    },
@@ -554,7 +554,7 @@
   },
   "coal_miners_walk_05_team": {
    "frame": {
-    "x": 2239,
+    "x": 2234,
     "y": 2,
     "w": 86,
     "h": 148
@@ -578,8 +578,8 @@
   },
   "coal_miners_walk_06": {
    "frame": {
-    "x": 1386,
-    "y": 176,
+    "x": 1332,
+    "y": 351,
     "w": 124,
     "h": 168
    },
@@ -602,8 +602,8 @@
   },
   "coal_miners_walk_06_team": {
    "frame": {
-    "x": 2117,
-    "y": 477,
+    "x": 631,
+    "y": 555,
     "w": 87,
     "h": 151
    },
@@ -626,8 +626,8 @@
   },
   "coal_miners_walk_07": {
    "frame": {
-    "x": 1004,
-    "y": 2,
+    "x": 878,
+    "y": 366,
     "w": 118,
     "h": 176
    },
@@ -650,8 +650,8 @@
   },
   "coal_miners_walk_07_team": {
    "frame": {
-    "x": 2035,
-    "y": 321,
+    "x": 1968,
+    "y": 2,
     "w": 89,
     "h": 152
    },
@@ -674,8 +674,8 @@
   },
   "coal_miners_attack_00": {
    "frame": {
-    "x": 752,
-    "y": 189,
+    "x": 516,
+    "y": 374,
     "w": 111,
     "h": 180
    },
@@ -698,8 +698,8 @@
   },
   "coal_miners_attack_00_team": {
    "frame": {
-    "x": 1943,
-    "y": 485,
+    "x": 1768,
+    "y": 324,
     "w": 77,
     "h": 156
    },
@@ -722,8 +722,8 @@
   },
   "coal_miners_attack_01": {
    "frame": {
-    "x": 630,
-    "y": 191,
+    "x": 394,
+    "y": 404,
     "w": 118,
     "h": 183
    },
@@ -746,8 +746,8 @@
   },
   "coal_miners_attack_01_team": {
    "frame": {
-    "x": 1707,
-    "y": 504,
+    "x": 1444,
+    "y": 523,
     "w": 75,
     "h": 160
    },
@@ -770,8 +770,8 @@
   },
   "coal_miners_attack_02": {
    "frame": {
-    "x": 291,
-    "y": 458,
+    "x": 197,
+    "y": 2,
     "w": 134,
     "h": 209
    },
@@ -794,8 +794,8 @@
   },
   "coal_miners_attack_02_team": {
    "frame": {
-    "x": 1623,
-    "y": 511,
+    "x": 1360,
+    "y": 523,
     "w": 80,
     "h": 161
    },
@@ -818,8 +818,8 @@
   },
   "coal_miners_attack_03": {
    "frame": {
-    "x": 369,
-    "y": 211,
+    "x": 2,
+    "y": 500,
     "w": 154,
     "h": 201
    },
@@ -842,8 +842,8 @@
   },
   "coal_miners_attack_03_team": {
    "frame": {
-    "x": 1242,
-    "y": 353,
+    "x": 1273,
+    "y": 536,
     "w": 83,
     "h": 170
    },
@@ -890,7 +890,7 @@
   },
   "coal_miners_attack_04_team": {
    "frame": {
-    "x": 1427,
+    "x": 1401,
     "y": 2,
     "w": 83,
     "h": 167
@@ -938,7 +938,7 @@
   },
   "coal_miners_attack_05_team": {
    "frame": {
-    "x": 1973,
+    "x": 1698,
     "y": 2,
     "w": 88,
     "h": 156
@@ -962,8 +962,8 @@
   },
   "coal_miners_attack_06": {
    "frame": {
-    "x": 1329,
-    "y": 353,
+    "x": 1153,
+    "y": 178,
     "w": 201,
     "h": 169
    },
@@ -986,8 +986,8 @@
   },
   "coal_miners_attack_06_team": {
    "frame": {
-    "x": 2329,
-    "y": 2,
+    "x": 2439,
+    "y": 451,
     "w": 111,
     "h": 136
    },
@@ -1010,7 +1010,7 @@
   },
   "coal_miners_attack_07": {
    "frame": {
-    "x": 1126,
+    "x": 1036,
     "y": 2,
     "w": 176,
     "h": 172
@@ -1034,8 +1034,8 @@
   },
   "coal_miners_attack_07_team": {
    "frame": {
-    "x": 1137,
-    "y": 538,
+    "x": 2444,
+    "y": 2,
     "w": 106,
     "h": 139
    },
@@ -1058,8 +1058,8 @@
   },
   "coal_miners_attack_08": {
    "frame": {
-    "x": 1206,
-    "y": 178,
+    "x": 1152,
+    "y": 361,
     "w": 176,
     "h": 171
    },
@@ -1082,8 +1082,8 @@
   },
   "coal_miners_attack_08_team": {
    "frame": {
-    "x": 2161,
-    "y": 157,
+    "x": 516,
+    "y": 558,
     "w": 91,
     "h": 148
    },
@@ -1106,8 +1106,8 @@
   },
   "coal_miners_attack_09": {
    "frame": {
-    "x": 791,
-    "y": 2,
+    "x": 544,
+    "y": 187,
     "w": 110,
     "h": 180
    },
@@ -1130,8 +1130,8 @@
   },
   "coal_miners_attack_09_team": {
    "frame": {
-    "x": 1744,
-    "y": 327,
+    "x": 1614,
+    "y": 2,
     "w": 80,
     "h": 158
    },
@@ -1154,8 +1154,8 @@
   },
   "coal_miners_attack_10": {
    "frame": {
-    "x": 758,
-    "y": 373,
+    "x": 581,
+    "y": 2,
     "w": 107,
     "h": 180
    },
@@ -1178,8 +1178,8 @@
   },
   "coal_miners_attack_10_team": {
    "frame": {
-    "x": 1954,
-    "y": 323,
+    "x": 1778,
+    "y": 162,
     "w": 77,
     "h": 156
    },
@@ -1202,18 +1202,18 @@
   },
   "coal_miners_hit_00": {
    "frame": {
-    "x": 869,
+    "x": 734,
     "y": 369,
-    "w": 142,
-    "h": 177
+    "w": 140,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
-    "y": 237,
-    "w": 142,
-    "h": 177
+    "x": 158,
+    "y": 241,
+    "w": 140,
+    "h": 178
    },
    "sourceSize": {
     "w": 506,
@@ -1226,18 +1226,18 @@
   },
   "coal_miners_hit_00_team": {
    "frame": {
-    "x": 1329,
-    "y": 526,
-    "w": 103,
-    "h": 152
+    "x": 1982,
+    "y": 479,
+    "w": 116,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 235,
-    "w": 103,
-    "h": 152
+    "x": 165,
+    "y": 241,
+    "w": 116,
+    "h": 151
    },
    "sourceSize": {
     "w": 506,
@@ -1250,18 +1250,18 @@
   },
   "coal_miners_hit_01": {
    "frame": {
-    "x": 326,
-    "y": 2,
-    "w": 127,
-    "h": 205
+    "x": 160,
+    "y": 500,
+    "w": 133,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 166,
-    "y": 207,
-    "w": 127,
-    "h": 205
+    "x": 160,
+    "y": 231,
+    "w": 133,
+    "h": 189
    },
    "sourceSize": {
     "w": 506,
@@ -1274,18 +1274,18 @@
   },
   "coal_miners_hit_01_team": {
    "frame": {
-    "x": 1137,
-    "y": 362,
-    "w": 101,
-    "h": 172
+    "x": 1612,
+    "y": 496,
+    "w": 117,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
-    "y": 207,
-    "w": 101,
-    "h": 172
+    "x": 163,
+    "y": 233,
+    "w": 117,
+    "h": 157
    },
    "sourceSize": {
     "w": 506,
@@ -1298,18 +1298,18 @@
   },
   "coal_miners_hit_02": {
    "frame": {
-    "x": 457,
-    "y": 2,
-    "w": 122,
-    "h": 191
+    "x": 303,
+    "y": 215,
+    "w": 118,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 181,
-    "y": 223,
-    "w": 122,
-    "h": 191
+    "x": 183,
+    "y": 231,
+    "w": 118,
+    "h": 185
    },
    "sourceSize": {
     "w": 506,
@@ -1322,18 +1322,18 @@
   },
   "coal_miners_hit_02_team": {
    "frame": {
-    "x": 1534,
-    "y": 511,
+    "x": 1523,
+    "y": 508,
     "w": 85,
-    "h": 162
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 201,
-    "y": 218,
+    "y": 225,
     "w": 85,
-    "h": 162
+    "h": 159
    },
    "sourceSize": {
     "w": 506,
@@ -1346,18 +1346,18 @@
   },
   "coal_miners_hit_03": {
    "frame": {
-    "x": 1015,
-    "y": 366,
-    "w": 118,
-    "h": 176
+    "x": 807,
+    "y": 185,
+    "w": 120,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 238,
-    "w": 118,
-    "h": 176
+    "x": 199,
+    "y": 237,
+    "w": 120,
+    "h": 177
    },
    "sourceSize": {
     "w": 506,
@@ -1370,18 +1370,18 @@
   },
   "coal_miners_hit_03_team": {
    "frame": {
-    "x": 2146,
-    "y": 2,
-    "w": 89,
-    "h": 151
+    "x": 1859,
+    "y": 161,
+    "w": 88,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
-    "y": 231,
-    "w": 89,
-    "h": 151
+    "x": 217,
+    "y": 229,
+    "w": 88,
+    "h": 153
    },
    "sourceSize": {
     "w": 506,
@@ -1394,17 +1394,17 @@
   },
   "coal_miners_hit_04": {
    "frame": {
-    "x": 638,
-    "y": 378,
-    "w": 116,
+    "x": 425,
+    "y": 189,
+    "w": 115,
     "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
+    "x": 195,
     "y": 233,
-    "w": 116,
+    "w": 115,
     "h": 181
    },
    "sourceSize": {
@@ -1418,8 +1418,8 @@
   },
   "coal_miners_hit_04_team": {
    "frame": {
-    "x": 1997,
-    "y": 162,
+    "x": 1790,
+    "y": 2,
     "w": 78,
     "h": 155
    },
@@ -1442,18 +1442,18 @@
   },
   "coal_miners_die_00": {
    "frame": {
-    "x": 1786,
-    "y": 489,
-    "w": 153,
-    "h": 156
+    "x": 1358,
+    "y": 174,
+    "w": 148,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
-    "y": 241,
-    "w": 153,
-    "h": 156
+    "x": 162,
+    "y": 246,
+    "w": 148,
+    "h": 167
    },
    "sourceSize": {
     "w": 506,
@@ -1466,18 +1466,18 @@
   },
   "coal_miners_die_00_team": {
    "frame": {
-    "x": 2208,
-    "y": 470,
-    "w": 97,
-    "h": 142
+    "x": 2246,
+    "y": 308,
+    "w": 103,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 237,
-    "w": 97,
-    "h": 142
+    "x": 191,
+    "y": 243,
+    "w": 103,
+    "h": 139
    },
    "sourceSize": {
     "w": 506,
@@ -1490,18 +1490,18 @@
   },
   "coal_miners_die_01": {
    "frame": {
-    "x": 1514,
-    "y": 2,
-    "w": 191,
-    "h": 166
+    "x": 1033,
+    "y": 183,
+    "w": 116,
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 139,
-    "y": 196,
-    "w": 191,
-    "h": 166
+    "x": 212,
+    "y": 244,
+    "w": 116,
+    "h": 174
    },
    "sourceSize": {
     "w": 506,
@@ -1514,18 +1514,18 @@
   },
   "coal_miners_die_01_team": {
    "frame": {
-    "x": 1709,
-    "y": 165,
-    "w": 104,
-    "h": 158
+    "x": 2134,
+    "y": 158,
+    "w": 88,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 190,
-    "y": 196,
-    "w": 104,
-    "h": 158
+    "x": 215,
+    "y": 237,
+    "w": 88,
+    "h": 150
    },
    "sourceSize": {
     "w": 506,
@@ -1538,18 +1538,18 @@
   },
   "coal_miners_die_02": {
    "frame": {
-    "x": 197,
-    "y": 2,
-    "w": 125,
-    "h": 234
+    "x": 2226,
+    "y": 156,
+    "w": 156,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
-    "y": 162,
-    "w": 125,
-    "h": 234
+    "x": 210,
+    "y": 265,
+    "w": 156,
+    "h": 148
    },
    "sourceSize": {
     "w": 506,
@@ -1562,18 +1562,18 @@
   },
   "coal_miners_die_02_team": {
    "frame": {
-    "x": 1514,
-    "y": 172,
-    "w": 70,
-    "h": 166
+    "x": 2386,
+    "y": 302,
+    "w": 117,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 178,
-    "w": 70,
-    "h": 166
+    "x": 219,
+    "y": 258,
+    "w": 117,
+    "h": 145
    },
    "sourceSize": {
     "w": 506,
@@ -1586,18 +1586,18 @@
   },
   "coal_miners_die_03": {
    "frame": {
-    "x": 429,
-    "y": 416,
-    "w": 205,
-    "h": 189
+    "x": 1216,
+    "y": 2,
+    "w": 181,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
-    "y": 192,
-    "w": 205,
-    "h": 189
+    "x": 215,
+    "y": 250,
+    "w": 181,
+    "h": 168
    },
    "sourceSize": {
     "w": 506,
@@ -1610,18 +1610,18 @@
   },
   "coal_miners_die_03_team": {
    "frame": {
-    "x": 105,
-    "y": 500,
-    "w": 86,
-    "h": 170
+    "x": 1872,
+    "y": 2,
+    "w": 92,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
-    "y": 184,
-    "w": 86,
-    "h": 170
+    "x": 219,
+    "y": 242,
+    "w": 92,
+    "h": 152
    },
    "sourceSize": {
     "w": 506,
@@ -1634,18 +1634,18 @@
   },
   "coal_miners_die_04": {
    "frame": {
-    "x": 199,
-    "y": 240,
-    "w": 166,
-    "h": 214
+    "x": 1849,
+    "y": 322,
+    "w": 192,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 212,
-    "w": 166,
-    "h": 214
+    "x": 204,
+    "y": 265,
+    "w": 192,
+    "h": 153
    },
    "sourceSize": {
     "w": 506,
@@ -1658,18 +1658,18 @@
   },
   "coal_miners_die_04_team": {
    "frame": {
-    "x": 199,
-    "y": 458,
-    "w": 88,
-    "h": 211
+    "x": 2386,
+    "y": 153,
+    "w": 144,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 182,
-    "y": 204,
-    "w": 88,
-    "h": 211
+    "x": 210,
+    "y": 258,
+    "w": 144,
+    "h": 145
    },
    "sourceSize": {
     "w": 506,
@@ -1682,18 +1682,18 @@
   },
   "coal_miners_die_05": {
    "frame": {
-    "x": 869,
-    "y": 550,
-    "w": 196,
-    "h": 128
+    "x": 2045,
+    "y": 314,
+    "w": 197,
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
-    "y": 290,
-    "w": 196,
-    "h": 128
+    "x": 199,
+    "y": 271,
+    "w": 197,
+    "h": 150
    },
    "sourceSize": {
     "w": 506,
@@ -1706,18 +1706,18 @@
   },
   "coal_miners_die_05_team": {
    "frame": {
-    "x": 2309,
-    "y": 446,
-    "w": 117,
-    "h": 117
+    "x": 2324,
+    "y": 2,
+    "w": 116,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 152,
-    "y": 283,
-    "w": 117,
-    "h": 117
+    "x": 209,
+    "y": 263,
+    "w": 116,
+    "h": 147
    },
    "sourceSize": {
     "w": 506,
@@ -1730,18 +1730,18 @@
   },
   "coal_miners_die_06": {
    "frame": {
-    "x": 2256,
-    "y": 154,
-    "w": 295,
-    "h": 141
+    "x": 2102,
+    "y": 468,
+    "w": 201,
+    "h": 137
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 94,
-    "y": 300,
-    "w": 295,
-    "h": 141
+    "x": 195,
+    "y": 281,
+    "w": 201,
+    "h": 137
    },
    "sourceSize": {
     "w": 506,
@@ -1754,18 +1754,18 @@
   },
   "coal_miners_die_06_team": {
    "frame": {
-    "x": 2309,
-    "y": 567,
-    "w": 180,
-    "h": 83
+    "x": 2307,
+    "y": 451,
+    "w": 128,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 85,
-    "y": 328,
-    "w": 180,
-    "h": 83
+    "x": 207,
+    "y": 273,
+    "w": 128,
+    "h": 136
    },
    "sourceSize": {
     "w": 506,
@@ -1778,18 +1778,18 @@
   },
   "coal_miners_die_07": {
    "frame": {
-    "x": 2217,
-    "y": 309,
-    "w": 317,
-    "h": 133
+    "x": 297,
+    "y": 595,
+    "w": 201,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 84,
-    "y": 306,
-    "w": 317,
-    "h": 133
+    "x": 195,
+    "y": 311,
+    "w": 201,
+    "h": 107
    },
    "sourceSize": {
     "w": 506,
@@ -1802,18 +1802,162 @@
   },
   "coal_miners_die_07_team": {
    "frame": {
-    "x": 638,
-    "y": 563,
-    "w": 189,
-    "h": 82
+    "x": 2102,
+    "y": 609,
+    "w": 140,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 75,
-    "y": 328,
-    "w": 189,
-    "h": 82
+    "x": 209,
+    "y": 325,
+    "w": 140,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_00": {
+   "frame": {
+    "x": 1000,
+    "y": 363,
+    "w": 148,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 172,
+    "y": 245,
+    "w": 148,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_00_team": {
+   "frame": {
+    "x": 2044,
+    "y": 158,
+    "w": 86,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 217,
+    "y": 237,
+    "w": 86,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_01": {
+   "frame": {
+    "x": 658,
+    "y": 186,
+    "w": 145,
+    "h": 179
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 170,
+    "y": 239,
+    "w": 145,
+    "h": 179
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_01_team": {
+   "frame": {
+    "x": 734,
+    "y": 551,
+    "w": 81,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 218,
+    "y": 231,
+    "w": 81,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_02": {
+   "frame": {
+    "x": 335,
+    "y": 2,
+    "w": 140,
+    "h": 183
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 171,
+    "y": 233,
+    "w": 140,
+    "h": 183
+   },
+   "sourceSize": {
+    "w": 506,
+    "h": 456
+   },
+   "anchor": {
+    "x": 0.50198,
+    "y": 0.87281
+   }
+  },
+  "coal_miners_ready_02_team": {
+   "frame": {
+    "x": 1510,
+    "y": 171,
+    "w": 86,
+    "h": 159
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 217,
+    "y": 225,
+    "w": 86,
+    "h": 159
    },
    "sourceSize": {
     "w": 506,
@@ -1830,17 +1974,23 @@
    "coal_miners_idle_00",
    "coal_miners_idle_01",
    "coal_miners_idle_02",
+   "coal_miners_idle_01",
+   "coal_miners_idle_00",
    "coal_miners_idle_03",
    "coal_miners_idle_04",
-   "coal_miners_idle_05"
+   "coal_miners_idle_05",
+   "coal_miners_idle_03"
   ],
   "idle_team": [
    "coal_miners_idle_00_team",
    "coal_miners_idle_01_team",
    "coal_miners_idle_02_team",
+   "coal_miners_idle_01_team",
+   "coal_miners_idle_00_team",
    "coal_miners_idle_03_team",
    "coal_miners_idle_04_team",
-   "coal_miners_idle_05_team"
+   "coal_miners_idle_05_team",
+   "coal_miners_idle_03_team"
   ],
   "walk": [
    "coal_miners_walk_00",
@@ -1906,10 +2056,10 @@
    "coal_miners_die_00",
    "coal_miners_die_01",
    "coal_miners_die_02",
+   "coal_miners_die_02",
    "coal_miners_die_03",
    "coal_miners_die_04",
    "coal_miners_die_05",
-   "coal_miners_die_06",
    "coal_miners_die_06",
    "coal_miners_die_07",
    "coal_miners_die_07"
@@ -1918,13 +2068,25 @@
    "coal_miners_die_00_team",
    "coal_miners_die_01_team",
    "coal_miners_die_02_team",
+   "coal_miners_die_02_team",
    "coal_miners_die_03_team",
    "coal_miners_die_04_team",
    "coal_miners_die_05_team",
    "coal_miners_die_06_team",
-   "coal_miners_die_06_team",
    "coal_miners_die_07_team",
    "coal_miners_die_07_team"
+  ],
+  "ready": [
+   "coal_miners_ready_00",
+   "coal_miners_ready_01",
+   "coal_miners_ready_02",
+   "coal_miners_ready_01"
+  ],
+  "ready_team": [
+   "coal_miners_ready_00_team",
+   "coal_miners_ready_01_team",
+   "coal_miners_ready_02_team",
+   "coal_miners_ready_01_team"
   ]
  },
  "meta": {
@@ -1934,14 +2096,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 680
+   "h": 708
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.coal_miners",
    "name": "Coal Miners",
    "heightLu": 66,
-   "widthLu": 32.9,
+   "widthLu": 33.3,
    "pxPerLu": 2.46,
    "feetPx": [
     254,
@@ -1968,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      276,
+      193,
+      340,
+      239,
+      267,
+      193,
+      313,
+      175,
+      248
      ],
-     "durationMs": 920,
+     "durationMs": 2244,
+     "timing": "idle.small",
+     "tempo": 0.92,
      "anchorsLu": {
       "pickTip": [
        [
-        15.5,
-        51.5
+        15.1,
+        51.6
        ],
        [
-        15.5,
-        52.0
-       ],
-       [
-        16.5,
-        53.6
-       ],
-       [
-        17.7,
-        54.8
-       ],
-       [
-        17.8,
-        54.3
+        15.6,
+        54.0
        ],
        [
         16.7,
-        52.7
+        55.8
+       ],
+       [
+        17.6,
+        52.2
+       ],
+       [
+        19.3,
+        53.4
+       ],
+       [
+        16.9,
+        51.3
        ]
       ]
      }
@@ -2112,23 +2282,26 @@
       10
      ],
      "durationsMs": [
-      30,
-      45,
-      50,
-      110,
       35,
-      20,
-      120,
-      60,
-      50,
+      55,
       70,
-      90
+      105,
+      15,
+      10,
+      110,
+      70,
+      55,
+      60,
+      95
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.club.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "pickTip": [
        [
@@ -2176,8 +2349,7 @@
         56.2
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2190,34 +2362,36 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      35,
+      55,
+      50,
+      50,
+      60
      ],
-     "durationMs": 310,
+     "durationMs": 250,
+     "timing": "hit.light",
+     "tempo": 1.001,
      "anchorsLu": {
       "pickTip": [
        [
-        -20.7,
-        46.8
+        -20.1,
+        44.5
        ],
        [
-        -23.4,
-        53.4
+        -21.1,
+        47.8
        ],
        [
-        -12.3,
-        56.2
+        -8.3,
+        54.3
        ],
        [
-        3.1,
-        54.5
+        1.0,
+        55.5
        ],
        [
-        -2.4,
-        56.5
+        -2.0,
+        56.4
        ]
       ]
      }
@@ -2229,82 +2403,122 @@
       0,
       1,
       2,
+      2,
       3,
       4,
       5,
-      6,
       6,
       7,
       7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      61,
+      83,
+      105,
+      94,
+      121,
+      99,
+      55,
+      88,
+      110,
+      132
      ],
-     "durationMs": 695,
+     "durationMs": 948,
+     "timing": "die.d1.kneel",
+     "tempo": 1.103,
+     "contactStep": 6,
+     "maxTurnDeg": 32.0,
+     "groundAtMs": 563,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 563,
        "offsetLu": [
-        0,
-        23.8
+        3.9,
+        9.2
        ],
-       "scale": 0.411
+       "scale": 0.416
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 746,
        "offsetLu": [
-        0,
-        36.3
+        3.9,
+        19.8
        ],
        "loops": 2,
-       "scale": 0.641
+       "scale": 0.645
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 948,
      "anchorsLu": {
       "pickTip": [
        [
-        -29.2,
-        40.4
+        -23.8,
+        42.8
        ],
        [
-        -7.5,
-        13.9
+        6.2,
+        51.9
        ],
        [
-        7.8,
-        46.4
+        30.6,
+        31.4
        ],
        [
-        -29.1,
-        52.6
+        17.5,
+        46.1
        ],
        [
-        -41.1,
-        -4.3
+        29.0,
+        37.3
        ],
        [
-        -34.9,
-        -7.7
+        36.9,
+        0.1
        ],
        [
-        -44.5,
-        -4.0
+        38.8,
+        15.1
        ],
        [
-        -45.8,
-        1.4
+        36.2,
+        -2.4
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      172,
+      141,
+      192,
+      152
+     ],
+     "durationMs": 657,
+     "timing": "ready.small",
+     "tempo": 1.01,
+     "anchorsLu": {
+      "pickTip": [
+       [
+        -12.9,
+        52.5
+       ],
+       [
+        -13.2,
+        56.0
+       ],
+       [
+        -12.7,
+        59.5
        ]
       ]
      }

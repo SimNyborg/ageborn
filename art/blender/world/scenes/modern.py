@@ -233,7 +233,8 @@ def _cs_deco(pt, st, x, y, z, s=1.0):
 def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
     """(REVIEW round 1, item 3: the kit's ball-lobe crowns read as two copies of one bush of balls) City Skyline's own
     street trees. "plane": a London plane, its trunk forking low into three limbs that carry a broad, broken crown of
-    flattened leaf masses at several heights, sky showing between them and the limbs visible in the gaps. "street": a
+    flattened leaf masses at several heights, sky showing between them and the limbs visible in the gaps, pruned to a
+    street crown (narrower than it is tall, so it never reads as an acacia beside the rain tree). "street": a
     younger, narrower street tree, its crown an upright oval of fewer masses. The masses lit on the sun's side (upper
     left) take the light group, the rest the dark."""
     from world.common import rock
@@ -242,7 +243,9 @@ def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
     if kind == "plane":
         fork = z + h * rnd.uniform(0.3, 0.36)
         gb.capsule((x, y, z - 1.0), (x + h * 0.01, y, fork), h * 0.05, h * 0.042)
-        n, spread, lo, hi, size = 9, 0.38, 0.46, 0.94, 0.2
+        # (item 55 audit 2, art-9: the broad flat crown read as an acacia next to the rain tree) pruned to a street
+        # crown: narrower and taller, its masses a little smaller
+        n, spread, lo, hi, size = 9, 0.27, 0.44, 0.97, 0.18
     else:
         fork = z + h * 0.3
         gb.capsule((x, y, z - 1.0), (x, y, fork), h * 0.04, h * 0.032)
@@ -530,16 +533,13 @@ def cs_sky(arr, f):
     skies.streaks(sky, -212, ((-150, 260, 9, 1), (170, 150, 7, 2), (720, 230, 10, 4), (1010, 140, 7, 5), (1330, 240, 9, 6)), tones=warm(skies.STREAK))
     for (x, base, w, h, seed, peaks) in ((-110, -252, 170, 40, 31, [(-0.2, 1.0, 0.4), (0.35, 0.66, 0.3)]), (720, -246, 120, 30, 33, [(0.1, 1.0, 0.45)]),
                                          (1310, -258, 150, 42, 34, [(-0.1, 1.0, 0.4), (0.4, 0.6, 0.3)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, warm(skies.TONES_FAR))
+        skies.far(sky, "bank", x, base, w, h, seed, warm(skies.TONES_FAR))
     # a nearer cumulus over the old wharves (desktop)
-    skies.cu(sky, -60, -372, 260, 70, [(-0.3, 1.0, 0.3), (0.25, 0.7, 0.26)], 35, warm(skies.TONES_MID), lean=0.07)
+    skies.scu(sky, "roll", -60, -372, 360, 40, 35, warm(skies.TONES_MID))
     # the high tower on the right (desktop), softer
-    skies.cu(sky, 1040, -350, 400, 196, [(-0.24, 1.0, 0.28), (0.2, 0.74, 0.24), (0.58, 0.48, 0.16)], 36, warm(skies.TONES_NEAR), lean=0.08, r_top=0.12,
-             r_bot=0.21, height_k=0.72)
+    skies.scu(sky, "shelf", 1040, -350, 540, 90, 36, warm(skies.TONES_NEAR))
     # behind the hero: the brightest flank, low and far
-    lobes = sp.heap(450, -232, 260, 96, peaks=[(-0.28, 1.0, 0.32), (0.26, 0.7, 0.26)], seed=15, lean=0.05, r_top=0.17, r_bot=0.28, density=0.64)
-    sp.paint_heap(sky, lobes, -232, -328, warm((0xFFFFFA, 0xF2F0EC, 0xDCDCDE, 0xD0D2D6)), edge=0.04)
-    sp.base_band(sky, 450, -232, 252, 7, 0xD4D2D2, 0xDEDCDA, seed=3)
+    skies.scu(sky, "roll", 450, -232, 340, 62, 15, warm((0xFFFFFA, 0xF2F0EC, 0xDCDCDE, 0xD0D2D6)), band=0.1)
     return sp.over_under(arr, sky.buf)
 
 
@@ -1244,14 +1244,11 @@ def da_sky(arr, f, normals):
     # smaller heaps stepping down toward the horizon on the right, their bases lower and smaller the farther they are
     for (x, base, w, h, seed, peaks) in ((900, -244, 110, 28, 31, [(0.1, 1.0, 0.45)]), (1150, -252, 150, 40, 32, [(-0.2, 1.0, 0.4), (0.35, 0.64, 0.3)]),
                                          (1420, -238, 80, 20, 33, [(0.0, 1.0, 0.5)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, warm(skies.TONES_FAR))
+        skies.far(sky, "bank", x, base, w, h, seed, warm(skies.TONES_FAR))
     # behind the great mesa: the tower of cloud, its lit flank the brightest light
     # (round 1: many small cauliflower lobes in place of three big balls, its top lower so the lit flank shows under
     # the phone's bar; a flat shaded base)
-    lobes = sp.heap(330, -242, 380, 184, peaks=[(-0.34, 1.0, 0.22), (-0.02, 0.84, 0.2), (0.3, 0.66, 0.18), (0.6, 0.42, 0.16)], seed=21, lean=0.08,
-                    r_top=0.055, r_bot=0.12, density=0.6)
-    sp.paint_heap(sky, lobes, -242, -426, warm((0xFFFFFA, 0xF6F0E6, 0xE2DCD6, 0xD2CCCA)), edge=0.05)
-    sp.base_band(sky, 330, -242, 370, 9, 0xD6CEC6, 0xE2DAD2, seed=5)
+    skies.scu(sky, "shelf", 330, -242, 500, 96, 21, warm((0xFFFFFA, 0xF6F0E6, 0xE2DCD6, 0xD2CCCA)), band=0.1)
     return sp.over_under(arr, sky.buf)
 
 
@@ -1748,17 +1745,13 @@ def mr_sky(arr, f):
     sky = sp.Sky(f, sun=(-0.6, 0.6, 0.5))
     grey = lambda t: skies.grey(t, 0.34, 0x8E9894)  # noqa: E731
     # the bright gap behind the towers: a lit heap low over the left-centre
-    lobes = sp.heap(420, -250, 340, 120, peaks=[(-0.3, 1.0, 0.3), (0.2, 0.72, 0.26), (0.55, 0.45, 0.2)], seed=41, lean=0.05, r_top=0.15, r_bot=0.26, density=0.64)
-    sp.paint_heap(sky, lobes, -250, -370, (0xFAFAF4, 0xE8EAE4, 0xCED2CE, 0xBEC4C2), edge=0.05)
+    skies.scu(sky, "roll", 420, -250, 420, 70, 41, (0xFAFAF4, 0xE8EAE4, 0xCED2CE, 0xBEC4C2))
     # the rain bank over the right, its base darker and lower
-    lobes = sp.heap(1180, -262, 620, 210, peaks=[(-0.45, 0.8, 0.26), (-0.05, 1.0, 0.3), (0.4, 0.86, 0.26), (0.75, 0.55, 0.2)], seed=42, lean=0.03, r_top=0.13,
-                    r_bot=0.22, density=0.66)
-    sp.paint_heap(sky, lobes, -262, -472, grey((0xE4E6E2, 0xC6CCC8, 0xA4AEAA, 0x8E9A96)), edge=0.05)
-    sp.base_band(sky, 1180, -262, 600, 12, 0x8E9894, 0x9AA4A0, seed=7)
+    skies.scu(sky, "shelf", 1180, -262, 680, 150, 42, grey((0xE4E6E2, 0xC6CCC8, 0xA4AEAA, 0x8E9A96)), band=0.12)
     # smaller cumulus over the left, shrinking toward the horizon
     for (x, base, w, h, seed, peaks) in ((-120, -300, 220, 60, 43, [(-0.2, 1.0, 0.36), (0.3, 0.7, 0.3)]), (100, -262, 120, 32, 44, [(0.1, 1.0, 0.4)]),
                                          (760, -246, 90, 22, 45, [(0.0, 1.0, 0.5)])):
-        skies.cu(sky, x, base, w, h, peaks, seed, grey(skies.TONES_FAR))
+        skies.far(sky, "bank", x, base, w, h, seed, grey(skies.TONES_FAR))
     skies.streaks(sky, -216, ((-60, 220, 8, 1), (640, 160, 6, 2), (980, 240, 8, 3)), tones=grey(skies.STREAK))
     # the rain veil under the bank: soft slanting streaks, fading downward (painted into the cloud canvas)
     import numpy as np

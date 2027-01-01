@@ -10,16 +10,16 @@ import { ordinal } from '../board/model';
 import type { BoardUi } from '../board/types';
 import './result.css';
 import { ResultCrest, ResultHero } from './ResultCrest';
-import { ageNameKey, arenaNameKey, questNameKey, titleNameKey } from '@/content/keys';
+import { ageNameKey, arenaNameKey, frameNameKey, questNameKey, skinNameKey, titleNameKey } from '@/content/keys';
 import type { Content, QuestDef } from '@/content/types';
-import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep } from '@/contracts';
+import type { AgeId, CapsuleTier, MatchResultInput, MatchStats, RewardStep, SkinId } from '@/contracts';
 import { fnv1a32, TICK_MS } from '@/core';
 import { goalMet, goalText, levelNameKey } from '../model/warPath';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { ActionBar, type ActionBarProps } from '../../components/Layout';
-import { CardTile } from '../../components/CardTile';
+import { CardArt, CardTile } from '../../components/CardTile';
 import { AiBadge } from '../../components/Chips';
 import { formatClock, formatInt, formatSigned, withoutAiPrefix } from '../../components/format';
 import { StakesCause, stakesCauseKind } from './StakesCause';
@@ -48,7 +48,7 @@ import { useCollect } from '../../components/collect';
 import { ClayMeter, ProgressBar } from '../../components/Meters';
 import type { ResultCard, RouteOf } from '../../router';
 import { useUi } from '../context';
-import { cardTile } from '../model/cards';
+import { cardDef, cardGlyph, cardTile } from '../model/cards';
 import { onlineOf, opponentName } from '../model/opponent';
 import { PlayerChip } from '../home/online';
 import { requestRankedSearch } from '../home/ranked';
@@ -69,10 +69,12 @@ import { useMatchStarter } from '../shared/MatchStarter';
 import { Avatar, generalLook, resolveLook } from '../../components/Avatar';
 import { FrameSwap, RankBadge } from '../../components/ranks/RankBadge';
 import { badgeForRank } from '../../components/ranks/rankBadgeArt';
-import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
-import { FRAME_ON_DELAY_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
+import { BannerArt, FRAME_COLORS, TitleRibbon } from '../../components/avatar/ProfileArt';
+import { FounderSkinPickSlot as FounderSkinPick, FounderWallSlot as FounderWall } from '../founder/slots';
+import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
+import { StoryRecap } from './story/StoryLedger';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
 
 const BANNER_KEYS = { win: 'ui.result.victory', loss: 'ui.result.defeat', draw: 'ui.result.draw' } as const;
@@ -99,6 +101,10 @@ export function resultCurrency(rewards: readonly RewardStep[], content: Content)
     else if (r.kind === 'dust') dust += Math.max(0, r.amount);
     else if (r.kind === 'feat') dust += Math.max(0, content.feats.list[r.featId]?.dust ?? 0);
     else if (r.kind === 'rank') dust += Math.max(0, r.dust);
+    else if (r.kind === 'founder') {
+      amber += Math.max(0, r.amber);
+      dust += Math.max(0, r.dust);
+    }
   }
   return { amber, dust };
 }
@@ -169,8 +175,39 @@ export function LevelBadgeView(p: {
  */
 const OPENED_HERE = new WeakSet<object>();
 
-/** The Result's path after its capsule: what the summary's primary does and says (2.5, 4.9). */
-export function resultPathAfterCapsule(info: { input: { mode: string; outcome: { winner: 0 | 1 | null }; mySide: 0 | 1 }; daily?: unknown; card?: unknown }): ResultActionId {
+/**
+ * The capsule summary was left for a card's detail (item 61: a tap on a card's tile) instead of being closed: when
+ * the player comes back, the Result shows again (its next battle one tap away) instead of going on by itself.
+ */
+export function resultStaysAfterCapsule(info: object): void {
+  OPENED_HERE.delete(info);
+}
+
+/** The player came back to that summary with Back (item 61): closing it continues the Result's path again. */
+export function resultContinuesAfterCapsule(info: object): void {
+  OPENED_HERE.add(info);
+}
+
+/**
+ * Whether a War Path loss offers Try Easy (A8: after `tryEasyAfter` losses in a row, unless already on Easy). The
+ * Result's bar and the capsule summary opened from it read the same rule.
+ */
+export function resultOffersTryEasy(
+  info: { input: { mode: string; warPath?: { difficulty?: string } | undefined } },
+  save: { warPath?: { lossStreak?: number } | undefined },
+  content: { warPath: { tryEasyAfter: number } },
+): boolean {
+  return info.input.mode === 'warPath' && (save.warPath?.lossStreak ?? 0) >= content.warPath.tryEasyAfter && info.input.warPath?.difficulty !== 'easy';
+}
+
+/**
+ * The Result's path after its capsule: what the summary's primary does and says (2.5, 4.9). With `tryEasy` a War Path
+ * loss keeps the bar's Try Easy (P3b review nit 2), so opening the capsule does not take the easier retry away.
+ */
+export function resultPathAfterCapsule(
+  info: { input: { mode: string; outcome: { winner: 0 | 1 | null }; mySide: 0 | 1 }; daily?: unknown; card?: unknown },
+  tryEasy = false,
+): ResultActionId {
   const outcome = info.input.outcome.winner === null ? 'draw' : info.input.outcome.winner === info.input.mySide ? 'win' : 'loss';
   const a = resultActions({
     mode: info.input.mode,
@@ -178,9 +215,9 @@ export function resultPathAfterCapsule(info: { input: { mode: string; outcome: {
     capsule: true,
     daily: !!info.daily,
     stop: !!info.card,
-    replay: false,
+    tryEasy,
   });
-  return a.secondary.find((x) => x === 'continue' || x === 'next' || x === 'tryAgain') ?? 'home';
+  return a.secondary.find((x) => x === 'continue' || x === 'next' || x === 'tryAgain' || x === 'tryEasy') ?? 'home';
 }
 
 /** The i18n key of a Result action's label. */
@@ -217,17 +254,27 @@ function RewardRow(p: {
   testid: string;
   /** Amber or Dust: the row's icon is where the collect moment's pieces burst from (queue item 48). */
   currency?: 'amber' | 'dust';
+  /** The value sits on the title line, so the lines under it get the row's whole width (the Promoted step). */
+  valueOnTitle?: boolean;
 }) {
+  const value = p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null;
   return (
     <li class={`result-reward result-reward--${p.tone ?? 'gold'}`} data-testid={p.testid}>
       <span class="result-reward__icon" data-currency={p.currency}>
         {p.icon}
       </span>
       <span class="result-reward__main">
-        <span class="result-reward__label">{p.label}</span>
+        {p.valueOnTitle ? (
+          <span class="result-reward__head">
+            <span class="result-reward__label">{p.label}</span>
+            {value}
+          </span>
+        ) : (
+          <span class="result-reward__label">{p.label}</span>
+        )}
         {p.children}
       </span>
-      {p.value !== undefined ? <span class="result-reward__value">{p.value}</span> : null}
+      {p.valueOnTitle ? null : value}
     </li>
   );
 }
@@ -318,9 +365,9 @@ function Reward(p: { r: RewardStep; animate: boolean }) {
         <RewardRow
           testid="reward-clay"
           icon={<CapsuleIcon tier="clay" size={40} />}
-          label={pips >= max ? t('ui.result.clayFull') : t('ui.clay.label')}
+          label={pips >= max ? t('ui.result.clayFull') : t('ui.result.chip.clay', { n: formatInt(pips, locale), max: formatInt(max, locale) })}
         >
-          <ClayMeter pips={pips} max={max} />
+          <ClayMeter pips={pips} max={max} caption={false} />
         </RewardRow>
       );
     }
@@ -433,7 +480,9 @@ function ProgressStage(p: { progress: ResultProgress }) {
         ? g.done
           ? t('ui.result.progress.warChestDone')
           : t('ui.result.progress.warChest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
-        : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
+        : g.kind === 'conqueror'
+          ? t('campaign.result.conqueror', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) })
+          : t('ui.result.progress.conquest', { n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
   const icon = g.kind === 'road' ? <RoadIcon size={32} /> : g.kind === 'warChest' ? <CrateIcon size={34} /> : <StarIcon size={32} />;
   if (g.kind === 'warPath') {
     const wl = t('warPath.ui.progressStars', { region: t(`warPath.region.${g.region ?? 'stone'}`), n: formatInt(g.value, locale), max: formatInt(g.max, locale) });
@@ -490,11 +539,18 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   useEffect(() => {
     if (r && p.animate) kit.sound?.(top ? RANK_SOUNDS.top : RANK_SOUNDS.up);
   }, []);
-  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in).
+  // The frame's slam sounds when the new frame lands (at once under Reduce motion, where it fades in); once the swap
+  // has played, the plain framed avatar takes its place again (the swap draws the avatar with a coloured rim under it).
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (wornAt === null) return undefined;
-    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
-    return () => clearTimeout(id);
+    setSettled(false);
+    const sound = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    const settle = setTimeout(() => setSettled(true), kit.reduceMotion ? FRAME_SWAP_REDUCED_MS : FRAME_SWAP_MS);
+    return () => {
+      clearTimeout(sound);
+      clearTimeout(settle);
+    };
   }, [wornAt]);
   if (!r) return null;
   return (
@@ -510,12 +566,13 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
         ) : undefined
       }
       tone="good"
+      valueOnTitle
     >
       <span class="result-rank__name">{t(r.nameKey)}</span>
       {opensArmy(content, r) ? <span class="result-rank__call">{t('ui.rank.calledUp', { army: t(content.ranks.armyKeys[r.army]) })}</span> : <span class="result-rank__line">{t(r.lineKey)}</span>}
       {frame ? (
         <span class="result-rank__frame" data-testid="reward-rank-frame">
-          {wornAt !== null ? (
+          {wornAt !== null && !settled ? (
             <FrameSwap from={wornAt} to={frame.id} size={40} testid="reward-rank-swap">
               <Avatar spec={s.profile.avatar} size={40} crop="head" frameColor={FRAME_COLORS[frame.id] ?? FRAME_COLORS.none!} label={t(frame.nameKey)} />
             </FrameSwap>
@@ -550,6 +607,140 @@ function RankStage(p: { step: Extract<RewardStep, { kind: 'rank' }>; animate: bo
   );
 }
 
+/**
+ * A hand of the Founders' Wall (queue item 35, design item35 6.4.2): the hand presses onto its place on the wall, then
+ * the gift shows: the banner unfurls with the Founder title (hand 1), the frame (hand 2), or the skin pick opens
+ * (hand 3). Hands 1 and 2 offer Wear it; the Amber joins the summary like any Amber.
+ */
+function FounderStage(p: { step: Extract<RewardStep, { kind: 'founder' }>; animate: boolean }) {
+  const { t, content, locale, save, services } = useUi();
+  const kit = useKit();
+  const s = save.value;
+  const st = p.step;
+  const total = content.founder.hands.length;
+  const [pick, setPick] = useState(false);
+  const [wornAt, setWornAt] = useState<string | null>(null);
+  // The press lands about 600 ms in: a soft puff then; the frame's slam when it goes on
+  useEffect(() => {
+    if (!p.animate) return undefined;
+    const id = setTimeout(() => kit.sound?.('ui_stamp'), kit.reduceMotion ? 0 : 600);
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (wornAt === null) return undefined;
+    const id = setTimeout(() => kit.sound?.(RANK_SOUNDS.frameOn), kit.reduceMotion ? 0 : FRAME_ON_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [wornAt]);
+  const wearing = (st.banner === null || s.profile.banner === st.banner) && (st.title === null || s.profile.title === st.title) && (st.frame === null || s.profile.frame === st.frame);
+  const wear = (e: Event) => {
+    e.stopPropagation();
+    if (st.frame) setWornAt(s.profile.frame);
+    services.setProfile({ ...(st.banner ? { banner: st.banner } : {}), ...(st.title ? { title: st.title } : {}), ...(st.frame ? { frame: st.frame } : {}) });
+  };
+  const pending = s.founder?.skin === 'pending';
+  const chosen = st.skinPick && s.founder && s.founder.skin !== 'pending' && s.founder.skin !== 'dust' && s.founder.skin !== null ? s.founder.skin : null;
+  // The step's one action must be seen: bring the whole row into the panel when it lands (on a notched phone the
+  // Rewards panel is short, and the step comes in below the rows before it), and again once its gift has popped in.
+  const stepRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const show = () => stepRef.current?.closest('li')?.scrollIntoView?.({ block: 'nearest', behavior: kit.reduceMotion ? 'auto' : 'smooth' });
+    const a = setTimeout(show, 60);
+    const b = setTimeout(show, kit.reduceMotion ? 200 : 1650);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
+  return (
+    <RewardRow
+      testid={`reward-founder-${st.hand}`}
+      icon={<FounderWall hands={1} total={1} size="mini" press={p.animate ? 0 : null} />}
+      label={t('founder.result.hand', { n: st.hand, total })}
+      value={
+        st.amber > 0 ? (
+          <span class="result-reward__amber" data-currency="amber">
+            <AmberIcon size={20} /> {formatSigned(st.amber, locale)}
+          </span>
+        ) : st.dust > 0 ? (
+          <span class="result-reward__dust" data-currency="dust">
+            <DustIcon size={20} /> {formatSigned(st.dust, locale)}
+          </span>
+        ) : undefined
+      }
+      tone="gold"
+      valueOnTitle
+    >
+      <span class="fd-step" ref={stepRef}>
+        <FounderWall hands={st.hand} total={total} size="step" press={p.animate ? st.hand - 1 : null} label={t('founder.profile.wallLabel', { n: st.hand, total })} testid="reward-founder-wall" />
+        <span class="fd-step__gift" data-testid="reward-founder-gift">
+          {st.banner || st.frame || chosen ? (
+            <span class="fd-step__looks">
+              {st.banner ? <BannerArt id={st.banner} width={26} class="fd-step__banner" /> : null}
+              {st.title ? <TitleRibbon text={t(titleNameKey(st.title))} tier="ochre" /> : null}
+              {st.frame ? (
+                wornAt !== null ? (
+                  <FrameSwap from={wornAt} to={st.frame} size={34} testid="reward-founder-swap">
+                    <Avatar spec={s.profile.avatar} size={34} crop="head" frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                  </FrameSwap>
+                ) : (
+                  <Avatar spec={s.profile.avatar} size={34} crop="head" ring={st.frame} frameColor={FRAME_COLORS[st.frame] ?? FRAME_COLORS.none!} label={t(frameNameKey(st.frame))} />
+                )
+              ) : null}
+              {st.frame ? <b class="fd-step__name">{t(frameNameKey(st.frame))}</b> : null}
+              {chosen ? <FounderChosenSkin id={chosen} /> : null}
+            </span>
+          ) : null}
+          {st.banner || st.frame ? (
+            wearing ? (
+              <span class="result-rank__worn" data-testid="reward-founder-worn">
+                <CheckIcon size={16} /> {t('founder.result.worn')}
+              </span>
+            ) : (
+              <Button kind="secondary" size="s" testid="reward-founder-wear" onClick={wear}>
+                {t('founder.result.wear')}
+              </Button>
+            )
+          ) : null}
+          {st.skinPick && pending ? (
+            <Button
+              kind="secondary"
+              size="s"
+              testid="reward-founder-pick"
+              onClick={(e: Event) => {
+                e.stopPropagation();
+                setPick(true);
+              }}
+            >
+              {t('founder.profile.pick')}
+            </Button>
+          ) : null}
+          {chosen ? (
+            <span class="result-rank__worn" data-testid="reward-founder-worn">
+              <CheckIcon size={16} /> {t('founder.result.worn')}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      {pick ? <FounderSkinPick onClose={() => setPick(false)} /> : null}
+    </RewardRow>
+  );
+}
+
+/** The hand-3 skin once picked: its card art in the skin and its name, where the pick button was. */
+function FounderChosenSkin(p: { id: SkinId }) {
+  const { t, content } = useUi();
+  const skin = content.skins[p.id];
+  if (!skin) return null;
+  const target = cardDef(content, skin.target);
+  const baseAge = skin.target.startsWith('base.') ? (skin.target.slice(5) as AgeId) : null;
+  return (
+    <span class="fd-step__skin" data-testid="reward-founder-chosen">
+      <CardArt card={skin.target} age={target?.age ?? baseAge ?? 'stone'} glyph={target ? cardGlyph(target) : 'heavy'} size={34} skin={p.id} />
+      <b class="fd-step__name">{t(skinNameKey(p.id))}</b>
+    </span>
+  );
+}
+
 /** The service frame of the last rank before `index` that has one ('none' for the first army). */
 function previousServiceFrame(content: Content, index: number): string {
   let id = 'none';
@@ -569,6 +760,8 @@ function Stage(p: { stage: ResultStage; animate: boolean }) {
       return <FeatStage featId={st.featId} />;
     case 'rank':
       return <RankStage step={st.step} animate={p.animate} />;
+    case 'founder':
+      return <FounderStage step={st.step} animate={p.animate} />;
   }
 }
 
@@ -596,19 +789,20 @@ function SummaryChip(p: { r: RewardStep }) {
     case 'clayPip':
       return (
         <span class="result-sum__chip" data-testid="sum-clay">
-          <CapsuleIcon tier="clay" size={18} /> {`${formatInt(Math.min(r.meter, content.capsules.clayMeterPips), locale)}/${formatInt(content.capsules.clayMeterPips, locale)}`}
+          <CapsuleIcon tier="clay" size={18} />{' '}
+          {t('ui.result.chip.clay', { n: formatInt(Math.min(r.meter, content.capsules.clayMeterPips), locale), max: formatInt(content.capsules.clayMeterPips, locale) })}
         </span>
       );
     case 'amber':
       return (
         <span class="result-sum__chip" data-currency="amber" data-testid="sum-amber">
-          <AmberIcon size={18} /> {formatSigned(r.amount, locale)}
+          <AmberIcon size={18} /> {t('ui.result.chip.amber', { n: formatInt(r.amount, locale) })}
         </span>
       );
     case 'dust':
       return (
         <span class="result-sum__chip" data-currency="dust" data-testid="sum-dust">
-          <DustIcon size={18} /> {formatSigned(r.amount, locale)}
+          <DustIcon size={18} /> {t('ui.result.chip.dust', { n: formatInt(r.amount, locale) })}
         </span>
       );
     case 'codex':
@@ -620,8 +814,11 @@ function SummaryChip(p: { r: RewardStep }) {
     case 'quest': {
       const def = content.quests.daily.find((q) => q.id === r.questId) ?? (content.quests.weekly.id === r.questId ? content.quests.weekly : undefined);
       return (
-        <span class={`result-sum__chip${r.done ? ' is-done' : ''}`}>
-          <FlagIcon size={16} /> {r.done ? <CheckIcon size={16} /> : `${formatInt(Math.min(r.progress, def?.target ?? r.progress), locale)}/${formatInt(def?.target ?? 1, locale)}`}
+        <span class={`result-sum__chip${r.done ? ' is-done' : ''}`} data-testid="sum-quest">
+          {r.done ? <CheckIcon size={16} /> : <FlagIcon size={16} />}{' '}
+          {r.done
+            ? t('ui.result.chip.questDone')
+            : t('ui.result.chip.quest', { n: formatInt(Math.min(r.progress, def?.target ?? r.progress), locale), max: formatInt(def?.target ?? 1, locale) })}
         </span>
       );
     }
@@ -640,8 +837,8 @@ function SummaryChip(p: { r: RewardStep }) {
       );
     case 'star':
       return (
-        <span class="result-sum__chip is-done">
-          <StarIcon size={16} /> {r.star}
+        <span class="result-sum__chip is-done" data-testid="sum-star">
+          <StarIcon size={16} /> {t('ui.result.chip.star', { n: formatInt(r.star, locale) })}
         </span>
       );
     case 'card':
@@ -694,7 +891,9 @@ function SummaryRow(p: { steps: RewardStep[] }) {
   if (p.steps.length === 0) return null;
   // Several titles at once read as one chip ("3 new titles"); the open list names each.
   const titles = p.steps.filter((r) => r.kind === 'title').length;
-  const chips = titles > 1 ? p.steps.filter((r) => r.kind !== 'title') : p.steps;
+  // Two finished quests read as one chip ("2 quests done"), not two identical "Quest done" chips (P3b review nit 1).
+  const questsDone = p.steps.filter((r) => r.kind === 'quest' && r.done).length;
+  const chips = p.steps.filter((r) => !(titles > 1 && r.kind === 'title') && !(questsDone > 1 && r.kind === 'quest' && r.done));
   return (
     <div class={`result-sum${open ? ' is-open' : ''}`} data-testid="result-summary">
       <button
@@ -712,6 +911,11 @@ function SummaryRow(p: { steps: RewardStep[] }) {
           {chips.map((r, i) => (
             <SummaryChip key={i} r={r} />
           ))}
+          {questsDone > 1 ? (
+            <span class="result-sum__chip is-done" data-testid="sum-quests">
+              <CheckIcon size={16} /> {t('ui.result.chip.questsDone', { n: questsDone })}
+            </span>
+          ) : null}
           {titles > 1 ? (
             <span class="result-sum__chip is-done" data-testid="sum-titles">
               <CrownIcon size={16} /> {t('ui.result.newTitles', { n: titles })}
@@ -732,14 +936,62 @@ function SummaryRow(p: { steps: RewardStep[] }) {
 }
 
 /**
+ * Where the Rewards column scrolls to bring a stopping card into view (A15.6): the card's bottom meets the column's
+ * bottom, then the row cut at the top edge is either hidden whole or shown whole, so no sliver of a reward row is left
+ * above the card (item 61 P3b review nit 3). Null when the card is already in view. The result can pass the column's
+ * scroll end by the few pixels a hidden row needs; the caller adds that room below the card.
+ */
+export function stopCardScroll(col: HTMLElement, card: HTMLElement): number | null {
+  const c = col.getBoundingClientRect();
+  const k = card.getBoundingClientRect();
+  // first the card into view (its bottom on the column's bottom, or its top on the column's top if it was above)
+  let delta = k.bottom > c.bottom ? k.bottom - c.bottom : k.top < c.top ? k.top - c.top : 0;
+  for (const row of Array.from(col.querySelectorAll<HTMLElement>('.result__list > li, .result-sum__row'))) {
+    const r = row.getBoundingClientRect();
+    const top = r.top - delta;
+    const bottom = r.bottom - delta;
+    if (top >= c.top || bottom <= c.top) continue;
+    // Hide the cut row if the card still fits below it; otherwise show it whole.
+    delta = k.top - delta - (bottom - c.top) >= c.top ? delta + (bottom - c.top) : delta - (c.top - top);
+    break;
+  }
+  if (Math.abs(delta) < 1) return null;
+  return Math.max(0, Math.round(col.scrollTop + delta));
+}
+
+/**
  * The stopping cards (A15.6): tilt, break or wrap, in a few words each (owner request 2026-10-07: no
  * "everything is saved" lines). Never blocks input or advances by itself.
  */
-function StopCard(p: { card: ResultCard; onNext: () => void; onDismiss: () => void }) {
-  const { t, locale, services } = useUi();
+function StopCard(p: { card: ResultCard; onDismiss: () => void }) {
+  const { t, locale, services, save } = useUi();
   const c = p.card;
+  // The card lands under the rewards: bring it into the column's view (on a phone it sat below the fold).
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current as (HTMLDivElement & { scrollIntoView?: (o?: ScrollIntoViewOptions) => void }) | null;
+    if (!el) return;
+    const behavior: ScrollBehavior = save.peek().settings.reduceMotion ? 'auto' : 'smooth';
+    const col = el.closest<HTMLElement>('.result__rewards');
+    if (!col) {
+      el.scrollIntoView?.({ block: 'nearest', behavior });
+      return;
+    }
+    const place = () => {
+      const to = stopCardScroll(col, el);
+      if (to === null || typeof col.scrollTo !== 'function') return;
+      // Hiding the cut row may need a few pixels past the column's end: room below the card, never a sliver above.
+      const max = col.scrollHeight - col.clientHeight;
+      if (to > max) col.style.paddingBottom = `${(parseFloat(getComputedStyle(col).paddingBottom) || 0) + Math.ceil(to - max)}px`;
+      col.scrollTo({ top: to, behavior });
+    };
+    place();
+    // again once the last reward step has settled (its own scroll into view runs up to 1.65 s after it lands)
+    const again = setTimeout(place, 1800);
+    return () => clearTimeout(again);
+  }, []);
   return (
-    <div class={`result-card result-card--${c.kind}`} data-testid={`result-card-${c.kind}`} role="note">
+    <div ref={ref} class={`result-card result-card--${c.kind}`} data-testid={`result-card-${c.kind}`} role="note">
       {c.kind === 'tilt' ? <p class="result-card__text">{t('ui.result.tilt')}</p> : null}
       {c.kind === 'break' ? <p class="result-card__text">{t('ui.result.break')}</p> : null}
       {c.kind === 'wrap' ? (
@@ -758,15 +1010,12 @@ function StopCard(p: { card: ResultCard; onNext: () => void; onDismiss: () => vo
               {t('ui.result.watch')}
             </Button>
           ) : null}
+          {/* The tilt card's Warm-up match is the action bar's Next battle, relabelled (item 61: never two). */}
           {c.kind === 'break' ? (
             <Button kind="secondary" size="s" testid="result-card-keep" onClick={p.onDismiss}>
               {t('ui.result.keepPlaying')}
             </Button>
-          ) : (
-            <Button kind="secondary" size="s" icon={<SwordsIcon size={20} />} testid="result-card-next" onClick={p.onNext}>
-              {t('ui.result.warmUp')}
-            </Button>
-          )}
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -866,7 +1115,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 48: once the rewards are all in, what was earned flies into the wallet: the Amber and Dust
   // pills burst, the pieces arc to the counter (a wallet chip that drops in at the top right, where Home keeps
-  // it) and it counts up to the save's total. Once per match; presentation only (the save already holds it).
+  // it) and it counts up to the save's total. The Result has no header bar, so the wallet plays inside the Rewards
+  // panel (its root), in the empty end of the panel's heading row, and never lands on a reward row. Once per match;
+  // presentation only (the save already holds it).
   const collect = useCollect();
   const rewardsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -876,15 +1127,17 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     COLLECTED.add(info);
     const id = setTimeout(() => {
       const box = rewardsRef.current;
+      // the wallet plays in the right column, so it can ride the Rewards panel's top edge whole (the panel scrolls and clips)
+      const root = box?.parentElement ?? box;
       const wallet = save.peek().currencies;
       const at = (kind: 'amber' | 'dust') => (box ? Array.from(box.querySelectorAll(`[data-currency="${kind}"]`)) : []);
       if (earned.amber > 0) {
         const from = at('amber');
-        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber });
+        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber, root });
       }
       if (earned.dust > 0) {
         const from = at('dust');
-        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0 });
+        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0, root });
       }
     }, RESULT_COLLECT_DELAY_MS);
     return () => clearTimeout(id);
@@ -898,9 +1151,10 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   function nextBattle() {
     const req = info.request;
+    // No request (a replay or a dev route): Home, where Battle starts the selected mode. Mode select is
+    // the Skirmish setup alone since item 61, so it is not "the next battle".
     if (!req) {
       router.reset({ id: 'home' });
-      router.go({ id: 'modeSelect' });
       return;
     }
     // A ranked Ladder match goes back into the search, like a real online game (owner decision
@@ -962,11 +1216,13 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
   ];
 
   // Back from the capsule summary: continue the Result's path instead of showing it again.
-  const after = OPENED_HERE.has(info) && capsule === null ? resultPathAfterCapsule(info) : null;
+  const offersTryEasy = resultOffersTryEasy(info, save.value, content);
+  const after = OPENED_HERE.has(info) && capsule === null ? resultPathAfterCapsule(info, offersTryEasy) : null;
   useEffect(() => {
     if (!after) return;
     OPENED_HERE.delete(info);
-    if (after === 'next' || after === 'tryAgain') nextBattle();
+    if (after === 'tryEasy') run.tryEasy();
+    else if (after === 'next' || after === 'tryAgain') nextBattle();
     else if (after === 'continue') continueOn();
     else router.reset({ id: 'home' });
   }, [after]);
@@ -977,8 +1233,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     capsule: capsule !== null,
     daily: !!info.daily,
     stop: homePrimary,
-    replay: info.replayIndex !== null,
-    tryEasy: info.input.mode === 'warPath' && (save.value.warPath?.lossStreak ?? 0) >= content.warPath.tryEasyAfter && info.input.warPath?.difficulty !== 'easy',
+    tryEasy: offersTryEasy,
   });
   const run: Record<ResultActionId, () => void> = {
     continue: continueOn,
@@ -997,8 +1252,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     next: nextBattle,
     home: () => router.reset({ id: 'home' }),
     copy: copyDaily,
-    replay: () => info.replayIndex !== null && services.watchReplay(info.replayIndex),
   };
+  // A15.6: on the tilt card the next battle is the Warm-up match (one button, in the bar).
+  const labels: Partial<Record<ResultActionId, string>> = info.card?.kind === 'tilt' ? { next: 'ui.result.warmUp' } : {};
 
   // Queue item 9 (behind the ranks switch): the portrait's rank badge, after this match's count.
   const heroRankDef = ranksOn(content) ? rankProgress(save.value, content).rank : null;
@@ -1065,15 +1321,20 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
                 <CardTile card={mvp} size="md" />
               </div>
             ) : null}
-            <ul class="result__stats">
-              {recap.map((r) => (
-                <li key={r.id} data-testid={`recap-${r.id}`}>
-                  <span class="result__statIcon">{r.icon}</span>
-                  <span class="ui-grow">{r.label}</span>
-                  <b class="ui-num">{r.value}</b>
-                </li>
-              ))}
-            </ul>
+            {/* Queue item 58 change 6 (behind MATCH_STORY_RELEASED): the war ledger stands in for the stats rows. */}
+            {info.story ? (
+              <StoryRecap story={info.story} colors={hudTeamColors(settings.teamPreset, 0)} play={!momentOn} />
+            ) : (
+              <ul class="result__stats">
+                {recap.map((r) => (
+                  <li key={r.id} data-testid={`recap-${r.id}`}>
+                    <span class="result__statIcon">{r.icon}</span>
+                    <span class="ui-grow">{r.label}</span>
+                    <b class="ui-num">{r.value}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       }
@@ -1104,7 +1365,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
             ))}
           </ul>
           {done ? <SummaryRow steps={plan.summary} /> : null}
-          {card ? <StopCard card={card} onNext={nextBattle} onDismiss={() => setCardOpen(false)} /> : null}
+          {card ? <StopCard card={card} onDismiss={() => setCardOpen(false)} /> : null}
           {!done ? (
             <button
               type="button"
@@ -1120,7 +1381,7 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
           ) : null}
         </section>
       }
-      actions={resultBar(actions, run, t, done, {}, capsuleTier)}
+      actions={resultBar(actions, run, t, done, {}, capsuleTier, labels)}
     >
       {starter.dialog}
     </ResultLayout>
@@ -1172,7 +1433,6 @@ export const RESULT_ACTION_TESTID: Readonly<Record<ResultActionId, string>> = {
   next: 'result-next',
   home: 'result-home',
   copy: 'result-copy',
-  replay: 'result-replay',
 };
 
 const RESULT_ACTION_KEY: Readonly<Record<ResultActionId, string>> = {
@@ -1183,7 +1443,6 @@ const RESULT_ACTION_KEY: Readonly<Record<ResultActionId, string>> = {
   next: 'ui.result.next',
   home: 'ui.result.home',
   copy: 'ui.result.copy',
-  replay: 'ui.result.replay',
 };
 
 function actionIcon(id: ResultActionId, size: number, capsuleTier: CapsuleTier): ComponentChildren {
@@ -1200,15 +1459,13 @@ function actionIcon(id: ResultActionId, size: number, capsuleTier: CapsuleTier):
       return <HomeIcon size={size} />;
     case 'copy':
       return <CopyIcon size={size} />;
-    case 'replay':
-      return <ReplayIcon size={size} />;
   }
 }
 
 /**
  * Builds the Result action bar from the action table: the primary (gold, size L, bottom-right, the
- * pulse once the rewards are in), secondaries (slate) and the tertiary Watch replay. The app's
- * onboarding Result passes its own handlers and test ids.
+ * pulse once the rewards are in) and the secondaries (slate). Watch replay is not here: Profile › Last matches is
+ * its one home (item 61). The app's onboarding Result passes its own handlers and test ids.
  */
 export function resultBar(
   a: ResultActions,
@@ -1218,28 +1475,22 @@ export function resultBar(
   testids: Partial<Record<ResultActionId, string>> = {},
   /** The tier Open capsule shows: the capsule's visible tier (a Win Capsule's start tier, never its rolled one). */
   capsuleTier: CapsuleTier = 'silver',
+  /** A different label key for an action (the tilt card's "Warm-up match" on Next battle, A15.6). */
+  labels: Partial<Record<ResultActionId, string>> = {},
 ): ActionBarProps {
+  const label = (x: ResultActionId) => t(labels[x] ?? RESULT_ACTION_KEY[x]);
   const id = (x: ResultActionId) => testids[x] ?? RESULT_ACTION_TESTID[x];
   return {
     primary: (
       <Button kind="primary" size="l" icon={actionIcon(a.primary, 26, capsuleTier)} testid={id(a.primary)} autofocus pulse={settled} onClick={() => run[a.primary]?.()}>
-        {t(RESULT_ACTION_KEY[a.primary])}
+        {label(a.primary)}
       </Button>
     ),
     secondary: a.secondary.length ? (
       <>
         {a.secondary.map((x) => (
           <Button key={x} kind="secondary" size="m" icon={actionIcon(x, 22, capsuleTier)} testid={id(x)} onClick={() => run[x]?.()}>
-            {t(RESULT_ACTION_KEY[x])}
-          </Button>
-        ))}
-      </>
-    ) : null,
-    tertiary: a.tertiary.length ? (
-      <>
-        {a.tertiary.map((x) => (
-          <Button key={x} kind="tertiary" size="m" icon={actionIcon(x, 22, capsuleTier)} testid={id(x)} onClick={() => run[x]?.()}>
-            {t(RESULT_ACTION_KEY[x])}
+            {label(x)}
           </Button>
         ))}
       </>

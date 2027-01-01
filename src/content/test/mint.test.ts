@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { FortDef } from '@/contracts/content';
 import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
 import { content } from '../index';
-import { LIVE_MINT, MINT_IDS, mintContentFor } from '../mint';
+import { LIVE_MINT, MINT_IDS, MINT_ROWS, mintContentFor } from '../mint';
 import { validateContent } from '../schema';
 import type { Content } from '../types';
 import { cloneData } from '../util';
@@ -28,7 +28,10 @@ describe('the Mint content', () => {
       const c = mintContentFor({ signatures: drop });
       expect(validateContent(c)).toEqual([]);
       expect(c.hash).not.toBe(contentFor({ signatures: drop }).hash);
-      expect(MINT_IDS.every((id) => c.forts[id]?.fortKind === 'mint')).toBe(true);
+      // one Mint for each age of the build: drop 3 plays the merged Future, so the Cosmic Age's has no age to stand in
+      const mints = MINT_IDS.filter((id) => c.forts[id]?.fortKind === 'mint');
+      expect(mints).toEqual(Object.values(MINT_ROWS).filter((m) => c.order.ages.includes(m.age)).map((m) => m.id));
+      expect(mints).toHaveLength(c.order.ages.length);
     }
   });
 
@@ -37,7 +40,7 @@ describe('the Mint content', () => {
   });
 
   it('every Mint has its strings', async () => {
-    const en = (await import('@/i18n/content.en.json')).default as { card: Record<string, { name: string; desc: string }> };
+    const en = (await import('@/i18n/content.en.json')).default as unknown as { card: Record<string, { name: string; desc?: string }> };
     for (const id of MINT_IDS) {
       expect(en.card[id]?.name).toBeTruthy();
       expect(en.card[id]?.desc).toMatch(/25 gold every 10 s/);

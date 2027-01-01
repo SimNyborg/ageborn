@@ -3,8 +3,9 @@
  * screen gallery at phone landscape (844x390) and desktop (1280x720):
  * - Home shows no Sundial mark (queue item 49: the Capsules tab in the menu opens the same place and
  *   carries the ready count) and no clock time anywhere.
- * - The Capsules tab shows the dial, "n of 34 ready" and the next one as a local clock time (never a
- *   running countdown), and its text changes at most once a minute.
+ * - The Capsules tab shows the dial and one sentence (item 61): "Your next n battles each bring a capsule,
+ *   win or lose." ("Full: your next ..." at the cap), or at 0 the next one as a local clock time (never a running countdown); its text changes
+ *   at most once a minute.
  * - The one-time notice shows for a save that has it (save v10 sets it for saves that played), in the
  *   Capsules tab only, and closes.
  * - The odds line says "Sundial Capsules".
@@ -38,16 +39,16 @@ for (const vp of VIEWPORTS) {
       expect(problems.errors).toEqual([]);
     });
 
-    test('Capsules tab: the dial, "n of 34 ready" and a clock time that is not a countdown', async ({ page }) => {
+    test('Capsules tab: the dial and one sentence that is never a countdown', async ({ page }) => {
       await page.clock.install();
       await open(page, 'capsules', vp);
       const card = page.getByTestId('sundial');
       await expect(card).toBeVisible({ timeout: 30_000 });
       await expect(card.locator('svg.sundial-dial')).toBeVisible();
-      await expect(page.getByTestId('sundial-status')).toHaveText(/^\d+ of 34 ready$|^None ready yet$/);
-      const next = page.getByTestId('sundial-next');
-      await expect(next).toHaveText(/^Next one (at )?(\S+ )?\d{1,2}[:.]\d{2}( ?[AP]M)?$/);
-      await expect(next).not.toHaveText(/\d+\s*[hms]\b|\d{1,2}:\d{2}:\d{2}/);
+      const line = page.getByTestId('sundial-status');
+      await expect(line).toHaveText(/^(Full: your|Your) next (\d+ battles each bring|battle brings) a capsule, win or lose\.$|^Next Sundial capsule (\S+ )?at \d{1,2}[:.]\d{2}( ?[AP]M)?\.$/);
+      await expect(line).not.toHaveText(/\d+\s*[hms]\b|\d{1,2}:\d{2}:\d{2}/);
+      await expect(card).not.toContainText(/of 34 ready|Next one/);
       // No text in the card changes more than once a minute: count text mutations over 3 minutes.
       await page.evaluate(() => {
         const el = document.querySelector('[data-testid="sundial"]')!;
@@ -76,7 +77,8 @@ for (const vp of VIEWPORTS) {
 
     test('the odds line says "Sundial Capsules"', async ({ page }) => {
       await open(page, 'capsules', vp);
-      await page.getByTestId('odds-open').first().click();
+      // item 61: the stage's Odds button is the tab's one Odds entry
+      await page.getByTestId('odds-open-stage').click();
       await expect(page.getByTestId('odds-aeon-line')).toHaveText(/in every 200 Sundial Capsules\.$/, { timeout: 10_000 });
     });
   });

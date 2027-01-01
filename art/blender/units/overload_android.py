@@ -8,7 +8,8 @@ huge team boxing gauntlets with white knuckle plates and mint power rings at the
 "A viewer expects a boxing robot: one-two punches, an uppercut, heavy stomping, vents puffing."
 
 Animation (ANIM_SPEC G1 stomp jog at card 60 x 1.25 = 75 lu/s, appendix B mechs and golems):
-  idle      fists up in a guard, bobbing on its knees, the vents puff, a blink
+  idle      moves.idle_v3 (item 57 C4): fists up in a guard, two servo breaths, a shoulder roll, the vents puff
+  ready     item 57 C6: a boxer's crouch, bobbing and weaving
   walk      walk v3 heavy stomp jog, fists pumping, the vents puffing on the beat
   attack    ONE-TWO: a quick far-hand jab, then the near fist cocked back by the ear with the torso
             twisted away (the held extreme), a straight cross through the target (a thrust)
@@ -16,14 +17,16 @@ Animation (ANIM_SPEC G1 stomp jog at card 60 x 1.25 = 75 lu/s, appendix B mechs 
             (a rising hit)
   attack_c  HAMMER FISTS: both fists clasped high over the head (the held extreme), slammed down in
             front (an overhead hit), sparks and dust
-  hit       mech: a hard jolt with no squash, eyes > <
-  die       D2 topple onto the back, the vents sputter, X eyes
+  hit       moves.hit_v2 light (item 57 C3): knocked back and down, the guard knocked open, eyes > <
+  die       D1 v2 kneel (item 57 C1, C10): a short circuit, down on its knees, it folds forward until the visor
+            rests on the ground, X eyes
 """
 from ageborn_art import face as FC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -115,6 +118,17 @@ def build(rig):
                                         FW.sc(pf, 5.4, 40.0, yy)]], w=0.75, team=True)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "head", -4, 48, 7.5, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 62.2), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _damage_spots(rig):
@@ -139,15 +153,33 @@ STANCE = merge(guard(), {"torso": {"r": -6.0}})
 
 
 def _idle(f):
-    bob = [0.0, 1.0, 0.4, -0.4, 0.6, 0.0][f]
+    # item 57 C4 (moves.idle_v3): fists up in the guard, two uneven "breaths" of the servos, the gauntlets riding a
+    # beat late; on the second it rolls its shoulders and the chimney vents puff (keys 4-5)
+    roll = [0.0, 0.0, 0.0, 0.4, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(guard(near=(10.0, 34.0 + bob), far=(13.0, 38.0 - 0.5 * bob)),
-                     {"hips": {"z": -1.0 + 0.6 * bob}, "head": {"r": 3 * bob}, "antenna": {"r": 0.0}})
-    pose = M.idle_v2(f, {"torso": {"r": -6.0}}, frames=6, extra=extra, blink=3, face_blink=KF.glyph("g_blink"))
-    if f in (1, 4):
-        pose["vent"] = {"show": True, "z": 1.5 * (f == 4)}
-    return KI.ground_feet(RIG, pose, LEGS)
+        return merge(guard(near=(10.0, 34.0 + 0.8 * ctx["lag"] + 1.5 * roll), far=(13.0, 38.0 - 0.6 * ctx["lag"])),
+                     {"head": {"r": 3 * roll}})
+    # (push 21: a small chest swell; the full one lifted the antenna 6 lu and pushed the sheet past its +2%)
+    pose = M.idle_v3(f, {"torso": {"r": -6.0}}, bob=0.9, chest=0.012, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
+        pose["vent"] = {"show": True, "z": 1.5 * (f == 5)}
+    return pose
+
+
+def _ready(f):
+    # item 57 C6: a boxer's crouch, the near fist cocked at the chin and the far one out at the foe's guard, bobbing
+    # and weaving on its knees, the vents puffing on the rise
+    def extra(ctx):
+        # (push 21: a tight, high guard, the far fist at the chin rather than out at the foe: the reach made the loop
+        # wide enough to push the sheet past its +2%)
+        return guard(near=(8.0 + ctx["rock"], 33.0 + 1.5 * ctx["lift"]), far=(11.0 + 1.5 * ctx["rock"], 38.0 - ctx["lift"]))
+    stance = merge({"torso": {"r": -9}, "head": {"r": 8}, "thigh_r": {"r": 18}, "shin_r": {"r": -22},
+                    "thigh_l": {"r": -12}, "shin_l": {"r": -12}, "hips": {"z": -2.5}}, KF.glyph("g_angry"))
+    pose = M.ready_v1(f, stance, bob=1.6, rock=1.4, extra=extra)
+    if f == 2:
+        pose["vent"] = {"show": True, "z": 1.0}
+    return pose
 
 
 SPEED = 75.0
@@ -231,25 +263,49 @@ ARC = {"kind": "arc", "joint": "hand_r", "inner": (FIST_R[0], FIST_R[1], FIST_R[
 
 
 def _hit(k):
-    return W.hit_heavy(k, STANCE, center=(0, 0, 34))
+    # item 57 C3 light: knocked back and down, the guard knocked open, the antenna whipping
+    def recoil(a):
+        up = max(a, 0)
+        return merge(guard(near=(10.0 - 3 * up, 34.0 + 3 * up), far=(13.0 - 4 * up, 38.0 + 2 * up)),
+                     {"antenna": {"r": -18 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -6.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
+
+
+# die (C1, C10): D1 v2 "kneel", the age's only power-down. A short circuit: sparks jump at the wrist rings, the knees
+# buckle and it drops onto them (held, the vents sputtering), sways back once, then folds forward over its knees
+# until the gauntlets and the visor rest on the ground, and stays there
+DIE_NAME = "d1.kneel"
+DIE_CZ, DIE_LIE = 30.0, 12.0
+DIE_DZ = [-0.4, 5.0, 8.1, 7.8, 10.2, 7.6, 9.5, 10.3]      # settles each pose on the ground (measured)
+ANT_FOLD = [0.0, 0.0, 0.0, 0.0, 0.0, 70.0, 60.0, 70.0]   # the antenna bends over on the ground (pointing ahead it
+# made the lying frames 2% wider than the sheet's budget)
 
 
 def _die(k):
-    def extra(k, flail, stiff):
-        return {"vent": {"show": 1 <= k <= 5, "z": 2.0 * k}, "spark_r": {"show": k in (1, 3)}}
-    return W.die_d2(k, STANCE, extra=extra)
+    def extra(kk, ctx):
+        return {"body": {"z": DIE_DZ[kk]}, "vent": {"show": 1 <= kk <= 5, "z": 1.5 * kk},
+                "spark_r": {"show": kk in (0, 4), "s": 0.7}, "antenna": {"r": -5 * ctx["flail"] + ANT_FOLD[kk]}}
+    return K2.die_d1v2(k, "kneel", {"torso": {"r": -6.0}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                       face=KF.death_face)
+
+
+def _die_clip():
+    land = M.d1v2_land_x("kneel", DIE_CZ, HEIGHT_LU)
+    c = M.DIE_SEQS[DIE_NAME][M.table("die", DIE_NAME)["contact"]]
+    ov = {c: [M.ground_dust(land, size_lu=9.0, seed=76, puffs=3, spread=1.3, soft=True)]}
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     rr = {0: ("attack", 0), 9: ("attack", 9)}
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         FW.melee_clip("attack", _a_pose, CROSS, W.impact_fx("hand_r", FIST_R, 191, a0=-60.0, ground_x=20.0)),
         FW.melee_clip("attack_b", _b_pose, ARC, W.impact_fx("hand_r", FIST_R, 192, a0=-110.0, ground_x=18.0), rr),
         FW.melee_clip("attack_c", _c_pose, ARC, W.impact_fx("hand_r", FIST_R, 193, a0=-150.0, ground_x=22.0), rr),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

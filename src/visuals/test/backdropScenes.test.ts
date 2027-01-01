@@ -685,6 +685,7 @@ describe('scenes in the lane: seam, wipe, arrival fade, lights, release', () => 
       version: 0,
       layer: () => painted,
       ground: () => painted,
+      verge: () => painted,
       groundThemed: () => null,
       prefetch: () => undefined,
       scene: (age: AgeId) => ({ ...data, age }),
@@ -775,9 +776,10 @@ describe('scenes in the lane: seam, wipe, arrival fade, lights, release', () => 
 
   it('a mote that runs out waits in its layer for the next puff, so the render group keeps its structure (review 1)', () => {
     const { t } = fakeTextures();
-    // a smoking ground (as the arenas' embers and snow): 8 puffs a second, each 1 s long
+    // a smoking mid strip (as a scene's chimneys): 8 puffs a second, each 1 s long
     const smoke = { tex: Texture.EMPTY, ambient: [{ kind: 'emit', part: 'fx.p.smoke', x: 600, y: -100, layer: 'ground', rate: 8, speed: 12, life: 1000 }] };
-    (t as unknown as { ground: () => unknown }).ground = () => smoke;
+    const none = { tex: Texture.EMPTY, ambient: [] };
+    (t as unknown as { layer: (kind: string, age: AgeId) => unknown }).layer = (kind: string, age: AgeId) => (kind === 'mid' && age === 'bronze' ? smoke : none);
     const v = view(null, t);
     expect(v.root.isRenderGroup).toBe(true);
     for (let i = 0; i < 60; i++) v.update(50);

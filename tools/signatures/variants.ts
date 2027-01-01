@@ -24,9 +24,13 @@
  *   for drop 1, drop 1's content for drop 2 (PLAN-2 6.7; the live content once drop 1 is switched on).
  * - `<kind>.off` and `<kind>.off.<card>` (drop 2's kinds, A18.17.17): one kind switched off for every card, or for
  *   one card, its field removed: `burn` (the `burn` statuses of every `onHit`), `focus` (`AttackDef.focus`),
- *   `backstep`, `tunnel`, `overrun`, `rampage` (the ability), `spotting` (`economy.spotting`, every card: no
+ *   `backstep`, `tunnel`, `overrun`, `rampage`, `draw` (the ability; `draw` is item 15's First Cut, the
+ *   Samurai Age's control arm of 4.10), `spotting` (`economy.spotting`, every card: no
  *   `.<card>` form) and `marks` (the `mark` statuses of every `onHit`: the Spotting marker, the Sunder flares). G2's
  *   drop-2 scenarios read a kind's value with it on and off on paired seeds.
+ * - `wpbot.<level><±n>[+<level><±n>...]`: a War Path level's bot card level moved by n (at least 1), e.g.
+ *   `wpbot.wp.bronze.l03-1`: R2F's lever (PLAN 10.9), read before CONTENT's `warPathLevels` patch carries it. It
+ *   moves only the meta table; the War Path rows read the bot levels from the content they play (`rows.ts`).
  * - `today.<card>`: the content plus today's `<card>` as a twin card, `<card>_today` (the reference content's rules
  *   under its own id, with the drop's counter rows of `<card>`): a baseline card's G1 probe plays the baseline deck
  *   with the twin in the card's slot against the drop's baseline (PLAN-2 8.1 item 3, the Carbineer, 2026-12-25).
@@ -55,11 +59,11 @@ export const LINE_LINKS: Pick<Required<FormationLinkRules>, 'firingLine' | 'squa
 };
 
 /** Drop 2's kinds a variant can switch off (`<kind>.off[.<card>]`). */
-export const OFF_KINDS = ['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'marks'] as const;
+export const OFF_KINDS = ['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'marks', 'draw'] as const;
 export type OffKind = (typeof OFF_KINDS)[number];
 
 /** The ability kinds among {@link OFF_KINDS} (removed from `abilities`). */
-const OFF_ABILITIES: ReadonlySet<string> = new Set<AbilityDef['kind']>(['backstep', 'tunnel', 'overrun', 'rampage']);
+const OFF_ABILITIES: ReadonlySet<string> = new Set<AbilityDef['kind']>(['backstep', 'tunnel', 'overrun', 'rampage', 'draw']);
 
 /** `a` without the `onHit` statuses of `kind` (the field dropped when none is left). */
 function withoutStatus(a: AttackDef, kind: StatusKind): AttackDef {
@@ -99,6 +103,9 @@ function referenceOf(base: CompiledContent): CompiledContent {
 
 const cache = new WeakMap<CompiledContent, Map<string, CompiledContent>>();
 
+/** `wpbot.<level><±n>`, one or more joined by `+`. */
+const WPBOT = /^wpbot\.wp\.[a-z]+\.l\d+[+-]\d+(?:\+wp\.[a-z]+\.l\d+[+-]\d+)*$/;
+
 /** Whether `id` names a variant this module builds. */
 export function isVariantId(id: string): boolean {
   if (id === 'links.off' || id === 'testudo.off' || id === 'cover.off' || id === 'live') return true;
@@ -107,6 +114,7 @@ export function isVariantId(id: string): boolean {
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
   if (/^(?:holdback|revert)\.[a-z0-9_]+(?:\+[a-z0-9_]+)*$/.test(id)) return true;
+  if (WPBOT.test(id)) return true;
   return /^(?:line|cover\.off|revert|today)\.[a-z0-9_]+$/.test(id);
 }
 
@@ -142,6 +150,19 @@ function build(base: CompiledContent, id: string): CompiledContent {
     return mergePatch(base, { units });
   }
   if (id === 'live') return referenceOf(base);
+  if (WPBOT.test(id)) {
+    const wp = (base as unknown as { warPath?: { levels: Record<string, { botLevel: number }> } }).warPath;
+    if (!wp) throw new Error(`variant ${id}: the content has no War Path`);
+    const levels = { ...wp.levels };
+    for (const part of id.slice('wpbot.'.length).split(/\+(?=wp\.)/)) {
+      const m = /^(wp\.[a-z]+\.l\d+)([+-]\d+)$/.exec(part) as RegExpExecArray;
+      const lid = m[1] as string;
+      const was = levels[lid];
+      if (!was) throw new Error(`variant ${id}: no War Path level "${lid}"`);
+      levels[lid] = { ...was, botLevel: Math.max(1, was.botLevel + Number(m[2])) };
+    }
+    return { ...base, warPath: { ...wp, levels } } as unknown as CompiledContent;
+  }
   const revert = /^revert\.([a-z0-9_+]+)$/.exec(id);
   if (revert) {
     const ref = referenceOf(base);
@@ -164,7 +185,9 @@ function build(base: CompiledContent, id: string): CompiledContent {
       const now = base.units[card];
       if (!was || !now) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
       if (now.signature?.family !== 'raider') throw new Error(`variant ${id}: "${card}" is not one of the drop's raiders`);
-      units[card] = { ...was, signature: now.signature };
+      // the Raider chip and the card's weak list (`weakVs`, compiled from the matrix, which stays the drop's) are the
+      // drop's, as the content's HELD_BACK builds them
+      units[card] = { ...was, signature: now.signature, weakVs: now.weakVs };
     }
     return { ...base, units };
   }

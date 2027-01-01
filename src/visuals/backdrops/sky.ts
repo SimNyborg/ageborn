@@ -2,7 +2,7 @@
  * Backdrop layer 1: the sky gradient (DESIGN A11 Split-age lane). Painted small and stretched (it is
  * smooth), with a soft sun or moon glow. Clouds are separate drifting sprites (ambient motion).
  */
-import type { AgeId } from '@/contracts/ids';
+import type { AgeId, PendingAgeId } from '@/contracts/ids';
 import { BACKDROP_PALETTES, lighten, mix, toCss } from '../palette';
 import { blob, join } from '../svg';
 import { part } from '../parts/registry';
@@ -25,7 +25,7 @@ export const BACKDROP_WIDTH = 1720;
 export const SKY_FRAME: LayerFrame = { x0: BACKDROP_X0, width: BACKDROP_WIDTH, yTop: -780, height: 800, pxPerLu: 0.25 };
 
 /** Sun or moon position per age (world lu) and its glow colour. */
-const SUN: Record<AgeId, { x: number; y: number; r: number; color: number }> = {
+const SUN: Record<AgeId | PendingAgeId, { x: number; y: number; r: number; color: number; glowOnly?: true }> = {
   stone: { x: 980, y: -520, r: 46, color: 0xfff1d6 },
   medieval: { x: 250, y: -560, r: 40, color: 0xfffbea },
   gunpowder: { x: 1060, y: -470, r: 44, color: 0xfff3dc },
@@ -35,6 +35,9 @@ const SUN: Record<AgeId, { x: number; y: number; r: number; color: number }> = {
   bronze: { x: 1000, y: -500, r: 48, color: 0xfff0d0 },
   industrial: { x: 380, y: -520, r: 40, color: 0xf4e8d0 },
   cosmic: { x: 900, y: -600, r: 26, color: 0xf2f0ff },
+  // Samurai: a pale late-summer haze with no disc: never red, no rays and no filled circle on a plain field
+  // (item15-samurai-age.md 6.10; the orchestrator's ruling of round 2)
+  shogun: { x: 1020, y: -540, r: 34, color: 0xfff8ea, glowOnly: true },
 };
 
 export function applyFrame(ctx: Ctx2D, f: LayerFrame): void {
@@ -64,20 +67,31 @@ export function paintSky(ctx: Ctx2D, age: AgeId, f: LayerFrame): void {
   ctx.fillRect(f.x0, f.yTop, f.width, f.height);
   // (no light rays fanning from the sun: item 55's T-R5, decorative rays are a generated-art tell; the scene's light
   // comes from its own sources)
-  const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 6);
-  glow.addColorStop(0, toCss(sun.color, 0.6));
-  glow.addColorStop(0.25, toCss(sun.color, 0.22));
-  glow.addColorStop(1, toCss(sun.color, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(f.x0, f.yTop, f.width, f.height);
-  ctx.fillStyle = toCss(lighten(sun.color, 0.4), 0.95);
-  ctx.beginPath();
-  ctx.arc(sun.x, sun.y, sun.r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = toCss(0xffffff, 0.55);
-  ctx.beginPath();
-  ctx.arc(sun.x - sun.r * 0.2, sun.y - sun.r * 0.2, sun.r * 0.62, 0, Math.PI * 2);
-  ctx.fill();
+  if (sun.glowOnly) {
+    // a soft glow with no edge: the brightest point fades out smoothly, so no circle can be read in it
+    const haze = ctx.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, sun.r * 7);
+    haze.addColorStop(0, toCss(sun.color, 0.42));
+    haze.addColorStop(0.3, toCss(sun.color, 0.2));
+    haze.addColorStop(0.65, toCss(sun.color, 0.06));
+    haze.addColorStop(1, toCss(sun.color, 0));
+    ctx.fillStyle = haze;
+    ctx.fillRect(f.x0, f.yTop, f.width, f.height);
+  } else {
+    const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 6);
+    glow.addColorStop(0, toCss(sun.color, 0.6));
+    glow.addColorStop(0.25, toCss(sun.color, 0.22));
+    glow.addColorStop(1, toCss(sun.color, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(f.x0, f.yTop, f.width, f.height);
+    ctx.fillStyle = toCss(lighten(sun.color, 0.4), 0.95);
+    ctx.beginPath();
+    ctx.arc(sun.x, sun.y, sun.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = toCss(0xffffff, 0.55);
+    ctx.beginPath();
+    ctx.arc(sun.x - sun.r * 0.2, sun.y - sun.r * 0.2, sun.r * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+  }
   if (age === 'future') {
     // nebula wisps and a ringed planet in the dusk
     for (const [x, y, r, c] of [
@@ -302,7 +316,7 @@ export function paintSceneSky(ctx: Ctx2D, sky: SkyPaint, f: LayerFrame, seed: nu
   }
 }
 
-/** Two cloud shapes shared by every age (tinted per age at runtime). */
+/** The heap set (Stone and Bronze): soft flat-based heaps (tinted per age at runtime). */
 part('bd.cloud.a', [
   { d: join(blob([-60, 8, -52, -10, -30, -20, -8, -30, 18, -26, 38, -16, 58, -4, 62, 8], 0.9)), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.9 },
 ]);
@@ -312,7 +326,54 @@ part('bd.cloud.c', [
 ]);
 part('bd.cloud.b', [{ d: blob([-40, 6, -34, -8, -14, -16, 6, -14, 24, -20, 40, -6, 44, 6], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.85 }]);
 
-export const CLOUD_TINT: Record<AgeId, number> = {
+// (item 55 audit 2, art-9: one cloud set for every age) each age family its own three shapes, so a theme's clouds over
+// the medieval half are not the ones over the future half:
+// - tower (Medieval, Gunpowder): cumulus congestus, turrets rising off a flat base, a sailing sky;
+// - bank (Industrial, Modern): long low stratocumulus banks, flat and wide, the hazed sky of a city;
+// - lens (Future, Cosmic): smooth stacked lenticular lenses, clean edges.
+part('bd.cloud.tower.a', [
+  { d: blob([-50, 10, -46, -8, -36, -22, -30, -40, -16, -56, 0, -62, 14, -52, 22, -36, 34, -30, 46, -14, 54, 10], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.92 },
+  { d: blob([-24, -36, -14, -52, 2, -56, 10, -44, -2, -34], 0.9), zone: 'white', line: 0, shade: false, light: false, alpha: 0.55 },
+]);
+part('bd.cloud.tower.b', [{ d: blob([-34, 8, -30, -10, -18, -30, -2, -38, 12, -28, 22, -14, 34, -6, 38, 8], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.88 }]);
+part('bd.cloud.tower.c', [
+  { d: blob([-90, 12, -84, -8, -66, -22, -56, -48, -38, -66, -16, -70, 0, -54, 10, -40, 28, -50, 46, -44, 58, -24, 76, -14, 90, 4, 86, 12], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.92 },
+  { d: blob([-52, -44, -36, -62, -16, -64, -8, -50, -26, -40], 0.9), zone: 'white', line: 0, shade: false, light: false, alpha: 0.55 },
+]);
+part('bd.cloud.bank.a', [{ d: blob([-110, 6, -104, -4, -80, -10, -50, -12, -20, -16, 10, -14, 40, -18, 70, -12, 100, -8, 112, 4], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.86 }]);
+part('bd.cloud.bank.b', [{ d: blob([-70, 4, -64, -4, -40, -8, -10, -10, 20, -8, 50, -10, 72, 2], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.82 }]);
+part('bd.cloud.bank.c', [
+  { d: blob([-130, 8, -120, -6, -90, -14, -50, -20, -10, -18, 30, -24, 70, -18, 110, -10, 132, 6], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.88 },
+  { d: blob([-90, -30, -40, -34, 20, -36, 70, -30, 40, -26, -30, -26], 0.9), zone: 'white', line: 0, shade: false, light: false, alpha: 0.5 },
+]);
+part('bd.cloud.lens.a', [{ d: blob([-80, 0, -50, -8, -10, -12, 30, -10, 70, -4, 84, 0, 60, 5, 10, 7, -40, 5], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.86 }]);
+part('bd.cloud.lens.b', [
+  { d: blob([-60, 2, -30, -6, 10, -8, 50, -4, 64, 2, 30, 6, -30, 6], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.86 },
+  { d: blob([-40, -12, -10, -18, 24, -17, 44, -12, 10, -10, -24, -10], 0.9), zone: 'white', line: 0, shade: false, light: false, alpha: 0.7 },
+]);
+part('bd.cloud.lens.c', [{ d: blob([-120, 0, -70, -10, -10, -14, 50, -12, 110, -4, 124, 0, 80, 6, 0, 8, -80, 6], 0.9), zone: 'white', line: 0, shade: 'auto', light: false, alpha: 0.88 }]);
+
+/** Which cloud set an age's sky drifts. */
+export type CloudSet = 'heap' | 'tower' | 'bank' | 'lens';
+export const CLOUD_SET: Record<AgeId | PendingAgeId, CloudSet> = {
+  stone: 'heap',
+  bronze: 'heap',
+  medieval: 'tower',
+  gunpowder: 'tower',
+  industrial: 'bank',
+  modern: 'bank',
+  future: 'lens',
+  cosmic: 'lens',
+  shogun: 'bank',
+};
+
+/** The part id of the `i`th drifting cloud in `set` (its three shapes, the big one every third). */
+export function cloudPart(set: CloudSet, i: number): string {
+  const k = i % 3 === 0 ? 'c' : i % 2 ? 'a' : 'b';
+  return set === 'heap' ? `bd.cloud.${k}` : `bd.cloud.${set}.${k}`;
+}
+
+export const CLOUD_TINT: Record<AgeId | PendingAgeId, number> = {
   stone: 0xf6efe2,
   medieval: 0xf7f5ee,
   gunpowder: 0xf1eee6,
@@ -321,4 +382,5 @@ export const CLOUD_TINT: Record<AgeId, number> = {
   bronze: 0xf6efe2,
   industrial: 0xc9c4ba,
   cosmic: 0x7a6aa0,
+  shogun: 0xf2f0ea,
 };

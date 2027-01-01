@@ -1,5 +1,5 @@
 /**
- * Golden replays (DESIGN B13): 18 recorded matches on the frozen fixture content with known final
+ * Golden replays (DESIGN B13): 19 recorded matches on the frozen fixture content with known final
  * hashes. Any change to the simulation's behaviour changes a hash and fails this test on purpose.
  * 15-last-base plays Last Base Standing (A2.10.1) on the fixture plus a `last` format (`fixtureLast`,
  * its own content hash); SIM_VERSION 6.0.0 re-recorded 01-14 with identical hashes. SIM_VERSION 8.0.0 (A2.7
@@ -10,7 +10,9 @@
  * cover their fort cases. 18-signatures-1 (signatures drop 1, DESIGN A18.17.13) plays every drop-1 kind and
  * formation on its own fixture (`tests/fixtures/signatures1.ts`), recorded under 10.0.0 behind the release switch
  * and re-recorded on 2026-12-24 (F1e: the drop's de-phase coins take the match seed; 01-17 unchanged); the switch-on
- * (11.0.0) re-records all 18 for the version string.
+ * (11.0.0) re-records all 18 for the version string. SIM_VERSION 10.1.0 (A2.7 reach retarget, `battle.reachRetarget`)
+ * keeps 01-18 byte-identical (the fixture has the switch off) and adds 19-reach-retarget on a fixture copy with it on
+ * (`tests/fixtures/reachRetarget.ts`), recorded alone with `UPDATE_GOLDEN_ONLY=19-reach-retarget`.
  *
  * Re-record after an intended rule change (and bump SIM_VERSION in replay.ts):
  *   UPDATE_GOLDEN=1 npx vitest run src/sim/test/golden.test.ts
@@ -19,7 +21,9 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId, Command, CompiledContent, MatchConfig, Observation, ReplayDoc, Side, SideConfig, SimEvent } from '@/contracts';
 import { simCtx } from '../debug';
 import { buildReplay, verifyReplay } from '../replay';
-import { STRATEGIES, baselineLoadout, fixture, fixtureBronze, fixtureLast, fixtureSig1, fixtureX0, matchConfig, runMatch, scriptedPlayer, sideConfig, type Strategy } from './helpers';
+import { edgeDist } from '../geometry';
+import { rangeOf } from '../systems/targeting';
+import { STRATEGIES, baselineLoadout, fixture, fixtureBronze, fixtureLast, fixtureReach, fixtureSig1, fixtureX0, matchConfig, runMatch, scriptedPlayer, sideConfig, type Strategy } from './helpers';
 import { sigPlayer, type SigPlan } from './sigPlayer';
 
 /** The recorded files, loaded by Vite (src has no Node types; see `writeGolden` for recording). */
@@ -348,6 +352,21 @@ const SCENARIOS: Scenario[] = [
       { order: [1, 1, 0, 0, 3, 2, 3, 4, 6, 5], gather: 6, regroup: 2, every: 10, turrets: 1 },
     ],
   },
+  {
+    // SIM_VERSION 10.1.0 (A2.7 reach retarget, `battle.reachRetarget`): a rush against a Heavy army on a copy of the
+    // frozen fixture with the switch on (`tests/fixtures/reachRetarget.ts`): melee lines that knock and push each other,
+    // where a troop whose target is beyond its reach turns at once to the best candidate in reach.
+    name: '19-reach-retarget',
+    content: fixtureReach,
+    cfg: () =>
+      matchConfig({
+        seed: 1901,
+        format: 'short',
+        content: fixtureReach,
+        sides: [sideConfig(fixtureReach), sideConfig(fixtureReach, { isBot: true, label: 'AI Golden' })],
+      }),
+    players: [S.rush, S.heavy],
+  },
 ];
 
 /** The players of a scenario (scripted, fort placers, fort directors or golden 18's build orders). */
@@ -379,18 +398,21 @@ async function writeGolden(): Promise<void> {
   const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as NodeFs;
   const dir = new URL('./golden/', import.meta.url).pathname;
   fs.mkdirSync(dir, { recursive: true });
+  // UPDATE_GOLDEN_ONLY=a,b records only these scenarios (a new golden next to files that must stay byte-identical).
+  const only = (env.UPDATE_GOLDEN_ONLY ?? '').split(',').filter((x) => x !== '');
   for (const sc of SCENARIOS) {
+    if (only.length > 0 && !only.includes(sc.name)) continue;
     const doc = record(sc);
     recorded.set(sc.name, doc);
     fs.writeFileSync(`${dir}${sc.name}.json`, `${JSON.stringify(doc)}\n`);
   }
 }
 
-if (env.UPDATE_GOLDEN === '1') await writeGolden();
+if (env.UPDATE_GOLDEN === '1' || (env.UPDATE_GOLDEN_ONLY ?? '') !== '') await writeGolden();
 
 describe('golden replays (B13)', () => {
-  it('has all 18 recorded files', () => {
-    expect(SCENARIOS).toHaveLength(18);
+  it('has all 19 recorded files', () => {
+    expect(SCENARIOS).toHaveLength(19);
     for (const sc of SCENARIOS) expect(golden(sc.name), sc.name).toBeDefined();
   });
 
@@ -442,7 +464,9 @@ describe('golden replays (B13)', () => {
       });
     }
     expect(have).toEqual({ creditedDecay: true, uncreditedDecay: true, towerSilenced: true, heavyBreaksFort: true, scaffoldDestroyed: true, contactCapped: true, siegeSwitch: true });
-  });
+    // Three whole matches: under 5 s alone, 7 s and more on a busy runner (R5 review R7), so a budget of its own as
+    // release review D2 gave the other whole-match tests (it overrides --testTimeout).
+  }, 120_000);
 
   it('15-last-base covers Last Base Standing (A2.10.1): every step, the rope on one side, an end with no Bell', () => {
     const sc = SCENARIOS.find((x) => x.name === '15-last-base');
@@ -455,7 +479,8 @@ describe('golden replays (B13)', () => {
     expect(crumbled.some((e) => e.side === 0)).toBe(true);
     expect(sim.state.outcome?.reason).toBe('baseDestroyed');
     expect(events.some((e) => e.e === 'phaseChanged' && e.phase === 'siege')).toBe(true);
-  });
+    // A whole match to the last base: 6-8 s on a busy runner against vitest's 5 s default (R5 review R7; as D2).
+  }, 120_000);
 
   it('16-squad-summon-lane covers the X0 kinds: squad spawns, summons, a dizzy roar and lane casts on both sides', () => {
     const sc = SCENARIOS.find((x) => x.name === '16-squad-summon-lane');
@@ -531,6 +556,44 @@ describe('golden replays (B13)', () => {
       squadOfFour: true,
       testudo: true,
     });
+  });
+
+  it('19-reach-retarget plays the A2.7 reach retarget (SIM_VERSION 10.1.0), and the same match without it differs', () => {
+    const sc = SCENARIOS.find((x) => x.name === '19-reach-retarget');
+    if (!sc) throw new Error('no reach-retarget scenario');
+    const cfg = sc.cfg();
+    // switches of attack 0 away from a live enemy unit that stood beyond reach, to one within reach
+    let switches = 0;
+    const prev = new Map<number, number>();
+    const { sim } = runMatch(cfg, playersOf(sc, cfg.seed), {
+      maxTicks: 30000,
+      onTick: (s) => {
+        const ctx = simCtx(s);
+        for (const u of ctx.s.units) {
+          const st = u.attacks[0];
+          const r = ctx.rules.unitList[u.ci];
+          const a = r?.attacks[0];
+          if (!st || !r || !a || u.hp <= 0) continue;
+          const was = prev.get(u.id) ?? 0;
+          prev.set(u.id, st.targetId);
+          if (was <= 0 || st.targetId <= 0 || was === st.targetId) continue;
+          const old = ctx.s.units.find((x) => x.id === was);
+          const now = ctx.s.units.find((x) => x.id === st.targetId);
+          const or = old ? ctx.rules.unitList[old.ci] : undefined;
+          const nr = now ? ctx.rules.unitList[now.ci] : undefined;
+          if (!old || !now || !or || !nr || old.hp <= 0) continue;
+          const reach = rangeOf(ctx, u, a);
+          if (edgeDist(u.x, r.half, old.x, or.half) > reach && edgeDist(u.x, r.half, now.x, nr.half) <= reach) switches += 1;
+        }
+      },
+    });
+    expect(simCtx(sim).econ.reachRetarget).toBe(true);
+    expect(switches).toBeGreaterThanOrEqual(10);
+    // the fixture with the switch off (goldens 01-18) plays the same commands to another end
+    const doc = golden(sc.name);
+    if (!doc) throw new Error('missing golden 19-reach-retarget');
+    const plain = verifyReplay({ ...doc, contentHash: fixture.hash }, fixture);
+    expect(plain.finalHash).not.toBe(doc.finalHash);
   });
 
   for (const sc of SCENARIOS) {

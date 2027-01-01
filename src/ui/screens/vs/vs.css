@@ -222,11 +222,69 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* Item 58 step 6 (level-step round 1): a found player's gap to the arena's level follows the level after a " · " where
+   the card's half is wide, and takes its own line, quieter, where it is narrow (phones, desktops under 1,000 px), so
+   the pill never reaches the VS emblem. */
+.vs__level--gap {
+  max-width: 100%;
+  line-height: 1.2;
+}
+.vs__gap {
+  white-space: nowrap;
+}
+@container ui-root (max-width: 999.98px) {
+  .vs__level--gap {
+    padding-block: 2px;
+  }
+  .vs__level--gap .vs__gap {
+    display: block;
+    font-size: 0.82em;
+    color: var(--ui-gold);
+  }
+  .vs__level--gap .vs__gap-sep {
+    display: none;
+  }
+}
+@container ui-root (max-height: 480px) {
+  .vs__level--gap .vs__gap {
+    display: block;
+    font-size: 0.82em;
+    color: var(--ui-gold);
+  }
+  .vs__level--gap .vs__gap-sep {
+    display: none;
+  }
+}
+/* The trophies line under each name (yours, and the found player's trophies, arena and signal) is text on the sky
+   too, so it wears the epithet's ink outline and hard drop (R5 review R16; release review F7). */
+.vs__row--stat {
+  color: #fff3dc;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
+.vs__row--stat svg {
+  filter: drop-shadow(0 2px 0 var(--ui-ink));
+}
+/* The foe's chips row also holds the epithet: on its own line under the chips (the card's 6 px gap), or beside them
+   on short screens (release review F7). */
+.vs__card--foe .vs__row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+/* Cream on the sky read at 1.4:1 (release review F7): it wears the name's ink outline and hard ink drop, as the
+   screen's other text over art does (no glow), so it reads on any backdrop. */
 .vs__personality {
+  flex-basis: 100%;
   font-weight: 800;
   color: #fff3dc;
   letter-spacing: 0.01em;
   font-size: 13px;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
 }
 .vs__line {
   position: relative;
@@ -242,6 +300,18 @@
 .vs__line::before,
 .vs__line::after {
   content: none;
+}
+/* the boss's quote (item 15 7.1): the personality line's ink stroke and drop for contrast on any sky (release review
+   F7), quieter than the VS line by size and weight, never by opacity */
+.vs__quote {
+  color: #fff3dc;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
 }
 .vs__rules {
   font-size: 12px;
@@ -460,6 +530,9 @@
     padding: 3px 10px;
     font-size: 13px;
   }
+  .vs__quote {
+    font-size: 11px;
+  }
   .vs__card {
     gap: 3px;
   }
@@ -467,7 +540,8 @@
     margin-top: 4px;
   }
   .vs__personality {
-    display: none;
+    flex-basis: auto;
+    font-size: 12px;
   }
   .vs__level {
     font-size: 14px;
@@ -651,5 +725,74 @@
     width: 56px !important;
     height: 56px !important;
     --rk-badge: 16px !important;
+  }
+}
+
+/* Queue item 9: the rank name under each name on a ranked VS (design 6.1 and 6.11), in the rank card's gold. */
+.vs__rank {
+  margin-top: -3px;
+  color: var(--ui-gold-hi);
+  font: 400 18px / 1 var(--ui-font-display);
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--ui-ink);
+  text-shadow: 0 2px 0 var(--ui-ink);
+}
+@container ui-root (max-height: 480px) {
+  .vs__rank {
+    font-size: 15px;
+  }
+}
+@container ui-root (max-height: 339px) {
+  .vs__rank {
+    margin-top: -2px;
+    font-size: 13px;
+    -webkit-text-stroke-width: 3px;
+  }
+  /* 6.11's fallback: on the smallest phones the found player's arena label gives its line to the rank name. */
+  .vs__arena--ranked {
+    display: none;
+  }
+}
+
+/* The smallest phones (item 59, 667 x 375): the bases stand under the end of the name and the taunt, and with the
+   Daily's rule lines in the strip both portraits were cut at the top and the foe's flag lay on a rule chip. The bases
+   step back and shrink, and a strip of two rule lines or more takes the cards down a size. */
+@container ui-root (max-width: 699.98px) and (max-height: 480px) {
+  .vs__base {
+    width: 88px;
+    bottom: 8%;
+  }
+  .vs__base--me {
+    left: 0;
+  }
+  .vs__base--foe {
+    right: 0;
+  }
+  .vs__half {
+    padding: 6px 28px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .ui-avatar,
+  .vs:has(.vs__mod + .vs__mod) .vs__card .ui-general {
+    width: 74px !important;
+    height: 74px !important;
+    border-radius: 14px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__name {
+    font-size: 20px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .cos-flags--lg .cos-flags__flag {
+    width: 44px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__card .cos-flags--lg .cos-flags__flag--nation {
+    width: 38px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__strip {
+    gap: 3px;
+    padding-top: 4px;
+  }
+  .vs:has(.vs__mod + .vs__mod) .vs__mod {
+    padding: 2px 8px;
+    font-size: 12px;
   }
 }

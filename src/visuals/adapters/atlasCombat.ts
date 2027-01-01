@@ -355,6 +355,41 @@ export function airShape(kind: AirKind, u: number, tumble: boolean): { lift: num
   return { lift, backTilt: -pitch, spin: 0, stretch: v < 0.25 ? Math.sin((v / 0.25) * Math.PI) : 0 };
 }
 
+/**
+ * WP4 kill hop: a lift arc whose body dies under it at `u` (0..1 of the arc, `liftLu` high at its top, `ms` long) must
+ * not carry the corpse up while its die clip still stands upright (a killing blow's knockback lifted the Herald and the
+ * Friar 10-15 lu for about 200 ms before their die clip fell). Below this height the body is still on its feet: the hop
+ * becomes a skid along the blow.
+ */
+export const KILL_HOP_SKID_LU = 0.5;
+
+/**
+ * What a lift arc in flight becomes when its body dies (`killHopFold`):
+ * - `skid`: the body has not left the ground yet (a lethal knockback: the hop and the death arrive in one tick): no lift,
+ *   no stretch, no backflip and no landing squash; the push along the blow and the knockback's lean stay;
+ * - `drop`: it is still rising: it stops rising and falls from where it is with the arc's own gravity (zero vertical
+ *   speed at `fromLu`, on the ground after `ms`), turning back upright (or on to the end of a backflip past a quarter
+ *   turn) as it falls;
+ * - `keep`: it is past the top, already falling with that gravity: the arc carries on unchanged.
+ */
+export type KillHopFold = { mode: 'skid' } | { mode: 'drop'; fromLu: number; ms: number } | { mode: 'keep' };
+
+export function killHopFold(u: number, liftLu: number, ms: number): KillHopFold {
+  const v = Number.isFinite(u) ? Math.max(0, Math.min(1, u)) : 0;
+  const lift = Number.isFinite(liftLu) ? Math.max(0, liftLu) : 0;
+  const h = lift * 4 * v * (1 - v);
+  if (h <= KILL_HOP_SKID_LU) return { mode: 'skid' };
+  if (v >= 0.5) return { mode: 'keep' };
+  // the parabola's gravity is 8 lift / ms²; from rest at h it lands after sqrt(2h / g) = ms sqrt(h / (4 lift))
+  return { mode: 'drop', fromLu: h, ms: Math.max(1, (Number.isFinite(ms) ? ms : 0) * Math.sqrt(h / (4 * lift))) };
+}
+
+/** A `drop` fold at `w` (0..1 of its fall): the share of its start height left (a gravity fall from rest) and of its turn. */
+export function killHopDrop(w: number): { lift: number; turn: number } {
+  const v = Number.isFinite(w) ? Math.max(0, Math.min(1, w)) : 1;
+  return { lift: 1 - v * v, turn: smoothstep01(v) };
+}
+
 /** The landing squash at `t` ms after touch-down (0..1 at its peak, gone by `LAND_SQUASH_MS`). */
 export const LAND_SQUASH_MS = 160;
 export function landSquash(t: number): number {
@@ -374,15 +409,142 @@ export function landSquash(t: number): number {
  */
 export const DEATH_GROUND_MS = 280;
 
-export function deathGroundMs(steps: readonly number[], groundAtMs?: number): number {
+/** A valid step index of `steps` above 0 (a contact or fall step a sheet writes), else null. */
+function stepIndex(steps: readonly number[], step: number | undefined): number | null {
+  return step !== undefined && Number.isInteger(step) && step > 0 && step < steps.length ? step : null;
+}
+
+/** The authored start (ms) of step `i`. */
+function stepStart(steps: readonly number[], i: number): number {
+  let acc = 0;
+  for (let k = 0; k < i && k < steps.length; k++) acc += steps[k] ?? 0;
+  return acc;
+}
+
+/**
+ * `groundAtMs` wins; a sheet that writes only its `contactStep` lands at the start of that step; a sheet that says
+ * neither lands where the shipped tables do (`DEATH_GROUND_MS`).
+ */
+export function deathGroundMs(steps: readonly number[], groundAtMs?: number, contactStep?: number): number {
   const total = steps.reduce((a, b) => a + b, 0);
   if (groundAtMs !== undefined && Number.isFinite(groundAtMs) && groundAtMs > 0) return Math.min(total, groundAtMs);
+  const contact = stepIndex(steps, contactStep);
+  if (contact !== null) return stepStart(steps, contact);
   let acc = 0;
   for (const ms of steps) {
     if (acc >= DEATH_GROUND_MS) return acc;
     acc += ms;
   }
   return Math.min(total, DEATH_GROUND_MS);
+}
+
+/** The die clip meta that says when the body falls and lands (a subset of the sheet's `meta.ageborn.clips.die`). */
+export interface DeathClipMeta {
+  groundAtMs?: number;
+  contactStep?: number;
+  /** The art pipeline's own mark of the first falling step (the D8 flyer table writes it; any die clip may). */
+  fallFromMs?: number;
+  fallFromStep?: number;
+  /** The unique frame each step shows (a step that repeats the one before holds its pose). */
+  sequence?: readonly number[];
+}
+
+/**
+ * The shortest throw arc (authored ms): the fall starts at the latest step that leaves at least this long before the
+ * ground, moved on past a step that only holds the pose before it (`deathFallMs`). On the shipped v2 tables that is
+ * the first step out of the upright stagger: the timber's, the fell's, the crumple's and the stagger's "going over"
+ * (step 4), the kneel's fold and the heap's slump (5), the trip's, the back fall's and the blast's (3), the reel's
+ * (6), the beasts' heavy fall (5) and the vehicles' (4); the steps after it fall faster each step (gravity), so the
+ * arc lasts about 65-200 ms. Exceptions: the sit deaths fall from their own sit steps (rock 1-2, sag 2, slump 2-3,
+ * wobble 4-5); the trip and the back fall start one step after their launch; the 37 sheets still on the old 695 ms
+ * tables, and any clip whose contact comes sooner than this, fall from the blow as before.
+ */
+export const DEATH_THROW_MIN_MS = 75;
+
+/**
+ * WP4 request `wp4-death-fling-lift` (R5 review): when a die clip's body leaves its stand and starts to fall (authored
+ * ms, before `groundMs`). A thrown death's arc and the lying body's settle back in depth start here instead of at the
+ * blow, so the troop no longer floats upright above its own landing dust through the clip's stagger, and the arc lands
+ * on the sheet's own contact. The sheet's `fallFromMs` / `fallFromStep` win; else, on a clip that says when it lands
+ * (`groundAtMs` or `contactStep`), the latest step start at least `DEATH_THROW_MIN_MS` before the ground; a step there
+ * that repeats the frame before it (`sequence`: the reel's held sway, a beast's held kneel, a vehicle's held hang) is
+ * still the stand, so the fall moves on to the next step that still starts before the ground. A clip that says
+ * neither falls from 0, as before (its ground is only the shipped tables' estimate).
+ */
+export function deathFallMs(steps: readonly number[], groundMs: number, meta?: DeathClipMeta): number {
+  const ground = Number.isFinite(groundMs) ? Math.max(0, groundMs) : 0;
+  const from = meta?.fallFromMs;
+  if (from !== undefined && Number.isFinite(from) && from >= 0 && from < ground) return from;
+  const fromStep = stepIndex(steps, meta?.fallFromStep);
+  if (fromStep !== null && stepStart(steps, fromStep) < ground) return stepStart(steps, fromStep);
+  const g = meta?.groundAtMs;
+  const says = (g !== undefined && Number.isFinite(g) && g > 0) || stepIndex(steps, meta?.contactStep) !== null;
+  if (!says) return 0;
+  let fall = 0;
+  let fi = 0;
+  let acc = 0;
+  for (let i = 0; i < steps.length; i++) {
+    if (acc >= ground) break;
+    if (ground - acc >= DEATH_THROW_MIN_MS) {
+      fall = acc;
+      fi = i;
+    }
+    acc += steps[i] ?? 0;
+  }
+  // a step that holds the previous step's pose (the reel's sway, a beast's kneel, a vehicle's hang) is still the stand
+  const seq = meta?.sequence;
+  while (seq && fi > 0 && seq[fi] !== undefined && seq[fi] === seq[fi - 1] && stepStart(steps, fi + 1) < ground) {
+    fi++;
+    fall = stepStart(steps, fi);
+  }
+  return fall;
+}
+
+/**
+ * The arc (authored ms, from the fall step to the contact) that gets a throw's whole lift. A shorter arc lifts less, by
+ * the square of its time (one gravity for every throw: h = g t^2 / 8), so a fall of one quick step does not jerk the body
+ * 10 lu up and down in four frames. The timber, the fell, the crumple and the stagger (125-200 ms) keep the whole lift;
+ * a reel's one step over (64-76 ms) rises about 3-4 lu of a light body's 10.
+ */
+export const DEATH_THROW_FULL_MS = 120;
+
+/** The lift of a throw whose arc lasts `arcMs` (authored), out of `liftLu` (`DEATH_THROW_FULL_MS`). */
+export function deathThrowLift(liftLu: number, arcMs: number): number {
+  const k = Math.min(1, Math.max(0, Number.isFinite(arcMs) ? arcMs : 0) / DEATH_THROW_FULL_MS);
+  return liftLu * k * k;
+}
+
+/**
+ * The shortest settle back in depth (view ms, `settleShare`): it starts at the fall step and lasts the fall, but at
+ * least this long, so a quick fall (a reel's one step, a wreck's slump) does not jump the body 8 lu in four frames; on
+ * such a fall the lying body slides the last few lu after its contact, as a thrown body skids.
+ */
+export const DEATH_SETTLE_MIN_MS = 150;
+
+/**
+ * A die clip draws its own throw when its frames before the contact lift the body's lowest point off the ground by
+ * more than this share of the troop's height (over the clip's first frame, the struck pose on the ground). Measured on
+ * the shipped sheets: the blast (Alchemist, Sapper, Sticky Bomber: 0.48), the back fall's launch (0.33-0.53), the trip's
+ * dive on the small bodies (0.15-0.26) and the old fling-and-spin sheets (0.14-0.41) draw it; the steps of a crumple or
+ * a tumble that tip the toes up stay at or under 0.12.
+ */
+export const DEATH_OWN_AIR_SHARE = 0.135;
+
+/**
+ * Does the die clip carry its own airborne frames (`DEATH_OWN_AIR_SHARE`)? `boxes` are the frames per step
+ * (`textureBox`, texture units), `heightUnits` the troop's height in the same units, `groundMs` the contact. Such a
+ * clip gets no throw lift on top: its own arc is the throw (the Alchemist rose half his height on top of it).
+ */
+export function deathOwnAir(boxes: readonly (FrameBox | null)[], steps: readonly number[], groundMs: number, heightUnits: number): boolean {
+  const rest = boxes[0];
+  if (!rest || !(heightUnits > 0)) return false;
+  let acc = 0;
+  for (let i = 0; i < steps.length && acc < groundMs; i++) {
+    const b = boxes[i];
+    if (b && b.y0 - rest.y0 > DEATH_OWN_AIR_SHARE * heightUnits) return true;
+    acc += steps[i] ?? 0;
+  }
+  return false;
 }
 
 /** How a body falls: a light or medium body under a heavy blow is thrown (lift); everything else crumples. */

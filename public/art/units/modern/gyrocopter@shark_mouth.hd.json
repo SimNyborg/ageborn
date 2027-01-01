@@ -2,18 +2,18 @@
  "frames": {
   "gyrocopter@shark_mouth_idle_00": {
    "frame": {
-    "x": 2607,
-    "y": 201,
-    "w": 235,
-    "h": 187
+    "x": 2594,
+    "y": 200,
+    "w": 237,
+    "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 242,
-    "w": 235,
-    "h": 187
+    "y": 240,
+    "w": 237,
+    "h": 190
    },
    "sourceSize": {
     "w": 582,
@@ -26,17 +26,17 @@
   },
   "gyrocopter@shark_mouth_idle_00_team": {
    "frame": {
-    "x": 3387,
-    "y": 546,
-    "w": 190,
+    "x": 3434,
+    "y": 544,
+    "w": 189,
     "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 193,
-    "y": 294,
-    "w": 190,
+    "x": 194,
+    "y": 292,
+    "w": 189,
     "h": 95
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "gyrocopter@shark_mouth_idle_01": {
    "frame": {
-    "x": 2467,
-    "y": 2,
+    "x": 434,
+    "y": 450,
     "w": 233,
     "h": 195
    },
@@ -59,7 +59,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 197,
-    "y": 231,
+    "y": 232,
     "w": 233,
     "h": 195
    },
@@ -74,18 +74,18 @@
   },
   "gyrocopter@shark_mouth_idle_01_team": {
    "frame": {
-    "x": 3384,
-    "y": 444,
-    "w": 189,
-    "h": 98
+    "x": 3855,
+    "y": 106,
+    "w": 190,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 285,
-    "w": 189,
-    "h": 98
+    "x": 195,
+    "y": 286,
+    "w": 190,
+    "h": 99
    },
    "sourceSize": {
     "w": 582,
@@ -98,17 +98,17 @@
   },
   "gyrocopter@shark_mouth_idle_02": {
    "frame": {
-    "x": 1808,
-    "y": 211,
-    "w": 236,
+    "x": 1653,
+    "y": 213,
+    "w": 235,
     "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 197,
-    "y": 227,
-    "w": 236,
+    "y": 222,
+    "w": 235,
     "h": 204
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "gyrocopter@shark_mouth_idle_02_team": {
    "frame": {
-    "x": 1720,
-    "y": 632,
-    "w": 188,
+    "x": 3661,
+    "y": 106,
+    "w": 190,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 287,
-    "w": 188,
+    "x": 195,
+    "y": 282,
+    "w": 190,
     "h": 100
    },
    "sourceSize": {
@@ -146,18 +146,18 @@
   },
   "gyrocopter@shark_mouth_idle_03": {
    "frame": {
-    "x": 2189,
-    "y": 409,
-    "w": 224,
-    "h": 198
+    "x": 2126,
+    "y": 206,
+    "w": 223,
+    "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 237,
-    "w": 224,
-    "h": 198
+    "x": 197,
+    "y": 229,
+    "w": 223,
+    "h": 199
    },
    "sourceSize": {
     "w": 582,
@@ -170,18 +170,162 @@
   },
   "gyrocopter@shark_mouth_idle_03_team": {
    "frame": {
-    "x": 3194,
-    "y": 546,
-    "w": 189,
+    "x": 3434,
+    "y": 442,
+    "w": 190,
     "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
-    "y": 295,
-    "w": 189,
+    "x": 195,
+    "y": 287,
+    "w": 190,
     "h": 98
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_04": {
+   "frame": {
+    "x": 2353,
+    "y": 204,
+    "w": 237,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 196,
+    "y": 236,
+    "w": 237,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_04_team": {
+   "frame": {
+    "x": 3627,
+    "y": 544,
+    "w": 189,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 194,
+    "y": 292,
+    "w": 189,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_05": {
+   "frame": {
+    "x": 2371,
+    "y": 402,
+    "w": 233,
+    "h": 191
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 197,
+    "y": 236,
+    "w": 233,
+    "h": 191
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_05_team": {
+   "frame": {
+    "x": 3279,
+    "y": 113,
+    "w": 190,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 195,
+    "y": 279,
+    "w": 190,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_06": {
+   "frame": {
+    "x": 1833,
+    "y": 2,
+    "w": 223,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 197,
+    "y": 222,
+    "w": 223,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 582,
+    "h": 538
+   },
+   "anchor": {
+    "x": 0.56357,
+    "y": 0.76952
+   }
+  },
+  "gyrocopter@shark_mouth_idle_06_team": {
+   "frame": {
+    "x": 3805,
+    "y": 2,
+    "w": 190,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 195,
+    "y": 282,
+    "w": 190,
+    "h": 100
    },
    "sourceSize": {
     "w": 582,
@@ -194,7 +338,7 @@
   },
   "gyrocopter@shark_mouth_walk_00": {
    "frame": {
-    "x": 1166,
+    "x": 1097,
     "y": 2,
     "w": 242,
     "h": 213
@@ -218,8 +362,8 @@
   },
   "gyrocopter@shark_mouth_walk_00_team": {
    "frame": {
-    "x": 3000,
-    "y": 524,
+    "x": 3432,
+    "y": 333,
     "w": 185,
     "h": 105
    },
@@ -242,8 +386,8 @@
   },
   "gyrocopter@shark_mouth_walk_01": {
    "frame": {
-    "x": 923,
-    "y": 2,
+    "x": 924,
+    "y": 223,
     "w": 239,
     "h": 215
    },
@@ -266,8 +410,8 @@
   },
   "gyrocopter@shark_mouth_walk_01_team": {
    "frame": {
-    "x": 3214,
-    "y": 227,
+    "x": 3420,
+    "y": 2,
     "w": 186,
     "h": 106
    },
@@ -290,8 +434,8 @@
   },
   "gyrocopter@shark_mouth_walk_02": {
    "frame": {
-    "x": 1565,
-    "y": 214,
+    "x": 1421,
+    "y": 427,
     "w": 239,
     "h": 206
    },
@@ -314,8 +458,8 @@
   },
   "gyrocopter@shark_mouth_walk_02_team": {
    "frame": {
-    "x": 3000,
-    "y": 414,
+    "x": 3283,
+    "y": 223,
     "w": 185,
     "h": 106
    },
@@ -338,8 +482,8 @@
   },
   "gyrocopter@shark_mouth_walk_03": {
    "frame": {
-    "x": 504,
-    "y": 452,
+    "x": 472,
+    "y": 2,
     "w": 217,
     "h": 219
    },
@@ -362,8 +506,8 @@
   },
   "gyrocopter@shark_mouth_walk_03_team": {
    "frame": {
-    "x": 3247,
-    "y": 2,
+    "x": 3093,
+    "y": 131,
     "w": 182,
     "h": 110
    },
@@ -386,8 +530,8 @@
   },
   "gyrocopter@shark_mouth_walk_04": {
    "frame": {
-    "x": 500,
-    "y": 228,
+    "x": 224,
+    "y": 2,
     "w": 244,
     "h": 220
    },
@@ -410,8 +554,8 @@
   },
   "gyrocopter@shark_mouth_walk_04_team": {
    "frame": {
-    "x": 2814,
-    "y": 521,
+    "x": 3063,
+    "y": 368,
     "w": 182,
     "h": 112
    },
@@ -434,7 +578,7 @@
   },
   "gyrocopter@shark_mouth_walk_05": {
    "frame": {
-    "x": 1220,
+    "x": 1167,
     "y": 219,
     "w": 241,
     "h": 209
@@ -458,8 +602,8 @@
   },
   "gyrocopter@shark_mouth_walk_05_team": {
    "frame": {
-    "x": 2971,
-    "y": 298,
+    "x": 3063,
+    "y": 484,
     "w": 181,
     "h": 112
    },
@@ -482,8 +626,8 @@
   },
   "gyrocopter@shark_mouth_walk_06": {
    "frame": {
-    "x": 748,
-    "y": 226,
+    "x": 693,
+    "y": 2,
     "w": 215,
     "h": 217
    },
@@ -506,8 +650,8 @@
   },
   "gyrocopter@shark_mouth_walk_06_team": {
    "frame": {
-    "x": 3061,
-    "y": 2,
+    "x": 3248,
+    "y": 484,
     "w": 182,
     "h": 111
    },
@@ -530,8 +674,8 @@
   },
   "gyrocopter@shark_mouth_walk_07": {
    "frame": {
-    "x": 725,
-    "y": 452,
+    "x": 681,
+    "y": 225,
     "w": 239,
     "h": 218
    },
@@ -554,8 +698,8 @@
   },
   "gyrocopter@shark_mouth_walk_07_team": {
    "frame": {
-    "x": 3247,
-    "y": 116,
+    "x": 3232,
+    "y": 2,
     "w": 184,
     "h": 107
    },
@@ -578,8 +722,8 @@
   },
   "gyrocopter@shark_mouth_attack_00": {
    "frame": {
-    "x": 1462,
-    "y": 432,
+    "x": 1575,
+    "y": 2,
     "w": 254,
     "h": 207
    },
@@ -602,8 +746,8 @@
   },
   "gyrocopter@shark_mouth_attack_00_team": {
    "frame": {
-    "x": 2189,
-    "y": 611,
+    "x": 2875,
+    "y": 368,
     "w": 184,
     "h": 115
    },
@@ -626,8 +770,8 @@
   },
   "gyrocopter@shark_mouth_attack_01": {
    "frame": {
-    "x": 1412,
-    "y": 2,
+    "x": 1167,
+    "y": 432,
     "w": 250,
     "h": 208
    },
@@ -650,8 +794,8 @@
   },
   "gyrocopter@shark_mouth_attack_01_team": {
    "frame": {
-    "x": 2846,
-    "y": 182,
+    "x": 2875,
+    "y": 487,
     "w": 184,
     "h": 112
    },
@@ -674,8 +818,8 @@
   },
   "gyrocopter@shark_mouth_attack_02": {
    "frame": {
-    "x": 676,
-    "y": 2,
+    "x": 434,
+    "y": 226,
     "w": 243,
     "h": 220
    },
@@ -698,8 +842,8 @@
   },
   "gyrocopter@shark_mouth_attack_02_team": {
    "frame": {
-    "x": 2794,
-    "y": 392,
+    "x": 3055,
+    "y": 2,
     "w": 173,
     "h": 125
    },
@@ -722,8 +866,8 @@
   },
   "gyrocopter@shark_mouth_attack_03": {
    "frame": {
-    "x": 1893,
-    "y": 2,
+    "x": 1664,
+    "y": 421,
     "w": 227,
     "h": 203
    },
@@ -746,8 +890,8 @@
   },
   "gyrocopter@shark_mouth_attack_03_team": {
    "frame": {
-    "x": 3189,
-    "y": 337,
+    "x": 3472,
+    "y": 223,
     "w": 192,
     "h": 103
    },
@@ -770,8 +914,8 @@
   },
   "gyrocopter@shark_mouth_attack_04": {
    "frame": {
-    "x": 1720,
-    "y": 424,
+    "x": 924,
+    "y": 442,
     "w": 237,
     "h": 204
    },
@@ -794,8 +938,8 @@
   },
   "gyrocopter@shark_mouth_attack_04_team": {
    "frame": {
-    "x": 3385,
-    "y": 337,
+    "x": 3473,
+    "y": 112,
     "w": 184,
     "h": 103
    },
@@ -818,8 +962,8 @@
   },
   "gyrocopter@shark_mouth_attack_05": {
    "frame": {
-    "x": 2224,
-    "y": 2,
+    "x": 681,
+    "y": 447,
     "w": 239,
     "h": 199
    },
@@ -842,8 +986,8 @@
   },
   "gyrocopter@shark_mouth_attack_05_team": {
    "frame": {
-    "x": 1961,
-    "y": 625,
+    "x": 3093,
+    "y": 245,
     "w": 186,
     "h": 109
    },
@@ -866,18 +1010,18 @@
   },
   "gyrocopter@shark_mouth_hit_00": {
    "frame": {
-    "x": 2807,
-    "y": 2,
-    "w": 250,
-    "h": 176
+    "x": 2835,
+    "y": 191,
+    "w": 254,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 263,
-    "w": 250,
-    "h": 176
+    "x": 173,
+    "y": 266,
+    "w": 254,
+    "h": 173
    },
    "sourceSize": {
     "w": 582,
@@ -890,18 +1034,18 @@
   },
   "gyrocopter@shark_mouth_hit_00_team": {
    "frame": {
-    "x": 3194,
-    "y": 648,
-    "w": 209,
-    "h": 81
+    "x": 3820,
+    "y": 311,
+    "w": 212,
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
-    "y": 323,
-    "w": 209,
-    "h": 81
+    "x": 170,
+    "y": 324,
+    "w": 212,
+    "h": 79
    },
    "sourceSize": {
     "w": 582,
@@ -914,8 +1058,8 @@
   },
   "gyrocopter@shark_mouth_hit_01": {
    "frame": {
-    "x": 2149,
-    "y": 206,
+    "x": 2124,
+    "y": 415,
     "w": 243,
     "h": 199
    },
@@ -938,8 +1082,8 @@
   },
   "gyrocopter@shark_mouth_hit_01_team": {
    "frame": {
-    "x": 968,
-    "y": 654,
+    "x": 3820,
+    "y": 514,
     "w": 203,
     "h": 77
    },
@@ -962,18 +1106,18 @@
   },
   "gyrocopter@shark_mouth_hit_02": {
    "frame": {
-    "x": 1666,
-    "y": 2,
-    "w": 223,
-    "h": 205
+    "x": 1892,
+    "y": 210,
+    "w": 230,
+    "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 230,
-    "w": 223,
-    "h": 205
+    "x": 191,
+    "y": 234,
+    "w": 230,
+    "h": 201
    },
    "sourceSize": {
     "w": 582,
@@ -986,18 +1130,18 @@
   },
   "gyrocopter@shark_mouth_hit_02_team": {
    "frame": {
-    "x": 1462,
-    "y": 643,
-    "w": 190,
-    "h": 91
+    "x": 3621,
+    "y": 330,
+    "w": 195,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 189,
-    "y": 303,
-    "w": 190,
-    "h": 91
+    "x": 185,
+    "y": 306,
+    "w": 195,
+    "h": 89
    },
    "sourceSize": {
     "w": 582,
@@ -1010,18 +1154,18 @@
   },
   "gyrocopter@shark_mouth_hit_03": {
    "frame": {
-    "x": 1961,
-    "y": 419,
-    "w": 224,
-    "h": 202
+    "x": 1895,
+    "y": 415,
+    "w": 225,
+    "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 230,
-    "w": 224,
-    "h": 202
+    "x": 195,
+    "y": 232,
+    "w": 225,
+    "h": 200
    },
    "sourceSize": {
     "w": 582,
@@ -1034,18 +1178,18 @@
   },
   "gyrocopter@shark_mouth_hit_03_team": {
    "frame": {
-    "x": 3000,
-    "y": 633,
-    "w": 190,
-    "h": 101
+    "x": 3610,
+    "y": 2,
+    "w": 191,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 287,
-    "w": 190,
-    "h": 101
+    "x": 194,
+    "y": 288,
+    "w": 191,
+    "h": 100
    },
    "sourceSize": {
     "w": 582,
@@ -1058,8 +1202,8 @@
   },
   "gyrocopter@shark_mouth_hit_04": {
    "frame": {
-    "x": 2417,
-    "y": 406,
+    "x": 2442,
+    "y": 2,
     "w": 237,
     "h": 194
    },
@@ -1082,8 +1226,8 @@
   },
   "gyrocopter@shark_mouth_hit_04_team": {
    "frame": {
-    "x": 3189,
-    "y": 444,
+    "x": 3855,
+    "y": 209,
     "w": 191,
     "h": 98
    },
@@ -1106,18 +1250,18 @@
   },
   "gyrocopter@shark_mouth_die_00": {
    "frame": {
-    "x": 1219,
-    "y": 439,
-    "w": 239,
-    "h": 211
+    "x": 1412,
+    "y": 215,
+    "w": 237,
+    "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
-    "y": 220,
-    "w": 239,
-    "h": 211
+    "x": 203,
+    "y": 225,
+    "w": 237,
+    "h": 208
    },
    "sourceSize": {
     "w": 582,
@@ -1130,18 +1274,18 @@
   },
   "gyrocopter@shark_mouth_die_00_team": {
    "frame": {
-    "x": 3034,
-    "y": 182,
-    "w": 176,
-    "h": 112
+    "x": 3249,
+    "y": 358,
+    "w": 179,
+    "h": 108
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
-    "y": 270,
-    "w": 176,
-    "h": 112
+    "x": 205,
+    "y": 276,
+    "w": 179,
+    "h": 108
    },
    "sourceSize": {
     "w": 582,
@@ -1154,18 +1298,18 @@
   },
   "gyrocopter@shark_mouth_die_01": {
    "frame": {
-    "x": 967,
-    "y": 221,
-    "w": 249,
-    "h": 214
+    "x": 1343,
+    "y": 2,
+    "w": 228,
+    "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
-    "y": 222,
-    "w": 249,
-    "h": 214
+    "x": 192,
+    "y": 221,
+    "w": 228,
+    "h": 209
    },
    "sourceSize": {
     "w": 582,
@@ -1178,18 +1322,18 @@
   },
   "gyrocopter@shark_mouth_die_01_team": {
    "frame": {
-    "x": 2417,
-    "y": 604,
-    "w": 176,
-    "h": 127
+    "x": 3628,
+    "y": 423,
+    "w": 194,
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 265,
-    "w": 176,
-    "h": 127
+    "x": 187,
+    "y": 305,
+    "w": 194,
+    "h": 87
    },
    "sourceSize": {
     "w": 582,
@@ -1202,18 +1346,18 @@
   },
   "gyrocopter@shark_mouth_die_02": {
    "frame": {
-    "x": 968,
-    "y": 439,
-    "w": 247,
-    "h": 211
+    "x": 2060,
+    "y": 2,
+    "w": 248,
+    "h": 200
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
-    "y": 240,
-    "w": 247,
-    "h": 211
+    "x": 203,
+    "y": 237,
+    "w": 248,
+    "h": 200
    },
    "sourceSize": {
     "w": 582,
@@ -1226,18 +1370,18 @@
   },
   "gyrocopter@shark_mouth_die_02_team": {
    "frame": {
-    "x": 2658,
-    "y": 566,
-    "w": 152,
-    "h": 166
+    "x": 165,
+    "y": 485,
+    "w": 169,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 243,
-    "w": 152,
-    "h": 166
+    "x": 212,
+    "y": 256,
+    "w": 169,
+    "h": 135
    },
    "sourceSize": {
     "w": 582,
@@ -1250,18 +1394,18 @@
   },
   "gyrocopter@shark_mouth_die_03": {
    "frame": {
-    "x": 279,
-    "y": 498,
-    "w": 221,
-    "h": 231
+    "x": 2816,
+    "y": 2,
+    "w": 235,
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 237,
-    "w": 221,
-    "h": 231
+    "x": 212,
+    "y": 253,
+    "w": 235,
+    "h": 185
    },
    "sourceSize": {
     "w": 582,
@@ -1274,18 +1418,18 @@
   },
   "gyrocopter@shark_mouth_die_03_team": {
    "frame": {
-    "x": 2658,
-    "y": 392,
-    "w": 132,
-    "h": 170
+    "x": 2,
+    "y": 485,
+    "w": 159,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
-    "y": 256,
-    "w": 132,
-    "h": 170
+    "x": 221,
+    "y": 246,
+    "w": 159,
+    "h": 152
    },
    "sourceSize": {
     "w": 582,
@@ -1298,18 +1442,18 @@
   },
   "gyrocopter@shark_mouth_die_04": {
    "frame": {
-    "x": 306,
-    "y": 244,
-    "w": 190,
-    "h": 230
+    "x": 912,
+    "y": 2,
+    "w": 181,
+    "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
-    "y": 261,
-    "w": 190,
-    "h": 230
+    "x": 229,
+    "y": 232,
+    "w": 181,
+    "h": 217
    },
    "sourceSize": {
     "w": 582,
@@ -1322,18 +1466,18 @@
   },
   "gyrocopter@shark_mouth_die_04_team": {
    "frame": {
-    "x": 2496,
-    "y": 201,
-    "w": 107,
-    "h": 193
+    "x": 2608,
+    "y": 394,
+    "w": 134,
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 256,
-    "y": 253,
-    "w": 107,
-    "h": 193
+    "x": 240,
+    "y": 224,
+    "w": 134,
+    "h": 180
    },
    "sourceSize": {
     "w": 582,
@@ -1347,17 +1491,17 @@
   "gyrocopter@shark_mouth_die_05": {
    "frame": {
     "x": 2,
-    "y": 2,
-    "w": 187,
-    "h": 247
+    "y": 244,
+    "w": 173,
+    "h": 237
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
-    "y": 266,
-    "w": 187,
-    "h": 247
+    "x": 232,
+    "y": 203,
+    "w": 173,
+    "h": 237
    },
    "sourceSize": {
     "w": 582,
@@ -1370,18 +1514,18 @@
   },
   "gyrocopter@shark_mouth_die_05_team": {
    "frame": {
-    "x": 1465,
-    "y": 214,
-    "w": 96,
-    "h": 207
+    "x": 2312,
+    "y": 2,
+    "w": 126,
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 259,
-    "y": 258,
-    "w": 96,
-    "h": 207
+    "x": 245,
+    "y": 196,
+    "w": 126,
+    "h": 198
    },
    "sourceSize": {
     "w": 582,
@@ -1394,18 +1538,18 @@
   },
   "gyrocopter@shark_mouth_die_06": {
    "frame": {
-    "x": 409,
+    "x": 2,
     "y": 2,
-    "w": 263,
-    "h": 222
+    "w": 218,
+    "h": 238
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 273,
-    "w": 263,
-    "h": 222
+    "x": 235,
+    "y": 186,
+    "w": 218,
+    "h": 238
    },
    "sourceSize": {
     "w": 582,
@@ -1418,18 +1562,18 @@
   },
   "gyrocopter@shark_mouth_die_06_team": {
    "frame": {
-    "x": 2704,
-    "y": 2,
-    "w": 99,
-    "h": 186
+    "x": 2746,
+    "y": 394,
+    "w": 125,
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 260,
-    "y": 265,
-    "w": 99,
-    "h": 186
+    "x": 247,
+    "y": 203,
+    "w": 125,
+    "h": 177
    },
    "sourceSize": {
     "w": 582,
@@ -1442,18 +1586,18 @@
   },
   "gyrocopter@shark_mouth_die_07": {
    "frame": {
-    "x": 193,
-    "y": 2,
-    "w": 212,
-    "h": 238
+    "x": 179,
+    "y": 244,
+    "w": 251,
+    "h": 225
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 233,
-    "y": 271,
-    "w": 212,
-    "h": 238
+    "y": 208,
+    "w": 251,
+    "h": 225
    },
    "sourceSize": {
     "w": 582,
@@ -1466,114 +1610,18 @@
   },
   "gyrocopter@shark_mouth_die_07_team": {
    "frame": {
-    "x": 2124,
+    "x": 2683,
     "y": 2,
-    "w": 96,
-    "h": 200
+    "w": 129,
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 261,
-    "y": 263,
-    "w": 96,
-    "h": 200
-   },
-   "sourceSize": {
-    "w": 582,
-    "h": 538
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter@shark_mouth_die_08": {
-   "frame": {
-    "x": 2,
-    "y": 498,
-    "w": 273,
-    "h": 236
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 232,
-    "y": 272,
-    "w": 273,
-    "h": 236
-   },
-   "sourceSize": {
-    "w": 582,
-    "h": 538
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter@shark_mouth_die_08_team": {
-   "frame": {
-    "x": 2396,
-    "y": 205,
-    "w": 96,
-    "h": 197
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 262,
-    "y": 265,
-    "w": 96,
-    "h": 197
-   },
-   "sourceSize": {
-    "w": 582,
-    "h": 538
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter@shark_mouth_die_09": {
-   "frame": {
-    "x": 2,
-    "y": 253,
-    "w": 300,
-    "h": 241
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 233,
-    "y": 269,
-    "w": 300,
-    "h": 241
-   },
-   "sourceSize": {
-    "w": 582,
-    "h": 538
-   },
-   "anchor": {
-    "x": 0.56357,
-    "y": 0.76952
-   }
-  },
-  "gyrocopter@shark_mouth_die_09_team": {
-   "frame": {
-    "x": 2048,
-    "y": 209,
-    "w": 97,
-    "h": 201
-   },
-   "rotated": false,
-   "trimmed": true,
-   "spriteSourceSize": {
-    "x": 260,
-    "y": 262,
-    "w": 97,
-    "h": 201
+    "x": 245,
+    "y": 200,
+    "w": 129,
+    "h": 188
    },
    "sourceSize": {
     "w": 582,
@@ -1590,12 +1638,20 @@
    "gyrocopter@shark_mouth_idle_00",
    "gyrocopter@shark_mouth_idle_01",
    "gyrocopter@shark_mouth_idle_02",
+   "gyrocopter@shark_mouth_idle_03",
+   "gyrocopter@shark_mouth_idle_04",
+   "gyrocopter@shark_mouth_idle_05",
+   "gyrocopter@shark_mouth_idle_06",
    "gyrocopter@shark_mouth_idle_03"
   ],
   "idle_team": [
    "gyrocopter@shark_mouth_idle_00_team",
    "gyrocopter@shark_mouth_idle_01_team",
    "gyrocopter@shark_mouth_idle_02_team",
+   "gyrocopter@shark_mouth_idle_03_team",
+   "gyrocopter@shark_mouth_idle_04_team",
+   "gyrocopter@shark_mouth_idle_05_team",
+   "gyrocopter@shark_mouth_idle_06_team",
    "gyrocopter@shark_mouth_idle_03_team"
   ],
   "walk": [
@@ -1654,11 +1710,13 @@
    "gyrocopter@shark_mouth_die_02",
    "gyrocopter@shark_mouth_die_03",
    "gyrocopter@shark_mouth_die_04",
+   "gyrocopter@shark_mouth_die_04",
    "gyrocopter@shark_mouth_die_05",
    "gyrocopter@shark_mouth_die_06",
    "gyrocopter@shark_mouth_die_07",
-   "gyrocopter@shark_mouth_die_08",
-   "gyrocopter@shark_mouth_die_09"
+   "gyrocopter@shark_mouth_die_07",
+   "gyrocopter@shark_mouth_die_07",
+   "gyrocopter@shark_mouth_die_07"
   ],
   "die_team": [
    "gyrocopter@shark_mouth_die_00_team",
@@ -1666,11 +1724,13 @@
    "gyrocopter@shark_mouth_die_02_team",
    "gyrocopter@shark_mouth_die_03_team",
    "gyrocopter@shark_mouth_die_04_team",
+   "gyrocopter@shark_mouth_die_04_team",
    "gyrocopter@shark_mouth_die_05_team",
    "gyrocopter@shark_mouth_die_06_team",
    "gyrocopter@shark_mouth_die_07_team",
-   "gyrocopter@shark_mouth_die_08_team",
-   "gyrocopter@shark_mouth_die_09_team"
+   "gyrocopter@shark_mouth_die_07_team",
+   "gyrocopter@shark_mouth_die_07_team",
+   "gyrocopter@shark_mouth_die_07_team"
   ]
  },
  "meta": {
@@ -1679,15 +1739,15 @@
   "image": "gyrocopter@shark_mouth.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 736
+   "w": 4096,
+   "h": 648
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.gyrocopter@shark_mouth",
    "name": "Gyrocopter",
    "heightLu": 66,
-   "widthLu": 90.7,
+   "widthLu": 91.1,
    "pxPerLu": 2.46,
    "feetPx": [
     328,
@@ -1710,38 +1770,60 @@
    "skin": "shark_mouth",
    "clips": {
     "idle": {
-     "frames": 4,
+     "frames": 7,
      "loop": true,
      "sequence": [
       0,
       1,
       2,
+      3,
+      4,
+      5,
+      6,
       3
      ],
      "durationsMs": [
-      100,
-      100,
-      100,
-      100
+      120,
+      95,
+      130,
+      105,
+      115,
+      90,
+      140,
+      95
      ],
-     "durationMs": 400,
+     "durationMs": 890,
+     "timing": "idle.flyer_rotor",
+     "tempo": 1.0,
      "anchorsLu": {
       "muzzle": [
        [
-        32.4,
-        9.1
+        32.1,
+        8.5
        ],
        [
-        32.0,
-        10.1
+        31.9,
+        9.3
        ],
        [
-        31.6,
-        7.3
+        31.7,
+        9.7
        ],
        [
-        32.0,
-        6.3
+        31.9,
+        8.9
+       ],
+       [
+        32.1,
+        8.5
+       ],
+       [
+        31.9,
+        9.3
+       ],
+       [
+        31.7,
+        9.7
        ]
       ]
      }
@@ -1890,30 +1972,32 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      44,
+      73,
+      58,
+      58,
+      68
      ],
-     "durationMs": 310,
+     "durationMs": 301,
+     "timing": "hit.medium",
+     "tempo": 0.967,
      "anchorsLu": {
       "muzzle": [
        [
-        33.8,
-        8.7
+        34.4,
+        8.4
        ],
        [
         32.2,
         10.1
        ],
        [
-        31.1,
-        9.6
+        32.0,
+        9.2
        ],
        [
-        31.6,
-        6.4
+        31.9,
+        6.3
        ],
        [
         32.0,
@@ -1923,7 +2007,7 @@
      }
     },
     "die": {
-     "frames": 10,
+     "frames": 8,
      "loop": false,
      "sequence": [
       0,
@@ -1931,88 +2015,91 @@
       2,
       3,
       4,
+      4,
       5,
       6,
       7,
-      8,
-      9
+      7,
+      7,
+      7
      ],
      "durationsMs": [
-      45,
-      60,
-      70,
-      60,
+      39,
+      51,
+      158,
+      172,
+      143,
+      115,
       50,
-      60,
-      70,
       90,
-      90,
-      100
+      110,
+      130,
+      150,
+      170
      ],
-     "durationMs": 695,
+     "durationMs": 1378,
+     "timing": "die.fall.d8",
+     "tempo": 1.0,
+     "contactStep": 6,
+     "maxTurnDeg": 20.0,
+     "groundAtMs": 678,
+     "fallFromStep": 2,
+     "fallFromMs": 90,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 678,
        "offsetLu": [
-        0,
-        23.8
+        10.0,
+        9.2
        ],
-       "scale": 1.134
+       "scale": 1.139
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 858,
        "offsetLu": [
-        0,
-        36.3
+        10.0,
+        19.8
        ],
        "loops": 2,
-       "scale": 1.065
+       "scale": 1.067
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 1378,
      "anchorsLu": {
       "muzzle": [
        [
-        26.7,
-        5.8
+        29.3,
+        5.7
        ],
        [
-        23.3,
+        32.8,
+        11.9
+       ],
+       [
+        23.6,
+        -0.8
+       ],
+       [
+        19.0,
+        -4.0
+       ],
+       [
+        10.4,
+        -9.3
+       ],
+       [
+        9.6,
+        -6.0
+       ],
+       [
+        8.6,
         1.0
        ],
        [
-        14.1,
-        -10.3
-       ],
-       [
-        9.7,
-        -16.9
-       ],
-       [
-        -0.3,
-        -26.8
-       ],
-       [
-        -2.0,
-        -35.4
-       ],
-       [
-        -3.3,
-        -28.5
-       ],
-       [
-        -3.0,
-        -33.9
-       ],
-       [
-        -3.5,
-        -33.4
-       ],
-       [
-        -2.5,
-        -34.3
+        9.2,
+        -3.1
        ]
       ]
      }

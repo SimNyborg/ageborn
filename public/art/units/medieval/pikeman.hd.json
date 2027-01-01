@@ -2,9 +2,9 @@
  "frames": {
   "pikeman_idle_00": {
    "frame": {
-    "x": 1047,
-    "y": 2,
-    "w": 174,
+    "x": 1126,
+    "y": 437,
+    "w": 175,
     "h": 209
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 218,
     "y": 174,
-    "w": 174,
+    "w": 175,
     "h": 209
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "pikeman_idle_00_team": {
    "frame": {
-    "x": 3010,
-    "y": 348,
-    "w": 104,
+    "x": 3517,
+    "y": 172,
+    "w": 103,
     "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
+    "x": 210,
     "y": 189,
-    "w": 104,
+    "w": 103,
     "h": 163
    },
    "sourceSize": {
@@ -50,18 +50,18 @@
   },
   "pikeman_idle_01": {
    "frame": {
-    "x": 762,
-    "y": 434,
+    "x": 531,
+    "y": 2,
     "w": 172,
-    "h": 210
+    "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
-    "y": 173,
+    "x": 218,
+    "y": 165,
     "w": 172,
-    "h": 210
+    "h": 217
    },
    "sourceSize": {
     "w": 588,
@@ -74,17 +74,17 @@
   },
   "pikeman_idle_01_team": {
    "frame": {
-    "x": 2873,
-    "y": 2,
-    "w": 100,
+    "x": 3044,
+    "y": 177,
+    "w": 101,
     "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
-    "y": 186,
-    "w": 100,
+    "x": 210,
+    "y": 181,
+    "w": 101,
     "h": 169
    },
    "sourceSize": {
@@ -98,18 +98,18 @@
   },
   "pikeman_idle_02": {
    "frame": {
-    "x": 869,
+    "x": 358,
     "y": 2,
-    "w": 174,
-    "h": 210
+    "w": 169,
+    "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 171,
-    "w": 174,
-    "h": 210
+    "x": 220,
+    "y": 159,
+    "w": 169,
+    "h": 221
    },
    "sourceSize": {
     "w": 588,
@@ -122,18 +122,18 @@
   },
   "pikeman_idle_02_team": {
    "frame": {
-    "x": 2821,
-    "y": 177,
-    "w": 96,
-    "h": 170
+    "x": 2663,
+    "y": 187,
+    "w": 99,
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 179,
-    "w": 96,
-    "h": 170
+    "x": 211,
+    "y": 173,
+    "w": 99,
+    "h": 174
    },
    "sourceSize": {
     "w": 588,
@@ -146,18 +146,18 @@
   },
   "pikeman_idle_03": {
    "frame": {
-    "x": 902,
+    "x": 1327,
     "y": 216,
-    "w": 181,
-    "h": 209
+    "w": 178,
+    "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 221,
-    "y": 171,
-    "w": 181,
-    "h": 209
+    "y": 175,
+    "w": 178,
+    "h": 207
    },
    "sourceSize": {
     "w": 588,
@@ -170,18 +170,18 @@
   },
   "pikeman_idle_03_team": {
    "frame": {
-    "x": 2462,
-    "y": 359,
-    "w": 99,
-    "h": 173
+    "x": 3284,
+    "y": 2,
+    "w": 97,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 212,
-    "y": 174,
-    "w": 99,
-    "h": 173
+    "y": 183,
+    "w": 97,
+    "h": 167
    },
    "sourceSize": {
     "w": 588,
@@ -194,18 +194,18 @@
   },
   "pikeman_idle_04": {
    "frame": {
-    "x": 544,
-    "y": 220,
-    "w": 179,
-    "h": 213
+    "x": 1569,
+    "y": 421,
+    "w": 183,
+    "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 168,
-    "w": 179,
-    "h": 213
+    "x": 222,
+    "y": 176,
+    "w": 183,
+    "h": 204
    },
    "sourceSize": {
     "w": 588,
@@ -218,18 +218,18 @@
   },
   "pikeman_idle_04_team": {
    "frame": {
-    "x": 2716,
-    "y": 179,
-    "w": 101,
-    "h": 171
+    "x": 2820,
+    "y": 2,
+    "w": 98,
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 210,
-    "y": 177,
-    "w": 101,
-    "h": 171
+    "x": 214,
+    "y": 175,
+    "w": 98,
+    "h": 172
    },
    "sourceSize": {
     "w": 588,
@@ -242,18 +242,18 @@
   },
   "pikeman_idle_05": {
    "frame": {
-    "x": 364,
-    "y": 225,
-    "w": 176,
-    "h": 214
+    "x": 1509,
+    "y": 212,
+    "w": 178,
+    "h": 205
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 169,
-    "w": 176,
-    "h": 214
+    "x": 221,
+    "y": 178,
+    "w": 178,
+    "h": 205
    },
    "sourceSize": {
     "w": 588,
@@ -266,18 +266,18 @@
   },
   "pikeman_idle_05_team": {
    "frame": {
-    "x": 2863,
-    "y": 530,
-    "w": 99,
-    "h": 166
+    "x": 3236,
+    "y": 177,
+    "w": 98,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 209,
-    "y": 185,
-    "w": 99,
-    "h": 166
+    "x": 213,
+    "y": 188,
+    "w": 98,
+    "h": 167
    },
    "sourceSize": {
     "w": 588,
@@ -290,18 +290,18 @@
   },
   "pikeman_walk_00": {
    "frame": {
-    "x": 1358,
-    "y": 210,
-    "w": 198,
-    "h": 202
+    "x": 1940,
+    "y": 204,
+    "w": 203,
+    "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 179,
-    "w": 198,
-    "h": 202
+    "x": 143,
+    "y": 181,
+    "w": 203,
+    "h": 195
    },
    "sourceSize": {
     "w": 588,
@@ -314,18 +314,18 @@
   },
   "pikeman_walk_00_team": {
    "frame": {
-    "x": 2669,
-    "y": 530,
-    "w": 85,
-    "h": 168
+    "x": 3329,
+    "y": 348,
+    "w": 91,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 187,
-    "w": 85,
-    "h": 168
+    "x": 215,
+    "y": 189,
+    "w": 91,
+    "h": 167
    },
    "sourceSize": {
     "w": 588,
@@ -338,18 +338,18 @@
   },
   "pikeman_walk_01": {
    "frame": {
-    "x": 582,
-    "y": 437,
-    "w": 176,
-    "h": 212
+    "x": 877,
+    "y": 2,
+    "w": 186,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 169,
-    "y": 169,
-    "w": 176,
-    "h": 212
+    "x": 158,
+    "y": 166,
+    "w": 186,
+    "h": 215
    },
    "sourceSize": {
     "w": 588,
@@ -362,17 +362,17 @@
   },
   "pikeman_walk_01_team": {
    "frame": {
-    "x": 2927,
-    "y": 348,
-    "w": 79,
+    "x": 3424,
+    "y": 342,
+    "w": 85,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
-    "y": 197,
-    "w": 79,
+    "x": 221,
+    "y": 189,
+    "w": 85,
     "h": 165
    },
    "sourceSize": {
@@ -386,18 +386,18 @@
   },
   "pikeman_walk_02": {
    "frame": {
-    "x": 2,
-    "y": 238,
-    "w": 169,
-    "h": 228
+    "x": 340,
+    "y": 230,
+    "w": 184,
+    "h": 223
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
-    "y": 152,
-    "w": 169,
-    "h": 228
+    "x": 162,
+    "y": 156,
+    "w": 184,
+    "h": 223
    },
    "sourceSize": {
     "w": 588,
@@ -410,18 +410,18 @@
   },
   "pikeman_walk_02_team": {
    "frame": {
-    "x": 2529,
-    "y": 179,
-    "w": 77,
-    "h": 172
+    "x": 3149,
+    "y": 177,
+    "w": 83,
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
-    "y": 183,
-    "w": 77,
-    "h": 172
+    "x": 224,
+    "y": 180,
+    "w": 83,
+    "h": 168
    },
    "sourceSize": {
     "w": 588,
@@ -434,18 +434,18 @@
   },
   "pikeman_walk_03": {
    "frame": {
-    "x": 175,
-    "y": 229,
-    "w": 185,
-    "h": 222
+    "x": 1126,
+    "y": 220,
+    "w": 197,
+    "h": 213
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 163,
-    "y": 151,
-    "w": 185,
-    "h": 222
+    "x": 150,
+    "y": 162,
+    "w": 197,
+    "h": 213
    },
    "sourceSize": {
     "w": 588,
@@ -458,18 +458,18 @@
   },
   "pikeman_walk_03_team": {
    "frame": {
-    "x": 2358,
-    "y": 181,
-    "w": 85,
-    "h": 174
+    "x": 2480,
+    "y": 383,
+    "w": 89,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 170,
-    "w": 85,
-    "h": 174
+    "x": 218,
+    "y": 174,
+    "w": 89,
+    "h": 178
    },
    "sourceSize": {
     "w": 588,
@@ -482,18 +482,18 @@
   },
   "pikeman_walk_04": {
    "frame": {
-    "x": 1407,
-    "y": 2,
-    "w": 198,
-    "h": 200
+    "x": 1756,
+    "y": 412,
+    "w": 202,
+    "h": 197
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
-    "y": 176,
-    "w": 198,
-    "h": 200
+    "x": 144,
+    "y": 180,
+    "w": 202,
+    "h": 197
    },
    "sourceSize": {
     "w": 588,
@@ -506,18 +506,18 @@
   },
   "pikeman_walk_04_team": {
    "frame": {
-    "x": 2268,
-    "y": 187,
-    "w": 86,
-    "h": 176
+    "x": 2949,
+    "y": 177,
+    "w": 91,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
-    "y": 187,
-    "w": 86,
-    "h": 176
+    "x": 215,
+    "y": 189,
+    "w": 91,
+    "h": 170
    },
    "sourceSize": {
     "w": 588,
@@ -530,18 +530,18 @@
   },
   "pikeman_walk_05": {
    "frame": {
-    "x": 727,
-    "y": 219,
-    "w": 171,
-    "h": 211
+    "x": 1067,
+    "y": 2,
+    "w": 184,
+    "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
-    "y": 162,
-    "w": 171,
-    "h": 211
+    "x": 158,
+    "y": 163,
+    "w": 184,
+    "h": 214
    },
    "sourceSize": {
     "w": 588,
@@ -554,18 +554,18 @@
   },
   "pikeman_walk_05_team": {
    "frame": {
-    "x": 3020,
-    "y": 172,
-    "w": 79,
-    "h": 163
+    "x": 2766,
+    "y": 187,
+    "w": 85,
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
-    "y": 196,
-    "w": 79,
-    "h": 163
+    "x": 221,
+    "y": 189,
+    "w": 85,
+    "h": 173
    },
    "sourceSize": {
     "w": 588,
@@ -578,18 +578,18 @@
   },
   "pikeman_walk_06": {
    "frame": {
-    "x": 2,
-    "y": 470,
-    "w": 167,
-    "h": 228
+    "x": 528,
+    "y": 227,
+    "w": 181,
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
-    "y": 144,
-    "w": 167,
-    "h": 228
+    "x": 161,
+    "y": 152,
+    "w": 181,
+    "h": 219
    },
    "sourceSize": {
     "w": 588,
@@ -602,18 +602,18 @@
   },
   "pikeman_walk_06_team": {
    "frame": {
-    "x": 2447,
-    "y": 181,
-    "w": 78,
-    "h": 174
+    "x": 3338,
+    "y": 173,
+    "w": 82,
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
-    "y": 183,
-    "w": 78,
-    "h": 174
+    "x": 224,
+    "y": 180,
+    "w": 82,
+    "h": 167
    },
    "sourceSize": {
     "w": 588,
@@ -626,18 +626,18 @@
   },
   "pikeman_walk_07": {
    "frame": {
-    "x": 173,
-    "y": 470,
-    "w": 182,
-    "h": 223
+    "x": 1255,
+    "y": 2,
+    "w": 195,
+    "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
-    "y": 147,
-    "w": 182,
-    "h": 223
+    "x": 149,
+    "y": 160,
+    "w": 195,
+    "h": 210
    },
    "sourceSize": {
     "w": 588,
@@ -650,18 +650,18 @@
   },
   "pikeman_walk_07_team": {
    "frame": {
-    "x": 2786,
-    "y": 2,
-    "w": 83,
-    "h": 171
+    "x": 3028,
+    "y": 351,
+    "w": 88,
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 224,
-    "y": 170,
-    "w": 83,
-    "h": 171
+    "x": 218,
+    "y": 174,
+    "w": 88,
+    "h": 170
    },
    "sourceSize": {
     "w": 588,
@@ -674,8 +674,8 @@
   },
   "pikeman_attack_00": {
    "frame": {
-    "x": 1384,
-    "y": 416,
+    "x": 1911,
+    "y": 2,
     "w": 187,
     "h": 198
    },
@@ -698,8 +698,8 @@
   },
   "pikeman_attack_00_team": {
    "frame": {
-    "x": 2610,
-    "y": 179,
+    "x": 2922,
+    "y": 354,
     "w": 102,
     "h": 171
    },
@@ -722,8 +722,8 @@
   },
   "pikeman_attack_01": {
    "frame": {
-    "x": 1831,
-    "y": 391,
+    "x": 2216,
+    "y": 398,
     "w": 260,
     "h": 185
    },
@@ -746,7 +746,7 @@
   },
   "pikeman_attack_01_team": {
    "frame": {
-    "x": 3066,
+    "x": 3591,
     "y": 2,
     "w": 117,
     "h": 162
@@ -770,8 +770,8 @@
   },
   "pikeman_attack_02": {
    "frame": {
-    "x": 1575,
-    "y": 407,
+    "x": 2303,
+    "y": 2,
     "w": 252,
     "h": 190
    },
@@ -794,9 +794,9 @@
   },
   "pikeman_attack_02_team": {
    "frame": {
-    "x": 2966,
-    "y": 517,
-    "w": 129,
+    "x": 3513,
+    "y": 342,
+    "w": 130,
     "h": 163
    },
    "rotated": false,
@@ -804,7 +804,7 @@
    "spriteSourceSize": {
     "x": 163,
     "y": 200,
-    "w": 129,
+    "w": 130,
     "h": 163
    },
    "sourceSize": {
@@ -818,7 +818,7 @@
   },
   "pikeman_attack_03": {
    "frame": {
-    "x": 2054,
+    "x": 2559,
     "y": 2,
     "w": 257,
     "h": 181
@@ -842,18 +842,18 @@
   },
   "pikeman_attack_03_team": {
    "frame": {
-    "x": 3118,
-    "y": 327,
-    "w": 143,
-    "h": 146
+    "x": 2,
+    "y": 496,
+    "w": 142,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 146,
-    "y": 212,
-    "w": 143,
-    "h": 146
+    "x": 145,
+    "y": 211,
+    "w": 142,
+    "h": 147
    },
    "sourceSize": {
     "w": 588,
@@ -866,8 +866,8 @@
   },
   "pikeman_attack_04": {
    "frame": {
-    "x": 938,
-    "y": 429,
+    "x": 1305,
+    "y": 437,
     "w": 260,
     "h": 207
    },
@@ -890,18 +890,18 @@
   },
   "pikeman_attack_04_team": {
    "frame": {
-    "x": 1905,
-    "y": 199,
+    "x": 599,
+    "y": 450,
     "w": 86,
-    "h": 182
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 219,
-    "y": 175,
+    "y": 176,
     "w": 86,
-    "h": 182
+    "h": 181
    },
    "sourceSize": {
     "w": 588,
@@ -914,8 +914,8 @@
   },
   "pikeman_attack_05": {
    "frame": {
-    "x": 1087,
-    "y": 215,
+    "x": 1640,
+    "y": 2,
     "w": 267,
     "h": 204
    },
@@ -938,8 +938,8 @@
   },
   "pikeman_attack_05_team": {
    "frame": {
-    "x": 2193,
-    "y": 384,
+    "x": 975,
+    "y": 440,
     "w": 75,
     "h": 180
    },
@@ -962,8 +962,8 @@
   },
   "pikeman_attack_06": {
    "frame": {
-    "x": 2565,
-    "y": 355,
+    "x": 2922,
+    "y": 2,
     "w": 358,
     "h": 171
    },
@@ -986,8 +986,8 @@
   },
   "pikeman_attack_06_team": {
    "frame": {
-    "x": 2356,
-    "y": 545,
+    "x": 3716,
+    "y": 168,
     "w": 92,
     "h": 153
    },
@@ -1010,18 +1010,18 @@
   },
   "pikeman_attack_07": {
    "frame": {
-    "x": 1560,
-    "y": 206,
+    "x": 713,
+    "y": 443,
     "w": 258,
-    "h": 197
+    "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 262,
-    "y": 190,
+    "y": 189,
     "w": 258,
-    "h": 197
+    "h": 198
    },
    "sourceSize": {
     "w": 588,
@@ -1034,8 +1034,8 @@
   },
   "pikeman_attack_07_team": {
    "frame": {
-    "x": 2272,
-    "y": 367,
+    "x": 2573,
+    "y": 383,
     "w": 80,
     "h": 175
    },
@@ -1058,18 +1058,18 @@
   },
   "pikeman_attack_08": {
    "frame": {
-    "x": 1995,
-    "y": 199,
+    "x": 2390,
+    "y": 196,
     "w": 269,
-    "h": 181
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 257,
-    "y": 201,
+    "y": 199,
     "w": 269,
-    "h": 181
+    "h": 183
    },
    "sourceSize": {
     "w": 588,
@@ -1082,18 +1082,18 @@
   },
   "pikeman_attack_08_team": {
    "frame": {
-    "x": 2462,
-    "y": 536,
+    "x": 3712,
+    "y": 2,
     "w": 84,
-    "h": 159
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 253,
-    "y": 194,
+    "y": 191,
     "w": 84,
-    "h": 159
+    "h": 162
    },
    "sourceSize": {
     "w": 588,
@@ -1106,8 +1106,8 @@
   },
   "pikeman_attack_09": {
    "frame": {
-    "x": 1811,
-    "y": 2,
+    "x": 2147,
+    "y": 201,
     "w": 239,
     "h": 193
    },
@@ -1130,17 +1130,17 @@
   },
   "pikeman_attack_09_team": {
    "frame": {
-    "x": 2977,
+    "x": 3501,
     "y": 2,
-    "w": 85,
+    "w": 86,
     "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 232,
     "y": 186,
-    "w": 85,
+    "w": 86,
     "h": 166
    },
    "sourceSize": {
@@ -1154,17 +1154,17 @@
   },
   "pikeman_attack_10": {
    "frame": {
-    "x": 1609,
+    "x": 2102,
     "y": 2,
-    "w": 198,
+    "w": 197,
     "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
+    "x": 226,
     "y": 187,
-    "w": 198,
+    "w": 197,
     "h": 195
    },
    "sourceSize": {
@@ -1178,18 +1178,18 @@
   },
   "pikeman_attack_10_team": {
    "frame": {
-    "x": 2565,
-    "y": 530,
+    "x": 3225,
+    "y": 349,
     "w": 100,
-    "h": 168
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 217,
-    "y": 182,
+    "y": 183,
     "w": 100,
-    "h": 168
+    "h": 167
    },
    "sourceSize": {
     "w": 588,
@@ -1202,18 +1202,18 @@
   },
   "pikeman_hit_00": {
    "frame": {
-    "x": 1225,
+    "x": 1454,
     "y": 2,
-    "w": 178,
-    "h": 204
+    "w": 182,
+    "h": 206
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 181,
-    "w": 178,
-    "h": 204
+    "x": 208,
+    "y": 177,
+    "w": 182,
+    "h": 206
    },
    "sourceSize": {
     "w": 588,
@@ -1226,18 +1226,18 @@
   },
   "pikeman_hit_00_team": {
    "frame": {
-    "x": 3247,
-    "y": 161,
-    "w": 121,
-    "h": 146
+    "x": 166,
+    "y": 485,
+    "w": 110,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 213,
-    "w": 121,
-    "h": 146
+    "x": 200,
+    "y": 198,
+    "w": 110,
+    "h": 158
    },
    "sourceSize": {
     "w": 588,
@@ -1250,18 +1250,18 @@
   },
   "pikeman_hit_01": {
    "frame": {
-    "x": 346,
+    "x": 186,
     "y": 2,
-    "w": 165,
-    "h": 219
+    "w": 168,
+    "h": 224
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 167,
-    "w": 165,
-    "h": 219
+    "x": 195,
+    "y": 160,
+    "w": 168,
+    "h": 224
    },
    "sourceSize": {
     "w": 588,
@@ -1274,18 +1274,18 @@
   },
   "pikeman_hit_01_team": {
    "frame": {
-    "x": 3099,
-    "y": 515,
-    "w": 115,
-    "h": 148
+    "x": 3647,
+    "y": 334,
+    "w": 118,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
-    "y": 209,
-    "w": 115,
-    "h": 148
+    "x": 186,
+    "y": 201,
+    "w": 118,
+    "h": 157
    },
    "sourceSize": {
     "w": 588,
@@ -1299,17 +1299,17 @@
   "pikeman_hit_02": {
    "frame": {
     "x": 2,
-    "y": 2,
-    "w": 161,
-    "h": 232
+    "y": 257,
+    "w": 160,
+    "h": 235
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
-    "y": 152,
-    "w": 161,
-    "h": 232
+    "x": 190,
+    "y": 150,
+    "w": 160,
+    "h": 235
    },
    "sourceSize": {
     "w": 588,
@@ -1322,18 +1322,18 @@
   },
   "pikeman_hit_02_team": {
    "frame": {
-    "x": 2758,
-    "y": 530,
-    "w": 101,
-    "h": 167
+    "x": 3800,
+    "y": 2,
+    "w": 123,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
-    "y": 184,
-    "w": 101,
-    "h": 167
+    "x": 182,
+    "y": 202,
+    "w": 123,
+    "h": 152
    },
    "sourceSize": {
     "w": 588,
@@ -1346,18 +1346,18 @@
   },
   "pikeman_hit_03": {
    "frame": {
-    "x": 1202,
-    "y": 423,
-    "w": 178,
-    "h": 203
+    "x": 166,
+    "y": 257,
+    "w": 170,
+    "h": 224
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 223,
-    "y": 179,
-    "w": 178,
-    "h": 203
+    "x": 206,
+    "y": 159,
+    "w": 170,
+    "h": 224
    },
    "sourceSize": {
     "w": 588,
@@ -1370,18 +1370,18 @@
   },
   "pikeman_hit_03_team": {
    "frame": {
-    "x": 2921,
-    "y": 175,
-    "w": 95,
-    "h": 169
+    "x": 3385,
+    "y": 2,
+    "w": 112,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
-    "y": 181,
-    "w": 95,
-    "h": 169
+    "x": 197,
+    "y": 186,
+    "w": 112,
+    "h": 166
    },
    "sourceSize": {
     "w": 588,
@@ -1394,18 +1394,18 @@
   },
   "pikeman_hit_04": {
    "frame": {
-    "x": 515,
-    "y": 2,
-    "w": 174,
-    "h": 214
+    "x": 949,
+    "y": 221,
+    "w": 173,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 168,
-    "w": 174,
-    "h": 214
+    "x": 217,
+    "y": 167,
+    "w": 173,
+    "h": 215
    },
    "sourceSize": {
     "w": 588,
@@ -1418,18 +1418,18 @@
   },
   "pikeman_hit_04_team": {
    "frame": {
-    "x": 2356,
-    "y": 367,
-    "w": 102,
-    "h": 174
+    "x": 3120,
+    "y": 350,
+    "w": 101,
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 210,
-    "y": 180,
-    "w": 102,
-    "h": 174
+    "x": 208,
+    "y": 181,
+    "w": 101,
+    "h": 169
    },
    "sourceSize": {
     "w": 588,
@@ -1442,18 +1442,18 @@
   },
   "pikeman_die_00": {
    "frame": {
-    "x": 2315,
+    "x": 707,
     "y": 2,
-    "w": 190,
-    "h": 175
+    "w": 166,
+    "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 245,
-    "y": 206,
-    "w": 190,
-    "h": 175
+    "x": 178,
+    "y": 157,
+    "w": 166,
+    "h": 217
    },
    "sourceSize": {
     "w": 588,
@@ -1466,18 +1466,18 @@
   },
   "pikeman_die_00_team": {
    "frame": {
-    "x": 3187,
+    "x": 3927,
     "y": 2,
-    "w": 87,
-    "h": 155
+    "w": 142,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
-    "y": 199,
-    "w": 87,
-    "h": 155
+    "x": 169,
+    "y": 221,
+    "w": 142,
+    "h": 134
    },
    "sourceSize": {
     "w": 588,
@@ -1490,18 +1490,18 @@
   },
   "pikeman_die_01": {
    "frame": {
-    "x": 693,
+    "x": 2,
     "y": 2,
-    "w": 172,
-    "h": 213
+    "w": 180,
+    "h": 251
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 261,
-    "y": 163,
-    "w": 172,
-    "h": 213
+    "x": 143,
+    "y": 78,
+    "w": 180,
+    "h": 251
    },
    "sourceSize": {
     "w": 588,
@@ -1514,18 +1514,18 @@
   },
   "pikeman_die_01_team": {
    "frame": {
-    "x": 1822,
-    "y": 199,
-    "w": 79,
-    "h": 188
+    "x": 2922,
+    "y": 529,
+    "w": 162,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 252,
-    "y": 163,
-    "w": 79,
-    "h": 188
+    "x": 134,
+    "y": 188,
+    "w": 162,
+    "h": 117
    },
    "sourceSize": {
     "w": 588,
@@ -1538,18 +1538,18 @@
   },
   "pikeman_die_02": {
    "frame": {
-    "x": 167,
-    "y": 2,
-    "w": 175,
-    "h": 223
+    "x": 713,
+    "y": 223,
+    "w": 232,
+    "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 226,
-    "y": 156,
-    "w": 175,
-    "h": 223
+    "x": 121,
+    "y": 72,
+    "w": 232,
+    "h": 216
    },
    "sourceSize": {
     "w": 588,
@@ -1562,18 +1562,18 @@
   },
   "pikeman_die_02_team": {
    "frame": {
-    "x": 2095,
-    "y": 384,
-    "w": 94,
-    "h": 180
+    "x": 3769,
+    "y": 421,
+    "w": 174,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
-    "y": 172,
-    "w": 94,
-    "h": 180
+    "x": 111,
+    "y": 191,
+    "w": 174,
+    "h": 84
    },
    "sourceSize": {
     "w": 588,
@@ -1586,18 +1586,18 @@
   },
   "pikeman_die_03": {
    "frame": {
-    "x": 359,
-    "y": 455,
-    "w": 219,
-    "h": 215
+    "x": 2657,
+    "y": 383,
+    "w": 261,
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
+    "x": 113,
     "y": 156,
-    "w": 219,
-    "h": 215
+    "w": 261,
+    "h": 174
    },
    "sourceSize": {
     "w": 588,
@@ -1610,18 +1610,18 @@
   },
   "pikeman_die_03_team": {
    "frame": {
-    "x": 3103,
-    "y": 168,
-    "w": 140,
-    "h": 155
+    "x": 3837,
+    "y": 509,
+    "w": 169,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
-    "y": 186,
-    "w": 140,
-    "h": 155
+    "x": 106,
+    "y": 252,
+    "w": 169,
+    "h": 81
    },
    "sourceSize": {
     "w": 588,
@@ -1634,18 +1634,18 @@
   },
   "pikeman_die_04": {
    "frame": {
-    "x": 2509,
-    "y": 2,
-    "w": 273,
-    "h": 173
+    "x": 3513,
+    "y": 509,
+    "w": 320,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
-    "y": 187,
-    "w": 273,
-    "h": 173
+    "x": 106,
+    "y": 234,
+    "w": 320,
+    "h": 136
    },
    "sourceSize": {
     "w": 588,
@@ -1658,18 +1658,18 @@
   },
   "pikeman_die_04_team": {
    "frame": {
-    "x": 3218,
-    "y": 581,
-    "w": 174,
-    "h": 99
+    "x": 3947,
+    "y": 421,
+    "w": 121,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 80,
-    "y": 251,
-    "w": 174,
-    "h": 99
+    "x": 160,
+    "y": 290,
+    "w": 121,
+    "h": 81
    },
    "sourceSize": {
     "w": 588,
@@ -1682,18 +1682,18 @@
   },
   "pikeman_die_05": {
    "frame": {
-    "x": 2095,
-    "y": 568,
-    "w": 253,
-    "h": 110
+    "x": 3837,
+    "y": 158,
+    "w": 250,
+    "h": 129
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 270,
-    "w": 253,
-    "h": 110
+    "x": 125,
+    "y": 237,
+    "w": 250,
+    "h": 129
    },
    "sourceSize": {
     "w": 588,
@@ -1706,18 +1706,18 @@
   },
   "pikeman_die_05_team": {
    "frame": {
-    "x": 1831,
-    "y": 580,
-    "w": 146,
-    "h": 111
+    "x": 2573,
+    "y": 562,
+    "w": 105,
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 157,
     "y": 283,
-    "w": 146,
-    "h": 111
+    "w": 105,
+    "h": 84
    },
    "sourceSize": {
     "w": 588,
@@ -1730,18 +1730,18 @@
   },
   "pikeman_die_06": {
    "frame": {
-    "x": 3265,
-    "y": 311,
-    "w": 313,
-    "h": 112
+    "x": 3088,
+    "y": 525,
+    "w": 291,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 56,
-    "y": 259,
-    "w": 313,
-    "h": 112
+    "x": 109,
+    "y": 279,
+    "w": 291,
+    "h": 89
    },
    "sourceSize": {
     "w": 588,
@@ -1754,17 +1754,17 @@
   },
   "pikeman_die_06_team": {
    "frame": {
-    "x": 3396,
-    "y": 581,
-    "w": 122,
+    "x": 2801,
+    "y": 561,
+    "w": 113,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
-    "y": 279,
-    "w": 122,
+    "x": 153,
+    "y": 292,
+    "w": 113,
     "h": 82
    },
    "sourceSize": {
@@ -1778,18 +1778,18 @@
   },
   "pikeman_die_07": {
    "frame": {
-    "x": 3278,
-    "y": 2,
-    "w": 288,
-    "h": 121
+    "x": 3769,
+    "y": 325,
+    "w": 303,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 68,
-    "y": 271,
-    "w": 288,
-    "h": 121
+    "x": 88,
+    "y": 277,
+    "w": 303,
+    "h": 92
    },
    "sourceSize": {
     "w": 588,
@@ -1802,18 +1802,18 @@
   },
   "pikeman_die_07_team": {
    "frame": {
-    "x": 3372,
-    "y": 127,
-    "w": 149,
-    "h": 103
+    "x": 2682,
+    "y": 561,
+    "w": 115,
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 87,
-    "y": 273,
-    "w": 149,
-    "h": 103
+    "x": 148,
+    "y": 291,
+    "w": 115,
+    "h": 83
    },
    "sourceSize": {
     "w": 588,
@@ -1824,20 +1824,20 @@
     "y": 0.86256
    }
   },
-  "pikeman_die_08": {
+  "pikeman_ready_00": {
    "frame": {
-    "x": 3218,
-    "y": 477,
-    "w": 325,
-    "h": 100
+    "x": 340,
+    "y": 457,
+    "w": 255,
+    "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 21,
-    "y": 276,
-    "w": 325,
-    "h": 100
+    "x": 224,
+    "y": 197,
+    "w": 255,
+    "h": 189
    },
    "sourceSize": {
     "w": 588,
@@ -1848,20 +1848,116 @@
     "y": 0.86256
    }
   },
-  "pikeman_die_08_team": {
+  "pikeman_ready_00_team": {
    "frame": {
-    "x": 1575,
-    "y": 601,
-    "w": 225,
-    "h": 85
+    "x": 3624,
+    "y": 168,
+    "w": 88,
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 13,
-    "y": 289,
-    "w": 225,
-    "h": 85
+    "x": 221,
+    "y": 193,
+    "w": 88,
+    "h": 162
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_ready_01": {
+   "frame": {
+    "x": 1962,
+    "y": 403,
+    "w": 250,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 222,
+    "y": 190,
+    "w": 250,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_ready_01_team": {
+   "frame": {
+    "x": 3424,
+    "y": 172,
+    "w": 89,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 217,
+    "y": 186,
+    "w": 89,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_ready_02": {
+   "frame": {
+    "x": 1691,
+    "y": 210,
+    "w": 245,
+    "h": 198
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 221,
+    "y": 184,
+    "w": 245,
+    "h": 198
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 422
+   },
+   "anchor": {
+    "x": 0.45578,
+    "y": 0.86256
+   }
+  },
+  "pikeman_ready_02_team": {
+   "frame": {
+    "x": 2855,
+    "y": 178,
+    "w": 90,
+    "h": 172
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 215,
+    "y": 178,
+    "w": 90,
+    "h": 172
    },
    "sourceSize": {
     "w": 588,
@@ -1878,17 +1974,23 @@
    "pikeman_idle_00",
    "pikeman_idle_01",
    "pikeman_idle_02",
+   "pikeman_idle_01",
+   "pikeman_idle_00",
    "pikeman_idle_03",
    "pikeman_idle_04",
-   "pikeman_idle_05"
+   "pikeman_idle_05",
+   "pikeman_idle_03"
   ],
   "idle_team": [
    "pikeman_idle_00_team",
    "pikeman_idle_01_team",
    "pikeman_idle_02_team",
+   "pikeman_idle_01_team",
+   "pikeman_idle_00_team",
    "pikeman_idle_03_team",
    "pikeman_idle_04_team",
-   "pikeman_idle_05_team"
+   "pikeman_idle_05_team",
+   "pikeman_idle_03_team"
   ],
   "walk": [
    "pikeman_walk_00",
@@ -1952,17 +2054,18 @@
   ],
   "die": [
    "pikeman_die_00",
+   "pikeman_die_00",
    "pikeman_die_01",
    "pikeman_die_02",
    "pikeman_die_03",
    "pikeman_die_04",
    "pikeman_die_05",
    "pikeman_die_06",
-   "pikeman_die_07",
-   "pikeman_die_07",
-   "pikeman_die_08"
+   "pikeman_die_06",
+   "pikeman_die_07"
   ],
   "die_team": [
+   "pikeman_die_00_team",
    "pikeman_die_00_team",
    "pikeman_die_01_team",
    "pikeman_die_02_team",
@@ -1970,9 +2073,20 @@
    "pikeman_die_04_team",
    "pikeman_die_05_team",
    "pikeman_die_06_team",
-   "pikeman_die_07_team",
-   "pikeman_die_07_team",
-   "pikeman_die_08_team"
+   "pikeman_die_06_team",
+   "pikeman_die_07_team"
+  ],
+  "ready": [
+   "pikeman_ready_00",
+   "pikeman_ready_01",
+   "pikeman_ready_02",
+   "pikeman_ready_01"
+  ],
+  "ready_team": [
+   "pikeman_ready_00_team",
+   "pikeman_ready_01_team",
+   "pikeman_ready_02_team",
+   "pikeman_ready_01_team"
   ]
  },
  "meta": {
@@ -1981,15 +2095,15 @@
   "image": "pikeman.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 3584,
-   "h": 700
+   "w": 4096,
+   "h": 648
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.pikeman",
    "name": "Pikeman",
    "heightLu": 72,
-   "widthLu": 68.3,
+   "widthLu": 67.9,
    "pxPerLu": 2.46,
    "feetPx": [
     268,
@@ -2016,44 +2130,52 @@
       0,
       1,
       2,
+      1,
+      0,
       3,
       4,
-      5
+      5,
+      3
      ],
      "durationsMs": [
-      153,
-      154,
-      153,
-      153,
-      154,
-      153
+      301,
+      211,
+      371,
+      261,
+      291,
+      211,
+      341,
+      191,
+      271
      ],
-     "durationMs": 920,
+     "durationMs": 2449,
+     "timing": "idle.small",
+     "tempo": 1.003,
      "anchorsLu": {
       "pikeTip": [
        [
-        46.0,
-        73.3
-       ],
-       [
         46.2,
-        73.6
+        73.2
        ],
        [
-        48.1,
-        74.6
+        44.9,
+        77.0
        ],
        [
-        50.4,
-        74.7
+        45.0,
+        79.5
        ],
        [
-        48.5,
-        75.9
+        49.0,
+        72.9
        ],
        [
-        46.2,
-        75.1
+        52.0,
+        72.6
+       ],
+       [
+        48.8,
+        71.8
        ]
       ]
      }
@@ -2088,57 +2210,57 @@
      "anchorsLu": {
       "pikeTip": [
        [
-        -44.8,
-        71.5
+        -46.8,
+        70.6
        ],
        [
-        -36.1,
-        75.2
+        -40.7,
+        76.5
        ],
        [
-        -33.0,
-        82.3
+        -39.3,
+        80.6
        ],
        [
-        -38.8,
-        82.6
+        -44.1,
+        78.1
        ],
        [
-        -44.0,
-        72.7
+        -46.6,
+        71.0
        ],
        [
-        -36.1,
-        78.3
+        -40.8,
+        77.9
        ],
        [
-        -33.8,
-        85.3
+        -39.8,
+        82.1
        ],
        [
-        -39.9,
-        84.2
+        -44.6,
+        79.1
        ]
       ]
      },
-     "naturalSpeedLuPerS": 86.7,
-     "strideLu": 53.4,
-     "plantedDriftLu": 0.12,
+     "naturalSpeedLuPerS": 87.7,
+     "strideLu": 54.0,
+     "plantedDriftLu": 0.05,
      "contacts": [
       {
-       "step": 0,
+       "step": 1,
        "foot": "r",
        "atLu": [
-        10.6,
-        -1.8
+        8.8,
+        -2.1
        ]
       },
       {
-       "step": 4,
+       "step": 5,
        "foot": "l",
        "atLu": [
-        12.7,
-        1.5
+        10.9,
+        1.1
        ]
       }
      ]
@@ -2161,22 +2283,25 @@
      ],
      "durationsMs": [
       30,
-      45,
-      50,
-      110,
+      30,
       35,
-      20,
-      120,
-      60,
-      50,
+      140,
+      30,
+      25,
       70,
-      90
+      55,
+      65,
+      90,
+      110
      ],
      "durationMs": 680,
      "impactFrame": 6,
      "impactStep": 6,
      "impactAt": 0.4265,
      "smearFrame": 4,
+     "timing": "attack.thrust.small",
+     "tempo": 1.0,
+     "holdStep": 3,
      "anchorsLu": {
       "pikeTip": [
        [
@@ -2224,8 +2349,7 @@
         67.0
        ]
       ]
-     },
-     "holdStep": 3
+     }
     },
     "hit": {
      "frames": 5,
@@ -2238,42 +2362,45 @@
       4
      ],
      "durationsMs": [
-      45,
-      75,
-      60,
-      60,
-      70
+      51,
+      93,
+      103,
+      103,
+      117
      ],
-     "durationMs": 310,
+     "durationMs": 467,
+     "timing": "hit.heavy",
+     "tempo": 0.933,
      "anchorsLu": {
       "pikeTip": [
        [
-        39.3,
-        70.6
+        44.3,
+        72.1
        ],
        [
-        33.8,
-        76.0
+        33.1,
+        78.8
        ],
        [
-        38.8,
-        82.1
+        27.0,
+        82.8
        ],
        [
-        49.9,
-        71.2
+        38.7,
+        79.3
        ],
        [
-        45.8,
-        75.8
+        44.9,
+        76.4
        ]
       ]
      }
     },
     "die": {
-     "frames": 9,
+     "frames": 8,
      "loop": false,
      "sequence": [
+      0,
       0,
       1,
       2,
@@ -2281,82 +2408,117 @@
       4,
       5,
       6,
-      7,
-      7,
-      8
+      6,
+      7
      ],
      "durationsMs": [
-      45,
       60,
-      70,
-      60,
-      50,
-      60,
-      70,
-      90,
-      90,
-      100
+      71,
+      66,
+      87,
+      66,
+      49,
+      82,
+      93,
+      98,
+      120
      ],
-     "durationMs": 695,
+     "durationMs": 792,
+     "timing": "die.d1.back",
+     "tempo": 1.093,
+     "contactStep": 5,
+     "maxTurnDeg": 24.0,
+     "groundAtMs": 350,
      "fx": [
       {
        "id": "fx.dust_poof",
-       "atMs": 465,
+       "atMs": 350,
        "offsetLu": [
-        0,
-        25.9
+        -20.7,
+        10.1
        ],
-       "scale": 0.854
+       "scale": 0.849
       },
       {
        "id": "fx.ko_stars",
-       "atMs": 545,
+       "atMs": 521,
        "offsetLu": [
-        0,
-        39.6
+        -20.7,
+        21.6
        ],
        "loops": 2,
-       "scale": 0.924
+       "scale": 0.921
       }
      ],
-     "hideUnitAtMs": 695,
+     "hideUnitAtMs": 792,
      "anchorsLu": {
       "pikeTip": [
        [
-        63.7,
-        60.5
+        23.8,
+        80.3
        ],
        [
-        63.4,
-        77.9
+        14.3,
+        112.1
        ],
        [
-        49.7,
-        80.8
+        30.0,
+        114.8
        ],
        [
-        40.2,
-        80.8
+        39.3,
+        79.9
        ],
        [
-        33.8,
-        67.6
+        60.2,
+        24.2
        ],
        [
-        26.8,
-        27.0
+        39.3,
+        38.8
        ],
        [
-        36.9,
-        12.3
+        49.3,
+        21.5
        ],
        [
-        31.5,
-        18.0
+        46.0,
+        21.1
+       ]
+      ]
+     }
+    },
+    "ready": {
+     "frames": 3,
+     "loop": true,
+     "sequence": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "durationsMs": [
+      185,
+      153,
+      207,
+      164
+     ],
+     "durationMs": 709,
+     "timing": "ready.small",
+     "tempo": 1.09,
+     "anchorsLu": {
+      "pikeTip": [
+       [
+        81.5,
+        24.2
        ],
        [
-        27.7,
-        17.3
+        78.8,
+        25.5
+       ],
+       [
+        76.6,
+        25.9
        ]
       ]
      }

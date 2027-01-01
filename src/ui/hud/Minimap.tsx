@@ -21,7 +21,7 @@
  */
 import type { AgeId } from '@/contracts';
 import type { HudMinimap } from './bridge';
-import type { HudCtx } from './context';
+import { stageOf, type HudCtx } from './context';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AgeGlyph, BaseAlertIcon, BoltIcon, ChevronIcon, CrownIcon, HammerIcon, HouseIcon, SwordsIcon } from './icons';
 import { mountMenu } from './model';
@@ -341,6 +341,21 @@ function BaseCap(p: { side: 0 | 1; mine: boolean; ui: StripUi; label: string }) 
   );
 }
 
+/**
+ * Drop 2 (docs/requests/drop2fix-hud-tells.md 2): a small chevron in the enemy's colour just inside your base cap,
+ * pointing at it, while an enemy tunneler surfaces at your gate (the camera is often elsewhere when the warning
+ * starts). It pulses once per 500 ms; with Reduce motion it shows steady (`tells.css`).
+ */
+function TunnelChevron(p: { side: 0 | 1; label: string }) {
+  return (
+    <span class={`hud-mm-tunnel hud-mm-tunnel-${p.side === 0 ? 'l' : 'r'}`} data-testid="hud-mm-tunnel" role="img" aria-label={p.label}>
+      <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true">
+        <path d={p.side === 0 ? 'M7.5 1.5 2.5 6l5 4.5' : 'M2.5 1.5 7.5 6l-5 4.5'} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function Minimap(p: { c: HudCtx }) {
   const { c } = p;
   const view = c.view;
@@ -433,27 +448,33 @@ export function Minimap(p: { c: HudCtx }) {
   const following = ui?.following ?? true;
   const mySide = c.side;
   const foeSide = mySide === 0 ? 1 : 0;
+  // Match 1 keeps the strip as status and holds the buttons' places (item 61: they arrive in match 2 with `m2.scroll`)
+  const buttons = stageOf(c).cameraButtons;
 
   return (
     <div class={`hud-minimap${following ? ' is-following' : ' is-manual'}`} data-testid="hud-minimap" data-following={following}>
-      <button
-        class="hud-mm-btn hud-mm-home"
-        data-testid="hud-mm-home"
-        aria-label={c.t('hud.camera.base')}
-        title={c.t('hud.camera.base')}
-        onClick={() => {
-          c.audio?.play('ui_click');
-          view.cameraCommand?.({ t: 'base' });
-        }}
-      >
-        <HouseIcon size={c.compact ? 18 : 21} />
-        {hammer ? (
-          <span class={`hud-mm-hammer${c.pulse === 'mount' ? ' is-pulse' : ''}`} data-testid="hud-mm-hammer" {...(c.pulse === 'mount' ? { 'data-pulse': '' } : {})}>
-            <HammerIcon size={c.compact ? 11 : 13} />
-          </span>
-        ) : null}
-        {c.keys ? <kbd class="hud-key">H</kbd> : null}
-      </button>
+      {buttons ? (
+        <button
+          class="hud-mm-btn hud-mm-home"
+          data-testid="hud-mm-home"
+          aria-label={c.t('hud.camera.base')}
+          title={c.t('hud.camera.base')}
+          onClick={() => {
+            c.audio?.play('ui_click');
+            view.cameraCommand?.({ t: 'base' });
+          }}
+        >
+          <HouseIcon size={c.compact ? 18 : 21} />
+          {hammer ? (
+            <span class={`hud-mm-hammer${c.pulse === 'mount' ? ' is-pulse' : ''}`} data-testid="hud-mm-hammer" {...(c.pulse === 'mount' ? { 'data-pulse': '' } : {})}>
+              <HammerIcon size={c.compact ? 11 : 13} />
+            </span>
+          ) : null}
+          {c.keys ? <kbd class="hud-key">H</kbd> : null}
+        </button>
+      ) : (
+        <span class="hud-mm-btn hud-mm-home is-staged" aria-hidden="true" />
+      )}
       <div
         class="hud-mm-strip"
         data-testid="hud-minimap-strip"
@@ -507,23 +528,28 @@ export function Minimap(p: { c: HudCtx }) {
             <BaseCap side={1} mine={mySide === 1} ui={ui} label={c.t(mySide === 1 ? 'hud.camera.yourBase' : 'hud.camera.theirBase')} />
           </>
         ) : null}
+        {c.m.tunnelWarning ? <TunnelChevron side={mySide} label={c.t('hud.camera.tunnel')} /> : null}
       </div>
-      <button
-        class={`hud-mm-btn hud-mm-front${following ? '' : ' is-manual'}`}
-        data-testid="hud-mm-front"
-        data-foe={foeSide}
-        aria-label={c.t('hud.camera.follow')}
-        title={c.t('hud.camera.follow')}
-        aria-pressed={following}
-        onClick={() => {
-          c.audio?.play('ui_click');
-          view.cameraCommand?.({ t: 'front' });
-        }}
-      >
-        <SwordsIcon size={c.compact ? 18 : 21} />
-        {following ? null : <span class="hud-mm-follow">{c.t('hud.camera.followShort')}</span>}
-        {c.keys ? <kbd class="hud-key">J</kbd> : null}
-      </button>
+      {buttons ? (
+        <button
+          class={`hud-mm-btn hud-mm-front${following ? '' : ' is-manual'}`}
+          data-testid="hud-mm-front"
+          data-foe={foeSide}
+          aria-label={c.t('hud.camera.follow')}
+          title={c.t('hud.camera.follow')}
+          aria-pressed={following}
+          onClick={() => {
+            c.audio?.play('ui_click');
+            view.cameraCommand?.({ t: 'front' });
+          }}
+        >
+          <SwordsIcon size={c.compact ? 18 : 21} />
+          {following ? null : <span class="hud-mm-follow">{c.t('hud.camera.followShort')}</span>}
+          {c.keys ? <kbd class="hud-key">J</kbd> : null}
+        </button>
+      ) : (
+        <span class="hud-mm-btn hud-mm-front is-staged" aria-hidden="true" />
+      )}
     </div>
   );
 }

@@ -17,13 +17,15 @@ import { parseCounterFile } from './counters/matrix';
 import countersSig1Json from './generated/counters.sig1.json';
 import countersSig2Json from './generated/counters.sig2.json';
 import countersM15Sig2Json from './generated/counters.m15.sig2.json';
+import countersShogunSig2Json from './generated/counters.shogun.sig2.json';
 import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
-import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
+import { LIVE_SIGNATURE_DROP, applyOverlay, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
 import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
-import { drop3Modern } from './raw/signatures/drop3';
+import { drop3 } from './raw/signatures/drop3';
+import { applyShogun, SHOGUN_LIVE, SHOGUN_MIN_DROP } from './raw/shogun';
 import { formationNameKey, formationRuleKey, formationsIn, kwChipKeys } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
@@ -32,10 +34,10 @@ import type { Content, CounterFile, MetaTables } from './types';
 /**
  * Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1.
  *
- * Drop 3 (CONTENT-3, A18.17.18): its Modern half alone. `drop3Future` joins once item 15's `merge15` overlay exists
- * (C3b, PLAN-3 7a); until then `contentFor({ signatures: 3 })` leaves the Future and Cosmic as live, unsigned.
+ * Drop 3 (CONTENT-3, A18.17.18) patches item 15's merged Future rows, so a build with it is always merged
+ * ({@link isMerged}).
  */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3Modern];
+export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3];
 
 /** The highest drop defined so far (`contentFor` accepts 0 to this). */
 export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
@@ -86,8 +88,29 @@ export function merge15CounterDrop(drop: number): number | null {
   return null;
 }
 
-/** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}; merged builds {@link MERGE15_COUNTERS}). */
-export function counterFileFor(drop: number, merged = false): CounterFile {
+/**
+ * The counter matrices of the Samurai Age's builds, by drop: `generated/counters.shogun.sig<drop>.json`, written by
+ * `npx tsx tools/counters.ts --shogun --signatures <drop>` (merged tables with the age; its 20 troops measured against
+ * every card). A build with the age compiles with the nearest at or below its drop.
+ */
+const SHOGUN_COUNTERS: Readonly<Record<number, unknown>> = { 2: countersShogunSig2Json };
+
+/** The drop whose Samurai matrix a build with the age compiles with (the nearest at or below it), or null when none. */
+export function shogunCounterDrop(drop: number): number | null {
+  for (let d = drop; d >= 0; d--) if (SHOGUN_COUNTERS[d] !== undefined) return d;
+  return null;
+}
+
+/**
+ * The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}; merged builds
+ * {@link MERGE15_COUNTERS}; builds with the Samurai Age {@link SHOGUN_COUNTERS}, else the merged file, which has no row
+ * for the age's cards).
+ */
+export function counterFileFor(drop: number, merged = false, shogun = false): CounterFile {
+  if (shogun && !SHOGUN_LIVE) {
+    const d = shogunCounterDrop(drop);
+    if (d !== null) return parseCounterFile(SHOGUN_COUNTERS[d]);
+  }
   if (merged && !MERGE15_LIVE) {
     const d = merge15CounterDrop(drop);
     if (d !== null) return parseCounterFile(MERGE15_COUNTERS[d]);
@@ -99,10 +122,13 @@ export function counterFileFor(drop: number, merged = false): CounterFile {
   return counterFile;
 }
 
-/** The cache key of a build: the drop and whether item 15's merge is applied (`docs/requests/sig3-item15-interface-answer.md` 1). */
-const cacheKey = (drop: number, merged: boolean): string => `${drop}${merged ? '+m15' : ''}`;
+/**
+ * The cache key of a build: the drop, whether item 15's merge is applied (`docs/requests/sig3-item15-interface-answer.md`
+ * 1) and whether the Samurai Age is.
+ */
+const cacheKey = (drop: number, merged: boolean, shogun = false): string => `${drop}${merged ? '+m15' : ''}${shogun ? '+shogun' : ''}`;
 
-const byDrop = new Map<string, Content>([[cacheKey(LIVE_SIGNATURE_DROP, MERGE15_LIVE), content]]);
+const byDrop = new Map<string, Content>([[cacheKey(LIVE_SIGNATURE_DROP, MERGE15_LIVE, SHOGUN_LIVE), content]]);
 
 /** Options of a content build: the signature drop and item 15's merge (`contentFor`). */
 export interface ContentBuild {
@@ -110,31 +136,57 @@ export interface ContentBuild {
   signatures: number;
   /**
    * Item 15's merge of the Future and Cosmic ages (`raw/merge15`): true applies it after drops 1 and 2, false or absent
-   * leaves the content as live has it (eight ages until the merge's switch-on, `MERGE15_LIVE`).
+   * leaves the content as live has it (eight ages until the merge's switch-on, `MERGE15_LIVE`). Drop 3 implies it.
    */
   merge15?: boolean;
+  /**
+   * The Samurai Age (`raw/shogun`, item 15's phase 3): true adds it on top of the merged tables (it implies `merge15`,
+   * since the age arrives with eight ages, `item15-samurai-age.md` 1.3); false or absent leaves it out until its
+   * switch-on (`SHOGUN_LIVE`).
+   */
+  shogun?: boolean;
 }
 
-/** Is the merge applied in this build? (Always once it is live: the live tables are merged then.) */
+/** The last signature drop applied before item 15's merge; later drops apply on the merged tables (PLAN-3 7a). */
+export const DROPS_BEFORE_MERGE15 = 2;
+
+/**
+ * Is the merge applied in this build? Always once it is live (the live tables are merged then); the Samurai Age and
+ * drop 3 and later imply it (drop 3's Future patches are deltas over the merged rows).
+ */
 export function isMerged(opts: ContentBuild): boolean {
-  return MERGE15_LIVE || opts.merge15 === true;
+  return MERGE15_LIVE || opts.merge15 === true || opts.shogun === true || opts.signatures > DROPS_BEFORE_MERGE15;
+}
+
+/** Does this build have the Samurai Age? (Always once it is live.) */
+export function hasShogun(opts: ContentBuild): boolean {
+  return SHOGUN_LIVE || opts.shogun === true;
 }
 
 /**
- * The raw and meta tables of a build: signature drops 1..`signatures` on the tables without drops, then item 15's
- * merge when asked (and while it is not live yet). Patched copies; the inputs are never mutated.
+ * The raw and meta tables of a build, in the agreed order (PLAN-3 7a, `docs/requests/sig3-item15-interface-answer.md`
+ * 1): signature drops 1 and 2 on the tables without drops, then item 15's merge when asked (and while it is not live
+ * yet), then drop 3 and later on top, so drop 3's Future patches land on the merged rows, then the Samurai Age when
+ * asked. Patched copies; the inputs are never mutated. Throws on a drop that is not defined.
  */
 export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTables } {
-  const tables = applySignatures(raw, baseMetaTables, opts.signatures);
-  return opts.merge15 === true && !MERGE15_LIVE ? applyMerge15(tables.raw, tables.meta) : tables;
+  const overlays = dropOverlays(opts.signatures);
+  let tables = applySignatures(raw, baseMetaTables, Math.min(opts.signatures, DROPS_BEFORE_MERGE15));
+  if (isMerged(opts) && !MERGE15_LIVE) tables = applyMerge15(tables.raw, tables.meta);
+  for (const o of overlays.slice(DROPS_BEFORE_MERGE15)) tables = applyOverlay(tables.raw, tables.meta, o);
+  if (opts.shogun === true && !SHOGUN_LIVE) {
+    if (opts.signatures < SHOGUN_MIN_DROP) throw new Error(`the Samurai Age needs signature drop ${SHOGUN_MIN_DROP} or later under it (its rows use drop 2's Spotting), got ${opts.signatures}`);
+    tables = applyShogun(tables.raw, tables.meta);
+  }
+  return tables;
 }
 
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
  * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
- * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern; the merged
- * Future joins with C3b), and so on. `merge15: true` adds item 15's merge of
- * the Future and Cosmic ages on top (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern and
+ * the merged Future, so it always has item 15's merge), and so on. `merge15: true` adds item 15's merge of the Future
+ * and Cosmic ages to a lower drop (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
  * build returns `content` itself; any other build is compiled once, on its first call, and frozen. Tools, tests and
  * dev pages use it (the tools' `--signatures` and `--merge15`, the app's `?dev=1&sig=1` and `&merge=1`); the game
  * itself plays `content`. Throws on a drop that is not defined.
@@ -142,11 +194,11 @@ export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTa
 export function contentFor(opts: ContentBuild): Content {
   const drop = opts.signatures;
   const merged = isMerged(opts);
-  const key = cacheKey(drop, merged);
+  const key = cacheKey(drop, merged, hasShogun(opts));
   const hit = byDrop.get(key);
   if (hit) return hit;
   const tables = buildTables(opts);
-  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop, merged) });
+  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop, merged, hasShogun(opts)) });
   byDrop.set(key, c);
   return c;
 }

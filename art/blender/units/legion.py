@@ -11,7 +11,8 @@ arching crest, the Shield Bearer's oval thureos and pilos and the Phalangite's p
 
 Animation (cartoon kit v2, ANIM_SPEC; a viewer expects a legionary to fight from behind his shield: a punch with the
 boss and short thrusts past its edge):
-  idle    peeks over the rim, taps the gladius on the boss, blink
+  idle    moves.idle_v3 (item 57 C4): two uneven breaths behind the scutum; on the second he peeks over the rim and
+          taps the gladius on the boss, blink
   walk    walk v3 march at ground speed (ANIM_SPEC G1, card 65 x 1.25 = 81.25 lu/s): the scutum carried on the near
           forearm, the gladius low at the hip, planted feet
   attack  BOSS PUNCH AND THRUST: he punches the boss forward (dust, lines), draws the gladius back low at the hip
@@ -19,8 +20,10 @@ boss and short thrusts past its edge):
   attack_b  LOW STAB: crouches behind the shield, the gladius drawn back low, and stabs under the rim
   attack_c  STEP AND STAB: steps in with the shield raised high, the gladius cocked overhand, and stabs down over
           the rim (a different body level at 62 px)
-  hit     armoured: ducks behind the shield, the galea clanks down over his eyes
-  die     he sinks to his knees, then falls forward onto his shield; the galea rolls away
+  hit     moves.hit_v2 medium (C3): ducks behind the shield, the galea clanks down over his eyes
+  die     deaths_v3 "d1.reel" (C1, C10): struck on the shoulder he spins round behind his scutum, its team face to
+          the viewer, sways and goes over sideways, the galea coming off in one arc and rolling clear
+  ready   (C6) crouched behind the scutum, the gladius drawn back at the hip for the stab under the rim
 Formation clips (the testudo, A18.17.6 and item 45 4.1; the extras sheet, pipeline.POSE_CLIPS), in three roles that
 the view picks per member (the frontmost of the near depth row `front`, the rest of the near row `side`, the far row
 `roof`): lock_<role> (0.4 s: an anticipation dip, then the slam with a 0.9 / 1.1 squash), walk_<role> (the covered
@@ -36,6 +39,7 @@ from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_bronze as B
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -365,16 +369,16 @@ def _feet(pose, fr, fl, lr=0.0, ll=0.0, ar=0.0, al=0.0):
 
 
 def _idle(f):
-    # peeks: the head bobs up over the rim on 1-2; the gladius taps the boss on 3
-    peek = [0.0, 0.7, 1.0, 0.3, -0.4, -0.1][f]
-    tap = [0.0, 0.2, 0.4, -0.8, 0.2, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths behind the scutum; on the second he peeks over the rim (keys 3
+    # and 4) and taps the gladius on the boss (key 4)
+    peek = [0.0, 0.0, 0.2, 0.9, 1.0, 0.3][f]
+    tap = [0.0, 0.0, 0.0, 0.3, -0.8, 0.0][f]
 
     def extra(ctx):
         return merge(sword(-40 + 14 * tap, 8 + 22 * tap, 16 + 30 * tap), {
             "head": {"z": 0.8 * peek, "r": -3 * peek}, "pupils": {"x": 0.4 * peek},
-            "arm_r": {"r": -2 * ctx["lag"]}, "helm": {"z": 0.3 * peek},
-        })
-    return M.idle_v2(f, NO_SWORD, frames=6, extra=extra, face_blink=F.expr("blink"), blink=4)
+            "arm_r": {"r": -1.5 * ctx["c"]}, "helm": {"z": 0.3 * peek}})
+    return M.idle_v3(f, NO_SWORD, extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -553,48 +557,57 @@ def _hit(k):
     def recoil(a):
         return merge(shield(-56 + 16 * max(a, 0), -18 + 22 * max(a, 0), 92),
                      {"arm_l": {"r": 12 * a}, "gladius": {"r": 10 * a}, "brow": {"z": 1.2 * max(a, 0)}})
-    return B.hit_armoured(k, NO_SHIELD, recoil, face_hurt=F.expr("squeeze", "grit"))
+    return M.hit_v2(k, "medium", NO_SHIELD, recoil, face_hurt=F.expr("squeeze", "grit"))
 
 
-# -- die: he sinks to his knees, then falls forward onto his shield; the galea rolls away ------------------------------
-# 8 unique poses in moves.DIE_MS (sequence 0 1 2 3 4 5 6 6 7 7): struck, knees buckle, kneeling slump, tipping,
-# falling, face down on the shield, the bounce, still. (x forward, z, pitch about the belly, squash, kneel 0..1)
-DIE = [dict(x=-2.0, z=0.0, r=-6.0, q=-0.10, kneel=0.0),
-       dict(x=-1.0, z=-6.0, r=4.0, q=-0.04, kneel=0.6),
-       dict(x=0.0, z=-12.0, r=10.0, q=-0.08, kneel=1.0),
-       dict(x=3.0, z=-12.0, r=-20.0, q=0.03, kneel=1.0),
-       dict(x=8.0, z=-14.0, r=-55.0, q=0.02, kneel=1.0),
-       dict(x=14.0, z=-18.0, r=-86.0, q=-0.16, kneel=1.0),
-       dict(x=14.5, z=-16.6, r=-82.0, q=0.05, kneel=1.0),
-       dict(x=15.0, z=-18.0, r=-88.0, q=-0.06, kneel=1.0)]
-HELM_ROLL = [None, None, None, (8, 10, 60), (16, 4, 170), (24, -38, 300), (30, -45, 380), (33, -47, 420)]
-SC_FALL = [None, None, None, None, (20, 8, -40), (22, 2, -82), (22, 3, -88), (22, 2, -90)]
+# -- die (C1, C10): deaths_v3 "d1.reel". Struck on the shoulder he spins round behind his scutum, its team face to the
+# viewer (never more than 30 degrees a step), sways and goes over sideways, and the galea comes off in one arc (C7) and
+# rolls clear. The Hoplite goes over backward, the Shield Bearer crumples; he reels
+DIE_NAME = "d1.reel"
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DIE_CZ, DIE_LIE = 26.0, 12.0
+DIE_DZ = [0.1, 0.8, 4.2, 6.5, 9.5, 9.4, 8.6, 8.8]      # settles each pose on the ground (measured)
+GL_TUCK = [0.0] * 8   # the sword arm too
+SC_TUCK = [0.0] * 8
+SC_FACE = -1.0
+SC_KEEP = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.85, 0.85]   # settled, the scutum lies a touch flatter (sheet budget)
+HELM_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=4, start=(-2.0, -8.0), v0=(30.0, 10.0), floor_z=-41.7, r0=-20.0,
+                         spin_dps=-380.0, g=1600.0, bounce=0.2, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    d = DIE[k]
-    kn = d["kneel"]
-    pose = merge(STANCE, M.body_about((0, 0, 24), x=d["x"], z=d["z"], r=d["r"], q=d["q"]), {
-        "thigh_r": {"r": 78 * kn}, "shin_r": {"r": -112 * kn}, "foot_r": {"r": 30 * kn},
-        "thigh_l": {"r": 64 * kn}, "shin_l": {"r": -104 * kn}, "foot_l": {"r": 34 * kn},
-        "arm_r": {"r": 40 * min(1.0, k / 3.0)}, "arm_l": {"r": [10, 30, 50, 90, 120, 140, 140, 140][k]},
-        "fore_l": {"r": [0, 20, 30, 20, 10, 0, 0, 0][k]}, "head": {"r": [6, -4, 8, 10, 6, 0, 0, 0][k]},
-    })
-    if HELM_ROLL[k] is not None:
-        x, z, r = HELM_ROLL[k]
-        pose["helm"] = dict(pose.get("helm", {}), hide=True)
-        pose["helm_loose"] = {"show": True, "x": x, "z": z, "r": -r}
-    if SC_FALL[k] is not None:
-        x, z, r = SC_FALL[k]
-        pose["scutum"] = dict(pose.get("scutum", {}), hide=True)
-        pose["sc_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "yell"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.0}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        # the scutum turns on his arm against the spin, so its team face stays to the viewer (never edge-on)
+        out = {"body": {"z": DIE_DZ[kk]}, "scutum": {"rz": SC_FACE * SC_KEEP[kk] * D3.path(DIE_NAME)[kk]["rz"]}, "arm_l": {"r": 30 * ctx["flail"] + GL_TUCK[kk]}, "arm_r": {"r": SC_TUCK[kk]}}
+        if HELM_FALL[kk] is not None:
+            x, z, r = HELM_FALL[kk]
+            out.update({"helm": {"hide": True}, "helm_loose": {"show": True, "x": x, "z": z, "r": r}})
+        return out
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r"))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.0, seed=93, puffs=3, spread=1.2, soft=True)]}
+    # seven of the eight keys (sheet budget: the reel lies wide, the scutum facing us): the last lying key differs
+    # from the one before by 3 degrees of roll, so the settle holds key 6 instead
+    return M.die_clip([_die(k) for k in range(7)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land,
+                      path=D3.path(DIE_NAME)[:7], overlays=ov, seq=[0, 1, 2, 3, 4, 4, 5, 6, 6, 6])
+
+
+# ready (C6): crouched behind the scutum held out in front, the gladius drawn back at the hip for the stab under the
+# rim, rocking on bent knees
+def _ready(f):
+    def extra(ctx):
+        return merge(shield(-54 + 2 * ctx["rock"], -24, 92), sword(-100 + 4 * ctx["lift"], -40 + 4 * ctx["lift"],
+                                                                   6 + 2 * ctx["lift"]))
+    guard = merge({k2: v for k2, v in STANCE.items() if k2 not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l",
+                                                                    "hand_l")},
+                  {"torso": {"r": -8}, "head": {"r": 6}, "thigh_r": {"r": 14}, "shin_r": {"r": -14},
+                   "thigh_l": {"r": -10}, "shin_l": {"r": -8}, "hips": {"z": -1.6}, "pupils": {"x": 0.5}},
+                  F.expr("grit"), {"brow": {"z": -0.9}})
+    return M.ready_v1(f, guard, extra=extra)
 
 
 # -- the testudo's formation clips (extras sheet) ------------------------------------------------------------------
@@ -765,16 +778,16 @@ def _formation_clips():
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "medium", SLUG),
+        _die_clip(),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ] + _formation_clips()
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))
 
 
 # -- the card portrait: the four in a tortoise, one helmet peeking over the front shield ------------------------------

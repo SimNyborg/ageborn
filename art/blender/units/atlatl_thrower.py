@@ -10,7 +10,8 @@ spear-thrower (atlatl) with a hook and finger loops, and a long fletched dart wi
 arm over, and to jog with the dart sloped on his shoulder."
 
 Animation (ANIM_SPEC G1, appendix B throwers; decided H6 art notes):
-  idle      checks the dart's point, weighs the atlatl, blink
+  idle      moves.idle_v3 (item 57 C4): two uneven breaths; on the second he weighs the atlatl and checks the dart's
+            point, blink
   walk      walk v3 bounce jog (card 60 x 1.25 = 75 lu/s): the loaded atlatl on the shoulder, the
             dart sloped back, the far arm pumping
   attack    LEAN-BACK WHIP: hooks the dart, leans far back with the arm cocked behind his head (held
@@ -18,7 +19,9 @@ Animation (ANIM_SPEC G1, appendix B throwers; decided H6 art notes):
             the whole arm over the top (arc smear), the dart leaves on the impact frame, then he draws
             a new dart from the back quiver
   attack_b  KNEELING LOB: drops to one knee and flicks the dart up on a steep arc from low
-  hit       light;  die  D1 fling and spin, the dart flies off, X eyes
+  hit       moves.hit_v2 light (C3)
+  die       deaths_v3 "d1.fell" (C1, C10): struck, he locks rigid, teeters back on his heels and goes over stiff onto
+            his back like a felled post, the free arm rising ahead; the dart slips off the board and drops (C7)
 """
 import math
 
@@ -27,6 +30,7 @@ from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
+from ageborn_art import deaths_v3 as D3
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
 from ageborn_art import look
@@ -227,12 +231,16 @@ def stance():
 
 
 def _idle(f):
-    lift = [0.0, 0.4, 0.9, 1.0, 0.6, 0.2, 0.0, 0.0][f]
+    # item 57 C4: the atlatl rests on the shoulder through the first breath; on the second he weighs it (key 3, up)
+    # and looks along the dart to its point (key 4), then lets it settle back (key 5)
+    lift = [0.0, 0.0, 0.2, 1.0, 0.7, 0.1][f]
+    look = [0.0, 0.0, 0.0, 0.4, 1.0, 0.3][f]
 
     def extra(ctx):
         return merge(thr(-30 + 4 * lift, 70 + 6 * lift, -160 + 6 * lift),
-                     {"head": {"r": 6 * lift}, "pupils": {"z": 0.6 * lift, "x": 0.4 * lift}, "knot": {"r": 5 * ctx["lag"]}})
-    return M.idle_v2(f, K.strip(stance(), "arm_r", "fore_r", "atlatl"), extra=extra, face_blink=F.expr("blink"), blink=7)
+                     {"head": {"r": 6 * look}, "pupils": {"z": 0.6 * look, "x": 0.4 * look},
+                      "knot": {"r": 5 * ctx["lag"]}})
+    return M.idle_v3(f, K.strip(stance(), "arm_r", "fore_r", "atlatl"), extra=extra, face_blink=F.expr("blink"), blink=1)
 
 
 def _walk(f, report=None):
@@ -326,31 +334,43 @@ def _attack_b():
 
 
 def _hit(k):
-    return K.hit(k, stance(), extra=lambda a: {"atlatl": {"r": 20 * a}, "knot": {"r": 10 * a}})
+    return K.hit_v2(k, stance(), extra=lambda a: {"atlatl": {"r": 14 * a}, "knot": {"r": 10 * a}})
 
 
-LOOSE = [None, (8, 0, 70, 60), (12, 0, 90, 160), (16, 0, 96, 270), (20, 0, 80, 380),
-         (24, 0, 52, 480), (27, 0, 26, 560), (29, 0, 8, 590), (30, 0, 8, 590), (30, 0, 8, 590)]
+# die (C1, C10): deaths_v3 "d1.fell". He locks rigid at the blow, teeters back on his heels (held) and goes over stiff
+# onto his back, the free arm rising ahead; the board stays in his fist, the dart slips off it as he goes over and drops
+# point first ahead of him. The Spear Hunter's timber falls forward; this one falls back
+DIE_NAME = "d1.fell"
+DIE_CZ, DIE_LIE = 27.0, 17.8          # he lies on the quiver on his back
+DIE_TEMPO = M.tempo_for(SLUG, "die", DIE_NAME)
+DART_FALL = D3.prop_fall(DIE_NAME, DIE_TEMPO, detach=3, start=(-15.5, 42.0), v0=(30.0, -10.0), floor_z=2.4, r0=152.0,
+                         spin_dps=-300.0, g=1900.0, bounce=0.15, lie_at=90.0, lie_every=180.0)
 
 
 def _die(k):
-    def extra(kk, flail):
-        out = {}
-        if LOOSE[kk] is not None:
-            x, y, z, r = LOOSE[kk]
-            out["dart"] = {"hide": True}
-            out["loose"] = {"show": True, "x": x, "z": z, "r": r}
+    def extra(kk, ctx):
+        out = {"atlatl": {"r": 20 * ctx["flail"]}, "knot": {"r": 12 * ctx["flail"]}}
+        if DART_FALL[kk] is not None:
+            x, z, r = DART_FALL[kk]
+            out.update({"dart": {"hide": True}, "loose": {"show": True, "x": x, "z": z, "r": r}})
         return out
-    return K.die_d1(k, stance(), HEIGHT_LU, extra=extra)
+    return D3.biped(k, DIE_NAME, stance(), HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r"))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {5: [M.ground_dust(land, size_lu=8.5, seed=41, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

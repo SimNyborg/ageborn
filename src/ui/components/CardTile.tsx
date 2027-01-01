@@ -111,20 +111,26 @@ function onScreenNow(el: HTMLElement | null): boolean {
 
 /**
  * A list tile's sharpening (its preview, or a smaller size, giving way to the size it asked for) as a short cross-fade
- * instead of a cut: the picture it replaces stays under the new one until the new one has loaded and faded in
- * ({@link SHARPEN_FADE_MS}). Only on the way up, only on screen and only {@link SHARPEN_MAX_AT_ONCE} tiles at a time:
- * a tile going back to its preview (two screens away), showing another card, sharpening off screen or beyond the
- * limit cuts at once. The picture under always goes on a timer, so a fade never keeps a full size alive after it was
- * let go of (the UI's byte bounds, `kit.ts`). `onScreen` says whether the tile is on screen now. Returns the picture to
- * show under, the new picture's phase, and its onLoad.
+ * instead of a cut: the picture it replaces stays over the new one (`wait`) until the new one has loaded, then fades
+ * out ({@link SHARPEN_FADE_MS}, `fade`). Only on the way up, only on screen and only {@link SHARPEN_MAX_AT_ONCE} tiles at
+ * a time: a tile going back to its preview (two screens away), showing another card, sharpening off screen or beyond
+ * the limit cuts at once. The replaced picture always goes on a timer, so a fade never keeps a full size alive after it
+ * was let go of (the UI's byte bounds, `kit.ts`). `onScreen` says whether the tile is on screen now. Returns the
+ * replaced picture to show over the new one, the fade's phase, and the new picture's onLoad.
+ *
+ * The new picture takes the tile's own img at once (its src changes; the element and its box stay), and the replaced
+ * one comes in a second img after it, so the tile's picture is always its first img through a sharpen. It used to be
+ * the other way round, a picture under inserted before the tile's img and removed after the fade, and a test that took
+ * a tile's first img could get the one about to go (tester.spec.ts, 0 wide on CI's slow WebKit). For opaque pictures
+ * the old fading out over the new is the same blend as the new fading in over the old.
  */
 export function useSharpen(
   url: string | null,
   card: CardId,
   px: number,
   onScreen: () => boolean,
-): { under: string | null; phase: 'wait' | 'fade' | null; onLoad: () => void } {
-  const [fade, setFade] = useState<{ under: string; phase: 'wait' | 'fade' } | null>(null);
+): { prev: string | null; phase: 'wait' | 'fade' | null; onLoad: () => void } {
+  const [fade, setFade] = useState<{ prev: string; phase: 'wait' | 'fade' } | null>(null);
   const last = useRef<{ url: string | null; card: CardId }>({ url, card });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const slot = useRef(false);
@@ -151,17 +157,17 @@ export function useSharpen(
     if (url && prev.url && prev.card === card && px > PORTRAIT_PREVIEW_PX && fadesNow < SHARPEN_MAX_AT_ONCE && onScreen()) {
       slot.current = true;
       fadesNow += 1;
-      setFade({ under: prev.url, phase: 'wait' });
+      setFade({ prev: prev.url, phase: 'wait' });
       end(SHARPEN_HOLD_MS);
     } else setFade(null);
   }, [url, card]);
   useEffect(() => stop, []);
   const onLoad = (): void => {
     if (!fade || fade.phase !== 'wait') return;
-    setFade({ under: fade.under, phase: 'fade' });
+    setFade({ prev: fade.prev, phase: 'fade' });
     end(SHARPEN_FADE_MS + 40);
   };
-  return { under: fade?.under ?? null, phase: fade?.phase ?? null, onLoad };
+  return { prev: fade?.prev ?? null, phase: fade?.phase ?? null, onLoad };
 }
 
 const CLASS_PX: Record<CardTileSize, number> = { xs: 16, sm: 20, md: 24, lg: 30 };
@@ -215,16 +221,8 @@ export function CardArt(p: {
       style={{ '--age-main': age.main, '--age-accent': age.accent, '--age-light': age.light }}
       data-art-age={p.age}
     >
-      {url && sharpen.under ? <img key="under" class="ui-art__img ui-art__under" src={sharpen.under} alt="" draggable={false} aria-hidden="true" /> : null}
       {url ? (
-        <img
-          key="art"
-          class={`ui-art__img${sharpen.phase === 'wait' ? ' is-sharpen-wait' : sharpen.phase === 'fade' ? ' is-sharpen' : ''}`}
-          src={url}
-          alt=""
-          draggable={false}
-          onLoad={sharpen.onLoad}
-        />
+        <img key="art" class="ui-art__img" src={url} alt="" draggable={false} onLoad={sharpen.onLoad} />
       ) : fortArt ? (
         <span class="ui-art__fallback ui-art__fort">
           <FortArt kind={p.fortKind!} age={p.age} size={Math.round(p.size * 0.9)} silhouette={p.silhouette} />
@@ -234,6 +232,10 @@ export function CardArt(p: {
           <RoleGlyph kind={p.glyph} size={Math.round(p.size * 0.56)} color={p.silhouette ? '#1b1330' : age.light} />
         </span>
       )}
+      {/* the picture a sharpen replaces, over the tile's img until it has faded out (`useSharpen`) */}
+      {url && sharpen.prev ? (
+        <img key="prev" class={`ui-art__img ui-art__prev${sharpen.phase === 'fade' ? ' is-leaving' : ''}`} src={sharpen.prev} alt="" draggable={false} aria-hidden="true" />
+      ) : null}
       {p.foil && p.foil !== 'none' ? <i class={`ui-foil ui-foil--${p.foil}`} /> : null}
     </span>
   );
@@ -412,7 +414,7 @@ export function CardTile(p: {
     ) : null;
   if (!p.onClick) {
     return (
-      <div class={cls} data-testid={p.testid} data-card={c.id} role="img" aria-label={aria} {...tip.handlers}>
+      <div class={cls} data-testid={p.testid} data-card={c.id} data-tile="" role="img" aria-label={aria} {...tip.handlers}>
         {body}
         {tipView}
       </div>
@@ -425,6 +427,7 @@ export function CardTile(p: {
       class={cls}
       data-testid={p.testid}
       data-card={c.id}
+      data-tile=""
       data-grid-item={p.grid ? '' : undefined}
       aria-label={aria}
       aria-pressed={p.selected === undefined ? undefined : p.selected}

@@ -71,7 +71,6 @@ describe('service ranks (queue item 9)', () => {
     };
     walk(strings, '');
     for (const [file, json] of Object.entries(uiStrings)) if (!file.endsWith('/content.en.json')) walk(json, `${file}:`);
-    // A War Path level's role label ("Lieutenant": a mini-boss level) is a word, not a name; noted for the copy pass
-    expect(clash.filter((c) => !c.endsWith('.warPath.role.lieutenant: Lieutenant'))).toEqual([]);
+    expect(clash).toEqual([]);
   });
 });

@@ -23,7 +23,8 @@ import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
 import { mintStorage } from './mintSwitch';
-import { isPreview, previewStorage, type Preview } from './sigSwitch';
+import { pathsStorage } from './pathsSwitch';
+import { isPreview, previewStorage, SHOGUN_PREVIEW_MIN_DROP, type Preview } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -154,7 +155,7 @@ export const LOADERS: Loaders = {
   },
   audio: {
     // WP6: renders the boot sounds now and the rest in idle time; `unlock()` runs on the first gesture.
-    real: async () => (await import('@/audio')).createWebAudioService().service,
+    real: async () => (await import('@/audio')).createWebAudioService({ locale: () => appI18n.locale }).service,
     fake: async () => new (await import('@/contracts/fakes/audio')).FakeAudio(),
   },
   save: {
@@ -230,8 +231,18 @@ export interface BuildServicesOptions {
   signatures?: number;
   /** Item 15's merge preview (`?dev=1&merge=1`, `sigSwitch.ts`): the Future and Cosmic merged, with a save of its own. */
   merge15?: boolean;
+  /** The Samurai Age (`?dev=1&shogun=1`, item 15 phase 3): with the merge, on drop 2 or later. */
+  shogun?: boolean;
   /** The Mint preview (`?dev=1&mint=1`, `mintSwitch.ts`; queue item 42): the real content, meta and save with the Mint. */
   mint?: boolean;
+  /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev and owner preview builds only. */
+  paths?: boolean;
+  /**
+   * The ranks preview (`?dev=1&ranks=1&game=1`, `ranksSwitch.ts`, queue item 9): the real game with the service ranks
+   * on and a save of its own; dev and owner preview builds only. Omitted, the page's URL decides (false outside a
+   * browser).
+   */
+  ranks?: boolean;
 }
 
 /**
@@ -248,14 +259,32 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const want = normalizeChoice(o.choice ?? DEFAULT_CHOICE);
   const built: ServiceChoice = { ...want };
   const warn = o.warn ?? (() => undefined);
-  // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
-  // the drops' data (their overlay and counter matrix) stay out of the bundle.
-  const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const preview: Preview = { drop, merge15: import.meta.env.DEV && want.content === 'real' && o.merge15 === true };
-  const sigLoaders = import.meta.env.DEV && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
+  // The preview is dev only (PLAN section 6), and the owner preview build's (`devSwitches.ts`): the live production
+  // build leaves `sigPreview.ts` out, so the live game never loads `contentFor` or the drops' data (their overlay and
+  // counter matrix). The live build still emits those as an inert `drops` chunk, which only dev pages reached with
+  // `?dev=1` import (the signature effects page, and the sandbox, capture and feel pages through the sandbox's
+  // `viewBattle`, `viewSources` and `@/content/mint`). The test is written out at
+  // each use, two build-time literals (not `DEV_SWITCHES` from `devSwitches.ts`): the bundler drops a dynamic import
+  // only behind a condition it sees as constant in this module.
+  const drop = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? (o.signatures ?? 0) : 0;
+  const shogun = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.shogun === true;
+  const preview: Preview = shogun ? { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun } : { drop, merge15: (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.merge15 === true };
+  const sigLoaders = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && isPreview(preview) ? (await import('./sigPreview')).previewLoaders(preview, warn, LOADERS) : LOADERS;
   // the Mint preview (queue item 42, `mintSwitch.ts`): dev only as well, over the drop's loaders (not with item 15's merge)
-  const mint = import.meta.env.DEV && want.content === 'real' && o.mint === true && !preview.merge15;
-  const loaders = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
+  const mint = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.mint === true && !preview.merge15;
+  const mintL = mint ? (await import('./mintPreview')).mintLoaders(true, drop, warn, sigLoaders) : sigLoaders;
+  // the upgrade paths preview (queue item 12 prototype) on top of the Mint, as the tools compose them (not with item
+  // 15's merge, whose ages the overlay's tables do not describe)
+  const paths = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.paths === true && !preview.merge15;
+  const pathsL = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, preview) : mintL;
+  // the ranks preview (queue item 9, `ranksSwitch.ts`): real Ranked with the ranks on, over the live content only (its
+  // save is seeded from the plain preview's, which the drop, Mint and paths previews keep apart). The switch module
+  // too loads only behind the literals, so the live build carries none of it.
+  const ranksSw = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? await import('./ranksSwitch') : null;
+  const ranksAsked = ranksSw !== null && (o.ranks ?? ranksSw.pageRanks());
+  const ranks = ranksAsked && !isPreview(preview) && !mint && !paths;
+  if (ranksAsked && !ranks) warn('[services] the ranks preview runs on its own (not with sig, merge, shogun, mint or paths): ranks stay off');
+  const loaders = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && ranks ? (await import('./ranksPreview')).ranksLoaders(pathsL) : pathsL;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -270,7 +299,7 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // sheets load only on content that plays them; fake content carries none, and a preview of a drop this build lacks
   // runs on the live content
   const live = built.content === 'real' ? await import('@/content') : null;
-  const signatureDrop = live === null ? 0 : content === live.content ? live.LIVE_SIGNATURE_DROP : drop;
+  const signatureDrop = live === null ? 0 : content === live.content ? live.LIVE_SIGNATURE_DROP : preview.drop;
   return {
     choice: built,
     content,
@@ -283,6 +312,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(mintStorage(o.storage, mint), preview) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? (ranksSw && ranks ? ranksSw.ranksStorage(pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths), true) : pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths)) : null }),
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ArtProvider, AudioService, Clock, CompiledContent, SaveStore, Sim, SimEvent } from './index';
+import type { ArtProvider, AudioService, BotProfile, Clock, CompiledContent, SaveStore, Sim, SimEvent } from './index';
 
 // Every contract module (type-only at runtime, so they must load as empty modules).
 const contractModules = import.meta.glob(['./*.ts', '!./*.test.ts']);
@@ -16,6 +16,16 @@ describe('contracts', () => {
       const mod = (await load()) as Record<string, unknown>;
       expect(Object.keys(mod)).toEqual([]);
     }
+  });
+});
+
+describe('BotProfile', () => {
+  it('takes the phase-in fields of item 58 phase B as optional (docs/decisions.md, depth-b)', () => {
+    const base: BotProfile = { generalId: 'pip', tier: 0, mistakeBonusBp: 0, weights: { aggr: 50, turret: 50, economy: 50, greed: 50, patience: 50, legendary: 50, hold: 50 }, openings: [] };
+    const phased: BotProfile = { ...base, arena: 2, matchesPlayed: 3 };
+    expect(base.arena).toBeUndefined();
+    expect(base.matchesPlayed).toBeUndefined();
+    expect([phased.arena, phased.matchesPlayed]).toEqual([2, 3]);
   });
 });
 

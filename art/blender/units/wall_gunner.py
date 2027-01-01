@@ -9,7 +9,7 @@ his back.
 shoved back a step by a huge kick, and to stomp along with the gun on his shoulder."
 
 Animation (ANIM_SPEC G1 stomp, appendix B for guns: kneeling shot off the rest, standing shot):
-  idle      leans on the gun, twirls his moustache, blink
+  idle      moves.idle_v3 (item 57 C4): checks the pan, then bounces the long gun on his shoulder
   walk      walk v3 stomp at ground speed (card 65 x 1.25 = 81.25 lu/s), the wall-gun sloped on his
             shoulder, the rest bouncing on his back
   attack    HIP FIRE OFF THE REST (art round W2, queue item 44): plants the forked rest, lays the barrel
@@ -21,12 +21,15 @@ Animation (ANIM_SPEC G1 stomp, appendix B for guns: kneeling shot off the rest, 
   attack_b  STANDING SHOT OFF THE TALL REST: stands braced behind the planted rest with the barrel in
             the fork at chest height (the held extreme), BOOM, the kick shoves him back a step
   aim       (items 51/52, extras sheet, unused until they ship) the held aim from the tall rest, breathing
-  hit       light: head snaps back, the bicorne lifts, eyes squeezed
-  die       D2 topple: falls flat on his face, the bicorne rolls, X eyes and tongue
+  hit       biped_v2 light (C3): knocked back, the bicorne lifts, the gun kicks up in his arms
+  die       deaths_v3 d1.fell (C1, C10): the weight of the gun takes him over: rigid, he topples back and slaps
+            down flat with the gun across him, the bicorne knocked over his eyes
 """
 import math
 
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
 from ageborn_art import heads as H
@@ -255,6 +258,17 @@ def build(rig):
     H.pin_head(rig, (2.04, 48.23), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): he already
+    wears a brass gorget, so the token is the second form, the gilt plate where his crossbelts meet at his back (the
+    wall-gun hides his chest); the white hackle at the back point of the bicorne and the crimson sash at the back of
+    the hip."""
+    rig.mark_spot_at("token", "torso", -9.0, 27.0, 8.0, 4, "belt_plate", team=True)
+    rig.mark_spot("crest", "hat", (-9.0, -2.0, 65.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -301,16 +315,16 @@ PORT = (6.0, 25.0, 48.0)   # grip x, z, musket angle: port arms, bayonet up
 
 
 def _idle(f):
-    # breathing at port arms; he bounces the musket once (3) and dips his head to check the
-    # pan (2-3); blink on 5
-    chk = [0.0, 0.3, 1.0, 0.8, 0.2, 0.0][f]
-    bounce = [0.0, 0.0, 0.0, 1.0, 0.3, 0.0][f]
+    # item 57 C4 (moves.idle_v3): at port arms; on the first breath he dips his head to check the pan (keys 1-3), on
+    # the second he bounces the heavy gun once on his shoulder to settle it (key 4), the gun riding a beat behind
+    chk = [0.0, 0.5, 1.0, 0.6, 0.0, 0.0][f]
+    bounce = [0.0, 0.0, 0.0, 0.0, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(hold(PORT[0] + 0.4 * ctx["lag"], PORT[1] + 0.6 * ctx["lag"] + 1.2 * bounce,
+        return merge(hold(PORT[0] + 0.4 * ctx["lag"], PORT[1] + 0.6 * ctx["lag"] + 1.4 * bounce,
                           PORT[2] + 1.5 * ctx["lag"] - 4 * chk),
-                     {"head": {"r": -5 * chk}, "pupils": {"z": -0.6 * chk}})
-    return M.idle_v2(f, {"torso": {"r": -1}}, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+                     {"head": {"r": -6 * chk + 3 * bounce}, "pupils": {"z": -0.6 * chk}})
+    return M.idle_v3(f, {"torso": {"r": -1}}, extra=extra, face_blink=F.expr("blink"), blink=5)
 
 
 # -- walk v3: G1 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), 8 x 82 ms -------------
@@ -527,53 +541,48 @@ def _aim(k):
 
 
 def _hit(k):
+    # item 57 C3 light (biped_v2): knocked back, the gun kicks up in his arms, the bicorne lifts
     def recoil(a):
-        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {
-            "head": {"r": 16 * a}, "torso": {"r": 12 * a},
-            "thigh_r": {"r": 22 * max(a, 0)}, "shin_r": {"r": -26 * max(a, 0)},
-            "hat": {"z": 3.0 * max(a, 0), "r": 10 * a},
-            "brow": {"z": 1.6 * max(a, 0)}})
-    return M.hit_light(k, {}, recoil, face_hurt=F.expr("squeeze", "grit"),
-                       face_back=F.expr("grit") if k == 2 else None)
+        return merge(hold(PORT[0], PORT[1], PORT[2] + 12 * a), {"hat": {"z": 3.0 * max(a, 0), "r": 10 * a}})
+    return K2.hit_v2(k, {}, extra=recoil, arms=False)
 
 
-# D2: the shako pops off on the slam (step 5) and rolls forward (x, z, spin from its rest pivot)
-HAT_PATH = {5: (44.0, -48.0, -95.0), 6: (49.0, -38.0, -170.0), 7: (54.0, -50.0, -265.0),
-            8: (57.0, -51.0, -330.0), 9: (58.0, -51.0, -355.0)}
+# die (C1, C10; deaths_v3 "d1.fell", unused by the other Gunpowder troops): the weight of the long gun takes him over.
+# Struck, he totters back with the gun still in his arms, goes rigid and topples back like a felled post, slaps down
+# flat (the contact step, dust) with the gun lying across him, the bicorne knocked down over his eyes
+DIE_NAME = "d1.fell"
+DIE_CZ, DIE_LIE = 28.0, 10.0
+D_GUN = [6.0, 10.0, 14.0, 16.0, 12.0, -2.0, 8.0, 10.0]   # the gun swings up and back, then drops across his chest
+FEET_SLIP = [0.0, 1.0, 4.0, 10.0, 18.0, 25.0, 26.0, 26.0]   # his boots skid out forward as he goes over (else
+#   his head and the long gun ran off the left of the canvas)
 
 
 def _die(k):
-    stiff = [0.3, 0.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
-    flop = [0, 0, 0, 0, 0, 0.6, 1.0, 0.8, 0.8, 0.8][k]
-    gun = [60, 64, 50, 58, 72, 86, 88, 86, 86, 86][k]   # the musket ends up flat along him
-    pose = merge(hold(PORT[0], PORT[1], gun), K.die_d2(k, toe_x=7.0, lie_lift=7.0), {
-        "head": {"r": [14, 8, 0, 0, -2, -8, 4, 0, 0, 0][k]},
-        "torso": {"r": 4 * (1 - stiff)},
-        "thigh_r": {"r": 6 * (1 - stiff)}, "thigh_l": {"r": -4 * (1 - stiff)},
-        "shin_r": {"r": -20 * flop}, "shin_l": {"r": -10 * flop},
-    })
-    if k in HAT_PATH:
-        x, z, r = HAT_PATH[k]
-        pose["hat"] = {"hide": True}
-        pose["hat_loose"] = {"show": True, "x": x, "z": z, "r": r}
-    if k <= 1:
-        pose = merge(pose, F.expr("squeeze", "o"), {"brow": {"z": 1.8}})
-    elif k <= 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 2.4}})
-    else:
-        pose = merge(pose, F.expr("x", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        tip = [0.0, 0.1, 0.2, 0.4, 0.7, 1.0, 1.0, 1.0][kk]
+        return merge(hold(PORT[0], PORT[1], PORT[2] + D_GUN[kk]), {"hat": {"r": -16 * tip, "z": -2.0 * tip},
+                                                                   "body": {"x": FEET_SLIP[kk]}})
+    return D3.biped(k, DIE_NAME, {"torso": {"r": -1}}, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE,
+                    skip=("arm_r", "fore_r", "arm_l", "fore_l"),
+                    face=lambda kk, c: (merge(F.expr("squeeze", "o"), {"brow": {"z": 1.8}}) if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 2.4}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU) + FEET_SLIP[5]
+    ov = {5: [M.ground_dust(land, size_lu=9.5, seed=149, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 9)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
         M.clip("aim", [_aim(k) for k in range(2)], [460, 460], loop=True),
     ]
-    return M.check_variants(M.check_contract(cl, attack_ms=790, attack_impact_at=0.4734))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=790, attack_impact_at=0.4734))

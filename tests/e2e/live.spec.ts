@@ -139,18 +139,32 @@ async function tapAt(page: Page, testid: string): Promise<void> {
  * Taps `testid` once the battle is steady and returns what `sels` caught; a tap that showed nothing within 8 s (a cue
  * that came up between the check and the tap took it) is made again, up to four times.
  */
-async function tapUntilSeen(page: Page, testid: string, sels: string[]): Promise<Caught> {
+async function tapUntilSeen(page: Page, testid: string | (() => Promise<void>), sels: string[]): Promise<Caught> {
+  const tap = typeof testid === 'string' ? () => tapAt(page, testid) : testid;
   for (let attempt = 0; attempt < 4; attempt += 1) {
     await steady(page);
     const w = await watchFor(page, sels);
-    await tapAt(page, testid);
+    await tap();
     const got = await w.seen(8000).then(
       (c) => c,
       () => null,
     );
     if (got) return got;
   }
-  throw new Error(`four taps on ${testid} showed no ${sels.join(' + ')}`);
+  throw new Error(`four taps on ${typeof testid === 'string' ? testid : 'the speed row'} showed no ${sels.join(' + ')}`);
+}
+
+/**
+ * Opens the three speeds as a player does since item 61: the live menu, then its "Ask for speed" row (the top band
+ * has no speed button any more; F opens them too).
+ */
+async function openSpeeds(page: Page): Promise<void> {
+  if ((await page.getByTestId('hud-live-menu-drop').count()) === 0) await tapAt(page, 'hud-live-menu');
+  const shown = await page
+    .getByTestId('hud-live-speed')
+    .waitFor({ state: 'visible', timeout: 10_000 })
+    .then(() => true, () => false);
+  if (shown) await tapAt(page, 'hud-live-speed');
 }
 
 /**
@@ -168,7 +182,7 @@ async function proposeFromMenu(page: Page, speed: number, sels: string[]): Promi
   for (let attempt = 0; attempt < 5; attempt += 1) {
     if (picked && (await onBattle<boolean>(page, wentOut, before))) return picked.seen();
     await steady(page);
-    if ((await page.getByTestId('hud-tempo-menu').count()) === 0) await tapAt(page, 'hud-tempo');
+    if ((await page.getByTestId('hud-tempo-menu').count()) === 0) await openSpeeds(page);
     const open = await page
       .getByTestId('hud-tempo-menu')
       .waitFor({ state: 'visible', timeout: 10_000 })
@@ -316,13 +330,20 @@ test.describe('live matches (queue item 34)', () => {
     expect(await onBattle<boolean>(page, 'return b.live !== null')).toBe(true);
     await expect(page.getByTestId('hud-pause')).toHaveCount(0);
     await expect(page.getByTestId('hud-live-menu')).toBeVisible();
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1');
+    // item 61: no speed button in a live match; the speed tag by the clock shows only when it is not 1x
+    await expect(page.getByTestId('hud-tempo')).toHaveCount(0);
+    await expect(page.getByTestId('hud-speed')).toHaveCount(0);
+    await expect(page.getByTestId('hud-speed-tag')).toHaveCount(0);
 
     // P opens the menu; nothing pauses
     await page.keyboard.press('p');
     await expect(page.getByTestId('hud-live-menu-drop')).toBeVisible();
     await expect(page.getByTestId('pause')).toHaveCount(0);
     expect(await onBattle<string>(page, 'return b.session.status.peek()')).toBe('running');
+    // three rows: Ask for speed (with the speed now), Settings, Retreat; the mute lives in the emote wheel
+    await expect(page.locator('[data-testid="hud-live-menu-drop"] [role="menuitem"]')).toHaveCount(3);
+    await expect(page.getByTestId('hud-live-speed-now')).toHaveText('1x');
+    await expect(page.getByTestId('hud-live-mute')).toHaveCount(0);
     // Escape closes it (its dismiss listens from the frame after it shows)
     await afterPaint(page);
     await page.keyboard.press('Escape');
@@ -338,14 +359,16 @@ test.describe('live matches (queue item 34)', () => {
     await onBattle(page, 'b.live.dev.tempoRules({ windowMs: 300000, cooldownMs: 600000 })');
     await onBattle(page, 'b.live.dev.answers({ answer: "accept", delayMs: 6000 })');
     const agreed = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="good"]']);
-    await proposeFromMenu(page, 2, ['[data-testid="hud-tempo"][data-asking="2"]', '[data-testid="hud-tempo-tag"][data-tone="wait"]']);
+    await proposeFromMenu(page, 2, ['[data-testid="hud-tempo-tag"][data-tone="wait"]']);
     await agreed.seen(90_000);
 
     // the next proposal waits its cooldown: a tap says so (its tag shows 1.8 s) and changes nothing
     expect(await onBattle<number>(page, 'return b.live.tempo.peek().readyAt - b.live.now()')).toBeGreaterThan(LIVE_TEST_MS);
-    await tapUntilSeen(page, 'hud-tempo', ['[data-testid="hud-tempo-tag"][data-tone="deny"]']);
+    await tapUntilSeen(page, () => openSpeeds(page), ['[data-testid="hud-tempo-tag"][data-tone="deny"]']);
     await expect(page.getByTestId('hud-tempo-menu')).toHaveCount(0);
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '2');
+    // the agreed speed shows as a tag by the clock, not a button
+    await expect(page.getByTestId('hud-speed-tag')).toHaveAttribute('data-speed', '2');
+    expect(await page.getByTestId('hud-speed-tag').evaluate((el) => el.tagName)).toBe('SPAN');
     expect(await onBattle<number>(page, 'return b.session.currentSpeed')).toBe(2);
     expect(problems.errors).toEqual([]);
   });
@@ -362,10 +385,10 @@ test.describe('live matches (queue item 34)', () => {
     await onBattle(page, 'b.live.dev.answers({ answer: "decline", delayMs: 3000 })');
     // "<name> said no" shows for 2.4 s: caught in the page as it renders
     const said = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="bad"]']);
-    await proposeFromMenu(page, 1.5, ['[data-testid="hud-tempo"][data-asking="1.5"]']);
+    await proposeFromMenu(page, 1.5, ['[data-testid="hud-tempo-tag"][data-tone="wait"]']);
     await said.seen(90_000);
     await pace(page, 'decline test, after "said no"');
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1');
+    await expect(page.getByTestId('hud-speed-tag')).toHaveCount(0);
 
     // their proposal: a card with Accept and Decline (its buttons wake 400 ms after it lands); Decline keeps the speed
     const card = page.getByTestId('hud-tempo-prompt');
@@ -373,12 +396,12 @@ test.describe('live matches (queue item 34)', () => {
     await clickCard(page, 'decline', 2);
     await expect(card).toHaveCount(0);
     expect(await theirs(page)).toBe('declined');
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1');
+    await expect(page.getByTestId('hud-speed-tag')).toHaveCount(0);
 
     // again, answered with Y (keys answer at once)
     await caught(page, ['[data-testid="hud-tempo-prompt"][data-speed="1.5"]'], () => onBattle(page, 'b.live.dev.propose(1.5)'));
     await page.keyboard.press('y');
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1.5');
+    await expect(page.getByTestId('hud-speed-tag')).toHaveAttribute('data-speed', '1.5');
     expect(problems.errors).toEqual([]);
   });
 
@@ -425,16 +448,23 @@ test.describe('live matches (queue item 34)', () => {
     await rankedBattle(page);
     await page.getByTestId('hud-emote').click();
     await expect(page.getByTestId('hud-wheel-chat')).toBeVisible();
-    // a line an equipped quote already says is left out ("Good luck!" next to "Good luck, have fun!")
+    // a line an equipped quote already says is left out ("Good luck!" next to "Good luck. May your walls stand.")
     await expect(page.getByTestId('hud-pick-quote.glhf')).toBeVisible();
     await expect(page.getByTestId('hud-chat-glhf')).toHaveCount(0);
     // the bubbles show for 2.2 s: caught in the page as they render
-    await caught(page, ['[data-testid="hud-bubble-me"][data-chat="nice"]'], () => page.getByTestId('hud-chat-nice').click());
+    // the wheel keeps at most 4 lines (item 61: equipped quotes first, then quick chat), so send the first chat line it has
+    const chat = page.locator('[data-testid^="hud-chat-"]:not([data-testid="hud-chat-glhf"])').first();
+    const line = ((await chat.getAttribute('data-testid')) ?? '').replace('hud-chat-', '');
+    expect(line).not.toBe('');
+    await caught(page, [`[data-testid="hud-bubble-me"][data-chat="${line}"]`], () => chat.click());
     await caught(page, ['[data-testid="hud-bubble-foe"][data-chat="wow"]'], () => onBattle(page, 'b.live.dev.say({ k: "chat", line: "wow" })'));
-    // mute from the menu: their next line shows nothing
+    // mute from the wheel (item 61: the only place; the live menu has none): their next line shows nothing
     await page.getByTestId('hud-live-menu').click();
-    await page.getByTestId('hud-live-mute').click();
-    await expect(page.getByTestId('hud-live-mute')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('hud-live-mute')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByTestId('hud-emote').click();
+    await page.getByTestId('hud-mute').click();
+    await expect(page.getByTestId('hud-mute')).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(3200);
     await onBattle(page, 'b.live.dev.say({ k: "chat", line: "gg" })');
@@ -448,13 +478,12 @@ test.describe('live matches (queue item 34)', () => {
     const problems = watchPage(page);
     await veteranHome(page, { reduceMotion: true });
     await rankedBattle(page);
-    // my proposal, left unanswered: the gold ring drains over the whole 8 s, the waiting tag stays readable
+    // my proposal, left unanswered: the waiting tag (with its seconds) stays readable over the whole 8 s
     await onBattle(page, 'b.live.dev.answers({ answer: "ignore" })');
     // no answer: the outcome tag fades in, holds and fades out over its 2.4 s (it used to end at opacity 0 at once);
     // caught in the page as it renders, 8 s on
     const noAnswer = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="dim"]']);
-    const ring = await proposeFromMenu(page, 2, ['[data-testid="hud-tempo"][data-asking="2"] .hud-tempo-ring-fill']);
-    expect(ring.animationDuration).toBe('8s');
+    await proposeFromMenu(page, 2, ['[data-testid="hud-tempo-tag"][data-tone="wait"]']);
     await page.waitForTimeout(1000);
     // read in one turn of the page with the proposal still open (a slow machine may spend the rest of its 8 s
     // between two round trips): the waiting tag is fully opaque
@@ -491,7 +520,7 @@ test.describe('live matches (queue item 34)', () => {
     await page.keyboard.press('n');
     await expect(page.getByTestId('hud-tempo-prompt')).toHaveCount(0);
     await expect(page.getByTestId('hud-live-menu-drop')).toHaveCount(0);
-    await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1');
+    await expect(page.getByTestId('hud-speed-tag')).toHaveCount(0);
     // the emote wheel too
     await page.getByTestId('hud-emote').click();
     await expect(page.getByTestId('hud-emote-picker')).toBeVisible();

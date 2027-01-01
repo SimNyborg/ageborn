@@ -297,6 +297,50 @@ describe('A2 reactions and knockback', () => {
   });
 });
 
+describe('a killing blow with a knockback (WP4 kill hop)', () => {
+  /** The sim's knockback, the killing hit and the death in one tick; the dead unit is compacted out of the state. */
+  const lethalKnock = (s: ReturnType<typeof setup>, b: ReturnType<typeof duel>['b'], dx: number): void => {
+    b.prevX = b.x;
+    b.x += dx * 1000;
+    b.hp = 0;
+    b.mode = 'dying';
+    s.state.tick = 11;
+    s.state.units.splice(s.state.units.indexOf(b), 1);
+    s.view.onEvents([
+      { e: 'knockback', tick: 11, id: 2, fromX: 517_000, toX: 517_000 + dx * 1000 } as SimEvent,
+      hitEv({ tick: 11, damage: 40_000, x: 517_000 + dx * 1000 }),
+      { ...diedEv(2, 'bonker', 517 + dx), tick: 11 } as SimEvent,
+    ]);
+  };
+
+  it('the body travels along the blow from where it stood: never a jump back toward the killer, landing where the sim put it', () => {
+    const s = setup();
+    const { b, vb } = duel(s);
+    const drawn = (): number => (vb.lastPose?.x ?? 0) + (vb.offsets.at(-1) ?? 0);
+    const before = drawn();
+    lethalKnock(s, b, 30);
+    let last = before;
+    for (let i = 0; i < 60; i++) {
+      s.view.render(1, 1000 / 60);
+      // along the blow (+x) only; the fastest frame is the first, the jump's ease-out and the fall's slide together
+      // (about 9.4 lu; the old jump back toward the killer was 21 lu)
+      expect(drawn() - last).toBeGreaterThan(-0.5);
+      expect(drawn() - last).toBeLessThan(10);
+      last = drawn();
+    }
+    // the knockback's 30 lu plus the fall's slide along the blow (a heavy blow on a light body: about 24 lu)
+    expect(last - before).toBeGreaterThan(30 + 18);
+  });
+
+  it('a lethal knockback still hands the view its arc (the view folds it into the death), and a later knockback of a live unit is unchanged', () => {
+    const s = setup();
+    const { b, vb } = duel(s);
+    lethalKnock(s, b, 30);
+    expect(vb.lifts).toEqual([{ ms: 220, liftLu: 9, kind: 'knockback', tumble: true }]);
+    expect(vb.deaths).toHaveLength(1);
+  });
+});
+
 describe('A4 deaths with weight', () => {
   it('hands the death to dieWith with the blow, slides the body along it, lands it with a thud and ends when it has faded', () => {
     const s = setup();
@@ -322,6 +366,38 @@ describe('A4 deaths with weight', () => {
     vb.finished = true;
     s.view.render(1, 1000 / 60);
     expect(vb.destroyed).toBe(true);
+  });
+
+  it("settles the body back in depth only as the view's die clip falls (WP4 request death-fling-lift), the x travel at once", () => {
+    const s = setup();
+    const { b, vb } = duel(s);
+    let share: number | null = 0;
+    (vb as unknown as { settleShare(): number | null }).settleShare = () => share;
+    const drawn = (): number => (vb.lastPose?.x ?? 0) + (vb.offsets.at(-1) ?? 0);
+    const before = drawn();
+    const rowY = (): number => (vb.lastPose?.y ?? 0) - (s.art.views[0]!.lastPose?.y ?? 0);
+    const y0 = rowY();
+    b.hp = 0;
+    b.mode = 'dying';
+    s.view.onEvents([hitEv({ damage: 40_000 }), { e: 'died', tick: 10, id: 2, side: 1, card: 'bonker', killerId: 1, killerCard: 'bonker', killerKind: 'unit', killerSide: 0, bountyGold: 0, bountyXp: 0, x: 517_000 } as SimEvent]);
+    for (let i = 0; i < 30; i++) s.view.render(1, 1000 / 60);
+    // still in its stagger: the blow's travel along x has happened, the depth settle waits
+    expect(drawn() - before).toBeGreaterThan(18);
+    expect(rowY() - y0).toBeCloseTo(0, 6);
+    // into its fall: the settle eases in and out (a smoothstep: a quarter in, 1.25 of its 8 lu; halfway, 4)
+    share = 0.25;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-1.25, 6);
+    share = 0.5;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-4, 6);
+    share = 1;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-8, 6);
+    // a view with no fall to wait for (null) settles on the battle view's own ease, as before
+    share = null;
+    s.view.render(1, 1000 / 60);
+    expect(rowY() - y0).toBeCloseTo(-8, 1);
   });
 });
 

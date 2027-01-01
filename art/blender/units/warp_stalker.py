@@ -10,7 +10,8 @@ flares on the walk; its near half is thrown open toward the camera so the starry
 with a pale Cosmic star, a belt pouch. Both hands hold short curved mint warp blades, reversed.
 
 Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
-  idle    low crouch, twirls the near blade, a shimmer frame (he flickers), a blink
+  idle    item 57 C4: two uneven breaths in the low crouch, twirls the near blade, he flickers thin
+  ready   item 57 C6: sunk lower with both blades out ahead, bobbing on the balls of his feet
   walk    walk v3 ninja sprint at ground speed (ANIM_SPEC G1, 125 lu/s): hunched low and leaning
           hard, long bounding strides with a flight phase, both blades swept back and trailing, planted
           feet, the cloak and hood tip flaring behind
@@ -25,7 +26,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
   attack_c  SPIN: coils deep with the near blade low behind and the far blade high in front (the held
           extreme), then whirls a full turn on the spot (two mint ring smears) and lands with both
           blades level out at the target
-  hit     light: the head snaps back, the cloak whips, eyes > <
+  hit     item 57 C3 (light table): knocked back and down, the blades thrown wide, eyes > <
   die     blink-out (kept): struck, folded in, squeezed thin and shrunk into a violet star flash
           (no fall, no dust poof)
 
@@ -44,6 +45,7 @@ from ageborn_art import kit_cosmic as KC
 from ageborn_art import kit_future as KF
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.anim import merge, pick
 from ageborn_art.geometry import Geo
@@ -239,6 +241,7 @@ def build(rig):
         _shadow(rig)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
 
 
 def _detail(rig):
@@ -338,6 +341,15 @@ def _shadow(rig):
                  color=SH_GLOW_DK, w=0.5)
 
 
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Cosmic vocabulary): the crystal stud
+    on the back of the belt, below the near arm (higher up the arm and the shoulder pad cover it), the crystal
+    shards growing from the crown of the helmet, swept back, the crystal chimes hanging from the back of the helmet"""
+    rig.mark_spot_at("token", "torso", -6.0, 19.0, 7.5, 4, "stud")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 60.8), 14.0, 7, "shards")
+    rig.mark_spot_at("motion", "head", -8.0, 50.0, 19.0, 10, "chimes", turn=-30, surface=False)
+
+
 def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, energy: a flicker, motes drifting off; the cloth tears): the hood, the
     team cloak (a strip), the team shoulder guard, the near shin guard; motes off the hood. (r38: the shoulder guard
@@ -375,16 +387,25 @@ def _squeeze(sx, sz):
 
 
 def _idle(f):
+    # item 57 C4 (moves.idle_v3): two uneven breaths in the low crouch, the blades riding the breath a beat late; on
+    # the second he twirls the near blade in his fingers (a full turn over keys 2-5) and flickers thin for a frame
     def extra(ctx):
         return {"arm_r": {"r": 3.0 * ctx["lag"]}, "arm_l": {"r": -2.5 * ctx["lag"]}}
-    pose = M.idle_v2(f, STANCE, frames=6, bob=1.0, chest=0.035, extra=extra, blink=5,
-                     face_blink=KF.glyph("g_blink"))
-    # twirls the near blade in his fingers (a full turn over frames 1-4)
-    pose["hand_r"] = dict(pose.get("hand_r", {}), r=pose.get("hand_r", {}).get("r", 0.0) + [0, 80, 170, 260, 340, 360][f])
-    if f == 3:
-        # the flicker: squeezed a little thin for a frame
+    pose = M.idle_v3(f, STANCE, bob=1.0, chest=0.035, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    pose["hand_r"] = dict(pose.get("hand_r", {}), r=pose.get("hand_r", {}).get("r", 0.0) + [0, 0, 90, 180, 270, 360][f])
+    if f == 4:
         pose = merge(pose, _squeeze(0.9, 1.06))
     return pose
+
+
+def _ready(f):
+    # item 57 C6: sunk lower in the crouch with both blades out ahead, the near one level at the foe's chest and the
+    # far one high, bobbing on the balls of his feet; the blades dip and lift a beat against the body
+    def extra(ctx):
+        return blades_at((14.0 + 1.5 * ctx["rock"], 22.0 + 1.5 * ctx["lift"]), 32.0 + 4 * ctx["lift"],
+                         (10.0, 30.0 + 1.0 * ctx["lift"]), 58.0 - 3 * ctx["lift"])
+    stance = merge(CROUCH, {"hips": {"z": -3.5}, "torso": {"r": -18}, "head": {"r": 14}}, KF.glyph("g_angry"))
+    return M.ready_v1(f, stance, bob=1.4, rock=1.4, extra=extra)
 
 
 # -- walk v3: G1 ninja sprint at ground speed (card 100 x 1.25 = 125 lu/s), 8 x 64 ms -------------
@@ -589,12 +610,10 @@ def _attack_c():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back and down, the blades thrown wide a beat behind
     def recoil(a):
-        up = max(a, 0)
-        return {"arm_r": {"r": 16 * a}, "arm_l": {"r": 14 * a}, "head": {"r": 14 * a}, "torso": {"r": 12 * a},
-                "thigh_r": {"r": 16 * up}, "shin_r": {"r": -20 * up}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=KF.glyph("g_hurt"),
-                       face_back=KF.glyph("g_angry") if k == 2 else None)
+        return {"arm_r": {"r": 16 * a}, "arm_l": {"r": 14 * a}}
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=KF.glyph("g_hurt"))
 
 
 # death: a blink-out, not a fall. 0 struck (recoil), 1 folds in, 2-4 warps away: squeezed thin and
@@ -623,14 +642,16 @@ DIE_EXTRA = {"fx": [], "blinkOut": True, "hideUnitAtMs": sum(DIE_MS)}
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
         _attack_c(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
         M.clip("die", [_die(f) for f in range(6)], DIE_MS, sequence=DIE_SEQ, extra=DIE_EXTRA),
+        M.ready_clip([_ready(f) for f in range(3)], "small", SLUG),
     ]
-    M.check_variants(M.check_contract([c for c in cl if c.name != "die"]))   # the blink-out keeps its 480 ms
-    assert cl[-1].total_ms() == 480
+    # the blink-out keeps its 480 ms (the audit's keep list)
+    M.check_variants(M.check_contract_v2([c for c in cl if c.name != "die"], attack_ms=680, attack_impact_at=0.4265))
+    assert cl[-2].total_ms() == 480
     return cl

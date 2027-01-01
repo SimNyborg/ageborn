@@ -11,11 +11,11 @@
  * - The match plate over Battle lives in `plate.tsx` (and its online states in `online.tsx`).
  * - `CampaignCard`: the War Path, the offline side road (play offline, earn cards), with its region
  *   art, level and stars; opens the War Path screen.
- * - `CapsuleSlots`: four capsule slots, each opens its capsule with one tap (the Sundial never blocks).
  * - `UnlockPointer`: MR-40, a feature that just opened.
  */
 import { arenaNameKey } from '@/content/keys';
 import type { SaveDoc } from '@/contracts';
+import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Avatar } from '../../components/Avatar';
 import { FRAME_COLORS } from '../../components/avatar/ProfileArt';
@@ -23,11 +23,10 @@ import { ranksOn } from '../model/ranks';
 import { Button, IconButton } from '../../components/Button';
 import { AiBadge, CurrencyChip } from '../../components/Chips';
 import { formatInt } from '../../components/format';
-import { CapsuleIcon, CrateIcon, GearIcon, StarIcon, TrophyIcon } from '../../components/icons';
-import { pendingCrests, pendingNameKey, visibleTier } from '../../components/capsuleLook';
+import { GearIcon, StarIcon, TrophyIcon } from '../../components/icons';
 import { useKit } from '../../components/kit';
 import { useUi } from '../context';
-import { arenaOf, roadProgress, trayCapsules } from '../model/progress';
+import { arenaOf, roadProgress } from '../model/progress';
 import { currentLevelId, featureOpen, levelNameKey, mapRegions, playLevelId, regionNameKey, type HomeUnlock } from '../model/warPath';
 import { RoadRewardView } from '../shared/RoadReward';
 import { CurrencyInfo } from './parts';
@@ -271,59 +270,6 @@ export function CampaignCard() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Capsule slots
-// ---------------------------------------------------------------------------------------------
-
-export const SLOTS = 4;
-
-export function CapsuleSlots() {
-  const { save, content, t, services, router } = useUi();
-  const s = save.value;
-  const caps = trayCapsules(s, content);
-  const crates = s.capsules.wardrobe;
-  const items = [...caps.map((c) => ({ kind: 'capsule' as const, c })), ...crates.map((c) => ({ kind: 'crate' as const, c }))];
-  const extra = Math.max(0, items.length - SLOTS);
-  const shown = items.slice(0, extra > 0 ? SLOTS - 1 : SLOTS);
-  return (
-    <div class="hub-slots" role="group" aria-label={t('ui.home.capsules')} data-testid="capsule-tray">
-      {Array.from({ length: SLOTS }, (_, i) => {
-        const it = shown[i];
-        if (it) {
-          const tier = it.kind === 'capsule' ? visibleTier(content.capsules, it.c) : null;
-          const name = it.kind === 'capsule' ? t(pendingNameKey(content.capsules, it.c)) : t('ui.capsules.crate');
-          return (
-            <button
-              key={it.c.id}
-              type="button"
-              class={`hub-slot is-full${tier ? ` hub-slot--${tier}` : ' hub-slot--crate'}`}
-              style={{ '--i': i }}
-              data-testid={it.kind === 'capsule' ? `drum-${it.c.id}` : `crate-${it.c.id}`}
-              aria-label={t('ui.home.openOne', { name })}
-              onClick={() => (it.kind === 'capsule' ? services.openCapsule(it.c.id) : services.openWardrobe(it.c.id))}
-            >
-              <span class="hub-slot__drum">
-                {it.kind === 'capsule' ? <CapsuleIcon tier={tier!} crests={pendingCrests(content.capsules, it.c)} size={40} /> : <CrateIcon size={38} />}
-              </span>
-            </button>
-          );
-        }
-        if (i === SLOTS - 1 && extra > 0)
-          return (
-            <button key="more" type="button" class="hub-slot is-more" data-testid="tray-more" aria-label={t('ui.nav.capsules')} onClick={() => router.switchTab('capsules', { id: 'capsules' })}>
-              <b class="ui-num">{t('ui.home.more', { n: extra + 1 })}</b>
-            </button>
-          );
-        return (
-          <span key={`e${i}`} class="hub-slot is-empty" aria-hidden="true">
-            <CapsuleIcon tier="bronze" size={30} />
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
 // MR-40: the feature that just opened
 // ---------------------------------------------------------------------------------------------
 
@@ -344,33 +290,71 @@ export const UNLOCK_TARGET: Readonly<Record<HomeUnlock, string>> = {
  * points at it. Taps elsewhere go through to Home; it folds away by itself after a few seconds.
  * `also` is a second feature that opened at the same moment (the War Path with the Ladder): it gets
  * its own ring and the line names both. The line never covers the elements marked
- * `data-unlock-avoid` (the trophy bar and the arena ribbon): it lifts above them.
+ * `data-unlock-avoid` (the trophy bar and the arena ribbon): it lifts above them; a line beside its target
+ * stops before an element marked `data-unlock-wall` (the match plate), or goes below the target instead.
+ *
+ * Item 59: the boxes are read once the target has come to rest (the tab bar slides in as Home opens: read at once,
+ * the ring sat a bar's height low and the line ended on the bar), and the rings and the line draw in the shell, over
+ * the tab bar, so a tab's ring and its line are never under it; the dim stays in the screen, under the Battle dock,
+ * which stays lit.
  */
-export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null; onOpen(): void; onDone(): void }) {
+export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone(): void }) {
   const { t, voice } = useUi();
   // The narrator reads the line while it shows (queue item 39); it stops when the pointer folds away.
-  const lineKey = p.also ? 'warPath.ui.unlock.ladderCampaign' : `warPath.ui.unlock.${p.feature}`;
+  // Item 61: one feature per moment (the combined Ladder and War Path line is retired).
+  const lineKey = `warPath.ui.unlock.${p.feature}`;
   useEffect(() => voice?.(lineKey), [lineKey, voice]);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [alsoRect, setAlsoRect] = useState<DOMRect | null>(null);
   const [host, setHost] = useState<DOMRect | null>(null);
   const [lift, setLift] = useState(0);
+  const [wall, setWall] = useState<number | null>(null);
+  const [top, setTop] = useState<HTMLElement | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const find = () => {
-      const root = ref.current?.closest('.ui-root');
-      const el = root?.querySelector<HTMLElement>(`[data-testid="${UNLOCK_TARGET[p.feature]}"]`);
-      const also = p.also ? root?.querySelector<HTMLElement>(`[data-testid="${UNLOCK_TARGET[p.also]}"]`) : null;
-      if (el && root) {
-        setRect(el.getBoundingClientRect());
-        setHost(root.getBoundingClientRect());
-        setAlsoRect(also ? also.getBoundingClientRect() : null);
-      }
+    const root = ref.current?.closest<HTMLElement>('.ui-root') ?? null;
+    setTop(ref.current?.closest<HTMLElement>('.ui-shell') ?? null);
+    const target = (f: HomeUnlock): HTMLElement | null => root?.querySelector<HTMLElement>(`[data-testid="${UNLOCK_TARGET[f]}"]`) ?? null;
+    const find = (): void => {
+      const el = target(p.feature);
+      if (!el || !root) return;
+      const r = el.getBoundingClientRect();
+      setRect(r);
+      setHost(root.getBoundingClientRect());
+      // the nearest wall to the right of the target, in its row (the plate beside the War Path card)
+      const walls = [...root.querySelectorAll<HTMLElement>('[data-unlock-wall]')].map((w) => w.getBoundingClientRect()).filter((w) => w.left >= r.right && w.top < r.bottom && w.bottom > r.top);
+      setWall(walls.length ? Math.min(...walls.map((w) => w.left)) : null);
     };
-    find();
-    const id = setTimeout(find, 350);
-    const done = setTimeout(() => p.onDone(), p.also ? 7500 : 6000);
+    // Read the boxes once the target has rested for a few frames and nothing that moves it is still running (the tab
+    // bar's entrance), at most `SETTLE_MAX_MS`; again after a resize.
+    let frame = 0;
+    let last = '';
+    let still = 0;
+    const t0 = performance.now();
+    const moving = (el: HTMLElement): boolean =>
+      typeof document.getAnimations === 'function' &&
+      document.getAnimations().some((a) => {
+        const node = (a.effect as KeyframeEffect | null)?.target;
+        return a.playState === 'running' && node instanceof Element && node.contains(el) && a.effect?.getComputedTiming().iterations !== Infinity;
+      });
+    const settle = (): void => {
+      const el = target(p.feature);
+      const r = el?.getBoundingClientRect();
+      const key = r ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}` : '';
+      still = key !== '' && key === last && !moving(el!) ? still + 1 : 0;
+      last = key;
+      if (still >= 2 || performance.now() - t0 > SETTLE_MAX_MS) {
+        find();
+        return;
+      }
+      frame = requestAnimationFrame(settle);
+    };
+    const raf = typeof requestAnimationFrame === 'function';
+    if (raf) frame = requestAnimationFrame(settle);
+    else find();
+    const win = typeof window !== 'undefined' ? window : null;
+    win?.addEventListener('resize', find);
+    const done = setTimeout(() => p.onDone(), 6000);
     // A tap anywhere else goes through and folds the pointer away, so a locked tab's own hint or a
     // panel never stacks on top of it.
     const onDown = (e: Event) => {
@@ -380,15 +364,17 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => {
-      clearTimeout(id);
+      if (raf) cancelAnimationFrame(frame);
+      win?.removeEventListener('resize', find);
       clearTimeout(done);
       document.removeEventListener('pointerdown', onDown, true);
     };
-  }, [p.feature, p.also]);
+  }, [p.feature]);
   const box = rect && host ? { left: rect.left - host.left, top: rect.top - host.top, width: rect.width, height: rect.height } : null;
-  const box2 = alsoRect && host ? { left: alsoRect.left - host.left, top: alsoRect.top - host.top, width: alsoRect.width, height: alsoRect.height } : null;
-  // A tall target (the Campaign card) gets the line beside it; a tab or tile above or below.
-  const beside = !!box && !!host && box.height > 90 && box.left + box.width + 320 < host.width;
+  // A tall target (the Campaign card) gets the line beside it when the line fits before the wall (the plate) or the
+  // screen's edge; a tab or tile, or a card with no room beside it, above or below.
+  const besideRoom = box && host ? (wall !== null ? wall - host.left - 8 : host.width - 12) - (box.left + box.width + 14) : 0;
+  const beside = !!box && !!host && box.height > 90 && besideRoom >= 176;
   const above = !beside && !!box && !!host && box.top > host.height / 2;
   // Keep the line off the marked elements (the trophy bar): measured after it lands, then lifted.
   useLayoutEffect(() => {
@@ -413,9 +399,11 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
     }
     if (up > 0) setLift((x) => x + up);
   }, [rect?.top, rect?.left, host?.width, host?.height]);
+  const place = (b: { left: number; top: number; width: number; height: number }) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  const dim = (b: { left: number; top: number; width: number; height: number }, k: string) => <span key={`d${k}`} class="wp-unlock__dim" style={place(b)} aria-hidden="true" />;
   const ring = (b: { left: number; top: number; width: number; height: number }, k: string) => (
     <>
-      <span key={`d${k}`} class="wp-unlock__dim" style={{ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` }} aria-hidden="true" />
+      <span key={`h${k}`} class="wp-unlock__hl" style={place(b)} aria-hidden="true" />
       <span key={`r${k}`} class="wp-unlock__ring" style={{ left: `${b.left + b.width / 2}px`, top: `${b.top + b.height / 2}px` }} aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
           <i key={i} style={{ '--a': `${i * 60}deg` }} />
@@ -423,35 +411,41 @@ export function UnlockPointer(p: { feature: HomeUnlock; also?: HomeUnlock | null
       </span>
     </>
   );
+  // the line keeps clear of a notch's side bands (`--ui-safe-l`, `--ui-safe-r`)
+  const lineLeft = box ? Math.min((host?.width ?? 800) - 352, box.left + box.width / 2 - 150) : 0;
+  const over = box ? (
+    <div class="wp-unlock wp-unlock--over" data-testid={`unlock-${p.feature}`} data-feature={p.feature}>
+      {ring(box, 'a')}
+      <div
+        ref={lineRef}
+        class={`wp-unlock__line${above ? ' is-above' : ''}${beside ? ' is-beside' : ''}`}
+        style={
+          beside
+            ? { left: `${box.left + box.width + 14}px`, top: `${box.top + box.height / 2 - lift}px`, maxWidth: `${Math.min(340, besideRoom)}px`, minWidth: `${Math.min(260, besideRoom)}px` }
+            : {
+                left: `max(calc(12px + var(--ui-safe-l, 0px)), min(${lineLeft}px, calc(${(host?.width ?? 800) - 352}px - var(--ui-safe-r, 0px))))`,
+                top: above ? `${box.top - 12 - lift}px` : `${box.top + box.height + 12 - lift}px`,
+              }
+        }
+        role="status"
+      >
+        <span class="wp-unlock__new" data-tag="">
+          {t('warPath.ui.unlock.new')}
+        </span>
+        <span class="wp-unlock__text">{t(lineKey)}</span>
+        <Button kind="secondary" size="s" testid="unlock-open" onClick={p.onOpen}>
+          {t('warPath.ui.unlock.open')}
+        </Button>
+      </div>
+    </div>
+  ) : null;
   return (
-    <div class="wp-unlock" ref={ref} data-testid={`unlock-${p.feature}`} data-feature={p.feature} data-also={p.also ?? undefined}>
-      {box ? (
-        <>
-          {ring(box, 'a')}
-          {box2 ? ring(box2, 'b') : null}
-          <div
-            ref={lineRef}
-            class={`wp-unlock__line${above ? ' is-above' : ''}${beside ? ' is-beside' : ''}`}
-            style={
-              beside
-                ? { left: `${box.left + box.width + 14}px`, top: `${box.top + box.height / 2 - lift}px` }
-                : {
-                    left: `${Math.max(12, Math.min((host?.width ?? 800) - 352, box.left + box.width / 2 - 150))}px`,
-                    top: above ? `${box.top - 12 - lift}px` : `${box.top + box.height + 12 - lift}px`,
-                  }
-            }
-            role="status"
-          >
-            <span class="wp-unlock__new" data-tag="">
-              {t('warPath.ui.unlock.new')}
-            </span>
-            <span class="wp-unlock__text">{t(lineKey)}</span>
-            <Button kind="secondary" size="s" testid="unlock-open" onClick={p.onOpen}>
-              {t('warPath.ui.unlock.open')}
-            </Button>
-          </div>
-        </>
-      ) : null}
+    <div class="wp-unlock" ref={ref} data-testid={`unlock-${p.feature}-dim`}>
+      {box ? dim(box, 'a') : null}
+      {over && top ? createPortal(over, top) : over}
     </div>
   );
 }
+
+/** The longest the unlock pointer waits for its target to come to rest before it reads the boxes anyway. */
+const SETTLE_MAX_MS = 1500;

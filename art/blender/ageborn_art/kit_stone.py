@@ -213,6 +213,11 @@ def die_d3(k, stance, height, extra=None, center_z=26.0):
     return pose
 
 
+# -- motion library v2 (owner item 57): the kit's hit and deaths on the new tables --------------------------------
+# item 57 v2 wrappers: shared by every kit (ageborn_art/biped_v2.py)
+from .biped_v2 import die_d1v2, die_d3v2, hit_v2  # noqa: E402,F401
+
+
 def walk(rig, f, carry, g, lg, *, arms=None, lean=-11.0, extra=None, report=None, robed=False):
     if robed:
         return M.walk_v3(rig, f, carry, g, legs=lg, bob=M.BRISK_BOB, sq=M.BRISK_SQ, lean=-6.0, twist=5.0,

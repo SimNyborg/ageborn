@@ -10,7 +10,8 @@ crewman in a kettle hat pushes from behind; in the attack he hauls the release r
 hops, and to push the cart along."
 
 Animation (ANIM_SPEC G6 wheeled, appendix B for artillery: aimed shot, quick shot):
-  idle      the arm creaks under tension, the crewman wipes his brow, the pennant sways
+  idle      moves.idle_v3 keys (item 57 C4): the cocked arm creaks and quivers under tension, the crewman checks
+            the rope, then wipes his brow and shakes off the sweat; the pennant sways
   walk      walk v3 (G6): six-spoke wheels roll exactly with the ground (2 spoke spacings per 570 ms
             at radius 15.3 lu = 56.2 lu/s, card 45 x 1.25), the hull bumps once per cycle, the
             crewman's legs drive behind the cart, dust off the back wheels, the pennant whips
@@ -20,8 +21,9 @@ Animation (ANIM_SPEC G6 wheeled, appendix B for artillery: aimed shot, quick sho
             the arm back down and drops in a new stone
   attack_b  QUICK SHOT: the crewman yanks and dives aside with his hands over his ears; the slam
             rears the whole cart up on its back wheels
-  hit       vehicle: a suspension bounce, the crewman ducks
-  die       wreck: the arm snaps, a wheel pops off, the crewman is knocked flat, X eyes
+  hit       vehicle, heavy (C3): a suspension bounce a step late, the crewman ducks
+  die       wreck on the vehicle table (C12): the rope jolts loose, the arm whips over and hangs broken over
+            the front, the axles give and the bed drops flat on its splayed wheels; the crewman dives flat
 
 Detail standard (art round W2, Track MEDIEVAL): the near side's team planks in two tones (the plank between the
 battens at the back team-dark, plank seams along the side), the paw whole, a grain line along the throwing arm, the
@@ -204,6 +206,16 @@ def build(rig):
     R._wheel(rig, "wheel_fn", AXLES[1], -14.0)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Medieval vocabulary): a long favour
+    tied round the front post's foot on the near side, the bear paw on top of the front post above the crossbar and
+    the mantling from it."""
+    rig.mark_spot_at("token", "hull", 6.0, 45.0, 12.0, 4, "favour_long")
+    rig.mark_spot("crest", "hull", (24.0, -3.0, 78.0), 21.5, 7, "crest")
+    rig.mark_spot("motion", "hull", (20.0, 1.0, 77.0), 22.0, 10, "mantling", turn=-50)
 
 
 def _damage_spots(rig):
@@ -253,15 +265,19 @@ def _crew(step=None, pull=0.0, duck=0.0):
 
 
 def _idle(f):
-    n = M.IDLE_FRAMES_HEAVY
-    c = math.cos(2 * math.pi * f / n)
-    lag = math.cos(2 * math.pi * (f - 1) / n)
-    wipe = [0, 0, 1, 1, 0, 0][f]
-    pose = merge(arm(COCKED, quiver=0.8 * lag), _crew(pull=0.1), {
-        "hull": dict(squash(0.012 * c), z=0.4 * c), "pennant": {"r": 4 * lag},
-        "crew_arm": {"r": 70 * wipe}, "crew_head": {"r": -4 * wipe}})
-    if f == 5:
+    # item 57 C4 (the idle_v3 keys on the idle.small table): the cocked arm creaks and quivers under the rope's
+    # tension a beat behind the cart's settle; on the first breath the crewman leans on the winch and checks the rope
+    # (keys 1-2), on the second he wipes his brow (key 4) and shakes the sweat off his hand (key 5)
+    c, sh, _ = M.IDLE_V3_KEYS[f]
+    wipe = [0.0, 0.0, 0.0, 0.2, 1.0, 0.4][f]
+    check = [0.0, 0.6, 1.0, 0.2, 0.0, 0.0][f]
+    pose = merge(arm(COCKED, quiver=-0.8 * c + 0.6 * sh), _crew(pull=0.1 + 0.3 * check), {
+        "hull": dict(squash(-0.012 * c), z=-0.4 * c, r=0.3 * sh), "pennant": {"r": [0, 4, 6, -2, 3, -1][f]},
+        "crew_arm": {"r": 70 * wipe - 10 * (1.0 if f == 5 else 0.0)}, "crew_head": {"r": -4 * wipe + 6 * check}})
+    if f == 2:
         pose = merge(pose, F.expr("blink"))
+    if f == 4:
+        pose = merge(pose, F.expr("squeeze"))
     return pose
 
 
@@ -344,54 +360,81 @@ def _attack_b():
 
 
 def _hit(k):
-    a = M.HIT_AMT[k]
+    # item 57 C3 heavy: the cart takes the blow on its springs a step late and settles slowly (moves.HIT_V2)
+    h = M.HIT_V2["heavy"]
+    a = h["amt"][k]
     pose = merge(_wheels(-8 * a), _crew(duck=0.5 * max(a, 0)), arm(COCKED, quiver=6 * a), {
-        "body": dict(squash([-0.08, 0.05, 0.02, -0.02, 0.0][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
-        "hull": {"r": 4 * a, "z": [-1.5, 1.5, 0.5, -0.3, 0.0][k]}, "pennant": {"r": 8 * a},
+        "body": dict(squash(h["q"][k]), x=-4.0 * max(a, 0) + 1.2 * min(a, 0)),
+        "hull": {"r": 4 * a, "z": -1.5 * max(a, 0.0) + 0.6 * min(a, 0.0)}, "pennant": {"r": 8 * a},
     })
-    if k <= 1:
+    if k <= 2:
         pose = merge(pose, F.expr("squeeze", "grit"))
     return pose
 
 
-D_BODY = [dict(x=-2, z=0, r=2, q=-0.06), dict(x=-4, z=6, r=6, q=0.05), dict(x=-6, z=3, r=9, q=0.02),
-          dict(x=-7, z=0, r=10, q=-0.12), dict(x=-7, z=-3, r=11, q=-0.16), dict(x=-7, z=-4, r=11, q=-0.14),
-          dict(x=-7, z=-4, r=11, q=-0.15), dict(x=-7, z=-4, r=11, q=-0.18, s=0.95)]
-D_WHEEL = [(0, 0, 0), (4, 5, -40), (10, 8, -90), (16, 3, -150), (20, -2, -200), (21, -2, -205),
-           (21, -2, -205), (21, -2, -205)]
+# die (item 57 C12, the vehicle table; C10): the cart that drops flat. The blow jolts the rope loose and the arm whips
+# up and over on its own, slamming past the crossbar and hanging broken over the front; the cart hops on the recoil,
+# its axles give, the four wheels splay out and the bed drops flat onto the ground (the contact, a squash and dust),
+# bounces once and settles. The crewman dives flat on his face with his hands over his head. (The Battering Ram tips
+# back; the Siege Belfry pitches forward onto its bridge.)
+DIE_NAME = "vehicle"
+#         struck  whip   over   snap   FLAT   bounce settle lies
+D_ARM = [COCKED + 6, 92.0, 34.0, -6.0, -22.0, -16.0, -20.0, -20.0]
+D_HULL = [dict(x=-2.0, z=0.0, r=0.0, q=-0.06), dict(x=-1.0, z=4.0, r=-3.0, q=0.05),
+          dict(x=0.0, z=5.0, r=-4.0, q=0.03), dict(x=1.0, z=-3.0, r=-2.0, q=0.02),
+          dict(x=1.5, z=-17.0, r=1.0, q=-0.16), dict(x=1.5, z=-15.0, r=0.0, q=0.04),
+          dict(x=1.5, z=-17.0, r=0.5, q=-0.04), dict(x=1.5, z=-17.0, r=0.5, q=-0.02)]
+D_SPLAY = [0.0, 0.0, 10.0, 34.0, 70.0, 64.0, 70.0, 70.0]     # the wheels splaying out (rx)
+D_SINK = [0.0, 0.0, 0.0, -3.0, -9.0, -8.0, -9.0, -9.0]      # their hubs come down as they lean over
+D_DIVE = [0.25, 0.7, 0.4, 0.75, 1.0, 1.0, 1.0, 1.0]         # 0..1: ducked, then flat on his face
 
 
 def _die(k):
-    b = D_BODY[k]
-    wx, wz, wr = D_WHEEL[k]
-    pose = merge(M.body_about((AXLES[0], 0, 0), x=b["x"], z=b["z"], r=b["r"], q=b["q"], s=b.get("s", 1.0)), {
-        "hull": {"r": [0, 2, 4, 5, 6, 6, 6, 6][k], "z": [0, 0, -1, -3, -5, -5, -5, -5][k]},
-        "arm": {"r": [COCKED, 150, 110, 60, 20, 10, 8, 8][k], "z": [0, 0, 2, 0, -6, -10, -10, -10][k]},
-        "stone": {"hide": k >= 2},
-        "wheel_fn": {"x": wx, "z": wz, "r": wr},
-        "crew": {"r": [6, 20, 45, 70, 82, 84, 84, 84][k], "x": [0, -2, -5, -8, -10, -10, -10, -10][k],
-                 "z": [0, 2, 1, -4, -10, -11, -11, -11][k]},
-        "c_l": {"r": [10, 30, 50, 70, 80, 80, 80, 80][k], "z": [0, 2, 1, -2, -6, -7, -7, -7][k]},
-        "c_r": {"r": [6, 24, 44, 64, 76, 76, 76, 76][k], "z": [0, 2, 1, -2, -6, -7, -7, -7][k]},
+    b = D_HULL[k]
+    dive = D_DIVE[k]
+    flat = max(0.0, (dive - 0.5) * 2.0) if k >= 2 else 0.0
+    pose = merge(M.body_about((0.0, 0, 20.0), x=b["x"], z=b["z"], r=b["r"], q=b["q"]), arm(D_ARM[k], loaded=k < 2), {
+        "pennant": {"r": [6, 16, 12, -10, -18, -8, -12, -12][k]},
     })
+    for w in WHEELS:
+        near = w.endswith("n") or w[-2] == "n"
+        sp = D_SPLAY[k] * (-1.0 if near else 1.0)
+        pose[w] = {"rx": sp, "z": D_SINK[k] - b["z"]}
+    if k < 2:
+        pose = merge(pose, _crew(duck=dive))
+    else:
+        # the legs hang from the crew's own hip point (chassis joints), so they turn and move with him
+        cr = -86 * flat - 30 * (1 - flat)
+        cx = 4.0 * flat - 6 * (1 - flat)
+        cz = -18.0 * flat - 6.0 * (1 - flat) - b["z"]
+        pose = merge(pose, {"crew": {"r": cr, "x": cx, "z": cz},
+                            "crew_arm": {"r": 130 * flat + 90 * (1 - flat)}, "crew_head": {"r": 20},
+                            "c_l": {"r": cr + 4 * flat + 50 * (1 - flat), "x": cx, "z": cz},
+                            "c_r": {"r": cr - 4 * flat + 40 * (1 - flat), "x": cx, "z": cz},
+                            "c_l2": {"r": -10 * flat - 50 * (1 - flat)}, "c_r2": {"r": -6 * flat - 60 * (1 - flat)}})
     if k == 0:
         pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 3:
-        pose = merge(pose, F.expr("o"))
+    elif k < 4:
+        pose = merge(pose, F.expr("squeeze", "grit"))
     else:
         pose = merge(pose, F.expr("x", "tongue"))
     return pose
 
 
+def _die_clip():
+    ov = {4: [M.ground_dust(0.0, size_lu=12.5, seed=115, puffs=4, spread=1.5, soft=True)]}
+    path = [dict(r=b["r"], rx=0.0) for b in D_HULL]
+    return M.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=0.0, path=path,
+                      overlays=ov)
+
+
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES_HEAVY)],
-               [M.IDLE_MS_HEAVY] * M.IDLE_FRAMES_HEAVY, loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.clip("walk", [_walk(f) for f in range(8)], R.WALK_DUR, loop=True, overlays=WALK_DUST),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in range(8)], M.DIE_MS_HEAVY, sequence=M.DIE_SEQ_HEAVY,
-               extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        M.hit_clip([_hit(k) for k in range(5)], "heavy", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl, heavy=True))
+    return M.check_variants(M.check_contract_v2(cl, heavy=True))

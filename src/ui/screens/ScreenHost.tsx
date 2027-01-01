@@ -1,7 +1,7 @@
 /**
  * The meta UI root (A9). Renders the router stack: the top non-overlay screen plus any overlays
  * above it (Pause over the battle, Settings over Pause). Provides the UI environment and kit
- * contexts, the toast host and the portrait rotate overlay, and handles two keyboard rules:
+ * contexts and the toast host, and handles two keyboard rules:
  * Escape goes back (per screen, see `onEscape`), and focus moves to the new screen's
  * `[data-autofocus]` element (or its title) whenever the top of the stack changes.
  *
@@ -13,8 +13,9 @@ import '../motion.css';
 import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { setHapticsEnabled } from '../components/haptics';
+import { useKeyboardFocus } from '../components/keyboardFocus';
 import { PortalContext, UiKitContext, type UiKit } from '../components/kit';
-import { RotateOverlay, ScreenFrame } from '../components/Layout';
+import { ScreenFrame } from '../components/Layout';
 import { TabBar, type NavTab } from '../components/Nav';
 import { createToastStore, ToastHost, type ToastStore } from '../components/Toasts';
 import { runBackHandler } from '../history';
@@ -215,6 +216,8 @@ export function ScreenHost(p: ScreenHostProps) {
   envRef.current = env;
 
   const osReduced = useOsReducedMotion();
+  // the focus frame shows only while the player navigates with the keyboard (item 59)
+  useKeyboardFocus();
   // Ambient CSS motion pauses while the tab is hidden (review fix: Home runs dozens of loops).
   const [pageHidden, setPageHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   useEffect(() => {
@@ -268,6 +271,10 @@ export function ScreenHost(p: ScreenHostProps) {
   useEffect(() => {
     const host = root.current;
     if (!host) return;
+    // A dialog already open keeps its focus (a notice in the screen's first render, such as Home's fold notice;
+    // release review D7): the screen's own first focus waits under it.
+    const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    if (active && host.contains(active) && active.closest?.('[aria-modal="true"]')) return;
     const layers = host.querySelectorAll<HTMLElement>('[data-layer]');
     const layer = layers[layers.length - 1];
     if (!layer) return;
@@ -319,7 +326,6 @@ export function ScreenHost(p: ScreenHostProps) {
             ))}
             {p.overlay ?? null}
             <ToastHost store={toasts} />
-            <RotateOverlay />
           </div>
         </PortalContext.Provider>
       </UiKitContext.Provider>

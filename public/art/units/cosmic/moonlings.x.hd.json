@@ -1557,7 +1557,7 @@
    "visualId": "unit.moonlings",
    "name": "Moonling",
    "heightLu": 64,
-   "widthLu": 35.0,
+   "widthLu": 34.6,
    "pxPerLu": 2.46,
    "feetPx": [
     238,
@@ -1976,7 +1976,9 @@
     "mode": "tint-underlay",
     "frameSuffix": "_team",
     "howTo": "draw <frame>_team tinted with the team colour, then <frame> on top"
-   }
+   },
+   "poseSheet": "",
+   "drop": null
   }
  }
 }

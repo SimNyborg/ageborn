@@ -17,18 +17,54 @@
  * spotted shot's flare) and state the overlay draws (the flames on a burning troop, a tunneler's mound, trail and the
  * surfacing cracks, a trampled troop tumbling aside, a raging troop's growth and pips, a spotted shot's dotted arc).
  *
- * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals).
+ * Drop 3 (A18.17.18, `docs/signatures/PLAN-3.md` 6.6, track VIEW-3) again adds one-shots (a fuse's blast or dud, the
+ * bomber's hand, a dive's bomb, stitch or spoil, a hardlight wall's flicker-out and boot-up, the EMP's arc, the hardlight
+ * and sand glances) and state (the charges stuck on a hull and their burning cords, a dive's shadow or strip and the
+ * plane wheeling down to its point, each hardlight wall up or switched off, the primed glints).
+ *
+ * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals). Drop 3's
+ * `sand` and `hardlight` codes are the glance's only (`fx.sand_glance`, `fx.hardlight_glance`); they never reach the
+ * drop-1 recipes that read `mat`.
  */
-import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
+import type { ArtProvider, DiveShape, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
+import { TICK_MS } from '@/core';
 import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
+import type { ScreenFrame } from './hardlightScreens';
 import { facingOf, gateX } from './layout';
+import { PRIMED_ANCHORS_ART } from './primedAnchors.gen';
+import type { Drop3Feel, Drop3Overlay } from './signatureFeel3';
+
+// ---------------------------------------------------------------------------------------------
+// Drop 3's view (A18.17.18): its tells on the lane and the held screens' frames are in `signatureFeel3.ts`, a chunk of
+// their own that the app loads with `loadDrop3Feel` when its content carries drop 3 (R5 review, POLISH-PERF), so a
+// build whose drop is below 3 never downloads them. An overlay made before it is loaded shows no drop-3 tells, which
+// only drop-3 content could ask for. What `signatureFeel3.ts` takes from this module is the list it imports.
+
+let feel3: Drop3Feel | null = null;
+
+/** Installs drop 3's view (`loadDrop3Feel` does it; tests install it up front). */
+export function installDrop3Feel(m: Drop3Feel): void {
+  feel3 = m;
+}
+
+/** Whether drop 3's view is loaded. */
+export function drop3FeelLoaded(): boolean {
+  return feel3 !== null;
+}
+
+/** Loads drop 3's view (a chunk of its own): the app calls it when its content carries drop 3. */
+export async function loadDrop3Feel(): Promise<void> {
+  if (feel3) return;
+  const m = await import('./signatureFeel3');
+  installDrop3Feel(m.DROP3_FEEL);
+}
 
 // ---------------------------------------------------------------------------------------------
 // Option codes (mirrored from src/visuals/effects/signatureRecipes.ts)
 
 /** `mat` of the glance, clink and shatter effects. */
-export const SIG_MAT_CODE = { hide: 0, wood: 1, bronze: 2, metal: 3, stone: 4 } as const;
+export const SIG_MAT_CODE = { hide: 0, wood: 1, bronze: 2, metal: 3, stone: 4, sand: 5, hardlight: 6 } as const;
 export type SigMat = keyof typeof SIG_MAT_CODE;
 /** `shot` of a glance: what flips off the shield. */
 export const SIG_SHOT_CODE = { arrow: 0, javelin: 1, stone: 2, other: 3 } as const;
@@ -76,6 +112,11 @@ export interface SignatureTuning {
   /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
   lockRippleMs: number;
   /**
+   * A formation's lock dust and clack wait this long after the stance starts (ms): the lock-in poses open with a dip
+   * (80 ms in every shield lock, spear set and square, 90 ms in the kneel) and slam on their second step.
+   */
+  formedSlamMs: number;
+  /**
    * A closed legionary's scutum shudders under a glance (`glance_<role>`, 130 ms, the shield alone; item 45 4.1), at
    * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
    */
@@ -106,11 +147,46 @@ export interface SignatureTuning {
   clinkSounds: Readonly<Record<string, string>>;
   /**
    * Drop 2 (A18.17.17): a trampled troop tumbles aside (`ms`, how far in depth `lu`, a tilt `tiltDeg`; view only); a
-   * raging troop grows `rampageGrowBp` per stack and pops `rampagePopBp` for `rampagePopMs` on a new one; a tunneler
-   * leaves a furrow every `tunnelTrailEveryMs`, and sinks over `digFallbackMs` when its view has no `burrow` clip; a
-   * spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
+   * raging troop grows `rampageGrowBp` per stack and on a new one squashes and stretches with an amplitude of
+   * `rampagePopBp` over `rampagePopMs`; a tunneler leaves a furrow every `tunnelTrailEveryMs`, sinks over
+   * `digFallbackMs` when its view has no `burrow` clip, and is drawn `surfacePushLu` towards the lane while it surfaces
+   * (back on its sim x once it fights, and over the warning's last `surfaceReturnMs`); a backstep squad stands in an
+   * echelon, `backstepEchelonPct` of its depth offset in x, at most `backstepSpreadLu`; a spotted shot's dotted arc
+   * fades `spotFadeMs` after the shot lands.
    */
-  drop2: { tumbleMs: number; tumbleLu: number; tumbleTiltDeg: number; rampageGrowBp: number; rampagePopBp: number; rampagePopMs: number; tunnelTrailEveryMs: number; spotFadeMs: number };
+  drop2: {
+    tumbleMs: number;
+    tumbleLu: number;
+    tumbleTiltDeg: number;
+    rampageGrowBp: number;
+    rampagePopBp: number;
+    rampagePopMs: number;
+    tunnelTrailEveryMs: number;
+    spotFadeMs: number;
+    /**
+     * DROP2-FIX (art review S2-3): a tunneler comes up this far in front of the gate it surfaces at, toward the lane
+     * (drawn x only; it eases back to its sim x when a troop fights it and when it breaks out), and its cracks are
+     * drawn there, clear of the base's art and the fort mount's button.
+     */
+    surfacePushLu: number;
+    surfaceReturnMs: number;
+    /**
+     * DROP2-FIX (S3-1): a Backstep squad stands in echelon: each skirmisher is drawn this share (%) of its depth from
+     * the squad's middle row ahead (front rows) or behind (back rows) along the lane, at most `backstepSpreadLu`
+     * either way (drawn x only).
+     */
+    backstepEchelonPct: number;
+    backstepSpreadLu: number;
+  };
+  /**
+   * Drop 3 (A18.17.18): `hardlightPanel` draws a hardlight Cover troop's wall while it is up (the art draws only its
+   * emitter; off if ART-3 draws the wall in the sheet); `primedPx` is the primed glint's size on screen (CSS px, at
+   * least about 6 px at 844 x 390); a diver with no `dive` clip pitches down to `diveTiltDeg` and its drawn x eases
+   * over its point across the last `diveDrawShare` of the telegraph, back over `diveReturnMs` after the strike (view
+   * only: the sim x, the minimap and the camera keep the plane where the sim has it). `sandCovers`: the Cover cards
+   * whose glance is sand (it needs the drop-3 Cover on the card, so the live Sandbag Carrier glances as before).
+   */
+  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[] };
 }
 
 export const SIGNATURE_DEFAULTS: SignatureTuning = {
@@ -128,6 +204,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
+  formedSlamMs: 80,
   glanceShudder: { on: true, gapMs: 260 },
   formationShow: { afterMs: 250, lingerMs: 500 },
   warCryMuteMs: 600,
@@ -138,7 +215,8 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   warCryEnemyDb: -3,
   clinkSound: 'armour_clink',
   clinkSounds: {},
-  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
+  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, surfaceReturnMs: 300, backstepEchelonPct: 75, backstepSpreadLu: 18 },
+  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -154,6 +232,22 @@ export function abilityOf<K extends UnitDef['abilities'][number]['kind']>(def: U
   if (!def) return undefined;
   for (const a of def.abilities) if (a.kind === kind) return a as Ability<K>;
   return undefined;
+}
+
+/**
+ * The one-shot pose clips a card's signature plays on a sim event (drop 2's Backstep `hop_back`, drop 3's Dive `dive`
+ * or `strafe`, Fuse `detonate`, Overrun `board_hop`). Drop-only pose sheets load on a pose's first use, and these clips
+ * start on an instant event, so the view asks for them when it first sees the unit: the sheet is in by the first event.
+ */
+export function signatureClips(def: UnitDef | undefined): string[] {
+  if (!def) return [];
+  const out: string[] = [];
+  const dive = abilityOf(def, 'dive');
+  if (dive) out.push(dive.shape === 'strafe' ? 'strafe' : 'dive');
+  if (abilityOf(def, 'backstep')) out.push('hop_back');
+  if (abilityOf(def, 'overrun')) out.push('board_hop');
+  if (def.attacks.some((a) => a.fuse !== undefined)) out.push('detonate');
+  return out;
 }
 
 /** A War Cry crier (A18.17.3): a drop-1 signature, or a periodic aura that gives statuses. Live content has neither. */
@@ -175,7 +269,19 @@ export function warCryVariant(statuses: readonly StatusApply[] | undefined): num
 /** A card's shield material (the table, else its age's: hide in Stone, bronze in Bronze, wood in Medieval, metal later). */
 export function shieldMatOf(def: UnitDef | undefined, t: SignatureTuning): number {
   const m = def ? (t.shieldMats[def.id] ?? AGE_SHIELD[def.age] ?? 'metal') : 'wood';
-  return SIG_MAT_CODE[m];
+  // drop 3's glance-only materials read as their nearest drop-1 one where a shatter or a clink asks (`glanceMatOf`)
+  return m === 'sand' ? SIG_MAT_CODE.hide : m === 'hardlight' ? SIG_MAT_CODE.metal : SIG_MAT_CODE[m];
+}
+
+/**
+ * Drop 3: what a glance hits. A hardlight Cover (its data's `cover.hardlight`) is light whatever its age, a Sandbag
+ * (a Cover troop named in `drop3.sandCovers`, or `shieldMats`: sand) is sand; every other shield is `shieldMatOf`'s.
+ * Both need the drop-3 data (a Cover ability on the card), so live and drops 1 and 2 glance as before.
+ */
+export function glanceMatOf(def: UnitDef | undefined, t: SignatureTuning): number {
+  if (abilityOf(def, 'cover')?.hardlight === true) return SIG_MAT_CODE.hardlight;
+  if (def && abilityOf(def, 'cover') && (t.shieldMats[def.id] === 'sand' || t.drop3.sandCovers.includes(def.id))) return SIG_MAT_CODE.sand;
+  return shieldMatOf(def, t);
 }
 
 /** What flips off a shield: an arrow or bolt, a javelin, a stone, or another shot. */
@@ -229,6 +335,25 @@ export interface SigSpot {
   travelTicks: number;
 }
 
+/** Drop 3, Fuse: a charge stuck on a carrier by planter `by`, blowing at `blastTick` (the tick it stuck: `tick`). */
+export interface SigFuse {
+  by: number;
+  blastTick: number;
+  tick: number;
+  /** The blast's radius (lu, the planter's `fuse.radius`), read when it stuck: the planter may be gone by the blast. */
+  radius: number;
+}
+
+/** Drop 3, Dive: a diver's locked point (`x` lu), its shape and half width, the lock and landing ticks, its side. */
+export interface SigDive {
+  x: number;
+  shape: DiveShape;
+  halfLu: number;
+  tick: number;
+  impactTick: number;
+  side: Side;
+}
+
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
 /**
@@ -279,6 +404,55 @@ export class SignatureState {
   readonly spots: SigSpot[] = [];
   /** Troops that backstepped since the view last looked (a `hop_back` clip when the view has one). */
   readonly hops = new Set<number>();
+  /** Overrun troops that ran over a troop since the view last looked (a `board_hop` clip when the view has one). */
+  readonly kicks = new Set<number>();
+
+  // Drop 3 (A18.17.18): only drop-3 events fill these
+
+  /** Fuse charges stuck on each carrier (several planters can stick one each), earliest blast first. */
+  readonly fuses = new Map<number, SigFuse[]>();
+  /** Planters whose hand lights or sets off a charge this batch (the `detonate` clip, or a spark on the hand). */
+  readonly hands = new Set<number>();
+  /** Divers in their telegraph, by diver. */
+  readonly dives = new Map<number, SigDive>();
+  /** Hardlight Cover troops the EMP switched off: until when, by whom, since when. */
+  readonly coverOff = new Map<number, { untilTick: number; by: number; tick: number }>();
+  /** Primed cards whose cycle is ready now (the glint). */
+  readonly primed = new Set<number>();
+
+  /** A charge sticks on `id` (a repeat of the same charge is ignored). */
+  fuseStuck(id: number, f: SigFuse): void {
+    const list = this.fuses.get(id) ?? [];
+    if (list.some((g) => g.by === f.by && g.blastTick === f.blastTick)) return;
+    list.push(f);
+    list.sort((a, b) => a.blastTick - b.blastTick || a.by - b.by);
+    this.fuses.set(id, list);
+  }
+
+  /** A charge on `id` blew or fizzled: it leaves (the one of that planter and blast tick, else the earliest). */
+  fuseEnded(id: number, by: number, blastTick: number): SigFuse | undefined {
+    const list = this.fuses.get(id);
+    if (!list) return undefined;
+    let i = list.findIndex((f) => f.by === by && f.blastTick === blastTick);
+    if (i < 0) i = 0;
+    const [gone] = list.splice(i, 1);
+    if (list.length === 0) this.fuses.delete(id);
+    return gone;
+  }
+
+  dive(id: number, d: SigDive): void {
+    this.dives.set(id, d);
+  }
+
+  hardlight(id: number, on: boolean, by: number, untilTick: number, tick: number): void {
+    if (on) this.coverOff.delete(id);
+    else this.coverOff.set(id, { untilTick, by, tick });
+  }
+
+  setPrimed(id: number, on: boolean): void {
+    if (on) this.primed.add(id);
+    else this.primed.delete(id);
+  }
 
   /** A burn lands or is renewed until `untilTick`. */
   burn(id: number, untilTick: number): void {
@@ -292,6 +466,7 @@ export class SignatureState {
 
   trampled(id: number, by: number, tick: number): void {
     this.tumbles.set(id, { tick, by });
+    this.kicks.add(by);
   }
 
   rampaged(id: number, stacks: number, tick: number): void {
@@ -441,6 +616,13 @@ export class SignatureState {
     this.tumbles.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
+    this.kicks.delete(id);
+    // drop 3: a carrier that falls takes its charges with it; a fallen diver's mark goes with the sim's `spoiled`
+    this.fuses.delete(id);
+    this.hands.delete(id);
+    this.dives.delete(id);
+    this.coverOff.delete(id);
+    this.primed.delete(id);
     for (let i = this.spots.length - 1; i >= 0; i--) if (this.spots[i]?.from === id) this.spots.splice(i, 1);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
@@ -497,7 +679,7 @@ export interface SignatureHost {
 }
 
 /** Duck-typed view hooks (the atlas view's, items 51/52; absent on older views and stand-ins). */
-interface PoseView {
+export interface PoseView {
   setPoses?(o: { stand: string | null; move: string | null }): void;
   hasPose?(name: string): boolean;
   aimNow?(attackIndex?: number): { x: number; y: number } | null;
@@ -572,6 +754,8 @@ export class SignatureOverlay {
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
   private readonly poseSent = new Map<number, { stand: string | null; move: string | null }>();
+  /** Units whose signature pose clips the view has asked for (`signatureClips`: warmed when first seen). */
+  private readonly warmed = new Set<number>();
   /** The game ms each charging unit last re-emitted its trail. */
   private readonly trailAt = new Map<number, number>();
   /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
@@ -600,6 +784,8 @@ export class SignatureOverlay {
   /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
   private clockMs = 0;
+  /** When each Overrun troop last kicked (`clockMs`): one `board_hop` per pass. */
+  private readonly kickedAt = new Map<number, number>();
   private marchPx = 0;
   // Drop 2 (A18.17.17)
   private readonly spotG = new Graphics();
@@ -613,9 +799,20 @@ export class SignatureOverlay {
   private readonly furrowAt = new Map<number, number>();
   /** The phase beat each tunneler last played (`phase@tick`), so a clip plays once per phase. */
   private readonly tunnelBeat = new Map<number, string>();
+  /** DROP2-FIX: each surfacing tunneler's drawn shift toward the lane now (lu, signed), and where its cracks stand. */
+  private readonly surfaceShift = new Map<number, number>();
+  private readonly crackAt = new Map<number, number>();
+  /** DROP2-FIX: each Backstep skirmisher's drawn spread along the lane (lu), and the scratch the staging reuses. */
+  private readonly spreads = new Map<number, { lu: number }>();
+  private readonly spreadGroups = new Map<string, SigUnit[]>();
+  private readonly spreadSeen = new Set<number>();
+  /** DROP2-FIX: backsteps in the air (game ms they began, hop length): a landing puff when each lands. */
+  private readonly landings = new Map<number, { at: number; ms: number }>();
   /** Units whose root the drop-2 tells transform (a sink, a rise, a growth, a tilt): put back once they end. */
   private readonly posed = new Set<number>();
   private readonly tilted = new Set<number>();
+  /** Drop 3's tells (A18.17.18; `signatureFeel3.ts`), made when its view is loaded (`loadDrop3Feel`). */
+  private readonly d3: Drop3Overlay | null;
 
   constructor(
     private readonly host: SignatureHost,
@@ -628,6 +825,33 @@ export class SignatureOverlay {
     this.spotG.label = 'sigSpotArcs';
     this.spotG.eventMode = 'none';
     host.layers.vfx.addChildAt(this.spotG, 0);
+    this.d3 = feel3
+      ? feel3.overlay({
+          host,
+          state,
+          tuning: () => this.tuning,
+          leaving: this.leaving,
+          make: (effectId, layer, o, at) => this.make(effectId, layer, o, at),
+          retire: (fx, now) => this.retire(fx, now),
+          muzzle: (u) => this.muzzle(u),
+        })
+      : null;
+  }
+
+  /** Whether the dev warning below has been given (once per overlay). */
+  private warned3 = false;
+
+  /**
+   * Dev builds only: drop-3 events reached an overlay made before drop 3's view was loaded, so its tells draw nothing;
+   * say so once (whoever shows drop-3 content must call `loadDrop3Feel` or the app's `loadDrop3View` first; R5 review,
+   * nit 3).
+   */
+  private warnUnloaded3(): void {
+    if (!import.meta.env.DEV || this.warned3) return;
+    const s = this.state;
+    if (s.fuses.size === 0 && s.hands.size === 0 && s.dives.size === 0 && s.coverOff.size === 0 && s.primed.size === 0) return;
+    this.warned3 = true;
+    console.warn("[signatures] drop-3 events reached an overlay made before drop 3's view was loaded (loadDrop3Feel): its tells draw nothing");
   }
 
   setTuning(t: SignatureTuning): void {
@@ -652,7 +876,11 @@ export class SignatureOverlay {
     this.updateTunnels(gameDt);
     this.updateRampage();
     this.updateHops();
+    this.updateKicks();
     this.drawSpots();
+    // drop 3
+    if (this.d3) this.d3.update(gameDt);
+    else this.warnUnloaded3();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const fx = this.leaving[i] as EffectView;
       fx.update(gameDt);
@@ -722,9 +950,12 @@ export class SignatureOverlay {
    * The formations' staging, after the contact staging each frame (A18.17.5, item 45 4.1; view only): linked members in
    * neighbouring depth rows, a testudo group in its two rows with each legionary's role, and the gather of the closed
    * legionaries toward their group's centre (eased in over the lock's `closeMs`, out over the break's `openMs`).
-   * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row.
+   * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row. `engaged` is the
+   * staging's engaged set (mutual duels and one-sided melee alike, attacker and target both).
    */
-  stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number): void {
+  stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number, engaged?: ReadonlySet<number>): void {
+    this.stageSurfacing(duels, gameDt, engaged);
+    this.stageSpreads(gameDt);
     if (this.state.formations.size === 0 && this.gathers.size === 0) {
       this.roles.clear();
       this.shellRows.clear();
@@ -785,11 +1016,118 @@ export class SignatureOverlay {
     }
   }
 
+  /**
+   * Is a formation glyph of `side` drawn this frame within `lu` of world x `x` (its members' drawn extent)? A lingering
+   * one counts until it has gone. For the Hold flag's pill (docs/requests/drop2fix-hud-tells.md 3).
+   */
+  formationNear(x: number, side: Side, lu: number): boolean {
+    for (const s of this.shown.values()) {
+      if (s.side !== side || !s.on || s.leaving) continue;
+      if (x >= s.lo - lu && x <= s.hi + lu) return true;
+    }
+    return false;
+  }
+
   /** The gather of a legionary into its shell this frame (lu, on the drawn x only; 0 for everyone else). */
   gatherOf(id: number): number {
+    // drop 3: a diver's drawn shift over its point (no unit is both a legionary and a diver)
+    const shift = this.d3?.shiftOf(id);
+    if (shift !== undefined) return shift;
+    // drop 2 (DROP2-FIX): a surfacing tunneler comes up in front of the gate; a Backstep squad stands spread out
+    const up = this.surfaceShift.get(id) ?? 0;
     const g = this.gathers.get(id);
-    if (!g) return 0;
-    return g.lu * g.k * g.k * (3 - 2 * g.k);
+    if (!g) return up + this.spreadOf(id);
+    return up + g.lu * g.k * g.k * (3 - 2 * g.k);
+  }
+
+  /** DROP2-FIX (S3-1): a Backstep skirmisher's drawn spread along the lane now (lu); 0 for everyone else. */
+  private spreadOf(id: number): number {
+    return this.spreads.get(id)?.lu ?? 0;
+  }
+
+  /**
+   * DROP2-FIX (art review S3-1): the skirmishers of a Backstep squad (Voltigeurs) walk and hop as one, so the depth
+   * rows alone draw them as one upright column. The squad stands in echelon instead: each is drawn ahead of or behind
+   * the squad's middle by its depth (front rows ahead), so the three read as three figures in a slanted line and their
+   * hop reads as three hops. A squad is three troops of one card and side in id order (spawned together); a place
+   * that changes is eased into. Drawn x only; cards without Backstep never get one, so live content never moves.
+   */
+  private stageSpreads(gameDt: number): void {
+    const d2 = this.tuning.drop2;
+    if (d2.backstepSpreadLu === 0 && this.spreads.size === 0) return;
+    const groups = this.spreadGroups;
+    for (const g of groups.values()) g.length = 0;
+    for (const u of this.host.units()) {
+      if (u.dying || u.air || abilityOf(u.def, 'backstep') === undefined) continue;
+      const key = `${u.side}|${u.def?.id ?? ''}`;
+      let g = groups.get(key);
+      if (!g) {
+        g = [];
+        groups.set(key, g);
+      }
+      g.push(u);
+    }
+    const k = 1 - Math.exp(-Math.max(0, gameDt) / 120);
+    const seen = this.spreadSeen;
+    seen.clear();
+    const cap = d2.backstepSpreadLu;
+    for (const g of groups.values()) {
+      g.sort((a, b) => a.id - b.id);
+      for (let i = 0; i < g.length; i += 3) {
+        const n = Math.min(3, g.length - i);
+        let mid = 0;
+        for (let j = i; j < i + n; j++) mid += (g[j] as SigUnit).y;
+        mid /= n;
+        for (let j = i; j < i + n; j++) {
+          const u = g[j] as SigUnit;
+          seen.add(u.id);
+          const to = Math.max(-cap, Math.min(cap, ((u.y - mid) * d2.backstepEchelonPct) / 100)) * facingOf(u.side);
+          const cur = this.spreads.get(u.id);
+          if (!cur) this.spreads.set(u.id, { lu: to });
+          else cur.lu += (to - cur.lu) * k;
+        }
+      }
+    }
+    for (const id of this.spreads.keys()) if (!seen.has(id)) this.spreads.delete(id);
+  }
+
+  /**
+   * DROP2-FIX (art review S2-3): a surfacing tunneler is drawn `surfacePushLu` in front of the gate it comes up at
+   * (toward the lane), so it and its cracks stand clear of the base's art and the fort mount's button for the whole
+   * warning. Any melee on it (review round 1, F1: a surfacing tunneler does not swing, so a troop hitting it is a
+   * one-sided fight, in the staging's `engaged` set but never in a duel) pulls it back to its sim x, so a blow never
+   * lands on air. Over the warning's last `surfaceReturnMs` it eases home too, so it bursts out where it fights (N6).
+   * View only: the sim x, the minimap and the power zones keep it.
+   */
+  private stageSurfacing(duels: readonly { a: number; b: number }[], gameDt: number, engaged?: ReadonlySet<number>): void {
+    if (this.state.tunnels.size === 0 && this.surfaceShift.size === 0) return;
+    const push = this.tuning.drop2.surfacePushLu;
+    const k = 1 - Math.exp(-Math.max(0, gameDt) / 70);
+    const fought = (id: number): boolean => engaged?.has(id) === true || duels.some((d) => d.a === id || d.b === id);
+    const tick = this.host.tick();
+    const back = Math.max(1, this.tuning.drop2.surfaceReturnMs);
+    for (const [id, tn] of this.state.tunnels) {
+      if (tn.phase !== 'surfacing') continue;
+      const u = this.host.unit(id);
+      if (!u || u.dying) continue;
+      const left = (abilityOf(u.def, 'tunnel')?.telegraphMs ?? 1500) - (tick - tn.tick) * TICK_MS;
+      const share = Math.max(0, Math.min(1, left / back));
+      const to = fought(id) ? 0 : -facingOf(u.side) * push * share;
+      const cur = this.surfaceShift.get(id);
+      // it comes up already there (no glide on the first frame of the warning)
+      this.surfaceShift.set(id, cur === undefined ? to : cur + (to - cur) * k);
+    }
+    for (const [id, cur] of this.surfaceShift) {
+      const u = this.host.unit(id);
+      if (!u) {
+        this.surfaceShift.delete(id);
+        continue;
+      }
+      if (this.state.tunnels.get(id)?.phase === 'surfacing' && !u.dying) continue;
+      const next = cur * (1 - k);
+      if (Math.abs(next) < 0.2) this.surfaceShift.delete(id);
+      else this.surfaceShift.set(id, next);
+    }
   }
 
   /** A legionary's role in its shell this frame (front, side or roof), or undefined outside a testudo group. */
@@ -807,7 +1145,12 @@ export class SignatureOverlay {
     this.burns.clear();
     this.mounds.clear();
     this.cracks.clear();
+    this.crackAt.clear();
+    this.surfaceShift.clear();
+    this.landings.clear();
+    this.spreads.clear();
     this.furrows.length = 0;
+    this.d3?.destroy();
     for (const p of this.pips.values()) p.fx.destroy();
     for (const s of this.shown.values()) {
       s.band.destroy();
@@ -850,12 +1193,17 @@ export class SignatureOverlay {
     for (const u of this.host.units()) {
       if (u.dying) continue;
       const v = u.view as UnitView & PoseView;
+      if (!this.warmed.has(u.id)) {
+        this.warmed.add(u.id);
+        for (const clip of signatureClips(u.def)) v.hasPose?.(clip);
+      }
       let stand: string | null = null;
       let move: string | null = null;
       const role: FormationRole | undefined = u.def?.formation;
       // the sim names the members (`formed`): the formation is read for every unit (an index, not a scan)
       const f = this.state.formations.size > 0 ? this.state.formationOf(u.id) : null;
-      if (abilityOf(u.def, 'cover')) stand = t.coverPose;
+      // drop 3: a hardlight wall the EMP switched off holds nothing up
+      if (abilityOf(u.def, 'cover') && !this.state.coverOff.has(u.id)) stand = t.coverPose;
       if (f && role === 'reach' && f.kind === 'phalanx') stand = t.setPose[u.def?.id ?? ''] ?? 'spear_set';
       if (f && (role === 'cover' || role === 'shove') && (f.kind === 'phalanx' || f.kind === 'shieldWall')) stand = t.coverPose;
       // the Firing Line's front member kneels to fire; the Square levels its bayonets (A18.17.5; on in drop 2)
@@ -894,6 +1242,7 @@ export class SignatureOverlay {
       u.view.root.skew.x = next === 0 ? 0 : (-facingOf(u.side) * next * Math.PI) / 180;
     }
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
+    for (const id of this.warmed) if (!this.host.unit(id)) this.warmed.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
     for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
     for (const id of this.lastRoles.keys()) if (!this.host.unit(id)) this.lastRoles.delete(id);
@@ -1185,7 +1534,7 @@ export class SignatureOverlay {
       if (u.dying || u.air) continue;
       if ((u.def?.attacks[0]?.range ?? 0) >= RANKS_LINE_LU) shooters.push(u);
       const cover = abilityOf(u.def, 'cover');
-      if (!cover || inWall.has(u.id)) continue;
+      if (!cover || inWall.has(u.id) || this.state.coverOff.has(u.id)) continue;
       const dir = facingOf(u.side);
       fronts.set(u.id, { front: u, side: u.side, lo: u.x * dir - cover.behindLu, hi: u.x * dir, reach: cover.behindLu });
     }
@@ -1458,9 +1807,12 @@ export class SignatureOverlay {
         if (fresh) {
           if (v.hasPose?.('surface') === true) u.view.play('surface');
           const tele = Math.max(200, (ab?.telegraphMs ?? 1500) - ms);
-          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: u.drawX, y: u.y });
+          // DROP2-FIX (S2-3): the cracks open where it comes up, in front of the gate (`surfacePushLu`), and follow its shift
+          const at = u.x - facingOf(u.side) * this.tuning.drop2.surfacePushLu;
+          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: at, y: u.y });
           this.cracks.get(id)?.destroy();
           this.cracks.set(id, c);
+          this.crackAt.set(id, at);
         }
         if (v.hasPose?.('surface') !== true) {
           // the fallback: it pushes up out of the ground, a stretch and a settle (Reduce motion: no overshoot)
@@ -1505,14 +1857,19 @@ export class SignatureOverlay {
         // the tunneler fell during the telegraph: its cracks close at once
         c.destroy();
         this.cracks.delete(id);
+        this.crackAt.delete(id);
         continue;
       }
-      c.root.position.set(u.drawX, u.y);
-      c.root.visible = this.host.near(u.drawX);
+      // the cracks stay under the tunneler as it is drawn: home once it fights or the warning ends (round 1, F1, N6)
+      const sh = this.surfaceShift.get(id);
+      const cx = sh !== undefined ? u.x + sh : (this.crackAt.get(id) ?? u.drawX);
+      c.root.position.set(cx, u.y);
+      c.root.visible = this.host.near(cx);
       c.update(gameDt);
       if (c.done) {
         c.destroy();
         this.cracks.delete(id);
+        this.crackAt.delete(id);
       }
     }
     for (let i = this.furrows.length - 1; i >= 0; i--) {
@@ -1538,20 +1895,57 @@ export class SignatureOverlay {
       const u = this.host.unit(id);
       if (!u || u.dying) continue;
       const t = (tick - r.tick + alpha) * 50;
-      const pop = !reduce && t >= 0 && t < d2.rampagePopMs ? Math.sin((t / d2.rampagePopMs) * Math.PI) * (1 - t / d2.rampagePopMs) : 0;
-      const k = 1 + (d2.rampageGrowBp * r.stacks + d2.rampagePopBp * pop) / 10000;
-      u.view.root.scale.set(k, k);
+      // DROP2-FIX (art review S3-3: the 4% growth alone did not read): a squash-and-stretch pulse on each new stack,
+      // up to about 110% tall and a little narrower, then a smaller squash, then it settles at its grown size
+      const w = t / d2.rampagePopMs;
+      const pop = !reduce && w >= 0 && w < 1 ? Math.sin(w * Math.PI * 2) * (1 - w) * (1 - w) : 0;
+      const k = 1 + (d2.rampageGrowBp * r.stacks) / 10000;
+      const a = d2.rampagePopBp / 10000;
+      u.view.root.scale.set(k * (1 - 0.5 * a * pop), k * (1 + a * pop));
       this.posed.add(id);
     }
   }
 
-  /** Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). */
+  /**
+   * Overrun: a view with a `board_hop` clip (the Board Bandit's hop and kick, ART-3) plays it on the trampler, once per
+   * pass: a pass over a packed group tramples several troops within a few ticks, and a restart on each would stutter
+   * the board, so a kick within `KICK_GAP_MS` of the last one is skipped.
+   */
+  private updateKicks(): void {
+    if (this.state.kicks.size === 0) return;
+    for (const [id, at] of this.kickedAt) if (this.clockMs - at >= KICK_GAP_MS) this.kickedAt.delete(id);
+    for (const id of this.state.kicks) {
+      const u = this.host.unit(id);
+      const v = u?.view as (UnitView & PoseView) | undefined;
+      const last = this.kickedAt.get(id);
+      if (!u || u.dying || v?.hasPose?.('board_hop') !== true || (last !== undefined && this.clockMs - last < KICK_GAP_MS)) continue;
+      u.view.play('board_hop');
+      this.kickedAt.set(id, this.clockMs);
+    }
+    this.state.kicks.clear();
+  }
+
+  /**
+   * Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). DROP2-FIX
+   * (art review S3-1): where it lands, a puff of the age's darker ochre dust (`fx.backstep_dust` with `land`), so the
+   * landing reads on a pale road.
+   */
   private updateHops(): void {
+    for (const [id, l] of this.landings) {
+      if (this.clockMs - l.at < l.ms) continue;
+      this.landings.delete(id);
+      const u = this.host.unit(id);
+      if (!u || u.dying || !this.host.near(u.drawX)) continue;
+      this.leaving.push(this.make('fx.backstep_dust', this.host.layers.ground, { dir: facingOf(u.side), size: sizeCodeOf(u.def), land: 1 }, { x: u.drawX, y: u.y }));
+      // signature-polish (review N10): the puff over the bodies, so the squad's front rank no longer hides it
+      this.leaving.push(this.make('fx.backstep_dust', this.host.layers.vfx, { dir: facingOf(u.side), size: sizeCodeOf(u.def), land: 1, puff: 1 }, { x: u.drawX, y: u.y }));
+    }
     if (this.state.hops.size === 0) return;
     for (const id of this.state.hops) {
       const u = this.host.unit(id);
       const v = u?.view as (UnitView & PoseView) | undefined;
       if (u && !u.dying && v?.hasPose?.('hop_back') === true) u.view.play('hop_back');
+      if (u && !u.dying) this.landings.set(id, { at: this.clockMs, ms: abilityOf(u.def, 'backstep')?.hopMs ?? 300 });
     }
     this.state.hops.clear();
   }
@@ -1607,15 +2001,46 @@ export class SignatureOverlay {
       }
     }
   }
+
+
+  /** The glints the overlay shows now (tests: they agree with the observation's `primed`). */
+  primedShown(): number[] {
+    return this.d3?.primedShown() ?? [];
+  }
+}
+
+/** The Board Bandit's `board_hop` is 590 ms (ART-3): a trample within this long of its last kick is the same pass. */
+const KICK_GAP_MS = 600;
+
+/**
+ * The primed glint's anchor per card (A18.17.18: one anchor per primed card), measured on each card's rig by ART-3
+ * (`art/blender/primed_anchors.py`): from the view's hit centre, as shares of the body height (x along its drawn
+ * facing, y up). The bomb under the Dive Bomber's belly, the Strafer's nose guns, the EMP Saboteur's backpack coil,
+ * the Clock Titan's halo hub (the Grandfather Clock skin's too), the orb the Sky Hermit holds out.
+ */
+export const PRIMED_ANCHORS: Readonly<Record<string, readonly [x: number, y: number]>> = PRIMED_ANCHORS_ART;
+
+/**
+ * How far (lu) the frame on screen may draw from a measured frame and still be that frame: the 1x sheet's trims round to
+ * 0.41 lu and the nearest other drawing of the screen is 0.81 lu away (`test/hardlightScreens.test.ts`).
+ */
+export const SCREEN_MATCH_LU = 0.6;
+
+/**
+ * The measured frame whose drawn extent (front, back, top; lu) matches the view's frame on screen: the nearest within
+ * `SCREEN_MATCH_LU`, else none. The frames load with drop 3's view (`loadDrop3Feel`): none before.
+ */
+export function screenFrameOf(card: string, ext: { front: number; back: number; top: number } | null | undefined): ScreenFrame | undefined {
+  return feel3?.screenFrameOf(card, ext);
 }
 
 /** A body class code for the effects (small, medium, large), as the charge trail picks it. */
-function sizeCodeOf(def: UnitDef | undefined): number {
+export function sizeCodeOf(def: UnitDef | undefined): number {
   return def?.size === 'huge' || def?.group === 'legendary' ? 2 : def?.group === 'heavy' || def?.size === 'large' ? 1 : 0;
 }
 
 /** How tall a unit is drawn (lu), from its head anchor. */
-function bodyHeightLu(u: SigUnit): number {
+export function bodyHeightLu(u: SigUnit): number {
   const h = Math.abs(u.view.anchors.head.y);
   return h > 10 ? h : 62;
 }

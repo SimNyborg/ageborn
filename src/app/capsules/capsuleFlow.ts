@@ -211,6 +211,10 @@ export interface CapsuleShowsDeps {
 export class CapsuleShows {
   private readonly cur = signal<ShowRecord | null>(null);
   readonly current: ReadonlySignal<ShowRecord | null> = this.cur;
+  /** A summary closed for a card's detail (item 61), and the router depth to come back to; memory only. */
+  private parkedRec: { record: ShowRecord; depth: number } | null = null;
+  /** The current show opens on its summary: it came back from a card's detail. */
+  atSummary = false;
 
   constructor(private readonly d: CapsuleShowsDeps) {
     // A show interrupted by a reload plays again with the same result (C5 #29).
@@ -223,6 +227,8 @@ export class CapsuleShows {
 
   private start(o: { save: SaveDoc; record: ShowRecord } | null): boolean {
     if (!o) return false;
+    this.parkedRec = null;
+    this.atSummary = false;
     this.d.commit(o.save);
     const record: ShowRecord = { ...o.record, content: this.d.content.hash };
     storeShow(this.d.kv, record);
@@ -264,7 +270,35 @@ export class CapsuleShows {
   done(): ShowRecord | null {
     const r = this.cur.peek();
     storeShow(this.d.kv, null);
+    this.atSummary = false;
     this.cur.value = null;
     return r;
+  }
+
+  /**
+   * A card's tile on the summary opened its detail (item 61): the show closes, and its summary comes back when that
+   * card is left with Back ({@link follow}). `depth` is the router stack's length under the card.
+   */
+  park(depth: number): ShowRecord | null {
+    const r = this.done();
+    this.parkedRec = r ? { record: r, depth } : null;
+    return r;
+  }
+
+  /**
+   * Follows the router while a summary is parked: back at its depth (the card was left with Back), the summary shows
+   * again, the show already seen; any other move (a jump to Army, a tab) forgets it. The card itself is one deeper.
+   * True when the summary came back.
+   */
+  follow(stack: readonly { route: { id: string } }[]): boolean {
+    const p = this.parkedRec;
+    if (!p) return false;
+    if (stack.length === p.depth + 1 && stack[stack.length - 1]?.route.id === 'cardDetail') return false;
+    this.parkedRec = null;
+    if (stack.length !== p.depth || this.cur.peek() !== null) return false;
+    storeShow(this.d.kv, p.record);
+    this.atSummary = true;
+    this.cur.value = p.record;
+    return true;
   }
 }

@@ -37,44 +37,62 @@ import { botProfile } from '@/ai';
 import { fuzzCase } from './runs';
 import { LIVE_CASES, playBots, playFixed, type FixedResult } from './sigRuns';
 
-/** Recorded at c05a3fd (2026-12-15) on `contentFor({ signatures: 0 })`; one row re-recorded for SIG-AI job 2, ten for F1-AI. */
+/**
+ * Recorded at c05a3fd (2026-12-15) on `contentFor({ signatures: 0 })`; one row re-recorded for SIG-AI job 2, ten for
+ * F1-AI, two for item 55 design-4 (the Twins' plan, a live content change).
+ */
 const RECORDED: Readonly<Record<string, FixedResult>> = {
-  'short pip I vs kettle III': { ticks: 4934, winner: 1, commands: 76, commandHash: 1312727139, finalHash: 2737871901 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 4934, winner: 1, commands: 76, commandHash: 1312727139, finalHash: 2737871901 }
+  'short pip I vs kettle III': { ticks: 4706, winner: 1, commands: 68, commandHash: 2879245966, finalHash: 2822864699 },
   // F1-AI (2026-12-23); was { ticks: 8340, winner: 1, commands: 173, commandHash: 2928678019, finalHash: 3553136529 }
-  'short moss III vs ledger V': { ticks: 8460, winner: 1, commands: 181, commandHash: 3723905343, finalHash: 1601195388 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 8460, winner: 1, commands: 181, commandHash: 3723905343, finalHash: 1601195388 }
+  'short moss III vs ledger V': { ticks: 8718, winner: 0, commands: 167, commandHash: 3803137611, finalHash: 2979674842 },
   // SIG-AI job 2 (2026-12-21); was { ticks: 9180, winner: 1, commands: 230, commandHash: 1754156796, finalHash: 1879993543 }
   // F1-AI (2026-12-23); was { ticks: 8868, winner: 1, commands: 225, commandHash: 3173638367, finalHash: 1738702654 }
-  'short boomsworth VI vs twins VII': { ticks: 9400, winner: 1, commands: 243, commandHash: 360220365, finalHash: 3939618422 },
+  // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 25 s sooner.
+  // Was { ticks: 9400, winner: 1, commands: 243, commandHash: 360220365, finalHash: 3939618422 }
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 8900, winner: 1, commands: 233, commandHash: 3064463040, finalHash: 2698767489 }
+  'short boomsworth VI vs twins VII': { ticks: 9340, winner: 1, commands: 217, commandHash: 1044202232, finalHash: 1296262368 },
   // F1-AI (2026-12-23); was { ticks: 10200, winner: 0, commands: 287, commandHash: 2100236140, finalHash: 3681025631 }
-  'short rook VIII vs tempest VIII': { ticks: 10200, winner: 1, commands: 269, commandHash: 708015063, finalHash: 2431328845 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 10200, winner: 1, commands: 269, commandHash: 708015063, finalHash: 2431328845 }
+  'short rook VIII vs tempest VIII': { ticks: 9500, winner: 1, commands: 235, commandHash: 38337283, finalHash: 2489572265 },
   // F1-AI (2026-12-23); was { ticks: 8640, winner: 0, commands: 191, commandHash: 1468617862, finalHash: 2134842517 }
-  'short warden X vs echo V': { ticks: 9647, winner: 0, commands: 256, commandHash: 851850652, finalHash: 1841805873 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 9647, winner: 0, commands: 256, commandHash: 851850652, finalHash: 1841805873 }
+  'short warden X vs echo V': { ticks: 8899, winner: 1, commands: 226, commandHash: 2222529811, finalHash: 4034935864 },
   'w1.stone echo 0 vs echo II': { ticks: 6272, winner: 1, commands: 77, commandHash: 3212567351, finalHash: 3952698730 },
   // F1-AI (2026-12-23); was { ticks: 4740, winner: 0, commands: 82, commandHash: 1420853496, finalHash: 338557194 }
-  'w1.bronze kettle IV vs rook VII': { ticks: 4983, winner: 0, commands: 91, commandHash: 1343515643, finalHash: 513433796 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 4983, winner: 0, commands: 91, commandHash: 1343515643, finalHash: 513433796 }
+  'w1.bronze kettle IV vs rook VII': { ticks: 7200, winner: 0, commands: 116, commandHash: 1893974605, finalHash: 2508906858 },
   // F1-AI (2026-12-23); was { ticks: 7200, winner: 1, commands: 173, commandHash: 1415743423, finalHash: 3404664330 }
-  'w1.medieval moss IV vs boomsworth VII': { ticks: 7200, winner: 1, commands: 179, commandHash: 2756986710, finalHash: 120157606 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7200, winner: 1, commands: 179, commandHash: 2756986710, finalHash: 120157606 }
+  'w1.medieval moss IV vs boomsworth VII': { ticks: 6300, winner: 1, commands: 147, commandHash: 1686959838, finalHash: 3254275631 },
   // F1-AI (2026-12-23); was { ticks: 8203, winner: 1, commands: 212, commandHash: 663706284, finalHash: 41765557 }
-  'w2.stone tempest IX vs ledger VI': { ticks: 7806, winner: 0, commands: 191, commandHash: 1960944714, finalHash: 3408994127 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7806, winner: 0, commands: 191, commandHash: 1960944714, finalHash: 3408994127 }
+  'w2.stone tempest IX vs ledger VI': { ticks: 7923, winner: 0, commands: 191, commandHash: 3285332572, finalHash: 531742095 },
   // F1-AI (2026-12-23); was { ticks: 6740, winner: 0, commands: 105, commandHash: 3335350479, finalHash: 2080293842 }
-  'w2.bronze twins VIII vs pip II': { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 },
+  // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 3 s later.
+  // Was { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 }
+  'w2.bronze twins VIII vs pip II': { ticks: 6311, winner: 0, commands: 103, commandHash: 497842615, finalHash: 2273543175 },
   // F1-AI (2026-12-23); was { ticks: 15000, winner: 0, commands: 354, commandHash: 968338122, finalHash: 1609903912 }
-  'standard rook IX vs warden X': { ticks: 13320, winner: 1, commands: 316, commandHash: 757734982, finalHash: 3990842446 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 13320, winner: 1, commands: 316, commandHash: 757734982, finalHash: 3990842446 }
+  'standard rook IX vs warden X': { ticks: 13160, winner: 1, commands: 317, commandHash: 627315888, finalHash: 664678131 },
   // F1-AI (2026-12-23); was { ticks: 14500, winner: 0, commands: 338, commandHash: 1403681064, finalHash: 2726631117 }
-  'standard echo VII vs echo V': { ticks: 14420, winner: 0, commands: 354, commandHash: 2432788121, finalHash: 1470198062 },
+  // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14420, winner: 0, commands: 354, commandHash: 2432788121, finalHash: 1470198062 }
+  'standard echo VII vs echo V': { ticks: 9815, winner: 0, commands: 200, commandHash: 1242329309, finalHash: 537218417 },
 };
 
 /**
  * The first fuzz cases (`runs.ts`: random plans, Generals, tiers, levels, formats, modifiers), recorded at c05a3fd;
- * cases 1, 3 and 5 re-recorded for SIG-AI job 2, cases 1, 3, 4 and 5 for F1-AI.
+ * cases 1, 3 and 5 re-recorded for SIG-AI job 2, cases 1, 3, 4 and 5 for F1-AI, and all six for the A2.7 reach retarget
+ * (SIM_VERSION 10.1.0, a sim rule switched on in live: no AI change).
  */
 const RECORDED_FUZZ: readonly FixedResult[] = [
-  { ticks: 3468, winner: 0, commands: 44, commandHash: 3634879147, finalHash: 554996264 },
-  { ticks: 9019, winner: 1, commands: 210, commandHash: 3653362594, finalHash: 3485606337 }, // job 2 was 9042, 1, 229, 3184960808, 1460631461; F1-AI was 9085, 1, 224, 2983593610, 1853639743
-  { ticks: 8960, winner: 1, commands: 122, commandHash: 3669507584, finalHash: 2811453040 },
-  { ticks: 13160, winner: 0, commands: 328, commandHash: 3838053856, finalHash: 1983357868 }, // job 2 was 14880, 1, 414, 1644358539, 1150776745; F1-AI was 14260, 0, 409, 1470066014, 3294527305
-  { ticks: 7096, winner: 1, commands: 96, commandHash: 2570974973, finalHash: 1300518490 }, // F1-AI was 7018, 1, 100, 1208118857, 174298278
-  { ticks: 12734, winner: 1, commands: 293, commandHash: 43193735, finalHash: 3496816494 }, // job 2 was 15000, 1, 401, 1826044925, 875278023; F1-AI was 12660, 0, 336, 2784110730, 1621835368
+  { ticks: 3478, winner: 0, commands: 44, commandHash: 3850138913, finalHash: 639283762 }, // reach retarget was 3468, 0, 44, 3634879147, 554996264
+  { ticks: 9680, winner: 0, commands: 230, commandHash: 3892330194, finalHash: 1309177250 }, // job 2 was 9042, 1, 229, 3184960808, 1460631461; F1-AI was 9085, 1, 224, 2983593610, 1853639743; reach retarget was 9019, 1, 210, 3653362594, 3485606337
+  { ticks: 6249, winner: 1, commands: 73, commandHash: 2127476384, finalHash: 3141725761 }, // reach retarget was 8960, 1, 122, 3669507584, 2811453040
+  { ticks: 14320, winner: 0, commands: 356, commandHash: 355257041, finalHash: 4141303018 }, // job 2 was 14880, 1, 414, 1644358539, 1150776745; F1-AI was 14260, 0, 409, 1470066014, 3294527305; reach retarget was 13160, 0, 328, 3838053856, 1983357868
+  { ticks: 8035, winner: 1, commands: 116, commandHash: 1490719594, finalHash: 1310146657 }, // F1-AI was 7018, 1, 100, 1208118857, 174298278; reach retarget was 7096, 1, 96, 2570974973, 1300518490
+  { ticks: 6012, winner: 0, commands: 139, commandHash: 4259561573, finalHash: 3932262989 }, // job 2 was 15000, 1, 401, 1826044925, 875278023; F1-AI was 12660, 0, 336, 2784110730, 1621835368; reach retarget was 12734, 1, 293, 43193735, 3496816494
 ];
 
 describe('signatures: the bots play live content exactly as before (A18.17.13)', () => {

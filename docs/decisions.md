@@ -164,6 +164,7 @@ Append-only log of decisions made where `docs/DESIGN.md` was ambiguous or had to
 - 2026-09-27 (review: bake scale): the default atlas bake scale is the largest world scale the screen can show (landscape width / 1,560 lu, ×1.6 pinch zoom under 900 CSS px, clamped to 0.6-1.25 px/lu) times the capped DPR, instead of a fixed 1.25 px/lu: measured in headless Chromium with every age baked: a DPR 2 phone (844 × 390) bakes 8.0 Mpx on 5 atlas pages instead of 16.1 Mpx on 8, a 1,280 px desktop at DPR 1 2.1 Mpx on 2 pages instead of 4.4 Mpx on 3 (sprites drawn 1:1), and nothing bakes larger than before. The bake panel measures the worst case (1.25 px/lu); the gallery bakes at 1.6 px/lu for its review zoom. (DESIGN A2.1, B5, B16)
 - 2026-09-27 (review: muzzles): every shooter has a muzzle bone at its weapon (a test), including the Mammoth Matriarch, whose muzzle is the front rider's throwing hand because its riders throw the rocks (A5.2, A14.2). Every turret has one too. (DESIGN B5 anchors)
 - 2026-09-27 (review: effect size options): answers `docs/requests/wp5-effect-options.md`. #1: every world effect takes `scale` (sizes the whole effect) and `small: 1` (0.6×), so the enemy's evolve pillar the battle view plays with `{ small: 1 }` is smaller as A12 asks; a pooled effect view resets the size on each `playAt`. #2: done, see "review: Legendary aura". The option names in `effects/recipes.ts` stay as listed there. (DESIGN A12)
+- 2026-12-27 (death throw at the fall; request `wp4-death-fling-lift`, R5 review): a thrown death's arc (`dieWith` / `stepDeath`) and the battle view's settle back in depth (`LYING_BACK_LU`) now start at the die clip's fall step, not at the blow, so a troop no longer stands upright in the air above its own landing dust through its stagger, and the arc lands on the sheet's own contact. `deathFallMs` takes the sheet's `fallFromMs` / `fallFromStep` when it has one; else, on a clip that says when it lands (`groundAtMs` or `contactStep`), the latest step start at least 75 ms (authored) before the ground, moved on past any step there that repeats the frame before it (the clip's `sequence`: the reel's held sway, a beast's held kneel, a vehicle's held hang are still the stand), as long as the next step still starts before the ground. The path angles of "the first non-upright step" live only in the art pipeline (`moves.py`, `deaths_v3.py`), not in the sheets, so this rule stands in for them; on all 203 shipped die clips it picks that step (timber, fell, crumple, stagger: step 4; kneel, heap: 5; trip, back, blast: 3; reel: 6; heavy: 5, the riders' heavy.m 4; vehicle: 4); without the hold check four of the six reels (Combat Medic, Steam Driller, Herbalist, Legion), five beasts' heavy.m and nine vehicles fell from a held upright step and floated for 70-85 ms (review round 2). A clip that says neither (the old 695 ms tables) falls from 0 as before. The arc lifts by the square of its airtime against 120 ms (one gravity: falls of 120 ms and more keep the whole 6 or 10 lu; a reel's one step over, 64-76 ms, rises about 3-4 lu), so a short fall does not jerk the body up and down in four frames. A die clip whose own frames lift the body's lowest point more than 0.135 of its height before the contact gets no lift on top, only the throw's lean (measured on all 203 sheets: the blast 0.48, the back fall's launch 0.33-0.53, the small bodies' trip 0.15-0.26, the old fling-and-spin sheets 0.14-0.41; crumples and tumbles that tip the toes up stay at or under 0.12). The battle view reads the settle from the view's duck-typed `settleShare()` (like C11's `fallShare`): it starts at the fall step and runs over the fall but over at least 150 ms (view), eased by a smoothstep, so a quick fall (a reel's one step, a wreck's 65 ms slump) does not jump the body 8 lu back in four or five frames (out-cubic over the fall alone peaked at 2.0-3.5 lu a frame; this peaks at about 1.3, the old slide's was 1.0); on such a fall the lying body slides its last few lu just after the contact, as a thrown body skids. A view without it, or a clip that falls at once (null), keeps the old ease from the blow. The x travel along the blow still starts at the blow. Timing stays the simulation's: only where the sprite is drawn changes. Epics are heavy bodies in a battle (`heavyBody`), so the Alchemist is never thrown there: what lifted him in the review was the depth settle during his flinch on top of his own pop, which this fixes; wherever a light-body death plays his clip, the own-air rule keeps him from a double lift. If MOTION-LIB writes `fallFromStep` on every die clip, the fall step becomes exact with no code change.
 
 ## WP12
 
@@ -4866,11 +4867,31 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   `kw.flying.carpet.name`): Flying keeps its chip and rule, its variant only feeds the count. One helper,
   `kwChipKeys(signature)` in `raw/signatures/keys.ts`, picks the keys: `kw.<family>.<variant>.name`/`.rule` for a
   variant outside Flying, the family's keys otherwise. `signatureStringKeys` and the screens both call it.
+- **The order of overlays is drops 1 and 2, the merge, then drop 3** (PLAN-3 7a; item 15's answer 1): `buildTables`
+  applies drops 1 to `min(drop, 2)` (`DROPS_BEFORE_MERGE15`), `applyMerge15` when asked, then every later overlay one by
+  one through `applyOverlay` (the single-overlay step of `raw/signatures`, now exported). Modern's rows are not touched
+  by the merge, so no hash moves; `signatures.drop3.order.test.ts` wraps `applyMerge15` and pins what reaches it.
 - **The shared rules lose their numbers** (`kw.warCry.rule`, `kw.daze.rule`): each card states its own timer, and the
   drop-1 test that read a range from `kw.warCry.rule` now reads each crier's own line (drops 1 and 2), the one hunk of
   `signatures.drop1.test.ts` drop 3 changes.
 - **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
   and every later card each carry a variant and the variants differ.
+- **C3b: drop 3 is always merged** (2027-01-01). `isMerged` is true for drop 3 and later, and the overlay itself refuses
+  unmerged tables (`mergedRows`), so neither a tool nor a preview can build the Future's patches on the wrong rows.
+- **C3b: the Future's patches are a function of the merged rows** (`futurePatches`), so the patch-only test rebuilds them over
+  perturbed rows. The deck drones' gun is a ratio of the Attack Drone's (three quarters), not the design's typed 6.
+- **C3b: a small overrunner may pass small troops.** Drop 2's schema rule said "smaller than itself"; the Board Bandit is small
+  and skates over small troops (A18.17.18). Every larger size keeps drop 2's rule.
+- **C3b: overrunners block each other** (the review's question 9). Two Board Bandits rode through each other and traded bases;
+  now they meet. No drop 1 or drop 2 overrunner could pass another, so nothing earlier moves.
+- **C3b: the Board Bandit does half damage to bases** (35, a ratio of its hit), where A18.17.18 only drops its bonus. Its rush won
+  80-87% against tier VII, and 14% at half (360 matches, the review).
+- **C3b: Burn is one number, 4% a second,** on the Lance Corporal too, not A18.17.18's 15%: a keyword is one rule to the player.
+- **C3b: the Rock Candy's named counters are the Moon Rock and the Crab Mech,** not A18.17.18's Long Shot and Needle Gunner, who win
+  13% and 8% against it at equal gold. The two win 61-63% and 60-61% (scenario and duel).
+- **C3b: Rook gives up the Lance Corporal, Kettle the Walker Mech.** Rook keeps an Anti-heavy that hits air and one with
+  reach; Kettle's plan is raiders and chargers, and the Walker Mech became a slow Phalanx spear.
+- **C3b: no other number was tuned.** G4, G2 and the Night Light's row wait for T3 (report, "Smoke reads").
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 
@@ -4938,6 +4959,40 @@ in memory.spec's long wars, about ten times the 0.35-0.41 GB the game counts (`_
   webkit project's environment, comparing start and peak anonymous memory and the crash rate over about five runs; a
   check on a real older iPhone (Home, Customize through every age, then a long war with sound on).
 
+## Signatures drop 3 (UI-3): chips, glyphs, captions (2026-12-25)
+
+- A signature variant's chip (`kw.<family>.<variant>.name`) has a glyph of its own (`KEYWORD_VARIANT_GLYPHS`, keyed
+  `<family>.<variant>`): the chip exists to tell two cards of one age apart. Flying's `carpet` keeps the Flying chip
+  and glyph (`PLAIN_CHIP_FAMILIES`).
+- `CardKeywords.variant` is absent on a plain chip (not null), so every drop-1 and drop-2 card's chips stay the same
+  object.
+- The Collection's keyword filter is keyed by a string (`heal.repair` for a variant chip, the family otherwise), so
+  the variants list apart from the plain Heal and Summon.
+- The Fuse and Dive glyphs are drawn from their troops (the Sticky Bomber's charge on a hull plate; the Dive Bomber
+  head-on in its dive over its shadow), replacing a generic bomb stick and a down arrow. After review (REVIEW-D3V round
+  1): Dive is head-on with gull wings in one V, because a plane from above reads as an X beside Frenzy and the close
+  button; Repair is a spanner on a hex bolt, never a gear (the gear is Settings and the Industrial Age); Mend is a vine
+  growing inside the heart, never a closed curl (it read as "97"); Decoys' Stand-In is a hollow gold outline in a beam;
+  Brood is one big cracking egg and one small one.
+- Drop 3's urgent captions (Fuse, Dive, the Sunder pulse) wait until the moment they warn of is over (the blast, the
+  landing, the mark's end) instead of the Sapper's fixed 1.5 s; Fuse warns only of a charge on the player's troop, Dive
+  only of an enemy diver, the pulse of either side's. The strafe has its own Dive line (`hint.sig.diveStrafe`): a strafe
+  has no bomb and cannot be walked off. The glint's "bait" is one or two of the player's troops at 75 gold or less (or
+  summoned) inside the spent cycle's reach.
+- The Info preview's drop-3 beats (A18.17.18) are scripted streams in `render/showcase/signature.ts`: Fuse (two charges
+  on the age's tank, the second a dud under a stun), Dive (a three-dummy clump; the bomb lands on all three at once,
+  the strafe hits them left to right), the hardlight wall (the Cover beat, then the age's EMP troop switches it off,
+  shots pass to the covered dummy, it comes back on), the Heal variants (two hurt allies, the healer passes the one its
+  tags skip) and the primed bait (for a primed card whose family has no beat: the Sky Hermit, the EMP Saboteur, the
+  Chrono Titan). A primed diver glints in its own dive beat and goes dark at the lock; it gets no separate bait scene.
+- A flyer gets a beat only for Dive or a drone's Heal variant (`AIR_BEAT_FAMILIES`), never a formation. A plain Heal
+  and the Summon variants get none.
+- A scripted event's due tick (`blastTick`, `impactTick`, `untilTick`) is written in ms from its beat; the stage's
+  batch turns it into its own tick, so the script stays clock-free. Extra training dummies now take the row (`y`) their
+  spawn beat gives (no drop-1 or drop-2 beat passes one).
+- The shown times are compressed like the stage's ranges where the real one would stall the beat (the wall's 3 s off
+  shows as 1.8 s); the fuse keeps its real 2 s, since the caption teaches it.
+
 ## Signatures drop 3 (LEAD): rulings round 1 (2026-12-25)
 
 PLAN-3 14.1 holds the full text. In short:
@@ -4998,7 +5053,7 @@ as questions for the lead):
 - **Order inside a pulse** is per enemy in the pulse's own enemy order: strip, switch, stun.
 - **Primed is timers only** (a stunned card whose cycle is ready stays primed); a card's cycle is the first of its
   `dive`, `emp` and `timeStop`; a diver also waits for its side's lockout (`diveLockTick` read as the tick the lockout
-  ends, to confirm with SIM-A3). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
+  ends, confirmed on K3a's merge: `dive.ts` sets it to the lock tick plus the lockout). The event is emitted at the end of step 7, after every cycle has fired, so a cycle
   that comes back and fires on the same tick (a foe still close) emits nothing. The observation reads the list the
   last pass wrote (`ctx.primedOn`, presentation state, never hashed), so it says exactly what the last event said; a
   card that dies leaves the list without an event.
@@ -5084,6 +5139,25 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
 - **Displacement and standing** (ruling 14.1, REVIEW-D3S 2): a knockback, pull or drag (step 13) does not stop a troop
   from standing at the next search if it stood still through the movement step after it; only displacements inside
   the movement step (a Pounce or Blink landing, a Backstep hop) wait a further step. Asked the lead (question 8).
+- **Drop 2 F2 round 3** (SIG-LEAD, 2026-12-25; PLAN-2 8.7):
+  - The Powder Monkey and the Dispatch Rider are held back (owner, option b). They keep today's card under the Raider chip.
+  - The Steam Golem's Momentum charges at today's pace: a `chargeSpeedBp` per card, 0 for the Golem, +25% for the Cuirassier.
+  - The Iron Mantlet's HP is 380, the Grand Marshal's War Cry fires every 7 s, and the Armoured Car's Hardened is 11.
+  - These are drop-2 numbers only. The live game, drop 1, the goldens and SIM_VERSION 10.0.0 do not move.
+
+## Service ranks: the switched-on pass (queue item 9, RANKS-CODE; WP7, WP8, WP9, tests of WP1; 2026-12-25)
+
+- **The Promoted step's Dust sits on its title line** (`RewardRow` `valueOnTitle`), so the frame row gets the row's
+  whole width; "New frame", the frame's name and "Wearing it" never wrap (an ellipsis is the last guard, needed only
+  below the notched phones: at 740 px wide with 47 px insets).
+- **VS names the rank under each name** (6.1, 6.11), the rank card's gold in the display face; under 340 px of height
+  the found player's arena label drops first (6.11's fallback).
+- **Customize's preview wears the badge** in the frame's seat, as Profile does (REVIEW-3's nit; 6.1's 44 px rule).
+- **The switch-on is one data change.** Tests about the off state build their own switched-off copy (switch off, the
+  nine frames `released: false`) instead of reading the live data, the frames test in `content/test/meta.test.ts`
+  checks that the frames are released exactly when the switch is on, and the feat and Conquest Dust tests add the Dust
+  of a promotion the same win brings. With the switch flipped locally the whole suite passes (the three rank sounds have
+  shipped with UI-SOUNDS).
 
 ## Item 55, P6 CAMPAIGN AND CAPSULES (FIX55-CAMPAIGN; WP8 meta, WP10 save, WP11 UI; 2026-12-25)
 
@@ -5094,3 +5168,3355 @@ PLAN-3 section 6.2, K3a; DESIGN A18.17.18. Choices where the design left one (th
   highest-tier figure). `tierNumeral` stays for code that wants the raw numeral. "Rookie" also names the Rookie AI
   disclosure (`app.disclosure.rookie`, "Rookie AI: makes extra mistakes while you learn"): both describe the
   same easiest opponents, so the one word for both is deliberate. VS (`VsScreen.tsx:302`) is P5's call site.
+- **design-7, the scripted third capsule's own kind.** `PendingCapsule.kind` gains `script` (contracts, both schema
+  picklists, `capsules.kinds.script`: climbs from Bronze, counts for pity, named "Starter Capsule" like every other
+  scripted capsule in the tray and the show). `openCapsule` grants it right after capsule 2 instead of a `daily`; the
+  roll is the same (the script branch of `grantCapsuleAt`, the same random stream), and it no longer takes and gives
+  back an allowance. `daily` stays for the legacy allowance. A save that already holds the old `daily` third
+  capsule keeps it: the tray and the show already call any scripted capsule "Starter Capsule" (`scriptIndex`), so no
+  save step is needed for it. The name key `capsuleKind.script.name` lives in `campaign.en.json`; the content strings
+  test accepts content keys from that file until the copy track folds them in.
+- **design-7, the Odds sheet's Supply section.** `OddsModel.supplyShown` is true while allowance is left (Home's
+  test, `supplyView`) or an unopened Supply Capsule waits in the tray; the brief named only the first, but a player
+  who holds a Supply Capsule must still see its odds (A15.3). Without either, the sheet drops the Supply odds and its
+  reveal note reads "Sundial Capsules show their tier when you open them." (`campaign.odds.revealNote`).
+- **design-5's code, the level tag.** `puzzle` leaves `SHOWN_ROLES`; `constraintTagKey(level)` tags a level whose
+  ★★ goal constrains how it is played ("No Economy research", `campaign.level.tag.noEconomy`; today only the
+  `noEconomy` goal, which every puzzle level has). The tag shows only once the goals are shown, so it never discloses
+  a hidden goal (every puzzle level is past `goalsFromLevel` anyway). The names that promise more than the level
+  holds ("Phalanx Puzzle", "Gear Puzzle") are P4's copy; the authored levels come after this package.
+- **design-8, Conquest folds into the War Path (owner decision D5, moved to now).** One switch,
+  `CONQUEST_FOLD_LIVE` in `src/content/conquestFold.ts`, on by default as the orchestrator asked. On: the board never
+  opens and a Conquest result pays nothing (`conquestUnlocked`/`applyConquest` take a `folded` argument, so the
+  board's own tests still run it with the switch off); Mode select, the Modes panel and Home's nav lose the Conquest
+  entry; the Conquest route lands on the War Path; Arena 3's gate names "Bigger capsules: more cards and Amber" (the
+  all-ages tables that start there) instead of "Conquest opens".
+- **design-8, the nine Conqueror levels and carried stars.** Each Conquest General has one War Path node: the region
+  boss they are, or, for Baroness Ledger (no boss), her first Lieutenant node (Bronze L5). Her stars on the Conquest
+  board are carried to that node as `warPath.carried` (1-3), kept apart from `warPath.stars` on purpose: carried stars
+  are no clear, so the node stays locked or current and its first-clear rewards (a boss's capsule, Epic and Amber,
+  the Cosmic boss's Aeon among them) still wait. Otherwise a Conquest veteran would lose rewards they never had, and
+  the path would skip levels they never played. The node and the Conqueror track show the larger of own and carried
+  stars; region totals and star forts count own stars only, because they pay for War Path play.
+- **design-8, the Conqueror track.** The milestones (9, 18, 27: Jade, Jade, Aeon and the title Conqueror) pay from
+  the stars on the nine levels, own or carried, as War Path Capsules of the milestone's tier, checked when a new own
+  star lands on a Conqueror level. `conquest.milestonesClaimed` stays the record, so a chest Conquest already paid
+  never pays twice and nothing earned is lost (A15.1). The title rule counts the track too. The sheet of a Conqueror
+  level shows the track ("11/27 stars · next chest at 18") and, while the node is unbeaten, the carried note; Profile's
+  "Conquest stars" becomes "Conqueror stars" and the result's progress bar follows the track.
+- **design-8, the save step (prepared, not registered).** `src/save/conquestFold/step.ts`, version in one constant
+  (`CONQUEST_FOLD_SAVE_VERSION = 19`, the same planned number as merge15's: the orchestrator renumbers at the merge).
+  It writes `warPath.carried` from `conquest.stars` through a frozen General-to-level table (a test holds it equal to
+  the content, with and without merge15) and leaves Conquest as it is; idempotent. Until it is registered,
+  `carriedStars` reads the same numbers from `conquest.stars`, so the switch works on today's v18 saves and the step
+  changes nothing a player sees (a test checks both give the same track).
+- **design-8, round 3 FIX 1: chests already reached.** `settleConquerorMilestones` pays every Conqueror milestone
+  the track has reached and nobody has paid, on the first timer tick (boot ticks every loaded save, so a veteran's
+  chest is in the tray before any screen shows the track) and on every War Path result (its steps then show on the
+  result). The level sheet's "next chest" is the first chest not paid, so it never skips one the player has not had.
+  The tester profiles count the chests their stars reached as claimed, as a player at that point would have them.
+- **design-8, the fold is one-way (round 3 nit 5).** Once the prepared step has run, `warPath.carried` is frozen: if
+  the switch were turned off and on again, Conquest stars won while it was off would not be carried. Turning it on
+  is meant to be final.
+- **design-8, a note for the switch-on (round 4 nit 1).** A veteran whose 9 or 18-star chest is paid at boot just
+  finds a Silver War Path Capsule in the tray, with nothing naming it as a Conqueror chest. The switch-on note
+  should say so; a one-time toast for a backlog the fold pays would need new copy and is left to the orchestrator.
+
+- **P1, five capsule tiers (owner yes, 2026-12-25; audit 2 T-D1).** The ladder is Clay, Bronze, Silver, Gold and Aeon.
+  Jade and Platinum are retired: their tables stay in `capsules.tiers` (so a capsule rolled before keeps its
+  definition), outside `tierOrder`, the bag and the Supply odds, and `capsules.retired` names, for each, the live tier
+  a held capsule opens as (`holds`: Jade as Silver, Platinum as Gold) and the one a fixed reward or bag slot pays
+  (`grants`: Jade as Silver, Platinum as Aeon). The schema checks that the held tier's guarantees and stacks are met by
+  the old contents (no player loses a card) and that the granted tier is at least the held one and makes the old
+  tier's guarantees.
+- **P1, why Jade's rewards pay Silver, not Gold.** The first build paid Gold for every fixed Jade reward (eight road
+  nodes, Gates 3-6, the 9 and 18 Conqueror chests) so that no reward shrank. The economy sim showed the cost: about
+  14 more sure Legendaries over the road, and a Legendary's median time to max fell from 102 to 70 days (target
+  112 ± 20%), an Epic's from 59 to 53. Silver now makes Jade's promise (2 Rare and 2 Epic), so those rewards keep
+  what they promised with fewer copies and less Amber. Platinum's only fixed reward, Gate 8, pays Aeon.
+- **P1, the numbers.** Bag 60/80/52/7/1 (was 60/80/40/13/4/2/1); Silver 5 stacks, 12/6/2/1 copies, Rare, Rare, Epic,
+  Epic guaranteed, 25 Dust, 570 Amber; Gold's skin chance 45% (was 30%, it carries Platinum's sure skins); Supply odds
+  Bronze 78%, Silver 15%, Gold 6.5%, Aeon 0.5%. Per 200 bag capsules: copies -0.4% Common, -3.5% Rare, +2.1% Epic,
+  -0.5% Legendary; Dust -3.8%; skins -1.2%; guaranteed Legendaries 10 (was 11), which pity and the 1% stack roll
+  make up. 15.9 copies and 330.0 Amber per bag capsule (was 16.1 and 330.3). The economy sim's results are in the
+  report.
+- **P1, one info line that moved (round 5 nit 4).** In the economy sim the War-Plan-only player's "blocked days
+  0-6" (days ending with a copy-ready upgrade the Amber cannot pay) goes from 0% to 14%; days 11-120 move only from
+  85% to 86%, and the line is reported, not gated. Silver's extra copies arrive a little before the Amber to spend
+  them in the first week; no number was changed for it.
+- **P1, no save step.** The bag's save codes are frozen as `capsules.bagCodes` (the seven-tier order), so a bag in
+  progress reads the same; a Jade slot draws as Silver and a Platinum slot as Aeon (`bagSlotTier`), and the RNG use is
+  unchanged. `retireTiers` (`src/meta/capsules/retire.ts`) runs once on the first tick (flag `capsule.tiers5`, set on
+  new saves): it relabels held Jade and Platinum capsules and, under the Conquest fold, held Conquest Capsules as War
+  Path Capsules, and opens the ladder card (`notice.capsuleLadder`) only when it changed something for this save.
+  `openCapsule` applies the same relabel (`heldCapsule`), so a capsule that arrives later from an old backup still
+  opens on today's ladder. Pity counters are untouched.
+- **P1, fixed rewards in other packages' tables.** The Trophy Road, the Conquest milestones (P5's `generals.ts`) and
+  the arena gates name Jade or Platinum. Arenas' Gates 3-6 and 8 are edited in place (`arenas.ts`); the rest is
+  mapped once where the meta tables are put together (`withLiveRewardTiers` in `retiredTiers.ts`), so no other
+  package's file changes and the shipped tables name only live tiers (a test checks every road capsule).
+- **P1, the show.** `TIER_ORDER` has five tiers, so a climb from Clay to Gold is 3 strikes and Aeon has one summit
+  strike. The effects keep their seven-step staging rank (`STAGING_RANK` in `src/capsule/tiers.ts`), so Gold and Aeon
+  look and sound exactly as before; the drum icon has four rings and one summit gem. `src/capsule` and `icons.tsx`
+  belong to the capsule show and the UI kit; this package changed only the tier lists they read, no effect.
+- **P1, fewer kinds.** The kinds a player sees go from nine to seven: Conquest Capsules are War Path Capsules under the
+  fold, and the Supply Capsule shows only while an old allowance or one held capsule is left (design-7). Codex, Age
+  and Age Unlock stay: each is named by where it comes from, which is what T-D1 asked for, and folding them would
+  hide that.
+- **P1, the odds sheet stays honest.** It lists the five tiers and their bag counts, Supply odds and extras; a bag
+  from before says it finishes with its old mix and what a Jade or Platinum slot opens as (`campaign.odds.bagLegacy`);
+  the summit rule names only Aeon (`campaign.odds.summitRule`). The ladder card (`campaign.notice.tiers.*`) says what
+  changed in one line. The four `ui.*` strings these replace are listed for P4 in
+  `docs/requests/p4-campaign-retired-keys.md`.
+
+## Item 55, P5 OPPONENTS (FIX55-OPPONENTS; WP8 meta, WP11 UI, content data; 2026-12-25)
+
+- **design-2, the online flag.** The contract's option bag gets one optional field, `online`, rather than a second
+  meta method: one pick function serves every request, and only Home's Ranked request sets it. The Warden roll is
+  still drawn for an online request and then skipped, so the rest of the pick reads the same stream.
+- **design-1, recruits.** A found player keeps the labelled pick's seeded brain, tier and name, and draws its own
+  plan: a favourite card that always plays, one card per core group, then a weighted fill from what that arena's
+  player could own (`src/content/recruits.ts`). The starter weight stays at 9: 20 cut Arena 8 Standard's excess from
+  +19 to +14 points but made Arenas 4 and 6 9-15 points weaker. Per-card levels are the bot level ±1 (25/50/25), and
+  VS shows their true mean with one decimal; item 58's level step replaces the base, not the spread.
+- **design-1, Arena 8's late ages (review round 2).** From Gunpowder on, Arena 8's recruits drew Rares and Epics that
+  made them 15-19 points stronger than the labelled bots in Standard and Full War, while Short (Stone to Medieval) was
+  level, so a global table could not fix it. `recruits.byArena` overrides the ownership weights for one arena from an
+  age on; Arena 8 fields Commons there (12/1/1). Measured within 7 points in Short, Standard, Full and Last Base.
+  Item 58 phase B refits the anchors on found players and can drop it.
+- **design-1, what this changes in DESIGN A6.8 and A7.1.** Through the search no named General appears any more: a
+  found player is a recruit (a Commander's brain, tier and level roll with a plan and per-card levels of its own,
+  each card at the recruit's level −1, 0 or +1). A6.8's level rule holds on the mean; A7.1's "a General's War Plan
+  under a gamer tag" no longer describes Ranked. The labelled modes keep A6.8 and A7.1 as written.
+- **design-1, temperament.** The persona's temperament is drawn with weights by the brain (Kettle cocky, Moss quiet,
+  Pip friendly, Rook sporting); Rook and the Twins also react more often to your evolve. Never mean.
+- **design-4, scope.** Only the Twins' plan changes in this package. Every General's trimmed plan was written and
+  measured, and moved the War Path by -9 to +12 points per General (up to 40 on one level), so the plans wait for
+  item 58's change 10, which brings several plans per General and its own gates
+  (`docs/requests/item58-change10-general-plans.md`). Cosmic plans stay as they are while item 15's Moon plans copy them.
+- **design-4, Ada & Ivo.** Small swaps per age (builder turrets and a healer in Ada's ages, runners in Ivo's), because
+  the bigger plans made their levels up to 30 points harder. Review round 3: Modern and the Future keep their old
+  troops (the Commando, Bulldozer and Bulldog Sergeant made Modern L7 22 points harder, a Repair Drone the Future
+  levels 7); there the twin in charge shows by turrets and weights. Every Twins level is within 6.5 points of live on
+  160 fresh seeds. Two AI-identity pins
+  in `signatures.live.test.ts` and two in `signatures3.identity.test.ts` were re-recorded for the new plan by their
+  own rule (a live content change).
+- **design-4, the weight swap.** Ada & Ivo's per-age weights are content data (`GeneralDef.ageWeights`, optional, in
+  the schema), read in `readGeneral` and swapped by the controller when the observed age changes; the brain reads
+  `cfg.weights` at every decision, so nothing else moves. This needed `controller.ts`, `schema.ts` and `types.ts`
+  beyond the brief's file list: the swap has no other home. Mild sets on purpose: a strong contrast made the Twins'
+  Cosmic levels 18-24 points easier. The foe portrait is the HUD's (`docs/requests/fix55-opponents-twins-portrait.md`).
+
+## Item 12 prototype: Miracle skips the owner's loss XP (UPGRADES-12; behind `upgradePaths`; 2026-12-24)
+
+- **Miracle is the one place research touches XP** (the item 12 doc's rule 3.0.6 keeps research away from XP). A troop
+  that Miracle stands up again has not died: `deaths.ts` returns before the death's payouts, so the killer gets no
+  bounty and no XP, and the owner gets no loss XP (`ownLossXpBp`) either. The owner loses nothing to make up for, and
+  paying loss XP for a troop still on the lane would let a Support line farm XP. Once per age per side keeps it small.
+- **Master Gunners covers a power's shields and heals** as well as its damage (the FIX round's N4): Aegis, Field
+  Hospital and Nanite Surge scale their buff pools by the same +12%.
+
+## Item 12 prototype, phase 4: no number tuned (UPGRADES-12, 2026-12-25)
+
+The measured upgrade share is 19-20% against a target of about 25%. Cheaper turret ranks, a dearer rank III, a higher
+bot rank score and a default rank bias all left it at 19.6-19.7% in 800 Standard mirrors, because the tier V bot ranks
+turrets only while it defends. Changing numbers that do not move the target would only add noise, so the prototype's
+numbers stay as designed and the gap is reported as an AI question (rank in calm moments) for the owner's next call.
+
+## Item 12 prototype, phase 4 review: rank III one age later (UPGRADES-12, 2026-12-25)
+
+- **Rank III opens one age later in Standard and Full War** on the `upgradePaths` overlay (`councilThree.unlockAt`:
+  5-age windows at position 4, 7-age windows at position 5; turret rank III follows the same table). In 800 tier V
+  mirrors per format it brought the Standard median from 11:01 to 10:48 and the Full median from 15:05 to 14:56 (both
+  now within ±30 s of today), and the Final Bell from 9.2% to 8.6% and from 5.8% to 4.5%. The share, the buys, first
+  mover, `no_upgrades` and the turtle rows did not get worse. It was the next lever the addendum named for gate 3, and
+  every gate 3 number moved the right way, so it stays. Short War is unchanged: its rank III is already in its last age.
+- **Gate 5 is not tuned in phase 4.** Six new pairs fall under 25% for one side (Guildhall never; Last Stand Drill
+  1-5%), but the bots pick by hint and counter scoring, not by the size of an effect. That is an AI question for
+  the owner's next call, reported in the addendum's A.7.
+
+## Item 12 prototype, phase 4 second session: the gate 2 options are AI numbers in the overlay (UPGRADES-12, 2026-12-25)
+
+- **Where the options live:** in an optional `turretPaths.bot` block of the overlay (`TurretPathBotOptions`), read only
+  by the AI. A content field keeps the AI pure and deterministic (no module flag), reaches every worker thread through
+  the same overlay, and gives each option its own content hash, so a replay recorded with one never plays with
+  another. The default overlay carries neither option and keeps its hash (`ede96c0d`); live content has no
+  `turretPaths`, so live play cannot see them.
+- **(a) does not wait for the saving goal:** the first build scored a calm rank on the gold left after the bot's goal
+  and never ranked, because the bots nearly always save for something. It now asks only for spare gold over the
+  rank's price (f_spare), like Modernise.
+- **(b) is 55% of the tier's gap:** the value nearest the owner's "about 1 coin in 4" in a 300-mirror sweep
+  (70% / 60% / 55% / 40%: 23.3% / 24.7% / 25.9% / 27.8%).
+- **No gate 5 lever is kept:** none moved a failing pair (the bots choose by hint, not by price or effect), and each
+  was measured as a patch file only.
+
+## Item 12 prototype, phase 4 third session: gate 5's pair rule (UPGRADES-12, 2026-12-25)
+
+- **The fix is in the research choice, not in numbers.** The bots chose a pair's side by hint, style and their own
+  army; both sides cost the same and no effect size is read, so no lever could move a pair. `pairDraw`
+  (`src/ai/paths.ts`) draws between a pair's two sides once the choice lands on one: 65% for the chosen side when
+  only it matches the moment, else 60%. Every side then gets at least 35% of the draws, and the bot still leans to the
+  answer. Gate 5 passes at tier V (every judged side 32% or more on the overlay).
+- **Overlay only, tiers V+ only.** Without `turretPaths` the draw is skipped, so live bots keep their RNG stream.
+  Drawing for tiers II-IV made tier IV lose A18.12's "a few soldiers, then evolve" row (19% / 15% against 8.5% / 10%);
+  those tiers take the side the moment asks for, as before. Gate 5 is a tier V gate.
+- **65%, not 70%:** at 70% Guildhall sat on the gate (25-26%); 65% leaves a margin.
+- **Guildhall through the research choice:** the other side's filter is the choice's own without the income rule,
+  so an income pick is reached only as a pair's other side; the Treasury still buys the income line as before.
+- **The constants live in the AI** (`PAIR_LEAN_BP`, `PAIR_MATCH_LEAN_BP`), like the other research scoring constants,
+  and not in content: the overlay's content hash is unchanged (`ede96c0d`).
+
+## Item 12 prototype, phase 4 fourth session: the overlay ships with no gate 2 option (UPGRADES-12, 2026-12-25)
+
+- **Owner decision (via the orchestrator):** the option that makes the bots research about twice as often (the
+  report's (b), `researchGapBp`) is dropped because it slows every battle against the AI, and the overlay is kept
+  without it; the calm ranking option ((a), `calmRankBp`) is not used either. `withUpgradePaths(content)` without a
+  `bot` argument is the overlay; `turretPaths.bot` and `--upgrades-bot` remain measurement knobs for the tools. The
+  upgrade share stays at about 1 coin in 5, and the owner's feel check at switch-on decides whether that is enough.
+- **The paths preview stays off with item 15's merge** (`?merge=1`, `--merge15`), as the Mint does: the overlay's
+  age tables describe today's ten ages. The tools refuse `--upgrades 1 --merge15` rather than run without the paths.
+- **Drop 1 R2F, the fix round after R2's reviews** (SIG-LEAD, 2026-12-25; PLAN 10.9):
+  - The early War Path is judged on both the stand-in and the starter deck. A level more than 10 points harder is retuned through its own bot card level, as a drop-1 meta patch (`MetaPatch.warPathLevels`), or reported.
+  - The War Path teaching node (A18.17.9) is built: a drop-1 tip on Stone L2, not cut.
+  - Pip keeps no Anti-heavy (A8, the onboarding General). PLAY S3-5 is closed by design.
+  - No unit, economy or battle number moves in R2F, so run 3's G1 table and the drop-1 matrix stand.
+
+## Signatures drop 1 (R2F-CONTENT): words that teach what the rules do, and the War Path's teaching node (2026-12-25)
+
+- **The captions say what the sim does.** The Stagger caption: "Heavies outlast it" (every target is staggered; drop 1
+  pushes nobody). The Cover caption and the Shield Bearer's and Footman's texts: the hit is softer, not stopped (Cover
+  is a 25% cut). The Raider caption names no side's base, since it fires for either side's raider.
+- **A Strong line names only what the card beats:** the Discus Thrower's names the Rhodian Slingers and the supports,
+  not the Hoplite (18.5); the card detail's "Weak vs Infantry" row comes back with it.
+- **A number never breaks from its unit** in drop 1's own card texts: a no-break space before "s" (the form
+  `paths.en.json` uses). Live texts that drop 1 shows unchanged keep theirs until a `t()` rule or their owner's pass.
+- **A drop can patch War Path levels** (`MetaPatch.warPathLevels`: a level's tip and its bot level). Drop 1 uses it for
+  A18.17.9's teaching node: Stone L2 teaches "Hold at the flag, then Charge. The run-up builds only on Charge." The
+  War Path line's bot levels go in the same field (SIG-LEAD, after GATES' reads).
+
+## Item 15: phase 2, the UI behind the switch (MERGE15; WP9 screens, WP3 content, WP8 meta, WP4 visuals; 2026-12-25)
+
+- **The War Path map draws one band per chapter.** `mapBands` splits a region with `chapters` into bands (the merged
+  Future: the City, then the Moon), each with its own landscape (`art` = the chapter id, so the Moon band reuses the
+  Cosmic theme and far layer) and its own name (`warPath.chapter.<id>`, with the region's short name above it).
+  `mapRegions` stays per region for Home and Progress. A chapter's first level has a banner (a swallowtail cloth in
+  the region's accent that unfurls when the chapter opens) instead of a region gate, since the road does not leave
+  the region; the region ceremony says "New chapter".
+- **The Album's crews are data.** `rosterShape.<age>.albumGroups` lists each crew's cards; the schema checks that the
+  groups hold exactly the age's collectable cards, each once. The merged Future has three: the City (the Future's
+  troops plus its turrets, powers and forts), the Fleet (the Cosmic's troops plus its turrets, powers and forts) and
+  the Moon. Turrets, powers and forts go with the crew whose age brought them, so the player finds a card where they
+  used to.
+- **Free looks keep the item key shapes.** Basalt Moon equips as `scene.basalt_moon`, the Star Ark as
+  `baseSkin.star_ark`, so the save, the battle and the provider need no new slot. They are not items (no counts, no
+  pools): `freeLookOf` finds them, meta and the screens treat them as owned by everyone, and the schema forbids a key
+  shared with an item. Customize lists them as plain tiles beside the classic scene and the standard base.
+- **Their art is an alias, not a copy.** `SCENE_ALIASES` (Basalt Moon is the Cosmic classic scene; the Cosmic's scene
+  items keep their folders) and `BASE_ALIASES` (`base.future@star_ark` is `base.cosmic`; the Cosmic's base skins
+  follow their items) point at the existing art, so nothing under `public/art` moves (the item 55 world package owns
+  it) and replacing the Cosmic art later replaces both.
+- **A chapter's scene dresses the AI's half.** On a level of a chapter with `scene`, `warPathOpponent` gives the
+  General's bot look with that scene for the region's age (the Moon levels show Basalt Moon); the City levels and the
+  live War Path keep the plain bot look the app adds.
+
+
+
+## R2F: drop 1's fix round, the UI track (SIG-UI, r2f-ui; 2026-12-26)
+
+- **Every card screen shows the same class rows.** The card tips (the Album, the War Plan and every tile built by
+  `cardTile`) and the battle tray's tip use `detailCounterClasses`, the card detail's rows: a class that a signature's
+  Strong or Weak line contradicts is left out everywhere, not only on the detail. The measured class table stays as it
+  is, and live cards (no signature) keep their rows.
+- **A first-seen caption follows the camera, except a warning.** An event counts only while a troop it is about is in
+  view, and a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one
+  waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
+  Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
+  subject. A caption whose family no card of the match holds starts as before.
+
+## Item 58 phase B (DEPTH-B): one switch for step 4a, the floor phase-in, change 5 and the level step (2026-12-25)
+
+Owner answers of 2026-12-25 and the lead's phase B list (`docs/feedback/depth-board.md`); the numbers are in
+`docs/reports/cloud-depth-b.md`.
+- **One switch, `DEPTH_B_LIVE` in `src/core/depthB.ts`, off.** `ai` and `content` may import only `core`, so the switch
+  lives there. Off: `createBot` is today's controller, `economy.levelStepBp` is 500 and nothing reads the level-step
+  table, so every seeded match, golden and the content hash stay as they are. Switching on is one data change.
+- **Step 4a is the AI rule `depth-b`** (`ai/tiers.ts` `depthBTier`, `STEP_4A_COUNTER`): tier VIII's one base turret
+  and a counter depth per whole tier, where a span with `hiBp` draws its depth per decision from the kit's own rng
+  stream. No tier's depth falls below today's. `depth-b` and `ab-counter` cannot both be on (they set the same field).
+- **The floor phase-in reads two optional `BotProfile` fields** (the approved contract change): `arena` (1-based,
+  `ArenaDef.index`) and `matchesPlayed`. Home defence (`floor-home`) from the player's match 3 (`matchesPlayed` ≥ 2
+  before it), the counter floor (`floor-counter`) from Arena 2. An absent field means a player past both, so tools,
+  tests and Skirmish setups that do not fill it get the whole floor. `app/matchSetup.ts` fills both from the save; the
+  fields are in no hash and no replay (a replay rebuilds its bots from the setup).
+- **Change 5 is `levelStepBp: DEPTH_B_LIVE ? 350 : 500`** in `content/raw/economy.ts` (hashed content, so on with the
+  switch only). The tools measure it with `tools/patches/item58-change5.json`; a test keeps the two equal.
+- **The level step's table is content outside the compiled content** (`content/levelStep.ts` `LEVEL_STEP_LADDER`,
+  like `LEAD_TUNING`): the anchors, the level edge per arena level, ±2, the aim of 70 and a lift cost. The base
+  functions are `meta/levelStep.ts`; the call sites in `meta/matchmaking.ts` and `meta/rewards.ts`, the VS chip and
+  the About line are a request (`docs/requests/depth-b-level-step.md`), because P5 owns matchmaking and VS.
+- **A lift cost of 30 points a level** (not in the design): with equal-points ties going to the lower tier, the bare
+  nearest choice picks a weak tier two levels up over a matching tier at the arena's level (tier 0 + 2 levels lands
+  within a few points of tier III). Each level of step counts 30 points against a pick, so the bot plays at the
+  arena's level unless a step brings it clearly nearer. `tools/rating.ts` `tierAndLevel` takes the same cost and a
+  tools test keeps the model's choice equal to the meta one, so criterion 3 measures what ships.
+- **MMR moves against the shown rating** once the switch is on (`updateMmrVsRating`): the anchor less the player's
+  card edge over the bot's actual level, so a stepped bot counts as the opponent it was picked as.
+- **Arena 1 keeps today's counter depth on tiers 0-II** (`depth-b-a1`, added by `depthBRules` when the profile's
+  arena is 1): the lead's decision 1 gives Arena 1 Home defence only, and with step 4a's deeper tier II there SK9b fell
+  to 59.8% (target 60-70%). From Arena 2 tiers 0-II read step 4a's rows. `depth-b-a1` without `depth-b` is refused.
+- **The skill tier reads the same anchors** (item 58 change 3 step 5, review S2-2): `skillTierFromAnchors` in
+  `meta/levelStep.ts`, the nearest anchor to MMR − 70 (ties to the lower tier). On A6.8's even anchors it equals
+  today's `round((MMR − 870) / 100)`. The switched call sites in `meta/warChest.ts` and the UI's `progress.ts` are in
+  the same request; the UI repeats the eight-line loop because it may not import `meta`, and a test keeps the two equal.
+- **War Path rows give AI rules to utility Generals only** (`tools/arms.ts`, review S1-1): a scripted General plays
+  its script whatever the rules say, as `liveBot` does, and `arms` fails a run with a crashed match.
+
+## Item 15 phase 3a: the Samurai Age's content overlay behind its switch (MERGE15; WP1 content, WP12 tools; 2026-12-26)
+
+- **One overlay, `raw/shogun`, after the merge and every drop** (`contentFor({ signatures, shogun: true })`): drops 1
+  and 2, item 15's merge, drop 3, then the age. `shogun: true` implies `merge15` (the age arrives with eight ages, its
+  1.3), and needs signature drop 2 or later under it (`SHOGUN_MIN_DROP`): the rows carry their signatures and read drop
+  1's formations and drop 2's Spotting. The design plays it on drop 3 (9.1 step 5); drop 2 is accepted so the tools and
+  its counter matrix sit on a drop that no longer moves.
+- **The age id is one cast in `content/ages.ts`** (`SHOGUN`, `'shogun' satisfies PendingAgeId` as `AgeId`), and the
+  content's age order is `CONTENT_AGE_ORDER`: `AGE_ORDER` with the pending age at index 3. `agesIn`, the power sort,
+  the compiled base HP and thresholds, and the schema's age picklist read it. The live content holds no `shogun` row,
+  `checkAgeKeys` counts the age's kit only when the age is present, and the live, drop and merged hashes are unchanged
+  (a test pins them). `AgeId` gains `shogun` only in the switch-on commit (4.9).
+- **The eight-age window is an option of `formatsFor`** (`FullWindow { fullXp }`): length 7 leaves the clock table,
+  length 8 takes its row, and the Long War and Last Base Standing use `WINDOW_XP_8` (620, 1,200, 1,350, 1,500, 1,600,
+  1,650, 1,700). Every shorter window keeps `WINDOW_XP`. `last.bronze` falls away (no eight-age window starts at
+  Bronze in an eight-age list). The schema's "Full War is 7 ages" reads 8 when the age is present.
+- **Arena 2's gate unlocks the Samurai Age beside Gunpowder** (`[shogun, gunpowder, industrial, modern]`): 3.5 says the
+  Age Unlock's Support Rare is the Wound Doctor, and A3 needs each age's Support Rare to arrive by script or by an
+  unlock; item 15 5.6 adds the Gunpowder unlock there and takes Gunpowder out of Arena 1. The script is unchanged.
+- **The 4,350 Road node** is the one node off A6.3's grid; the schema skips it in the spacing rule only when the age is
+  present and checks its rewards like every node. No existing node moves (saves store claimed nodes by trophies).
+- **Sounds and projectile looks reuse built ids** until the audio and art passes; visual ids are the age's own.
+- **Open, not built around:** 3.3's Field powers break A5.7 (a drop, a rally and a cloud, so three supports and no
+  assault or precision tool), although 3.3 says it follows Medieval's template. The rows stay as designed and a test
+  lists exactly those three schema findings until the design answers (the report's question).
+
+## Item 15 phase 3b: the Samurai War Path region and Lady Angler behind the switch (MERGE15; WP1, WP8; 2026-12-26)
+
+- **The region is a row of the merged region table** (`SHOGUN_REGION`, 7.2) inserted after the Medieval row, built by
+  the same `buildLevels` (`mergedWarPath` takes the rows, `mergedRegionRows()` gives the merge's). The neighbour's shift
+  falls out of the age list: every region after it plays windows that start one age later (Gunpowder's practice levels
+  `w2.shogun`, its boss `w4.bronze`), every level keeps its id, and Stone to Medieval are unchanged. The save step needs
+  no level map (3e checks the stars and the "New region" flag only).
+- **L1 teaches the First Cut** (`teaches: 'firstCut'`, `warPath.teach.firstCut`, 4.11's caption); the card grants were
+  already in the rows (`warPathLevel` / `warPathSide`).
+- **Lady Angler's id is one cast** (`ANGLER`, `'angler' satisfies PendingGeneralId`, `raw/shogun/angler.ts`), as the
+  age's. The schema accepts `angler` as an optional General and checks she is there exactly when the age is. She joins
+  `generals.order` before Echo; she is on no Conquest board and in no Commander personality list (7.1).
+- **`Personality` gains `ambush`** (content type and schema). The AI reads an unknown personality as Balanced
+  (`ai/personalities.ts` `readGeneral`), so she plays Balanced until her own rules land in 3d.
+- **`GeneralDef.offLadder`** (optional, Lady Angler's only): `ladderGenerals` skips it, so she stays off the Ladder
+  pool at her tiers until she is tuned (9.4 cut 3) and plays her boss level, Quick Battle and Skirmish.
+- **Her signature cards are the Pike Pair and the Teppo Gunner**: `signatureCards` holds troops and turrets only (the
+  schema refuses a power), so Tall Grass stays in her signature line, not the list.
+- **Her eight plans are 7.1's table by id**, through the item 55 renames (Rock Thrower `rock_tosser`, Squires
+  `squire_pair`, White Knight `photon_knight`, Long Shot `pulse_trooper`, Lance Corporal `plasma_lancer`, Hush Monk
+  `void_whisperer`, Laser Pointer `pulse_laser`, Drop Pods `warp_strike`); the age's starter fills a slot no named
+  power takes, as `lo()` does live.
+- **Not yet:** her emote-wheel quote "Ah, a nibble." (a cosmetics quote item, with the UI tables in 3c) and her
+  portrait (the art round).
+
+## Item 15 phase 3d: Lady Angler's AI rules (MERGE15; WP3; 2026-12-26)
+
+- **Three personality flags, `lure`, `ambushDrop` and `evolvePush`**, true only for `ambush` (`ai/personalities.ts`),
+  read in `brain.ts`; no live personality sets them, so live play, the goldens and the replays do not move.
+- **Rule 2, the lure** (`ambushStance`): a foe Heavy, charger (Momentum) or Legendary within 300 lu of her front sends
+  her Back for 4 s, then Hold; at most one lure every 12 s, so she gives ground without running. It passes the stance
+  dwell (a lure that waited 8 s would be no lure).
+- **Rule 3, the ambush** (`ambushReady`, in `powerChoice`): her drop power waits until the foe's front is past
+  mid-lane with two or more shooters (first attack 100 lu or more) behind it, then goes at once whatever its value
+  reads. Before that it is never cast.
+- **Rule 4, bank then push** (`ambushBank`, `ambushStance`): from 85% of the foe's XP bar she spends nothing (no
+  training, turrets, research or forts; casts, stance and Evolve stay), for at most 15 s per foe age and never with
+  foes in her half; for 20 s after the foe evolves she charges, unless outnumbered two to one.
+- **Rule 1 is her plan's order and the Hold at any tier**; the shared opening and research stay. A front-line opening
+  and a defences research bias cost her a third of her wins against Pip at tier VI (w2.medieval, 40 matches each: 5
+  wins against 13 for the Balanced rules on her plan and weights); without them, with all three rules, 12 of 40, and on
+  `w4.stone` against Kettle 11 of 30 against 12 for Balanced. Her tuning against the region's targets comes with the
+  age's balance pass; she stays off the Ladder until then.
+
+## Item 15 phase 3e: the Samurai save step, planned and not registered (MERGE15; WP8 save; 2026-12-26)
+
+- **`src/save/shogun/step.ts`, planned as the merge's version + 1** (`SHOGUN_SAVE_VERSION`, the one place the number
+  lives, as `MERGE15_SAVE_VERSION`). It joins `migrations/index.ts` in the age's switch-on commit, after the merge's
+  step, with `AGE_IDS` gaining `shogun`; until then it is tested on the merge's frozen v18 fixture brought through the
+  live chain and the merge's step.
+- **What it does is B8's text**: the starter kit at L1 (cards at level 1 with no copies and no NEW mark, save v2's
+  pattern), the starter loadout in every preset that has no Samurai loadout (the Fort slot holding the Earthen Wall
+  where the slot is open, save v11's pattern), and the Road catch-up in save v7's pattern for the eight new items on
+  nodes 300 to 3,600 (the 2,400 forts only with the slot open). An item the save owned before the step pays 60 Amber.
+- **Idempotent by its version**: a doc already at the step's version passes through unchanged, so the Amber is paid
+  once even if the step ran twice. A test also checks that the catch-up list is exactly the Samurai items on nodes
+  below 4,350 in the content, so a Road change that adds one fails the test instead of stranding the item.
+- **No War Path map**: the region's levels are new ids and the neighbour's shift moves windows, not ids.
+
+## Item 15 phase 3a review round 1: the First Cut's checks and the age's copy tests (MERGE15; 2026-12-26)
+
+- **F1, the First Cut's schema checks** (`checkSignatures`, 4.2): attack 0 is a melee swing (no projectile, range under
+  `formation.meleeRangeLu`), no squad or formation role, attack 0 hits one troop (no cleave, splash, pierce or
+  `followBehind`), `multBp` at most 20,000 (only the triangle goes past x2, A18.17.1), `readyMs` at least three of
+  attack 0's intervals, `drawMs` under attack 0's own windup (its `windupPct`, else the battle table's melee default:
+  the cut must land first), `clearLu` at least attack 0's range. `content/test/shogun.schema.test.ts` puts each bad
+  row on the Foot Samurai and expects the matching finding.
+- **F2, the age's copy tests** (`tests/integrity/shogunCopy.test.ts`): 5.2's word lint (the cultural list in the
+  age's strings, ids and Commander names; the glossary's words and honour/honor in its strings; Lady Angler's list in
+  any string about her) and 5.6's font test. The font test reads each shipped WOFF2's cmap (directory, the Brotli
+  stream, cmap formats 4 and 12), not `make_fonts.py`'s list: the list asks for U+27F3 and U+2605, which the source
+  faces lack. It holds every string to the text faces and the age's strings to all four faces; the one gap today,
+  `hud.power.reload`'s U+27F3 (drawn from a system font), sits in an allowlist that may only shrink. The display face
+  also lacks U+00A0 (in five live strings) and U+2192 (`ui.card.levelStep`); the test cannot tell which face draws a
+  live string, so it does not judge those, and nothing of the age uses either.
+- **Quoted names**: a Strong or Weak line that lists cards quotes each by its display name, and a Weak line names
+  every counter its signature lists. The two Weak lines the review flagged keep their counters and now say why each
+  wins ("shooters that hit it before it steps in"; "longer range").
+
+## Item 15 phase 3c: the Samurai Age's visuals and UI tables, the preview and "8 ages" (MERGE15; WP4, WP6, WP9, WP12; 2026-12-26)
+
+- **Tables keyed by every age, pending ones included.** Each per-age visual and UI table that indexes by age at run
+  time is now `Record<AgeId | PendingAgeId, …>`, so tsc demands a `shogun` row instead of the screen crashing on
+  `undefined` (the preview's first captures did: `accent`, `roadEdge`). Rows: capsule `AGE_COLORS`, the icons'
+  `AGE_COLOR` and `AgeGlyph`, `FortGlyphs` material, the ground and sky tables, rubble/dust/energy/light, rank badge
+  puff, the evolve fanfare voices, `AGE_PALETTES`/`AGE_ZONES`/`BACKDROP_PALETTES`, the War Path region theme, trees,
+  props, landmark, water, set pieces and fields, the Army's short age names, the collapse profile, the Mint art and
+  the scene art. Partial tables (`Partial<Record<…>>`) stay partial: their readers already fall back.
+- **What the age draws until its kits exist.** No sheets, puppets, scenes or base kit yet (6.2-6.9 are art work):
+  `FORT_SHEETS.shogun` is empty, `WORLD_TURRET_SHEETS` and `SCENE_ART` have no Samurai row (their on-disk tests
+  hold each row to a folder; every reader treats a missing row as no art, and the code-painted stand-in paints the sky
+  and hills from the backdrop palette), the Mint stand-in is Medieval's, the ground is `kingsmoat`, and the
+  collapse profile is a Tenshu-shaped stand-in (upper storeys topple off the plinth, plaster and tile dust, timber
+  splinters). Cards draw the placeholder until their sheets ship.
+- **Colours** come from 6.1 only (lacquer black, cedar, hemp, plaster, iron grey, indigo-grey, plum, muted red, pale
+  gold, gold leaf, vermilion as a rare accent, pine and rice green). The age's main UI colour is lacquer, its accent
+  the gold leaf, its light the plaster.
+- **The War Path region** (6.12) is drawn in the map's own cel style, every piece once at its own size: a keep on a
+  battered plinth with three plaster storeys and dark roofs on the horizon (no banner with characters, no sun behind
+  it), terraced paddies with water in each step and a heron, long pikes behind a horse fence with one plain banner on
+  an L-shaped pole marked by a ring outline, farmhouses with hip roofs and rice drying racks among pines and cedars, a
+  river. Late-summer dusk sky. 6.10's respect sheet holds: no sun disc or rays, no crests or kanji, no kites.
+- **The age glyph** is a sword in its lacquered scabbard, edge up, with a gilt guard and a wrapped hilt: the First Cut,
+  read at 16 px. No disc, no characters.
+- **"8 ages" from the data** (1.3): the four `format.<id>.desc` strings read `{ages} ages, …`, and the mode picker
+  passes the window's length, so the eight-age Long War and Last Base Standing say "8 ages" with no second string.
+  Home's plate already counted the window.
+- **Lady Angler's quote**: "Ah, a nibble." is the Rare capsule quote `a_nibble` ("When they come close"), added by the
+  overlay after the last quote. Quotes draw as text, so it needs no art; generals have no quote key, so the line lives
+  where the player can use it, on the emote wheel (7.1).
+- **The preview** `?dev=1&shogun=1` plays the merged build with at least drop 2 in its own storage
+  (`ageborn.sig<drop>-shogun/`). Its save shim keeps each preset's Samurai loadout under `shogun.preview` (the live
+  schema strips `loadouts.shogun`) and runs the planned save step once on the first load, keeping the doc's version,
+  so the preview opens as a player's save would after the switch-on. The screens page's Samurai variants (Army tab,
+  War Path region, card detail) run the same step on the fixture save. `app/test/shogunPreview.test.ts` covers the
+  switch, the storage, the content and the shim.
+
+## Items 59 and 60: one cover, overlaps, one drawn edge (FIX59, 2026-12-25)
+
+- **The "turn your screen" cover is the splash.** The loading screen draws its upright state before any script (a
+  phone in the emblem's bronze and ink, its screen showing the lane, turning a quarter); `main.tsx` keeps `#splash`
+  after boot as the game's one cover and adds the i18n line. The app's and the screen host's covers are gone.
+  `UPRIGHT_QUERY` (`src/ui/components/upright.ts`, equal to index.html's rule, checked by an integrity test) covers
+  every touch screen held upright, tablets included, and a narrow desktop window.
+- **Upright pauses like a hidden tab.** `coveredVisibility` adds the query to the session's visibility source: a
+  battle against the AI pauses (reason `hidden`) and waits on its pause menu; a live match keeps its no-pause rule.
+- **Focus frame only for keyboard navigation.** Tab, Shift+Tab and the arrows set `data-kbd` on `<html>`, a pointer
+  press clears it, shortcut keys leave it (`keyboardFocus.ts`). Every focus ring is scoped to `:root[data-kbd]`
+  (gated by `tests/integrity/rims.test.ts`); text fields keep theirs.
+- **One rim token, ink.** `--ui-rim` / `--ui-rim-w` (2 px) / `--ui-rim-w-lg` (3 px); buttons draw the face colour
+  darkened 45 % round face and lip. The slate face keeps `#46536a` (the audit's `#5d6c86` would have cut its label's
+  contrast from 6.7:1 to 4.6:1); text contrast of every changed plate is kept or raised.
+- **Left on purpose:** the War Path's pinned region chip under the node crests (needs a band the nodes avoid), the
+  web manifest's landscape lock (changes how an installed game opens: the owner's call), and finding 2's chip under the
+  notch (the item 55 UI package).
+
+### Review round 1 follow-up (FIX59-M, 2026-12-26)
+
+- **The capsule show's buttons are the kit's buttons in look.** Skip, Open next, Open all, Done, Equip now and the odds
+  panel's Close keep their own markup (WP10) but draw the `.ui-btn` edge: the face colour darkened 45 % round face and
+  lip, one hard highlight band (16 % on slate, 24 % on gold and green), no hairline, no white inner line. Equip now
+  takes the kit's progress green. With `data-kbd` they wear the kit's focus frame on the face, lip and rim kept.
+- **The honesty line is one parchment slip everywhere**: the odds sheet, the show's odds panel and the line over the
+  first capsule (ink rim, ink text).
+- **Arrow keys, Home and End mark keyboard navigation only when they move focus** (a roving group: tab lists, age
+  pickers, segments, card grids). Everywhere else they are game keys (battle camera and lead, the War Path map), so a
+  later script focus never shows the frame. Tab still always does.
+- **The rims gate knows the slate edge by every name** (`#6b7890`, its rgba, `--ui-edge` and any alias, inside
+  `color-mix()`) and also refuses a thin translucent frame (a 1 px border or ring in a see-through colour that is not
+  ink-dark). Allowed with a reason: an empty pip's socket light (council and escalation pips) and the bevel of the gold
+  medallion round an Age Power reward. A focus rule draws when its box-shadow or its outline draws, each on its own.
+- **No seat colour before an opponent is known**: the Home plate's silhouette tile has the ink rim, not a slate ring.
+
+### Review round 2 follow-up (FIX59-M, 2026-12-26)
+
+- **A thin frame is anything under 2 px.** The rims gate reads a border, outline or ring of 0.5, 1 or 1.5 px (or
+  `thin`) as a hairline, whether its colour sits in the same value, in a `border-color` beside the width (or in a state
+  rule over the base rule that sets it), or in a custom property (resolved across every sheet). An 8-digit hex alpha
+  counts as see-through unless it is `ff`. A focus rule also draws when it sets a border colour or a ring's custom
+  property such as `--ui-focus-frame`. Allowed with a reason, as well as the two kept before: the bone bevel inside a
+  keyword badge's ink rim (a disc's shine, the class badge's twin).
+- **The capsule ladder notice takes the ink rim** of the capsule stage and tiles beside it, on the Capsules tab and in
+  the odds sheet; its padding gives the width back, so its text keeps its line breaks.
+- **The "★n" crest badge is the drum's crest in small**: dark enamel with the opaque parchment contour every capsule
+  drum has, not a see-through bone line.
+- **State rims in the HUD are opaque**: the current speed in Ask for speed (a dimmed gold ring inside the face, the ink
+  line kept), the Catching up coin, and the band under the usable Fort pads (your colour a shade darker, no glow: the
+  pads carry the glow). The Result's cause coin is an ink coin with the ink rim and a top light.
+- **The one-time deck hint's pointer belongs to its edge**: on Home a tail of the note (its face inside the ink rim), on
+  Army the opaque gold of the band it grows from.
+- **Overlap allow-list entries name where they show** (`seen` in `overlap.spec.ts`); the test there fails once an entry
+  no longer matches, so a fixed overlap leaves the list. The unused Home Battle button (and its string) is gone.
+
+### Review round 3 follow-up (FIX59-M, 2026-12-26)
+
+- **A faint 2 px line is a hairline too.** The rims gate also refuses a light see-through frame of exactly 2 px whose
+  colour shows at about 30 % or less (`2px solid rgba(255, 255, 255, 0.18)`): at that strength a 2 px line draws as the
+  same hairline. A `color-mix()` with `transparent` counts by its weighted alpha.
+- **The emote wheel's Mute is a HUD option** like the quick-chat pills above it (the HUD face, the ink line, the top
+  light, the lip). Muted, its face turns an opaque deep red with an opaque red rim inside the ink line. The wheel's rows
+  are parted by an ink seam.
+- **Dividers inside a dark panel are an opaque dark seam** (the wheel's rows, the cosmetic stage info's rows), not a
+  see-through white line.
+- **The connected dot is a drawn green gem**: the ink line round it and a light on its top (Home's ranked "Online",
+  the dev-only online hub's "Connected", the live menu's header), not a see-through green halo.
+- **The Result's stopping cards take the ink rim**, each kind's colour laid inside it as an opaque band (the tone the
+  old see-through ring showed over the panel); the Feats cards' see-through inner ring is a top light; the Mode select
+  medal's inner ring, hidden under its portrait, is gone.
+- **The Conquest fold notice's Generals tray and reward rows take the ink rim**, the padding giving back the pixel.
+- **Left as they are:** the council's ready halo and done toast (2 px gold at 55 and 60 % with a glow: an event's
+  signal like the claimable quest, above the gate's strength) and the Collection's "?" disc on unknown dex tiles (a
+  marker on art, 35 %).
+
+## R4 release review fixes (R4-FIX; WP7 meta, WP8 save, WP9 screens, WP10 app; 2026-12-26)
+
+- **The Conquest fold explains itself once** (F5, F3): a save that held at least one Conquest star gets a Home
+  notice on the first Home after the update ("Conquest is part of the War Path now", each General's carried stars as
+  the map draws them, "Go to War Path"). Stars, not "stars or milestones": a Conquest-paid milestone needs 9 stars, and
+  `milestonesClaimed` alone is also written by the War Path's Conqueror track after the fold, so it would tell a new
+  player about a Conquest they never saw. A lost-only Conquest record (no star) gets no notice: nothing moved.
+- **The record is an optional field, `SaveDoc.foldNotice`** (save stays v18; the schema drops a damaged one rather than
+  the save). Meta's timer step (`settleFoldAtTick`) writes it; closing keeps it with `due: false`, so the explanation
+  never returns. A flag pair in `flags` would have worked for the explanation but cannot carry the chest's capsule id.
+- **A chest the first tick pays is named on the same notice** with the capsule in the tray ("Conqueror chest for 9
+  stars / Silver Capsule in your tray"), also for a save that never played Conquest (F3's own stars case). The tick no
+  longer sweeps unrelated titles (`settleConquerorMilestones(..., sweep = false)`): they arrive on the next result's
+  "new titles" line as before; the milestone's own title (Conqueror) is named on the notice. A chest a War Path result
+  pays still shows on that result.
+- **Home's other moments wait for the notice** (U8): the unlock pointer is held while it is due, and Battle is not the
+  primary under it (it counts as a blocking overlay).
+- **The tester's made-up profiles count the notice as read** (`tester.ts` `finish`), as they already count reached
+  Conqueror chests as claimed: the notice is for saves from before the fold.
+- **The VS epithet** (F7) wears the name's ink outline and hard drop (no glow) and sits in the foe's chips row: its own
+  line under the chips at 1280x720 (same position as before), beside them on short screens, so it shows at 844x390
+  without making the card taller.
+- **No rookie disclosure on a found player** (F2): `matchSetupFor` skips it when `opponent.side.online`.
+- **Gate 8 says "The Warden joins the Ladder vs AI"** (F1), the words the online notices use.
+- **"Pause Button" is now "Stop Motion"** (F8): Future Age film talk (its Projectionist), no control or common game term,
+  fits the tray. Checked and rejected: Cryo Nap (Cryo Pod is a Future turret), Cold Storage and Cold Feet (Hearthstone
+  freeze spells), Snow Globe (a freezing item in The Bazaar).
+- **"Clay Capsule" stays one name** (F9): the Clay meter always makes a Clay-tier capsule, so no string changes; the
+  glossary records it and a meta test pins it. The glossary gains Starter Capsule, Trophy battle and the Conqueror
+  terms; the Conqueror title's unlock line reads "Earn 27 Conqueror stars".
+- **The four paid menu takes move to `tools/audio/eleven/takes/`** (F13, F17) instead of being deleted: they leave
+  `public/` and the manifest (no deploy weight), stay in the repository for a menu pool, and `install.py --menu-take`
+  writes there. A test now fails on any file in `public/audio/eleven` the manifest does not list.
+
+- **Phase B is for the Ladder only for now** (orchestrator, depth-b round 4, O2): `botProfileFor` sets `arena` and
+  `matchesPlayed` for Ladder matches only, and with the switch on `liveBot` plays phase B's bot only for a profile with
+  `arena` (`isDepthBMatch`). The War Path (drop 1's R2F tuning), Skirmish, the Daily and Conquest keep today's bot, and
+  the skill tier keeps A6.8's mapping (the request's section 6 is on hold). A test plays each of those modes with the
+  switch on and off and gets one hash. The level step per card level (`economy.levelStepBp`) is game-wide hashed
+  content, so it is the one phase B number that reaches every mode once the switch is on.
+- **Change 5 is +3%, not +3.5%** (orchestrator's O1 rule, depth-b round 4): SK10 at L5 +1 read 71.9% Short and 77.6%
+  Standard at +3.5%, and 65.1% Short and 71.4% Standard at +3%; the worse format is 4.9 points from 70% at +3%
+  against 7.6 at +3.5%. `levelStepBp` is `DEPTH_B_LIVE ? 300 : 500`; `LEVEL_STEP_LADDER`'s anchors and level edge are
+  refitted for it, and criterion 3 passes 12 of 12 (59.8-60.7%).
+
+## Item 35 phase 2 (FOUNDER-35): the founder reward behind the switch (WP9 screens, WP3 content, WP8 meta, WP12 save; 2026-12-26)
+
+Design in `docs/design-history/item35-founder-reward.md`; reviews in `docs/feedback/founder35.md`; numbers and
+screenshots in `docs/reports/cloud-founder35.md`.
+- **One switch, `content.founder.phase` (`'off' | 'open' | 'closed'`), off.** Off, no founder function changes a save,
+  a reward list or a new save; a meta test pins a 40-match season byte for byte to the base with no founder code.
+- **The save step is written but not registered** (`FOUNDER_SAVE_VERSION = 19`, live `SAVE_VERSION` stays 18). The
+  registration notes in `src/save/migrations/founder.ts` list the four steps, including raising `SAVE_VERSION` in
+  `src/meta/rules.ts`.
+- **The close date is the end of the named day in UTC-12** (`FOUNDER_PREVIEW_CLOSES_AT = 1_803_988_799_000`), the last
+  zone to finish a day, so nobody anywhere loses part of it. The copy says "on or before {date}", and the UI formats the
+  date in `Etc/GMT+12` with no-break spaces so it reads as the same day everywhere and never splits across lines.
+- **The Result step uses a smaller wall** (`FounderWall` size `'step'`: 168 px, 100 px on screens up to 480 px high)
+  with the Amber on the title line and the gift beside the wall, so the whole row fits a notched 844x340 phone.
+- **The step scrolls itself into view** when it lands and again once the gift has popped (60 ms and 1,650 ms, 200 ms
+  with reduced motion). Only the rewards list scrolls, never the window.
+- **The step says "Wearing it"** after Wear it, as the Promoted step does, and hand 3 shows the chosen skin's card and
+  name where the pick button was.
+- **The name "Founders' Wall" stays** (orchestrator, round 1), and the welcome waits until Customize is open (design 5.2).
+
+## Item 55 P3: UI, icons, clipping and the last stubs (FIX55-UI; WP9 screens, WP4 visuals; 2026-12-26)
+
+- **Settings loses the whole Language row**, not just its disabled "Dansk" choice: a control with one choice says
+  nothing. It returns with the Danish strings in v1.1. Its strings, the Field's "coming soon" pair and the bare
+  `warPath` cosmetic source went with their code, since `strings.test` refuses unused keys.
+- **The New tag is green with ink text** (`.ui-tag--new`): red is the destructive colour. The live markers
+  (`.ui-card__new`, `.cos-tile__new`) belong to other files and are still red.
+- **Powder Bay's far ship became a lighthouse on a headland**, left of the battle panel; the ship itself moved into a
+  lagoon on the island's top. The lantern's glow is allowed because the lantern is a light source.
+- **The two redrawn hats keep their ids** (`hat_horned_helm`, `hat_tin_crown`); the ids are historical, and the names
+  ("Hoplite Helm", "General's Crown") are a request to the copy owner (`docs/requests/fix55-ui-hat-names.md`).
+- **On Home, notched phones take tab width, not dock width**: the tabs shrink to what the row leaves them (64 px
+  floor), because the dock's plate rises into the sensor housing's height and cannot move toward the edge.
+- **Aegis's centre shield carries a lambda**: a ring and dot read as a bullseye under the glancing arrow.
+
+## R2F: drop 1's fix round, the UI track (SIG-UI, r2f-ui; 2026-12-26)
+
+- **Every card screen shows the same class rows.** The card tips (the Album, the War Plan and every tile built by
+  `cardTile`) and the battle tray's tip use `detailCounterClasses`, the card detail's rows: a class that a signature's
+  Strong or Weak line contradicts is left out everywhere, not only on the detail. The measured class table stays as it
+  is, and live cards (no signature) keep their rows.
+- **A first-seen caption follows the camera, except a warning.** An event counts only while a troop it is about is in
+  view, and a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one
+  waits within its 15 s and is dropped after, as before). The urgent warnings (Sapper, Fuse, Dive, strafing run,
+  Sunder pulse) ignore the camera: they are about your gate and lane, and the bubble already keeps clear of their
+  subject. A caption whose family no card of the match holds starts as before.
+
+## Signatures drop 1 (R2F-FIX, REVIEW round 6): Cover never blocks, and no class row comes back (2026-12-26)
+
+- **Correction to R2F-CONTENT's entry above:** the Discus Thrower's "Weak vs Infantry" row does not come back. Drop 1's
+  measured Weak vs cards for it (the Yeoman Archer, Cretan Archer and Atlatl Thrower) are all Ranged, so the class
+  table gives it no Weak class row before any line is read; the Hoplite in its old Strong line hid nothing. The
+  Strong line fix stands, the detail shows "Strong vs Support" only, and a UI test pins that. An Infantry row would be
+  a counter-data change that moves the content, so it waits for the post-switch list (PLAN 10.9).
+- **A shield's shot lands softer; "block" is a body in the way.** The game already uses "block" for a melee troop that
+  stops a raider or a ram ("Anything that blocks it wins", "Fights units only when blocked"), so the seven drop-1 Weak
+  lines that gave a Cover card the reason "blocks" now read "(its arrows land softer)" and the like: the Shield
+  Bearer's own words, one shape for all seven, true to the 25% cut. Not "blunts", the verdict's example: Blunt is a
+  keyword (less damage to armored targets). The drop-1 test checks every Weak line that names a Cover card, the Cover
+  rule and the Cover cards' own texts for block, stop, glance off and stick in, and that each bracketed reason says
+  "lands softer". "Blocker" (the melee troop) is allowed.
+
+## Signatures drop 2 (SIG-LEAD, F2 round 3's reading): the Iron Mantlet at HP 410, and what is reported (2026-12-26)
+
+PLAN-2 8.8 holds the readings. The decisions:
+- **The Iron Mantlet's HP is 410** (round 3's 380 read 10.3 under drop 1's row). Read on its own regenerated X2
+  (sig2-745cfbe2) at release size, it reads +0.5 [−1.6, 2.6], −2.5 against drop 1's row, so it passes both readings.
+  400 read −4.0 and 420 read +4.2. Drop 2's content hash is 30643b66. The live game, drop 1, the goldens and
+  SIM_VERSION do not move.
+- **The Carbineer's self probe is reported, not tuned.** It does not move with the Mantlet: −3.05 at 400 and at 410,
+  bit for bit round 3's. It measures the Carbineer's own formation, now landing in G6 (+3.0). A Carbineer number would
+  move the Industrial baseline under every Industrial row.
+- **No other lever.** These go on the owner's list as PLAN-2's rules say:
+  - G6's six formations under +2 (drop 1's Wedge decision);
+  - the Industrial camp's Bell (the Riveter's Shatter, which the levy copies);
+  - `line_ball` in Full, within the noise of its +5 allowance;
+  - the Square's breaker rows, which read the Square's brace against the scenario's charger in a scenario where the
+    Square itself is worth 0.
+- **X2 at HP 410 is drop 2's final matrix** for SIG-CONTENT's renames.
+- **Release run 2 (F2e)** plays all 58 release batches on five machines (`tools/gates/release-run-d2-2.json`).
+
+## Samurai Age art pilot, round 2 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 1 FIX (`docs/feedback/samurai-pilot.md`); details and boards in
+`docs/reports/cloud-samurai-pilot.md` (round 2). Art only, nothing in the manifest, content or sim.
+
+- **The lacquer black is #312C2A, not item15 6.1's #23201F** (its lit edge #6A615B): at #23201F the samurai sat a
+  value step under every neighbour at 62 px. It stays the darkest large colour in the game and the age's tell.
+- **The Foot Samurai's crest is a single gilt bamboo culm** (6.3's object from the age's kit), with no leaf and no
+  pair of side horns (both read as ears or antlers at 62 px); the kit's `horns` option is removed.
+- **The Tenshu's team zone is the parapet nobori and two tall banners at the plinth's edges**, flying clear of the
+  roofs and the mounts; there is no curtain on the base (6.2, 6.6; the 6.10 ledger keeps the one curtain camp for
+  the Curtain Camp skin).
+- **The yumi is 1.35x the archer's height, gripped a third of the way up, one dark limb line and a thin light string
+  with no outline**, and changes shape with the draw (a D at full draw).
+
+## Samurai Age art pilot, round 3 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 2 FIX (F1, F2 and the nits); details in `docs/reports/cloud-samurai-pilot.md` (round 3).
+
+- **A crest on a curved surface is laid on it from the camera** (`kit_samurai.seat_mark`): the fixed ring or diamond
+  is projected along the sprite camera's line of sight onto the surface's tangent plane, lifted off it along the
+  normal. Seen in the sheet it is exactly the fixed asset's outline, so no slope can open the ring or cut the diamond;
+  the war hat's mark sits centred on the band (2.7 lu, a 1 lu stroke) and no rivet lies under it. A crest that does
+  not fit its band stops the build.
+- **item15 6.1's palette table now carries the pilot's lifted colours**: lacquer #312C2A (round 2), iron grey #666B72
+  and faded indigo-grey #5A5F6B, the same lift for the same reason (the value range against the neighbours at 62 px).
+- **The evolve capture borrows the Gunpowder slot locally**: `shogun` is not an AgeId, so for the 844 x 390 capture the
+  pilot sheets were installed over the Gunpowder base and three Gunpowder troops in a throwaway worktree, and only the
+  capture is committed. The shipping age gets its own AgeId, sheets, scene and evolve.
+
+## Samurai Age art pilot, round 4 (SAMURAI-ART, WP4 art pilot; 2026-12-26)
+
+Answers to REVIEW's round 3 FIX (the crown ring's pale disc); details in `docs/reports/cloud-samurai-pilot.md`
+(round 4).
+
+- **The kabuto's crown ring (tehen) is low and open**: a metal band with a near-upright wall, a plain lit gold lip
+  (no highlight) 0.3 lu proud of the crown point, and a dark lacquer plug 0.2 lu under the lip; the bowl's ridges end
+  at the ring. It is shared by every samurai helmet in the age.
+- **Small or dark details at the top of a silhouette are judged on the finished frame**: the detail standard's 2D top
+  rim (L3) repaints the top 1.35 to 1.4 lu of the silhouette with a lifted copy of the colour beneath, so anything that
+  stands proud there (a knob, a ring, a dark opening) becomes a pale cap. Such details sit flush or below that band,
+  and no lathe is closed over an opening with a metal finish (its flat cap always takes the white highlight).
+
+## Signatures drop 2 (SIG-LEAD, release run 2's reading): F2 closes on its numbers (2026-12-26)
+
+PLAN-2 8.9 holds the reading, with every row outside its band, the owner's list and the next steps. The decisions:
+- **F2 closes on its numbers. Nothing is tuned, and no cloud round follows.** Release run 2 (F2e, 42707f3, all 58
+  batches, 263,480 matches) passes G1 14 of 14, with the Iron Mantlet at HP 410 reading +0.5. G8, G9 (−1.0% per
+  unit-tick), SIG and LEG also pass. Every other red row is reported or debt by PLAN-2 8.1-8.8's rules. Drop 2's
+  content stays `30643b66`, and X2 stays `sig2-745cfbe2`.
+- **Job 3 (F2d) is F2's last step, and it runs without a batch.** G2's exit needs the renames on the final matrix.
+  `signature` is presentation (`stripPresentation`), so the renames move neither X2's inputs nor the sim. The bots
+  read named counters only for Cover and stagger cards, and job 3 leaves those alone. G2-G4 are re-read statically,
+  with a short replay check that play did not move, and F2 closes with that re-read.
+- **The Carbineer's self probe (−3.05) is reported, not tuned** (confirmed bit for bit). A Carbineer number would move
+  the Industrial baseline under every Industrial row.
+- **The six formations under +2 go to the owner under drop 1's Wedge decision.** They are the two forced Wedges, the
+  Phalanx, both Squares, and the Shield Wall at −2.5. The lead recommends shipping all six as a readable layer, as
+  drop 1 did. The Mantlet's `cover` role also makes it the front of the Drillers' Phalanx.
+- **The Firing Line's charger and leaper breaker rows are reported, not tuned.** Every line card also gets the Square,
+  which forms against a charge or a leap within 160 lu and takes priority. So those troops meet a braced Square, not a
+  Firing Line. A18.17.5's Firing Line counter column is corrected in the switch-on's docs pass.
+- **The Industrial Wedge's braced breaker is drop 1's debt.** Drop 1's planned fix after its switch-on (the Wedge's
+  second hit stops at a braced front) covers it.
+- **The Land Dreadnought's G3 row is caused by the drop, and it is reported.** The Tinker reads 0.7 under 55, the
+  Harpoon Gunner has fallen 15 points from drop 1's matrix, and a cheap answer remains. The trace waits for the first
+  balance window.
+- **Order after F2:** job 3, then the static re-read. Then the owner's list, with one question (ship the formations).
+  Then, in parallel: G10's captures, a War Path check of the Gunpowder and Industrial regions, and REVIEW's three
+  reviews of drop 2 in real play. Drop 1's R4 comes next, then M19, the owner's video and the switch-on. Drop 2
+  switches on before drop 1's first balance window, which then serves both drops on one regenerated matrix. If drop
+  1's window comes first, X2 is regenerated and the moved rows are re-read in a cloud round (PLAN-2 8.1 item 1).
+
+## Item 15 phase 3 round 2: the review's FIX items, the orchestrator's rulings and the nits (MERGE15, 2026-12-26)
+
+- **Main merged; pins follow it.** Main moved drop 2 (Iron Mantlet HP 410): drop 2 is `30643b66` and merged drop 2
+  `49d39cb0`; `counters.shogun.sig2.json` is regenerated (`shogun-sig2-2444d793`). The screens page keeps both
+  previews: the Samurai/merge chain builds `base`, then ranks, then founder.
+- **Typecheck covers both configs.** The copy test read `signature` off `TurretDef`, which `tsconfig.node.json`
+  rejects; it reads units only. `npm run typecheck` (both configs) runs before every READY from now on.
+- **Lady Angler's quote is one of her keys, not a capsule item** (the orchestrator's ruling). `GeneralDef.quoteKey`
+  (optional, only she has one) names `general.angler.quote`, "Ah, a nibble."; her War Path level sheet (boss levels
+  only) and the VS screen show it under her line, quieter. The capsule pool is the live one. The float on her fan is
+  her portrait's job when the art round draws her.
+- **The Samurai sky has no disc.** `SUN.shogun.glowOnly` paints one radial glow from a point (inner radius 0, no edge)
+  and no sun disc: 6.10's "any filled circle on a plain field?" finds none (`visuals/test/shogunSky.test.ts`).
+- **Lady Angler wears a tagged stand-in face.** `PLACEHOLDER_GENERAL_LOOKS.angler` (UI layer, starter parts: a bun,
+  a robe, a straight mouth, a slate field, no headwear or accessory) replaces the random starter look; it is tagged
+  `placeholder`, and `avatar/test/placeholderLooks.test.ts` fails while `SHOGUN_LIVE` is on and a stand-in stands.
+  The look lives outside `content/raw/avatar.ts` so the live content hash does not move.
+- **Nits taken.** The First Cut's combined check is split into one finding per rule (melee, ground, raise, draw tick,
+  sheathe tick) with three new cases; the word lint reads `warPath.teach.firstCut` and her quote, and the cultural
+  list reads the generated player names; the Samurai rows use 6.1's #312C2A, #5A5F6B and #666B72;
+  `WORLD_TURRET_SHEETS` is `Record<AgeId> & Partial<Record<PendingAgeId>>`, so a missing live row is a type error.
+- **Left for the art round and the tools:** the terraces notched into a slope and fed from a stream (6.8, 6.12); the
+  War Path tool's re-read of every region after Samurai (the sawtooth shift past Gunpowder); the shared victory
+  scene's rayed sun when a Samurai General stands in it (6.10 names victory art).
+
+## R4 follow-up (release review minor findings; 2026-12-26)
+
+The delta review's D2-D5, D7, D10 and D11 and the audio pass's A1 and A4-A7; details in each commit's message.
+
+- **An overlay decides once where it mounts** (`usePortalHost`, WP9): under a ScreenHost whose root has not committed
+  yet it renders nothing for one layout pass and then mounts straight into the root, before the frame is painted.
+  Modal, Sheet and the founder welcome use it, so an overlay in the app's first render (Home's fold notice) mounts
+  once and keeps its focus. The ScreenHost's first focus of a route leaves an open dialog's focus alone.
+- **A Commander says so in its bot profile** (`BotProfile.commander`, optional, only ever `true`, in no hash): a
+  General's own touches (Ada and Ivo's weight swap) never apply to a profile that only copies that General's brain,
+  with or without a favourite card.
+- **A recorded sheet's failure is global only when the game cannot go on without it**: a boot sheet, or a decode
+  error before any sheet has decoded (the format). Every other sheet fails on its own and is tried again on the next
+  music cue; a failed era sheet leaves `ambience_battle` as the bed and its far one-shots silent.
+- **Era ambience sheets are let go of as soon as their bed has stopped in another era**, not after the idle minute,
+  and every bed starts at a random place in its loop window.
+- **Files nothing can play stay out of `public/`**: the announcer's 14 files wait in `tools/audio/eleven/announcer/`
+  with an index, like the menu takes, until the change that lands the hooks ships them (`install.py --ship-announcer`).
+
+## Lazy list portraits on slow engines (PORTRAITS; WP9 components; 2026-12-26)
+
+- **A list rests only after two animation frames without a scroll event, and 120 ms** (`PORTRAIT_REST_FRAMES`,
+  `PORTRAIT_REST_MS` in `portraitPx.ts`), however long the frames. The time alone read a moving list as resting on a
+  slow engine, where the album's pre-jump and its glide reach the page a second apart (CPU 6x), so full sizes started
+  between the two (`docs/requests/fix-album-portrait-fling.md`, suggestion 1). A per-list frame watch counts the frames
+  and runs only while the list moves. Over the album's chip sequence on a quiet machine (CPU 4x and 6x) it starts about
+  20-25 % fewer full sizes, with about 10-25 % less long-task time.
+- **The first scroll event after a rest counts its move over at most 120 ms**, not over the whole rest: in the album at
+  CPU 6x a 220 px move 4.9 s after the last scroll read as 45 px/s, under the fling guard, and full sizes started.
+- **A sharpen keeps the tile's picture in its own img.** The new size takes the tile's img at once and the replaced
+  picture comes in a second img after it, over it, and fades out (`.ui-art__prev.is-leaving`). It used to be a picture
+  under, inserted before the tile's img and removed after the fade, so a tile's first img could be the one about to go
+  (tester.spec.ts on CI's WebKit, 0 wide). For opaque portraits the old fading out over the new is the same blend.
+- **No blob URL or drawn canvas for the full sizes yet** (suggestion 3). Measured in Chromium: a 224 px full size costs
+  about 3 ms to compose and 8 ms to encode at CPU 4x, and the encodes are about 11 % of the album's long tasks over the
+  chip sequence. A blob URL keeps the PNG encode: `toBlob` is the same encoder, which Chromium runs in idle time that a
+  busy page does not have (20 portraits came back after 1.0-2.2 s, against 14-410 ms for `toDataURL`), and a blob URL
+  decoded slower than a data URL (1.4-2.7 ms against 0.2-0.4 ms each at CPU 1x). Revoking them would need reference
+  counts across the provider's and the UI's byte-bounded caches, which count a URL's length as its bytes. Only drawing
+  the canvas itself saves the encode, and that changes `ArtProvider.portrait` and every portrait's img.
+
+## POLISH-PERF (R4 follow-ups D12-D14; 2026-12-26)
+
+- **Switched-off code ships in a chunk of its own and loads before the first screen when its switch is on**
+  (D14): drop 3's showcase beats (`render/showcase/signatureDrop3.ts`, needed when the content has a drop-3 card) and
+  the founder screens with their model and looks (`ui/screens/founder/pack.ts`, needed when `content.founder.phase`
+  is not `'off'`). `app/lazyPacks.ts` loads them in `boot` beside the save. Code that runs synchronously in a pure
+  layer stays in the boot bundle: meta's founder rules, the save's founder repair and keepsake, and the content table
+  (about 5 kB; each returns at once with the switch off). The unit tests load both packs up front
+  (`tests/setup/lazyPacks.ts`), so they meet the code as the app does with the switch on; the packs' own tests use a
+  fresh module graph to check the lazy path.
+- **No top-level `await` in any module of the build, dev pages included**: one anywhere makes Rolldown turn off its
+  chunk merging for the whole build, which split the boot bundle into many small chunks once the two packs existed
+  (+12 kB gzip). `dev/screens/page.tsx` now waits on a `ready` promise instead.
+- **An era sheet is compacted once decoded** (D12): its one-shots are copied out at the context's rate and its bed at
+  half that rate (`audio/halfRate.ts`, a half-band filter run in 4 ms slices; `files.ts` `compactSheet`), and the
+  decoded sheet is let go of: 8.9 MB becomes 6.0 MB at 48 kHz. The beds hold more than 99% of their energy under
+  2 kHz, and played back through Chromium the halved bed differs from the original by -40 to -54 dB. The files
+  themselves (Ogg and AAC) are unchanged: their masters are not in the repo, and re-encoding the lossy files would
+  add a generation of loss. A sheet compacts only when its looped beds come after all its one-shots (the era sheets;
+  the battle sheet's bed sits among its sounds and stays whole). An era sheet now also goes the moment its faded bed
+  stops, not at the next 5 s idle check.
+- **The memory budget sees decoded audio** (D12): the dev hook's `memory()` adds `withAudio` and the audio stats
+  carry the context's sample rate; `tests/e2e/memory.spec.ts` unlocks the audio with a key press and checks the war's
+  decoded audio (240 MB at 48 kHz) and the era sheets held at once (13 MB at 48 kHz: two compacted sheets fit, two
+  whole ones do not).
+- **An age family's clouds bake on a strip of their own and go with the family** (D13): the tower, bank and lens sets
+  each bake onto one canvas as wide as their widest shape (`bake.ts` `bakeStrip`, drawn as `PartBaker` draws a part's
+  `main`, so the pixels match), the first time a cloud shows the family, and the strip is destroyed once no drifting
+  cloud shows it. The heap set (Stone and Bronze, where every battle opens) stays on the shared atlas as before. Baked
+  on the shared runtime pages, every family a war reached stayed, and the bank set's widest cloud (536 px at DPR 2)
+  took a 1,024 px page of its own. Baking at the drawn size was not taken: the clouds are drawn at 0.6-2x their bake,
+  so that would only cost more.
+- **Only a dark bed is halved, and only at 44.1 kHz or more** (D12 review, FIX 1): played at half the rate, a bed loses
+  about 1-1.6 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at 10-12 kHz and everything above 12 kHz (mostly the
+  browser's linear interpolation, not the filter). So `compactSheet` first measures each bed's energy above 4 kHz (an
+  8th-order high-pass in the same 4 ms slices) and keeps the whole sheet when that share is over -30 dB
+  (`halfRate.ts` `BRIGHT_LIMIT_DB`). In Chromium the beds main-ipy06f ships (POLISH-ART's A2 and A3) measure: Ancient
+  -33.4 / -32.2 dB (Ogg / AAC) and Machine -35.5 / -34.9 dB, halved; Gunpowder with its crackle grains -28.2 / -27.5 dB
+  and Future with its bright crackle layer -17.4 / -17.1 dB, whole. The era limit in `memory.spec.ts` is now 15.5 MB
+  at 48 kHz: one compacted sheet beside a whole one fits, two whole ones (17.8 MB) do not. So if a re-master of
+  Ancient or Machine ever crossed -30 dB, its sheet would stay whole, a war would hold two whole sheets at an era
+  change, and that memory test would turn red: lower the bed's top or raise the limit, knowingly.
+- **A released cloud strip marks the backdrop's render group changed, and a strip stays while a half is in its family**
+  (D13 review): Pixi keeps a render group's batches until its structure changes, and a sprite moved to a texture
+  already in the batch is patched in place, so a destroyed strip could stay in the cached batch and be bound on the
+  next draw. `releaseCloudStrips` sets `structureDidChange` when it destroys one (checked in WebGL by
+  `tests/e2e/cloudStrips.spec.ts` on the dev page `cloudprobe`). A strip goes once no cloud shows it and neither half
+  (nor the evolve's incoming age) is in its family, so clouds drifting across the seam do not re-bake a family. A
+  cloud at alpha 0 (every scene sky sets `clouds: 0`) shows an empty texture and asks for no strip, and a half whose
+  scene sky hides its clouds does not hold its family's strip (D13 review 2, nit 1: a scene file that arrives after
+  its half changed, as after a big jump, let the strip bake and then kept it while every cloud was hidden).
+- **Dev builds warn when drop-3 code is used before it loads** (R5 review): a drop-3 effect played before
+  `loadDrop3Fx` (once per id) and drop-3 events reaching an overlay made before `loadDrop3Feel` (once per overlay).
+  The fallback stays silent in production, where only drop-3 content can ask for them and the app loads them first.
+  The art gallery's stage awaits `loadDrop3View` like the sigfx page.
+- **Drop 3's view code loads with its drop** (the R5 review's follow-up, routed through `docs/feedback/polish-perf.md`):
+  the players of drop 3's effects (`signatureRecipes3.ts`) and its tells on the lane with the held screens' frames
+  (`signatureFeel3.ts`, `hardlightScreens.ts`) are dynamic imports, loaded with the D14 beats by `loadDrop3View`
+  whenever `needsDrop3View(content)` (a drop-3 family or field, or a sandbag Cover). The recipes' ids, durations and
+  loops, the parts and the constants stay in `signatureRecipes.ts`, so `FX_RECIPES` and the manifest are the same
+  with or without the drop, and a recipe's `custom` plays the loaded player (nothing before the load, which only
+  drop-3 content could ask for). The overlay hands its drop-3 tells to a `Drop3Overlay` it makes when the view is
+  loaded, in the same place in its frame. Drop 3's AI (`ai/sig3.ts`) and sim code stay where they are: they are not
+  view code, and moving them could move the hashes.
+
+
+
+## Signatures drop 3 (AI-3): the real-sim phase on Modern (2026-12-25)
+
+- **No hash pinned on drop 3.** `signatures3.real.test.ts` checks C3a's fact kinds, the records reaching the bots,
+  replay and that the AI with drop 3 off plays differently, not a hash: C3a's numbers are still tuned, and a pinned
+  row would break in CONTENT-3's commits in a file it cannot edit.
+- **The test's AI-off** (`sig3OffContent`, `stripSig3` in `sig3Helpers.ts`) clears only drop 3 (`sig3Active` and the
+  drop-3 card facts, the four observation fields) and keeps drops 1 and 2, so an A/B measures drop 3 alone.
+
+## Signatures drop 3 (AI-3): round 4, the dive answers against divers (2026-12-26)
+
+- **The anti-air ×1.25 is not capped at 1** (`sig3Cell`, also the EMP switch's ×1.25). Capped, it gave the best answer
+  nothing and the weaker one the whole factor: on C3a the Bazooka Trooper's cell against the Dive Bomber is 10,000,
+  the Rifleman's 7,933 → 9,916, so the bot swapped Bazookas for Riflemen and took 40% more dive damage from
+  GATES-3's `mono_dive` at V and VII. Uncapped, the answers keep their order (−4% dive damage on average over 15
+  cells). Capping the summed score instead, or weighting the diver ×1.25 in an anti-air card's sample, changed nothing
+  against divers only.
+- **The split fires on a diver only where the diver reaches the own front** (`splitWanted`: the diver's `searchLu`,
+  now in the book's dive fact as `search`, from the own front-most ground troop, the own gate when none is out). As
+  written in the tier table it raised dive damage in 8 of 9 cells (+5% to +34%); narrowed, +0.5% on average and no
+  measurable gain. Narrowing is inside the design (it only adds a condition); the lead decides whether to drop the
+  diver trigger (`docs/requests/sig3-ai-split-wave.md`). The Clock Titan and Moon Whale triggers are unchanged.
+- **One direction is pinned on the real sim.** `signatures3.real.test.ts` plays a divers-only side (kept in src, not
+  GATES-3's `mono_dive`, so the app's typecheck does not reach `tools/`) against Warden VII on 8 seeds and asserts at
+  least as many Bazooka Troopers with the rules on as off, and at most 5% more dive damage (the fix: 47 against 46,
+  equal damage; the capped cell fails it: 41 against 46, +18%).
+
+## Signatures drop 2 (SIG-CONTENT, F2's job 3, and GATES' static re-read): the named counters on X2, and what F2's close waits on (2026-12-26)
+
+PLAN-2 8.10 and `docs/signatures/reports/d2-job3-reread.md` hold the details. The decisions:
+- **Drop 1's rename rule, on X2's final matrix (sig2-745cfbe2).**
+  - A named counter that loses gives way to a same-age card that scores ≥ 60 against the card, by theme and then cost.
+  - G2's own scenario stands in only where the matrix has no winner (the Grand Marshal: the Coehorn Crew and the
+    Rocket Cart behind a front).
+  - Where no card fits, the name is dropped.
+  - Never named: a card that names the card back, or a Legendary against a Common.
+  - 22 of the 25 failing names changed.
+- **The Hussar keeps its three names.** No Gunpowder card beats it, on drop 1's matrix too. SIG-CONTENT reads it as
+  live debt, beside the Matriarch's two, with its names as the tuning target; the ruling is the lead's.
+- **The held-back raiders' counters are judged by X2, since they fight what they meet.** Both raiders now name the
+  heavies that beat them, and both pairs stand within melee reach, so the names hold if the raids ship.
+- **Strong lines that named a card that beats them were rewritten,** as drop 1 did: nine lines, each naming only
+  cards it beats on X2 (the Bagpiper names a partner, in the slows' form). A line says "supports" only where no support
+  of its age beats the card; the Carbineer, which loses to the Clockwork Tinker, names the two supports it beats.
+- **No Cover or stagger card's counters changed,** so the bots play as F2e measured. Named counters are presentation:
+  X2's inputs id and drop 2's content hash (`30643b66`) stay, and no hash pin moves.
+- **G3 and G4 are read against drop 1's current matrix (sig1-b0c59377),** not run 1's stale one. On it, the Iron
+  Mantlet–Riveter pair reads 0.918, so on X2's 0.940 drop 2 causes it. It goes back to the lead, with the suggestion to
+  report it with the look-alike pairs.
+- **F2 closes on PLAN-2 8.9's exit once the lead confirms two readings as reported:** the Iron Mantlet–Riveter G4
+  pair (drop-caused, so by item 13 the lead's deviation to make) and the Hussar's G3 row. The owner's list (8.9 step
+  3) waits for that ruling. A number for the pair instead is SIG-CONTENT's suggestion for the first balance window,
+  not a decision.
+
+- **The avatar's Hoplite Helm is an Attic helmet, not a Corinthian** (D9, POLISH-ART): an Attic helmet leaves the eyes,
+  brows, nose and mouth open, so every expression and emote of the General still reads; the face-covering Corinthian
+  goes to the Epic Bronze boss hat instead. The neck guard was drawn and dropped: at 30-44 px its flare under the
+  cheek pieces read as a bob haircut again. The crest's top stays under y 9 so the Profile and Customize rings do
+  not cut it.
+- **The Epic Crested Bronze Helm (`hat_crest_helm`) is the general's Corinthian** (D9 follow-up, POLISH-ART), so an Epic
+  clearly outranks the free starter of its age: a redder bronze that covers the face but for the T of the eyes and
+  a mouth slot wide enough for every mouth, tinned brow arches, a gold palmette inlay and an officer's transverse
+  crest that fans across the head in tufts. The openings were tightened round the eyes and left without a tin edge,
+  which read as spectacles.
+- **The era beds are remastered from their shipped sheets** (A2, A3, POLISH-ART), since the raw takes are not in the
+  repository: one more Opus generation, accepted for wide-band ambience. Beds are levelled on a phone-speaker model to
+  the old battle bed, with a -37 LUFS full-range cap so desktops hear no jump, and each gets a synthesised mid-band
+  layer of its own; likeness is measured as the correlation of third-octave dB levels.
+
+## Item 15 phase 3 round 3: Lady Angler's hair, the VS quote, the victory sun gate, the boss tag (MERGE15, 2026-12-26)
+
+- **Her stand-in has long hair** (FIX 1): `hair_long`, as 7.1 asks ("long, worn straight or tied low at the back: no
+  bun"); `placeholderLooks.test.ts` refuses `hair_bun` and `hair_topknot` for her. No starter cloth tint is 7.1's
+  plum (the purple is far brighter), so charcoal stays until her portrait.
+- **The VS quote** takes the personality line's ink stroke and drop (release review F7) and is quieter by size and
+  weight, not opacity.
+- **The victory sun gate:** the shared victory stage knows only looks, not ages, so the glow-only sun waits for the
+  art round; `result/victory/test/samuraiSun.test.ts` fails while `SHOGUN_LIVE` is on and the sun still has rays.
+- **The current boss node's tag** (pre-existing on main, approved): `.wp-node--current .wp-node__tag` (top -30px)
+  beat `.wp-node__tag--boss` (top auto), so the tag stretched from above the lair to below it (43 × 138 px at 1280)
+  and covered the General. `.wp-node--current .wp-node__tag--boss { top: auto; }` restores the 18 px tag under the
+  lair in every region.
+- **Lists:** the Samurai battle backdrop has no far or mid layer (`paintFar`/`paintMid` have no `shogun` case), so
+  the classic backdrop is sky and a hill line: on "What remains" and the art round's list (the keep, pines and
+  terraces in the far layer). The design text (`item15-samurai-age.md` 1.3, 4.10, "DESIGN text to add") is to name
+  every region after Samurai, not only Gunpowder, when it moves into DESIGN. A held `vs-angler` variant needs the
+  preview services to hold the VS stage; left out (optional).
+
+- **Correction to the Hoplite Helm bullet above** (D9 review nit, POLISH-ART): the Profile and Customize rings still
+  touch the crest's top next to its holder, as on main. Clearing it fully would sit the crest on the bowl and lose its
+  upright stance, so the trade-off stays. The Crest Helm's fan is kept low (outer height 31.4) for the same rings.
+- **Era sheets are encoded CELT-only** (A3 fix, POLISH-ART): `install_rec.py --opus-application lowdelay`. With the
+  default `audio` application libopus coded dark beds in SILK/CELT hybrid mode, which dulled their mids and coded a
+  loop's two margins differently. Re-encode the Ancient sheet the same way if it is ever rebuilt.
+
+## Signatures drop 2 (SIG-LEAD, the ruling on job 3's two readings): F2 closes (2026-12-26)
+
+PLAN-2 8.10, "The lead's ruling", holds the numbers. The decisions:
+- **The Iron Mantlet–Riveter G4 pair is reported, not tuned.** It reads 0.937 on today's live matrix, 0.918 on drop
+  1's and 0.940 on X2; like for like (without the Dreadnought's crew, the Tinker's summons and the Sapper's 50s) 0.918,
+  0.907 and 0.933. So it sits on the 0.92 line in today's game and drop 2 adds about 0.015. Their difference is a role
+  the duels do not see (a Cover front, and the Shatter that breaks it), and a number would move the Mantlet's G1 row
+  and X2. It goes to design and ART after the switch-on with the other look-alike pairs.
+- **The Hussar is live debt; its three names stay as the tuning target.** No Gunpowder card scores 55 against it on the
+  live matrix either, and drop 2 does not cause it. It goes on the owner's list beside the Matriarch and comes first in
+  the first balance window (its own numbers; the Fusilier's name read in the Square scenario).
+- **The Land Dreadnought names only the Trench Mortar.** A card names what wins while a winner exists. The Harpoon
+  Gunner's 15-point fall comes from the crew's two Carbineers forming a Firing Line (line role off: 64.0, drop 1's
+  value), so the first balance window bails the crew out without a formation role, and the name comes back with it.
+- **The Wall Gunner's Strong line no longer says it reaches supports behind the front:** it shoots armored first, then
+  the nearest. It now says its long gun outranges them, with the same three names. Its anti-heavy identity (it loses to
+  all three Gunpowder heavies) is a balance item for the first window, not a wording fix.
+- **The Voltigeurs keep the held-back Powder Monkey;** the round that ships its raid renames it to the Hussar alone and
+  rewrites both raiders' Strong lines in the same commit.
+- **F2 is closed.** The owner's list goes out with item 7 as 8.10 words it, and one question: ship the formations.
+- **The owner's list is kept in PLAN-2 8.10 as the owner reads it,** in Danish, after review. It says 38 of the 40
+  troops get their signature (the two raiders play today's cards, as the owner chose), keeps "even, or within 3 points
+  of today's card" with the Carbineer at the limit, has one line for each of 8.9's items and one for G7's two small
+  rows, and carries G2's family scenarios beside the formations question: the line loses to chargers and leapers, in a
+  Square or not, and beats the two lobs it used to name, with its Firing Line on or off. So every drop-2 red row
+  reaches the owner. Drop 1's `line_ball` Short row (26.3%) is left out, because it is already on drop 1's list
+  (PLAN 10.8, owner item 6).
+- **The Wall Gunner's fall against the Cuirassier is mostly the Cuirassier's Momentum, not the 1.4 s aim** (review
+  probe on X2's harness: 18.4, 19.9 with the aim off, 24.3 with today's Cuirassier, 33.8 with both put back). The first
+  balance window reads the lever on both cards and does not point it at the aim alone.
+
+## The Card Album's chip strip holds still under a tap (album-hang; WP9 screens; 2026-12-26)
+
+A strip-stability fix for players. During a long chip jump the age-chip strip slid there and back under the finger,
+and any album scroll that crossed a section re-centred it even when the lit chip was already in view, so a tap, or a
+second try after a miss, could meet a chip that had just moved.
+
+- **A chip jump keeps the tapped chip lit until it ends.** The scroll-spy lit every age the jump crossed: the instant
+  pre-jump lands in the age before the target and the glide crosses into it, so a jump to Industrial lit Industrial,
+  Gunpowder, Industrial, and the strip slid there and back (measured at 844 x 390: 131, 53, 131 px). A wheel or touch
+  ends the jump as before, and the scroll-spy follows the hand again.
+- **The strip scrolls only when the lit chip is out of view**, and then centres it as before (`chipStrip.ts`). A chip
+  inside the phone strip's edge fades counts as out, each side by its own fade: 10 px on the left, 14 px on the right
+  (the `.dex-chips` mask). Only the "move only when out of view" part matches the Tabs strip, which scrolls a tab to
+  the nearest edge with padding instead of centring it. A fling now moves the strip once or twice, not at every
+  section.
+- **Guards:** `chipStrip.test.ts` (the rule at the phone strip's real sizes) and `album.spec.ts` "the chip strip does
+  not slide under the finger". Its two "lit during the jump" checks guard the first point (in review, on the old strip,
+  the first of them failed in every run); its strip-scroll and Bronze checks guard the second (the Bronze check failed
+  there in 2 runs of 3); its one-way check is only an extra and never failed there.
+- **The WebKit hang is still open.** This change was found while chasing one CI WebKit repeat of
+  `album-jump-engines` (`no-scrollend`, probe on 00a05d6e) that waited out its 90 s budget on an age-chip click. The
+  hang has not been reproduced, and nothing shows that this change fixes it: in Chromium (CPU 4x and 6x, 20 repeats)
+  Playwright never retried a chip click on the old build either, a forced first-attempt miss retried as often on the
+  new build as on the old, and the only long clicks seen locally were whole-page stalls on a loaded machine (no frame
+  for 47-128 s) that this change does not touch. So the album specs now say where a hang happens
+  (`tests/e2e/albumSteps.ts`): each chip tap and each landing wait is a step named after the case and the age, a tap
+  fails after 20 s with Playwright's call log, and a failure first logs what the page was doing (visibility, frames,
+  the album's and the strip's scroll positions, the lit chip, what the point at the chip's centre hits, the pointer
+  events that reached a chip). Each step also has a timeout kept by the test runner: with tracing on, as on CI, an
+  action on a page whose main thread does not answer waits for the trace's snapshot and never reaches its own timeout
+  (a scratch probe in Chromium: a click on a page kept busy for 70 s ran into the test budget without a call log, and
+  with tracing off failed at 20 s with one). That matches the CI error's form, which hints at a page that stopped
+  answering rather than a chip that kept moving, but it proves nothing about WebKit. The next step is the WebKit e2e
+  probe on the base and on this branch, 15 or more repeats each.
+
+## Owner preview (cloud OWNER-PREVIEW; 2026-12-26)
+
+The release candidate (`main-ipy06f`) built with the dev URL switches on and served at /ageborn/preview/ next to the
+live game, so the owner can try finished features on a phone before they ship. Report:
+`docs/reports/cloud-owner-preview.md`.
+
+- **The flag is a bare `define`, not an `import.meta.env` key.** `vite.config.ts` defines `__AGEBORN_OWNER_PREVIEW__`
+  (true only for `vite build --mode preview`; `vitest.config.ts` defines it false). A `VITE_` key would also land in
+  the env object Vite inlines wherever code reads `import.meta.env` whole (the art modules' `BASE_URL` helpers), which
+  changed 22 bytes in four live chunks. With the bare name the live build is byte for byte the same as before (every
+  file but the source maps).
+- **Constants, never calls; literals where a dynamic import hangs off the test.** `src/app/devSwitches.ts` exports
+  `DEV_SWITCHES` (`import.meta.env.DEV || OWNER_PREVIEW`), which the switch modules use as their default. A helper
+  function was kept as a call in the live bundle. Where a preview chunk is imported (`services.ts`, `main.tsx`, the dev
+  pages) the test is written out as `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__`: the bundler decides which
+  chunks exist before it inlines constants across modules, so an imported constant left `sigPreview`, `mintPreview`
+  and `pathsPreview` in the live build's chunk list.
+- **The preview's storage is a namespace over the whole origin, installed before any module runs.**
+  `src/app/ownerPreviewStorage.ts` replaces `window.localStorage` and `sessionStorage` with views that keep every key
+  behind `ageborn.preview/`, and renames IndexedDB databases the same way, as the first import of `main.tsx`. That
+  covers the save (and the settings inside it), replays, the event log, the HUD's and Home's flags, the board cache,
+  the sprite cache and the dev previews' own prefixes (`ageborn.preview/ageborn.sig1/...`) without touching the code
+  that stores them, and anything a later package adds. Wrapping each store instead would have meant edits in five
+  work packages and a gap for every future key.
+- **The first open copies the live save, once.** The two save slots and the small "seen it" flags (`ageborn.hud.*`,
+  `ageborn.home.*`, `ageborn.capsuleShow`, `ageborn.stakes.*`) are copied as they are; replays, the event log,
+  backups, caches and an open-match record are not (large, or only meaningful in the live game). A marker records the
+  copy, so a preview that has its own progress is never overwritten by a newer live save; the dev page list has "Copy
+  my live save again" (two taps) for that. Live keys are only read.
+- **The preview's strings are not in the live tables.** `src/i18n/preview.en.json` sits with the other string files
+  (so the copy and key tests read it) but the i18n glob skips it; the preview's own lazy modules add it. A string file
+  in the glob would have grown the live entry chunk.
+- **The tag is a paper bookmark on the left edge, halfway down.** The top-right corner holds Settings on Home and
+  Pause in battle, and every other corner holds a control on some screen; the left edge's middle holds none. It takes
+  no taps, slides in once (a fade with Reduce motion) and reads "Preview".
+- **The workflow keeps the live steps as they were and adds the preview in steps that cannot fail the job**
+  (`continue-on-error`), skipped when `main-ipy06f` has no preview mode yet or the preview is over 450 MB. Source
+  maps are off in the preview build (about 23 MB the owner never uses).
+
+### Owner preview, review follow-ups (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (review of 7633e683).
+
+- **The storage install fails closed (FIX 1).** If a real `localStorage`, `sessionStorage` or `indexedDB` exists but
+  its view does not take (a browser or an extension that pins Web Storage), `installPreviewStorage` throws
+  `PreviewStorageRefused` before it writes anything: the views go in first and the seed runs only once all of them are
+  in place. `bootPreviewStorage` then puts a one-line notice (`preview.refused`) on the page and throws again. As this
+  module loads first in the entry graph, the throw stops every other module, so the game never runs on the live
+  storage. The notice takes the boot splash's hourglass's place (the splash is opened to screen readers) and reads from
+  `preview.en.json` directly, since the i18n module never runs. The module's one import is that JSON file; the live
+  build stays byte for byte the same (checked). Unit tests cover a pinned `localStorage`, a pinned `sessionStorage`,
+  a frozen `IDBFactory` and the notice; the Playwright verifier pins `localStorage` in a real browser and checks the
+  notice, an empty `#app`, zero raw writes and unchanged live keys.
+- **A preview step that hangs cannot fail the job (FIX 2).** Each preview step has `timeout-minutes` (checkout 5,
+  build 15, add to site 5). A timed-out step counts as failed, `continue-on-error` applies and the live game deploys.
+- **The size guard is a whole-site budget.** `SITE_BUDGET_MB: 950` (replacing `PREVIEW_MAX_MB: 450`) compares live
+  plus preview, so live growth alone can never push a deploy with the preview past the 1 GB Pages limit. 0 turns the
+  preview off (the checkout step is skipped).
+- **No partial preview in a deploy.** The preview moves into `dist/preview` with one `mv` within the workspace's file
+  system (a single rename). If `dist/preview` exists or the two folders are on different file systems, the step stops
+  without touching `dist/`.
+- **The seed copies the founder keepsake** (`ageborn.founder`, read-only, with the slots), so a fresh preview save
+  keeps Founder status when the preview's code cannot read its copy of the live save.
+- **Correction.** The earlier entry says the views cover "the sprite cache". They cover `ageborn.strips.recent` (Web
+  Storage) but not the Cache API store `ageborn-strips-v1`, which the two builds share. Its keys carry the base path,
+  so no art crosses between them; they only share its 40-strip cap. Left as it is.
+- Cheap copy fixes: the link page's intro no longer says "one" feature per link, and the three loaders' headers name
+  the owner preview gate.
+
+### Owner preview, run order (cloud OWNER-PREVIEW; 2026-12-26)
+
+From `docs/feedback/owner-preview.md` (round 2, review of f9e9ec5f).
+
+- **Correction.** The entries above say the storage install runs before every other module because `main.tsx`
+  imports it first. Import order alone never promised that. After the merge with main-ipy06f 17ebc0e6 the bundler
+  folded the module into the entry chunk's own body, which runs after all 53 chunks the entry imports (content, the
+  sim, i18n, the UI kit, Pixi and more). None of them touched storage while loading, so nothing leaked, but one
+  load-time read or write in any of them would have reached the live save, in a normal browser as well.
+- **The install gets a chunk of its own, in the preview build only.** A rolldown `codeSplitting` group puts
+  `src/app/ownerPreviewStorage.ts` and its string table (`src/i18n/preview.en.json`) in `ownerPreviewStorage-*.js`,
+  which imports nothing and which the entry imports straight after the rolldown runtime. The live build has no such
+  group and stays byte for byte the same (checked against main-ipy06f 9298a254: 0 of 3,842 files differ, source
+  maps aside).
+- **The order is a checked fact, not a heuristic.** `tools/preview/installFirst.ts` is a preview-only plugin that
+  fails the preview build unless exactly one chunk holds the install, holds nothing else and imports nothing, and the
+  entry's import statements (read in code order and matched against the bundler's own import list) put nothing but
+  runtime chunks (only the bundler's virtual helpers, importing nothing) before it. A failed preview build only
+  leaves the preview out of the deploy. Unit tests cover the folded case, a game chunk first, a busy runtime chunk,
+  an install chunk that imports or holds more, and a statement list that does not match the bundler's.
+- **A browser check of the same.** The verifier's step 10 puts a logging getter in front of `localStorage`,
+  `sessionStorage` and `indexedDB` before any script runs and checks, on four preview URLs, that only the install
+  chunk read them before the install replaced them. Proven both ways with the reviewer's mutation (one load-time
+  `setItem` in `src/i18n/index.ts`): with the group the write lands under `ageborn.preview/` and only the install
+  chunk reads the globals first; without it the i18n chunk reads first and the write reaches the live key.
+- **`namespaceIndexedDb` checks the real rename.** It compared the factory's methods with a fresh `bind`, which is
+  never equal, so a factory whose setters ignore writes passed. It now compares them with the new wrappers.
+- **The Samurai Age switch** (`shogun=1`, new on main-ipy06f) is honoured by the owner preview like the other
+  content switches (`sigSwitch.ts`, `services.ts`, the screens page) and has a link of its own, so the link page now
+  lists 18 links.
+
+## Signatures drop 3 (AI-3): round 5, the split's diver trigger is off (2026-12-26)
+
+`docs/signatures/reports/d3-ai.md` ("Round 5 FIX") and `docs/requests/sig3-ai-split-wave.md` hold the details.
+- **The split wave no longer fires on a diver** (`splitWanted` keeps the Moon Whale and the ready Clock Titan). Narrowed
+  to the diver's reach in round 4, it left dive damage flat but still let GATES-3's `mono_dive` win more often
+  (REVIEW-D3S and the orchestrator's verifier, pooled: the split's own cost 22 against 7 flipped matches, p = 0.008;
+  with the trigger off, no measurable cost). A18.17.18's tier table names the diver; the lead is asked to confirm that
+  it leaves, and it comes back only with a measured gain.
+- **The direction test allows two Bazookas of slack** (`on.bazooka >= off.bazooka - 2` over 8 seeds), so an unrelated
+  content or brain change does not break it; the capped cell still fails it (40 against 46).
+
+### Owner preview, round 3 follow-ups (cloud OWNER-PREVIEW; 2026-12-27)
+
+From `docs/feedback/owner-preview.md` (round 3, review of eaea7a11: PASS, three nits).
+
+- **The run-order guard is loaded only by the preview build, and never compiled into the live build's config.**
+  The reviewer suggested an `await import()` behind `ownerPreview`. Tried and measured: Vite's default config loader
+  bundles the config with rolldown, which follows a literal `import()` too, so a syntax error in
+  `tools/preview/installFirst.ts` still failed the live build. `vite.config.ts` now imports it with a computed
+  specifier (`new URL('./tools/preview/installFirst.ts', import.meta.url)`), which the bundler leaves alone, and Node
+  loads the file natively when the preview builds (type stripping, on by default in Node 22.18 and later; CI uses
+  Node 22). Checked: with a broken guard file the live build still passes, the "configLoader: 'native'" warning is
+  gone, the preview build still fails without the chunk group, and the live build stays byte for byte the same as
+  main-ipy06f dc77e85c (source maps aside). If an old Node ever failed to load the file, only the preview build would
+  fail, and the workflow leaves the preview out.
+- **Verifier step 10 logs reads only until the install has run.** The install renames the IndexedDB factory's
+  methods but keeps the `indexedDB` global, so the probe's getter stayed for the whole page and a later read by a game
+  chunk would have looked like a read before the install. Reads are now logged only until `localStorage` no longer
+  has the probe's getter.
+- Comment and line-length nits: `boot.ts` says "dev and owner preview builds only" for `previewOptions`, and the long
+  `listView` line in `ownerPreviewStorage.ts` and the preview build options in `vite.config.ts` are wrapped.
+
+## Item 15 phase 4a-4b: the Samurai Age's exploit proxies and the bait check harness (MERGE15; WP12 tools; 2026-12-26)
+
+- **Three proxies, roles from fields** (4.10 G5): `mono_draw` (the mono pattern with `draw` troops), `draw_hold` (the
+  Cover troop in front, the First Cut troop in the sixth slot, the Anti-heavy slot kept, held at 800 like `flag_ball`)
+  and `spot_ball` (a Ranged marker, the Long range Rare and the siege range Epic, held at 800). In ages without the
+  cards each plays its baseline-shaped plan. They join only an `exploits --shogun` run (`SHOGUN_PROXIES`), which also
+  adds `short.bronze` and `short.medieval`: plain Short War never reaches the age. Their rows are G5.
+- **Gates:** `mono_draw` the mono row (≤ 35%); `draw_hold` ≤ 45% and within + 2 points of `flag_ball`; `spot_ball`
+  ≤ 45% and within + 2 points of `longrange_ball`, both controls riding along. 4.10 says "in the turtle band" for the
+  two held balls; read as the held balls are since PLAN 10.1 decision 4, a ceiling with no floor.
+- **`draw.off`** joins the kind-off variants (`draw.off`, `draw.off.<card>`): the `draw` ability removed, nothing else.
+  It is the bait check's control arm.
+- **The bait check** (`tools/signatures/firstCut.ts`): four Foot Samurai hold at 450; a Pike Pair, then a Stirrup Spear
+  two seconds later (the bait arm), against the same two in the other order (the plain arm), 200 gold each, the same
+  as the samurai; the same pair on `draw.off`. Gate: (bait − plain with the cut) − (bait − plain without it) ≥ 15
+  points. Cards are read from fields (the First Cut troop, the starter Heavy, the cheapest Common melee Infantry squad
+  with a cost, so never the camp's free levy). The lane runner gained `LaneGroup.delayMs` (a side is not wiped while
+  a group is still to come) and counts cuts, caught cuts and sheathes; set-ups without a delay play as before.
+- **The First Cut does not fire yet.** The sim builds the kind inert (item 15 9.1 step 2: `UnitState.draw` is set at
+  spawn and nothing reads it), so the bait check reports "cannot judge" (`pass: null`) and the exploit rows measure
+  the age with the Foot Samurai as a plain troop: `draw.off` gives the same numbers to the match. The sim's First Cut
+  is item 15's WP2 line (3-4 agent-days, with its goldens and `SIM_VERSION`), not built on this branch.
+- **First measurement** (100 matches a row against tier VII, `--signatures 2 --shogun`): `mono_draw` 1-4% (passes);
+  `draw_hold` 49.5 / 60.0 / 32.0% in `short.bronze` / `short.medieval` / `standard` (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 62 / 67 / 47% (fails ≤ 45%, passes its control row). The controls are high
+  themselves on this content: `flag_ball` 40 / 53.5 / 24% and `longrange_ball` 86 / 83 / 65%, against 33.5 / 28 / 11%
+  and 72 / 71 / 39% on the same drop merged without the age (formats of the same name, but not the same ages).
+  `marks.off` moves no row past its noise, so the Whistle Archer's marks are not the cause. Held balls gain in the
+  age's windows across the board; this is 4e's tuning input, read with the real First Cut in the sim.
+
+## Item 15 phase 4f: the AI's First Cut, book and estimates (MERGE15; WP3; 2026-12-26)
+
+- **The book reads the cut from the ability** (4.8): `SigCard.draw` from the `draw` ability, never an id, and
+  `CardBook.drawActive` when any card has it. A card with the cut alone is a signature card (its `sig` is no longer
+  null); every rule reads named fields, so nothing else keys on that. No content without the age has a Draw card.
+- **The view carries the sim's public `ready`** (`SeenUnit.ready`, from `Observation.units[].ready`), and the counter
+  sample flags a ready Draw troop (`CounterSample.ready`: the flag and the card's `draw` fact both).
+- **A ready Draw troop weighs ×1.5** (`READY_DRAW_WEIGHT_BP`) when the bot scores a big hitter: a melee Heavy, a
+  charger (Momentum), a leaper (a diver), an Epic or a Legendary; other cards score as before, and army totals keep card
+  values (4.8). All tiers, like the charging ×2 it copies.
+- **Not built yet:** the bait before the hit (tier V and up) and the Hold while two or more chargers or leapers are
+  scouted (tier VII and up). Both act on `ready`, which the sim does not report while the kind is inert; they come
+  with or after SIM-C3's cut, where matches can measure them (the `strength` rows with and without the hints).
+
+## Item 15 phase 4a-4b, corrected (push 19 FIX; MERGE15; WP12 tools; 2026-12-26)
+
+This replaces three statements of "Item 15 phase 4a-4b" above; the rest of that entry stands.
+
+- **The proxies change only the Samurai Age.** `draw_hold` changes only ages with a First Cut troop and `spot_ball`
+  only ages with a spotter (a Ranged marker that is not the Long range card); every other age plays the baseline plan
+  unchanged. Push 19 claimed this but swapped the Cover troop (`draw_hold`) and added the Long range and siege range
+  cards (`spot_ball`) in every age, so a G5 row over a mixed format read other ages' builds too. A test now checks all
+  three proxies over every age of the content.
+- **The bait check's set-up.** The four Foot Samurai charge (no flag held) and meet the attackers, so in the bait arm
+  they fight the Pike Pair first. Held at 450 with range 18, they stood under the range-70 pikes and never swung at
+  them: the 50-gold pair beat the whole hold untouched, and the check judged the hold's weakness against reach, not
+  the First Cut's counterplay. The gap is 4.10's `cut_bait` 1.5 s (`BAIT_GAP_MS`, which 4c's `cut_bait` takes too), not
+  2 s. A sanity test holds that the Pike Pair alone loses to the four samurai. Unheld and inert, the order already
+  matters: the bait arm scores 72.8% against the plain arm's 51.9% (12 seeds), a 21-point gain the `draw.off` pair
+  shows equally, so the gate's difference is 0 until the cut fires.
+- **The verdict** is a pure function of the two pairs of arms (`baitVerdict`), in integer bp (≥ 1500). It reads `inert`
+  when no cut fires with the cut on, and `invalid` when a cut fires in the `draw.off` arms. `exploits --shogun` prints
+  the check as an info row beside the G5 rows.
+- **Delayed groups** (`LaneGroup.delayMs`) spawn at their own `p` when the delay ends, wherever the fight has moved; a
+  group still to come when the run ends counts with its full HP, fielded and untouched.
+- **The control rows compare whole wars.** `draw_hold`'s weights (`[3, 1, 0, 3, 1, 4, 0]`) and `flag_ball`'s
+  (`[2, 4, 3, 1, 3]`) differ in every age, and so do `spot_ball`'s and `longrange_ball`'s, so "within + 2 of the
+  control" compares two scripts over the whole war, not only the Samurai Age's cards.
+- **Measured again** (100 matches a row vs tier VII, `--signatures 2 --shogun`; `short.bronze` / `short.medieval` /
+  `standard`): `mono_draw` 2.0 / 1.0 / 4.0% (passes); `draw_hold` 51.0 / 60.0 / 29.0% (fails ≤ 45% twice and its
+  control row three times); `spot_ball` 71.0 / 59.0 / 26.0% (fails ≤ 45% twice, passes its control row). The controls
+  are unchanged (`flag_ball` 40.0 / 53.5 / 24.0%, `longrange_ball` 86.0 / 83.0 / 65.0%). With the other ages on the
+  baseline, both held balls drop in `standard` (32 → 29%, 47 → 26%), and `spot_ball` rises in `short.bronze`
+  (62 → 71%): the Samurai Age's spotted ball is stronger than push 19 read, and the age's windows stay 4e's tuning
+  input once the cut fires.
+
+## Item 15 phase 4f, corrected (push 20 FIX; MERGE15; WP3; 2026-12-26)
+
+This replaces the "A ready Draw troop weighs ×1.5" line of "Item 15 phase 4f" above; the rest of that entry stands.
+
+- **A ready Draw troop counts ×1.5 as strong against a big hitter**, read as a discount on the big hitter's counter
+  cell, not as a sample weight: `counterScore` divides a big hitter's cell against a ready Draw troop by 1.5
+  (`drawCell`, `READY_DRAW_WEIGHT_BP` 15,000), and the sample keeps the troop's threat value. f_counter is a weighted
+  mean, so the push 20 weight only pulled a big hitter toward its own cell against the Foot Samurai, which is high for
+  most of them (a Heavy beats Infantry), and raised its score: the opposite of 4.8. Now, with three ready Foot Samurai
+  and a Pike Pair in front, the Stirrup Spear falls from 6,538 to 4,631, the Banner Taker from 6,733 to 4,846, the Gate
+  Mallet from 5,920 to 4,214 and the Lineage Reciter from 6,073 to 4,277, while the Pike Pair, the named answer, stays
+  at 7,195. A test holds the direction.
+- **Big hitters are ground melee troops** (4.8's "Heavy, charger, leaper or Legendary"): a melee Heavy, a charger, a
+  leaper, or a melee Epic or Legendary. Ranged, siege and air troops never step into a samurai's reach, so the Province
+  Breaker, the War Kite and the Mothership do not count (`melee` already leaves out air and support followers).
+
+## Item 15 bait check, the gap (push 21 FIX; MERGE15; WP12 tools; 2026-12-27)
+
+This replaces the gap and the "they fight the Pike Pair first" claim of "Item 15 phase 4a-4b, corrected" above.
+
+- **The bait check spawns the Stirrup Spear 2.5 s after the Pike Pair** (`BAIT_GAP_MS`, which 4c's `cut_bait` takes
+  too), not 4.10's 1.5 s. Unheld, the Pike Pair halts at its reach (70) to poke, and with a 1.5 s spawn gap the faster,
+  wider Heavy walks past it and reaches the samurai first: in 12 of 12 seeds every samurai opened on the Spear, so the
+  bait arm was the plain arm again. From 1.75 s the samurai open on the pikes in every seed (36 of 48 samurai; the
+  other 12 are hit by a pike first and open on the Heavy when it comes), and the same holds to 3 s. 2.5 s sits 0.75 s
+  clear of the threshold; 4.10's "1.5 s ahead" is read as the intent (the pikes meet the samurai first), which a 1.5 s
+  spawn gap does not deliver.
+- **A test pins the order:** the lane runner records each side's first target card and each unit's opening target
+  (`LaneRun.firstTarget`, `openedOn`). In the bait arm the samurai's first swing targets the Pike Pair, and more
+  samurai open on it than on the Heavy, in all 12 seeds at 2.0, 2.5 and 3.0 s; in the plain arm they open on the Spear
+  and none on the pikes.
+- **Inert gain re-measured** (12 seeds): bait arm 64.8% against the plain arm's 43.6%, a 21.2-point gain the `draw.off`
+  pair shows equally, so the gate's difference stays 0 (`inert`) until the cut fires.
+
+## Item 15 bait check and First Cut rule, corrected (push 23 FIX 1, push 22 and 23 nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 bait check, the gap" and "Item 15 phase 4f, corrected" above.
+
+- **Which samurai open on the Heavy.** In the bait arm three of the four samurai open on the Pike Pair and the fourth
+  opens on the Stirrup Spear, in every seed at 2.5 s (72 of 96 and 24 of 96 over seeds 1-24). The 12 of 48 that a
+  pike hits first are among those that open on the pikes; the samurai that opens on the Heavy takes no hit before its
+  swing. So once the cut fires, one ready cut a seed still reaches the Heavy in the bait arm, and the bait takes three
+  of the four cuts off it, not all four. That is still a fair bait (the opening is the pikes'), and the test now pins
+  the split: `openedOn` is `{ pike_pair: 3, stirrup_spear: 1 }` in the bait arm and `{ stirrup_spear: 4 }` in the plain
+  arm, in all 12 seeds at 2.0, 2.5 and 3.0 s.
+- **The threshold is between 1.60 and 1.65 s**, not at 1.75 s (1.75 s was a sampled step). Measured over seeds 1-24:
+  at 1.60 s all 96 samurai open on the Spear, at 1.65 s 72 open on the pikes. 2.5 s sits about 0.85 s clear. Every
+  samurai opens on the pikes only from 3.3 s (at 3.2 s one still opens on the Heavy in 23 of 24 seeds); the gap stays
+  at 2.5 s and does not chase that second threshold.
+- **Big hitters: ranged and air, not siege.** `bigHitter` needs `melee`, which leaves out forts, air, support
+  followers and attacks from `meleeRangeLu`. Melee siege troops count, the `siegeOnly` Wall Miners and Battering Ram
+  among them: a siege troop still swings at a troop that blocks it (`targeting.ts`), so a samurai in its way meets its
+  first swing with the cut. The fort check in `bigHitter` was dead (the book already sets `melee` false for forts) and
+  is gone. Tests now hold the Momentum arm with a synthetic charger that is nothing else, and the direction loop adds
+  the Lineage Reciter (an Epic and nothing else) and the Wall Miners.
+- **`READY_DRAW_WEIGHT_BP` is now `READY_DRAW_CUT_BP`**: it divides the big hitter's cell and is not a sample weight.
+
+## Item 15 phase 4c: the First Cut scenarios (MERGE15; WP12 tools; 2026-12-27)
+
+- **Two G2 counter kinds on the lane runner** (`tools/signatures/scenarios.ts`), chosen from the fields for a threat
+  with the `draw` ability (`drawKind`; no card without the age has it, tested over live, drop 1, drop 2 and the
+  merge): `draw_reach` for a melee counter that outreaches it (the Pike Pair) and `cut_shoot` for a shooter (the
+  Whistle Archer, the Pot Lobber). Each reports the score with the First Cut off (`draw.off`) on the same seeds and
+  fires when a cut starts. They play only where the matrix does not pass, like every G2 scenario.
+- **`draw_reach` starts 300 lu apart** (p 850 a side), the counter duel's distance. The squads string out on a long
+  walk: from p 440 (1,120 lu apart) the Pike Pair scored about 52% against the Foot Samurai, from 300 lu about 80%,
+  the matrix's 80.7% (10 seeds, inert cut).
+- **`cut_shoot` screens with a troop without the cut.** The `front` kind screens with the age's first Infantry Common,
+  which here is the Foot Samurai itself, so the counter's side would cut too. `cut_shoot` takes the first Infantry
+  Common without the cut (the Pike Pair). Then only the threat's side has First Cut troops, and the cut only
+  strengthens them, so **a counter that loses while no cut fires loses with it too: G2 fails that row** (`lostWhileInert`)
+  instead of drop 2's "not fired, not judged". A win waits for the cut. Today: Whistle Archer 33.0% and Pot Lobber
+  44.2% against the Foot Samurai (5 seeds), both failing; the Pike Pair passes on the matrix. The Samurai Age's G2:
+  50 rows pass, 8 fail.
+- **Two tell scenarios, reported** (`tools/signatures/firstCut.ts`, info rows beside the bait check in a `--shogun`
+  exploits run): `cut_charge`, Foot Samurai held at the flag against the Stirrup Spear at full run-up, equal gold
+  (15 against 5), 20 seeds, bar ≥ 95% of the charge swings spoiled by a cut while the Heavy still wins; and
+  `cut_brace`, the Naginata Sweeper against the Stirrup Spear behind two ready samurai each, equal gold (5 against 2
+  Heavies and 4 samurai, 500 gold a side), no bar of its own (G8's Anti-heavy lane gate is where it must hold). Both
+  read `inert` while no cut fires and `invalid` if one fires with `draw.off`. The bait check is 4.10's `cut_bait`.
+- **The lane runner counts spoiled charge swings** (`LaneRun.chargeSpoiled`): a charge swing whose windup a spoiling
+  knock (`knockback { spoiled }`, which a First Cut and a Shove's stagger both report) cancels before it lands. Tested
+  with a Shove on every swing (5 of 5 spoiled) and on every third (0).
+- **Findings for 4e (inert cut):** the Stirrup Spear loses to the held samurai at equal gold (40.5%, 60 charge
+  swings, none spoiled), where 4.10 wants the Heavy to win even with its charge spoiled; the cut will widen that. The
+  Naginata Sweeper scores 81.0% in `cut_brace`.
+- **Not built yet:** 4d's golden on a fixture copy (it plays cuts, so it needs the sim's First Cut, SIM-C3) and the
+  `strength` rows with and without the First Cut hints (the AI's bait and Hold rules act on `units[].ready`, which the
+  sim does not fill yet).
+
+## Item 15 bait check, two small corrections (push 24 nits; MERGE15; 2026-12-27)
+
+- In "Item 15 bait check and First Cut rule, corrected", "the 12 of 48 that a pike hits first" counts hits by the
+  time of the samurai's first swing landing. By the start of the swing it is 11 of 48 over seeds 1-12 (20 of 96 over
+  1-24). Either way they open on the pikes, and the samurai that opens on the Heavy is untouched.
+- The first-target test pins the 3:1 split at `BAIT_GAP_MS` only. At ± 0.5 s it checks that the first swing is at the
+  pikes and more samurai open on them: every samurai opens on the pikes from about 3.3 s, too near 3.0 s to pin the
+  split there.
+
+## Item 15 phase 4c, corrected (push 25 FIX 1-3 and nits; MERGE15; 2026-12-27)
+
+This corrects "Item 15 phase 4c: the First Cut scenarios" above.
+
+- **`cut_brace` now lets the samurai fight.** Held at the flag with range 18 under the Naginata Sweepers' 30, half the
+  samurai never swung (40 of 80 over 20 seeds), so the 81.0% measured the hold's weakness against reach. The Brace
+  troops now hold at the flag (450) and the Heavy side charges in from p 300, samurai in front, the Heavies 30 lu
+  behind. Every samurai swings and opens on a Naginata Sweeper (tested). Re-measured, 20 seeds, inert cut: the
+  Naginata Sweeper scores **67.9%**, with and without the cut. The 81.0% in the entry above is withdrawn.
+- **One shared engagement pin for every scripted scenario.** This was the third set-up that held the samurai where they
+  could not fight (push 19, push 21, push 25). The lane runner records each unit's first target by attacker card
+  (`LaneRun.openedBy`) and the units fielded (`LaneRun.fielded`); `engagement` reads a side's troop off a run and the pure
+  `engages` checks it against a scenario's pin (a share that attacks, a share of those on the target, in bp). Every
+  First Cut scenario's test pins it through `tools/test/engage.ts`: the bait arm (every samurai swings, most on the Pike
+  Pair) and the plain arm (all on the Heavy), `cut_charge` (all on a Heavy), `cut_brace` (all on a Brace troop),
+  `draw_reach` (all on the pikes) and `cut_shoot` (at least 75% swing and at least 40% of them on the archers; 12 or 13
+  of 15 swing and 7 or 8 open on an archer in the inert trace).
+- **`cut_bait` keeps its own bar.** 4.10 G2's `cut_bait` ("the charger's side ≥ 60") and the scripted bait check (the
+  gain with the cut minus the gain without ≥ 15 points) read the same arms but are two rows. `baitVerdict` now also
+  judges `cut_bait` on the bait arm with the cut (`cutBaitMet`, ≥ 6,000 bp; `inert` and `invalid` as for the gain), and
+  the info row prints it. Today: 64.8%, inert.
+- **Every bar is a pure function, tested at its threshold.** `cutChargeMet` (every charge swing spoiled in ≥ 95% of the
+  runs, and the Heavy above 50%; 19 of 20 runs pass, 18 fail; 5,001 bp passes, 5,000 fails), `cutBaitMet` (6,000 and
+  5,999), `engages`, `tellVerdict` (a cut with the kind off is `invalid` even with none on) and the G2 row verdict
+  (`scenarioRowVerdict`, the general branch of `g2Rows`). The set-ups' holds, charge flags and screens are pinned.
+- **`cut_charge` is judged per run**, as 4.10 reads ("spoiled in ≥ 95% of runs"): a run counts when every one of its
+  charge swings was spoiled. Per swing, three unspoiled swings in three runs would still pass. The per-swing share is
+  still reported. With five Spears, the first three make the charge swings and the two behind swing plainly later.
+- **Integers.** `counterScore` truncates the mean to whole bp (the G2 kinds compared a float with 6,000; truncation
+  cannot move a verdict across the bar). `braceCounts` rounds half up in integers.
+- **`draw_reach`'s docstring** no longer says the reach strikes before the cut: in the inert trace 13 or 14 of 14
+  samurai start their first swing untouched, so most will cut once the cut fires.
+
+## Item 15 phase 4c, push 26's FIX 1 and nits (MERGE15; 2026-12-27)
+
+- **`cut_charge`'s judgement is one pure function over its runs.** `judgeCutCharge(on, off)` takes the runs with the cut
+  and with `draw.off` and returns every count, score and the verdict; `spoiledRunsOf` reads which runs count (every
+  charge swing spoiled; a run with no charge swing does not count) and over how many (runs, not swings). `cutCharge`
+  only plays the runs and calls it, and a test pins that its result equals `judgeCutCharge` over its own runs. Synthetic
+  runs test the judgement while the sim builds the cut inert: 19 full runs and one at 2 of 3 pass, 18 and 2 fail, and
+  17 and 3 (95% per swing, 85% per run) fail.
+- **The bait info row's text is a pure function**, `baitRowValue`, tested on a synthetic result whose gain verdict
+  (`fail`) and `cut_bait` verdict (`pass`) differ, so the row cannot print one for the other.
+- **Shares print truncated to one decimal** (`bpPctText`), in the bait row and the two tell rows, so a value under a bar
+  never prints as the bar (5,999 bp is 59.9%). The printed readings move by a tenth where they had rounded up:
+  `cut_bait` 64.7% (6,476 bp), the Heavy in `cut_charge` 40.4%, the Naginata Sweeper in `cut_brace` 67.8% (6,788 bp).
+  The bp values are unchanged.
+- **The scope of the truncation claim.** `counterScore` truncation reaches every lane kind (`front`, `overrun` and the
+  rest), not only the First Cut kinds. For a single value against an integer bar (`>= 6000`) it cannot move a verdict.
+  For the take rows (`kindTake`: Overrun's ≤ 2 points, Focus), which compare the difference of two truncated means, the
+  difference can move by 1 bp at the bar. No verdict moves today (the Samurai Age's G2 is 50 pass and 8 fail, and the
+  default exploit run is identical).
+- **`cut_shoot` over 20 seeds:** 12 or 13 of 15 samurai swing and 6 to 8 open on an archer (seeds 16 and 18: 6 of 12).
+  The pin's 40% holds with room; the lowest share is 50%.
+- **`cut_brace`'s Heavies:** 20 of 40 Stirrup Spears swing, all at a sweeper; the other 20 die to the sweepers without a
+  swing, and none makes a charge swing. That is the Brace Anti-heavy's reach and sweep against a Heavy walking in, not
+  a hold; the docstring says so.
+- **The shared pin is guarded:** a test plays push 25's `cut_brace` hold and checks that `engages` fails it.
+- **Not taken:** a `g2Rows` row on the Samurai Age to pin its call to `scenarioRowVerdict` (review nit 4, optional;
+  8 to 13 s a run). The control arms with the cut (`draw.off` dropped) stay invisible while the cut is inert (nit 8).
+
+## R5 release review fixes (R5-FIX; 2026-12-26)
+
+R1/R8, R2-R7, R10-R14 and R16 of the R5 review; details in each commit's message. R15 (the overlap gate never sees
+the battle flow) and R17 (drop 3's view code in the eager bundle) are left to other work.
+
+- **Splash rules that hide or show a part of the lockup name `#splash`**, so they outrank `#splash svg`; the turn
+  glyph and its line show only in the upright query, and overlap.spec checks the sideways splash at 844x390 and
+  1280x720 with and without reduced motion.
+- **One New label everywhere** (docs/requests/fix55-ui-new-markers.md applied): paper `--ui-new`, ink text, the ink
+  rim, sentence case, on card tiles, Customize and General tiles, the tab dot and Home's "Unlocked". The Capsule
+  show's stamps stay in capitals.
+- **A switch's off track is a mid slate fill (#66708a) inside the ink rim**, about 3.4:1 on the panels (WCAG 1.4.11):
+  a fill, not an edge, so the frame stays the one ink rim.
+- **A narrow key-stat tile keeps its icon beside the label** (content box up to 134 px: the 844x390 phones), so the
+  figure has the whole width and is never cut; only the 667 px phones' tiles (about 86 px) drop the icon. The
+  container query reads the content box, so its thresholds are content widths.
+- **The odds sheet says the retired tiers in one note**, the names joined by the locale's list format through the
+  one `campaign.odds.bagRetired` string ("Jade and Platinum slots ... open as Silver and Aeon").
+- **The upright cover's line is an alert written each time the screen turns upright** (src/app/coverLine.ts), 180 ms
+  after the cover shows and emptied while sideways, so readers that skip a hidden-to-shown flip still announce it; it
+  follows `i18n.onChange`.
+- **The plate's deck switch measures in the names layout without painting it** (`deckNamesCut`), on names, lit deck,
+  variant and plate size (ResizeObserver) and once the faces are ready.
+- **A tray card's number key sits under its cost**, and **the Council's narrow layout starts under 760 px of safe
+  width** (was 740), so 844x390 with a notch (750 px) keeps the close button inside the safe area.
+- **The VS trophies rows wear the epithet's ink outline** (F7's treatment), through a `vs__row--stat` class, so the
+  AI foe's chips row keeps its plates as they are.
+- **The rims gate also catches the padding-box/border-box gradient rim** under a see-through border (shorthand or
+  `background-clip` list, the border colour read in the rule or its base rule).
+- **Whole-match tests carry their own budgets** (the upright battle e2e 300 s with 240 s to start; three sim tests
+  120 s), as release review D2 set for the others; no golden file moved.
+
+### Round 2 (the R5-FIX review's FIX item and nits)
+
+- **The rims gate works out each background layer's clip as the browser does**: the layer's own box keyword in the
+  `background` shorthand (the second of two), else the matching entry of a later `background-clip` (or
+  `-webkit-background-clip`; one before the shorthand is reset by it), else border-box. It refuses a gradient layer
+  clipped to the border box under a drawn layer clipped to the padding or content box, or a gradient clipped to
+  `border-area`, under a see-through border; a state rule is read over its plain base rule (paint, clip and border may
+  sit in either). Rings cut by a mask (fort.css's scaffold progress ring) are outside this gate.
+- **A tray card's number key is a narrow cap on the card's left edge under the cost pill**, half in the gap to the next
+  card, at every size. It sits beside the card button in the slot (outside the card's clipped box), is aria-hidden (the
+  card's label names the card) and carries `data-badge`, so the overlap collector reads it as a corner badge (F3).
+  Hanging it under the card was tried and dropped: a tray leaves 4-9 px below its cards, and the cap ran 2-3 px off the
+  screen at 932x430 and 1280x720.
+- **darkMode.spec holds the online VS** (its 2.6 s start timer never fires in that page) and checks the VS is still up
+  when it is shot, so both runs compare the VS and not the Result.
+- **The deck switch's re-measure is tested in the component** (the lit deck changing, and the plate's ResizeObserver),
+  with the fake DOM given a layout; the dead `column-gap` rule in keyStats.css's container query is gone (a container
+  query never styles the container itself).
+
+### Round 3 (the R5-FIX review's F1 and nits)
+
+- **The tray's one-letter keys share one narrow cap** (the cards' 1-7, Council's G, Evolve's E): 19 px square, 15 px on
+  phones, still 11 px type (the round-2 card cap was 10 px, under the HUD's floor). G and E sit on their buttons'
+  shoulders, 2 px inside the box, instead of hanging 6-8 px past it: card 1's key reaches into the tray's gap after the
+  cluster, and the 27 px E hung over it there ("E1": 4-5 px wide at 844x390 with and without a notch, 667x375 and
+  740x360, and 4 px at 1024x600, which the review did not measure). The cards' keys stay where round 2 put them, so card
+  1 matches its row and keeps its clearance from the wait pill; the caps now keep 3 px or more apart at every size.
+  Rejected: moving only card 1's key inside its card (it then sat on the wait pill at 844x390) and widening the tray's
+  gap (a pixel off every card, at the name box's floor on a notched iPhone). hud.spec checks every visible key cap in
+  the tightest tray at eight sizes and a notch: no two touch, each inside the screen.
+- **The rims gate judges a state rule against its base rule in any sheet** (the sheets share one document), with the
+  rules looked up by class so the whole run stays linear.
+- **The screens page's `&hold=1` keeps the preview's battle from beginning**, so a VS stays up; darkMode.spec uses it
+  instead of stopping every 2.6 s timer in the page.
+- **Every New label has the kit tag's corner** (`--ui-r-tag`, 6 px): card tiles, Customize and General tiles (they
+  were pills) and Home's "Unlocked".
+
+### Round 4 (the R5-FIX review's K1 and nits)
+
+- **On narrow rows a card's key hangs under the card's bottom-left corner** (the cards' container 400 px or narrower,
+  cards under about 53 px: seven cards on phones up to 852 px wide and in a 1024x600 window, four on phones up to 740 px
+  wide). Round 3's entry missed that on these rows the key on the card's left edge sat on its own card's wait pill:
+  5-8 px with four cards at 667x375, up to 12 px with seven, where the cap hid the first digit ("14s" read "4s"), 1-4 px
+  at 1024x600 and 1-2 px at 844x390 with seven. The key stays half in the gap before the card: just under it where the
+  tray's margin under the cards holds the cap (12-35 px on these rows), else as low as the tray allows, 1 px above its
+  foot, which at 844x390 and 852x393 with seven cards puts the cap's top 3-4 px up the card's foot, on its border and
+  under the name's line. Wider rows keep the round-2 spot beside the pill (1.5-3.5 px from a two-digit wait on phones
+  and at 1024x600, 14 px or more at 1280x720): their margin can be 6 px, which is why round 2 dropped "under the card"
+  everywhere. Rejected: pushing the pill aside while keys show (a 29-48 px card has no room beside a 30 px pill) and
+  drawing the pill over the cap (the two would still merge). hud.spec checks every key cap against every visible wait
+  pill as well as every other cap, with a card queued and the gold spent on card 1 at each size so a two-digit wait
+  shows: the tightest tray at eight sizes and a notch, and a four-card tray at 667x375, 740x360, 800x360 and 844x390.
+  On round 3's CSS both tests fail at 667x375 (-11.7 px and -8 px).
+- **Council's G sits on the button's outer (top-left) shoulder**, the mirror of Evolve's E, so the green "upgrade
+  ready" dot keeps the top-right shoulder to itself (there the G covered 8-12 px of its 18).
+- **Customize and General's New labels take the kit tag's ring, weight and size** (theme.css `.ui-tag--new`: a 1.5 px
+  inset ink ring, weight 800, `--ui-fs-tag` on `--ui-lh-tag`), as card tiles and Home's "Unlocked" do; they had a 2 px
+  border, weight 900 and 11 px type.
+
+### Round 5 (the R5-FIX review's K1b and nits)
+
+- **At desktop heights a card's key also hangs under cards narrower than 56 px** (a HUD 500 px tall or more, the cards'
+  container 440 px or narrower: seven cards in windows up to about 1110 px wide, four up to about 1000 px). Round 4's
+  400 px threshold was sized for the phone's 15 px cap and 4-5 px gap; with desktop's 19 px cap and 8 px gap it meant
+  50 px cards, so from 50.6 to 55 px the cap on the card's edge touched or covered a two-digit wait ("310s" at
+  1076x720) and the first letters of the name. The phone threshold is unchanged. The 128 px tray leaves 27 px or more
+  under cards that narrow, so the cap hangs 1 px under the card, clear of the name. Written as a nested container
+  query (`@container hud (min-height: 500px)` around `@container hudcards (max-width: 440px)`), the hung top shared by
+  both thresholds through `--hud-card-key-hung`; the build keeps the nesting.
+- **On narrow cards the wait pill is 4 px a side, not 6** (the cards' container 455 px or narrower, where the cost pill
+  already drops to 3 px): "88s" is 26 px wide, not 30. The rows just past each threshold keep the key on the card's
+  edge, and there the cap kept only 1-2 px from a two-digit wait on phones (seven cards at 868-899 px wide, four at
+  800-812 and 824-836), where "3 18s" nearly read "318s". They now keep 2.8 px or more, desktop rows 3 px or more.
+  Rejected: a higher phone threshold (the hung cap then rises into the name's letters on 54-56 px cards, whose margin
+  is 9-10 px under a 15 px cap) and moving the edge cap left (it would sit on the neighbouring card's border).
+- **hud.spec's key tests** now fail a cap within 2 px of a wait (was 1 px) and add 880x390 and 1080x720 to the tightest
+  tray and 980x600 to the four-card tray. On round 4's CSS they fail at 880x390 (1.6 px) and 800x360 (1.5 px); with
+  only the new desktop sizes, at 1080x720 (-0.3 px) and 980x600 (0.1 px).
+- **Customize and General's New labels match the card tile's label to the pixel**: 16 px tall, 5 px a side and the
+  same soft drop shadow, besides the ring, weight and type size round 4 gave them (they were 14 px tall on phones with
+  6 px sides). Round 4's entry wrongly said card tiles use `--ui-lh-tag`; theirs is a fixed 16 px.
+- **Left for another round:** desktop-height windows narrower than about 860 px squeeze the tray's cards to 9-19 px
+  (800x600), where caps, waits and costs overlap with or without keys; the review lists it as pre-existing.
+
+## R5 delta review fixes (R5-FINAL; 2026-12-27)
+
+The delta release review of candidate 5066ff8d found two majors (Council's G on the underdog sale tag; a manual Pages
+run deploying the candidate live) and some minors.
+
+- **Council's G sits on the button's outer rim, 3 px above the label** (`bottom: 18px; left: -4px`, half across the
+  ring like a card's number on its card's edge). Round 4's top-left shoulder put it inside the underdog sale tag, which
+  shows there at desktop heights whenever the player is behind: "−20%" read "−G%". Now it keeps 8 px from the sale tag,
+  3 px from the label or the research time (same line) at every size, and stays clear of the green dot. On a notched
+  iPhone it starts 56-58 px below the tray's top edge, past the sensor housing (`--hud-notch`: the housing ends at
+  most 40 px below that edge); the button itself has always sat inside the 47 px inset band, which the notch rule allows
+  below the housing. Rejected: the top right (the dot), the top centre (the gold counter's foot), the right side
+  (between the dot and the label there are 12-14 px for a 15 px cap), moving the G only while the tag shows (the key
+  would jump between states) and moving the tag (no room above the button).
+- **hud.spec checks every key cap against every visible `[data-tag]`**, not only the cards' waits, 2 px or more apart:
+  the sale tag, the research time, the rim labels, the stance label and the Fort button's tags. The cards' names stay
+  out: a name's box is the card's whole text block down to its border, and K1/K1b put the key on that border below the
+  letters by design (those keys come within 0.9-1.9 px of the name's line boxes at 844x390, and the captures show them
+  below the letters). A new test makes us the underdog (our base 40 points below the foe's, A18.5.1's rule is 20) and checks
+  1280x720 and 1024x600. On the candidate's CSS the three key tests fail: the G inside the sale tag (-20.9 px at
+  1280x720), the Fort's D on its pop badge, card 1's hung key 1.8 px from Evolve's label.
+- **The widened check found two older contacts, both fixed.** The Fort button's D sat on the pop badge's number at
+  every phone size (667x375 to 932x430): it now takes the tray's narrow one-letter cap and on phones hangs just under
+  the button, 3 px from the pop (desktop keeps it on the plinth, 10 px from the pop). Card 1's hung key (narrow rows)
+  sat half in the gap before the card, which is the tray's gap after the cluster, 1.8 px from Evolve's label at 667x375
+  with four cards: card 1's hung key now sits at the card's own left edge.
+- **A manual Pages run builds the live game from main only.** The live checkout takes `refs/heads/main` on a
+  `workflow_dispatch`, whichever branch "Use workflow from" names (an empty ref elsewhere keeps checkout's default, the
+  pushed commit); the preview still builds from `PREVIEW_REF`. The owner's Danish steps say to leave "Use workflow
+  from" on main (a branch with an older pages.yml would still build itself). Rejected: skipping a dispatch that is not
+  on main (it would also skip the preview refresh the owner asked for).
+- **The live game deploys alone when the deploy with the preview fails.** The build uploads the live site as
+  `live-site` before the preview joins `dist/`, then the site with the preview as `github-pages` only when the preview
+  made it in (that upload may fail without failing the job). The deploy job publishes whichever the build reports; a
+  new `deploy-live` job publishes `live-site` when a deploy with the preview failed (not when the run was cancelled).
+  The run still ends red, and the preview is missing until a run succeeds; if the fallback fails too, Pages keeps
+  serving the last site. deploy-pages caps its timeout at 10 minutes (it cut our 30 to 10 with a warning, and cancels
+  the deployment when it runs out), so both deploy jobs now say 600000. Rejected: building the preview in a parallel
+  job (the deploy still waits for both, and a combined deploy can still fail on size). Paths: push to main or
+  claude/** (live from the pushed commit, preview from PREVIEW_REF), dispatch on main or another branch (live from
+  main), preview failing or over budget (live alone, no fallback needed), combined deploy failing (fallback).
+- **Minors.** The sigSwitch and services comments now say the live build emits an inert `drops` chunk that the live
+  game never loads (in the live build only the signature effects dev page and the sandbox's pages, through
+  `@/content/mint`, import it). chipStrip.test reads the `.dex-chips` mask stops from
+  collection.css (through `node:fs`: vitest empties CSS imports, even `?raw`).
+- **Not done: a Cache API namespace for the owner preview** (optional). The strip worker opens Cache Storage in its own
+  scope, which the preview's main-thread install cannot wrap; wrapping only the main thread would split the preview's
+  strips between two caches. A correct fix names the cache at build time in the visuals package (main thread and worker),
+  live code at release time, for a speed-only cost on the owner's device that "Owner preview" already accepts.
+- **Left as the review left them:** the Profile stat label wrap (minor); the tab badge clip and the album filter offset
+  (pre-existing); the motion minors (fling lift, baked dust beads, the Bulldozer's parked look, the Friar's last frame
+  3 lu high), which go to the motion builders; the album memory growth (under investigation elsewhere); the unreleased
+  Samurai tables in the inert drops chunk.
+
+## Item 15 phase 4e: the first tuning pass, the copy pass and SIM-C3 (MERGE15; 2026-12-27)
+
+Behind `SHOGUN_LIVE`; the live, drop-1, drop-2 and merged content hashes do not move. Measured on
+`contentFor({ signatures: 2, merge15: true, shogun: true })` with the cut inert (SIM-C3 has not started). Rows were
+picked where the cut can only make things worse for the counter side, or does not act at all.
+
+- **Push 27's optional nits.** The bait, `cut_charge` and `cut_brace` info rows are each one pure text function
+  (`baitRowValue`, `cutChargeRowValue`, `cutBraceRowValue`), and each info-row test asserts that the row equals the
+  function's text over the scenario's own result. The bait row's points are truncated like the shares, so 1,496-1,499
+  bp print +14.9, not the 15-point bar. A comment explains that the synthetic pass at 5,999 bp is an impossible pair.
+  Not pinnable while the cut is inert: M16h (`cutCharge` overriding `judgeCutCharge`'s verdict with a per-swing
+  reading), since both read `inert`.
+- **G8, the age's lane gate, was the largest failure.** In `w1.shogun` (40 matches), mono Heavy won 70% against
+  tier VII (bar ≤ 35%) and mono Anti-heavy won 0% against mono Heavy (bar ≥ 70%); every other age passes both rows.
+  Two causes, found by tracing matches and patching one number at a time:
+  - **Tall Grass.** The three ready Foot Samurai land 150 lu behind the enemy front. Against the Teppo Gunner, a
+    light shooter that deals half damage to light troops, they kill the line from behind. With one samurai, mono Heavy
+    against tier VII falls from 70% to 15%, and a Naginata Sweeper version of the lane wins 40 of 40.
+  - **The Teppo Gunner.** Even with one samurai, the 180 HP, 40 per 2.6 s Teppo still won 0 of 40. Its damage to
+    armored per second was 0.05 of the Stirrup Spear's HP; the other ranged Anti-heavies have about 0.116 (Harpoon
+    Gunner, Bazooka Trooper).
+  - **The numbers kept.** Tall Grass drops **two** Foot Samurai. The Teppo Gunner gets **280 HP and 55 per 2.0 s, at
+    range 200** (was 180 HP, 40 per 2.6 s, range 230). The 2.0 s interval is the Wall Gunner's, the template 1.2 names.
+    The range is the Bazooka Trooper's (200) and the Harpoon Gunner's (210), so the bows (235) outrange the matchlock.
+    That keeps the Whistle Archer's named-counter cell above 60: at range 230 a version strong enough for the lane
+    gate dropped it to 38-49%. Both numbers sit on breakpoints: 55 deals 27 to light troops, so nine shots fell a
+    Foot Samurai, not ten; 280 HP takes eleven of its hits, not ten. The lane gate showed how much a breakpoint matters:
+    52 damage and 270 HP won 30%, and 55 and 280 won 92.5%.
+  - **Measured on the regenerated matrix, 80 matches:** mono Heavy 27.5% and 28.1% against tier VII (the two rows) and mono
+    Anti-heavy 92.5% against mono Heavy. Static G8 holds: the Stirrup Spear scores 80.0% against the Foot Samurai and
+    the Gate Mallet 71.6%. These are upper bounds until the cut fires.
+  - **What it costs.** The Teppo is now above its template: Harpoon Gunner-class HP and about the Grenadier's damage
+    per second, a whole age earlier. It beats the age's armored melee 83-91% at equal gold, about the Pikeman's 85.8%
+    against the Destrier Knight. G4 gains two pairs above 0.92: the Stirrup Spear and the Banner Taker (0.936), and
+    the Lineage Reciter and the Banner Taker (0.921). A lower legendary multiplier on the Teppo removes only the second
+    pair. Left for the second pass with the G7 power rows, where Tall Grass at two still has to be measured against its
+    slot.
+- **G2: 52 of 58 rows pass** (50 before). The Castle Lord's and the Banner Taker's Teppo rows now pass. Of the six
+  rows that still fail, four cannot be fixed by tuning numbers:
+  - **`cut_shoot` (the Whistle Archer 32.4%, the Pot Lobber 44.0%).** Wide changes move them by 3-5 points (Foot
+    Samurai HP 240 → 210, damage 27 → 25, the archer's damage +13% or interval 1.4 s, the Lobber's damage +24%). No
+    age has a ranged Common that beats its own Infantry Common behind a screen (the one `front` pass of this kind is
+    Gunpowder's Coehorn Crew, a long-range Rare). The cut only strengthens the samurai. So the named counters, or the
+    scenario, need a design ruling, not numbers.
+  - **The Pike Pair against both Heavies (28.0% and 28.7% in the matrix).** The age's reach Common hits first with six
+    bodies at equal gold. HP 140 → 110 or damage 17 → 15 moves the cells at most 16 points, and a larger cut breaks
+    the Pike Pair's own job against the Foot Samurai. This is a design point about the Reach family on a Common, not a
+    number.
+  - **Left as they were:** the Rice Steward against the Pot Lobber (31.7%; the Lobber at 40 damage reaches 86.5% but
+    leaves the Whistle Archer at 60.4% against it, so a second-pass candidate) and the Castle Lord against the Gate
+    Mallet (34.1%, Overrun's plain matchup, PLAN-2 8.1 item 11).
+- **`cut_charge`'s "the Heavy still wins at equal gold" cannot hold in any age.** Five Heavies at full run-up into
+  fifteen held Infantry at the flag: the Stirrup Spear scores 40.4%, the Destrier Knight 21.3% (Footmen), the
+  Cuirassier 25.6% (Corsairs), the Gate Mallet 33.1%. A held blob of Infantry beats a charge at equal gold everywhere,
+  and the Spear already does best. Raising the Spear to win it would undo G8. The bar needs a ruling, for example "the
+  Heavy's share with the cut within N points of its share without", or a set-up in a line. Until then it reads `inert`.
+- **The copy pass (5.2, 5.5).**
+  - **Commander given names:** **Zenbei** (in place of Gonbei) and **Masa** (in place of Tome). Ume, Kame and Haru
+    stay. Masa is on Issendai's Azuchi-Momoyama women's list (1568-1600), as are Kame and Haru. That list spells the
+    plum name Mume; Ume is on the early-Edo list, so it stays under 5.5's rule. Issendai has no men's list for the
+    period. Zenbei is common in its 1820s Edo merchant data (26 entries), and the -bei form is attested in the period
+    (Nakamura Chōbei, 1582). Rokubei and Kyuemon were the next choices. Ichibei was rejected as a Bleach character.
+    The longest name stays 21 letters with the space.
+  - **Limits.** This session's network blocks issendai.com, so these list facts come from web-search extracts of the
+    pages, not the pages themselves. Someone should check the two women's lists by eye before the switch-on.
+  - **The web checks of the drafted names** (every troop, turret, power, fort, scene, base, skin and level name, the
+    General and the ten surnames) found no clash that needs a rename. The echoes, kept and listed for the owner:
+    - **Tall Grass:** the Pokémon term; Pokémon UNITE uses it for hiding.
+    - **War Kite:** the exact name of the Chinese air unit in *Empires: Dawn of the Modern World* (2003).
+    - **Paid in Rice:** near Assassin's Creed Shadows' quest "The Price of Rice".
+    - **Banner Taker:** near Age of Empires IV's Bannerman units.
+    - **Tenshu:** a tabletop terrain product.
+    - **Scarecrow:** a small itch.io game, "Scarecrow Samurai".
+    - Naginata Sweeper is confirmed unused. Several names were checked in grouped queries, and no Japanese-language
+      or trademark search was made.
+- **SIM-C3** (the Draw sim kind) has no request, track or brief. Its preconditions hold on `main-ipy06f`: M0's slots
+  and the `draw` contract, and SIM-A3's and SIM-B3's modules (K3a, K3b). `docs/requests/item15-sim-c3-draw.md` asks
+  the orchestrator to start it, or to give it to this branch as a separate WP2 job, and lists what waits on it.
+
+## ALBUM-CRASH: portraits on scratch canvases; the crashes are CI WebKit's (2026-12-27)
+
+`docs/reports/cloud-album-crash.md` holds the evidence.
+- **Every portrait draws on a reused, CPU-backed scratch canvas pair per size** (`src/visuals/portraitCanvas.ts`, four
+  sizes kept) instead of a fresh pair per full size. Pixel-identical (all 958 album portrait data URLs unchanged), 8
+  live canvases instead of ~420 per album pass. It did not change CI WebKit's album memory and is kept as hygiene, not
+  as the crash fix.
+- **No game-side cause of the album crash was found.** Memory is not it: no OOM, and WebKit's pressure relief bounds the
+  process at 1.4-2.6 GB of ~11 GB free. The mid-test crashes caught are WPE build faults: an epoxy "no current GL
+  context" abort on navigation (WebKit bug 277696), and a libstdc++ `std::optional` assertion on the second reload of
+  any page whose history entry came from `pushState` (reproduced with a 1-line plain page; the game's back trap
+  triggers it).
+
+## ALBUM-FU: back trap armed on the first gesture (2026-12-27)
+
+The follow-up to ALBUM-CRASH (`docs/reports/cloud-album-crash.md`, question 1 and 2).
+- **The back trap is armed on the player's first gesture, not at load** (`src/ui/history.ts` `bindHistory`). Until the
+  first input event that gives the page a user activation (`pointerup`, `touchend`, or `keydown` other than Esc;
+  capture phase, then the listeners go) no trap entry exists and a back leaves as on any page. After it, everything
+  is as before: one app back per browser back, re-armed after each, and Home's 2 s "Press back again to leave". A page
+  already standing on its trap entry (a reload after a gesture, a binding made again) is armed at once and pushes
+  nothing, so entries never stack; the unbind removes the gesture listeners too.
+- **What the primary sources say** (read 2026-12-27):
+  - Chromium `docs/history_manipulation_intervention.md` (main, via the GitHub mirror; chromium.googlesource.com was
+    not reachable from the session): when a document adds an entry without a user activation, all its same-document
+    entries are skipped by the back and forward buttons (not by `history.back()`); a user activation "before or after
+    creating history entries" un-marks them; after a same-document back or forward the old activation no longer counts
+    for new entries until a new one comes (crbug.com/1248529); on Android, with every entry skipped, back closes the
+    tab. So the brief's reason 2 holds only for a back made before any tap: the trap pushed at load was un-marked by
+    the player's first tap and caught backs from then on. Arming on the first gesture changes nothing in Chrome.
+  - WebKit (main, via the GitHub mirror; bugs.webkit.org was not reachable): `HistoryController::pushState` flags an
+    entry when `Document::hasRecentUserInteractionForNavigationFromJS()` is false (no user gesture being handled and
+    no activation in the last 10 s), nothing clears the flag later, and `WebBackForwardList.cpp` makes the back button
+    and swipe skip flagged entries and then the entry under them (unless that is the first). This is WebKit bug
+    248303 ("popstate events are not fired for swipe-back gesture", iOS 16). So in Safari the trap pushed at load
+    was likely skipped for good once the page had an entry before it: the first back left the game. Not tested on a
+    device.
+  - HTML, activation triggering input events: `keydown` (not Esc), `mousedown`, `pointerdown` of a mouse, `pointerup`
+    of anything else, `touchend`. A touch's `pointerdown` and `touchstart`, which the brief suggested, come before
+    its activation, so a push there could be flagged in WebKit; the trap arms on `pointerup`, `touchend` and
+    `keydown` instead (a mouse's `pointerup` comes right after its activating `pointerdown`).
+  - The CI reason stands: CI's WPE WebKit aborts on the second reload of a page whose current entry came from
+    `pushState` (ALBUM-CRASH). Before a tap there is no such entry now.
+- **A browser limit left as it is:** the trap re-armed after a back is pushed with no new activation, which Chrome
+  marks skippable until the next tap and WebKit flags if the last activation is over 10 s old. Two backs in a row
+  with no tap between may therefore leave from a sub-screen instead of going back twice (at Home the second back
+  leaves anyway).
+- **ui-plan 2.2 and U7 stay:** they say Home keeps one sentinel entry but not when it is armed, so no change request.
+- **ALBUM-CRASH's scratch canvases are kept** (`src/visuals/portraitCanvas.ts`). Every caller (`portraits.ts`,
+  `mintPortrait.ts`, `worldPortrait.ts`, `atlasPortrait.ts` `composeStillPortrait`, `portraitPreview.ts`) takes the
+  pair after its last `await`, draws and returns `toDataURL` in one synchronous run, and keeps no reference; none hands
+  a canvas to Pixi or WebGL, and no helper it calls (plate, foil, puppet, vignette, cloth) draws another portrait.
+  Eviction happens only when a new size is asked for, which cannot happen inside a draw, so no pair is let go while
+  in use. In an album pass (every age chip there and back) the probe made 4 canvases instead of 816 at 1280x720 and
+  422 at 844x390, and the pixels were the same in both builds: the hash over every portrait data URL matched in the
+  15 of 18 runs that drew the same set (the other 3 drew 2-4 more portraits, a timing matter), and the hash over the
+  album's 272 images matched in all 18. This session's headless Chromium has no GPU canvas ("Canvas: Software only"),
+  so `willReadFrequently` cannot change its pixels or raster path here; on a phone with a GPU canvas it trades the old
+  full sizes' GPU raster and readback per PNG for CPU raster, as the sprite strips' `CPU_2D` does (not measured on a
+  device). A micro-benchmark of a portrait draw gave identical PNGs for fresh or reused canvases with or without it;
+  the reused CPU pair was within 0.1 ms of the old path for 48 px previews and faster for full sizes (128 px from a
+  sheet image 0.60 ms against 0.76, from a bitmap 0.12 against 0.39). The album pass's draw-and-encode time swung up
+  to 3.5 times between runs of one build on this loaded machine (median 4,247 ms new against 4,861 old at 1280x720,
+  2,134 against 2,347 at 844x390; paired ratios 0.61-1.31): no reliable difference either way.
+
+## Item 15: the orchestrator's rulings on push 28, and push 28's nits (MERGE15; 2026-12-27)
+
+The orchestrator ruled on push 28's four questions (feedback 4ea3e99b). The owner approved the Samurai design and asked
+for the logical choice on details like these, so these are the orchestrator's rulings, not the owner's. All behind
+`SHOGUN_LIVE`; the live, drop-1, drop-2 and merged hashes do not move.
+
+- **A5.7's Field template holds (question 1).** The War Fan is now the kit's assault: a `stampede` charge (three
+  riders, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only, cap 5; 100 gold,
+  40 s). That is Knights' Charge's shape one age on: per unit at most 200, 83% of the Foot Samurai and 22% of the
+  Stirrup Spear (Knights' Charge: 90, 83% and 24%). Morning Fog is now the precision tool: a Suppress (every enemy mount
+  starts no turret attack for 5 s; the front must be at p 1,370 or further), with Undermine's numbers (125 gold, 60 s)
+  until a tuning pass measures it. 3.3's names and themes stay: the fan signals the charge, and the river fog blinds the
+  wall. Morning Fog's text keeps "as the chronicles tell it". The schema's findings for the age are now none, and the
+  test that expected the three A5.7 findings expects an empty list. The War Fan uses `pw_knights` until the audio
+  round makes `pw_war_fan`. Not measured yet: the two powers' G7 rows.
+- **The three G2 claims (question 3).**
+  - (a) The Foot Samurai's named counters are what beats it: the Pike Pair (`draw_reach`, 79.7%), the Stirrup Spear
+    (80.0%), the Gate Mallet (71.6%) and the Lineage Reciter (75.4%), measured with the cut inert. The two Heavies will
+    lose some of that once the cut fires; 4.2 sized the cut so that a Heavy still wins at equal gold. `cut_shoot` is
+    now a reported info row (`info.shogun.cut_shoot`, the age's starter shooter, the Whistle Archer, behind a screen),
+    not a G2 row.
+  - (b) `cut_charge` passes when every charge swing is spoiled in at least 95% of the runs and the Heavy's score with
+    the cut is at least its score without the cut minus 10 points (`CUT_CHARGE_HEAVY_DROP_MAX_BP`, 1,000 bp). It no
+    longer needs the Heavy above 50%.
+  - (c) **The ruling's Teppo Gunner is replaced by the Far Shot, and this corrects push 28.** Push 28's question said
+    the Teppo Gunner and the Pot Lobber "already beat" the Pike Pair. That was wrong for the Teppo: on the tuned matrix
+    it scores 35.1% against the Pike Pair (pierce 2 meets a two-body squad, but at half damage to light troops). The
+    cards that beat the Pike Pair at equal gold are the Wound Doctor (a support, not a counter), the Far Shot (88.9%),
+    the Castle Lord (70.9%), the Pot Lobber (62.7%) and the Rice Steward (62.5%). The Pike Pair's counters are
+    therefore the Pot Lobber and the Far Shot. Both hit the pair from afar, which is how a player answers pikes. Naming
+    the Teppo would have left a G2 row failing at 35%. The orchestrator can still rule otherwise.
+  - The cards' weak lines say the same, and 4.1 and 4.10 of `item15-samurai-age.md` are edited to match.
+- **Tall Grass is renamed Reed Beds (question 4).** The id moves from `tall_grass` to `reed_beds` too (save step, AI
+  plans, Lady Angler's plan, tests), so that no identifier carries the old name. Nothing live ever held it. The card
+  text now reads "rise from the reeds". War Kite and Paid in Rice stay.
+- **Push 28's nits.**
+  1. The info-row equality tests now run at the default seeds (12 for the bait row, 20 for `cut_charge` and
+     `cut_brace`), where a printed share has a remainder digit. Each test also asserts that at least one printed share
+     rounds differently from its truncation, so the test can tell a rounded print from the truncated one.
+  2. The two stale test titles in `shogun.test.ts` now say what they pin.
+  3. The `SHOGUN_COMMANDERS` comment names the real decisions entry.
+  4. `item15-samurai-age.md` gives the Teppo Gunner's tuned numbers (280 HP, 55 per 2.0 s, range 200) and Reed Beds'
+     two Foot Samurai, with the drafted values named.
+  5. **A correction to push 28's entry above:** the lane rows' samples. With `--lane-matches 80` (and the default
+     `--matches`), "Mono Heavy spam vs tier VII" read 27.5% (22 of 80 matches) and "Mono Heavy vs tier 7" 28.1% (18
+     of 64). The review's run with `--matches 80 --lane-matches 80` plays both rows on the
+     same jobs, and both read 28.1%.
+  6. The SIM-C3 request now follows 4.2: `DrawPhase` is ready, spent or sheathing; a stun on a ready troop spends the
+     cut; the cut resolves first on the same tick; it never fires at a fort or the base.
+
+## Item 15 SIM-C3: the First Cut in the sim (MERGE15, push 30, 2026-12-27)
+
+Taken as a separate WP2 job on `merge15`, as the orchestrator ruled on push 28, following
+`item15-samurai-age.md` 4.2 itself.
+
+- **One module, one hook per shared file.** Every rule lives in `src/sim/systems/draw.ts`. The shared files get one
+  call or one flag each: `combat.ts` (the cut test at the start, the multiplier at the windup's end, no start while
+  sheathing), `impacts.ts` (cuts first, dropped impacts skipped, the catch and the spoil after a hit), `damage.ts`
+  (a stun spends a ready cut, `hit.draw`, a cancelled cut is cleared), `status.ts` (the sheathe pass), `observe.ts`
+  (`ready`), `units.ts` and `hashState.ts` (the `cutSwing` slot and its hash, on Draw troops only), `state.ts` and
+  `rules.ts` (the fields and `sig3.draw`). No `sig3cRules.ts`: `DrawRules` already compiles in `rules.ts` (M0), and
+  nothing else needed compiling.
+- **Inert without the kind.** `rules.sig3.draw` is false on every content without a Draw card, and every hook returns
+  at once on a troop without `draw`. Goldens 01-18 replay unchanged, and so do the live, drop-1, drop-2 and merged
+  pins. SIM_VERSION stays 10.0.0: the counter matrices hash it, and no recorded match moves. The M0 test's
+  `sig3` shape gains `draw`, and its "the draw slot never moves" check is dropped, as PLAN-3 section 14 asks of the
+  commit that builds the rule.
+- **The same-tick order (rule 2).** Step 13 moves the tick's cut impacts to the front, in their collection order,
+  before anything resolves. After a cut's damage, the cut marks any melee impact of its target's attack 0 still due
+  this tick as dropped and queues Shove's zero-length stagger (`spoil: true`). The stagger cancels a pending windup;
+  a `cutDropped` flag makes it report `spoiled: true` also when the dropped impact's windup had already resolved. The
+  test runs the case in both collection orders.
+- **Caught (rule 4)** is tested after the hit's damage: a unit's melee impact (attack range under
+  `formation.meleeRangeLu`, not a power) on a living ready troop spends it; on a spent troop whose `cutSwing` is still
+  pending, it clears the flag, so the cut lands plain. A sheathing troop is never caught. Cleave secondaries count,
+  since 4.2 says "lands on", not "targets".
+- **The cut's bonus** is `max(multBp, the first-hit research bp)`, with the research knockback kept, so the larger
+  multiplier applies and they never stack. It rides the first-hit path, so Brace ignores it and the spoil still
+  happens.
+- **The golden of its own** runs on a frozen fixture copy, not on the Samurai content: the frozen fixture with
+  4.2's First Cut on the Bonker, a short match, seed 1915 (`signatures3c.draw.test.ts`). It pins the final hash, the
+  winner and the counts of cuts, spoils, catches, sheathes and readies, and checks that the same match without the
+  kind plays none of them. Samurai tuning never moves it. The rule tests run on the Samurai build itself, since they
+  name its cards; one more test plays a whole Samurai match and checks that it cuts and replays.
+- **MERGE15's own files, in a second commit.** The cut tools now fire, so their tests assert the fired state instead
+  of "inert". The `cut_shoot` set-up's opened-share pin goes from 75% to 70% (one run opens 11 of 15 samurai, since
+  cut pikes fall sooner). The Samurai matrix is regenerated: only the 314 cells with the Foot Samurai move.
+- **What the live cut reads (for phase 4c-4e, not fixed here):** the bait check fails (gain -1.7 points with the cut,
+  +21.2 without; `cut_bait` passes at 62.0%). `cut_charge` fails: 20 of 60 charge swings are spoiled, and the Stirrup
+  Spear scores 31.2% with the cut against 40.4% without. A likely cause, not yet traced: the charging Spear's reach
+  lets its blow land on many ready samurai before their cut does, which spends the cut (rule 4). `cut_brace` reads 68.8% with the cut and 67.8% without, and `cut_shoot` 29.2%
+  against 33.0%. These are design findings for the next tuning pass. The sim follows 4.2 as written.
+
+## Item 15: push 29's FIX 1-3 and nits (MERGE15, push 31, 2026-12-27)
+
+The orchestrator's push 29b. It comes after push 30 (SIM-C3), which was already pushed when the review arrived, so
+it is numbered 31.
+- **FIX 1, a correction to the entry "the orchestrator's rulings on push 28" (nit 5).** The samples quoted there were
+  wrong. With `--lane-matches 80` and the default `--matches`, the proxy row "Mono Heavy spam vs tier VII" plays 100
+  matches: 27 wins and 1 draw, 27.5%. The lane row "Mono Heavy vs tier 7" plays 80: 22.5 points, 28.1%.
+- **FIX 2.** `item15-samurai-age.md` follows the rulings outside 4.1 and 4.10 as well: Reed Beds' two samurai (1.3 and
+  the 5.x power table), the Teppo Gunner's range 200 in the roster's range column, 3.3's "Trophy Road charge", 4.6's
+  First Cut and Reach rows and its "no dominant plan" line (which G3 reads), Morning Fog in the Suppress family, the
+  War Fan's riders and `pw_knights` sound, and the named-counters table of the DESIGN text to add.
+- **FIX 3.** `card.foot_samurai.weak` now reads "Reach that strikes first, Heavies that outlast the cut, and a blade that
+  keeps cutting: ..." Each phrase points at a counter's own mechanic: the Pike Pair's reach, the Heavies' HP, and the
+  Lineage Reciter's Focus.
+- **The Pike Pair's third counter is the Castle Lord** (70.9% in the matrix). Overrun walks through small troops
+  without Brace, which is what pikes are, so it reads right. The Rice Steward (62.5%) beats it only by summoning
+  porters, which does not read as a counter. The weak line names all three. G2 on the Samurai age: 57 of 59, with
+  the cut live. The two rows left are the Rice Steward against the Pot Lobber (`front` 30.5% at G2's default 5
+  seeds) and the Castle Lord against the Gate Mallet (Overrun's plain matchup).
+- **Nits.**
+  1. `cutShoot` takes the tell rows' seeds (20 by default), and the test guards each row's shares for a remainder
+     digit on its own.
+  2. `shogunCopy` gains a retired list (Tall Grass, sacred), checked over the age's strings and ids. Setting the
+     shown name back to "Tall Grass" turns it red.
+  3. The stale docs in `tools/exploits.ts`, `tools/signatures/scenarios.ts` and `tools/signatures/firstCut.ts` now
+     call `cut_shoot` a reported tell. The SIM-C3 request is marked as answered and built.
+  4. The report names the Rice Steward row's sample.
+  5. The War Fan's text uses a straight apostrophe.
+
+## Item 15: push 31's FIX 1 and nits (MERGE15, push 31b, 2026-12-27)
+
+- **FIX 1.** The tells test in `tools/test/shogunCutScenarios.test.ts` plays each tell once at 20 seeds and builds the
+  rows from those results with the new pure `cutTellRows` (the run's `cutTellInfoChecks` plays the tells, then calls
+  it). It also has an explicit 60 s timeout, like the other scenario tests. It takes 4.1 s alone.
+- **Nit 1.** The test checks that the run passes its seeds to every tell: at 2 seeds, `cutTellInfoChecks` gives the
+  rows of the 2-seed results. Dropping the seeds from `cutShoot` turns it red.
+- **Nit 2.** Lady Angler rises "from the reeds" (`general.angler.signature`, and the design file's lines 68, 1249 and
+  1720).
+- **Nit 3.** The design file's A5.7 template list drops the cloud family: this age keeps no cloud since the ruling.
+- **Nit 4.** The design file's lines 118 and 1587 give the Teppo Gunner's tuned numbers and mark 180 HP and 40 per 2.6
+  s as drafted.
+- **Nit 5, a correction to push 31's entry above:** Reed Beds' two samurai were fixed in "0, Summary" (line 57) and in
+  the DESIGN text's A5.7 power block (line 1867), not in "1.3 and the 5.x power table". The report's push 28 section
+  now names the samples behind 27.5% and 28.1%, and its Summary covers push 31.
+
+## Item 15: push 30's FIX for SIM-C3 (MERGE15, push 32, 2026-12-27)
+
+- **F1, as the orchestrator ruled: a ready troop's first attack-0 swing at an enemy troop is the cut**, whether or not
+  the engagement is fresh. `cutStarts` no longer reads A9a's fresh test; `combat.ts` still adds A9a's wait only when
+  the engagement is fresh. So a samurai whose sheathe ends with a foe in reach, or that turns from the base or a fort
+  to a troop walking up, cuts, and the pose stays the state. Rule 2 in the design file's 4.2 and its DESIGN row say
+  so. Tests E1 and E2, and the sheathe test now asserts that the first swing after `drawReady` is a cut.
+- **F2: a cut never drops another cut.** `cutSpoil` skips impacts with `draw`. When samurai A cuts B while samurai C
+  cuts A on the same tick, both land in either spawn order (E7). The draw.ts header and 4.2 rule 2 name the case.
+- **F3: a repicked cut lands plain.** `resolveWindup` keeps the target from before A9b's repick and clears
+  `cutSwing` if the repick changed it. E3 uses a real earthen wall placed with `devPlaceFort`: the wall's first hit
+  equals its second, and neither carries `hit.draw`.
+- **F4.** First-hit research with the cut: at +50% the first hit is ×2 the second, at +150% it is ×2.5, never the
+  sum. A spent samurai past `readyTicks` with attack 0's windup pending does not sheathe until the swing lands. Each
+  new test was checked red with its fix reverted, or for F4 with the sum and without the pending-windup guard.
+- **Item 5, the lane gate with the cut live, as inputs for 4e** (40 matches a row; not tuned in this push):
+  `exploit.lane.mono_heavy` w1.shogun 23.8% before SIM-C3, 70.0% on push 30 (the reviewer's run), 91.3% now;
+  `exploit.lane.mono_antiheavy` 95% before, 50% on push 30, 30.0% now. Both fail. They sit beside the bait check
+  (fail: gain -1.7 points with the cut, +21.2 without) and `cut_charge` (fail: 20 of 60 charge swings spoiled),
+  which F1 did not move. `cut_shoot` reads 29.5% with the cut and 32.3% without.
+- **Item 6.** `shogun.test.ts` re-duels nine Foot Samurai pairs both ways as `tools/counters.ts --shogun
+  --signatures 2` does and compares them with the committed matrix. Stirrup Spear, Pike Pair and Horo Rider catch
+  the matrix from before push 30; Carbineer, Voltigeurs and Kennel Master moved with F1 and catch push 31's. The
+  matrix is regenerated: 18 Foot Samurai pairs move, the largest Carbineer 5396 to 5104 bp.
+- **Nits.** `observe()` sets `ready` only on a ready Draw troop, without a spread. `cutSpoil` takes the impact loop's
+  index (`nextImpact` in impacts.ts) instead of `indexOf`. The M0 test's comment names `signatures3c.draw.test.ts`.
+  The inert test covers drop 3 and merged drop 3. The kind's golden is now a replay file,
+  `src/sim/test/golden/sig3c-first-cut.json`, re-simulated by the draw test with its own `UPDATE_GOLDEN=1` writer; it
+  stays out of `golden.test.ts`, whose 18 files are recorded on their own scenario list. The fixture copy gives the
+  Footman a 1.5 s freeze pulse, so the match plays 14 stuns that land on ready troops (19 cuts, 8 spoils, 6 catches,
+  12 sheathes, 12 readies, a level end at tick 7200). 4.2 now says that `drawCaught.by` names the first melee hit in
+  the impact list's order, and that a troop stunned through the sheathe's end comes out ready while still stunned.
+
+## Item 15: push 32's FIX for SIM-C3 (MERGE15, push 33, 2026-12-27)
+
+- **FIX 1: the kind's golden in the cross-engine determinism spec.** The fixture copy now has one home,
+  `tests/fixtures/firstCut.ts` (`rawFirstCut`, and `rawFirstCutStunOnly` for the match without the cut), imported by
+  the draw test and by `tests/e2e/determinism/entry.ts`, which lists its contents in a new `goldenContents()`. The
+  content hash is the same (c32bae7c), so the golden file is unchanged. `src/sim/test/goldenFixtures.test.ts` checks
+  that every golden file's content hash is among `goldenContents()`; it fails with the fixture left out.
+  `determinism.spec.ts` passes in Chromium. `tests/e2e` is WP12's: the change is test-only and made on this branch as
+  the orchestrator asked, recorded in `docs/requests/item15-golden-fixture.md`. 4.9's golden paragraph and the DESIGN
+  row name the file and the fixture.
+- **FIX 2, as the orchestrator ruled: exactly one cut, as rule 7 says.** A cut that is not a fresh first swing joins
+  A9a's second pass (`settleDephase`) with a drawn wait of 0, marked `cutOnly`: `dephaseMoves` keeps it apart only
+  from a pending cut on it, and a plain fresh swing on it adapts alone as before. Two samurai that end a sheathe in
+  reach of each other now land their cuts 3 ticks apart and exactly one cuts, the pair's coin picking which. Without
+  the drop's second pass (no content today), `cutApart` does the same against a pending cut. F2 still holds for cuts
+  that are not on each other. Test: 12 seeds in both spawn orders, exactly one cut each time, and both cards and both
+  id orders win somewhere. Rule 7 says so. The golden does not move.
+- **FIX 3.** A test over 12 seeds: a non-fresh cut always winds up 2 ticks, and the same samurai walking in fresh
+  winds up 2 or 5. Adding the wait to every cut turns it red.
+- **Nits.**
+  1. A correction to push 32's entry: the 18 matrix cells that moved came from F3 (the plain repick), not F1, as the
+     reviewer found by re-duelling with each fix reverted. The re-duel test samples six pairs both ways (12 duels),
+     not nine pairs. The test comment says so.
+  2. E3b: when the cut's troop dies in the windup and A9b repicks another troop, the swing lands plain (1,890, no
+     `hit.draw`, no spoil). A mutation that refuses the cut only on a fort turns it red.
+  3. `cutSpoil` scans the impact list from 0 and `impacts.ts` has no module-level index any more. That is the same
+     scan: the cuts sit at the front of the list and are never dropped.
+
+## Item 15: push 33's nits and phase 4e's second pass, with the cut live (MERGE15, push 34, 2026-12-27)
+
+- **Nits.** (1) A spent samurai walking up to a sheathing one: the sheathing samurai's cut, not fresh, keeps windup 2
+  on 36 cases, many with the plain blow pending within 3 ticks; a pure `dephaseMoves` test pins that a plain fresh
+  swing on a non-fresh cut adapts alone. Removing either rule-7 line turns a test red. (2) `cutApart` and rule 7 say
+  that without the drop's second pass (content with no signatures active, such as the fixture copy, where it ran once
+  in the golden) the unit processed first keeps its timing, as in A9a's one-pass rule; push 33's "no content today"
+  was wrong. (3) `entry.ts`'s header: nothing outside the tests imports it, and the draw test checks
+  `sig3c-first-cut`'s recorded hash.
+- **The lane gate (G8): Reed Beds drops one Foot Samurai, not two.** Traced with patches on the Samurai build
+  (`exploits --proxies mono_heavy,mono_antiheavy`, 40 matches a row): with the Draw kind off, mono Heavy 23.8% and
+  mono Anti-heavy 95.0%; with the cut, 91.3% and 30.0%; with the cut at ×1.5, 88.8% and 30.0%; with the cut and
+  Reed Beds at one, 12.5% and 100%. So the failure is the two ready samurai that Reed Beds drops behind the Teppo
+  line (mono Heavy has Reed Beds in its kit), not the cut's multiplier. At release size (80 matches a row) with one:
+  mono Heavy 8.8% (≤ 35%) and mono Anti-heavy 97.5% (≥ 70%); every other age passes both rows in the same run. The
+  Samurai window's exploit rows (`--formats w1.shogun`, 6,580 matches) with one against two: Long range ball 64.5%
+  (was 85.5%), Legion screen 65.0% (was 83.5%), Mono Long range 36.0% (was 30.0%, inside each other's CI), Random spam
+  16.0% (15.5%), No power 63.0% (63.0%), the bait-wave row +5.5 points (+6.0). `mono_draw` 30.0%, `draw_hold` 3.0%
+  and `spot_ball` 31.0% pass. Reed Beds' G7 power row is still not measured; with one samurai for 150 gold it may now
+  read weak next to Paratroopers (three Riflemen), and that row decides it.
+- **`cut_charge` cannot be met by numbers: the samurai all cut the front Spear.** A trace of three seeds: the five
+  Spears' three charge swings start on one tick, and all 15 held samurai start their cuts on the same tick, every one
+  on the front Spear (the nearest target). That Spear's swing is spoiled; the two behind it land on spent samurai. No
+  cut is caught (no `drawCaught`), so rule 4 is not the cause, as push 30 guessed. A sweep over the Samurai data
+  (`multBp` 12,000 and 15,000, `drawMs` 50 and 200, the Spear's charge pace +25%, Pike Pair speed 90 and 110, Foot
+  Samurai HP 200) leaves it at 20 of 60 swings and 0 of 20 runs every time. The second clause holds today: the Spear
+  scores 31.3% with the cut against 40.5% without, 9.2 points (≤ 10). A prototype that is not committed, where a
+  ready samurai prefers an enemy troop in reach with no friendly cut already on it, spoils 60 of 60 swings in 20 of 20
+  runs, but the Spear then scores 20.9% against 40.5% (19.6 points), which fails the second clause.
+- **The bait check cannot be met by numbers either.** A trace: the Pike Pair stops at its reach (70) and catches only
+  the front samurai (one `drawCaught`); the Spear, charging at +50% pace, catches up and arrives one tick after the
+  pikes' first blow, so the other three samurai still cut it. In the plain arm the Spear takes the same cuts first. The
+  gain without the cut (+21.2) is the pikes' reach screening the Spear, which the cut does not change. The sweep above:
+  points -23.0 now; -23.8 and -24.5 at ×1.5 and ×1.2; -23.6 and -23.0 at `drawMs` 50 and 200; +1.0 with the Spear's
+  charge pace +25% (but `cut_bait` 24.6%); -21.3 and +27.0 at Pike Pair speed 90 and 110 (but `cut_bait` 38.5% and
+  32.8%, and the control arm's gain -6.0 and -59.4, so the pikes simply outrun the Spear); -6.6 at Foot Samurai HP
+  200. `cut_bait` passes today at 62.0%.
+- **Proposals (for the orchestrator to rule):** for `cut_charge`, judge the lead Heavy's charge swing, the one the
+  samurai meet (spoiled in 20 of 20 runs today), and keep the 10-point clause (holds at 9.2); or rule the "spread the
+  cuts" targeting rule and widen the score clause. For the bait check, drop the "+15 points over the control" clause
+  and keep `cut_bait` ≥ 60 (passes): two pikes can catch only the samurai they hit, so four samurai standing together
+  are never all baited. Both are 4.10 text changes, not numbers.
+
+## Item 15: push 34's rulings, rule 2a and the recast tells (MERGE15, push 35, 2026-12-27)
+
+The owner approved the Samurai design and asked for the logical choice on details like these, so the orchestrator ruled
+push 34's questions 1-4 (`docs/feedback/merge15.md`, "merge15 push 34 (1a522984): PASS, merged"); this push builds the
+seven rulings and finding 1's test on base 3a8f22ee (`origin/main-ipy06f`, merged first).
+
+- **Rule 2a, spread the cuts (ruling 1), in `draw.ts` (`cutTarget`), called from `startAttack` once `cutStarts` says
+  the swing is a cut.** Candidates: enemy troops alive, not forts, `canHit` by attack 0, edge to edge within `rangeOf`
+  and at least `minRange`. Order: no friendly cut pending on it (a same-side unit's attack 0 with `cutSwing` and
+  `impactTick` later than this tick, aimed at it, so cuts started earlier this tick count and a caught cut, whose
+  `cutSwing` rule 4 clears, does not), attack 0's priority class, the smaller edge distance, the lower id. When every
+  candidate has a pending cut the troop keeps its A2.7 target (it never holds). The pick is written to `st.targetId`
+  (sticky) before the windup, A9a's wait, rule 7 and the second pass. No RNG, no new state, nothing hashed that was not
+  before. The tests: three charging Spears in one rank against three samurai (each samurai cuts a different Spear,
+  every charge spoiled, both spawn orders), a lone troop takes all three cuts, two troops and three samurai (the exact
+  assignment by id, both orders), and a caught cut frees its target (`cutTarget` called directly). Removing the call
+  turns two of them red; a "hold" variant would turn the lone-troop test red.
+- **Finding 1: the one-pass `cutApart` order is tested** on the fixture copy (no signature active): two non-fresh cuts
+  on each other, the lower id keeps the 2-tick windup and the other adapts by A9a's wait (both spawn orders); and a
+  non-fresh cut is never kept apart from a plain swing pending on it (13 offsets, the close cases among them). Making
+  `cutApart` return 0 turns the first red; dropping its `cutSwing` guard turns the second red.
+- **Pins, goldens, parity.** With SHOGUN off nothing moves: the live, drop and merged pins pass in vitest, goldens
+  01-18 and `sig3c-first-cut` are unchanged (the fixture match does not move under rule 2a, so it is not re-recorded),
+  SIM_VERSION stays 10.0.0. A parity batch of 84 matches (14 on each of live, d1, d2, d3, m2 and m3; Short and Standard,
+  Balanced against Rush) is identical between base 3a8f22ee and this push's tip on ticks, the final hash, a digest of
+  every per-second hash and the winner.
+- **The Samurai matrix is regenerated** (`counters.shogun.sig2.json`; its input hash is unchanged because the hash covers
+  content and SIM_VERSION, not code): rule 2a moves 262 of its numbers (cells of Foot Samurai matchups), and the re-duel sample in
+  `shogun.test.ts` caught it (Foot Samurai against the Stirrup Spear 24.2% → 26.0%). G2, G3 and G4 read the same as on
+  base (312 of 319 named counters, 19 of 20 two-answer rows, 2 of 136 twin pairs; the failing rows are the same ones,
+  the Pot Lobber's front scenario against the Rice Steward 30.3% → 30.4% and the Foot Samurai/Bamboo Bearer profile
+  r 0.950 → 0.947).
+- **The held line (ruling 2) and `cut_charge`.** `heldLine` trains one samurai every 400 ms at p 40 into Hold at 450;
+  the Spears (full run-up, p 250) come once the line stands (`LaneGroup.when: 'held'`: every group of the other side
+  spawned and none of its units moved on the last tick). 20 seeds: every charge swing spoiled in 20 of 20 runs (60 of
+  60 swings), the Spear 76.3% with the cut and 81.9% without (5.6 points, within 10): **pass** on both clauses. Today's
+  code without rule 2a (push 34's numbers) spoiled 20 of 60.
+- **The bait check recast (ruling 3).** The bait is read from content (cheapest Common melee troop with a cost and reach
+  no longer than the Draw troop's, not a raider or Draw troop, ties by id): the Bamboo Bearer (`taketaba_bearer`). Bait
+  arm: the bait released on the line standing, the Spear 200 lu behind it on the line's first swing (`when: 'met'`, the
+  first cut with the cut live; in the `draw.off` control the same swing, so the control's Heavy still comes). Plain arm:
+  the Spear first, the bait 200 lu behind it on the Spear's first engagement (`when: { engaged: 0 }`). 20 seeds, paired.
+  **The tell passes:** the charge swing lands unspoiled in 20 of 20 bait-arm runs and is spoiled in 20 of 20 plain-arm
+  runs. **The gain bar is reported, not met:** -26.0 points with the cut (paired 95% CI -26.2 to -25.7), -19.5 without,
+  difference -6.4 (-7.3 to -5.4). Beside it, units idle in contact for 2 s or more: 25 and 0 with the cut, 20 and 40
+  without (bait arm, plain arm), which is the A2.7 hole (below): in the bait arm the charging Spear stands idle behind
+  the Bearer. `BAIT_GAIN_MIN_BP`, `CUT_BAIT_MIN_BP` and `BAIT_GAP_MS` are gone.
+- **`cut_brace`** (unchanged set-up, the idle count added): the Naginata Sweepers 69.0% with the cut and 67.8% without;
+  no idle unit.
+- **The A2.7 hole (ruling 5)** is `docs/requests/wp2-sticky-target-out-of-reach.md`, with the repro (seed 1 of the bait
+  arm: the Spear at x 1,514,000 aiming at a samurai 20,050 mlu edge to edge against its reach of 18,000) and the
+  amendment. Not fixed here. `LaneRun.idle` counts a unit once when it stands 2 s with attack 0 aimed at a live enemy
+  troop beyond its reach, no windup and no movement; the three tell rows print it per arm.
+- **Text (ruling 4).** 4.2 gets rule 2a and its counterplay names a troop that walks into reach (a Bamboo Bearer, a Rice
+  Porter, any Infantry), with the Pike Pair as the reach answer; section 2 (a Bamboo Bearer sent in first), 4.5 (a
+  Bamboo Bearer in front of a Stirrup Spear), G6 ("the First Cut for the Wedge's riders, one cut each"), 4.8 (the AI
+  picks its bait by ruling 3; the AI's bait play is not built yet, so this is text only) and 4.10's `cut_charge`,
+  `cut_bait` and bait-check rows.
+- **Reed Beds stays at one samurai (ruling 6).** With the Foot Samurai two levels up (a patch, HP 240 → 258 and damage
+  27 → 29, the level 7 → 9 step at +5% a level), the w1.shogun lane rows pass at 80 matches: mono Heavy 1.3%, mono
+  Anti-heavy 85.0% (unpatched: 8.8% and 97.5%). Finding 2's count, now an info row (`info.power.ai_casts.<format>`):
+  over 4,200 proxy matches the tier VII bot cast Reed Beds 0 times (Powder Pots 2,249; every other Samurai power 0), as
+  the review computed (value 60 against cost 150). There is still no tool for G7's per-option power row, so Reed Beds'
+  row is not measured; no cost or reload is changed.
+- **Ruling 6's re-reads.** G3 (Spotting, Lob, Long range) reads as on base: the only failing G3 row is the Pike Pair's
+  (its answers are dearer or below 55 at its cost), before and after. Lady Angler's L10 (`wp.shogun.l10`, 40 seeds a
+  side): the new player wins 20.0% (12.7-30.0) with GATES' stand-in and 23.1% (15.2-33.5) with the starter deck, under
+  the Boss band (25-40%) but inside the 10-point margin the War Path check allows; reported.
+- **Ruling 7's rerun.** w1.shogun exploits at 80 lane matches, 6,580 matches: `mono_draw` 33.0% (≤ 35), `draw_hold` 2.0%
+  (≤ 45, within `flag_ball` + 2), `spot_ball` 31.0% (≤ 45, within `longrange_ball` + 2), lane rows 8.8% and 97.5%, every
+  other age's lane rows pass. The same run on base: the only verdict that differs is Mono Long range (36.0% fail → 35.0%
+  pass, within noise). Rows that moved 3 points or more against base, all keeping their verdict: Random spam 16.0 →
+  22.5 (fails on both), Long range ball 64.5 → 71.5 and Legion screen 65.0 → 70.0 (fail on both, the pre-existing
+  long-range family), Economy greed 10.0 → 18.0, Mono First Cut 30.0 → 33.0. No row moved by rule 2a crossed a bar, so
+  `multBp` stays ×2.
+
+### WP4 death fling: correction to the rule's wording (orchestrator, 2026-12-27)
+The entry above says the rule picks the first non-upright step on all 203 shipped sheets. The review (fling-fix round 2, PASS) found that is not exact: the sit deaths fall from their own sit steps (rock 1-2, sag 2, slump 2-3, wobble 4-5), the trip and the back fall start one step after their launch, and the 37 sheets still on the old 695 ms tables, like any clip whose contact comes sooner than 75 ms, fall from the blow as before. The `DEATH_THROW_MIN_MS` comment now says so. Two follow-ups: Drum Shaman and Drummer Boy (d3.rock, step 2 lasts 74 ms) still take a full throw from a near-upright pose, as on base; MOTION-LIB is asked to write `fallFromStep: 2` on the d3.rock die clips, which the code already honours. The killing blow's knockback hop (Herald, Friar: 10-15 lu for about 200 ms before the die clip) is unchanged and out of this fix's scope.
+
+## Item 15: correction to push 35's rule 2a entry (MERGE15, push 36, 2026-12-27)
+
+Push 35's entry says "a 'hold' variant would turn the lone-troop test red". That was wrong (the orchestrator's review of
+push 35, finding 1): under "hold until free" the three cuts start on ticks 1, 6 and 8, and under "hold and swing plain"
+the samurai cut on tick 1 and swing plain on ticks 21 and 24. The test checked only who cut what within 30 ticks, so it
+stayed green in both cases. Since push 36 the test also asserts that all three cuts start on one tick, and both hold
+variants, built as mutations, turn it red (below).
+
+## Item 15: push 35's review rulings 1-7 (MERGE15, push 36, 2026-12-27)
+
+The orchestrator ruled these on its review of push 35 (`docs/feedback/merge15.md`, "merge15 push 35 (e856b293): PASS,
+merged"), since the owner asked for the logical choice on details. Base 01189a3e (`origin/main-ipy06f`) was merged
+first.
+
+- **Tests (ruling 1).** The reviewer's probes (`docs/feedback/merge15-p35-probes.test.ts.txt`) are ported into
+  `signatures3c.draw.test.ts` as asserting tests, and each test's name gives the mutation that turns it red. Each
+  mutation was applied to `draw.ts` or `combat.ts` and the rule 2a tests rerun; every one turned at least one test red:
+  - distance ignored;
+  - a caught cut still counts (driven by a real catch in the sim, not a flag set by hand);
+  - candidates ahead only;
+  - `rangeOf` exclusive;
+  - `minRange` exclusive;
+  - forts counted;
+  - a cut landing this tick counted as pending;
+  - the fallback to the best pending candidate;
+  - hold until free;
+  - hold and swing plain;
+  - class ignored;
+  - a repicked cut stays a cut;
+  - a cut on a fort target;
+  - rule 2a dropped (11 tests red).
+- **Text (ruling 2).**
+  - Section 2: "a cheap Bamboo Bearer in first".
+  - 4.2: "eats the cut of every ready samurai it walks into", and "never holds a cut while its target is an enemy troop
+    in reach" (a fort target swings plain), also in `cutTarget`'s doc comment.
+  - 4.10: the switch precondition (the A2.7 amendment live on main, and the bait gain bar passing as a judged bar).
+  - 4.8: the drop value.
+- **Reed Beds and the AI's drop value (ruling 3), with a deviation.**
+  - `book.ts`: a paradrop of a Draw troop is valued at value × count × `multBp` / BP. Reed Beds reads 100 (50 × 1 ×
+    2); Paratroopers (225) and the Warp Strike are unchanged. A test pins it, and removing the rule turns it red.
+  - The ruled cost of 75 broke the lane gate on the first full run (w1.shogun, 80 lane matches): mono Heavy vs tier 7
+    50.0%, mono Anti-heavy vs mono Heavy 43.8%, Mono Heavy spam and Mono Momentum 56.0%. The tier VII bot cast Reed
+    Beds 8,907 times in 4,200 matches.
+  - Ruling 4's levers, tried in order and stacked, on the rows that failed (`--proxies mono_heavy,mono_antiheavy,
+    mono_momentum`, 80 lane matches):
+
+    | Lever | mono Heavy vs tier 7 | mono Anti-heavy vs mono Heavy | Mono Heavy spam | Bot casts of Reed Beds |
+    |---|---|---|---|---|
+    | 75 s reload | 61.9% | 85.0% | 63.5% | 231 |
+    | then 100 gold | 37.5% | 62.5% | 37.0% | 7 |
+    | then `readyMs` 8,000 | 22.5% | 62.5% | 23.0% | 2 |
+
+    None clears every row.
+  - The diagnostic: with Reed Beds at 150 gold, the rows read the same with the new drop value and without it (8.8%,
+    97.5%, 12.0%), and the bot casts Reed Beds 3 times against 0. The proxy-against-proxy row (mono Anti-heavy vs mono
+    Heavy, no tier VII bot in it) falls whenever the price falls. So the cheap price breaks the gate through the
+    players' own drops (the mono Heavy proxy drops ready samurai behind the Anti-heavy front), not through the AI.
+  - **Push 36 therefore keeps Reed Beds at 150 gold**, with a 60 s reload, readyMs 6,000 and the count at 1, and adds
+    the drop value. Every gate reads as on push 35, and the bot casts Reed Beds (3,017 times in 4,200 matches, about
+    0.7 a match). This departs from ruling 3's 75 gold; it is reported as a question.
+  - The counter files read up to date: the input hash does not cover powers or AI code, and the matrix is duels only.
+  - No committed test pins the Samurai builds' content hashes (the review's sh2 and sh3 pins are its own). With Reed
+    Beds back at 150, the drop 2 Samurai build's hash is push 35's (070ecbec; the drop 3 Samurai build reads
+    e0d234fc), since Lady Angler's L10 level is meta, which the hash does not cover.
+- **Rerun at 80 (ruling 4), on the committed state.**
+  - w1.shogun exploits at 80 lane matches (6,580 matches): 66 pass and 14 fail, the same verdicts as push 35. The
+    rows: `mono_draw` 33.0%, `draw_hold` 5.0%, `spot_ball` 30.0%, lane rows 8.8% and 97.5%; every other age's lane rows
+    pass.
+  - Lane rows with the Foot Samurai two levels up: 1.3% and 85.0%.
+  - G3 is unchanged: 19 of 20, and the Pike Pair's row is the only fail, as on base.
+  - The tells at 80 seeds:
+    - `cut_charge` passes: 80 of 80 runs spoiled, 240 of 240 swings; the Spear 76.0% with the cut and 81.4% without.
+    - `cut_bait` passes under the jitter: 100% unspoiled in the bait arm and 100% spoiled in the plain arm.
+    - The bait gain is reported, not met: -12.8 points with the cut (-16.5 to -9.1), -5.4 without, difference -7.3
+      (-8.0 to -6.6).
+    - `cut_brace`: 69.6% with the cut and 67.8% without.
+- **L10 (ruling 5).** At level 5 the new player won 15.6% (10.8-22.0) with GATES' stand-in and 22.5% (16.7-29.6) with
+  the starter deck, both under 25% with an upper CI end under 30%. So `raw/shogun/index.ts` lowers her to level 4 as a
+  `wp.shogun.l10` override (`SHOGUN_BOT_LEVELS`, the `SHOGUN_TEACHES` pattern), never in `raw/warPath.ts`. At level 4:
+  20.0% (14.5-26.9) and 25.6% (19.5-32.9).
+- **Tools (ruling 6).**
+  - `LaneRun.idle` splits into `idleAlt` (another live enemy troop within attack 0's reach: the case the A2.7
+    amendment switches) and `idleNone` (nothing in reach). The tell rows print "another troop in reach/nothing in
+    reach" per arm. In the bait check, the bait arm with the cut reads 50 idle units with another troop in reach and
+    21 with nothing in reach.
+  - The bait check is jittered by seed: `behind` 150-250 lu and the line's cadence 350-450 ms, both in steps of 10,
+    from an integer hash of the seed (`baitJitter`).
+  - The tells default to 80 seeds. The gain bar stays reported until merge15 merges WP2's A2.7 fix (branch
+    `a2-7-retarget`).
+- **Parity (ruling 7).** The non-Samurai batch on push 36's tip against base 01189a3e is identical in all 84 matches
+  (live, d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII, so `book.ts` is in
+  play). It compares the ticks, the final hash, a digest of every per-second hash, the winner and the bot command
+  count. The live, drop and merged pins, goldens 01-18 and `sig3c-first-cut` are unchanged, and SIM_VERSION stays
+  10.0.0.
+
+## Item 61: Step 0, the control counter, content tiles and Back on tab roots (I61-STEP0, 2026-12-27)
+
+- **Back on tab roots (finding 8).** `router.showsBack` is true when the stack within the tab is deeper than one or the
+  top entry came from a cross-tab jump (its `origin`). Army, Capsules, Progress and Customize pass `onBack` only then,
+  so a tab root shows no Back button next to the tab bar, while "Edit army" (a jump from the War Path or the Result) and
+  Customize opened from the Profile or the Album keep theirs. `router.canGoBack` is unchanged: Esc, the browser and
+  hardware back on a tab root still go to Battle (`foundations.test.tsx`). Without the Back button the Army header at
+  844 x 390 has room for one more age tab (Industrial), so the header's count stays 12 there; in the advice state
+  (`army-warn`) it goes from 12 to 13, as Industrial and the More ages arrow now both fit. P4's age stepper replaces
+  that strip.
+- **The counter** is `tests/e2e/controls.ts` (`countControls`, `controlsOf`): chrome, tiles and text as the item 61
+  plan defines them, with the audit's visibility and hit rules. It is self-contained, so Playwright specs and the audit
+  scripts (Node's type stripping) run the same function.
+- **`data-tile`** marks the content tiles: `CardTile` (so Army candidates, filled slots, Album cards and the Profile's
+  favourite card), the HUD tray card, Army's empty and locked slots, the Capsules shelf tile, Home's capsule slots and its
+  "+n" slot, the Album tile and skin tile, the Customize item and plain cards, emote and quote wheel slots, decoration
+  spots, the General's shapes, swatches (also Make your General's) and titles, the Profile match row and the Skirmish
+  setup's General. The marker sits on the tile's own control, not a wrapper that also holds its action bar or info
+  popover (Army's slot actions, a cosmetic's info), so those stay chrome. A button that repeats on every tile of a list
+  (a locked skin's Craft, a match row's Watch replay) counts with its tile.
+
+## Item 61: the capsule summary, simplified (2026-12-27)
+
+The owner, on a phone screenshot of a Silver Capsule's summary (five tiles with NEW, a count, a copies bar, an
+"UPGRADE READY" pill and on three of them "Equip now" or "Equipped", and four buttons under them: Upgrade, Open all (2),
+Done, Open next (2)): "I denne menu skal der ikke være så mange knapper, det er for kompliceret. Husk nu at alt
+interface skal være så simpelt og brugervenlige som muligt." (There should not be so many buttons in this menu, it is
+too complicated. Remember that all interface must be as simple and user-friendly as possible.) This replaces DESIGN
+A3's "the summary offers Equip now for a new card" and the Upgrade and Open all actions of A10 step 8 and ui-plan 4.6.
+
+- **One primary, at most one quiet button** (`summaryButtons`). From the Capsules tab: "Open next (N)" while capsules
+  wait, with "Done" as a quiet text button beside it; the last capsule shows "Done" alone. From the Result: the Result's
+  own path ("Continue", "Next battle") with "Home" as the quiet one, as before. The quiet button is plain parchment
+  text (`.btnText`): no face and no rim, a full 48 px target with a soft plate on press, so the gold primary is the only
+  thing in the row that reads as a button.
+- **Upgrade and Open all left the summary.** Opening many capsules stays quick: the Capsules tab keeps "Open all (N)"
+  (one show, one summary), and the show's Skip is there from its first step. Measured on the production build
+  (Chromium, software WebGL, 844 x 390): 30 Gold capsules that climb from Clay, opened one by one with Open next and
+  Skip, took 1.05 s each on average (Skip showed 0.63-0.90 s after Open next, the summary 0.3 s after Skip; 33 s and
+  2 taps a capsule for all 30); Open all on the tab took 3.1 s to its summary ("30 capsules opened"). So Open next does
+  not skip the reveal on its own: the reveal is the point of a capsule, and the fast ways exist.
+- **No buttons or pills on the tiles.** "Equip now", "Equipped" and the "UPGRADE READY" ribbon are gone. The tile keeps
+  what the reveal is about: the portrait, the name, NEW, the count, the foil note and the copies bar. A full bar turns
+  green and, once upgrades have been taught (2.6), a small green up arrow (the ink rim, a white arrow; `role="img"`
+  with the "Upgrade ready" label for screen readers) pops onto its end after the tile lands; no words. The bars of a
+  row line up at the tiles' feet. The tiles grew a little (92 px portraits on desktop, 64 px on phones; five still fit
+  one row beside the pity panel at 844 x 390).
+- **A card's tile opens its card detail** (`onOpenCard`, the old Upgrade jump), where Upgrade and Use live; the whole
+  tile is the target (a `<button>`, lift on hover, press on tap, the keyboard frame under `data-kbd`). Skin tiles and
+  found items stay pictures, and onboarding capsules have no jump (as before for Upgrade). The jump now also sets the
+  menu music (the capsule room music used to play on into the card detail). From a Result, the Result no longer goes
+  on by itself when the player comes back from the card (`resultStaysAfterCapsule`): it shows again with its next
+  battle one tap away. Before, Back from the summary's Upgrade continued the Result's path at once (Home or the next
+  battle) without showing it.
+- **New cards still reach the player.** Opening already puts a new card into an empty slot of its age (FTUE audit #7,
+  `fillEmptySlot`), and every new card carries `collection[card].isNew`, which Army shows as the New label on its tile
+  in the loadout row and in the pool (NEW cards first within a group) until its card detail is opened (`markSeen`). Checked in the production build: after a capsule with Sabertooth, Boulder Hurler and Scorpion, the Army tab
+  showed New on the first two in Stone and on Scorpion in Bronze. Equip now's other job, replacing a card when no slot
+  is empty, is Use on the card detail (the same A3 rule).
+- **The Guarantees panel stays** (pillar 4: pity counters are always visible; A6.5: the summary shows the updated
+  counters, and the changed ones pulse). It carries no buttons on the summary: its Odds chip sat under the summary's
+  scrim there and could not be pressed, so it is hidden while the summary shows (the odds stay one tap away during the
+  show and on the Capsules tab). It does not move behind the chip on phones: the counters are the honest part of the
+  reveal, it is already dimmed by the scrim, and it does not crowd the grid (five tiles fit one row beside it).
+- **Code.** `SummaryActions` loses `onEquip`, `onEquipSkin`, `onUpgrade`, `onOpenAll`, `isEquipped` and
+  `equippedNote` and gains `onOpenCard`; `summaryButtons` returns one secondary or null; `barFull` names the full bar;
+  the summary model loses `bestUpgrade` (`pickBestUpgrade`). Strings removed: `capsule.summary.equip`, `.upgrade`,
+  `.equipped`, `.openAll`, and `app.equippedFor`. Tests: `summaryTiles.test.tsx` (no buttons or pills on the tiles, the
+  arrow and its taught gate, the tile jump, one primary and at most one quiet button in each case), `summaryModel.test.ts`.
+
+### Item 61, review round 1: the tap that hurried the show (2026-12-27)
+
+The reviewer found that a card tile, now a `<button>` from the moment the summary mounts, caught the taps players use
+to hurry the show ("Tap to strike", taps rush the reveals): the first tap after the summary came up landed on a tile
+that was still flying in (opacity 0) and jumped to its card detail, so the summary closed before it was seen (no
+Amber, no pity counters, no Open next). Base had no such jump because its tiles were divs.
+
+- **A tile wakes when it has landed and the taps have paused.** Two gates, both in `summary.tsx`:
+  - *Landed*: a tile takes taps only after its own landing (`tileArmMs`: its stagger plus the 560 ms `land`), kept
+    under reduce motion because the stray tap comes from the player's rhythm, not from the animation.
+  - *The run of taps*: when the summary comes up in a run of stage taps (`tapRunOf`, from the stage's last four
+    presses), the tiles stay asleep while taps keep that run's pace, however long it goes on, and wake at the first
+    pause. The pause is half a beat more than the run's own pace (the mean of its last gaps × 1.5), at least 500 ms (a
+    mash, or one known tap) and at most 1.2 s (so a deliberate tap is never held back long). A fixed window failed
+    one way or the other: 500 ms let a one-tap-per-card rhythm (about 0.9 s a tap in the reviewer's probe) through on its
+    second tap, and a long fixed window would hold back a deliberate tap. A summary reached through Skip, or after a
+    pause, has no run, so its tiles wake as they land.
+  - A sleeping tile lets taps through to the panel (`.itemWait`, `pointer-events: none`; no look of its own, since it
+    is still flying in or the player is still tapping), and a click counts only when its press began on the awake tile
+    (or it came from the keyboard), so a press that started before the tile woke cannot finish on it.
+- **The keyboard on the summary** (ui-plan U7 and H7; S7's Back now reads "skip to summary, then Done"): Esc closes
+  it like Done and Enter on the panel presses the primary, but not in its first 560 ms and not on a held key, so a
+  second Esc that skipped the show, or a held Space or Enter that hurried it, does not leave the summary unseen. When
+  the summary comes up the focus moves from the stage into the panel itself (the primary no longer carries
+  `autoFocus`, which a dynamically added button mostly ignores anyway and which a key held from the show would have
+  pressed), so Esc works after the keyboard's own Esc-to-skip, and Tab goes to the tiles, then Done and Open next. The
+  stage leaves the Tab order while the summary shows, and a click on the panel's empty space keeps the focus inside it.
+- **Screen readers**: the arrow's label is the sentence-case `ui.card.upgradeReady`, and a tile's name says what it is
+  and what it does ("Tuskback, new, copies 2 of 2, upgrade ready. Open card", `capsule.tile.*`) instead of a run-on
+  of its tags.
+- Measured with the reviewer's probe (taps at the stage centre until 0.7 s or 0.3 s after the summary shows, on the
+  production build): the summary stayed up in every run, 9 of 9 at 844 x 390 with touch and 6 of 6 at 1280 x 720. In 4
+  longer runs (taps going on 1.5 s past the summary, about 0.9 s apart in this software-rendered browser, then a
+  pause) the tiles slept through every tap, and a deliberate tap afterwards opened the card. Tests: `summaryTiles.test.tsx` (a tap right after mount, a press begun before the tile woke, runs
+  at 200 ms and 900 ms paces, `tapRunOf`, Esc).
+
+### Item 61, review round 2: a ceiling on the run, and Esc as the way back (2026-12-27)
+
+The reviewer found two problems in the round-1 fix. First (F2), every press on the summary restarted the run's pause
+window, so a player who kept a steady rhythm never got a card open. That included a tap on a sleeping tile, which fell
+through to the panel. Show taps 0.9 s apart, then a tile tapped every 0.7 s or every 1 s, gave 9 to 13 taps and no
+card. Second (F3), Esc pressed Done, and from a Result Done is the Result's way on, so one Esc on the summary of a
+ladder capsule started matchmaking for the next ranked battle.
+
+- **A press of the player's own ends the run at once** (`pressInRun` in `summary.tsx`). A press that comes before the
+  run has paused is sorted like this:
+  - In the summary's first 400 ms it is still the run. Nobody re-aims that fast after the screen changes, so this is
+    the round-1 case: the tap that hurried the show landing on a tile still in flight.
+  - More than 48 px from where the show's last tap landed, it was aimed: the player's own. The stage now notes that
+    spot (`TapRun.spot`; null for a key).
+  - Presses under 450 ms apart are a mash, which never aims. A mash stays the run for as long as it goes on.
+  - The same spot at a slower pace is the run only until the ceiling, 3 s after the summary came up. After that it is
+    the player's own.
+  A press of the player's own wakes the tiles there and then, and the tile under it opens its card on that same tap.
+  The panel decides on the press's way down (capture phase), before the tile hears it. So a sleeping tile no longer
+  lets taps through (`.itemWait` keeps only "no hover or press look"). A deliberate tap is never lost, and a tap meant
+  for the show still never opens a card.
+  - Why not only the reviewer's plain time ceiling (1.5-2 s): their own stress probe (taps going on 2.5 s past the
+    summary at the screen's centre) and their F2 probe (a tile tapped every 0.7-1 s) use the same rhythm. With time
+    alone, one of the two had to fail. With a 2 s ceiling the probe's 0.6 s run opened the tile under it at 844 x 390.
+    Where the tap lands tells them apart. The ceiling is left for the case where the two really are the same input,
+    the tile under the show's own spot: 3 s, so the stress probe passes, and that tile opens by its first tap after 3 s
+    at the latest. Any pause longer than the run's window (0.5-1.2 s) wakes the tiles sooner.
+- **Esc is the way back** (ui-plan U7 and H7; S7's Back column now reads "Done (from a Result: Home, never the
+  Result's way on)"). `SummaryActions.back` names the button Esc presses. From the Capsules tab and the onboarding it
+  is Done. From a Result it is whichever button is Home: the quiet "Home", or the primary while a Home unlock waits
+  (`homeFirst`). Without it, a summary opened from a Result ignores Esc rather than start a battle.
+- **Keys get the same run gate** (review N5). Enter and Space on the panel, and Esc anywhere in it, count as presses
+  of the run: a rhythm of Enter from the show no longer presses the primary 560 ms after the summary shows. The
+  stage's skip keys (Esc, S) now count as presses too, so a second Esc right after the skip stays a press of the run.
+  The 560 ms arm and the held-key check stay.
+- Tests in `summaryTiles.test.tsx`:
+  - the reviewer's case: after a 900 ms run, a tile tapped every second opens on the first tap when aimed, and on the
+    first tap past the ceiling on the show's own spot;
+  - a mash going on for 4 s keeps every tile asleep;
+  - a 600 ms rhythm on the panel lasts until the ceiling;
+  - `pressInRun` and `summaryBack`;
+  - Esc from a Result presses Home, not the Result's path;
+  - an Enter mash and an Enter rhythm.
+  A mutation of each rule fails at least one test.
+
+### Item 61, review round 3: two thumbs, and the buttons (2026-12-27)
+
+The reviewer found two more ways the taps that hurried the show could act on the summary. F4, a regression of round 2:
+two thumbs mashing in turns opened a card. `pressInRun` asked about the place before the pace, and the run knew only
+where the show's last tap landed, so the other thumb's tap, about 500 px away, read as aimed (in their probe, taps
+every 140 ms at two points on a phone, a card opened 1.3 s after the summary came up). P1, older than item 61 and ruled
+to be fixed now: the carry-over taps pressed the summary's buttons. "Open next" was pressed 556 ms after the summary
+came up, so the next show started and that summary went by unseen.
+
+- **The pace decides before the place** (`pressInRun`). A press that comes before the run has paused is now sorted
+  like this:
+  - in the summary's first 400 ms: the run (as before);
+  - under 450 ms after the run's last press: a mash, the run wherever it lands, for as long as it goes on. Nobody
+    looks and aims that fast, and two thumbs taking turns land far apart at mash pace;
+  - more than 48 px from each place where the run's last taps landed: aimed, the player's own;
+  - on one of those places at a slower pace: the run until the 3 s ceiling, then the player's own (as before).
+- **The run knows where its last three taps landed** (`TapRun.spots`, `TAP_RUN_SPOTS`): one per thumb when two take
+  turns, so a slower tap under either thumb is not read as aimed. The stage keeps the place of each of its last three
+  presses (none for a key), and `tapRunOf` keeps those that belong to the run (not those before a pause longer than
+  1.5 s).
+- **The buttons take the same gate**: Open next and Done, and from a Result its path and Home. A press in the run does
+  nothing. A press of the player's own acts at once: one aimed away from where the show's taps landed (after the first
+  400 ms, and 450 ms or more after the last tap), or any press after the run's pause. A tap counts only when its press
+  began on that button as the player's own. A click from the keyboard (Enter or Space on the focused button) passes the
+  gate as a key, like Enter on the panel.
+- **A busy page is not a pause.** The run now ends only when its pause timer fires; the press no longer also ends it
+  by comparing the time since the last tap with the run's window. In the reviewer's probe the page was busy as the
+  summary came up (software WebGL), so the next tap arrived 575 ms after the one before, past the mash's 500 ms window:
+  it read as a pause and pressed Open next. The page had been too busy to run the timer as well. A tap that arrives
+  before the timer could run is judged by its pace, its place and the ceiling like any other.
+- **Correction.** Round 2 above says "a tap meant for the show still never opens a card". That held for one thumb
+  only: two thumbs taking turns opened a card (F4), and no carry-over tap was kept off the buttons (P1). Both are fixed
+  as described here. What stays by design is the ceiling: from 3 s after the summary came up, a tap under one of the
+  run's thumbs at a pace slower than a mash (450 ms or more after the one before) is the player's own and acts.
+- **The trade-off**: a tap under 450 ms after the run's last press is the run even when it is aimed. A player who
+  re-aims that fast taps again, and that tap, if it is aimed, acts at once; any pause as long as the run's window
+  (0.5-1.2 s) wakes everything.
+- **Measured** on the production build with the reviewer's probes (Chromium, software WebGL, DPR 2). The test machine
+  was loaded: the page drew 3-5 frames a second at 844 x 390 and 2-4 at 1280 x 720, so the in-page tapper's nominal
+  140 ms came out as 150-600 ms between taps at 844 x 390 (up to 1 s while other jobs ran) and 340-1,100 ms at
+  1280 x 720.
+  - Two thumbs and taps on the buttons' places at 844 x 390: the summary stayed up with no card and no button pressed in
+    6 of 7 runs. In one (Open next alone, 250 ms nominal) the taps went on to 3.08 s, the last 520 ms after the one
+    before, and pressed Open next by the ceiling rule.
+  - At 1280 x 720 the taps came about once a second and went on 3.1-4.0 s into the summary (the probe noticed the
+    summary late). Nothing acted before 3 s; after it, the next tap under a thumb opened its card or pressed Open next,
+    by the ceiling rule, in all 7 runs.
+  - With the page itself stopping the taps 2 s or 2.5 s after the summary came up (last taps 1.8-2.8 s in): 8 of 8 at
+    each size kept the summary up with no card and no button pressed, and one tile tap after the pause opened its card.
+  - A single-spot mash (140 ms to 0.7 s and 2.5 s, 300 and 600 ms to 2.5 s) opened nothing at either size. The
+    impatient player's first aimed tile tap, 0.6-2.1 s after the last show tap, opened its card at once in 10 of 10.
+- Tests in `summaryTiles.test.tsx`: two thumbs 500 px apart taking turns every 150 ms through the show and 2 s into the
+  summary open no card, then a pause or an aimed tap opens one; the other thumb's mash stays the run even when the
+  show's last taps all came from one thumb; thumbs taking turns every 500 ms stay the run until the ceiling; carry-over
+  taps on Open next and Done (one thumb or two, a press begun elsewhere, a keyboard click) press nothing, and act after
+  the pause; an aimed press on Done acts at once half a second in, but not in the first moment and not on the show's own
+  place; a tap that a busy page held back past the run's window is still the run; `tapRunOf`'s places and
+  `tapRunDistance`. A mutation of each rule (the order, the three places, the places before a pause, the buttons' gate,
+  their keyboard click, the press's own check, the busy page, the mash, the ceiling, the first moment) fails at least
+  one test.
+
+### Item 61, review round 4: the tests reach the stage, and the focus moves before the paint (2026-12-27)
+
+The round-4 review passed F4 and P1 in the real build and found two small things. FIX-1: four mutations of round 3's
+code passed every test (Home from a Result without the gate, the stage keeping one place, the stage passing no place,
+the stage dropping the null a key adds). FIX-2, older than item 61 and the keyboard version of P1: a steady Enter from
+the show could press the primary. The panel moved the keyboard's focus in an effect that runs after the first paint,
+so a key in that frame went to the stage, past the panel's gate; the run's pause timer, set from the show's last key,
+then woke the panel, and the next Enter pressed the primary 1.25-1.29 s in (2 of 7 runs at 844 x 390, Enter every
+600 ms).
+
+- **The focus moves at the commit** (`useLayoutEffect`), before the summary is first painted, so every key after the
+  summary comes up meets the gate. A key held or tapped through the change still belongs to the run as before.
+- **The stage's record of its tap places is a pure helper** (`noteTapSpot` in `summary.tsx`): the last three places,
+  a key as null, so a key keeps its slot in step with the presses `tapRunOf` matches the places to.
+- **Tests**: Home from a Result takes the gate (a mash on it and a keyboard click in the run press nothing; one tap
+  after the pause presses it once); `noteTapSpot` (left, right, left, right leave right, left, right; a key leaves its
+  null; fed to `tapRunOf` both thumbs are the run's); the focus is in the panel at the commit (rendered outside `act`).
+  A new stage-level test (`showTapRun.test.tsx`) renders the capsule screen with stand-ins for the Pixi stage and the
+  runner, taps the stage and brings up the summary as the runner would: after two thumbs taking turns every 400 ms a
+  press under the left thumb stays the run and one aimed away from both presses Done at once; after a tap, a pause, a
+  tap and Enter, the place from before the pause is not the run's. Each of these mutations now fails at least one
+  test: Home without the gate, or its keyboard click without it; one place kept, in the helper or in the stage; no
+  place passed by the stage, or no places passed to the summary; a key's null dropped, in the helper or in the stage;
+  the focus moved in an effect.
+- **Unchanged by design**: an impatient player's aimed tile tap under 450 ms after the show's last tap is part of the
+  run (the trade-off in round 3); it opens on the next tap. And from 3 s in, a tap under one of the run's thumbs at a
+  pace slower than a mash acts (the ceiling).
+
+The round 4.2 review (PASS but for one test) found that removing the stage's Esc/S note (`CapsuleScreen.tsx`, `if (!e.repeat) note(null);`) failed no test. `showTapRun.test.tsx` now covers it: Esc taken in a rhythm from the show into the summary presses nothing until the run's pause, and one Esc after it is the way back. `noteTapSpot` keeps the last `TAP_RUN_SPOTS` spots with `[...spots, spot].slice(-TAP_RUN_SPOTS)`, which is safe for any value of the constant (the old `slice(1 - N)` grew without limit at N = 1).
+
+## Item 61, P4: Army, Card detail and the Album with fewer buttons (I61-P4, 2026-12-27)
+
+- **Age stepper.** "‹ Stone Age ›" replaces the age tabs and "More ages". The counts on the arrows and the line under
+  the name count only slots an owned, unplaced card of that age could fill (`fillableSlots`), so a slot nothing can
+  fill never nags. The next locked age comes from content order (`ageSteps`), so Samurai Age (merge15) or any later age
+  needs no change. The note under the name says empty slots before advice: an empty slot is the more direct next step.
+- **Undo and Auto-fill appear only when they do something.** Undo shows after a change and goes once every change of
+  the visit is undone. Auto-fill shows while any reached age has a fillable slot (not only the shown one), since it
+  fills every age at once.
+- **First open** is the first visit while the onboarding is not done (`tutorial.step < 4`) and `ui-seen.army` is unset:
+  the board, the hint and the tabs. The first change (or leaving Army) sets the flag, so the full header shows from
+  then on. A mid-game save without the flag is not treated as a first open.
+- **More** holds Who beats whom, Rename deck (the existing deck sheet) and Copy from, done in place from the More sheet
+  with the existing copy, toast and Undo. The deck switch drops its pencil (`DeckSwitch` without `onEdit`, P2's file
+  untouched).
+- **Album row.** The Locked section's title and the Card Album button merge into one button "Album · 8/34 found". On
+  phones the locked silhouettes sit inside it; the desktop keeps the locked grid with sources under it, which teaches
+  where cards come from and costs no chrome (the tiles are tiles).
+- **Card detail.** Show odds goes everywhere (the Capsules tab keeps the full odds panel). Craft copy shows only while
+  copies are what the next level waits for. A card not found yet: Craft is the primary ("Unlocks this card" under the
+  price) and the tertiary slot names where it is found with the existing Album source strings.
+- **Showcase controls.** The plan's "caption and play/pause appear 3 s after a stage tap" is built as: a tap brings
+  them up and they fade after `SHOWCASE_CONTROLS_MS` (3,000 ms). They stay while the loop is paused (play must be
+  findable), under Reduce motion (the loop does not run on its own there) and during a signature beat (its caption
+  names the keyword). Keyboard focus shows them too.
+- **Album picker.** One button names the age in view and opens a sheet with every age; the glide (`albumJump`) and the
+  lit-age rules are unchanged. Have / Missing moved into Filters. `chipStrip.ts` and its test went with the chips.
+- **Review round 1 (I61-P4).** Slot names stay off the band on phones, as before item 61: one 12 px line still made
+  the band 22 px taller and cut the pool's first row at 844 x 390 (the plan's 11 px tag cannot sit in a `[data-tag]`,
+  since the name lives in the shared `CardTile`). Auto-fill shows only while the age on screen has a fillable slot; the
+  arrows' counts point to the other ages. The advisor chip wraps to two lines on every size, and "Average level" takes
+  two lines at most. The locked Fort slot drops its "Fort" label on phones, and below 720 px wide keeps only the
+  padlock and the trophy icon and "400" (a tap says both routes).
+
+## Item 61 P3a: VS and Profile, fewer lines and buttons (I61-P3A, 2026-12-27)
+
+- **VS keeps only text cuts (finding 15).** The timed wars' crumble banner (`vs-rope`) is gone; Last Base Standing keeps
+  `vs-last`. Mode and length share one pill (`ui.vs.matchPill`). On the War Path the pill reads "War Path · Level 3 ·
+  name" rather than the level pill alone, because "Level 3" next to the AI's new "Level 4" plate would read as the same
+  kind of level. The training match keeps its single format pill. The board chip now follows the match pill.
+- **The AI's level on every AI VS** (owner item 58 Q3) but the two training matches, which show no level on either
+  side before levels are taught (review round 1; the player's side was already hidden there). A scripted General
+  elsewhere would show only its level, with no tier. The arena gap shows only where the arena sets the bot level: Ladder vs AI and Quick Battle
+  (`arenaOf(save).botLevel`, matchmaking's "bot level follows the arena"), never with Standard levels. Conquest, the
+  Daily, War Path, a picked Skirmish and the tutorial have their own levels and show none. The gap is one string per
+  direction with one/other forms (`ui.vs.levelAbove`, `levelAboveOne`, ...), joined to the tier by `ui.vs.tierGap`.
+- **"Average level"** replaces "Plan Lv" on both sides; Standard levels' "Both sides: every card Lv {n}" stays as the
+  plan keeps it.
+- **Profile (finding 16).** One "Edit" (`Button` size s) opens a small Modal ("Edit profile") with the name field and
+  "Change look"; a name typed before Change look is saved first, an emptied one is not. The avatar is no longer a
+  button. "More stats" keeps the "More" family's quiet toggle look (`ui-more__toggle`) but opens a Modal one tap deeper
+  (an inline expander would make the page scroll at 844 x 390); the favourite card, results by AI tier and the
+  collection milestones moved into it. A playable match row is one button (`watch-<n>`, aria "Watch replay: Win vs
+  name, Short War"; the plan's `{when}` became the result, since a replay has no date) with a chevron; an older row is a
+  plain row with "Older version". The match list fills its column (`100dvh - 140px`), so only it scrolls.
+
+## Item 15: push 36's review rulings 1-6 (MERGE15, push 37, 2026-12-28)
+
+The orchestrator ruled these on its review of push 36 (`docs/feedback/merge15.md`, "merge15 push 36 (a420a24a): PASS,
+merged"), since the owner asked for the logical choice on details. Base 83ce7d50 (`origin/main-ipy06f`, with WP4's
+death-fling fix and motion-lib push 20) was merged first.
+
+- **Tests (ruling 1).** Three more rule 2a tests in `signatures3c.draw.test.ts`, each named for its mutation, and each
+  mutation turns its test red:
+  - drop `canHit` from `cutTarget`'s filter (an underground Wall Miner in reach is never a candidate);
+  - drop `alive(e)` on candidates (an enemy at 0 HP before step 8);
+  - drop `alive(x)` on the friendly cutter in `cutOn` (a friendly at 0 HP with a pending cut).
+- **Text (ruling 2).**
+  - 4.10's bait row: 150-250 lu by seed, the 350-450 ms cadence, 80 seeds, the distinct scores and the bait window.
+  - 4.8's drop-value line: the cast value is 120 with soft targets and 60 otherwise, a return of 8,000 bp at 150
+    gold, under the bars of tier III and up, which cast it through the overrides (they read 100 as `POWER_MIN_VALUE`).
+  - 3.3, 4.8 and `table.ts`: Reed Beds stays at 150 by ruling 5, with finding 4's price ladder as the reason and the
+    rows to rerun after a change.
+- **Tools (ruling 3).**
+  - The bait row prints the distinct bait-arm scores (9 in 80 seeds) next to the gain's CI.
+  - `baitWindow` reports the largest `behind` (50 lu steps from 150 lu, 5 seeds) at which the bait arm still passes:
+    700 lu. A test pins 700 and that 750 fails.
+  - The tell stays judged and the gain reported.
+- **Pins (ruling 4).**
+  - `shogun.test.ts` pins d3 5cd5e2f4, m3 0157082c, sh2 070ecbec and sh3 e0d234fc.
+  - A new test checks that every non-Samurai War Path region in sh2/sh3 equals the merged build's, and that every level
+    equals it but for its format.
+  - The 13 levels whose format moves (the regions after the age play windows one age later in the order with it) are
+    counted and checked to move by exactly one age.
+  - `wp.shogun.l10` has botLevel 4.
+- **Reed Beds (ruling 5):** kept at 150 gold as ruled. No other lever pulled.
+- **4f's two AI rules (ruling 6), built with one half withdrawn.** In `firstCut.ts` and `brain.ts`, behind the tier
+  flags `cutBait` (V+) and `cutHold` (VII+); every rule reads the `draw` ability or the sim's `ready`.
+  - *Bait before the hit, the train half (V+), built.*
+    - The bait is picked as the bait check picks it. The book's new `UnitCard.common` flag is set only where the First
+      Cut is in play. The pick also leaves out big hitters, because the Stirrup Spear is a Common melee troop within the
+      cut's reach, and a Heavy as its own bait gains nothing.
+    - When the best train is a big hitter while enemy Draw troops are ready, the bot trains the bait first and drops
+      every big hitter's train. This lasts until a remembered Draw troop is seen drawn, none is ready, or 3 s pass;
+      then the rule rests 6 s.
+    - 11 mutations each turn a test of `firstCutRules.test.ts` red: the rule off, the tier gate, `ready` ignored, a
+      drawn cut ignored, an unbounded wait, rarity, reach, raiders, Draw troops or big hitters let in as bait, and
+      VII+'s count.
+    - The rule fires only for a bot whose tray holds a bait. The baseline Samurai loadout holds none, and among the
+      Generals' plans only Mama Moss's and Lady Angler's carry the Bamboo Bearer. So a tier VII bot on the baseline plan
+      opened no bait episode in the 420 matches of a
+      `mono_draw` run.
+  - *Bait before the hit, the Hold half (V+), built, measured and withdrawn.* An own big hitter with a ready Draw troop
+    within 300 lu ahead made the bot Hold until one was seen drawn (at most 4 s), then Charge. On w1.shogun at 80 lane
+    matches, against tier VII:
+    - Mono First Cut went from 33.0% to 88.0%, Random spam from 24.0% to 71.5% and Mono Hardened from 9.0% to 41.5%.
+    - Three repairs, each tried, left Mono First Cut at 84.0%, 78.0% and 77.0%: asking for the Charge until the stance
+      had moved (a stance cooldown dropped it), holding only with a troop of the bot's ahead of the big hitter, and
+      holding in place instead of at the flag.
+    - The cause is in the command set: a side-wide Hold stops the bait as well as the big hitter, so the bait cannot
+      walk in first.
+    - The half is not in this push. It is reported as a question.
+  - *Playing the First Cut (VII+), built.* Hold while the bot fields a Draw troop (on the lane or in its tray) and two
+    or more enemy chargers or leapers are scouted. After Lady Angler's stance, before the shared rules.
+  - *Measured on the committed state:*
+    - w1.shogun exploits at 80 lane matches: 66 pass and 14 fail, the same verdicts as push 36. Mono First Cut 33.0%,
+      Draw hold 5.0%, Random spam 24.0%.
+    - The tier VII bot's casts: Reed Beds 3,021 and Powder Pots 2,287 in 4,200 matches.
+    - L10 (Lady Angler at tier V, level 4, her plan with the Bamboo Bearer): stand-in 20.6% (15.1-27.5), starter deck
+      23.8% (17.8-30.9), against 20.0% and 25.6% on push 36. The starter deck reads under 25%, but its upper CI end is
+      above 30%, so ruling 5's lowering rule does not apply.
+  - *Parity:* the non-Samurai batch on push 37's final tip against base 83ce7d50 is identical in all 84 matches (live,
+    d1, d2, d3, m2 and m3; Short and Standard; 7 seeds; AI bots on both sides, tiers V and VII). It compares the ticks,
+    the winner, the command count, a hash of the command stream and the final sim hash. The live pins, goldens and
+    SIM_VERSION 10.0.0 are unchanged.
+
+## Item 61 P5: Capsules tab, Progress and Settings (I61-P5, 2026-12-27)
+
+- **One Odds entry on the Capsules tab** (finding 7): the stage's Odds button beside Open stays; the header "i" goes.
+  Settings › About keeps Capsule odds (pillar 4: the odds are always one place away, also before the tab opens).
+- **The Sundial in one sentence.** n = free capsules left + ready capsules (A6.3: every finished match but the
+  tutorial and a Retreat claims one, win or lose; free ones go first and need no Sundial): "Your next {n} battles each
+  bring a capsule, win or lose." (`sundialBattlesOne` for one). At 0: "Next capsule at {time}." and, when the time is
+  not today, "Next capsule {day} at {time}." (`sundialNextAtDay`, added: the plan's one key could not name a weekday
+  without reading "at Tue 03:10"). A full Sundial reads "Your next 34 battles ...", which is true, so "Full" goes. The
+  exceptions stay in the info panel.
+- **The Clay row in words**, over smaller pips; the row still shows only after the first pip (2.6). The capsule
+  screen keeps `ClayMeter` (Meters.tsx is not P5's) for the Result.
+- **The shelf's "+N" tile.** `SHELF_TILES = 5` tiles at most, the fifth a "+N" ("Show all", label "Show 3 more")
+  when more wait; a tap shows every tile in place (the row scrolls on phones, wraps on desktop). Tiles share the
+  shelf's width in fifths (at most 108 px), so five whole tiles fit beside the stage from 800 px wide. Chosen over a
+  tile that opens the next capsule: "+N" that opens something would be a second Open.
+- **Swap** is a text button: the first tap arms it in place (gold label, still a secondary, "Swap? 1 left today"), the second swaps; an
+  unanswered arm lapses after `SWAP_ARM_MS` (4 s). One quest armed at a time. No meta change (one free swap a day).
+- **Progress** drops the War Path stars and Card Album rows and the quests' "i" (the queue rule is the caption under
+  the list). The album e2e specs now reach the Album through Feats › Cards.
+- **Settings** in four panels (five with the leaderboard): Sound, Game (play rows, a rule, the graphics rows), Save,
+  (Leaderboard), About. Save, the leaderboard and About share one column (`.set-stack`) so the tall Game panel leaves
+  no gaps: from 700 px Sound and that stack on the left, Game on the right; from 1100 px three columns. Edge scroll
+  shows only with a hovering fine pointer (ui-plan 4.10, UA-27). The divider is an ink rule (the rims gate forbids a
+  translucent hairline).
+- **Retired keys** (listed in `strings.test.ts` for the orchestrator's one deletion pass): `ui.capsules.clayNote`,
+  `sundialFull`, `sundialNext`, `sundialNextDay`, `sundialReady`, `ui.quest.queueInfo`, `ui.settings.gameplay`,
+  `ui.settings.graphics`. `ui.home.freeCapsules` and `ui.clay.progress` stay in use (Mode select, `ClayMeter`).
+
+### Item 61 P5, review round 1 (2026-12-27)
+
+- **A full Sundial says "Full" first**: "Full: your next 34 battles each bring a capsule, win or lose."
+  (`sundialFullBattles`), because DESIGN A15.3 has the copy say when a bank is full (a safeguard for minors). The
+  empty-state line reads "Next Sundial capsule at 17:40.", since the Clay row may bring a capsule sooner.
+  `sundialNone` is retired (a Sundial with no next time is full).
+- **The queue rule stays one tap away, with no caption** (owner 2026-10-07, DESIGN A15.3 line 2639): the Quests panel's
+  title is the tap ("Quests" with a small info mark; the same toast). DESIGN edit: "behind the panel title" instead of
+  "the panel's i". The title is a button, so the control counter counts it: Progress is 12 with the tab bar on
+  q-m09, one over the plan's 11. The review's premise that the title adds no chrome does not hold with
+  `controls.ts`; the alternatives (the "i" back, or the caption) cost the same or break the owner rule.
+- **Swap arms in place**: a tertiary text button (96 x 52 px) until armed; armed, a secondary face with "Swap?" over
+  "1 left today" (12 px) at the same width, so the row and its bar never reflow (checked at 667x375). It disarms
+  after 4 s or on a tap anywhere else.
+- **Shelf**: the 5-tile cap and "+N" apply only on phones (container height 480 or less), where the row cannot wrap;
+  "Show all" wraps the row there. Taller screens show every tile. Done in CSS, so every tile stays in the DOM.
+- **Settings**: a small "Graphics" heading under the rule (`ui.settings.graphics` stays in use); two columns from
+  640 px instead of 700, so 667x375 keeps Sound and Game side by side.
+- The album specs keep the Feats › Cards path: `army-album` opens the Album at an age (and on Missing when the age has
+  locked cards), which would change what those jump tests measure, and P4 is reworking Army's header.
+## Item 61: Customize in four groups (I61-P6, 2026-12-27)
+
+- **Groups and segments.** Customize's eight tabs become four groups: General, Troops, Battlefield (Bases, Backdrops,
+  Flags, Decorations) and Emotes (Emotes, Quotes). The segments use the existing pill `Tabs`, not `Segmented`, because
+  the NEW dot (a tab badge) and a test id per option are needed and `Segmented` has neither. The map lives in
+  `customize/groups.ts`; the router's `CustomizeTab` ids are unchanged, so every deep link lands on its segment.
+- **Where the segment row sits.** First built as a full-width row under the group tabs, it pushed the preview stage and
+  the emote wheel under the tab bar at 844 x 390. It now heads the list column (`MockLayout`, through
+  `SegmentContext`), so the preview keeps the height it had; only the list column is 56 px shorter, and it already
+  scrolled in Backdrops, Emotes and Quotes. Under 760 px the segments drop their icons and keep their words, so all
+  four fit at 667 px.
+- **Which segment opens.** A group opens on the segment it showed last on this visit, else on the first segment with
+  NEW items (so a dot leads to its item in one tap), else on its first.
+- **General.** Part tabs are compact (icon over a 12 px label) in a strip with edge fades like the shared `Tabs`; the
+  selected tab of a deep link ("Banner & title") scrolls into view. Undo shows only after a change. Shuffle shows its
+  word, icon over label, so it stays clear of the portrait frame at 844 and 667 px.
+- **Round 1: the age row in Bases and Backdrops became a chip.** Review round 1 asked for those two segments under
+  the cap with their first card row clear of the tab bar. The age is now one chip on the heading line (glyph, name,
+  caret) that opens a `Sheet` with one row per age; the repeated "Base skin · Age" heading went, Backdrops keeps
+  "Scene" before the chip. Chrome 14 at 844 x 390 (15 with the live stage's damage toggle, accepted by the lead), was
+  21. A stepper was rejected (up to seven taps to Cosmic). The chip's line takes the chip's visible height only (its
+  44 px hit area reaches into the gaps), and phones 380 px tall and less get a tighter panel and flatter card windows,
+  so the first row ends above the tab bar at 844 x 390, 800 x 360 and 667 x 375.
+- **Round 1: the segment row is rendered once.** Remounting the row with each segment dropped keyboard focus to the
+  body. The screen now owns one node (`groups.ts` `SegmentContext`) that it renders into with `createPortal`; the
+  segment's `MockLayout` hosts that node at the head of its list column and wraps the list in its own tabpanel
+  (`#cust-seg-panel`, labelled by the segment tab). Focus is put back on the new segment tab after a keyboard change.
+- **Round 1: which segment opens.** The last segment is kept for the session (module state in `groups.ts`), not only
+  for one visit, and a segment with NEW items now wins over it, so a dot always leads to its item in one tap.
+- **Round 1: General's part tabs all show.** Tabs share the strip width (`container-type: inline-size`, 46-72 px
+  each) so the seven parts fit at 844, 800 and 667 px with the eighth peeking; a mouse reaches the rest by wheel or a
+  thin scrollbar (`pointer: fine`), and the selected tab scrolls into view. Undo and Shuffle are both small
+  secondary buttons with icon over word (a shared stacked variant is requested in `docs/requests/i61-p6-edgefade.md`,
+  with exporting the strip's fade from `Tabs`).
+
+## Item 61 P2: Home, the modes and the navigation (ITEM61-P2, 2026-12-27)
+
+- **One choice chip per plate.** The length segments (Ladder), Quick Battle's difficulty stepper and Daily's tier
+  segments are each one `ChoiceChip` (`home/plate.tsx`): a 44 px button with the current value and a caret that opens a
+  small menu beside it (left of the plate when there is room, else above or below, clamped to the window). Rows are
+  `menuitemradio` with a check, the option's detail line and a padlock for a locked one; arrows move, Escape closes and
+  gives the focus back, a pick plays the toggle sound. The chip reads the option's name ("Short War", "Normal"), not
+  "Normal IV": the tier already sits on the opponent row above it. `ui.home.lengthChip` was not added: the chip shows
+  the format's name, and `ui.home.choiceChip` ("{title}: {value}. Change") is its label for screen readers. Below 340
+  px of height the chip takes the same step down as the rows it replaced (38 px, 36 below 300), as item 43 needs.
+- **Ladder · vs AI** is a fifth `HomeMode` (`ladderAi`), stored in the existing `ui-homeMode.<id>` flags, so the save
+  does not change. Its request is the Ladder's without `online`; the plate shows `previewOpponent(format)`, which is the
+  General `prepareMatch` picks, so the plate never promises one opponent and plays another.
+- **The Modes panel only selects.** No "All options", no "Set up" and no "Open board" side buttons. Skirmish's row
+  opens the setup on its first tap (nothing to select yet); afterwards it selects, and the plate's Change opens the
+  setup. `modeSelect` is the Skirmish setup alone (no mode cards; `ModeArt.tsx` and the card CSS are deleted). The setup
+  dropped its speed row: the match uses `settings.defaultSpeed`. Its chrome count is measured on the setup's own root,
+  so Play (in the action bar) is not part of it.
+- **One unlock per visit.** The War Path card moved to its own moment right after the Ladder (`UNLOCK_ORDER`:
+  army, ladder, campaign, capsules, …), and the "also" pointer that showed it on the Ladder's visit is gone. The card
+  shows when it is the visit's moment, once its flag is set, or when nothing else is pending (old saves).
+- **No capsule slots on Home.** The Capsules tab's ready badge and the Result's open button are the ways in.
+- **The deck hint** shows on the first three visits (`ui-seen.decks.v1..v3`) and then rests, unless a deck tap ends it
+  sooner (`ui-seen.decks`, as before). The visits count across Home and Army, since both show the same hint.
+- **Locked tab progress.** `NavTab.wins` makes the next locked tab read "2/4 wins"; the shell has to pass it
+  (`docs/requests/i61-p2-shell-wins.md`), until then the tag reads "4 wins" as before.
+- **Router.** Tapping the active tab after a jump that landed as its only entry now returns it to its root (the Step 0
+  note): the jump's origin no longer keeps a Back on what looks like the root.
+
+## Item 61 P3b: the Result asks "what next?" once (2026-12-28)
+
+Owner request (item 61): fewer buttons, every screen as simple as possible. Audit finding 6: a Result with a capsule
+showed Watch replay, Next battle, Home and Open capsule, and its summary chips were bare numbers and marks.
+
+- **Watch replay left the Result bar in every mode** (the onboarding variant's "after onboarding" bar too). Profile ›
+  Last matches is its one home; the replay's Back returns there. The tilt card keeps its Watch (A15.6).
+- **One primary, at most one other forward action, Home as the way back.** Ladder, Quick and Skirmish keep Open
+  capsule, Next battle (U2) and Home. New: a **War Path loss with a capsule** shows Open capsule first, like a win, with
+  Try again and Home; the summary's gold button then leads to Try again (it led Home). After 3 losses in a row, Try
+  Easy takes Try again's place on that Result: the player who needs the easier level gets it in one tap, and Try again
+  stays one tap away through the summary.
+- **The tilt card's Warm-up match is the bar's Next battle, relabelled.** The card offered "Warm-up match" while the bar
+  offered "Next battle", the same action twice. A15.6 lists one next battle, labelled Warm-up match, so the bar's
+  secondary now reads that and the card keeps only Watch. The break card's Keep playing stays (it only closes the card,
+  as the owner's 2026-10-07 rule has it); the wrap card has no Watch in the build, so nothing changes there.
+- **Every summary chip says what it is**: "+15 Amber", "+3 Dust", "Quest done" / "Quest 2/3", "Clay Capsule 1/2",
+  "Star 2". The staged Clay row says "Clay Capsule 1/2" over its pips (the shared meter's "Clay meter 2/2" caption is
+  hidden in the Result only; the meter component is not this package's).
+- **The capsule show's Odds chip and Skip** get 44 px tall hit areas (the chip is drawn in the middle of a 44 px
+  button, with a negative margin so the row keeps its height; Skip's minimum height 40 to 44 px), and the summary's
+  NEW tag moves from #ff6a3d to #cf3f17 so its white label reaches 4.8:1 (it was 2.8:1).
+- **No rule, economy or save change**; the Sundial's claim and every reward are as before.
+
+### Orchestrator, 2026-12-28: a 30 s default test timeout
+
+CI's unit run went red twice in one night (9df68050: the shogun bait info test; 4acc4b59: `paths.test.ts`'s Council III
+determinism run and `foundPlayer.test.ts`'s arena plans) with no code fault: tests that play whole matches take 1-3 s on
+a quiet machine and passed vitest's 5 s default on a loaded runner (5,088 ms for the paths run). Fixing one test at a
+time chases the runner's load. `vitest.config.ts` now sets `testTimeout` and `hookTimeout` to 30 s: a real hang still
+fails, and the long batch tests keep their own explicit timeouts. Local runs that pass `--testTimeout=120000` are
+unchanged.
+
+## The announcer at its beats (AUDIO-ANNOUNCER; 2026-12-28)
+
+- **One gate, in the audio service** (`announcerOn(line)`, `src/audio/announcer.ts`): the release switch
+  `ANNOUNCER_LIVE` (off; `?dev=1&announcer=1` for one page) and the English-only guard (a line speaks only in its own
+  language; an unknown language says nothing). Off, `warmAnnouncer` fetches nothing and no line is said, so a player's
+  page is unchanged apart from 14 files on Pages (126 KB) that nothing loads.
+- **Two routes to the gate.** The countdown (`app/controller.ts`) calls the duck-typed `announcerOn` and `announce` on
+  `services.audio`. The result's stinger (`render/battleView.ts`) and the first Legendary walkout (`capsule/plan.ts`,
+  `LEGENDARY_ANNOUNCE_MS` 400 after the flare) send the line as the cue `announce_<line>` through `play`, which the
+  service routes to the same gate: the battle view's audio is the live match's silenceable wrapper
+  (`app/live/silence.ts`), which forwards no duck-typed method and holds `play` back during a silent catch-up, and the
+  capsule show plays its plan's cues with `play`. The stinger hook sits where the view plays the `musicCue`, so the
+  collapse's stinger beat and an end without a collapse share it.
+- **The game's language** reaches the service as the argument of `warmAnnouncer(locale)` (the controller passes
+  `i18n.locale` at each battle start), else the `locale` option, else the page's `<html lang>`. The capsule show warms
+  the lines when its cue `music.capsule` starts.
+- **Every battle warms the lines** when the announcer is on, the tutorial too (it has no countdown, but its result says
+  "Victory!"): 70 KB of Ogg, 1.5 MB decoded, kept.
+- **`install.py --ship-announcer` given alone** ships the held files byte for byte from their index (the masters are
+  not on disk, and re-encoding would change their hashes); the rest of `eleven.gen.ts` is kept.
+- **The late-age swings wait as a request** (`docs/requests/audio-announcer-swing-families.*`): the seven `sfx` fields
+  alone turn ten hand-typed test rows and the A13 integrity check red, in files this package does not own. One patch
+  carries the fields, the test tables and the A13 row; with it the content, sim and integrity suites pass and no hash,
+  golden or counter file moves.
+
+## The announcer after review r1 (AUDIO-ANNOUNCER; 2026-12-28)
+
+Corrections and additions to the section above, after `docs/reviews/audio-announcer-r1.md` and the orchestrator's
+rulings (`docs/feedback/audio-announcer.md`, round 1):
+
+- **The language order, corrected.** The code reads the service's `locale` option first, then the language the last
+  `warmAnnouncer(locale)` named; the section above had the two the other way round. **The `<html lang>` fallback is
+  gone** (FIX 1): with neither, no line is said. A warm that names no language (the capsule show's, on `music.capsule`)
+  forgets the battle's, so "Legendary!" speaks only once `src/app/services.ts` passes `locale: () => appI18n.locale`
+  (`docs/requests/audio-announcer-services-locale.md`). A Danish game is now silent by every route, in any order.
+- **A battle warms only its own lines** (`BATTLE_LINES`: the countdown and the result), not "legendary" (ruling 10);
+  the capsule show warms "legendary" alone. This replaces "every battle warms the lines" above.
+- **The tutorial is silent** (ruling 10, as `p7-announcer-hooks.md` says): a tutorial battle warms nothing and holds its
+  lines (`holdAnnouncer`) until the next battle starts.
+- **One voice names a moment** (ruling 8): the service's `holdAnnouncer(line)` makes the announcer stand down from a line
+  until every holder lets go. The narration's eager part (`app/narration/index.ts`, with the rules in
+  `app/narration/moments.ts`, shared with the director) holds "victory" from the start of a battle that may be the
+  player's first win to the end of its Result, and "legendary" through a capsule show whose NEW Legendary is the
+  player's first; the director's own decision stays where it was. This is two small edits outside the package's paths,
+  made because the ruling names the narration as the place that knows.
+- **A result line starts on its stinger's first note** (note 5): the music engine reports when a cue is first heard
+  (`MusicEngineOptions.onStart`: a file cue once its file begins, its fallback score if that comes first, a sequenced
+  cue as it is set), and the service schedules the waiting line for that time; a stinger that does not begin within
+  `RESULT_LINE_WAIT_MS` (400) leaves the line to be said then. Measured in a production build: 0 ms between the line's
+  and the stinger's scheduled starts (it was 112-125 ms early).
+- **The AAC copies stay under -1.5 dBTP** (note 4): `install.py` re-encodes a copy over the ceiling through an
+  oversampled peak limiter, the lightest that reaches it; `--retrim-aac <line>` does it for shipped lines from their
+  Ogg file. `announce_defeat`'s copy went from -0.2 to -2.5 dBTP (loudness -17.5 → -17.6 LUFS).
+- **The swing patch is applied** (ruling 7), with its test rows and the A13 row; DESIGN A14.2's seven cells are a
+  request (`docs/requests/audio-announcer-design-a14-swing.md`).
+
+## Item 15: push 37's review rulings 0-8 (MERGE15, push 38, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 37 (1d40edf7): PASS, merged" in `docs/feedback/merge15.md`. Live
+play does not move: the AI changes need `drawOn(book)`, the tool changes are tool-only, and the 84-match parity batch
+is identical to base.
+
+- **The Hold of a big hitter already on the lane is dropped for good** (ruling 1). The sim's Hold walks every troop of
+  the side except levies back to the flag, so a bait cannot walk in first; train order is the only per-troop order,
+  and that is the train half already built. 4.8 now gives that reason and push 37's rows, and no narrower Hold
+  replaces it. The VII+ Hold against chargers stays.
+- **The bait train is off by default** (ruling 2). `cutBait` is false at every tier and the code stays. The AI rule
+  `first-cut-bait` (`src/ai/rules.ts`) turns it on from tier V for the tools; the tests turn it on with
+  `{ cutBait: true }`.
+- **No bait is added to the deck-5 baseline or to any General's Samurai plan** (ruling 3). Read as "add none": Mama
+  Moss's and Lady Angler's plans keep the Bamboo Bearer they carried as a cover troop, because ruling 6's text
+  describes both plans as they stand (Moss reaches V only on War Path Hard and up; Angler never baits, having no big
+  hitter), and the rule is off anyway. Removing those Bearers would move the sh2 and sh3 pins for no change in play.
+  If the orchestrator meant "remove", it is two plan edits and a pin update.
+- **The firing rows** (ruling 4): `sim-cli cutbait --signatures 2 --shogun`
+  (`tools/signatures/cutBaitRows.ts`). The brain counts its bait episodes and how each ended (`Brain.cutTally`, read
+  by no decision; `MatchSummary.cutBait` carries it out of a match). On the deck-7 baseline, w1.shogun, 200 matches a
+  cell, the bar (on ≤ off + 2 points in every cell, on ≤ off against mono_draw at tier V) fails in four of eight
+  cells: mono_draw at V +36.5 (40.5% to 77.0%), random_spam +11.5 at V and +7.5 at VII, balanced +2.5 at V. It holds
+  for draw_hold at both tiers, mono_draw at VII (−3.0) and balanced at VII (+0.8). It is judged after A2.7; until
+  then the rule stays off. The off cells and the two big rises match the orchestrator's reading to the decimal.
+- **The tests** (ruling 5), in `firstCutRules.test.ts`, each named for its mutation: X1 (the bait added once while it
+  is queued), X7 (no episode when the best train is not a big hitter, with the Pike Pair on top), X9 (the Spear and
+  the Gate Mallet both dropped), X5 (the VII+ Hold with a stance set 1 s earlier), X4 (the War Hound, a leaper with no
+  Momentum, counts) and X3 (a levy Spear is not counted). The tier-gate test is now "off at every tier in the game;
+  `first-cut-bait` turns it on from tier V only" plus a separate drawn-samurai test, so no title claims a content gate
+  its body does not check. Each of the six new mutations, and "on by default" and the switch's tier gate, turns a
+  test red, as do the 11 earlier ones that still apply (push 37's bait tier gate is now the switch's). `firstCut.test.ts` covers d3, m0 and m3 as well.
+- **Push 37's entry listed 11 of its 12 mutations.** The one left out is the VII+ Hold's tier gate (a Hold asked for
+  below tier VII); it was built and red then, and is red now. (This entry corrects that one; push 37's text stays as
+  written, since this file is append only.)
+- **Text** (ruling 6): 4.8's "Where the bait rule would fire", the boss line, the firing-rows table, "off until it
+  passes" and the drop line (only the base-hit override reads `POWER_MIN_VALUE`; the low-base override casts any
+  power) are rewritten. 1.3 and 4.10 name all 13 shifted War Path levels, adding Industrial L5 and L10 and Modern
+  L10. `baitCheck`'s doc comment is back above `baitCheck`.
+- **The War Path rows on a moved level played the reference arm in the wrong window.** `sigrows` played the
+  reference content (the merged drop without the age) in the drop's format, which for `short.shogun` and
+  `w4.shogun` does not exist there: 640 of 1,920 matches crashed. The reference arm now plays the level as the
+  reference has it (`refFormatOf`), and the row names that window. Industrial L5, Industrial L10 and Modern L10, 80
+  seeds, both decks: every drop − live difference is within ±6 points (the finding bar is 10).
+- **The strength rows with and without the hints** (ruling 7): `strength` takes `--ai-rules`, and the AI rule
+  `first-cut-off` turns off the ×1.5 counter weight on ready Draw troops (the counter sample reads them as plain), the
+  Draw drop value (a drop is valued at value × count again, `PowerInfo.plainDropValue`) and the VII+ Hold. Short War,
+  the control, reads identical with and without it (every cell and pair). `strength` plays deck 5, so the bait train
+  never fires in it. Smoke mode, 40 matches a cell: in w1.shogun the bot with the hints reads 2.9-4.2 points lower on
+  the mean at tiers VI-X than without them, within the noise of 40-match cells but in one direction; in standard and
+  full the differences run both ways (−2.9 to +3.8). Reported, not judged, until A2.7.
+
+## Item 15: push 38's review fixes (a)-(f) (MERGE15, push 39 part 1, 2026-12-28)
+
+Built from the orchestrator's verdict "merge15 push 38 (3b6f61b9): FIX (tools and tests only), not merged". No live
+behaviour changes; the non-Samurai batch on the final tip is identical to current main (84 Short and Standard
+matches plus 16 Full War matches with Paratroopers and Warp Strike).
+
+- **(a) The firing-row bar can no longer pass when the rule never fires.** `cutBaitBar` reads, in order: "off cell
+  fired" (the off cell has episodes), "unequal n", "not fired" (the on cell has no episode: on equals off, and "met"
+  would test nothing), then "met" or "not met". With `CUT_BAIT_ROW_DECK = 5`, and with `first-cut-bait` removed from
+  `parseRules`' tierOff list, all 8 cells now read "not fired".
+- **(b) The rule names are pinned to the tier flags end to end.** A test builds a bot through `utilityWithRules` and
+  reads the brain's own tier row: `first-cut-bait` turns `cutBait` on at V and VII and not at IV, and
+  `first-cut-off` turns `cutHints` and `cutHold` off. W-a and W-b each turn it red.
+- **(c) The endings tally is tested.** The `cutBaitEnd` labels (drawn before none ready before the wait), the brain's
+  `cutTally` on decisions, and a real played job's `summary.cutBait` (endings adding up to episodes, at least one
+  drawn, none with the rule off). U-a, U-b, U-c and U-d each turn a test red.
+- **(d) A fourth ending, "cut short".** An episode running when an urgent, siege, all-in or age-uncertain decision
+  closes the rule now ends as `cut` (it was dropped without an ending, which made push 38's endings 3-30 a cell short
+  of the episodes; the reason push 38 gave, episodes still open at the end, was wrong: none were). The summary also
+  carries `open` (still running at the match's end), so the five add up to the episodes, and the rows print both.
+  Dropping the `cut` count turns a test red.
+- **(e) A War Path level the reference lacks has no live arm.** `refFormatOf` returns null for it instead of the
+  level's own format, `rowsJobs` builds no live jobs for that row, and the row prints "live (no such level)". On
+  `wp.shogun.l01` and `l06` (w1.shogun) the crash gate passes (0 of 48).
+- **(f) Text and nits.** Push 38's entry says "the AI changes need `drawOn(book)`". That holds for the bait train and
+  the VII+ Hold; the `first-cut-off` changes are switched by the rule and do nothing without Draw troops only
+  because ready samples and `plainDropValue` exist only for Draw units. The mono_draw V target now prints "on ≤ off".
+  The brain's doc comment names `cutBaitEnd`. `cutHints` reads `=== false`, so a missing field means on. Under
+  `first-cut-off`, `floorCounterPlan` also reads ready Draw troops as plain (the optional strip).
+- **Q1 and Q2** are confirmed by the verdict: the Bearers stay in Moss's and Angler's plans, and the gain, firing and
+  strength rows stay reported until A2.7. If the rule later passes and is turned on, that push keeps Ada & Ivo the
+  only teacher (gate the rule to the teacher, or swap Moss's Bearer, since War Path Hard and up would fire for her).
+
+## Item 61 P1: first battle, HUD and Pause with fewer buttons (I61-P1, 2026-12-28)
+
+- **The stance in match 1 or 2 is an owner decision** (finding 2). `STANCE_FROM_MATCH` in `src/tutorial/scripts.ts`
+  switches it; it ships at 1 (today: match 1 shows and teaches the stance). At 2, match 1 keeps the stance's slot empty
+  (`training.stanceEnabled` off, the beats `m1.stance` and `m1.charge` dropped, the rest of match 1 unchanged and in
+  order) and match 2 teaches it with `m2.stance` at 0:30 (an `atTick` trigger: the director has no "after the first
+  age-up or at a time" trigger, and `src/tutorial/director.ts` is not P1's), then `m2.charge` if the player stalls.
+  `MATCH1_TIMING` is untouched at 1. `scriptForMatch(n, stanceFrom)` and `stagedTraining(n, stanceFrom)` take the value,
+  so tests cover both.
+- **HUD stages** (`HUD_STAGES`, `hudStage(n)`, the HUD's `stage` prop; no prop is the full HUD, so replays and the
+  gallery are unchanged): the minimap's base and follow buttons from match 2 (match 1 keeps the strip and holds their
+  places, so nothing jumps when they come), the emote button, "Enemy cards seen" and the foe's unseen power rings from
+  match 3. **Foe power ring in matches 1 and 2:** the plan asks for no "?" against Grogg; the ring shows once their
+  power has been cast (its card known). From match 3, as before.
+- **Gold is a readout** in every match (a `div` with role group, aria "{n} gold"): the War Council button is the one way
+  into research. `goldIntent` is gone. The match 1 padlock well for a later card is gone too; the granted card pops into
+  the next slot.
+- **Enemy cards seen** (finding 5): the Scouted chip is gone and the foe's bars are the button (aria "Enemy cards seen
+  (n)", an eye and the count on its lower right, the same drop-down with the cards and their research). It reaches
+  44 px on phones by running over the panel's own border. The foe fort's recharge ring stays next to the block, not
+  inside the button, because it has its own press (its tip); it sits on the panel's corner where the chip's corner was.
+- **Live speed:** no speed button in a live match. The menu's first row is "Ask for speed" with the current speed (or
+  "2x?" while asking); it opens the three speeds where the menu was. The waiting, agreed and refused tags are
+  unchanged; the old ring on the button went with it (the tag counts the seconds). When the agreed speed is not 1x a
+  small gold tag sits by the clock (`SpeedTag`, a span with a pop). The opponent mute is in the emote wheel only.
+- **Emote wheel:** the equipped faces in one row (44 px), then at most 4 lines in two columns (equipped quotes first,
+  then quick chat), then Mute, all 44 px tall: `wheelLines` caps the lines at `11 - 1 - faces` (at least 2), so a full
+  wheel of 8 faces keeps 2 lines and never passes 11 options. Quotes take at most half the lines while quick chat
+  has lines to fill the rest, so a ranked player with four quotes equipped can still say "Nice" or "Well played".
+- **The clock's next-phase line** shows only in the last 30 s (`NEXT_PHASE_LEAD_MS`) and not while the Siege call says
+  the same; both the plain and the rope clock use `nextPhaseShown`.
+- **Pause** is one card (`PauseCard`) in the meta Pause screen and the app's own battle screen: Resume (gold), Settings,
+  and one leave. Training: "Leave battle" with "It won't count. You'll play it again next time." It calls
+  `controller.quit()` (clears the open match and shows the title/Home; the onboarding step does not move, so the match
+  is played again: checked). Elsewhere Retreat with the old confirm. Quit Skirmish and Restart went. "Enemy cards seen"
+  on Pause from match 3 (`PauseInfo.matchNumber`). The training leave reuses `services.quitSkirmish`; the rename is
+  requested (`docs/requests/i61-p1-quitskirmish-rename.md`). Settings from the app's own pause opens over the battle
+  through `AppRoot` (a small router of its own, closed by Back).
+- **Counting:** the clock is a button (a tap opens the schedule, which the plan keeps), so match 2 counts 11 where the
+  plan's list says 10, and an offline match 3 on drops by one (the gold); the foe block counts as the chip did, as the
+  plan's ranked target counts it.
+- **Review round 1 (2026-12-28).** The Pause confirmation is the card's sibling, so it is never clipped by the card;
+  in the app's own battle the pause layer rises over the HUD while it asks. No tutorial bubble over Settings. The foe
+  panel grows by the eye badge's 26 px when it holds "Enemy cards seen", so its name and bars are not shorter than
+  before. On phones the camera buttons' hit boxes start under the 44 px band (8 px lower, faces 2 px lower), so the
+  foe block and Follow the fight never share pixels. `m2.stance` frames the whole stance control, not Charge.
+
+## VOICE-I61 (narrator line for item 61 P1)
+
+- **Only the changed line is rendered** (`render.py --only tutorial.m2.treasury`). The master and the Ogg Opus files are
+  bit-exact across machines (the new `tutorial.m2.stance` Ogg, rendered here, matches the committed `tutorial.m1.stance`
+  Ogg byte for byte), but ffmpeg's native AAC encoder is not: re-encoding an unchanged line here gives a different
+  `.m4a` (same length within 0.1 %, same `altGain`), and the same bytes on every run in this container. So a
+  `--force` run on another machine rewrites every AAC copy; render only the lines that changed.
+- **`tutorial.m2.stance` is not added** to `lines.json`: at the shipped `STANCE_FROM_MATCH = 1` match 2 never shows it.
+  It is rendered and kept outside the repo, ready if the owner moves the stance to match 2.
+### Item 58 change 6 part a: the match story's logic and SK14 (match-story, 2026-12-28)
+
+- **The story reads the public observation only.** `src/app/matchStory.ts` samples `sim.observe(side)` once a second
+  and reads the existing events; its sim type exposes only `state.tick` and `observe`. Thresholds are data in
+  `src/content/matchStory.ts`, outside `schema.ts` and `hashedSlice`, so the content hash does not move. Behind
+  `MATCH_STORY_RELEASED` (false) and `?dev=1&story=1`; nothing shows until part b.
+- **The turning point is the last army-lead change at or before the winner's decisive base lead** (15 points, never
+  back under 5), timed where the new lead began, with the skill board's army-lead rule (×1.25 and +100 gold for 5 s).
+  SK14's first half passes: its leader wins 96.5% of tier VII mirrors and 99.5% of the decisive pair (n = 200 each).
+  "The longer army lead" wins only 5% of the decisive pair, so it is shown as a fact, never as the reason.
+- **The blame oracle is the lead's counterfactual** (rope crumble at 0, same seed and bots, the bots seeing the real
+  rope; every replay identical to the original up to the first crumble). `defeatCause` agrees with it in 69.0% of 200
+  losses, rope recall 87.2% (targets 80% and 90%). The oracle itself is unstable (two near-identical replays agree in
+  about 75%; five agree unanimously in 57-62%), and no rule over what the Result knows passes 74%. The 40% rope rule
+  stays (it sits on the plateau). Proposed: judge the rope line by calibration against a five-replay ensemble (named:
+  63% of replays saved; not named: 25%), or make it a pure fact; the lead decides (`docs/reports/cloud-match-story.md`).
+
+### Item 58 change 6 part a, correction after round 1 (match-story, 2026-12-28)
+
+- **Correction to the entry above: the oracle is stable, the classifier is the limit.** The entry said that two
+  near-identical replays agree in about 75%, so the oracle limits SK14's second half. That was wrong. The 73-76%
+  compared the rope-off replay with the `ropeBlind` replay, which is a different match before the first crumble (the
+  AI stages forward late in Overdrive only when it sees a rope), and five-replay unanimity is not a self-agreement
+  rate. The review measured a real small change (one command batch a tick late after the first crumble): the oracle
+  agrees with itself 88-92%, with a ceiling of 93-96% (`docs/reviews/match-story-r1.md`, finding 7). The bar fails
+  because no rule over the facts the Result has passes about 70-74%. The calibration proposal is withdrawn.
+- **The lead's ruling, option (b).** The match story shows the leader, the turning point, the three numbers and the
+  rope as a measured fact, with no blame sentence. `MatchStory.rope` holds the rope's start, damage and share of the
+  base damage per side, from `DefeatCauseTracker`; the model has no cause field. A future causal line needs new inputs
+  to the classifier, not a new threshold; the SK14 tool can still judge one.
+### Orchestrator, 2026-12-28: one wide window for every tile of a backdrops row (R6 CI)
+
+R6's e2e failed in WebKit only: on an 844 x 390 phone the first row of Battlefield > Backdrops ran under the tab bar (`simple-customize.spec.ts`, "each group stays under its chrome cap"). Chromium left 3.9 px. The cause was a mismatch inside the row: the classic and free scenes are plain cards with the wide backdrop window (16:9, 11:5 on the shortest phones), but scene items are rated cards (`cos-tile--scene`) and took the generic 4:3, 3:2 or 9:5 window, so they stood taller than the classic beside them. Every tile of the row now shares the backdrop window and its full-bleed art (`customize.css`). The row is 11.7 px shorter at 844 x 390 (Chromium margin 15.6 px), the scene items show more of their wide landscape, and the row reads as one set. Bases are unchanged. Follow-up, not in R6: at 844 x 340 (an iPhone in Safari with its toolbars) the Bases row still runs 4 px under the tab bar.
+### WP4 kill hop: a body that dies under its hop (wp4-kill-hop, 2026-12-28)
+- `src/visuals/adapters/atlas.ts` (`dieWith` calls `foldAir`), `atlasCombat.ts` (`killHopFold`, `killHopDrop`): a ground body that dies while a lift arc is in flight no longer rides it up standing in its die clip's stagger. By where the arc is when the death arrives: still on the ground (under 0.5 lu, `KILL_HOP_SKID_LU`) it becomes a skid along the blow, keeping the knockback's lean but no lift, backflip, take-off stretch or landing squash, so the die clip plays from the ground and its own fall step (and the death throw from it) carries the fall; still rising, it stops rising and falls from where it is with the arc's own gravity (from rest: `ms * sqrt(h / (4 lift))`), turning upright (or on round through a backflip past its half) as it lands, with the landing squash; past the top it is already falling with that gravity and carries on unchanged. Live hops, leaps and pounces are untouched; the fold applies to every arc kind, since a pounce killed mid-air would hang the same way. Chosen over folding the hop into the death throw (jumping the die clip to its fall step) because that would cut the authored stagger and shift the KO stars, and the death throw already starts at the fall step.
+- `src/render/battleView.ts` (`unitDie`, `knockToX`): a body killed in its knockback's own tick is taken at the x the knockback put it before the eased jump draws it. The sim compacts a dead unit out of the state at the end of the tick, so `syncUnits` never took it at its new x, and the jump's eased offset drew the corpse first a whole knockback behind where it stood (21-29 lu back toward the killer in one frame) and then slid it back to where it had stood.
+- Reach in the live sim: `applyKnock` skips a unit whose HP is 0 (`alive`), so the live sim never knocks back the unit it kills in that tick; the same-tick case comes from scripted streams (the sigfx scenes the review strips were made on) and stays safe if a later sim knocks back the dead. What the live sim does produce is a death a few ticks into a hop from an earlier blow (seen in `r.charge` and `r.chariot`: knocked at tick 66 and 63, killed at tick 70, past the top), which the drop and keep cases cover. Timing stays the simulation's: only where the sprite is drawn changes.
+- Correction (wp4-kill-hop round 1): the drop carries a backflip on round to upright from a quarter turn (`spin >= 0.25`), not from its half: a body that dies 2-3 ticks into a tumbling hop turned back about 150 degrees against its spin in about 100 ms. A flip under a quarter turn still turns back as the body lands on its feet.
+
+## ECON-MEASURE: items 12, 42 and 58 change 7, measured behind their switches (2026-12-28)
+
+- **The bots' think time is a request, not a commit.** The extra time with the paths on sits in two research-table
+  scans in `src/core/research.ts`, not in rank reads. The tested one-file fix (an id index and a one-pass
+  `startablePicks`) keeps every match hash and is filed as `docs/requests/econ-measure-ai-think-time.md` with its
+  patch, because neither `src/core` nor `src/ai` is this package's path.
+- **The suites' Mint option follows the content.** `BalanceOptions.mint` and `ExploitOptions.mint` are on exactly when
+  the content holds Mints, so `--mint` turns them on without a new `sim-cli` flag; `mint: false` is the control (Mint
+  content, today's plans). The live G1 balance rows keep today's plans. Two exploit proxies (`greed_mint`,
+  `steady_turtle_mint`) join the default list only with the Mint, each at ≤ 45% against the bot. Suite proxies place
+  Mints through the same `MintPlacer` as the forts tool's `MintDriver`.
+- **Full War pace step: Overdrive and Siege 30 s earlier, opt-in.** `UPGRADE_PACE_STEPS.fullWar` shifts the clocks of
+  every `kind: 'full'` format and leaves the Final Bell; it has its own hash and the default overlay's hash stays
+  `ede96c0d`. Chosen over a slower rank III (worse) and a harder crumble (fails on length) because it moves both
+  numbers gate 3 reads with one change. Preliminary until the A2.7 targeting fix merges; the default overlay does not
+  take it yet.
+- **Change 7 is measured with a ranked pair.** The steady scripts never rank a turret, so `fall_back_ranked` pits
+  `ranked_fall_back` against `ctrbank_ranked` (both rank III Tar Shot) and runs only with the paths on. Its gate row
+  reads ≥ 50% against the reference. The hint line `paths.hint.fallBack` is a string only; no screen shows it yet.
+
+## Drop 2 fix round: the art and UI reviews' S2s and S3s (DROP2-FIX, 2026-12-28)
+
+- **Burn is marsh green, not orange.** The Lindworm's breath (`fx.lindworm_breath`) is live and green, so a second,
+  orange fire colour for Burn split one rule into two looks. Orange would also have to stay pale under A11 (it sits in
+  the team hue band and reads as the enemy's team colour), which is why the flames were faint. Green lies outside both
+  team bands, so the Burn flame part, embers and tick sparks are now a saturated marsh green (dark rim, lime body,
+  pale core) that matches the breath and passes the colour rule at full strength.
+- **Focus heat lives on a drill bit of the overlay's own.** The Driller's sheet is live unit art, so its silhouette is
+  not changed here (request `drop2fix-driller-silhouette.md`). Instead the overlay draws a 22 lu fluted bit at the
+  Driller's reach that steps from steel to red over the stack, keeps a residual glow for about a second after each
+  bite, and adds heat haze and sparks from the third hit (was the fourth). The reset flash needs a mapper event
+  (request `drop2fix-focus-reset.md`).
+- **The Sapper comes up in front of your gate on screen, not in the sim.** A surfacing tunneler is drawn 48 lu towards
+  the lane (`surfacePushLu`) and the crack is drawn there too, so neither sits under the base art. The shift is
+  render-only and eases back to the sim x as soon as the Sapper is in a duel, so a hit never lands on empty ground.
+  The HUD parts of the finding (fade the fort button, a minimap arrow) are requests, not done.
+- **Backstep squads stand in an echelon.** Units of one backstep card on one side are grouped by three and spread in
+  x by their depth row (75% of the row offset, capped at 18 lu), so three Voltigeurs read as three figures on the
+  same tick. Render-only, eased, and only for units with a backstep ability, so every live troop is untouched. The
+  landing puff is the age's ochre dust (`0x988a72`; a warmer `0x9c8462` failed the colour rule in Reduce motion).
+- **Rampage shows its stack in two ways.** Each stack pops the Hydra with a squash and stretch (about 110% tall, then
+  it settles at its grown size; none with Reduce motion), and the pip carries a numeral 1 to 3.
+- **The Weak class row follows the Weak line (UI review option 2).** For a signature unit with named counters,
+  `detailCounterClasses` builds the Weak row from those counters' classes minus the classes the Strong line names. The
+  Sapper now reads Weak vs Infantry, and the fifteen cards of S3-1 lose classes their lines did not back. It also
+  changes a few drop-1 rows (the Boulder Hurler loses its Weak row, since every class its counters have is named by
+  its Strong line). The review chose this option knowing that.
+- **One word for Square, US plow.** The Carbineer "forms a Square" like the Fusilier and the caption; the Steam
+  Tractor's blade is a "plow" in both of its lines. The sound id `plough_scoop` stays: it is a code identifier, and
+  renaming it would change the live content hash.
+- **Round 1 (review `drop2-fix-r1.md`).** The surfacing shift reads the staging's engaged set (one-sided melee
+  counts) and eases home over the warning's last 300 ms; the cracks follow it. The Focus heat holds for the whole
+  1.2 s swing interval and shows the stack as a numeral pip at head height, and a newer heat within 40 lu of an older
+  one takes over (a module-level set in the visuals layer: view-only state, outside the deterministic packages). The
+  Weak row also drops any class the measured counter table calls a strength.
+## A2.7 reach retarget (A27-RETARGET, 2026-12-27)
+
+Builds `docs/requests/wp2-sticky-target-out-of-reach.md` on base 01189a3 (`origin/main-ipy06f`). Report and numbers:
+`docs/reports/cloud-a2-7-retarget.md`.
+
+- **The rule** sits in `updateTarget` (`src/sim/systems/targeting.ts`) after the dead-or-invalid branch and before the
+  1 s re-check: when `battle.reachRetarget` is on, no windup is pending (`impactTick === 0`) and the current target is
+  not `targetInRange`, the unit takes `freshPick` and keeps it only if it differs from the current target. `freshPick`
+  is the same order the first pick uses (A2.7 classes, distance, id; forts by A16.14.2; base last), so a switch can
+  never pick something the unit would not have picked fresh. The re-check timer restarts on a switch, so the unit does
+  not flip back on the next due tick. No new per-unit state and no allocation: `freshPick` already scans in place.
+- **Every generic-path attacker gets it, ranged included.** The request names melee, but a ranged unit whose target
+  drifts out of range while another enemy stands in range has the same hole; over 128 live matches ranged units make 218 of the 2,325 beyond-reach switches (73 of 765 before, at the 1 s re-check). The
+  base, bomber, siege-only and self-defence branches return before the new block and are unchanged.
+- **A flag, not a version gate.** `battle.reachRetarget` (0 or 1, default 0) is a content switch, as `dephaseTicks` and
+  the whiff retarget are: the frozen golden fixture keeps the old stickiness, so goldens 01-18 and `sig3c-first-cut`
+  keep their bytes, and golden 19 plays the rule on `tests/fixtures/reachRetarget.ts`. `SIM_VERSION` 10.1.0 is a
+  minor bump on the 7.4.0 precedent (fixture outcomes unchanged); live replays recorded on 10.0.0 no longer reproduce,
+  which the content hash (7261ed9b → ae96420f) already says.
+- **`sig3c-first-cut` compares with `simVersion` normalised.** Its file stores the whole doc, so the version string
+  moved while every number stayed; the test now compares the doc with the recorded `simVersion` put back. Re-recording
+  the file would have hidden whether the numbers moved.
+- **Pins re-recorded, old values kept as proof.** The live AI identity, fuzz and 3b digests moved because live combat
+  changed. Each pin carries its old value in a comment, and the 3b test also asserts the old 10.0.0 values with the
+  switch off, so the move is shown to come from this rule alone. Four AI pin winners flipped (moss III vs ledger V,
+  warden X vs echo V, fuzz 1, fuzz 5).
+- **The 3a ORIGIN check runs with the switch off**: it compares drops 0-2 with the frozen origin recording, which
+  predates the rule. The divers bar in `signatures3.real.test.ts` first ran reach-off too, since its 8-seed window read
+  +18% dive damage with the rule on; the review's FIX 1 has it play the real drop-3 content over 48 seeds instead
+  (+2.1%, both expects pass), so the bar tests what ships.
+- **Counter matrices regenerated for live, drop 1 and drop 2** and proven by re-duel: with the switch on the duel
+  reproduces every changed cell of the new file, with it off every cell of the old file. Merge15's and the Shogun's
+  `.sig2` files are left alone, as the brief says; they are stale against the new hashes and their tests only inform.
+- **Measured trade-off.** Idle beside an alternative goes from 77 episodes (longest 252 ticks) to 0 over 128 live bot
+  matches. All target changes rise 1.7%, but switches away from a live target rise 161%, because every knockback that
+  throws a target out of reach now hands the unit a new target; the review (`docs/reviews/a2-7-r1.md`) finds 87% of
+  them followed by a swing at the new target, so no grace period. Downgrades fall from 7.6% to 3.6% of those switches.
+- **Question 0, the three crossed smoke bars: accepted, no retune, the switch stays on** (orchestrator, round 2,
+  2026-12-28). At 4x the smoke size none of the crossings holds (`docs/reports/a27-confirm-a.md`: standard Final Bell
+  8.5% → 8.25%, standard power armyShare 42.6% → 41.2%, the no-research standard duel 32% → 36.5% with the change's
+  interval -2.1 to +11.1); base already fails those bars at that size, and more standard matches end inside the length
+  window (70.75% → 75.75%). Of the eight cards the smoke flagged, only Mammoth Matriarch moves for real (+4.9, 40.4% →
+  45.2%) and Elk Chieftain probably (+3.2, 43.8% → 46.9%), both toward 50; the other six move under 2 points at full size
+  (`docs/reports/a27-confirm-b.md`).
+
+## Orchestrator, 2026-12-28: two tests follow A2.7 at the merge
+
+- `src/content/test/upgradePaths.test.ts` pins the default upgrade-paths overlay at `8410ad4a` (was `ede96c0d`). The overlay hash derives from the live content hash, which A2.7 moved (`7261ed9b` -> `ae96420f`) by adding `battle.reachRetarget`. The pace-step assertions themselves are unchanged and pass.
+- `tools/test/shogunFirstCut.test.ts` ("the A2.7 sticky-target hole") was written on the sim before A2.7 and asserted that the hole exists. It now runs both sims: with `battle.reachRetarget` off it still shows the hole (the bait arm's Spear idles with a samurai in reach on seeds 2 and 3), which keeps the idle counter tested; with A2.7 on, no run idles with an enemy in reach (seeds 1-4 show no idle at all). Probe: idle/idleAlt/idleNone per seed, off bait arm `0/0/0 1/1/0 1/1/0 0/0/0`, on both arms all `0/0/0`.
+
+## Item 15: phase 4e's second pass and push 39 part 1's nits (MERGE15, push 39 part 2, 2026-12-28)
+
+Behind `SHOGUN_LIVE` and `MERGE15_LIVE`; the live game and the 7 non-Samurai builds do not move. Every number below is
+on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix regenerated after the last change.
+
+- **Nits 9-11 (push 39 part 1's review).** `endCutBait` and its doc block now sit above `cutBaitTrains`' doc block, so
+  each function has its own. The header of `cutBaitRows.ts` says that deck 5 already holds the Stirrup Spear and deck 7
+  adds the Bamboo Bearer and the Horo Rider. Nit 10: the ready strip in `counterFloor` stays and has a test: with three
+  ready Foot Samurai the floor picks the Rice Steward over the Stirrup Spear (the Spear's cell is divided by 1.5), and
+  under `first-cut-off` it picks the Spear; removing the strip turns that test red.
+- **The Teppo Gunner: 250 HP (was 280), 55 per 2.0 s and range 200 kept. The template fails the lane gate.** The
+  ruling asked for its A18.17.1 template and a rerun of the w1.shogun lane rows. Measured on a matrix regenerated for
+  each version (80 matches a row unless noted; bars: mono Heavy ≤ 35% against tier VII, mono Anti-heavy ≥ 70% against
+  mono Heavy):
+
+  | Teppo Gunner | Mono Heavy vs tier VII | Mono Anti-heavy vs mono Heavy |
+  |---|---|---|
+  | 180 HP, 40 per 2.6 s, range 230 (as drafted) | 15.0% | 0.0% |
+  | 181 HP, 35 per 2.0 s, range 230 (the template) | 11.3% | 0.0% |
+  | 200 HP, 44 per 2.0 s, range 200 | 93.8% | 86.3% |
+  | 220 HP, 44 per 2.0 s, range 200 | 80.0% | 88.8% |
+  | 240 HP, 55 per 2.0 s, range 200 (240 matches) | 46.3% | 88.3% |
+  | **250 HP, 55 per 2.0 s, range 200 (240 matches)** | **26.3%** | **87.9%** |
+  | 260 HP, 55 per 2.0 s, range 200 (240 matches) | 27.9% | 86.7% |
+  | 280 HP, 55 per 2.0 s, range 200 (the first pass; 240 matches) | 7.1% | 83.3% |
+
+  The template's Teppo wins no lane match against mono Heavy. Between 200 and 240 HP the matrix rates it well against
+  the Stirrup Spear, so the tier VII bot trains Teppos and Foot Samurai against mono Heavy and loses (at 200 HP it
+  trained 970 Teppos and 1,000 Foot Samurai in 80 matches and lost 75 of them). 250 HP is the lowest tried
+  that passes both rows, and a breakpoint of base hits: five of the Stirrup Spear's 62, not four, and ten of the Foot
+  Samurai's 27, not nine. A sweep measured against a stale matrix gave the opposite reading for 200 HP (10.0%), so
+  every row above was played on a matrix regenerated for its version; a scratch tool that recomputes only one card's
+  pairs reproduced the full regeneration byte for byte. Its matrix row at 250 HP: 83.4 against the Stirrup Spear,
+  91.7 against the Gate Mallet, 83.0 against the Castle Lord, 95.9 against the Banner Taker (the last two name it).
+- **G4: the Banner Taker, cleave 3 and 72 per 1.9 s at 1,500 HP (was cleave 2 and 78 per 1.8 s at 1,550).** Profile r
+  on the final matrix: Stirrup Spear × Banner Taker 0.934 → 0.911, Lineage Reciter × Banner Taker 0.919 → 0.908
+  (already below 0.92 at push 39 part 1's tip: the 0.921 of push 28 came from an older matrix), Castle Lord × Banner
+  Taker 0.789 (kept apart), and Stirrup Spear × Lineage Reciter 0.913 → 0.918 (a cleave 3 at 1,350 HP pushed it to
+  0.921). His named counters against him: Teppo Gunner 95.9, Naginata Sweeper 63.8, Lineage Reciter 63.5. The lever
+  is his own Rampage family: a third foe in the sweep makes him the answer to chaff that the text says he is ("Squads
+  and cheap troops"); the card text now says "hits three". Tried and dropped: cleave 3 at 1,550 HP (Naginata 57,
+  Lineage 59), cleave 3 at 1.9 s and 1,350 HP (Stirrup × Lineage 0.921), a wider cleave reach alone (no change).
+- **G4's other pair: Foot Samurai × Bamboo Bearer, 0.944.** It was 0.947 at push 39 part 1's tip and is outside the
+  ruling's list; question 1 of the report asks for a ruling. Both are 50-gold Infantry Commons, and the cut is the only
+  difference the duels see.
+- **The Rice Steward against the Pot Lobber (G2): not fixed; brought back for a ruling.** The `front` row reads 30.4%
+  at 20 seeds, the matrix 31.7. Three number fixes reach the matrix bar, and none moves the `front` row above 33%:
+
+  | Change | Lobber vs Steward (matrix) | `front` | What else moves |
+  |---|---|---|---|
+  | Rice Porter 100 HP (three pots fell him) | 79.3 | 31.4% | the Steward against the Foot Samurai 65.9 → 35.4, the Pike Pair 62.6 → 20.7, the Far Shot 49.0 → 24.5: the bait role is gone |
+  | Pot Lobber 40 per 2.2 s | 86.5 | 32.8% | the Whistle Archer's named-counter cell on the Lobber 73.0 → 60.5; the Lobber beats the Banner Taker 66.7 and the Gate Mallet 60.6 |
+  | Pot Lobber 38 and Rice Porter 114 HP | 85.7 | 32.5% | the Pike Pair's Pot Lobber row fails (62.7 → 57.7); G4 Stirrup Spear × Banner Taker back to 0.924 |
+
+  The cliff is the porter: four pots fell him at 120 HP, three at 102 or less, and every version that makes it three
+  breaks a row elsewhere. The two choices are in the report (question 2). Nothing is changed.
+- **G7, the per-option power rows (A2.9.12: each option within ±3 of its slot's starter; the options within ±5 of each
+  other), w1.shogun, tier V Balanced, L7, mirrored, 2,000 matches unless noted:**
+  - **War Fan** (Field, 100 gold, 40 s): **+28.4 [24.4, 32.4]** (400 matches). It fails by far. Levers tried, all at
+    400 matches except the last two: 125 gold +15.1; 50 s reload +29.6; 4 targets +23.8; damage 80 +20.9; 125 gold, 50
+    s and 4 targets +6.1; 150 gold +13.4; at 2,000 matches 125 gold, 50 s, 4 targets and damage 90 +8.2 [6.4, 10.0], and
+    150 gold, 50 s, 4 targets and damage 90 +5.9 [4.4, 7.4]. Its value per gold (1.20) is at the bottom of A2.9.6's
+    1.2-2.0 band.
+  - **Reed Beds** (the Field starter, 150 gold, reported only): an empty Field slot scores **+0.7 [-0.2, 1.7]** against
+    it, so Reed Beds is worth about nothing to the bot in this setup. That is why every option that does work scores
+    far above it.
+  - **Morning Fog** (Field, Suppress, 125 gold): in its setup, against the 4-turret Hold opponent, **-0.4 [-0.6, -0.1]**
+    (the control wins 99.3% already); on the baseline, reported, **+0.6 [-0.3, 1.6]**, cast 110 times in 2,000 matches.
+  - Reported, outside the ruling's three (400 matches): First Arrows +6.5 [1.8, 11.2]; Home: Flooded Paddies +11.9
+    [7.4, 16.3], Pikes Down -0.5 [-4.4, 3.4], Big Drum +3.9 [-1.0, 8.7]. For scale, Medieval's options on the same
+    build (400 matches): Royal Decree +0.7, Longbow Volley -6.8, Caltrops +7.5, Boiling Oil +3.1, Great Bell -1.9.
+  - Nothing is changed: with Reed Beds kept at 150 the ±3 bar means a War Fan worth about nothing; question 3 of the
+    report asks which way to go.
+- **Pins.** sh2 070ecbec → e6f8a39a and sh3 e0d234fc → e7b8abba (the Teppo Gunner's and the Banner Taker's numbers).
+  The 7 non-Samurai pins hold. The Samurai matrix is regenerated (shogun-sig2-79f59a21).
+
+## Orchestrator, 2026-12-28: the research table's id index (ECON-MEASURE's think-time request)
+
+- Applied `docs/requests/done/econ-measure-research-index.patch` to `src/core/research.ts`: `researchPick` reads an id index built once per frozen pick table (a `WeakMap`, first pick per id, as `find` gave), and `startablePicks` collects the owned (line, rank) cells in one pass instead of scanning the table per pick. No rule changes; the AI is untouched.
+- Parity: 30 AI matches (seeds 1-6; Full War and Standard with the upgrade paths on, Full War with them off, drop 2 with the paths, and drop 2 merged with the Samurai Age; tier V Balanced against tier VI Aggressive) give the same winner, end time, base HP, research order and final hash with and without the patch.
+- Speed: six tier V Full War Balanced mirrors with the paths on, whole match (sim and both bots), 5,017 and 5,246 ms before against 3,987 and 4,232 ms after, about 20% less.
+- Gates: typecheck, lint, and vitest `src/core src/ai src/sim tests/integrity` (1,610 tests) pass.
+
+## Orchestrator, 2027-01-01: R7's CI run on 7e9d507a (announcer.spec and WebKit)
+
+- CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
+- The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
+
+## Orchestrator, 2027-01-01: three fixes from R7's screens review (docs/reviews/r7-screens.md on rev-r7-screens: SHIP)
+
+- **The foe's age-up banner (finding 1).** P1's wider foe block moved it onto the follow button for 2.6 s at every foe age-up on phones. The review's proposal (`left: 0`) still overlapped by 5-10 px at 844x390, 844x340 and 800x360, so the banner ends 64 px from the block's left edge and grows toward the clock: 6-33 px clear of the button with every age name, over the minimap strip's foe end, where R6 had it. `simple-hud.spec.ts` measures it at four phone sizes with the longest names.
+- **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
+- **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
+- Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
+
+- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
+- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
+- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
+
+## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
+
+- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
+- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
+
+## MINT-ART: the eight Mints in Blender (cloud MINT-ART, 2026-12-28)
+
+- **One script, one sheet contract.** `art/blender/world/mints.py` builds all eight Mints with the fort toon look
+  (`fort_toon.FortBuilder`, outline v4, the world detail standard via `look_world.opt_in`). Each sheet has the clips
+  body (4 crumble stages), work (5: rest, three wind-up steps, strike), idle (6, looped), heap (5: empty to full), shutter,
+  scaffold and rubble; the Bank Vault adds the fort flag clip. All clips share one canvas and feet, so the view stacks
+  them as layers. The meta says whether work and idle draw in front of or behind the body and gives the coin, smoke and
+  glow points in lu.
+- **The sim still owns all timing.** The view picks the work frame from the purse's `nextPayoutInMs` (the wind-up during
+  `MINT_WINDUP_MS`, the strike for 55% of the strike time) and the heap stage from the purse, as the code stand-ins did.
+  The idle loop runs on the view clock (130-220 ms a frame) and stops under reduce motion, once closed, broken or still
+  building. No sim, content, golden, hash or save change; `LIVE_MINT` stays false.
+- **Sheet Mints use atlas defs.** `MINT_VISUALS` gains `sheet`; a sheet Mint's visual def is the fort atlas source
+  `art/forts/<age>/<id>.json` (height 88 lu, team mask `_team`). The per-age fort preload, the match holds and the card
+  portraits (`<id>.portrait(_team).png` stills through the normal still path) then work unchanged, and `mintPortrait.ts`
+  only serves Mints that have no sheet (none now).
+- **The provider hands the view its sheet** (outside MINT-ART's paths, `docs/requests/mint-art-provider.md`, kept as its
+  own commit). Without it the view could not reach the fort atlas and always drew the stand-in.
+- **The moving part reads at game scale.** Each Mint has one machine that strikes on a payout, sized to read beside its
+  age's wall and tower: the sluice's rocker cradle, the screw press platen, the trip hammer, the assay balance (its pans
+  counter-turned so they hang level), the three stamps, the vault wheel, the printer's tray and nozzle, and the comet
+  drill. The idle loops are the water, a brazier, a water wheel (eight paddles, a seamless 45° loop), the furnace fire,
+  the flywheel (60°), a panning security camera, a scan ring and pulsing ore veins.
+- **Gold stays an accent and stays yellow.** Gold uses the hue band 46-52° so it never reads as the orange team, and the
+  heap is the age's own container: a bark tray, a painted clay krater, an iron-bound strongbox, ingots on a counting
+  table, a mine tub of ore, bullion on a vault trolley, printed hex chips in a dispenser and ore floating in a gravity
+  cradle. There is no generic coin pile.
+- **Team zones face the camera.** Flat team areas facing up wash out in the team pass, so awnings tilt toward the
+  camera (58-62°) and banners, doors, shutters, bands and grips hang vertically.
+- **Thin glowing or detailed parts in their own layer get the layer's outer outline each,** which turns thin veins into
+  blobs. The Ore Crane therefore draws its comet in the idle layer too, so the outline runs round the rock. The printer's
+  scan ring draws only its camera half, because the idle layer draws over the body.
+
+### MINT-ART round 1 (answer to the FIX on 4ae58952)
+
+- **A Mint is one tall mass with one roof line, plus its machine,** 64-74 lu wide (pads are 70 lu apart) and 77-86 lu
+  drawn with its flag. Small props went, and the heap moved to the lane-front corner, filled with gold-band gold.
+- **Every Mint flies the fort flag clip** (meta `flag`, drawn first, behind everything) and carries team colour on two
+  or more parts.
+- **A broken Mint (crumble stage 2 or more) stops its idle;** the machine, idle part and heap darken and lean with the
+  body (`BROKEN_STAGE`).
+- **The scaffold has its own container outside the reveal mask,** each layer has its own flash sprite, and a sheet that
+  arrives after the stand-in fades in over 150 ms (`SWAP_MS`).
+- **Shutters close with the age's own device:** a lashed hide, cedar door leaves, plank shutters, iron window
+  shutters, a corrugated roller door, the steel roller, a blast panel and star petals.
+- **Motion is sized to the reviewer's metric** (body pixels changing by more than 40/255 between HD frames, about 3% to
+  read): strikes are 4.9-14.7% and wind-ups 3.0-14.3%. Idles are 2.3-10% over the loop, and the Stamp Mill's flywheel
+  is the one under 3%.
+- **The idle layer draws over the work layer,** so the Ore Crane's strike
+  chips fly out beside the comet, where the idle layer's redrawn rock does not cover them.
+- **Card stills are framed on the silhouette with a 4% margin.**
+
+### MINT-ART round 2 (answer to the FIX on fb714e0a)
+
+- **The code plank shutter belongs to the stand-in alone.** A sheet Mint closes with its own age shutter, and the code
+  shutter neither shows nor animates once a sheet is drawn.
+- **The first pose shows its crumble stage,** so a Mint view made mid-match at low HP starts on its crumbled body.
+
+### MINT-ART round 4 (answer to the FIX on 7988c27b)
+
+- **The Mint's flag follows the fort convention.** It flies only while the Mint is built and its crumble stage is at
+  or below the sheet meta's `flag.crumbleMax` (default 2), and it stays through the fall, as in `atlasFortView.ts`.
+
+### SHORT-PHONES: lists fit an iPhone in Safari (844 x 340) and the short Androids (short-phones, 2026-12-28)
+
+- **Customize folds its head band on short phones** (`customize.css`, `CustomizeScreen.tsx`): at 380 px of height and less, as a tab root (the frame gets `cust-root`) and 600 px wide or more, the head band leaves the flow; its title stays for screen readers and focus, out of sight, and the found count stands at the right end of the group row. The list gets 40 px back, every group's first row clears the tab bar, and the card windows go back to the phones' 3:2 from the flatter 9:5 of the old 380 px rule. Chosen over moving the age chip onto the segment row (95 px free there at 844 px, not enough for the chip and its count without dropping the segment icons) because it fixes every group at once; Army already hides its title on phones for the same reason.
+- **Skin tiles lie on their side on phones** (`collection.css`, 480 px and less): portrait left, name, troop, rarity and Craft or Equipped stacked right. Upright they stood 248 px tall and their first row's Craft was cut even at 844 x 390. Customize > Troops and Album > Skins share the tile.
+- **Army packs tighter at 370 px and less** (`warplan.css`): "Available · N" stands beside the class headings, the band's slots are 50 px (from 58), the paddings lose a few px; a narrow locked Fort slot drops its padlock so its trophy route shows. 667 x 375 keeps its layout. Open: a pool card with a two-line name and a copies bar is still cut at every phone height, 844 x 390 included (report, question 1).
+- New rules use `@container ui-root`, not `@media`, so the screens gallery's framed root sees the same height as the app. Guarded by `tests/e2e/short-phones.spec.ts` (first row at least 6 px above the tab bar or the pool's edge).
+
+### SHORT-PHONES round 2: Army's troop rows and one-line names on phones (short-phones, 2026-12-28)
+
+- **The copies bar lies over the frame's foot in Army's pool on phones** (`warplan.css`, 480 px and less, scoped to `.army-pool`; review r1 finding 1, the reviewer's fix). Under the frame it cost 26 px and cut the troop rows at every phone height, 844 x 390 included. The rarity gem gives way where the bar is (the frame's rim still reads rarity); the level and the ready arrow move up onto the bar's top edge. The Album and Card detail keep their bars.
+- **Pool names keep one line on phones** (orchestrator's answer). A name wider than its line steps down to 0.88x (`army-cell--long`, set by a measuring layout effect in `WarPlanScreen`, so each browser's own font metrics decide); only a name that still does not fit ends in an ellipsis. The tile's accessible label and Card detail carry the full name. Of 391 card names, 43 step down at 62 px cards and 3 still ellipsize: Mammoth Matriarch, Overclock Engineer, Warhammer Sergeant (Chromium, the same at 844 x 340, 800 x 360, 667 x 375 and 844 x 390). The step-down uses -0.045em tracking, which brings four more names that were 1 to 3 px over back inside. Open: 10.56 px is under `ui-budget`'s 11 px text floor (Army is a backlog page there, so it is listed, not failed); 11 px would keep the floor but ellipsize 10 names (report, question 3).
+- **No crown room over the pool's first row on phones**: the 12 px kept for a Legendary's crown served a mark the pool hides on phones (the class mark goes with the class line), so on phones it is 4 px like every other group row (2 px at 370 px and less).
+- **"Available · N" stays beside the class headings at 370 px and less**, now with its cost said: at 844 x 340 and 800 x 360 one class group fewer fits per row. On its own line the heading costs 17 px the first row does not have, even with the bar over the frame.
+- **Skin tiles**: the portrait width is `--skin-art`, which the words' column and Equipped's offset follow; Equipped now lines up with the name (it stood 8 px right of it), and an owned tile's button fills its tile.
+
+### SHORT-PHONES round 3: one narrow ui-budget exception for stepped pool names (short-phones, 2026-12-28)
+
+- **`ui-budget.spec.ts` skips one element in its text check** (orchestrator's ruling, `docs/feedback/short-phones.md` round 2): an Army pool name stepped down to 0.88x (`.army-pool .army-cell--long .ui-card__name`, 10.56 px, only under `@container ui-root (max-height: 480px)`), and only at 10.5 px and up. A full name at 10.56 px on a short phone is easier to recognise than 43 names cut to an ellipsis at 12 px. Every other text, unstepped pool names included, keeps the 11/12 px floor. `short-phones.spec.ts` asserts that no stepped name renders under 10.5 px at 844 x 340, 800 x 360, 667 x 375 and 844 x 390, so the exception cannot grow silently.
+- **The same exception covers the clip check, for the ruling's last resort** (flagged for the orchestrator: the ruling named the text check only). With the text floor settled, 9 strict Army pages still failed on `clip`: "Mammoth Matriarch" ends in an ellipsis (86 px in 78), which the round 1 ruling allows as the last resort and the budget counts as clipping. The clip check skips only a stepped pool name that shows an ellipsis, overflows sideways only, and whose card's accessible label carries the full name. `short-phones.spec.ts` pins the names that may end in an ellipsis to the three listed in round 2 (in Chromium, where they were measured).
+- Correction to round 2's line above: Army's budget pages are strict (since 2026-09-29), not backlog, and round 2 failed 12 of them; this exception is what lets them pass.
+- The long-name effect in `WarPlanScreen` now runs once per pool (its card ids and the age), on a resize of the UI root and once the fonts are in, measures nothing above 480 px of height, and keeps its result as state so a re-rendered cell keeps its class (it ran after every render before).
+- Correction to round 2's "Available · N" line: the side column also costs a card in a single-group pool (`army/mid` and `army-fort/mid` show 5 cards instead of 6 at 800 x 360).
+
+## DEPTH-B-RECHECK: phase B's numbers on SIM 10.1.0 (2027-01-01)
+
+- **Criterion 2 still fails, criterion 3 is the gate.** On the A2.7 tree, pooled over two independent rating runs
+  (seeds 1 and 10001, 15,200 matches), adjacent tiers measure 81, 52, 314, 98, 206, 42, 87, 7, 4 and 13 points (0-I to
+  IX-X). Criterion 2 (60-140 a tier) fails on seven pairs, four of them above tier V. As item 58 change 3 step 6 says,
+  criterion 3 with the level step gates the rating instead: 12 of 12 with the pooled table (59.7-61.5%).
+- **The stored level-step table is stale.** Against the pooled fit, `LEVEL_STEP_LADDER` passes criterion 3 only 6 of
+  12 (ratings settle 62 points low to 41 high); tiers III and VII and L1-L4's 170 points a level are outside their
+  intervals. The pooled block for LEVEL-STEP is in `docs/reports/cloud-depth-b-recheck.md`. `levelStepBp` 300 stays:
+  SK10 at L5 +1 is 66.9% (Short) and 69.7% (Standard).
+- **A second rating seed is 10001, not 2.** `tools/rating.ts` seeds a cell's matches `seed + i`, so `--seed 2`
+  replays 99 of seed 1's 100 seeds a cell.
+
+## SWITCH-READY, 2026-12-28 to 2027-01-01: owner-preview paths and one-line flips (items 9, 35, 61, 58)
+
+- **Stance from match 1 or 2 is now a one-line flip.** Every test that pinned match 1's stance reads `STANCE_FROM_MATCH`
+  or tests both values (`scripts`, `director`, `stage`, `onboarding`, and also `matchSetup.test.ts`, whose three cases
+  failed at 2 and were not in the comment's list). Checked with the constant flipped locally to 2 (1,049 tests green)
+  and back at 1; the flip was never committed. Match 2's stance beat now says `tutorial.m1.stance` (the same English
+  words as `tutorial.m2.stance`), so the narrator reuses match 1's voice files and no render is needed, as the stall
+  guard already reused `tutorial.m1.charge`. This touched the beat's `textKey` in `src/tutorial/scripts.ts` (inert at
+  value 1); the constant is untouched. `tutorial.m2.stance` stays in `tutorial.en.json`; the line request in
+  `docs/requests/i61-p1-voice-lines.md` for it is no longer needed.
+- **Ranks preview as its own loader module.** `ranksSwitch.ts` (flag, prefix, seed) and `ranksPreview.ts` (loaders) are
+  both imported only behind the literal `import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__` in `services.ts`. A first
+  version imported the switch statically and put its code into the live entry chunk; now the live `dist/` is byte
+  identical to the branch point (only the entry's source map differs). It runs on the live content only (not with
+  sig, merge, shogun, mint or paths; a warning says so), since its save is seeded from the plain preview's.
+- **Seeded once, with a marker.** The ranks save copies the plain preview's save slots once (`.seeded` behind
+  `ageborn.ranks/`, like `seedFromLive`), and never again, even after its own slots are gone; the preview list's "Copy my
+  live save again" clears it with every other preview key, so the next ranks open seeds again from the fresh copy.
+- **The open-match record and replays** still share the plain preview's keys (`main.tsx`, `abandon.ts` are not this
+  package's): `docs/requests/switch-ready-ranks-records.md`.
+
+## SIGNATURE-POLISH (drop 1 and drop 2 switch-on polish, behind the drop switches)
+
+- **Focus reset from events, not state.** The mapper keeps each focus attacker's run (target, last step) from `attackStarted.focus`; a run of two or more that ends without a last bite (a stun or knockback of the attacker, a new target, or a fresh step 1) plays `fx.focus_heat` with `step: 0, reset: 1` on the old target: a 200 ms steel-grey ring, no sound. A kill is the run's last bite, so a target that dies gets no reset. The sim's `focusStep` is not in the contract's unit state, and reading runtime fields would couple render to sim internals.
+- **Focus pip hand-over (N8).** The newest heat at a bite takes over the older ones on its first placed frame and hides their pip at once (bit and glow still cool over 90 ms). The live set is per layer (a WeakMap on the layer holding the effect roots), no longer one set per module.
+- **Step-2 bit (N9).** The bit's body stays steel at the second hit; a new part `fx.sig.p.bitTip` (the bit's shape inset, a solid front third over a softer back) carries the heat as a dark cherry nose scaled from the tip with the stack (about 40% of the bit at step 2, all of it at the cap). From step 3 the steel warms as before.
+- **Backstep landing (N10).** The puff now plays over the bodies (`land` + `puff` on the vfx layer) and billows both ways past the feet; the ground keeps the skid and a low ring. On the ground layer the squad's front rank hid it.
+- **HUD tells.** The Tunnel warning is a HudModel field (`tunnelWarning`, present only while an enemy tunneler is `surfacing`), built from sim state, so it survives replays and seeks; the Fort slot fades to 40% and the minimap shows a chevron in the foe colour inside your base cap. The Hold pill's formation test is a read-only bridge getter (`holdFlagCovered`, formations of mine drawn within 40 lu of the flag), polled in the grip's existing frame loop, because formations live only in the render overlay. Rules in the new `tells.css`, not hud.css. No new ViewEvent was needed.
+- **Testudo rows.** Already held on this base (the group's row is fixed when the shell first stages, polish-fix 5); a per-frame log of the real `r.legion` run confirms one row target and one drawn y per member for the whole closed phase, so no change was made.
+- **Round 2.** The Focus reset plays in two beats: the last pip greys, tips and drops at its own anchor over 200 ms, then a steel ring 1.5 bits wide opens 60 ms later, on top of its layer so a shove's dust cannot cover it. The Fort slot yields to 68% as a whole: dimming only its frame and price kept the ready glow bright, so the button still pulled the eye. The Lite landing uses ochre dust sprites instead of a pale ring. The sigfx `focus` scene gained a stun break (`stunBreak`) to judge the reset on screen.
+
+## BOARD-L0, 2027-01-01: the leaderboard's L0 checks without the account (item 41)
+
+- Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
+- The pairings sweep (`tools/boardSweep.ts`) plays each pairing on the real dates the board deals it, through `boardRunSetup` unchanged; Veteran (V vs V) is reported without a band. Dry run: 54 of 56 inside, criterion 4 met; boomsworth>moss and boomsworth>rook are Warlord-trivial.
+- Item 58's Daily row (`tools/boardDaily.ts`) is judged pooled over the three difficulties with item 58 section 4's pass rule; measured +22.4 points (9.2 to 35.5) against 150: fail. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BOARD-SLOTS, 2027-01-01: leaderboard runs play Home, Field and Fort (item 41)
+
+- `boardRunSetup` fills both sides' Home and Field from the Generals' plans (starter fallback) and the Fort from `botFortCard` (opponent at its tier, Today's army at tier VIII); `BOARD_RULES_VERSION` 2 is part of the run's game version (`<hash>.<SIM_VERSION>.b2`) and six pinned runs guard it.
+- Today's army and counted runs open with the Field and Fort slots (`boardRunsOpen`); before that the Daily is the one players have today, with one line on the Daily card.
+- On the real builder: sweep 56 of 56 inside (Warlord 10-90%), the skill gate passes (74% a day, 100% a season), the check costs the same CPU. Report: `docs/reports/cloud-lb-l0.md`.
+
+## BATTLE-FRAME, 2027-01-01: the new battle framing (item 38), behind a switch that is off
+
+- **Switch.** `FRAME_V2_LIVE` (false) in `src/render/frameSwitch.ts` and, because lint keeps `ui` from importing `render`, a copy in `src/ui/hud/frameSwitch.ts`; a test holds them equal. `?dev=1&frame=2` turns it on.
+- **Phones: a second scale at the bases, not a smaller battle.** Fitting the tallest signature (335 lu) at one scale would shrink every troop by 20% for the whole match. The camera instead eases to the smaller scale over the last 300 lu before a base and is at full size mid-lane. The scale depends on the camera's position alone, so a pan back gives the same picture.
+- **Desktops: 1,200 lu instead of 1,400** (the orchestrator's ruling after review 1; 1,100 cost too much warning). Troops are 17% larger; about a seventh less of the lane shows at once, and the tallest backdrop tops reach behind the war bar. The value is the owner's to confirm (`docs/reports/battle-frame/README.md`).
+- **Tray: cards of 44 px first.** From 568 x 320 up the other groups shrink within their own 44 px minimum; up to 785 px on phones and under 900 px on desktop-height windows the Fort and the powers stand in a row above the stance, each with a cell of its own (a power never shares its tap area).
+- **The Twins.** The foe block shows the twin whose weight set is in play, read from `generals.list.twins.ageWeights`, never from a list of ages in the UI.
+- **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
+- **A drag holds the grabbed spot under the finger** while the view zooms (review 1, finding 2): the centre is solved from the pointer's place, so it neither slips nor drifts. Everything that is not a drag still zooms about the screen's middle. The price is that the view moves up to 1.9 times as fast as a finger near the far edge of the screen.
+- **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
+
+## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
+
+- **The Grenadier goes from 253 to 262 HP** in drop 2 (`drop2.ts`). At 253 a Cuirassier one card level up killed an L7 Grenadier inside Smoke Screen with its charge and one plain hit (339.7 against 328.9), so the `w1.gunpowder` mono Anti-heavy row with the Heavy side one level up read 13.8-18%. At 262: 70.4% and 70.0% on two fresh 500-seed blocks (equal level 72.9% and 73.4%, mono Heavy vs tier VII 4.0%); his self probe −1.1 [−2.2, 0.1]; every G2 row of his named counters and of the cards that name him still passes. The margin on the level-up row is thin; 270 adds nothing (merge15 review), so 262 stands.
+- **Bot levels:** `wp.industrial.l02` 5 → 6 and `wp.industrial.l09` 5 → 7 (Ledger's plan; drop 2 made both 17-30 points easier for a new player). After the Grenadier: +1.8 / +3.5 and −1.4 / +0.3 (stand-in / starter). L9 takes two steps because only 7 brings both decks within ±10 (PLAN 10.9's rule; at 6 the starter deck stays +15.0).
+- **Teaching nodes:** the Firing Line on `wp.gunpowder.l02` (it forms in 81-89% of that level's matches, the Square in none) and the Square on `wp.gunpowder.l08` (in about a third). Tips `warPath.teach.firingLine` and `warPath.teach.square`.
+- **Not changed:** the bots' same-group card choice that keeps the Steam Driller, the Steam Tractor and the Sapper out of their trays. It is reported with a proposal (`docs/reports/cloud-drop2-4b.md`, DROP2-NUMBERS step 4) for its own package.
+
+## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
+
+- Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder
+  matchmaking picks tier and card level with `pickTierAndLevel`, and Ladder MMR moves with `updateMmrVsRating` against
+  `opponentRating`. The step's level also reaches the found player's `recruit` (the request's diff named only the
+  labelled paths; fix55's note asks for it there too), where the per-card spread stays on top of it. Section 6 stays
+  on hold: the skill tier keeps A6.8's formula (a test in `tools/test/depthB.test.ts` holds it).
+- **VS, reconciled with item 61 (P3a).** The request's "Cards Lv +n" pill predates item 61, which already shows a
+  labelled AI's gap to the arena's level on its card ("Tier III · Level 5 · 1 above the arena", both ways) and retired
+  "Lv" on VS (a test checks no "Lv " shows). So the labelled AI card needs nothing new, and the found player's card takes
+  the same words on its level line: "Average level 5.9 · 2 above the arena". The gap is the true mean's, rounded (as
+  fix55's note asks), so it never contradicts the decimal beside it, and only a gap upward is named (item 58 3.3). The
+  strings are `ui.vs.avgLevelAbove`/`avgLevelAboveOne`; `ui.vs.cardsLift` is not added.
+- Settings › About gets `ui.ai.levelStep` with the design's wording, behind the switch.
+- Proof the switch off changes nothing: 1,000 seeded Ladder calls (every arena, MMR 500-2,000, card levels 1-10, both
+  presentations, warm-ups, first match), the MMR after a win, loss and draw against each, and 500 picks of the other
+  modes match fingerprints taken on f3e0b07c before the change. No content, golden, save or `SIM_VERSION` change.
+- For the rating package (critic's note): criterion 2 (60-140 points per tier) still fails above tier V (V-VI 23,
+  VI-VII 28, VIII-IX 26, IX-X 3; cloud-depth-b round 4); item 58 makes criterion 3 the gate instead.
+
+## Item 58 phase B part 8a, round 1 (LEVEL-STEP, 2027-01-01)
+
+- **The found player's gap takes its own line where the half is narrow.** At 667x375 the one-line pill ran into the VS
+  emblem. The pill is now two spans, the level and the gap ("2 above the arena", `ui.vs.gapAbove`/`gapAboveOne`,
+  replacing `avgLevelAbove`/`avgLevelAboveOne`); below 1,000 px of width or 480 px of height the gap sits on a second
+  line in gold at 82% size and the " · " hides. `tests/e2e/level-step-vs.spec.ts` holds at least 8 px of clearance
+  at 667x375, 844x340, 844x390 and 1280x720 with the widest text ("Average level 10.0").
+- **Two edge cases kept as they are (review nits 2 and 3):** at L1 and L10 a found player's card spread is clamped,
+  so its mean sits a little off its level (the gap reads the mean, so VS stays true); and a warm-up opponent keeps the
+  step's level after its tier drops, so a downward lift makes it a little weaker still. Both only favour the player.
+
+## R6-LEFTOVERS, 2027-01-01: R6 review leftovers and R7's three tutorial fixes (merges after R7 ships)
+
+- **Quote tiles** in the capsule summary wrap whole words with no hyphens. On landscape phones the picture grows to the bubble and shows up to 4 lines, rather than going under the 10.5 px floor. All 40 quotes fit at 667x375, 844x390 and 1280x720.
+- **Escape.** An open card tip takes the first Escape, as anchored toasts already did. The app's own battle screen (training, onboarding, `?quick=`) toggles its Pause on Escape, like P. It does not do this under the meta flow's Pause, under Settings or in a live match.
+- **Tutorial hand and bubble.** The bubble keeps clear of the tap hand's whole swing and of the power drag's path, and moves away along its side's axis when it has to. Where nothing fits, the hand is left out and the ring alone points; no real target at 844x390, 844x340, 667x375 or 1280x720 needs that.
+- **Match 2's Economy beat** shows by 1:15 at the latest (`latestTick`). A player who cannot pay sees the ring on the pick's "Need N", with no hand, and the beat lets go after 12 s (`poorTicks`). The full 30 s apply once the player can pay.
+- **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
+- **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
+- **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+- **Push 2 (review round 1).** A card prompt waits while the War Council's sheet covers the tray. An Economy beat followed to its pick (the UI reports it with `TutorialDirector.follow`) keeps its 30 s and says "Granary: tap it when you can pay." (a new voiced line). A tap hand that would hang off the bottom edge comes in from above.
+
+## MOTION-NITS (2027-01-01)
+- fallFromStep for the three d3.rock troops was already shipped by motion-b45 push B; not re-rendered.
+- Combat Medic helmet: a sideways offset plus a larger tip, because the tip alone did not separate the helmet from the head at game scale.
+- The Bulldozer-by-infantry scenario uses ranged infantry; melee troops covered the hull for the whole death.
+
+## MATCH-STORY-CARD, 2027-01-01: the war ledger on the Result (item 58 change 6, part b; behind MATCH_STORY_RELEASED)
+
+- **Where it stands.** The Result has two columns since item 61, so a 760 x 170 card cannot sit on the stats step at
+  844 x 390. The card takes the recap's stats rows' place (rows replaced, no step added, A15.13) at about 350 x 150, and
+  a tap opens the whole ledger at most of the screen's width (the design's "a tap opens the full-width graph"). On
+  phones (height up to 480 px) the MVP tile steps aside so the chart gets the width; on tall screens it stays beside
+  the card, narrowed to 170 px.
+- **The shared Sheet, widened.** The ledger opens in `components/Modal.tsx Sheet` (back, Escape, swipe, focus trap and
+  exit motion for free); its own CSS widens the panel to 90% on phones and 800 px on desktops, scoped to
+  `[data-testid='story-ledger']`, so no other sheet changes.
+- **The onboarding Result shows no ledger.** `src/app/ui/ResultScreen.tsx` (onboarding, training, `?quick=`) is left as it
+  is: a new player's first Results keep to what they earned (progressive disclosure). Every match from Home gets it.
+- **Reading the lines.** One zero line, you ahead above it; each line scaled to its own peak (floors of 200 gold and
+  20% HP so an even match does not look like a landslide). The army lead is a two-tone area in the HUD's team colours,
+  the base lead a dashed light line, so they differ by shape as well as colour. Overdrive gets no marker (the design
+  names evolves, Last Stand and Siege); the crumble is a hatched band from where it began, plus a fact line in the
+  ledger ("Their base crumbled from 6:02: 23% of the damage it took."). No cause or blame line anywhere (ruling (b)).
+- **Part a read-side addition.** `MatchStory.frameMs` (when each sample was taken) gives the chart an exact time axis.
+- **Words.** "Bounty" for the trade-gold number (the game's own term for kill gold) and "Even" for a tied age race
+  ("Level" is a card's strength step in the glossary). "War ledger" is the sheet's title, with the scroll icon on the
+  card as its sign.
+
+## MATCH-STORY-CARD round 2, 2027-01-01: the review's FIX (say less, ours, agree, comeback)
+
+- **The card says less.** Headline, one inked line over the lane, your age bands, the pennants, the coin and one short
+  line (the age race, "Evolved 8 s ahead"). The base line, the moment, the army time and the bounty are in the sheet.
+- **A page of the ledger.** Parchment with an ink rim; the lane strip is the zero line between the two bases (the
+  minimap's caps with each side's last age); your ink above the lane, theirs below, in the team colours darkened
+  toward ink, with a soft bleed; pale bands per age instead of grid rules and minutes. No legend on the card.
+- **Variant A over B.** B set the headline as a tag beside the coin; at card size it covered the line and the lane
+  and left the page's top empty. A keeps the headline in the reading position (top left) and the chart uncovered.
+- **The line and the words agree.** Part a adds `armyShown` (0 while neither army leads by the lead rule's ratio and
+  minimum gold) and `armyAheadMs` (the time each side's army led by that rule, no hold time): the ledger states the
+  time the drawn line spends on your side. `armyLeadMs` (with the 5 s hold) stays for SK14 and the turning point.
+  A zero time never prints: "Their army led for ... Yours never did." or "Neither army ever led by much."
+- **The comeback.** The turning point is the winner's base turn when the winner was behind by at least a decisive
+  lead (`decisiveBaseLeadBp`, 15%) and its base lead turned positive for good in the last third; else the last army
+  change as before. A 5% floor marked 32% of tier VII mirrors as comebacks; 15% marks 21% and keeps small swings out.
+  SK14 part 1 before and after: mirrors 96.0% to 97.0%, the decisive pair 99.5% to 99.5% (a comeback's leader is the
+  winner by definition, so part of the rise is by construction).
+- **Live nit (finding 10), its own commit.** The wallet chip plays inside the Rewards panel (the collect root), in the
+  heading row's empty end, scaled 0.7 (0.62 on tall screens) so it clears the first row.
+
+## MATCH-STORY-CARD round 3, 2027-01-01: the headline rules
+
+- Draws name the army that led for more than half of the match ("Your army led; both bases fell" / "...; it ended
+  even", by the outcome's reason, part a's `endReason`). "Together" is dropped so the line fits at 667x375.
+- "You led for good from {time}" when the leader had held the army lead for more than a quarter of the match before
+  its last change; "Your army led all match" for a lead taken in the first 30 s and never lost.
+- A comeback is dated at the last sample of its deepest deficit before the turn (`atMs`), with the turn as `levelMs`
+  ("Your base drew level at ..." in the sheet).
+- The property "the headline never favours the smaller ink, the comeback aside" holds on 16 seeds and breaks in 29 of
+  200 (late army changes by the winner); reported, no fifth rule until the orchestrator rules.
+- The live wallet chip rides the Rewards panel's top edge (the collect layer there draws past the panel): 8 px of air.
+
+## MATCH-STORY-CARD round 4, 2027-01-01: the fifth headline rule and the whole wallet chip
+
+- "You turned the war at {time}" when the last leader's ink is the smaller and no comeback applies; it comes before
+  "led all match" and "led for good". The property holds in 200 of 200 matches from both seats.
+- The live wallet chip plays in the Result's right column (the Rewards panel scrolls and clipped it) and rides the
+  panel's top edge whole, 11 px above the first reward row; chosen over the heading row, where it would have had to
+  shrink below a readable size at 667x375.
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.

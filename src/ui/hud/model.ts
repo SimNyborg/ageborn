@@ -8,6 +8,7 @@
  */
 import type { AgeId, CardId, Command, HudFort, HudFortPad, HudModel, HudPowerSlot, MatchConfig, PowerSlot, Side, StanceMode, TeamPreset } from '@/contracts';
 import { matchMods } from '@/core';
+import { pathDenyReason } from './paths';
 
 /** Elements that can show the denied-press feedback. */
 export type DenyTarget =
@@ -141,15 +142,6 @@ export function cancelIntent(m: HudModel, side: Side, slot?: number): HudIntent 
   const c = m.me.cards[slot];
   if (!c || c.queued <= 0) return c && c.card ? deny(cardTarget(slot)) : NONE;
   return cmd({ t: 'cancelTrain', side, slot: slot as Slot }, cardTarget(slot));
-}
-
-/**
- * The gold counter's tap opens the War Council on the Economy track (A18.5.4: the Treasury became
- * the Economy research; A18.5.7: a spend takes two taps, so the tap no longer buys by itself).
- */
-export function goldIntent(m: HudModel): HudIntent {
-  if (m.phase === 'ended' || !m.me.research) return NONE;
-  return { k: 'council', line: 'economy' };
 }
 
 /**
@@ -330,7 +322,8 @@ export function simDenyReason(reason: string, m: HudModel, slot?: number, power?
     case 'ascending':
       return { key: 'hud.deny.evolving' };
     default:
-      return null;
+      // Turret ranks (queue item 12 prototype; `paths.ts`).
+      return pathDenyReason(reason);
   }
 }
 
@@ -491,6 +484,19 @@ export function ageIds(config: Readonly<MatchConfig>): AgeId[] {
     .map((a) => a.id);
 }
 
+/**
+ * Which of Ada & Ivo runs the foe's war in its current age (item 55, D2-04): `twins` is Ada (she builds and holds),
+ * `twins_b` is Ivo (he pushes); the ids of their looks. Read off the weight sets the AI itself swaps at every evolve
+ * (`generals.list.twins.ageWeights`), so the face and the play cannot drift apart: a set that values turrets over
+ * aggression is hers.
+ */
+export function twinInCharge(m: HudModel, config: Readonly<MatchConfig>): 'twins' | 'twins_b' {
+  const age = ageIds(config)[m.foe.ageIndex];
+  const list = (config.content.generals as { list?: Record<string, { ageWeights?: Partial<Record<AgeId, { aggr: number; turret: number }>> }> } | null | undefined)?.list;
+  const w = age ? list?.['twins']?.ageWeights?.[age] : undefined;
+  return w && w.aggr > w.turret ? 'twins_b' : 'twins';
+}
+
 /** The loadout turret cards (2 slots) of `side` for the HUD's current age. */
 export function turretSlots(m: HudModel, config: Readonly<MatchConfig>, side: Side): (CardId | null)[] {
   const age = ageIds(config)[m.me.ageIndex];
@@ -606,7 +612,7 @@ export function quickTurretIntent(m: HudModel, config: Readonly<MatchConfig>, si
 export function keyIntent(key: string, m: HudModel, config: Readonly<MatchConfig>, side: Side, shift = false, rearming = false): HudIntent {
   if (m.phase === 'ended') return NONE;
   const k = key.length === 1 ? key.toLowerCase() : key;
-  if (k >= '1' && k <= '7') return trainIntent(m, Number(k) - 1, side, config.content.economy.queueMax);
+  if (k >= '1' && k <= '7') return trainIntent(m, Number(k) - 1, side, m.me.queueMax ?? config.content.economy.queueMax);
   switch (k) {
     case 'Backspace':
       return cancelIntent(m, side);
@@ -654,6 +660,7 @@ export function denyTargetFor(t: Command['t']): DenyTarget | null {
     case 'replaceTurret':
     case 'sellTurret':
     case 'buyMount':
+    case 'turretRank':
       return 'mounts';
     case 'research':
     case 'researchCancel':
@@ -912,6 +919,19 @@ export function clockView(m: HudModel): ClockView {
     marks,
     nextPhase: upcoming && upcoming[1] !== null ? { kind: upcoming[0], inMs: upcoming[1] - m.clockMs } : null,
   };
+}
+
+/** The clock's "Overdrive in 0:25" line shows only this long before a phase (item 61, finding 11). */
+export const NEXT_PHASE_LEAD_MS = 30_000;
+
+/**
+ * The clock's next-phase line, or null: never the Final Bell, only in the last `NEXT_PHASE_LEAD_MS` before the phase,
+ * and not while the Siege call (`depth-stakes`, `Stakes.tsx`) says the same about the Siege.
+ */
+export function nextPhaseShown(next: ClockView['nextPhase'], siegeCall = false): { kind: 'overdrive' | 'siege'; inMs: number } | null {
+  if (!next || next.kind === 'finalBell' || next.inMs > NEXT_PHASE_LEAD_MS) return null;
+  if (next.kind === 'siege' && siegeCall) return null;
+  return { kind: next.kind, inMs: next.inMs };
 }
 
 /** One pip of the Last Base Standing escalation meter (A2.10.1, A9.2). */

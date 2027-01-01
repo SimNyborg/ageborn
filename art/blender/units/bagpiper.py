@@ -9,19 +9,23 @@ sporran, cream hose and black brogues. Under his far arm a big team-tartan bag w
 march slowly and proudly."
 
 Animation (ANIM_SPEC G1 march, appendix B for a horn: drone blast, raised skirl):
-  idle      pumps the bag gently, fingers on the chanter, the drones sway, blink
+  idle      moves.idle_v3 (item 57 C4): breathes into the bag and squeezes it a beat behind, the drones nod
+            after it; then cocks his head and taps a drone to tune it
   walk      walk v3 slow march at ground speed (card 60 x 1.25 = 75 lu/s), the kilt swishing, the
             drones bobbing a frame late, the bag breathing
   attack    DRONE BLAST: fills his cheeks and squeezes the bag big (the held extreme, a loop of the
             cheek and bag pulse while the wind-up lasts), then blasts: rings burst from the drones
   attack_b  RAISED SKIRL: leans back with the chanter lifted high (the held extreme), then tips
             forward and skirls a blast down the chanter at the foe
-  hit       light: head snaps back, the bag squeals flat, eyes squeezed
-  die       D3 dizzy sit: the bag deflates in his lap, spiral eyes
+  hit       biped_v2 light (C3): knocked back, the bag squeals flat, the drones whip, eyes squeezed
+  die       deaths_v3 d3.sag (C9, C10): slides down onto his seat as the bag wheezes empty, folds forward
+            over his knees, the drones drooping
 """
 import math
 
+from ageborn_art import biped_v2 as K2
 from ageborn_art import colors as CL
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import face as F
 from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
@@ -216,6 +220,17 @@ def build(rig):
     H.pin_head(rig, (2.84, 48.77))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
+        _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Gunpowder vocabulary): the gilt gorget
+    at his collar on the near side, where it shows over the shoulder (his chin and his weapon hide the throat
+    itself), the white hackle on the side of the feather bonnet, as a Highland piper wore it, and the crimson sash
+    at the back of the hip under the bag."""
+    rig.mark_spot_at("token", "arm_r", 0.0, 38.0, 8.0, 4, "gorget", team=True)
+    rig.mark_spot("crest", "hat", (-5.0, -2.0, 72.0), 14.0, 7, "hackle")
+    rig.mark_spot_at("motion", "torso", -9.0, 22.0, 18.0, 10, "sash", team=True, turn=-20, surface=False)
 
 
 def _damage_spots(rig):
@@ -238,12 +253,17 @@ STANCE = merge(pipe(), {"torso": {"r": -2}})
 
 
 def _idle(f):
-    pump = [0.0, 0.4, 1.0, 0.6, 0.2, 0.0][f]
+    # item 57 C4 (moves.idle_v3): he breathes into the bag and squeezes it under his arm a beat behind (the bag swells
+    # on the in-breath and the drones nod after it); on the second breath he cocks his head to listen to a drone and
+    # gives it a tap with his chanter hand to tune it (keys 4-5)
+    pump = [0.2, 0.7, 1.0, 0.5, 0.3, 0.1][f]
+    tune = [0.0, 0.0, 0.0, 0.2, 1.0, 0.3][f]
 
     def extra(ctx):
-        return {"bag": {"s": 1.0 + 0.06 * pump}, "arm_l": {"r": -4 * pump}, "drones": {"r": 3 * ctx["lag"]},
-                "head": {"r": -2 + 2 * ctx["lag"]}, "hand_r": {"r": 3 * ctx["lag"]}}
-    return M.idle_v2(f, STANCE, frames=6, extra=extra, face_blink=F.expr("blink"), blink=5)
+        return {"bag": {"s": 1.0 + 0.07 * pump}, "arm_l": {"r": -5 * pump}, "drones": {"r": 3 * ctx["lag"] + 4 * tune},
+                "head": {"r": -2 + 2 * ctx["lag"] - 8 * tune, "rz": 10 * tune},
+                "hand_r": {"r": 3 * ctx["lag"] - 10 * tune}, "cheeks": {"show": f in (1, 2)}}
+    return M.idle_v3(f, STANCE, extra=extra, face_blink=F.expr("blink"), blink=2)
 
 
 SPEED = 75.0
@@ -338,38 +358,47 @@ def _attack_b():
 
 
 def _hit(k):
+    # item 57 C3 light: knocked back, the bag squeals flat under his arm and the drones whip, the bonnet tips
     def recoil(a):
-        return {"head": {"r": 16 * a}, "torso": {"r": 10 * a},
-                "thigh_r": {"r": 18 * max(a, 0)}, "shin_r": {"r": -20 * max(a, 0)},
-                "bag": {"s": 1.0 - 0.1 * max(a, 0)}, "drones": {"r": 10 * a},
+        return {"bag": {"s": 1.0 - 0.1 * max(a, 0)}, "drones": {"r": 10 * a},
                 "hat": {"r": 8 * a}, "brow": {"z": 1.4 * max(a, 0)}}
-    return M.hit_light(k, STANCE, recoil, face_hurt=F.expr("squeeze", "o"),
-                       face_back=F.expr("o") if k == 2 else None)
+    return K2.hit_v2(k, STANCE, extra=recoil, face_hurt=F.expr("squeeze", "o"))
+
+
+# die (C9, C10): deaths_v3 "d3.sag": the bag lets out its last wheeze and he goes down with it, sliding onto his seat
+# with his legs out ahead, then folding forward over his knees as the bag empties flat in his lap, the drones drooping
+# over his shoulder one after another and the bonnet tipping forward
+DIE_NAME = "d3.sag"
+DIE_CZ = 28.0
+D_BAG = [1.08, 1.0, 0.9, 0.82, 0.74, 0.7, 0.66, 0.65]
 
 
 def _die(k):
-    flail = [0.3, 1.0, 1.0, 0.7, 0.2, 0.4, 0.1, 0.0, 0.0, 0.0][k]
-    pose = merge(STANCE, M.die_d3(k, center_z=24.0, height=HEIGHT_LU), K.d3_sit(k), {
-        "bag": {"s": [1.0, 1.1, 1.0, 0.9, 0.8, 0.75, 0.7, 0.7, 0.7, 0.7][k]},
-        "drones": {"r": -30 * flail}, "kilt": {"sz": 0.9},
-    })
-    if k == 0:
-        pose = merge(pose, F.expr("squeeze", "o"))
-    elif k < 4:
-        pose = merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
-    else:
-        pose = merge(pose, F.expr("spiral", "tongue"))
-    return pose
+    def extra(kk, ctx):
+        f = ctx["flail"]
+        sit = ctx["sit"]
+        fold = 1.0 if kk >= 5 else 0.0
+        return {"bag": {"s": D_BAG[kk], "sz": 1.0 - 0.18 * sit}, "drones": {"r": -18 * f - 22 * sit - 14 * fold},
+                "kilt": {"sz": 1.0 - 0.1 * sit}, "hat": {"r": -12 * fold, "x": 1.0 * fold}}
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ,
+                    face=lambda kk, c: (F.expr("squeeze", "o") if kk == 0 else
+                                        merge(F.expr("o"), {"brow": {"z": 1.6}}) if kk < c else
+                                        F.expr("x", "tongue")))
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {3: [M.ground_dust(land, size_lu=8.5, seed=137, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def clips():
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         _attack_clip(),
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ]
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl))

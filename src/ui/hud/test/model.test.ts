@@ -11,7 +11,6 @@ import {
   evolveIntent,
   flagIntent,
   formatClock,
-  goldIntent,
   heldByEvents,
   hudTeamColors,
   keyIntent,
@@ -20,6 +19,8 @@ import {
   lowHp,
   moderniseIntent,
   mountMenu,
+  NEXT_PHASE_LEAD_MS,
+  nextPhaseShown,
   nextMountCost,
   nextSpeed,
   powerFraction,
@@ -128,12 +129,9 @@ describe('HUD presses (A2.12, A9.2)', () => {
     expect(cancelIntent(model(), 0, 4)).toEqual({ k: 'none' });
   });
 
-  it('opens the War Council on the Economy track from the gold counter; a spend takes a second tap (A18.5.4, A18.5.7)', () => {
-    expect(goldIntent(model({ me: { gold: 150 } }))).toEqual({ k: 'council', line: 'economy' });
-    expect(goldIntent(model({ phase: 'ended' }))).toEqual({ k: 'none' });
-    const plain = model();
-    const { research: _r, ...me } = plain.me;
-    expect(goldIntent({ ...plain, me })).toEqual({ k: 'none' });
+  it('has no gold intent: the gold counter is a readout and the Council button the one way into research (item 61)', async () => {
+    const mod = await import('../model');
+    expect('goldIntent' in mod).toBe(false);
   });
 
   it('evolves only when ready, never in the 2 s after your evolve (UA-07), and says what is missing', () => {
@@ -333,6 +331,22 @@ describe('clock and warnings', () => {
     ]);
     expect(v.nextPhase).toEqual({ kind: 'overdrive', inMs: 270_000 });
     expect(clockView(sampleHudModel(full, 0, { clockMs: 500_000 })).nextPhase).toEqual({ kind: 'finalBell', inMs: 70_000 });
+  });
+
+  it('says the next phase only in its last 30 s, and not while the Siege call shows (item 61, both stakes switch states)', () => {
+    expect(NEXT_PHASE_LEAD_MS).toBe(30_000);
+    expect(nextPhaseShown({ kind: 'overdrive', inMs: 270_000 })).toBeNull();
+    expect(nextPhaseShown({ kind: 'overdrive', inMs: 30_001 })).toBeNull();
+    expect(nextPhaseShown({ kind: 'overdrive', inMs: 30_000 })).toEqual({ kind: 'overdrive', inMs: 30_000 });
+    expect(nextPhaseShown({ kind: 'overdrive', inMs: 4_000 })).toEqual({ kind: 'overdrive', inMs: 4_000 });
+    // stakes switch off (no call ever) and on (the Siege call owns the line while it shows)
+    expect(nextPhaseShown({ kind: 'siege', inMs: 12_000 }, false)).toEqual({ kind: 'siege', inMs: 12_000 });
+    expect(nextPhaseShown({ kind: 'siege', inMs: 12_000 }, true)).toBeNull();
+    // the call is about the Siege only: an Overdrive line still shows
+    expect(nextPhaseShown({ kind: 'overdrive', inMs: 12_000 }, true)).toEqual({ kind: 'overdrive', inMs: 12_000 });
+    // the Final Bell never had the line
+    expect(nextPhaseShown({ kind: 'finalBell', inMs: 10_000 })).toBeNull();
+    expect(nextPhaseShown(null)).toBeNull();
   });
 
   it('counts up without a Final Bell (tutorial)', () => {

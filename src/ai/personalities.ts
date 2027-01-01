@@ -7,7 +7,7 @@
  * not import `src/content` (DESIGN B2), so it reads the General table through the contract's untyped
  * `CompiledContent.generals` slot with a runtime shape check, and falls back to the Balanced brain.
  */
-import type { BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
+import type { AgeId, BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
 import { BP } from '@/core';
 import type { SigStyle } from './signatures';
 
@@ -22,7 +22,8 @@ export type PersonalityId =
   | 'counterPicker'
   | 'powerTiming'
   | 'boss'
-  | 'mirror';
+  | 'mirror'
+  | 'ambush';
 
 export type Weights = BotProfile['weights'];
 
@@ -80,6 +81,22 @@ export interface Personality {
    * signature facts; it applies only on content with a signature drop in play (`signatures.ts` `sigStyleBonus`).
    */
   sigStyle: SigStyle;
+  /**
+   * Turret paths (queue item 12 prototype, `paths.ts`): bp added to the turret weight of a turret-rank candidate
+   * (Moss ranks eagerly), and Generals who never rank a turret (Kettle spends on troops).
+   */
+  turretRankBiasBp: number;
+  neverRanksTurrets: boolean;
+  /**
+   * Lady Angler's three rules (the Samurai Age's build, item15-samurai-age.md 7.1; `brain.ts` `ambushStance`,
+   * `ambushBank` and the drop check in `powerChoice`). `lure`: when a foe Heavy, charger or Legendary comes near her
+   * front she falls back for a moment, then holds again. `ambushDrop`: her drop power waits for the foe's front to pass
+   * mid-lane with shooters behind it, then goes at once. `evolvePush`: she banks while the foe is about to evolve and
+   * pushes right after it does. False everywhere else, so no live General plays them.
+   */
+  lure: boolean;
+  ambushDrop: boolean;
+  evolvePush: boolean;
 }
 
 /** A7.2: "The bot Charges past mid-lane only when myArmy ≥ 1.3 × D". */
@@ -109,6 +126,11 @@ const BASE: Personality = {
   fortEager: false,
   fortAnswer: false,
   sigStyle: {},
+  turretRankBiasBp: 0,
+  neverRanksTurrets: false,
+  lure: false,
+  ambushDrop: false,
+  evolvePush: false,
 };
 
 /** Personality rules by id. Content supplies the weights, counter weight and signature cards. */
@@ -131,6 +153,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortPrefer: ['camp'],
     // A18.17.11: raids and charges.
     sigStyle: { raider: 1500, momentum: 2000 },
+    // Queue item 12 prototype: the gold goes to troops, never to turret ranks.
+    neverRanksTurrets: true,
   },
   // Mama Moss: "Early turrets, Hold, pushes in Overdrive".
   // A16.14.7: walls and traps first, 2 alive whenever legal.
@@ -145,6 +169,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     fortEager: true,
     // A18.17.11: walls and shooters.
     sigStyle: { cover: 2500, shooter: 1000 },
+    // Queue item 12 prototype: ranks her turrets early (and her defences bias takes the walls).
+    turretRankBiasBp: 8000,
   },
   // Baroness Ledger: "Treasury 3 by 2:30, evolves first, weak before 1:00".
   greedy: {
@@ -207,6 +233,21 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
   boss: { ...BASE, id: 'boss', opening: ['train:infantry', 'train:ranged', 'train:heavy', 'turret|treasury'], fortPrefer: ['tower', 'wall', 'camp', 'trap'] },
   // Echo of You: "Plays your own active War Plan with the Balanced brain".
   mirror: { ...BASE, id: 'mirror' },
+  // Lady Angler (the Samurai Age's build, item15-samurai-age.md 7.1): "Lure and ambush". She holds at her flag with
+  // pikes and ready swords in front and guns behind (rule 1; her plan's order and the Hold at any tier), gives ground to
+  // a big troop (2), drops her ambush behind the foe's shooters (3) and pushes right after the foe evolves (4). Walls and
+  // traps; covers and shooters. The shared opening and research: a front-line opening and a defences research bias
+  // lost a third of her wins against Pip at tier VI (w2.medieval, 40 matches: 5 against 13 for the Balanced rules).
+  ambush: {
+    ...BASE,
+    id: 'ambush',
+    holdAnyTier: true,
+    fortPrefer: ['wall', 'trap'],
+    sigStyle: { cover: 1500, shooter: 1500 },
+    lure: true,
+    ambushDrop: true,
+    evolvePush: true,
+  },
 };
 
 const PERSONALITY_IDS = Object.keys(RULES) as PersonalityId[];
@@ -224,6 +265,8 @@ export interface GeneralInfo {
   signatureCards: CardId[];
   neverEvolves: boolean;
   scripted: boolean;
+  /** Item 55 design-4: the weights of the age's twin (Ada & Ivo), by age id; empty for every other General. */
+  ageWeights: Partial<Record<AgeId, Weights>>;
 }
 
 const WEIGHT_KEYS: readonly (keyof Weights)[] = ['aggr', 'turret', 'economy', 'greed', 'patience', 'legendary', 'hold'];
@@ -239,6 +282,17 @@ function readWeights(v: unknown): Weights | null {
     const w = o[k];
     if (typeof w !== 'number' || !Number.isFinite(w)) return null;
     out[k] = w;
+  }
+  return out;
+}
+
+/** A General's per-age weights (item 55 design-4), skipping any age whose set is not seven numbers. */
+function readAgeWeights(v: unknown): Partial<Record<AgeId, Weights>> {
+  if (!v || typeof v !== 'object') return {};
+  const out: Partial<Record<AgeId, Weights>> = {};
+  for (const [age, w] of Object.entries(v as Record<string, unknown>)) {
+    const read = readWeights(w);
+    if (read) out[age as AgeId] = read;
   }
   return out;
 }
@@ -263,6 +317,7 @@ export function readGeneral(content: CompiledContent, id: string): GeneralInfo |
     signatureCards: cards,
     neverEvolves: g.neverEvolves === true,
     scripted: g.scripted === true,
+    ageWeights: readAgeWeights(g.ageWeights),
   };
 }
 
@@ -321,12 +376,20 @@ export interface BotProfileOptions {
   personalityOf?: string;
   /** A Commander's favourite card: it gets a small train bonus (A7.4). */
   favoriteCard?: CardId;
+  /**
+   * Marks the profile as a Commander's (`BotProfile.commander`). A profile with `personalityOf` is one anyway; the
+   * session passes it explicitly for every `commander:` opponent, with or without a favourite card.
+   */
+  commander?: boolean;
   /** Replaces the personality's default opening (for example the tutorial's Old Grogg script). */
   openings?: string[];
   /** The match locks this side's stance (`MatchConfig.training.stanceEnabled`), so the bot never toggles it. */
   stanceLocked?: boolean;
   /** Last Stand is automatic-only for this side (`training.manualLastStand`), so the bot never fires it. */
   autoLastStand?: boolean;
+  /** Item 58 phase B's floor phase-in (`BotProfile.arena`, `matchesPlayed`): the player's arena and matches played. */
+  arena?: number;
+  matchesPlayed?: number;
 }
 
 /**
@@ -348,5 +411,9 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
     mistakeBonusBp: Math.max(0, Math.trunc(o.mistakeBonusBp ?? 0)),
     weights: g ? { ...g.weights } : { ...BALANCED_WEIGHTS },
     openings,
+    ...(o.arena !== undefined ? { arena: Math.max(1, Math.trunc(o.arena)) } : {}),
+    ...(o.matchesPlayed !== undefined ? { matchesPlayed: Math.max(0, Math.trunc(o.matchesPlayed)) } : {}),
+    // Release review D5: a Commander is told apart by this flag, not by its favourite card (it may have none).
+    ...(o.commander || o.personalityOf !== undefined ? { commander: true } : {}),
   };
 }

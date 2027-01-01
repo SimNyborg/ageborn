@@ -18,6 +18,7 @@ import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, ArtProvider, CosmeticKey, OpponentSpec, ReplayDoc, SaveDoc, SkinId } from '@/contracts';
 import { ageOrder, baseSkinsOf, cardVisual, sideAgeCards, type HeldVisual } from '@/render';
 import type { MetaRules } from '@/meta';
+import { boardRunsOpen, boardVersionId } from '@/meta/board';
 import { isFirstWin, persist, type SaveFile } from '@/save';
 import { createRouter, createToastStore, visibleEntries, type DailyDifficulty, type ToastStore, type MatchRequest, type PauseInfo, type Router, type UiServices } from '@/ui/screens';
 import type { BattleHandle } from './battle';
@@ -147,6 +148,7 @@ export function pauseInfo(battle: BattleHandle): PauseInfo {
     clockMs: hud.clockMs,
     canRetreat: hud.canRetreat,
     retreatAfterMs: battle.setup.mode === 'tutorial' ? null : (format?.retreatAfterMs ?? null),
+    matchNumber: battle.setup.matchNumber,
   };
 }
 
@@ -204,7 +206,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     ? new BoardService({
         client: new BoardClient({ base: o.boardUrl, fetch: o.boardFetch ?? ((url, init) => globalThis.fetch(url, init)) }),
         content: services.content as Content,
-        version: `${services.content.hash}.${services.sim.simVersion}`,
+        version: boardVersionId(services.content.hash, services.sim.simVersion),
         save: controller.save,
         commit: (next) => controller.setSave(next),
         dateKey: dateKeyNow,
@@ -241,8 +243,9 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   };
   /** The setup a request builds (the battle's own, and VS's warm-up). */
   const setupFor = (req: MatchRequest, opponent: OpponentSpec): MatchSetup => {
-    if (req.mode === 'daily' && board) {
-      // With the leaderboard on, every Daily leads Today's army (design 4.2); a leaderboard run is the server's match
+    if (req.mode === 'daily' && board && boardRunsOpen(controller.save.peek())) {
+      // With the leaderboard on, every Daily leads Today's army (design 4.2) once the Field and Fort slots are open (the
+      // BOARD-SLOTS ruling; before that the Daily plays as it always has); a leaderboard run is the server's match
       const label = displayName(opponent.displayName, services.i18n);
       const s = controller.save.peek();
       try {
@@ -317,6 +320,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
         const b = current();
         if (b) controller.retreat(b);
       },
+      // Pause's Leave battle in a training match (item 61; the name is older): no result, back Home
       quitSkirmish: () => {
         router.reset({ id: 'home' });
         controller.quit();
@@ -428,6 +432,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
                 }
               : null,
           board: boardTicket ? { attempt: boardTicket.attempt } : null,
+          // Queue item 58 change 6: the war ledger, only while the match-story switch recorded it (null otherwise).
+          ...(r.result.battle?.story ? { story: r.result.battle.story.finish(input.outcome) } : {}),
         },
       });
     } else if (r.id === 'title') {

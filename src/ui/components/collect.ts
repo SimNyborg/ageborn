@@ -5,8 +5,9 @@
  * arcs with a light trail to the currency's counter (the screen's own top-bar chip, or a wallet chip that drops
  * in at the top right where Home keeps it), where each lands with a pulse and a small squash; the counter
  * counts up with a tick per landing and ends on a chime, and a "+N" shows the exact amount. Bigger amounts send
- * more pieces (capped) and land bigger. Dust, the rarer one, is richer and slower: glittering star motes that
- * twinkle as they fly and shed sparkles, a longer trail and a deeper chime. Spending plays a short reverse:
+ * more pieces (capped) and land bigger. Dust, the rarer one, is richer and slower: clumps of moonstone grit with
+ * a rarity fleck in each that shed fine grains as they fly, a longer trail, a deeper chime, and the counter's gold
+ * fleck catching the light on each tick (queue item 55, ui-1: no star motes). Spending plays a short reverse:
  * pieces leave the counter for what was bought while it counts down.
  *
  * Rules it keeps:
@@ -26,9 +27,10 @@ import { useEffect } from 'preact/hooks';
 import { MOTION_DUR, MOTION_EASE } from '@/core/motion';
 import { setCounterOverride as setOverride, type CurrencyKind } from './counter';
 import { formatInt } from './format';
-import { AmberIcon, DustIcon, sparklePath } from './icons';
+import { AmberIcon, DustIcon, fleckPath, RARITY_COLOR, TIER_COLOR } from './icons';
 import { useKit } from './kit';
 import { bezier, ease, reducedMotion, type MotionHandle } from './motion';
+import { ink, light } from './tone';
 import './collect.css';
 
 export type { CurrencyKind };
@@ -287,7 +289,7 @@ export function planCollect(i: CollectPlanInput): CollectPlan {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The art: cached image URLs of the icons, the Dust motes and the glints
+// The art: cached image URLs of the icons, the Dust clumps, the grains and the chips
 // ---------------------------------------------------------------------------------------------
 
 const art = new Map<string, string>();
@@ -319,38 +321,52 @@ function iconUrl(kind: CurrencyKind, size: number): string {
   return url;
 }
 
-/** A Dust mote: a four-pointed star, white at the heart, violet at the tips, in its own soft light. */
-function moteUrl(tint: 'violet' | 'pink' | 'cyan'): string {
+/** Dust's grit (the icon's moonstone mid tone) and the fleck colours a clump can carry. */
+const GRIT = '#c3cbd7';
+const DUST_FLECK = { silver: '#e4e9f0', gold: RARITY_COLOR.legendary, blue: RARITY_COLOR.rare, amethyst: RARITY_COLOR.epic, green: TIER_COLOR.jade } as const;
+type DustTint = keyof typeof DUST_FLECK;
+
+/** A Dust piece: a small clump of moonstone grit with one fleck of a rarity colour in it, in a faint cool light. */
+function moteUrl(tint: DustTint): string {
   const key = `mote|${tint}`;
   const hit = art.get(key);
   if (hit) return hit;
-  const rim = tint === 'pink' ? '#ffb8ee' : tint === 'cyan' ? '#a8efff' : '#c9adff';
-  const ink = '#3a2290';
+  const fill = DUST_FLECK[tint];
+  const grain = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${GRIT}" stroke="${ink(GRIT)}" stroke-width="1"/>`;
   const url = svgUrl(
     `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">` +
-      `<defs><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#fff"/><stop offset="1" stop-color="${rim}"/></radialGradient>` +
-      `<radialGradient id="h"><stop offset="0" stop-color="${rim}" stop-opacity="0.85"/><stop offset="1" stop-color="${rim}" stop-opacity="0"/></radialGradient></defs>` +
+      `<defs><radialGradient id="h"><stop offset="0" stop-color="#e2ecff" stop-opacity="0.6"/><stop offset="1" stop-color="#e2ecff" stop-opacity="0"/></radialGradient></defs>` +
       `<circle cx="16" cy="16" r="15" fill="url(#h)"/>` +
-      `<path d="${sparklePath(16, 16, 9.5, 12, 0.22)}" fill="url(#g)" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>` +
-      `<path d="${sparklePath(16, 16, 3, 3.8, 0.3)}" fill="#fff"/></svg>`,
+      grain(10.4, 19.6, 3.4) +
+      grain(21.6, 20.4, 2.9) +
+      grain(15.4, 22.6, 2.6) +
+      `<path d="${fleckPath(16.4, 14.6, 11, -14)}" fill="${fill}" stroke="${ink(fill)}" stroke-width="1.3" stroke-linejoin="round"/>` +
+      `<path d="${fleckPath(14.2, 13.2, 4.4, -14)}" fill="${light(fill, 'gloss')}"/></svg>`,
   );
   art.set(key, url);
   return url;
 }
 
-/** A small glint: the sparkle Dust sheds as it flies and both currencies throw on the final landing. */
+/** A chip: a tiny shard of a colour (the grains Dust sheds as it flies, the chips both currencies throw on the final landing). */
 function glintUrl(color: string): string {
   const key = `glint|${color}`;
   const hit = art.get(key);
   if (hit) return hit;
-  const url = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="${sparklePath(8, 8, 7.5, 7.5, 0.18)}" fill="${color}"/></svg>`);
+  const url = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">` +
+      `<path d="${fleckPath(8, 8, 12, 20)}" fill="${color}" stroke="${ink(color)}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="${fleckPath(6.6, 6.8, 4.6, 20)}" fill="${light(color, 'gloss')}"/></svg>`,
+  );
   art.set(key, url);
   return url;
 }
 
 const PIECE_PX = { amber: 28, dust: 24 } as const;
-const SPARK_COLORS = { amber: ['#fff4c8', '#ffc94a'], dust: ['#ffd2f6', '#bff4ff', '#efe6ff'] } as const;
-const GLINT_COLORS = ['#ffd6f6', '#f3ecff'] as const;
+/** The fleck each Dust piece carries, in turn: most are plain grit, a few carry a rarity colour. */
+const DUST_TINTS: readonly DustTint[] = ['silver', 'gold', 'silver', 'blue', 'amethyst', 'silver', 'green'];
+const SPARK_COLORS = { amber: ['#ffd458', '#f6a11a'], dust: [DUST_FLECK.gold, DUST_FLECK.blue, DUST_FLECK.amethyst, DUST_FLECK.green, DUST_FLECK.silver] } as const;
+/** The fine grains Dust sheds in flight: grit, light and mid. */
+const GLINT_COLORS = [DUST_FLECK.silver, GRIT] as const;
 
 /**
  * The art as bitmaps at the screen's pixel density, once primed: an SVG image is painted on the main thread the
@@ -412,9 +428,7 @@ export function primeCollectArt(): Promise<void> {
     [iconUrl('amber', PIECE_PX.amber), PIECE_PX.amber],
     [iconUrl('amber', 26), 26],
     [iconUrl('dust', 26), 26],
-    [moteUrl('violet'), PIECE_PX.dust],
-    [moteUrl('pink'), PIECE_PX.dust],
-    [moteUrl('cyan'), PIECE_PX.dust],
+    ...DUST_TINTS.filter((x, i) => DUST_TINTS.indexOf(x) === i).map((x): [string, number] => [moteUrl(x), PIECE_PX.dust]),
     ...[...SPARK_COLORS.amber, ...SPARK_COLORS.dust].map((col): [string, number] => [glintUrl(col), 10]),
     ...GLINT_COLORS.map((col): [string, number] => [glintUrl(col), 12]),
   ];
@@ -1101,7 +1115,6 @@ export function collectCurrency(o: CollectOptions): MotionHandle {
     // The pieces and their trails (made now: the burst starts in 90 ms)
     const px = PIECE_PX[kind];
     const pieceUrl = kind === 'amber' ? bitmap(iconUrl('amber', px), px) : '';
-    const dustTints = ['violet', 'violet', 'pink', 'violet', 'cyan'] as const;
     const paths: Sample[][] = [];
     plan.pieces.forEach((pc, j) => {
       const srcRect = srcRects[j % Math.max(1, srcRects.length)];
@@ -1116,7 +1129,7 @@ export function collectCurrency(o: CollectOptions): MotionHandle {
       piece.style.setProperty('--s', `${px}px`);
       const img = el('img', '', piece) as HTMLImageElement;
       img.alt = '';
-      img.src = kind === 'amber' ? pieceUrl : bitmap(moteUrl(dustTints[j % dustTints.length]!), px);
+      img.src = kind === 'amber' ? pieceUrl : bitmap(moteUrl(DUST_TINTS[j % DUST_TINTS.length]!), px);
       add(piece, frames(samples, t0, t1), { duration: t1 - t0, delay: t0, easing: 'linear' });
     });
     // their light trails, made in the next frame (they show only once the pieces set off, at 260 ms or later)
@@ -1130,7 +1143,7 @@ export function collectCurrency(o: CollectOptions): MotionHandle {
       });
     };
 
-    // Dust's shed sparkles: made as the motes set off (a later frame, so the first one stays light)
+    // Dust's shed grains: made as the clumps set off (a later frame, so the first one stays light)
     const buildGlints = (): void => {
       plan.pieces.forEach((pc, j) => {
         const samples = paths[j]!;
@@ -1271,6 +1284,7 @@ export function collectCurrency(o: CollectOptions): MotionHandle {
     // a landing squashes the icon; when pieces land close together it keeps squashing rather than restarting
     // each time (a buzz), so a new small pulse waits until the last one is mostly through
     let pulsedAt = -Infinity;
+    const glintEl = kind === 'dust' ? (iconEl.querySelector('.ui-cur__glint') as SVGElement | null) : null;
     const pulse = (last: boolean, at: number): void => {
       if (reduce) return;
       if (!last && at - pulsedAt < 110) return;
@@ -1290,6 +1304,8 @@ export function collectCurrency(o: CollectOptions): MotionHandle {
         { duration: last ? 340 : 170, easing: 'linear', fill: 'none' },
       );
       if (last) add(valueEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: MOTION_DUR.small, easing: ease('back'), fill: 'none' });
+      // Dust: the counter's gold fleck catches the light as each clump lands (the icon's `.ui-cur__glint`)
+      if (glintEl) add(glintEl, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: last ? 420 : 240, easing: ease('out'), fill: 'none' });
     };
     if (mode === 'spend' && !reduce) {
       add(iconEl, [{ transform: 'scale(1)' }, { transform: 'scale(0.86)', offset: 0.35 }, { transform: 'scale(1.06)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 220, easing: 'linear', fill: 'none' });

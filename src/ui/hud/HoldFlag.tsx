@@ -58,6 +58,9 @@ export function FlagGrip(p: { c: HudCtx }) {
   const view = c.view;
   const holding = c.m.me.stanceVisible && c.m.me.stance === 'hold' && c.m.phase !== 'ended' && !c.readOnly && c.m.me.holdP !== undefined;
   const [pt, setPt] = useState<Pt3 | null>(null);
+  // Drop 2 (docs/requests/drop2fix-hud-tells.md 3): a formation's glyph is drawn at the flag (a Square made at the
+  // flag, as it usually is): the pill steps back to half so the glyph shows; a drag always shows it whole
+  const [covered, setCovered] = useState(false);
   const [dragP, setDragP] = useState<number | null>(null);
   const [nudge, setNudge] = useState(false);
   const [hint, setHint] = useState(() => !hintSeen());
@@ -88,6 +91,7 @@ export function FlagGrip(p: { c: HudCtx }) {
     const frame = (): void => {
       raf = requestAnimationFrame(frame);
       const q = view.holdFlagScreen?.() ?? null;
+      setCovered(q !== null && view.holdFlagCovered?.() === true);
       setPt((cur) => {
         if (!q) return null;
         if (cur && Math.abs(cur.x - q.x) < 0.5 && Math.abs(cur.y - q.y) < 0.5 && Math.abs(cur.top - q.top) < 0.5) return cur;
@@ -130,7 +134,7 @@ export function FlagGrip(p: { c: HudCtx }) {
   return (
     <div class="hud-flag" style={{ left: `${pt.x}px`, top: `${pt.top - 10}px` }}>
       <button
-        class={cls('hud-flag-grip', dragP !== null && 'is-dragging', c.denied('flag') && 'is-denied')}
+        class={cls('hud-flag-grip', dragP !== null && 'is-dragging', covered && dragP === null && 'is-yield', c.denied('flag') && 'is-denied')}
         data-testid="hud-flag-grip"
         aria-label={c.t('hud.flag.label')}
         style={{ width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px` }}

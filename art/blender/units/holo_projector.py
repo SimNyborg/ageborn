@@ -10,14 +10,16 @@ light; careful, deliberate steps."
 
 Animation (ANIM_SPEC G1 careful jog at card 65 x 1.25 = 81.25 lu/s, appendix B guns; the sim's 0.6 s
 wind-up loops the charge hold):
-  idle      adjusts the lens mast over his shoulder (it flickers), a blink
+  idle      moves.idle_v3 (item 57 C4): two breaths; on the second he adjusts the lens mast over his shoulder
+            (it flickers), a blink
   walk      walk v3 jog, careful and upright, the mast bobbing a frame late
   attack    WRIST PULSE: extends the near arm palm-out, the emitter rings charge (the held extreme,
             looping), a light pulse snaps from the palm, the arm kicks up
   attack_b  DISH CAST: the back mast swings forward over the shoulder, he crouches and steadies it with
             both hands (the held extreme), the lens fires the pulse
-  hit       light: the head snaps back, eyes > <
-  die       D1 fling and spin, the lens mast snaps off, X eyes
+  hit       moves.hit_v2 light (item 57 C3): knocked back and down, eyes > <
+  die       deaths_v3 d1.reel (item 57 C1, C10): spun round to face us, the lens flares and dies, he falls
+            sideways across the screen, X eyes
 """
 import math
 
@@ -28,6 +30,8 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_future_wave as W
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
+from ageborn_art import biped_v2 as K2
+from ageborn_art import deaths_v3 as D3
 from ageborn_art import rigs_future as F
 from ageborn_art.anim import merge
 from ageborn_art.geometry import Geo
@@ -119,6 +123,17 @@ def build(rig):
     rig.damage_spot_at("lens", "mast", -12.0, 77.0, 5.0, "glass", fill=FW.TROOPER_WHITE)
     rig.damage_spot_at("thigh", "thigh_r", -1.0, 14.0, 5.0, "metal", team=True)
     rig.damage_spot("motes", "mast", (-9.5, -9.0, 76.0), 4.0, "motes", kind="emit", normal=(0, 0, 1))
+    _mark_spots(rig)                       # ...and its unit's level marks (P3 2.5)
+
+
+def _mark_spots(rig):
+    """Level marks (P3, docs/design-history/p3-levels-you-can-see.md 2.5, the Future vocabulary): the mint light
+    stripe on the white back plate of the cuirass, below the shoulder (the arm already carries the troop's own light
+    stripe), the hardlight fin rising from the crown of the helmet and swept back, the hardlight ribbons from the
+    back of the helmet"""
+    rig.mark_spot_at("token", "torso", -13, 32, 7.5, 4, "stripe")
+    rig.mark_spot("crest", "head", (2.0, -2.0, 60.5), 14.0, 7, "fin")
+    rig.mark_spot_at("motion", "head", -8.0, 48.0, 19.0, 10, "hardlight", turn=-30, surface=False)
 
 
 def _loose_mast(rig, j):
@@ -141,14 +156,16 @@ STANCE = merge(arms(*LOW), {"torso": {"r": -2.0}})
 
 
 def _idle(f):
-    adj = [0.0, 0.5, 1.0, 1.0, 0.5, 0.0][f]
+    # item 57 C4 (moves.idle_v3): two uneven breaths, the lens mast riding the breath a beat late; on the second he
+    # reaches back over his shoulder and adjusts the mast (keys 3-5), the lens flickering as he lets go
+    adj = [0.0, 0.0, 0.0, 0.6, 1.0, 0.3][f]
 
     def extra(ctx):
-        return merge(arms((5.0, 24.0), (7.0 - 14.0 * adj, 25.0 + 18.0 * adj)), {"mast": {"r": 6.0 * adj}})
-    pose = M.idle_v2(f, {"torso": {"r": -2.0}}, frames=6, extra=extra, blink=5, face_blink=KF.glyph("g_blink"))
-    if f in (2, 3):
+        return merge(arms((5.0, 24.0), (7.0 - 14.0 * adj, 25.0 + 18.0 * adj)), {"mast": {"r": 6.0 * adj + 2.0 * ctx["lag"]}})
+    pose = M.idle_v3(f, {"torso": {"r": -2.0}}, extra=extra, blink=1, face_blink=KF.glyph("g_blink"))
+    if f in (4, 5):
         pose["lens_glow"] = {"show": True}
-    return KI.ground_feet(RIG, pose, LEGS)
+    return pose
 
 
 SPEED = 81.25
@@ -242,17 +259,34 @@ def _attack_b():
 
 
 def _hit(k):
-    base = {"torso": {"r": -2.0}}
-    return W.hit_pose(k, base, lambda a: merge(arms((5.0 - 2 * max(a, 0), 24.0 + 4 * max(a, 0)), (7.0, 25.0 + 4 * max(a, 0))),
-                                               {"mast": {"r": 10 * a}}))
+    # item 57 C3 light: knocked back and down, the emitter arm flung up, the mast whipping
+    def recoil(a):
+        up = max(a, 0)
+        return merge(arms((5.0 - 2 * up, 24.0 + 4 * up), (7.0, 25.0 + 4 * up)), {"mast": {"r": 10 * a}})
+    return K2.hit_v2(k, {"torso": {"r": -2.0}}, extra=recoil, arms=False, face_hurt=KF.glyph("g_hurt"))
 
 
-MAST_PATH = [None, (-4, 10, -40), (-8, 18, -120), (-12, 14, -200), (-16, 0, -260), (-20, -18, -300),
-             (-22, -34, -270), (-22, -38, -270), (-22, -38, -270), (-22, -38, -270)]
+# die (C1, C10): deaths_v3 "d1.reel", the age's only spin. The pulse spins him round to face us, the lens on his back
+# flaring once and going dark, his knees go, a sway, and he falls sideways across the screen, still facing us, the
+# emitter arm flopping out
+DIE_NAME = "d1.reel"
+DIE_CZ, DIE_LIE = 28.0, 11.0
+DIE_DZ = [0.1, 1.0, 4.4, 6.7, 9.8, 9.5, 5.1, 5.9]      # settles each pose on the ground (measured)
 
 
 def _die(k):
-    return W.die_d1(k, STANCE, HEIGHT_LU, prop="mast", prop_path=MAST_PATH)
+    def extra(kk, ctx):
+        out = {"body": {"z": DIE_DZ[kk]}, "mast": {"r": 18 * ctx["flail"]}}
+        if kk in (1, 2):
+            out["lens_glow"] = {"show": True}
+        return out
+    return D3.biped(k, DIE_NAME, STANCE, HEIGHT_LU, extra=extra, center_z=DIE_CZ, lie_z=DIE_LIE, face=KF.death_face)
+
+
+def _die_clip():
+    land = D3.land_x(DIE_NAME, DIE_CZ, HEIGHT_LU)
+    ov = {D3.contact_pose(DIE_NAME): [M.ground_dust(land, size_lu=8.5, seed=72, puffs=3, spread=1.2, soft=True)]}
+    return D3.die_clip([_die(k) for k in range(8)], DIE_NAME, SLUG, HEIGHT_LU, land_x_lu=land, overlays=ov)
 
 
 def _aimed(attack):
@@ -272,12 +306,11 @@ def clips():
     attack = _attack_clip()
     aimed = _aimed(attack)
     cl = [
-        M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
+        M.idle_clip([_idle(f) for f in range(6)], "small", SLUG),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
         _attack_b(),
-        M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
-        M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
-               sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        M.hit_clip([_hit(k) for k in range(5)], "light", SLUG),
+        _die_clip(),
     ] + aimed
-    return M.check_variants(M.check_contract(cl))
+    return M.check_variants(M.check_contract_v2(cl, attack_ms=680, attack_impact_at=0.4265))

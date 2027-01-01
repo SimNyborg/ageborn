@@ -32,6 +32,7 @@ import type {
 import { BP, LANE_MLU, MILLI, TICK_MS, assert, seedSfc32 } from '@/core';
 import { matchMods, type MatchMods } from './modifiers';
 import { emptySideFx, unlockPositions, type SideFx, type UnitFx } from './researchRules';
+import type { ShotPath } from './pathRules';
 import { rulesFor, type AreaKind, type AttackRules, type EconRules, type EscalationRt, type FormatRules, type SimRules, type StatusRules } from './rules';
 import { compileLead, type LeadRt, type LeadRules } from './leadRules';
 import { createSpatial, type SpatialIndex } from './spatial';
@@ -74,6 +75,8 @@ export interface AttackRt extends AttackState {
   focusTick?: number;
   /** Lead a troop (queue item 28 prototype): the pending swing is a strike swing (attack 0 of a led troop; hashed when present). */
   strikeSwing?: boolean;
+  /** The First Cut (item 15 4.2, `systems/draw.ts`): the pending swing is a cut (attack 0 of Draw troops only; hashed when present). */
+  cutSwing?: boolean;
 }
 
 export interface UnitRt extends UnitState {
@@ -211,6 +214,8 @@ export interface ProjectileRt extends ProjectileState {
   vsBp: number;
   /** Troops class index of the source unit (−1 for turrets and powers): Plating, Skirmish (A18.5.2). */
   srcCls: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use, hashed then. */
+  path?: ShotPath;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never hits a fort. */
   tower: boolean;
   /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = a stagger only). */
@@ -352,8 +357,14 @@ export interface Impact {
    * first-hit or charge bonus the larger that applies to the target is used, never both (`damage.ts`).
    */
   strikeBp?: number;
+  /** Turret paths and War Council III (queue item 12 prototype, `paths.ts`); absent unless in use. */
+  path?: ShotPath;
   /** Signatures drop 3 (A18.17.18, SIM-A3): a delayed impact's arrival (a Fuse blast, a dive landing); `delayedImpact.ts` resolves it. */
   delayed?: DelayedRt;
+  /** The First Cut (item 15 4.2, `systems/draw.ts`): a cut's hit (× the draw multiplier, then the spoil); absent otherwise. */
+  draw?: true;
+  /** The First Cut: dropped by a cut that landed first on its source this tick (rule 2's same-tick order). */
+  dropped?: true;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -368,6 +379,8 @@ export interface Knock {
    * (a zero-length `knockback` then tells the view). Set only by shove swings.
    */
   spoil?: boolean;
+  /** The First Cut (`systems/draw.ts`): the cut dropped the target's swing due this tick, so the stagger reports it spoiled. */
+  cutDropped?: true;
 }
 
 /** Per-match context shared by all systems. Created once by `createSim`. */

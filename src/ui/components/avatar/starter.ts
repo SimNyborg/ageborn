@@ -373,6 +373,15 @@ const GOLD = '#e8b23a';
 /** The Carbineer's grey felt and the Trench Raider's olive, as their renders show them lit. */
 const FELT = '#8c8883';
 const OLIVE = '#6f7453';
+/** The Hoplite's polished bronze, its aged dark, the verdigris rim and the red horsehair crest. */
+const BRONZE = '#dcaa48';
+const BRONZE_DK = '#9a6428';
+const VERD = '#4f8f7f';
+const CREST = '#b8453a';
+/** The bronze's polished sheen, the specular streaks that tell metal from hair. */
+const SHEEN = '#fff1c8';
+/** The General's blackened iron. */
+const IRON = '#4d535c';
 
 /** An almond leaf centred at (cx, cy), `len` long, `w` wide, turned by `deg`. */
 function leafAt(cx: number, cy: number, len: number, w: number, deg: number): string {
@@ -397,15 +406,53 @@ function sprig(): string {
 
 const HATS: PartLibrary = {
   hat_none: { layers: {} },
+  // The Hoplite's helmet (T-R4: a hat means its troop; id kept for old saves; D9 of the R4 review): an Attic helmet in
+  // polished bronze, read as a helmet even at 30 px. A raised brow ridge arches over each eye and runs down into a
+  // short nose guard; the cheek pieces hang from the temples in the aged dark bronze, cut round the eyes and parted
+  // from the face by their ink line. The tall red horsehair crest stands upright on its verdigris holder and sweeps
+  // back, its top kept under y 9 so the Profile and Customize rings do not cut it (art/blender/units/hoplite.py,
+  // `B.helmet`, the incised temple scroll).
   hat_horned_helm: {
     capsHair: true,
+    hidesHairBack: true,
+    hidesEars: true,
     layers: {
+      hatBack: [
+        S('M52.6 15.6C51.4 11.4 57.6 9 66 9.4C78 10 88.4 14.4 93.6 22.8Q97.8 30.2 96.6 39.4Q92.6 31.4 86.8 26.8Q76.4 19 63.4 17.8Z', CREST, {
+          sh: 3,
+          hl: 1.4,
+          ln: 3,
+          fx: 'av-sway',
+        }),
+        L('M58 13.2Q66 11 76 12.6M60.4 15.8Q72 13.6 84 18.6M70 16.6Q84 18.6 92.4 28.6', CREST, 1.2, { lc: 'inner', lo: true }),
+      ],
       hat: [
-        S(both('M30.4 33.6C19.6 29.6 15 19.6 18.2 7.6C21.6 15.6 27.6 20.4 36.4 23.6Z'), '#ede3c8', { sh: 2.6, hl: 1.4, ln: 3 }),
-        S('M27 46C27 24.6 42 15 60 15C78 15 93 24.6 93 46Z', METAL, { m: 'metal', sh: 6, hl: 2.4, cast: 2 }),
-        L('M60 16V42', METAL, 2, { lc: 'inner', lo: true }),
-        S(rr(23.6, 41, 72.8, 8.6, 4.2), '#7f868e', { m: 'metal', sh: 2.4, hl: 1.2, ln: 3 }),
-        S(both(ell(33, 45.3, 1.5)) + both(ell(46.5, 45.3, 1.5)), '#d8dde2', { ln: 0, lo: true }),
+        S('M27 47C26 26 41 17 60 17C79 17 94 26 93 47L91 43.6Q84 39.5 79.2 36.8Q71.6 33.7 64.8 37.3Q61.8 39.2 60 41.5Q58.2 39.2 55.2 37.3Q48.4 33.7 40.8 36.8Q36 39.5 29 43.6Z', BRONZE, {
+          m: 'gold',
+          sh: 5,
+          hl: 2.4,
+          cast: 1.6,
+        }),
+        L('M38.6 23.6Q46 19.6 54 19.4', SHEEN, 1.6, { op: 0.8 }),
+        L('M44.4 32.4Q37.2 33.2 37.6 27.8Q38.4 23.8 42.4 24.4Q45.4 25.4 44.4 28.4Q43.2 30.4 41.2 28.8', BRONZE, 1.3, { lc: 'inner', lo: true }),
+        S(both('M28.2 42.6L38.6 41.6Q40.6 50 39.8 57.6Q41 62.8 46.6 64L45.8 76.4L35.4 76Q30.4 71.4 29.4 64.6Z'), BRONZE_DK, {
+          m: 'gold',
+          sh: 2.2,
+          hl: 1.6,
+          ln: 3,
+          cast: 1.6,
+        }),
+        L(both('M32 47.6Q32.4 60 35.6 70.6'), SHEEN, 1.3, { op: 0.75 }),
+        S(both(ell(35.4, 45.6, 1.1)) + both(ell(41.2, 70.8, 1.1)), SHEEN, { ln: 0, op: 0.9, lo: true }),
+        S('M28.6 41.6Q36 37.4 41 34.6Q48.4 31.6 55.6 35.2Q58.4 36.8 60 38.6Q61.6 36.8 64.4 35.2Q71.6 31.6 79 34.6Q84 37.4 91.4 41.6L91 45.6Q84 41.6 79.4 39Q71.6 35.8 65.2 39.4Q62.6 41.2 62.4 43.6L61.6 57Q60 59.6 58.4 57L57.6 43.6Q57.4 41.2 54.8 39.4Q48.4 35.8 40.6 39Q36 41.6 29 45.6Z', BRONZE, {
+          m: 'gold',
+          sh: 1.6,
+          hl: 1.1,
+          ln: 2.8,
+          cast: 1.4,
+        }),
+        L('M30.6 44.2Q36 41 40.8 38.4Q48.4 35 55 38.6M65 38.6Q71.6 35 79.2 38.4Q84 41 89.4 44.2', VERD, 1.1, { lo: true }),
+        S(rr(56.2, 12.6, 7.6, 6.2, 1.8), VERD, { sh: 1.4, hl: 0.8, ln: 2.4 }),
       ],
     },
   },
@@ -436,13 +483,19 @@ const HATS: PartLibrary = {
       ],
     },
   },
+  // The General's crown (id kept for old saves): a blackened iron circlet edged in gold, two short gold spikes and,
+  // over the brow, the Ageborn emblem, the hourglass on its bronze shield (Wordmark), so the General's rank is the
+  // game's own and not a storybook king's.
   hat_tin_crown: {
     layers: {
       hat: [
-        S('M33.6 37.4L36.4 17.4L45.4 27.4L52.4 12.6L60 24.6L67.6 12.6L74.6 27.4L83.6 17.4L86.4 37.4Z', GOLD, { m: 'gold', sh: 4, hl: 1.8, cast: 2 }),
-        S(rr(32.4, 33.6, 55.2, 8.4, 3.4), '#d29c2c', { m: 'gold', sh: 2, hl: 1, ln: 3 }),
-        S(ell(60, 37.8, 2.6), '#c0473a', { ln: 1.4, hl: 0.8, m: 'gloss' }),
-        S(both(ell(46, 37.8, 1.9)), '#3f8a6a', { ln: 1.2, m: 'gloss', lo: true }),
+        S(both('M34.4 33.4Q37.6 26 38.8 19.6Q40 26 43.2 33.4Z') + both('M42.4 33.4Q45.6 24 46.6 15.4Q47.6 24 50.8 33.4Z'), GOLD, { m: 'gold', sh: 1.2, hl: 0.9, ln: 2.6, cast: 1.6 }),
+        S(rr(31.6, 31.4, 56.8, 9.6, 3.6), IRON, { m: 'metal', sh: 2.4, hl: 1.2, ln: 3, cast: 2 }),
+        L('M34.4 32.8H85.6M34.4 39.8H85.6', GOLD, 1.3, { lo: true }),
+        S(both(ell(38.6, 36.3, 1.3)) + both(ell(47.2, 36.3, 1.3)), '#d8dde2', { ln: 0, lo: true }),
+        S('M50.6 19.4Q60 15.4 69.4 19.4V30.6Q69.4 38.4 60 42.6Q50.6 38.4 50.6 30.6Z', BRONZE, { m: 'gold', sh: 3, hl: 1.4, ln: 3, cast: 1.6 }),
+        S('M55.4 23H64.6Q64.6 26.8 60.8 29.6Q64.6 32.4 64.6 36.6H55.4Q55.4 32.4 59.2 29.6Q55.4 26.8 55.4 23Z', '#3a2a1e', { ln: 0 }),
+        S('M57.2 33.6Q60 31.6 62.8 33.6V35.4H57.2Z', GOLD, { m: 'gold', ln: 0, lo: true }),
       ],
     },
   },

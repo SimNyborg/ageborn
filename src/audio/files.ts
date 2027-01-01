@@ -13,8 +13,21 @@
  *   (about 21-46 ms) cannot cut off the attacks.
  * - Until a sheet is decoded, and on browsers that cannot decode it, the service plays the ZzFX
  *   definitions from `sounds.ts` instead (the fallback), so the game is never silent.
+ * - A sheet that fails to load switches every sound to that fallback (`failed`) only when it is a sheet the
+ *   game cannot do without (the boot sheets) or the format does not decode here. An optional sheet that fails
+ *   once the format is known to work (an era's ambience or an age's sheet in mid-battle, a dropped connection)
+ *   fails on its own: its sounds play their fallback, and it loads again on the next cue (`retryFailed`;
+ *   audio release pass A1).
+ * - A sheet with a looped bed (an era's ambience; an entry with a `loop` window) is compacted once decoded
+ *   (POLISH-PERF D12): its one-shots are copied out at the decoded rate and each bed at half that rate, and the
+ *   decoded sheet is let go of. Only a dark bed is halved (its energy above 4 kHz under -30 dB of the whole: the
+ *   Ancient and Machine beds, -32 to -36 dB; the Gunpowder and Future beds, -17 to -29 dB, stay whole), and only at
+ *   44.1 kHz or more: played at half the rate it loses about 1 dB at 4-8 kHz, 3-4 dB at 8-10 kHz, 5-8 dB at
+ *   10-12 kHz and what lies above 12 kHz, all far under such a bed. That takes an era sheet
+ *   from 8.9 MB to 6.0 MB at 48 kHz (`compactSheet`); a bright bed keeps its whole sheet.
  */
 import type { SoundId } from '@/contracts';
+import { BRIGHT_LIMIT_DB, halveRate, highShareDb } from './halfRate';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS, type MusicFile, type SfxFileEntry, type SfxSheetFile } from './assets.gen';
 import { ELEVEN_MUSIC_FILES, ELEVEN_SFX_SHEETS } from './eleven.gen';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from './recorded.gen';
@@ -117,8 +130,100 @@ export function assetUrl(path: string): string {
 
 export type SheetState = 'idle' | 'loading' | 'ready' | 'failed';
 
+/** Makes an empty AudioBuffer (the context's `createBuffer`). */
+export type MakeBuffer = (channels: number, length: number, sampleRate: number) => AudioBuffer;
+
+/** How a bank compacts the sheets with a looped bed (`compactSheet`). */
+export interface SheetCompaction {
+  makeBuffer: MakeBuffer;
+  /** Awaited when a bed's filtering has used its time budget (default: a macrotask, so frames can run in between). */
+  pause?: () => Promise<void>;
+  /** The filtering's main-thread time between two pauses (ms; `halveRate`'s default when left out). */
+  budgetMs?: number;
+  /** A sheet was compacted: the loader may let go of the decoded sheet it holds (its manifest source). */
+  done?: (src: string) => void;
+}
+
+/** A compacted sheet: its one-shots at the decoded rate (from 0 s) and each looped bed at half that rate. */
+export interface CompactSheet {
+  head: AudioBuffer;
+  beds: Map<SoundId, AudioBuffer>;
+}
+
+/** Below this many decoded bytes a bed is not worth compacting (a test's tiny buffer, a short loop). */
+const MIN_COMPACT_BYTES = 256 * 1024;
+/**
+ * The lowest decoded rate a sheet is compacted at: half of it (22.05 kHz) still carries every band a bed holds above
+ * its noise. A 16 or 32 kHz context (a phone's headset in call mode) would cut the half-rate bed at 8 kHz or lower.
+ */
+const MIN_COMPACT_RATE = 44_100;
+
+function macrotask(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * The compacted copy of a decoded sheet whose entries include looped beds (an era sheet: three one-shots, two variants
+ * each, then the bed): the one-shots' span copied at the decoded rate, from 0 s so their offsets stay the manifest's,
+ * and each bed's variant at half the rate (`halveRate`), so its loop window (seconds) is unchanged. Null when there is
+ * nothing to gain (no bed, a bed too short, a buffer that cannot be read), when a bed is bright (more energy above
+ * 4 kHz than `BRIGHT_LIMIT_DB`: halving would dull it), when the context runs under 44.1 kHz, or when `cancelled()`
+ * says so midway.
+ */
+export async function compactSheet(
+  sheet: string,
+  entries: Readonly<Record<SoundId, SfxFileEntry>>,
+  buffer: AudioBuffer,
+  shift: number,
+  c: SheetCompaction,
+  cancelled: () => boolean = () => false,
+): Promise<CompactSheet | null> {
+  if (typeof buffer.getChannelData !== 'function' || buffer.numberOfChannels < 1) return null;
+  const rate = buffer.sampleRate;
+  if (rate < MIN_COMPACT_RATE) return null;
+  const mine = Object.entries(entries).filter(([, e]) => e.sheet === sheet);
+  const beds = mine.filter(([, e]) => e.loop !== undefined && e.variants.length === 1);
+  if (beds.length === 0) return null;
+  const toSample = (s: number): number => Math.min(buffer.length, Math.max(0, Math.round((s + shift) * rate)));
+  // the one-shots' span (every entry that is not a bed), with 10 ms to spare
+  let headEnd = 0;
+  for (const [, e] of mine) if (!beds.some(([, b]) => b === e)) for (const [o, d] of e.variants) headEnd = Math.max(headEnd, toSample(o + d + 0.01));
+  const spans = beds.map(([id, e]) => {
+    const [o, d] = e.variants[0] as readonly [number, number];
+    return { id, from: toSample(o), to: toSample(o + d) };
+  });
+  // the beds must come after every one-shot (as in an era sheet; the battle sheet's bed sits between its sounds)
+  if (spans.some((s) => s.from < headEnd)) return null;
+  // what the copies save against keeping the decoded sheet
+  const kept = headEnd + spans.reduce((a, s) => a + Math.ceil((s.to - s.from) / 2), 0);
+  if ((buffer.length - kept) * buffer.numberOfChannels * 4 < MIN_COMPACT_BYTES) return null;
+  const pause = c.pause ?? macrotask;
+  // only dark beds are halved: a bed with energy above 4 kHz keeps the whole sheet (`BRIGHT_LIMIT_DB`)
+  for (const s of spans) {
+    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+      const db = cancelled() ? null : await highShareDb(buffer.getChannelData(ch).subarray(s.from, s.to), rate, pause, cancelled, c.budgetMs);
+      if (db === null || db > BRIGHT_LIMIT_DB) return null;
+    }
+  }
+  const head = c.makeBuffer(buffer.numberOfChannels, Math.max(1, headEnd), rate);
+  const out = new Map<SoundId, AudioBuffer>();
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) head.copyToChannel(buffer.getChannelData(ch).subarray(0, headEnd), ch);
+  for (const s of spans) {
+    const bed = c.makeBuffer(buffer.numberOfChannels, Math.max(1, Math.ceil((s.to - s.from) / 2)), rate / 2);
+    // straight into the bed's own samples (`getChannelData` is the buffer's storage), so no third copy is made
+    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+      if (cancelled() || !(await halveRate(buffer.getChannelData(ch).subarray(s.from, s.to), bed.getChannelData(ch), pause, cancelled, c.budgetMs))) return null;
+    }
+    out.set(s.id, bed);
+  }
+  return { head, beds: out };
+}
+
 export class SfxFileBank {
+  /** Per decoded sheet: the decoded buffer, or a compacted sheet's one-shots (`compactSheet`). */
   private readonly decoded = new Map<string, AudioBuffer>();
+  /** Per compacted sheet: its looped beds at half the decoded rate. */
+  private readonly beds = new Map<string, ReadonlyMap<SoundId, AudioBuffer>>();
   private readonly loads = new Map<string, Promise<boolean>>();
   private readonly state = new Map<string, SheetState>();
   private readonly clipCache = new Map<SoundId, Clip[]>();
@@ -126,14 +231,24 @@ export class SfxFileBank {
   private readonly shift = new Map<string, number>();
   /** Per decoded sheet: when a sound last played from it, or it loaded (`releaseIdle`). */
   private readonly lastUsed = new Map<string, number>();
-  /** Set when a sheet could not be fetched or decoded (the format is not supported, or offline). */
+  /**
+   * Set when a sheet the game cannot do without could not be fetched or decoded (the format is not supported, or
+   * offline at boot): every sound plays the synthesized fallback from then on. An optional sheet's failure is its own.
+   */
   failed = false;
+  /** A sheet has decoded in this session: the format works here, so a later failure is the file's or the network's. */
+  private decodedOnce = false;
 
   constructor(
     readonly files: SfxFiles,
     private readonly load: (src: string) => Promise<AudioBuffer>,
-    private readonly onError: (msg: string) => void = () => undefined,
+    /** A sheet failed: `global` when every sound now plays the fallback, false when only that sheet's do. */
+    private readonly onError: (msg: string, global: boolean) => void = () => undefined,
     private readonly now: () => number = () => (typeof performance !== 'undefined' ? performance.now() : 0),
+    /** Sheets whose failure stays their own (the service: every sheet but the boot sheets). None by default. */
+    private readonly optional: (sheet: string) => boolean = () => false,
+    /** Compacts the sheets with a looped bed once decoded (`compactSheet`); none without it. */
+    private readonly compaction?: SheetCompaction,
   ) {}
 
   /** The sheet (sound group) a sound id lives in, if it has a file. */
@@ -156,20 +271,47 @@ export class SfxFileBank {
     const file = Object.hasOwn(this.files.sheets, sheet) ? this.files.sheets[sheet] : undefined;
     if (!file) return Promise.resolve(false);
     this.state.set(sheet, 'loading');
-    const p = this.load(file.src).then(
-      (buffer) => {
+    const p: Promise<boolean> = this.load(file.src).then(
+      (buffer): boolean | Promise<boolean> => {
         // let go of while it loaded (`releaseIdle` only takes decoded sheets, so this is a fresh load's)
         if (this.loads.get(sheet) !== p) return false;
-        this.decoded.set(sheet, buffer);
-        this.shift.set(sheet, syncShift(file, buffer));
-        this.state.set(sheet, 'ready');
-        this.lastUsed.set(sheet, this.now());
-        return true;
+        const shift = syncShift(file, buffer);
+        const ready = (head: AudioBuffer, beds: ReadonlyMap<SoundId, AudioBuffer> | null): boolean => {
+          if (this.loads.get(sheet) !== p) return false;
+          this.decoded.set(sheet, head);
+          if (beds) this.beds.set(sheet, beds);
+          this.shift.set(sheet, shift);
+          this.state.set(sheet, 'ready');
+          this.lastUsed.set(sheet, this.now());
+          this.decodedOnce = true;
+          return true;
+        };
+        const c = this.compaction;
+        if (!c) return ready(buffer, null);
+        // the sheet stays `loading` while its beds are filtered (a few frames), then only the copies are held
+        return compactSheet(sheet, this.files.entries, buffer, shift, c, () => this.loads.get(sheet) !== p).then(
+          (compact): boolean => {
+            if (!compact) return ready(buffer, null);
+            const ok = ready(compact.head, compact.beds);
+            if (ok) c.done?.(file.src);
+            return ok;
+          },
+          () => ready(buffer, null),
+        );
       },
-      (err: unknown) => {
+      (err: unknown): boolean => {
+        const why = err instanceof Error ? err.message : String(err);
+        // An optional sheet fails on its own unless the format itself may be the cause (nothing decoded yet and the
+        // decoder refused it): its sounds play the fallback, and the next cue loads it again (`retryFailed`).
+        if (this.optional(sheet) && (this.decodedOnce || !isDecodeError(err))) {
+          if (this.loads.get(sheet) === p) this.loads.delete(sheet);
+          this.state.set(sheet, 'failed');
+          this.onError(`Could not load sound sheet "${file.src}" (${why}); its sounds use the synthesized fallback until it loads`, false);
+          return false;
+        }
         this.failed = true;
         this.state.set(sheet, 'failed');
-        this.onError(`Could not load sound sheet "${file.src}" (${err instanceof Error ? err.message : String(err)}); using the synthesized fallback`);
+        this.onError(`Could not load sound sheet "${file.src}" (${why}); using the synthesized fallback`, true);
         return false;
       },
     );
@@ -188,6 +330,7 @@ export class SfxFileBank {
     for (const [sheet, at] of [...this.lastUsed]) {
       if (keep.has(sheet) || now - at < idleMs || !this.decoded.has(sheet)) continue;
       this.decoded.delete(sheet);
+      this.beds.delete(sheet);
       this.loads.delete(sheet);
       this.shift.delete(sheet);
       this.lastUsed.delete(sheet);
@@ -196,6 +339,22 @@ export class SfxFileBank {
       gone.push(sheet);
     }
     return gone;
+  }
+
+  /**
+   * Makes every optional sheet that failed on its own loadable again (`idle`): the service calls it on each music cue,
+   * which then loads its sheets, and a sound of another such sheet loads it on its next use. A sheet failure that
+   * switched everything to the fallback (`failed`) stays. Returns the sheets made idle.
+   */
+  retryFailed(): string[] {
+    if (this.failed) return [];
+    const again: string[] = [];
+    for (const [sheet, st] of this.state) {
+      if (st !== 'failed') continue;
+      this.state.set(sheet, 'idle');
+      again.push(sheet);
+    }
+    return again;
   }
 
   /** Loads the sheet of a sound id in the background (no-op when loaded, loading or failed). */
@@ -216,6 +375,13 @@ export class SfxFileBank {
     const buffer = this.decoded.get(entry.sheet);
     if (!buffer) return undefined;
     this.lastUsed.set(entry.sheet, this.now());
+    const bed = this.beds.get(entry.sheet)?.get(id);
+    if (bed) {
+      // a compacted sheet's bed: its own buffer at half the rate, the sync shift already taken out
+      const clips = [{ buffer: bed, offset: 0, duration: Math.max(0.001, Math.min(entry.variants[0]?.[1] ?? bed.duration, bed.duration)) }];
+      this.clipCache.set(id, clips);
+      return clips;
+    }
     const shift = this.shift.get(entry.sheet) ?? 0;
     const clips = entry.variants.map(([offset, duration]) => {
       const start = Math.min(Math.max(0, offset + shift), buffer.duration);
@@ -235,10 +401,15 @@ export class SfxFileBank {
     return Object.keys(this.files.sheets);
   }
 
-  /** The sheets decoded now, with their buffers (read only; the dev memory hook). */
+  /** The sheets decoded now, with their buffers (a compacted sheet's one-shots and beds; read only; the dev memory hook). */
   decodedSheets(): { sheet: string; buffer: AudioBuffer }[] {
-    return [...this.decoded].map(([sheet, buffer]) => ({ sheet, buffer }));
+    return [...this.decoded].flatMap(([sheet, buffer]) => [{ sheet, buffer }, ...[...(this.beds.get(sheet)?.values() ?? [])].map((b) => ({ sheet, buffer: b }))]);
   }
+}
+
+/** The decoder refused the bytes (`decodeAudioData` rejects with an EncodingError), as opposed to a fetch that failed. */
+function isDecodeError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'EncodingError';
 }
 
 /** The bytes an AudioBuffer holds: 32-bit float samples per channel. */

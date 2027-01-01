@@ -20,6 +20,7 @@ import { spawnUnit, unitRules } from '../units';
 import { addGold, addXp } from './economy';
 import { resolveImpact } from './impacts';
 import { countKill } from './rampage';
+import { miracleOn, tryMiracle } from '../paths';
 
 const MAX_PASSES = 8;
 
@@ -54,6 +55,8 @@ function processDeath(ctx: Ctx, u: UnitRt): void {
     fortDeath(ctx, u, r);
     return;
   }
+  // Miracle (queue item 12 prototype): a carrier nearby stands the troop up again, once per age per side.
+  if (miracleOn(ctx, u.side) && tryMiracle(ctx, u)) return;
   const side = ctx.s.sides[u.side];
   u.mode = 'dying';
   u.hp = 0;
