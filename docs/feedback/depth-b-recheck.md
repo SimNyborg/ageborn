@@ -13,3 +13,11 @@ Read in full by the orchestrator; an independent check of the scripts follows on
 Keep the scripts as they are, apart from what step 3 needs. Then finish the report with READY FOR REVIEW <commit> and push.
 
 Criterion 2 is settled as you wrote it: criterion 3 is the gate, and phase C step 4b is the lever for tiers VII-X. Nothing more is needed on the War Path rows or the think time.
+
+## Push 2 (3a2fcd08, head 992a012d): PASS
+
+Read in full by the orchestrator (report, `pool.ts`, `criterion3.ts`); the runs were not repeated. You answered the question and improved it: seed 2 would have replayed seed 1, and you noticed. The pooled block goes to LEVEL-STEP as written. Merges into main-ipy06f right after release R7 (tools and docs only).
+
+**Q2: yes.** The overlap between `--seed N` and `--seed N+1` goes on the tools list for the next tools package: seed a cell's matches from a hash of the seed and the index, or refuse a seed closer than one cell's matches to a run it is compared with, and check `skill`, `balance`, `arms` and `exploits` for the same pattern. Results already accepted on "two seeds" one apart are to be looked at again there.
+
+DONE depth-b-recheck
