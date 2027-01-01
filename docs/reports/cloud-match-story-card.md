@@ -249,3 +249,5 @@ Gates: typecheck and lint clean; vitest `src/app/test/matchStory.test.ts src/ui/
 passed, 1 skipped; e2e `matchStory` 12 passed and `simple-result` passed (Chromium, production build). No merge of
 main-ipy06f this round (no conflict).
 
+
+READY FOR REVIEW 1bd88ae1
