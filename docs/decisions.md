@@ -8209,3 +8209,13 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## BATTLE-FRAME, 2027-01-01: the new battle framing (item 38), behind a switch that is off
+
+- **Switch.** `FRAME_V2_LIVE` (false) in `src/render/frameSwitch.ts` and, because lint keeps `ui` from importing `render`, a copy in `src/ui/hud/frameSwitch.ts`; a test holds them equal. `?dev=1&frame=2` turns it on.
+- **Phones: a second scale at the bases, not a smaller battle.** Fitting the tallest signature (335 lu) at one scale would shrink every troop by 20% for the whole match. The camera instead eases to the smaller scale over the last 300 lu before a base and is at full size mid-lane. The scale depends on the camera's position alone, so a pan back gives the same picture.
+- **Desktops: 1,100 lu instead of 1,400.** Troops are 27% larger; about a fifth less of the lane shows at once, and the tallest backdrop tops reach behind the war bar. The value is the owner's to confirm (`docs/reports/battle-frame/README.md`).
+- **Tray: cards of 44 px first.** From 667 px up the other groups shrink within their own 44 px minimum; under 736 px on phones and under 900 px on desktop-height windows the two powers stand one over the other.
+- **The Twins.** The foe block shows the twin whose weight set is in play, read from `generals.list.twins.ageWeights`, never from a list of ages in the UI.
+- **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
+- **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
