@@ -70,10 +70,10 @@ const GENERALS = ['pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'roo
 const FORMATS: FormatId[] = ['short', 'standard', 'full'];
 const MODIFIERS = ['gold_rush', 'glass_armies', 'power_hour', 'fast_forward', 'heavy_metal', 'sudden_siege'];
 
-function randomPlan(rng: Sfc32State): Record<AgeId, Loadout> {
+function randomPlan(rng: Sfc32State, c: MatchConfig['content'] = content): Record<AgeId, Loadout> {
   const out = {} as Record<AgeId, Loadout>;
   for (const age of AGES) {
-    const pool = Object.values(content.units).filter((u) => u.age === age && !u.hidden);
+    const pool = Object.values((c as typeof content).units).filter((u) => u.age === age && !u.hidden);
     const units: (string | null)[] = [];
     let legendary = false;
     while (units.length < 5 && pool.length > 0) {
@@ -85,10 +85,10 @@ function randomPlan(rng: Sfc32State): Record<AgeId, Loadout> {
     while (units.length < 5) units.push(null);
     // Sometimes leave slots empty: the bot must cope with thin trays.
     if (randInt(rng, 4) === 0) units[randInt(rng, 5)] = null;
-    const turrets = Object.values(content.turrets).filter((t) => t.age === age);
+    const turrets = Object.values((c as typeof content).turrets).filter((t) => t.age === age);
     const t1 = turrets.splice(randInt(rng, turrets.length), 1)[0];
     const t2 = randInt(rng, 5) === 0 ? null : turrets[randInt(rng, turrets.length)];
-    const powers = Object.values(content.powers).filter((p) => p.age === age);
+    const powers = Object.values((c as typeof content).powers).filter((p) => p.age === age);
     const slot = (s: 'home' | 'field'): string | null => (randInt(rng, 6) === 0 ? null : pick(rng, powers.filter((p) => p.slot === s)).id);
     out[age] = { units, turrets: [t1?.id ?? null, t2?.id ?? null], powers: { home: slot('home'), field: slot('field') } };
   }
@@ -112,7 +112,7 @@ export function fuzzCase(i: number, c: MatchConfig['content'] = content): FuzzCa
   const generals = [pick(rng, GENERALS), pick(rng, GENERALS)] as [string, string];
   const sides = generals.map((g) => {
     const own = warPlans[g]?.warPlan;
-    const plan = own && randInt(rng, 2) === 0 ? own : randomPlan(rng);
+    const plan = own && randInt(rng, 2) === 0 ? own : randomPlan(rng, c);
     const base: SideConfig = sideConfig(c as typeof content, { loadouts: plan });
     for (const id of Object.keys(base.levels)) base.levels[id] = 1 + randInt(rng, 10);
     return base;

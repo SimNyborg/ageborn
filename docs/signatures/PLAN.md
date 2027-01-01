@@ -264,8 +264,8 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
      the golden test compares the play, not the version string. `npx vitest run src/sim/test/golden.test.ts` confirms.
 5. **The pins that move** (each takes the value the failing test prints; nothing else may fail): the live content hash
    `ae96420f` → drop 1's (`d4973043` on today's tree) in `src/content/test/signatures.test.ts` ("keeps the live content
-   hash": `LIVE_HASH`; "is off": the constant, which R4 now expects at 1), `merge15.test.ts` ("leaves the live, drop 1
-   and drop 2 content hashes"), `shogun.test.ts`, `signatures.drop3.test.ts` (`PINS`' live line), `upgradePaths.test.ts`
+   hash" and "compiles the live content from the live tables": `LIVE_HASH`; "is off": the constant, now expected at 1),
+   `merge15.test.ts` ("leaves the live, drop 1 and drop 2 content hashes"), `shogun.test.ts`, `upgradePaths.test.ts`
    (the default overlay's hash); and the live match recordings that play the live content: `src/tutorial/test/ui3Inert.test.ts`
    (2) and `src/render/test/signatures3.hash.test.ts` (live and liveReachOff). The recorded drop-0 matches
    (`src/ai/test/signatures.live.test.ts`, `signatures3.identity.test.ts`) do not move: they play drop 0 by name on its

@@ -319,3 +319,58 @@ step 6's four readings. Found while writing it: `counters.sig2.json`, `counters.
 files passed, 1 skipped; 12,118 tests passed, 3 skipped) and `npm run build` are green.
 
 READY FOR REVIEW 505a136b0
+
+## R4-PREP round 2 (push 3, 2027-01-01)
+
+The review (`docs/reviews/r4-prep-r1.md` on `rev-r4-prep`, FIX 505a136b) and the orchestrator's rulings, each taken:
+
+1. **Drop 0 keeps its own matrix.** `src/content/generated/counters.sig0.json` (today's `counters.json` under the hash
+   `sig0-339bf5f5`, a test holds the two equal while drop 0 is live) is registered as `0:` in `SIGNATURE_COUNTERS`;
+   `counterFileFor` throws for a drop below the live one without a file, naming `npx tsx tools/counters.ts --signatures
+   <n>`. PLAN R4 step 4 regenerates and checks `--signatures 0` with the others; the 10 drop-0 matches and the identity
+   row left step 5 (they stay on their old pins in the rehearsal).
+2. **Assertions that hold at 0 and at 1:** "compiles the live content from the live tables" compares the live tables by
+   value and compiles from them; "contentFor the live drop" lost its drop-0 line; merge15's eight-ages test uses
+   `LIVE_SIGNATURE_DROP`; the fuzz case plays drop 0 by name (`fuzzCase(i, live)`; its random plans now draw from that
+   content too); `signatures.drop3.test.ts` compares `PINS[0]` with drop 0.
+3. **Steps 6 and 7:** `paths.test.ts` and `lead.test.ts` read drop 0 by name, each with one line that drop 1 is still to
+   be read before its switch goes on; `modesReplay.test.ts` fast-forwards 20 minutes.
+4. **Five files run for drop 0 and the live drop** (`describe.each`, one entry while they are the same): `realSim`,
+   `matchSetup`, `forts`, `realContent`, `eventMapper`. On the switched tree 7 of their 212 tests needed drop 0 and now
+   name it (`it.runIf(drop === 0)`, with the reason): A16.14.4's L1 fort numbers, the trap budget's exact percentages
+   (its 60-120 band now runs on both drops), the local sim shim, the Roar's ring, item 58 phase B's Ladder seed.
+   `fx.stagger_daze`, `fx.swing_fizzle` and `fx.cover_zone` joined `designIds.ts`'s effect list (realSim stopped at each
+   in turn). **Follow-up after R4:** the other 26 files keep a file-level drop 0: `cards`, `compile`, `strings`,
+   `signatures.drop1`, `signatures.drop2`, `signatures.schema`, `signatures.warPath`, `signatures.counters` (content);
+   `signatures.testudo`, `merge15` (sim); `showcaseScript`,
+   `showcaseStage`, `signatures`, `signaturesView`, `showcase/signature` (render); `keywordChip`, `trayKeywords`,
+   `army`, `model`, `cardDetail/signatures` (UI); `sigCaptions` (tutorial); `signatures.formations`, `signatures.proxies`,
+   `signatures.static`, `signatures.report`, `signatures2` (tools).
+5. **The tests of the drop above live** use `ABOVE = LIVE_SIGNATURE_DROP + 1` (drop 2 once drop 1 is live, with the
+   Steam Tractor in Industrial where drop 1 names the Woolly Rhino and the Minotaur; the Legion's lines only for drop 1):
+   the seven in `signatures.switch.test.ts`, the `?sig=` preview and the Mint switch. Green at 0 and on the switched
+   tree. The `counters.sig1.json` tests, the summons duel and the drop-1 War Path bot-level test stay pinned.
+6. **`matrixFreshness`** leaves out the `sig<n>-` prefix at the live drop, with a test at the live drop.
+7. **The merged builds' matrices:** not regenerated here (DROP2-NUMBERS did it on `main-ipy06f`); step 1 now requires a
+   clean `--check` for all five files before the switch, and step 4 regenerates all five at 11.0.0.
+8. **The checklist's smaller points:** the smoke table's first half moved into step 1; its expected differences are
+   complete; the Crossbowman became the Woolly Rhino (a Stone card in `w1.stone`); step 4 says about 15 minutes for the
+   five matrices in parallel; step 7 names the three e2e specs (the full suite is CI's).
+9. **The tutorial:** match 1's measured drop-1 times are `MATCH1_TIMING_DROP1` (`src/tutorial/scripts.ts`), and the
+   retiming test reads the live drop's table; no number of match 1 changed. The reviewer's "what to watch" is in
+   `docs/PROGRESS.md`.
+10. **The two lines on screen** are not small changes (a caption rule; a hint text with a recorded voice line), so they
+    are a request: `docs/requests/drop1-recheck-two-tutorial-lines.md`.
+
+**The rehearsal** (throwaway worktree of this branch, PLAN 9 R4 steps 1-7 as written, the switch itself stays off).
+What was not as written:
+- **Step 1's `--check`:** `counters.m15.sig2.json` and `counters.shogun.sig2.json` are stale on this branch at 10.1.0.
+  Expected: DROP2-NUMBERS regenerated them on `main-ipy06f`, which this branch did not merge (no conflict). The check
+  works as the step says.
+- **Step 7's lint** found one unused import I had left in `signatures.drop3.test.ts` (fixed).
+- **Step 5:** the fuzz case still moved, because its random plans drew from the live content; fixed (item 2).
+  `signatures.drop3.test.ts` no longer moves, so it left the list. Everything else failed exactly as step 5 lists it:
+  10 tests in 6 files, all of them the live hash or a recorded live match.
+- Steps 2-4 as written: tsc passes, the five matrices regenerate in 10 minutes in parallel, and every `--check` is
+  clean after them. Steps 8-10 were not rehearsed again (round 1 did them).
+

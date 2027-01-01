@@ -10,7 +10,7 @@ import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { compileContent } from '../compile';
 import { applySignatures, contentFor, counterFileFor, signatureStringKeys } from '../drops';
-import { baseMetaTables, content, kwChipKeys } from '../index';
+import { baseMetaTables, kwChipKeys } from '../index';
 import { raw } from '../raw';
 import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
