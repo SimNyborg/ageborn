@@ -213,3 +213,4 @@ hashes are unchanged (`7261ed9b`, `d20a3fe7`, `05253a87`; a test).
 
 - Drop 3's lead: proposed 2026-12-25.
 - Item 15's lead: agreed with the changes above, 2026-12-25.
+- Drop 3: accepted as it stands, 2027-01-01 (the orchestrator). One addition asked of item 15: `crab_mech: ['attacks.0.cleave']` in `MERGE15_DROP3_FIELDS`, since drop 3 removes the Crab Mech's cleave.
