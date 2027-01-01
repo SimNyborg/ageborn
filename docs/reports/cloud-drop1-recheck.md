@@ -374,3 +374,8 @@ What was not as written:
 - Steps 2-4 as written: tsc passes, the five matrices regenerate in 10 minutes in parallel, and every `--check` is
   clean after them. Steps 8-10 were not rehearsed again (round 1 did them).
 
+
+**Checks at 0 on a44fab31** (`LIVE_SIGNATURE_DROP` 0): typecheck, lint, the whole vitest suite (631 files passed, 1
+skipped; 12,120 tests passed, 3 skipped) and the build are green.
+
+READY FOR REVIEW a44fab31d
