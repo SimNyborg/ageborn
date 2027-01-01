@@ -120,4 +120,4 @@ Full verdict: docs/reviews/d3-c3b-r1.md on origin/rev-d3-c3b (bcc485bc). Nothing
 - **8, Burn: one number, 4% a second,** on the Lance Corporal too. A keyword is one rule to the player. The matches do not need 15% (47.9% without it, 45.4% at 4%, 46.7% at 15%, all within noise), and its real job is the halved healing. Focus may keep a number per card, because each card prints its own and the build-up is what the card is; T3 reads it.
 - **9, two Board Bandits: they block each other.** Running through each other turns the mirror into two rushes that never meet. One line in `overrunPassable` (`src/sim/systems/overrun.ts`), which I allow you here, with a test and the words "other Board Bandits" in the card's list of what stops it. Prove that no drop 1 or drop 2 match moves.
 
-End with READY FOR REVIEW <commit>, push and stop. After the merge, T3 (the tuning round) starts with the drop 3 lead. Be economical: the account has a weekly limit.
+End with READY FOR REVIEW <commit>, push and stop. T3 (the tuning round) comes later, in PLAN-3's order: drop 1 on, drop 2 on, the merge release, then C3c and X3, then T3. Be economical: the account has a weekly limit.
