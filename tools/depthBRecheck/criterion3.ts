@@ -10,7 +10,10 @@
  * - the same model, cases, seeds and targets as `tools/rating.ts` (200 players of 1,300, 600 battles, L3/L5/L8 × card
  *   edge −1..+2, K 48 while settling and K 32 throughout; the strength sweep 900-1,700 at L5, edge 0).
  *
- *   npx tsx tools/depthBRecheck/criterion3.ts [reports/dbr/rating/rating.json]
+ *   npx tsx tools/depthBRecheck/criterion3.ts [truth.json] [rule.json ...]
+ *
+ * With rule files (the orchestrator's push 1 feedback), each file's refit and rounded level edges are played as a rule
+ * against the truth, after the stored table; without them, the truth's own refit is the second rule.
  */
 import { readFileSync } from 'node:fs';
 import { LEVEL_STEP_LADDER } from '../../src/content/levelStep';
@@ -39,9 +42,22 @@ const T = RATING_TARGETS;
 const strength = 1300;
 
 type Rule = { name: string; anchors: readonly number[]; points: (botLevel: number) => number };
+/** A rule table from a rating-shaped file: its refit anchors and its level edge nearest each level, rounded to 10. */
+const ruleFrom = (name: string, r: RatingJson): Rule => {
+  const es = r.data.edges.filter((e) => e.level > 0 && Number.isFinite(e.value));
+  const at = (level: number): number => {
+    let best = es[0] as EdgeFit;
+    for (const e of es) if (Math.abs(e.level - level) < Math.abs(best.level - level)) best = e;
+    return Math.round(best.value / 10) * 10;
+  };
+  return { name, anchors: r.data.anchors.refit, points: at };
+};
+const ruleFiles = process.argv.slice(3);
 const rules: Rule[] = [
   { name: 'stored table (SIM 10.0.0 fit)', anchors: LEVEL_STEP_LADDER.anchors, points: (l) => LEVEL_STEP_LADDER.levelPoints[l] as number },
-  { name: 'new refit (SIM 10.1.0)', anchors: trueAnchors, points: (l) => Math.round(edgeAt(l) / 10) * 10 },
+  ...(ruleFiles.length > 0
+    ? ruleFiles.map((rf) => ruleFrom(`table from ${rf}`, JSON.parse(readFileSync(rf, 'utf8')) as RatingJson))
+    : [{ name: 'new refit (SIM 10.1.0)', anchors: trueAnchors, points: (l: number) => Math.round(edgeAt(l) / 10) * 10 }]),
 ];
 
 const passes = (m: ModelResult): boolean => Math.abs(m.meanFinal - strength) <= T.modelTolerance && Math.abs(m.winPct - T.modelWinPct) <= T.modelWinTolPct;
