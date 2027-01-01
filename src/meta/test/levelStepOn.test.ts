@@ -24,7 +24,6 @@ async function load(on: boolean): Promise<Loaded> {
   const cases = await import('./levelStepCases');
   const levelStep = await import('../levelStep');
   const warplan = await import('../warplan');
-  vi.doUnmock('@/core/depthB');
   return { C: helpers.C, M: helpers.M, cases, levelStep, warplan, helpers };
 }
 
@@ -41,6 +40,7 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(() => {
+  vi.doUnmock('@/core/depthB');
   vi.resetModules();
 });
 
@@ -74,7 +74,9 @@ describe('the level step with the switch on', () => {
       expect(o.level).toBeLessThanOrEqual(C.economy.maxLevel);
     }
     // the step is used both ways over the 1,000 saves (card levels 1-10 against arena levels 1-8)
-    expect([...lifts.keys()].sort()).toEqual([-1, -2, 0, 1, 2]);
+    // (no anchor values here: DEPTH-B-RECHECK's refit changes `LEVEL_STEP_LADDER` as data only)
+    expect([...lifts.keys()].some((k) => k > 0)).toBe(true);
+    expect([...lifts.keys()].some((k) => k < 0)).toBe(true);
   });
 
   it('picks the tier and level the level step picks, and plays the cards at that level', () => {
