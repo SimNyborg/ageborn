@@ -236,3 +236,4 @@ pool shows a card fewer (5 instead of 6 at 800 x 360). The guard also covers `ar
 - **WebKit: not run.** This container has Chromium only, and `playwright install` is not allowed. The CI WebKit run is
   the only WebKit evidence; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
 
+READY FOR REVIEW 4140abca (round 3: the work, one merge of origin/main-ipy06f and the verification; this report line is the commit on top)
