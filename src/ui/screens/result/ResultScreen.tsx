@@ -74,6 +74,7 @@ import { FounderSkinPickSlot as FounderSkinPick, FounderWallSlot as FounderWall 
 import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
+import { StoryRecap } from './story/StoryLedger';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
 
 const BANNER_KEYS = { win: 'ui.result.victory', loss: 'ui.result.defeat', draw: 'ui.result.draw' } as const;
@@ -1114,7 +1115,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 48: once the rewards are all in, what was earned flies into the wallet: the Amber and Dust
   // pills burst, the pieces arc to the counter (a wallet chip that drops in at the top right, where Home keeps
-  // it) and it counts up to the save's total. Once per match; presentation only (the save already holds it).
+  // it) and it counts up to the save's total. The Result has no header bar, so the wallet plays inside the Rewards
+  // panel (its root), in the empty end of the panel's heading row, and never lands on a reward row. Once per match;
+  // presentation only (the save already holds it).
   const collect = useCollect();
   const rewardsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -1124,15 +1127,17 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
     COLLECTED.add(info);
     const id = setTimeout(() => {
       const box = rewardsRef.current;
+      // the wallet plays in the right column, so it can ride the Rewards panel's top edge whole (the panel scrolls and clips)
+      const root = box?.parentElement ?? box;
       const wallet = save.peek().currencies;
       const at = (kind: 'amber' | 'dust') => (box ? Array.from(box.querySelectorAll(`[data-currency="${kind}"]`)) : []);
       if (earned.amber > 0) {
         const from = at('amber');
-        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber });
+        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber, root });
       }
       if (earned.dust > 0) {
         const from = at('dust');
-        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0 });
+        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0, root });
       }
     }, RESULT_COLLECT_DELAY_MS);
     return () => clearTimeout(id);
@@ -1316,15 +1321,20 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
                 <CardTile card={mvp} size="md" />
               </div>
             ) : null}
-            <ul class="result__stats">
-              {recap.map((r) => (
-                <li key={r.id} data-testid={`recap-${r.id}`}>
-                  <span class="result__statIcon">{r.icon}</span>
-                  <span class="ui-grow">{r.label}</span>
-                  <b class="ui-num">{r.value}</b>
-                </li>
-              ))}
-            </ul>
+            {/* Queue item 58 change 6 (behind MATCH_STORY_RELEASED): the war ledger stands in for the stats rows. */}
+            {info.story ? (
+              <StoryRecap story={info.story} colors={hudTeamColors(settings.teamPreset, 0)} play={!momentOn} />
+            ) : (
+              <ul class="result__stats">
+                {recap.map((r) => (
+                  <li key={r.id} data-testid={`recap-${r.id}`}>
+                    <span class="result__statIcon">{r.icon}</span>
+                    <span class="ui-grow">{r.label}</span>
+                    <b class="ui-num">{r.value}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       }

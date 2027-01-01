@@ -23,7 +23,7 @@
  * A mode change cross-fades the plate's body (MR-120).
  */
 import type { DailyDifficulty } from '../../router';
-import { boardCounts, chanceLine, generalName } from '../board/model';
+import { boardCounts, boardRunsOpen, chanceLine, generalName } from '../board/model';
 import type { BoardUi } from '../board/types';
 import { formatNameKey, modifierNameKey } from '@/content/keys';
 import type { Difficulty } from '@/content/types';
@@ -758,6 +758,9 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
   const done = s.daily.bank <= 0;
   // Bug hunt 2026-10-01 #22: the plate names today's AI General, as the VS screen does.
   const foe = useMemo(() => services.previewDaily?.(d) ?? null, [s, d]);
+  // The leaderboard's Daily (Today's army, counted runs) opens with the Field and Fort slots; before that one line says so
+  const board = services.board && boardRunsOpen(s) ? services.board : null;
+  const boardLater = !!services.board && !board;
   const foeName = foe ? opponentName(foe, content, t) : null;
   const rows: ChoiceRow<DailyDifficulty>[] = DAILY_DIFFICULTIES.map((x) => ({ value: x, name: t(DAILY_KEY[x]!), detail: tierLabel(ch.difficulties[x], t) }));
   return (
@@ -796,8 +799,12 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
         </div>
       }
       line={
-        services.board ? (
-          <BoardDailyLine board={services.board} difficulty={d} />
+        board ? (
+          <BoardDailyLine board={board} difficulty={d} />
+        ) : boardLater ? (
+          <span class="hub-plate__desc" data-testid="home-board-later">
+            {t('ui.board.opensWithSlots')}
+          </span>
         ) : (
           <span class="hub-plate__desc" data-testid="home-format-desc">
             {done
@@ -806,7 +813,7 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
           </span>
         )
       }
-      foot={services.board ? <BoardArmy board={services.board} /> : p.deck}
+      foot={board ? <BoardArmy board={board} /> : p.deck}
     />
   );
 }

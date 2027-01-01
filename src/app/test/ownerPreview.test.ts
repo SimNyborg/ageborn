@@ -544,7 +544,8 @@ describe('the preview links and words', () => {
     expect(stakesOn(search('story'))).toBe(true);
     expect(levelMarksOverride(search('marks'))).toBe(true);
     for (const k of ['ranked', 'story', 'marks']) expect(new URLSearchParams(search(k)).get('game'), k).toBe('1');
+    // drop 2, not 3: drop 3 always plays the merged Future, which the Mint and the paths previews leave out
     const all = search('allIn');
-    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([3, true, true]);
+    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([2, true, true]);
   });
 });

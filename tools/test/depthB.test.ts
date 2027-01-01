@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEPTH_B_LIVE } from '../../src/core';
 import { personalityFor } from '../../src/ai';
 import { content, LEVEL_STEP_LADDER } from '../../src/content';
-import { pickTierAndLevel } from '../../src/meta/levelStep';
+import { opponentRating, pickTierAndLevel } from '../../src/meta/levelStep';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary } from '../lib/metrics';
 import { armDelta, ROLE_BANDS, seedScores, warPathJobs } from '../arms';
@@ -76,6 +76,34 @@ describe('item 58 phase B tools', () => {
         }
       }
     }
+  });
+
+  it("rates the opponent the game's MMR moves against as the model shows it (anchor + lift × points − the arena edge)", () => {
+    const t = LEVEL_STEP_LADDER;
+    for (const botLevel of [1, 3, 5, 8]) {
+      const points = t.levelPoints[botLevel] as number;
+      for (const tier of [0, 4, 10]) {
+        for (const lift of [-2, -1, 0, 1, 2]) {
+          for (const avg of [botLevel * 100 - 100, botLevel * 100 + 37, botLevel * 100 + 200]) {
+            const arenaEdge = Math.round(((avg - botLevel * 100) * points) / 100);
+            const model = (t.anchors[tier] as number) + lift * points - arenaEdge;
+            // one point of rounding apart at most (the game rounds the whole edge once, the model twice)
+            expect(Math.abs(opponentRating(t, tier, botLevel + lift, avg, botLevel) - model)).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+    }
+  });
+
+  it('calls the level step from the Ladder only, and only behind DEPTH_B_LIVE (item 58 step 6, branch level-step)', () => {
+    const mm = readFileSync('src/meta/matchmaking.ts', 'utf8');
+    expect(mm).toContain('const step = DEPTH_B_LIVE ? pickTierAndLevel(LEVEL_STEP_LADDER,');
+    expect(mm.match(/pickTierAndLevel\(/g)).toHaveLength(1);
+    const rw = readFileSync('src/meta/rewards.ts', 'utf8');
+    expect(rw).toMatch(/mmr: DEPTH_B_LIVE\s+\? updateMmrVsRating\(s\.mmr, opponentRating\(LEVEL_STEP_LADDER,/);
+    expect(rw.match(/updateMmrVsRating\(/g)).toHaveLength(1);
+    // the skill tier (section 6 of the request) stays on A6.8's formula with the switch on (depth-b round 4, O2)
+    expect(readFileSync('src/meta/warChest.ts', 'utf8')).not.toContain('skillTierFromAnchors');
   });
 
   it('measures change 5 with the patch the switch ships (levelStepBp 300 since round 4, 500 while off)', () => {

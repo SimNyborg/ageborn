@@ -1,0 +1,608 @@
+/*
+ * The war's ledger on the Result (queue item 58 change 6, part b; behind MATCH_STORY_RELEASED). A page of the ledger:
+ * parchment with an ink rim, the lane as the chart's ground between the two bases (the minimap's caps), your ages as
+ * pale bands, the army lead in ink (yours above the lane, theirs below), the lane's pennants and a stamped gold coin.
+ * Motion animates transform and opacity only (ui-plan 5.1); Reduce motion fades instead (5.6).
+ */
+
+/* ---- The page (card) ---------------------------------------------------------------------------------------------- */
+.story-card {
+  --ledger-draw: 280ms;
+  --ledger-delay: 220ms;
+  --ledger-ink: #2b2418;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 5px 8px 6px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 80% at 20% 0%, #f6efdc, transparent 70%),
+    linear-gradient(180deg, #ece2c8, #dccfae);
+  box-shadow: inset 0 -3px 0 rgba(120, 92, 48, 0.22);
+  color: var(--ledger-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--ui-dur-release) var(--ui-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.story-card:active {
+  transform: scale(var(--ui-press-scale));
+  transition-duration: var(--ui-dur-press);
+}
+.story-card__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.story-card__title {
+  flex: 1;
+  min-width: 0;
+  font: 800 15px / 20px var(--ui-font-text);
+  color: var(--ledger-ink);
+}
+.story-card__more {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 1px 2px 1px 5px;
+  border-radius: 7px;
+  background: rgba(120, 92, 48, 0.16);
+  transition: transform var(--ui-dur-small) var(--ui-ease-back);
+}
+.story-card:hover .story-card__more {
+  transform: translateX(2px);
+}
+.story-card__note {
+  align-self: flex-end;
+  font: 700 12px / 16px var(--ui-font-text);
+  color: #5b4a30;
+}
+.story-card__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The chart: bands, lane, bases, ink ---------------------------------------------------------------------------- */
+.ledger-chart {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ledger-chart--card {
+  flex: 1 1 auto;
+}
+.ledger-chart__field {
+  --cap: 24px;
+  position: relative;
+  flex: 1 1 86px;
+  min-height: 40px;
+}
+.ledger-chart--sheet .ledger-chart__field {
+  --cap: 30px;
+  flex: none;
+  height: 170px;
+}
+/* the lane runs from your base to theirs along the zero line */
+.ledger-chart__lane {
+  position: absolute;
+  left: calc(var(--cap) / 2);
+  right: calc(var(--cap) / 2);
+  top: 50%;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 25% 40%, rgba(255, 244, 214, 0.5) 0 1.2px, transparent 1.6px) 0 0 / 11px 7px,
+    linear-gradient(180deg, #b79663, #8a6b40);
+  box-shadow: 0 0 0 1px #6e5633;
+}
+.ledger-base {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: var(--cap);
+  height: var(--cap);
+  margin-top: calc(var(--cap) / -2);
+  border-radius: 50%;
+  background: var(--team);
+  box-shadow:
+    0 0 0 1.5px var(--ledger-ink),
+    0 2px 0 1px rgba(0, 0, 0, 0.25);
+}
+.ledger-base--me {
+  left: 0;
+}
+.ledger-base--foe {
+  right: 0;
+}
+.ledger-base__core {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbf6ea, #d8ccb4 60%, #a8977a);
+  box-shadow: 0 0 0 1.5px var(--ledger-ink);
+}
+.ledger-base__core svg {
+  width: 78%;
+  height: 78%;
+}
+.ledger-chart__plot {
+  position: absolute;
+  inset: 0 var(--cap);
+}
+.ledger-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 1px 3px;
+  background: rgba(150, 118, 64, 0.1);
+}
+.ledger-band.is-odd {
+  background: transparent;
+}
+.ledger-band svg {
+  opacity: 0.45;
+}
+.ledger-chart__under,
+.ledger-chart__inkIn > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ledger-chart__siege {
+  stroke: #b03a1e;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+/* ink on paper: a soft bleed under a firm stroke, in each side's colour darkened toward ink */
+.ledger-chart__bleed {
+  fill: none;
+  stroke: rgba(43, 36, 24, 0.22);
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ledger-chart__army {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: brightness(0.72) saturate(1.15);
+}
+.ledger-chart--sheet .ledger-chart__army {
+  stroke-width: 2.8;
+}
+.ledger-chart__base {
+  fill: none;
+  stroke: #6b5535;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* The ink is uncovered from your base: the outer box slides in from the left while the inner box slides back. */
+.ledger-chart__ink,
+.ledger-chart__inkIn {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ledger-chart.is-playing .ledger-chart__ink {
+  animation: ledger-ink var(--ledger-draw, 280ms) var(--ui-ease-out) var(--ledger-delay, 0ms) both;
+}
+.ledger-chart.is-playing .ledger-chart__inkIn {
+  animation: ledger-ink-in var(--ledger-draw, 280ms) var(--ui-ease-out) var(--ledger-delay, 0ms) both;
+}
+@keyframes ledger-ink {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ledger-ink-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* ---- Pennants: yours hang from the top rail, theirs stand on the bottom rail ----------------------------------------- */
+.ledger-pennant {
+  position: absolute;
+  width: 15px;
+  height: 18px;
+  margin-left: -2px;
+  pointer-events: none;
+}
+.ledger-chart--sheet .ledger-pennant {
+  width: 22px;
+  height: 26px;
+  margin-left: -3px;
+}
+.ledger-pennant--me {
+  top: -1px;
+  transform-origin: 3px 0;
+}
+.ledger-pennant--foe {
+  bottom: -1px;
+  transform-origin: 3px 100%;
+}
+.ledger-pennant__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ledger-chart.is-playing .ledger-pennant {
+  animation: ledger-pennant 240ms var(--ui-ease-back) calc(var(--ledger-delay, 0ms) + var(--ledger-draw, 280ms) * var(--ledger-at, 0)) both;
+}
+@keyframes ledger-pennant {
+  from {
+    opacity: 0;
+    transform: scale(0.15, 0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* ---- The coin: stamped onto its line once the ink has passed ------------------------------------------------------- */
+.ledger-coin {
+  position: absolute;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  pointer-events: none;
+}
+.ledger-chart--sheet .ledger-coin {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+.ledger-coin__face,
+.ledger-coin__ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.ledger-coin__face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.5px 1px rgba(43, 36, 24, 0.55));
+}
+.ledger-coin__ring {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #c98a16;
+  opacity: 0;
+}
+.ledger-chart.is-playing .ledger-coin__face {
+  animation: ledger-coin-stamp 380ms var(--ui-ease-out) calc(var(--ledger-delay, 0ms) + var(--ledger-draw, 280ms) + 60ms) both;
+}
+.ledger-chart.is-playing .ledger-coin__ring {
+  animation: ledger-coin-ring 460ms var(--ui-ease-out) calc(var(--ledger-delay, 0ms) + var(--ledger-draw, 280ms) + 260ms) both;
+}
+/* anticipation (high and turned), the stamp (squashed past rest), then a small bounce back */
+@keyframes ledger-coin-stamp {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(2.1) rotate(-28deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0) scale(0.78, 0.7) rotate(0);
+  }
+  72% {
+    transform: scale(1.14, 1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ledger-coin-ring {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.story-card.is-playing .story-card__note {
+  animation: ledger-rise var(--ui-dur-small) var(--ui-ease-enter) calc(var(--ledger-delay) + var(--ledger-draw) + 160ms) both;
+}
+@keyframes ledger-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ledger-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The sheet ------------------------------------------------------------------------------------------------- */
+/* The ledger wants the width: on a phone the side panel takes most of the screen, on a desktop a little over 720. */
+.ui-sheet[data-testid='story-ledger'] .ui-sheet__panel {
+  width: min(800px, calc(100% - 48px));
+}
+.ledger-page {
+  --ledger-draw: 300ms;
+  --ledger-delay: 200ms;
+  --ledger-ink: #2b2418;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  border: var(--ui-rim-w) solid var(--ui-rim);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ece2c8, #dccfae);
+  color: var(--ledger-ink);
+}
+.ledger-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font: 700 12px / 16px var(--ui-font-text);
+}
+.ledger-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ledger-legend__army {
+  width: 18px;
+  height: 8px;
+  border-top: 2.5px solid var(--me);
+  border-bottom: 2.5px solid var(--foe);
+  filter: brightness(0.72);
+}
+.ledger-legend__base {
+  width: 18px;
+  border-top: 2.5px dashed #6b5535;
+}
+.ledger-chart__tag {
+  position: absolute;
+  top: 50%;
+  transform: translate(5px, -50%);
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #f4e6d8;
+  box-shadow: inset 0 0 0 1px #b03a1e;
+  font: 800 12px / 18px var(--ui-font-text);
+  color: #8a2c14;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ledger-chart__tag.is-left {
+  transform: translate(calc(-100% - 5px), -50%);
+}
+.ledger-chart__axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 18px;
+  margin: 2px 30px 0;
+  font: 700 12px / 18px var(--ui-font-text);
+  color: #5b4a30;
+}
+.ledger-chart__axis .is-hidden {
+  visibility: hidden;
+}
+.ledger-chart__axisTurn {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(245, 195, 68, 0.45);
+  color: var(--ledger-ink);
+}
+.ledger-sheet__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 6px 16px;
+  margin-top: 12px;
+}
+.ledger-sheet__turn {
+  display: flex;
+  flex-direction: column;
+}
+.ledger-sheet__label {
+  font: 800 12px / 16px var(--ui-font-text);
+  color: var(--ui-text-3);
+}
+.ledger-sheet__head {
+  font: 800 17px / 22px var(--ui-font-text);
+  color: #ffe29a;
+}
+.ledger-sheet__moment,
+.ledger-sheet__p,
+.ledger-sheet__lines {
+  font: 700 14px / 19px var(--ui-font-text);
+}
+.ledger-sheet__moment {
+  color: var(--ui-text-2);
+}
+.ledger-sheet__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger-sheet__more {
+  margin-top: 12px;
+}
+.ledger-sheet__h {
+  margin: 0 0 6px;
+  font: 800 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
+  color: var(--ui-text-2);
+}
+.ledger-sheet__p {
+  margin: 0;
+}
+.ledger-econ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger-econ__row {
+  display: grid;
+  grid-template-columns: auto minmax(84px, auto) minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 10px;
+  background: rgba(8, 10, 14, 0.35);
+}
+.ledger-econ__who {
+  padding: 0 7px;
+  border-radius: 6px;
+  font: 800 12px / 18px var(--ui-font-text);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+.ledger-econ__name {
+  font: 800 14px / 19px var(--ui-font-text);
+  white-space: nowrap;
+}
+.ledger-econ__bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(243, 227, 184, 0.1);
+}
+.ledger-econ__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #e7c36a, #b88b2a);
+  transform-origin: left center;
+  transform: scaleX(var(--ledger-w, 0));
+  animation: ledger-bar var(--ui-dur-medium) var(--ui-ease-out) 420ms both;
+}
+.ledger-econ__fill.is-paid {
+  background: linear-gradient(180deg, #8fe07c, #3f9a3a);
+}
+.ledger-econ__cost {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #f4efe4;
+}
+@keyframes ledger-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.ledger-econ__text {
+  font: 700 13px / 18px var(--ui-font-text);
+  color: var(--ui-text-2);
+  white-space: nowrap;
+}
+
+/* ---- Sizes -------------------------------------------------------------------------------------------------------- */
+@container ui-root (max-height: 480px) {
+  .ui-sheet[data-testid='story-ledger'] .ui-sheet__panel {
+    width: max(440px, 90%);
+  }
+  .ledger-sheet__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ledger-chart--sheet .ledger-chart__field {
+    height: 132px;
+  }
+}
+@container ui-root (max-height: 380px) {
+  .story-card {
+    padding: 4px 7px;
+  }
+  .story-card__title {
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+/* Tall screens: the page fills the recap beside the MVP (narrowed a little), the chart takes the height. */
+@container ui-root (min-height: 600px) {
+  .result__recapBody .story-card {
+    align-self: stretch;
+    gap: 8px;
+    padding: 10px 14px 12px;
+  }
+  .result__left:not(:has(.result-level)) .result__recapBody:has(.story-card) {
+    gap: 14px;
+  }
+  .result__left:not(:has(.result-level)) .result__recapBody:has(.story-card) .result__mvp {
+    width: 170px;
+  }
+  .ledger-chart--card .ledger-chart__field {
+    --cap: 30px;
+    flex-basis: 220px;
+  }
+  .ledger-chart--card .ledger-pennant {
+    width: 22px;
+    height: 26px;
+    margin-left: -3px;
+  }
+  .ledger-chart--card .ledger-coin {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+  }
+  .story-card__title {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .story-card__note {
+    font-size: 14px;
+    line-height: 19px;
+  }
+}
+
+/* ---- Reduce motion (5.6), the setting or the OS preference: fades, no travel or scale ----------------------------- */
+.ui-root[data-reduce-motion='true'] .ledger-chart.is-playing :is(.ledger-chart__inkIn, .ledger-coin__ring),
+.ui-root[data-reduce-motion='true'] .ledger-econ__fill {
+  animation: none;
+}
+.ui-root[data-reduce-motion='true'] :is(.ledger-chart.is-playing :is(.ledger-chart__ink, .ledger-pennant, .ledger-coin__face), .story-card.is-playing .story-card__note) {
+  animation: ledger-fade 150ms linear var(--ledger-delay, 0ms) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-chart.is-playing :is(.ledger-chart__inkIn, .ledger-coin__ring),
+  .ledger-econ__fill {
+    animation: none;
+  }
+  .ledger-chart.is-playing :is(.ledger-chart__ink, .ledger-pennant, .ledger-coin__face),
+  .story-card.is-playing .story-card__note {
+    animation: ledger-fade 150ms linear var(--ledger-delay, 0ms) both;
+  }
+}

@@ -54,6 +54,36 @@ export function BattleScreen(p: {
     if (s.status.peek() === 'paused') s.resume();
     else ui.controller.pauseBattle(b);
   };
+  // Escape toggles this screen's own Pause, as P does and as the meta flow's Pause resumes on Escape (R7 code review,
+  // nit 2: Escape did nothing in the onboarding battle on desktop). It acts after the key has been everywhere, and only
+  // if nothing claimed it: the War Council, an open confirm, toast, chip, the emote wheel and the HUD's aiming modes
+  // prevent it; the HUD's mount popover (which closes on Escape without claiming it) is checked here. Not under the meta flow's Pause
+  // (`externalPause`: its router has the key), not while Settings covers the battle, and never in a live match,
+  // which does not pause (its menu has Escape).
+  const ownsEscape = !p.externalPause && !p.covered && !b.live;
+  useEffect(() => {
+    if (!ownsEscape || typeof window === 'undefined') return undefined;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
+      // the mount popover closes on Escape without claiming it: seen now, before it leaves the DOM
+      if (root.current?.querySelector('[data-testid="hud-mount-popover"]')) return;
+      // Decide once every other listener has had the key, whatever their order of registration (R6 leftovers review
+      // round 2, finding 1: the Escape that closed the War Council also paused): only an Escape nobody claimed pauses.
+      timer = setTimeout(() => {
+        timer = null;
+        if (e.defaultPrevented) return;
+        const st = s.status.peek();
+        if (st === 'ended' || st === 'disposed') return;
+        togglePause();
+      }, 0);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (timer) clearTimeout(timer);
+    };
+  }, [ownsEscape, b]);
   // F1: never two teaching texts at once. The HUD's own one-time hint (the power's "Drag onto the battlefield") is
   // on screen: a first-seen caption waits for it (the HUD's hint, in turn, waits while the bubble shows a caption).
   useEffect(() => {
@@ -133,6 +163,7 @@ export function BattleScreen(p: {
             b.director.dismissHint();
             b.dismissCaption();
           }}
+          onFollow={(id) => b.director.follow(id)}
           subject={prompt && b.captions.caption && prompt.id === `hint.${b.captions.caption.id}` ? (b.captions.caption.subject ?? null) : null}
         />
       )}

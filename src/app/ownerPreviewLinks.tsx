@@ -36,7 +36,7 @@ export const PREVIEW_GROUPS: readonly { group: string; links: readonly PreviewLi
     links: [
       { key: 'mint', href: '?dev=1&mint=1' },
       { key: 'paths', href: '?dev=1&sig=1&paths=1' },
-      { key: 'allIn', href: '?dev=1&sig=3&mint=1&paths=1' },
+      { key: 'allIn', href: '?dev=1&sig=2&mint=1&paths=1' },
       { key: 'ranked', href: '?dev=1&ranks=1&game=1' },
       { key: 'ranks', href: '?dev=1#ranks' },
       { key: 'ranksScreens', href: '?dev=1&ranks=1#screens' },

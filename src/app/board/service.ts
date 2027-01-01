@@ -41,7 +41,7 @@ const OUTBOX_MAX = 3;
 export interface BoardServiceOptions {
   client: BoardClient;
   content: Content;
-  /** The game version runs are checked against: `<contentHash>.<SIM_VERSION>`. */
+  /** The game version runs are checked against: `<contentHash>.<SIM_VERSION>.b<BOARD_RULES_VERSION>`. */
   version: string;
   save: ReadonlySignal<SaveDoc | null>;
   commit(next: SaveDoc): void;

@@ -94,6 +94,9 @@ import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
 import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
 
+/** How near my Hold flag a formation's glyph steps the flag's pill back (lu; drop2fix-hud-tells 3). */
+const HOLD_FLAG_COVER_LU = 40;
+
 export interface BattleViewOptions {
   /** The running sim (or anything with read-only state and config, such as a replay). */
   sim: { readonly state: Readonly<SimState>; readonly config: Readonly<MatchConfig> };
@@ -1471,6 +1474,16 @@ export class BattleView {
     const foot = this.camera.worldToScreen(x, HOLD_FLAG_FOOT_Y);
     const top = this.camera.worldToScreen(x, HOLD_FLAG_TOP_Y);
     return { x: foot.x, y: foot.y, top: top.y };
+  }
+
+  /**
+   * Drop 2 (docs/requests/drop2fix-hud-tells.md 3): is one of my formations' glyphs drawn within 40 lu of my Hold flag
+   * now? The HUD steps the flag's pill back while it is. Content without formations never has one.
+   */
+  holdFlagCovered(): boolean {
+    const me = this.sim.state.sides[this.mySide];
+    if (this.spectator || this.ended || me.stance !== 'hold') return false;
+    return this.sigOverlay.formationNear(pToX(me.holdP / MILLI_LU, this.mySide), this.mySide, HOLD_FLAG_COVER_LU);
   }
 
   /** Own-side p (lu, unclamped) under a client point, or null off the lane band: for the flag drag. */

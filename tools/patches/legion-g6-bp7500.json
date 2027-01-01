@@ -1,0 +1,12 @@
+{
+  "units": {
+    "legion": {
+      "abilities": [
+        {
+          "kind": "testudo", "bp": 7500, "stops": ["blunt", "pierce", "slash"], "maxSplashLu": 35, "paceBp": 5000,
+          "linkLu": 40, "openLu": 50, "closeMs": 400, "openMs": 300, "quietMs": 1500, "relockMs": 2000
+        }
+      ]
+    }
+  }
+}

@@ -27,7 +27,9 @@ import { Avatar, generalLook, type ResolvedLook } from '../components/Avatar';
 import { EmoteHead } from '../components/avatar/EmoteHead';
 import { CosmeticImage, QuoteBubble } from '../components/cosmeticArt';
 import type { EmoteWheel, HudCtx } from './context';
+import { frameV2Enabled } from './frameSwitch';
 import { EmoteGlyph, SmileIcon } from './icons';
+import { twinInCharge } from './model';
 
 export const STARTER_EMOTES: readonly BaseEmoteId[] = ['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg'];
 
@@ -112,6 +114,32 @@ function foeSpeaker(c: HudCtx | undefined): EmoteSpeaker {
   return general ? { look: generalLook(general, fnv1a32(`${general}|${foe?.label ?? ''}`)) } : null;
 }
 
+/** Ada & Ivo's two looks, seeded as on their portrait (`GeneralPortrait`). */
+const TWIN_SEED = { twins: 1, twins_b: 2 } as const;
+
+/**
+ * Ada or Ivo performing an emote (item 55, D2-04): the head of whoever runs the foe's current age. An evolve while the
+ * bubble shows hands it over with a short cross-fade.
+ */
+function TwinsHead(p: { emote: BaseEmoteId; size: number; twin: 'twins' | 'twins_b'; still: boolean }) {
+  const seen = useRef({ twin: p.twin, from: null as 'twins' | 'twins_b' | null });
+  if (seen.current.twin !== p.twin) seen.current = { twin: p.twin, from: seen.current.twin };
+  const { from } = seen.current;
+  const head = (twin: 'twins' | 'twins_b') => <EmoteHead emote={p.emote} size={p.size} still={p.still} look={generalLook(twin, TWIN_SEED[twin])} />;
+  return (
+    <span class="hud-twins-head" data-twin={p.twin}>
+      <span key={p.twin} class={from ? 'hud-twins-in' : ''}>
+        {head(p.twin)}
+      </span>
+      {from ? (
+        <span key={`${from}-out`} class="hud-twins-out" aria-hidden="true">
+          {head(from)}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** A quote's rarity from the content (Common when unknown). */
 export function quoteRarity(c: Pick<HudCtx, 'config'> | undefined, id: EmoteId): Rarity {
   const items = (c?.config.content.cosmetics as { collections?: { items?: readonly { collection: string; id: string; rarity: Rarity }[] } } | null | undefined)?.collections?.items;
@@ -174,9 +202,15 @@ export function EmoteBubble(p: { id: number; emote?: EmoteId; chat?: string; sid
   // a starter emote is the speaker's General performing it (yours, or the opponent's look)
   const who: EmoteSpeaker = p.side === 'me' ? (p.c?.wheel?.speaker ? { spec: p.c.wheel.speaker } : null) : foeSpeaker(p.c);
   const head = isStarter(emote) && who !== null;
+  // Ada & Ivo: the face of the twin in charge of the foe's age (behind the framing switch until the owner's look)
+  const twins = p.side === 'foe' && p.c !== undefined && p.c.wheel?.foeGeneral === 'twins' && !p.c.config.sides[p.c.side === 0 ? 1 : 0]?.online?.avatar && frameV2Enabled();
   return (
     <div key={p.id} ref={root} class={`hud-bubble hud-bubble-${p.side}${head ? ' hud-bubble--head' : ''}`} data-testid={`hud-bubble-${p.side}`} data-emote={emote}>
-      <EmoteArt emote={emote} size={head ? 48 : 34} t={p.t} speaker={who} still={still} />
+      {twins && p.c && isStarter(emote) ? (
+        <TwinsHead emote={emote} size={48} twin={twinInCharge(p.c.m, p.c.config)} still={still} />
+      ) : (
+        <EmoteArt emote={emote} size={head ? 48 : 34} t={p.t} speaker={who} still={still} />
+      )}
     </div>
   );
 }

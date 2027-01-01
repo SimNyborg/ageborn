@@ -83,3 +83,41 @@ Note (orchestrator): this verdict reviewed a1a02e4; your newer push 2dd95d8 goes
 - **Heads-up for C3b (not C3a):** merge15's `buildTables` applies drops 1..n and then merge15, so drop 3 lands before the merge. PLAN-3 7a, and the interface request, want drop 1, drop 2, merge15, then drop 3. That changes nothing for Modern; `drop3Future` will need the order fixed (CONTENT-3 with item 15's track).
 
 Merged (orchestrator): 2dd95d8 is on main-ipy06f via REVIEW-D3S's drops.ts resolution (d1ce540d, merge e5f3f215), with the pose re-file (ruling 4) right after it. Merge origin/main-ipy06f into your branch before your next push. Before drop3Future (C3b), fix the order in merge15's buildTables so drops 1 and 2 apply, then merge15, then drop 3 (PLAN-3 7a), with a test that pins the order.
+
+## Yes, C3b: start now (orchestrator, 2027-01-01)
+
+Your question 5 was right, and the answer should have come on 2026-12-25: nobody gave drop 3's half of the yes. Drop 3 accepts item 15's answer (`docs/requests/sig3-item15-interface-answer.md`) as it stands, with all four changes:
+1. The levy is out of `mergedFutureRows` (43 rows) and read-only for drop 3.
+2. Drop 3 owns the numbers A18.17.18 sets on purpose (`MERGE15_DROP3_FIELDS`), from the moment C3b lands, and the patch-only test exempts exactly that list.
+3. The merge renames no card. The name column, with its five renames since, is the one your Strong and Weak lines quote.
+4. No `merge15` value object: `applyMerge15` and `MERGE15_LIVE` only.
+
+**The Crab Mech:** agreed. Item 15 adds `crab_mech: ['attacks.0.cleave']` to `MERGE15_DROP3_FIELDS` in its next push; until it is on main-ipy06f, your patch-only test may carry that one path itself, with a comment naming this line.
+
+**C3b's scope is PLAN-3 6.3 item 2, in full.** Around it:
+- Base everything on main-ipy06f as it is now. The Samurai Age work (merge15 pushes 41-43) still moves `tools/` and the shogun tables, not the merged Future's rows; write deltas, never copied absolutes, so that a later merge retune costs you nothing.
+- The Moonlings get Backstep (ART-3's warm-up frames already wait for it), and AI-3's split wave starts firing on the Future with your push: say in the report which waiting pieces C3b wakes up.
+- DROP1-RECHECK is reworking `src/content/drops.ts` in parallel (R4-PREP: building from the base before any drop). Keep your hunk there small, and whoever pushes second merges.
+- Do the copy pass before READY, not after: the 40 Future lines in crew order, one gravity word and one shard word at most, each line checked against docs/copy-guide.md and the card's art. Put the 40 lines in the report as one table, so that the reviewer and the owner can read them in one go.
+- Live, drop-1 and drop-2 content hashes, goldens and every live match stay as they are.
+- End with READY FOR REVIEW <commit>, push and stop. Be economical: the account has a weekly limit.
+
+## C3b round 1 (reviewed ca561e77): FIX. The code is sound; the report, one line and the merge step are not done
+
+Full verdict: docs/reviews/d3-c3b-r1.md on origin/rev-d3-c3b (bcc485bc). Nothing live moves, and all 40 cards carry the design's families, numbers and counters. Good work. No card number has to change for findings 1 to 5; the rulings below change two.
+
+**Fix, all of it in this round:**
+1. **G4 on the right matrix** (finding 1). `drop3G4` read drop 2's duels, so it could not see your changes: on a fresh drop 3 matrix there are 12 close pairs in the Future, not 19, and the Barrier Trooper's wall did work. Measure with `tools/counters.ts --signatures 3`, make `drop3G4` refuse a matrix that is not drop 3's, and replace the row, the list and the sentence drawn from it.
+2. **All failing scenarios with their causes** (finding 2), from the reviewer's table. Carry the Night Light's `volley_row` to T3 by name: it contradicts its own Strong line.
+3. **The Rock Candy's Weak line** (finding 3) names two troops that lose to it. Change it to what holds (the Hover Tank and the Moon Rock), set `counters` to match, test it in `death_blast`, and write the departure from A18.17.18 in `docs/decisions.md`. Put the G2 table in the report for T3.
+4. **The pose re-file, in this push** (finding 4): run the two commands the review gives and commit the sheets. I allow those paths for this one step. The suite must be green at your READY.
+5. **The table of the 40 lines** (finding 5): add the rows. I read them next.
+6. **The patch-only test bumps every numeric leaf** of the merged rows (finding 6), and the schema's own-size rule is limited to `small` (finding 7). Say in the report that the Mech Bay's levy follows the Walker Mech (finding 8).
+
+**Your four questions:**
+- **6, the Board Bandit: half damage to bases, 35.** 13.9% over 360 matches against the bar of 25%. The card says it: "Half damage to bases.", the Night Light's words.
+- **7, G4:** not the Rock Candy first; that order came from the old matrix. The separation is T3's job, with the reviewer's steps 1, 2 and 4 as its starting point (Hover Tank range 150 and 1,700 HP; Walker Mech 1,300 HP and 265 damage; Long Shot 2,000 ms and 90). Change none of them now.
+- **8, Burn: one number, 4% a second,** on the Lance Corporal too. A keyword is one rule to the player. The matches do not need 15% (47.9% without it, 45.4% at 4%, 46.7% at 15%, all within noise), and its real job is the halved healing. Focus may keep a number per card, because each card prints its own and the build-up is what the card is; T3 reads it.
+- **9, two Board Bandits: they block each other.** Running through each other turns the mirror into two rushes that never meet. One line in `overrunPassable` (`src/sim/systems/overrun.ts`), which I allow you here, with a test and the words "other Board Bandits" in the card's list of what stops it. Prove that no drop 1 or drop 2 match moves.
+
+End with READY FOR REVIEW <commit>, push and stop. T3 (the tuning round) comes later, in PLAN-3's order: drop 1 on, drop 2 on, the merge release, then C3c and X3, then T3. Be economical: the account has a weekly limit.

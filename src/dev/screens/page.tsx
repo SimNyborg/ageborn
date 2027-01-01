@@ -322,9 +322,10 @@ const BOARD_VARIANTS: Variant[] = [
   { id: 'leaderboard-season', label: 'Leaderboard: season', board: 'joined', route: () => [{ id: 'progress' }, { id: 'leaderboard', tab: 'season' }] },
   { id: 'progress-board', label: 'Progress tab: leaderboard joined', board: 'joined', route: () => [{ id: 'progress' }] },
   { id: 'progress-board-new', label: 'Progress tab: leaderboard to join', board: 'new', route: () => [{ id: 'progress' }] },
-  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true }) },
-  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
-  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true }) },
+  { id: 'home-daily-board', label: 'Home: Daily with the leaderboard', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true, 'power.field': true, 'fort.slot': true }) },
+  { id: 'home-daily-board-later', label: 'Home: Daily, leaderboard before the Field and Fort slots', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(120, { 'ui-homeMode.daily': true, 'ui-dailyDiff.recruit': true, 'power.field': false, 'fort.slot': false }) },
+  { id: 'home-daily-board-done', label: 'Home: Daily, leaderboard run done', board: 'joined', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'power.field': true, 'fort.slot': true }) },
+  { id: 'home-daily-board-new', label: 'Home: Daily, leaderboard not joined', board: 'new', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.daily': true, 'power.field': true, 'fort.slot': true }) },
   { id: 'settings-board', label: 'Settings: leaderboard joined', board: 'joined', route: () => [{ id: 'home' }, { id: 'settings' }] },
   { id: 'settings-board-new', label: 'Settings: leaderboard not joined', board: 'new', route: () => [{ id: 'home' }, { id: 'settings' }] },
 ];

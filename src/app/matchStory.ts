@@ -25,7 +25,7 @@
  * The thresholds are data (`src/content/matchStory.ts`). Pure and deterministic over its inputs (integer math, no
  * clock), so the tools replay it exactly (`tools/matchStory.ts`, SK14). It never feeds anything back into the match.
  */
-import type { CompiledContent, MatchOutcome, Observation, Side, SimEvent } from '@/contracts';
+import type { AgeId, CompiledContent, MatchOutcome, Observation, Side, SimEvent } from '@/contracts';
 import { MATCH_STORY_TUNING, type MatchStoryTuning } from '@/content/matchStory';
 import { DefeatCauseTracker } from './defeatCause';
 
@@ -118,10 +118,18 @@ export type StoryMoment =
 
 export interface StoryTurningPoint {
   atMs: number;
-  /** The side that took the army lead there (the base leader when no army lead changed before the decisive lead). */
+  /** The side that took the army lead there (the base leader when no army lead changed before the decisive lead; the winner in a comeback). */
   leader: Side;
-  /** `army`: an army-lead change; `base`: no army lead changed before the decisive base lead. */
-  by: 'army' | 'base';
+  /**
+   * `comeback`: the winner was behind on the base (by at least `decisiveBaseLeadBp`) and its base lead turned for good in
+   * the last third of the match (`atMs` is where it began: the last sample at the deepest deficit before the turn); `army`: otherwise the last army-lead change at or before the
+   * decisive base lead; `base`: no army lead changed before it.
+   */
+  by: 'army' | 'base' | 'comeback';
+  /** A comeback's turn: when the winner's base drew level for good (`atMs` is where the comeback began, its deepest point). */
+  levelMs?: number;
+  /** A comeback's depth: the winner's base (bp of max) at `atMs`, the deepest point. */
+  lowBp?: number;
   /** When the winner's base lead became decisive. */
   decisiveMs: number;
   moment: StoryMoment;
@@ -169,6 +177,19 @@ export interface MatchStory {
   baseGap: number[];
   /** Milliseconds between samples. */
   sampleMs: number;
+  /** When each sample of `armyLead` and `baseGap` was taken (ms; the last one is the end), for the Result's time axis. */
+  frameMs: number[];
+  /**
+   * The army lead as the Result draws it: `armyLead`, but 0 while neither army leads by the lead rule's ratio and
+   * minimum gold (`leadRatioX100`, `leadMinGold`), so the drawn line and the numbers read from it agree.
+   */
+  armyShown: number[];
+  /** How long each side's army led by that rule (ms; no hold time): the time the drawn line spends on its side. */
+  armyAheadMs: [number, number];
+  /** How the match ended (the outcome's reason), or null when it did not finish. */
+  endReason: MatchOutcome['reason'] | null;
+  /** Each side's ages: the starting age at 0, then each evolve (when it began and the age it went to). Public. */
+  ageSteps: [{ atMs: number; age: AgeId }[], { atMs: number; age: AgeId }[]];
   markers: StoryMarker[];
   /** The army lead's holders: each change, the side that took it and when the lead began (ms). */
   leadChanges: { atMs: number; side: Side }[];
@@ -242,6 +263,8 @@ export class MatchStoryRecorder {
   private readonly picks: PickState[] = [];
   private readonly pendingResearch: [{ id: string; cost: number } | null, { id: string; cost: number } | null] = [null, null];
   private readonly mint: [PickState | null, PickState | null] = [null, null];
+  private readonly ageSteps: [{ atMs: number; age: AgeId }[], { atMs: number; age: AgeId }[]] = [[], []];
+  private agesSeen = false;
   private idleStart: number | null = null;
   private idlePeak = 0;
   private idleStretchPeak = 0;
@@ -269,7 +292,18 @@ export class MatchStoryRecorder {
     this.ropeFacts[1].update(events);
     if (contact) this.contact(tick);
     else this.closeFightIfQuiet(tick);
-    if (tick % this.t.sampleTicks === 0 && this.outcome === null) this.sample(sampleFrame(sim.observe(this.side), this.content));
+    if (tick % this.t.sampleTicks === 0 && this.outcome === null) {
+      const obs = sim.observe(this.side);
+      if (!this.agesSeen) {
+        // the starting ages, from the first sample (both are public); evolves add the rest
+        this.agesSeen = true;
+        const me = obs.ages?.[obs.me.ageIndex];
+        const foe = obs.ages?.[obs.foe.ageIndex];
+        if (me !== undefined) this.ageSteps[this.side].unshift({ atMs: 0, age: me });
+        if (foe !== undefined) this.ageSteps[other(this.side)].unshift({ atMs: 0, age: foe });
+      }
+      this.sample(sampleFrame(obs, this.content));
+    }
   }
 
   /** The story so far, closed with the outcome (null: the match did not finish). Idempotent once finished. */
@@ -294,6 +328,10 @@ export class MatchStoryRecorder {
       armyLead: this.frames.map((f) => f.army[0] - f.army[1]),
       baseGap: this.frames.map((f) => f.baseBp[0] - f.baseBp[1]),
       sampleMs: ms(this.t.sampleTicks),
+      frameMs: this.frames.map((f) => ms(f.tick)),
+      ...this.shown(),
+      ageSteps: [[...this.ageSteps[0]], [...this.ageSteps[1]]],
+      endReason: outcome?.reason ?? null,
       markers: [...this.markers],
       leadChanges: changes.map((c) => ({ atMs: ms(c.tick), side: c.side })),
       armyLeadMs: [ms(held[0]), ms(held[1])],
@@ -350,6 +388,7 @@ export class MatchStoryRecorder {
         }
         return false;
       case 'ascendStart':
+        this.ageSteps[e.side].push({ atMs: ms(tick), age: e.age });
         this.evolves[e.side].push(tick);
         this.markers.push({ kind: 'evolve', side: e.side, atMs: ms(tick) });
         return false;
@@ -481,6 +520,18 @@ export class MatchStoryRecorder {
   // -------------------------------------------------------------------------------------------
   // Samples and idle gold.
 
+  /** The drawn army lead and the time each side's army led by the lead rule (see `MatchStory.armyShown`). */
+  private shown(): { armyShown: number[]; armyAheadMs: [number, number] } {
+    const ahead: [number, number] = [0, 0];
+    const armyShown = this.frames.map((f, i) => {
+      const lead = armyLeader(f, this.t);
+      const prev = i > 0 ? (this.frames[i - 1] as StoryFrame).tick : f.tick;
+      if (lead !== null) ahead[lead] += f.tick - prev;
+      return lead === null ? 0 : f.army[0] - f.army[1];
+    });
+    return { armyShown, armyAheadMs: [ms(ahead[0]), ms(ahead[1])] };
+  }
+
   private sample(f: StoryFrame): void {
     this.frames.push(f);
     const idle = f.gold > this.t.idleGold && f.behindFlag;
@@ -508,6 +559,8 @@ export class MatchStoryRecorder {
 
   private turningPoint(changes: readonly LeadChange[], winner: Side): StoryTurningPoint {
     const decisive = decisiveTick(this.frames, winner, this.t);
+    const back = comebackTick(this.frames, winner, this.t);
+    if (back !== null) return { atMs: ms(back.from), levelMs: ms(back.level), lowBp: back.lowBp, leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back.level, winner) };
     let last: LeadChange | null = null;
     for (const c of changes) if (c.tick <= decisive) last = c;
     const tick = last ? last.tick : decisive;
@@ -610,6 +663,42 @@ export function armyLeadOf(frames: readonly StoryFrame[], t: Pick<MatchStoryTuni
     }
   }
   return { changes, held };
+}
+
+/** The side whose army leads in one sample by the lead rule (ratio and minimum gold, no hold time), or null when even. */
+export function armyLeader(f: Pick<StoryFrame, 'army'>, t: Pick<MatchStoryTuning, 'leadRatioX100' | 'leadMinGold'>): Side | null {
+  const leads = (x: number, y: number): boolean => x * 100 >= y * t.leadRatioX100 && x - y >= t.leadMinGold;
+  return leads(f.army[0], f.army[1]) ? 0 : leads(f.army[1], f.army[0]) ? 1 : null;
+}
+
+/**
+ * A comeback (the Result's turning point, review of part b, finding 4): the winner was behind on the base by at least
+ * `decisiveBaseLeadBp` at some point (a lead as large as a decisive one), and its base lead turned positive for good in the last third of the match. Returns
+ * where the comeback began (`from`: the last sample at the deepest deficit before the turn) and the turn itself
+ * (`level`: the first sample of the final stretch), or null when there was no such comeback.
+ */
+export function comebackTick(frames: readonly StoryFrame[], winner: Side, t: Pick<MatchStoryTuning, 'decisiveBaseLeadBp'>): { from: number; level: number; lowBp: number } | null {
+  if (frames.length < 2) return null;
+  const loser = other(winner);
+  const lead = (f: StoryFrame): number => f.baseBp[winner] - f.baseBp[loser];
+  let lastBehind = -1;
+  let deepest = 0;
+  let deepestAt = 0;
+  for (let i = 0; i < frames.length; i += 1) {
+    const l = lead(frames[i] as StoryFrame);
+    if (l < 0) {
+      lastBehind = i;
+      if (l <= deepest) {
+        deepest = l;
+        deepestAt = i;
+      }
+    }
+  }
+  if (lastBehind < 0 || lastBehind >= frames.length - 1 || -deepest < t.decisiveBaseLeadBp) return null;
+  const turn = (frames[lastBehind + 1] as StoryFrame).tick;
+  const end = (frames[frames.length - 1] as StoryFrame).tick;
+  const start = (frames[0] as StoryFrame).tick;
+  return (turn - start) * 3 >= (end - start) * 2 ? { from: (frames[deepestAt] as StoryFrame).tick, level: turn, lowBp: (frames[deepestAt] as StoryFrame).baseBp[winner] } : null;
 }
 
 /**
