@@ -88,10 +88,12 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     signature: sig('stirrup_spear', 'momentum', ['naginata_sweeper', 'teppo_gunner', 'pike_pair']),
   }),
   unit({
-    // Cover (bamboo): 60 lu, 25%, stops bullets and straight arrows; Blunt
+    // Cover (bamboo): 60 lu, 25%, stops bullets and straight arrows; Blunt. 360 HP and 16 per 1.0 s (ruling 2 on push 39
+    // part 2: more HP, less damage, cost and reach kept) part its matrix profile from the Foot Samurai's (G4 0.944 →
+    // 0.762); at 265 HP and 22 it read as a second Foot Samurai, and 300-330 HP still failed (0.952, 0.924)
     id: 'taketaba_bearer', rarity: 'common', role: 'infantry', group: 'infantry',
-    cost: 50, trainMs: 1500, pop: 2, hp: 265, speed: 60, size: 'small', tags: [...LIGHT_MELEE],
-    attacks: [melee(22, 1000, 18, 'pierce', 'swing_whoosh', { mods: damageMods.blunt })],
+    cost: 50, trainMs: 1500, pop: 2, hp: 360, speed: 60, size: 'small', tags: [...LIGHT_MELEE],
+    attacks: [melee(16, 1000, 18, 'pierce', 'swing_whoosh', { mods: damageMods.blunt })],
     abilities: [{ ...BAMBOO, stops: [...BAMBOO.stops] }],
     formation: 'cover',
     signature: sig('taketaba_bearer', 'cover', ['pot_lobber', 'gate_mallet', 'far_shot']),
