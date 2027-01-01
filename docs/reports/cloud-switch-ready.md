@@ -62,3 +62,9 @@ only).
 - Observed on the Result at 844x390 (not this package's file, R7 owns it): while the rewards count up, the Amber and
   Dust chips at the top right sit over the Rewards panel's corner (see `ranked-win-844.jpg`).
 - The "match story" link's Result card comes from MATCH-STORY-CARD; until that merges the link records but shows no card.
+
+## Gates before the READY push
+
+typecheck and lint clean; full vitest 12,129 passed, 2 failed in a run that the merge of main-ipy06f landed in the middle
+of (`strings.test.ts` and `hud/test/samples.test.ts`, both on files the merge brought); both pass on the merged tree
+(10 of 10). `npm run build` passes after the merge, with no ranks chunk in `dist/`.
