@@ -133,3 +133,5 @@ round 1).
 Pictures (old ones that showed plates under your own troops are deleted): `p3r3-crowd-844.jpg`,
 `p3r3-crowd-667.jpg`, `p3r3-crowd-1280.jpg` (28 troops, three ranked lines a side, only orange plates) and
 `p3r3-enemy-plates-dpr2.jpg` (the III plate left of a burning troop's state icon and bar).
+
+READY FOR REVIEW 07cfd3f
