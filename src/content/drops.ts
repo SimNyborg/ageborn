@@ -119,6 +119,9 @@ export function counterFileFor(drop: number, merged = false, shogun = false): Co
     const json = SIGNATURE_COUNTERS[d];
     if (json !== undefined) return parseCounterFile(json);
   }
+  // A drop below the live one (drop 0 once drop 1 is live, R4) reads its own file when one is registered here
+  // (`npx tsx tools/counters.ts --signatures 0` writes `counters.sig0.json`); without one it shares the live matrix.
+  if (drop < LIVE_SIGNATURE_DROP && SIGNATURE_COUNTERS[drop] !== undefined) return parseCounterFile(SIGNATURE_COUNTERS[drop]);
   return counterFile;
 }
 

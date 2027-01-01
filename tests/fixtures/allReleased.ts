@@ -31,7 +31,7 @@ export const rawAllReleased: RawContent = {
 export const contentAllReleased: Content = compileContent({ raw: rawAllReleased, meta: metaTables, skins: skinList.map(open), counters: counterFile });
 
 /** The game before the signature drops (drop 0) with every card released: the A5 tables' own rows, whatever is live. */
-export const contentAllReleasedBeforeDrops: Content = LIVE_SIGNATURE_DROP === 0
+export const contentAllReleasedBeforeDrops: Content = (LIVE_SIGNATURE_DROP as number) === 0
   ? contentAllReleased
   : compileContent({
     raw: { ...baseRaw, ages: baseRaw.ages.map((t) => ({ ...t, units: t.units.map(open), turrets: t.turrets.map(open), ...(t.forts ? { forts: t.forts.map(open) } : {}) })), powers: baseRaw.powers.map(open) },
