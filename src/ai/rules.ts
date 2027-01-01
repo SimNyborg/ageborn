@@ -40,6 +40,9 @@
  * - `depth-b-a1` (with `depth-b` only): Arena 1's step 4a, where the tiers below III keep today's counter depth (0),
  *   so a new player meets tier II as today (SK9b); from Arena 2 the counter floor gives those tiers counters anyway.
  *
+ * - `near-tie-off`, `near-tie-250`, `near-tie-300` (DROP2-BOTS): drop 2's near-tie rule of the train choice off, or
+ *   its band at 250 or 300 bp instead of `NEAR_TIE_BP` (the A/B and the band reads).
+ *
  * Every random draw a rule makes comes from its own stream (`bot:<seed>:<side>:rules`), so turning one rule on does not
  * reshuffle the brain's other draws.
  */
@@ -49,7 +52,7 @@ import { UtilityController, botSeed, type AiBotController } from './controller';
 import { personalityFor } from './personalities';
 import { COUNTER_DEPTH_ALL, CUT_BAIT_FROM, depthBTier, step4aTier, tierParams, type TierParams } from './tiers';
 
-export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-bait', 'first-cut-off'] as const;
+export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-bait', 'first-cut-off', 'near-tie-off', 'near-tie-250', 'near-tie-300'] as const;
 export type AiRuleId = (typeof AI_RULES)[number];
 
 /** The parsed switches the brain and controller read. */
@@ -93,7 +96,7 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
       depthB: has('depth-b'),
       depthBArena1: has('depth-b-a1'),
     },
-    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-bait', 'first-cut-off'] as const).filter(has),
+    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-bait', 'first-cut-off', 'near-tie-off', 'near-tie-250', 'near-tie-300'] as const).filter(has),
   };
 }
 
@@ -114,6 +117,9 @@ export function tierWithSwitchesOff(base: TierParams, off: readonly AiRuleId[]):
     t.cutHints = false;
     t.cutHold = false;
   }
+  if (off.includes('near-tie-off')) t.nearTieBp = 0;
+  if (off.includes('near-tie-250')) t.nearTieBp = 250;
+  if (off.includes('near-tie-300')) t.nearTieBp = 300;
   if (off.includes('depth-b')) return depthBTier(t, off.includes('depth-b-a1'));
   return off.includes('step-4a') ? step4aTier(t) : t;
 }

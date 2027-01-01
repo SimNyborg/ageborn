@@ -55,7 +55,10 @@ interface Tally {
 function controllerFor(bots: BotFactory, content: CompiledContent, job: Job, side: Side): BotController {
   const s = job.seats[side];
   if (s.kind === 'proxy') return createProxy('balanced', content, side, job.seed, job.format, null);
-  return bots.create(content, { generalId: s.general, tier: s.tier, side, seed: job.seed, format: job.format });
+  // DROP2-BOTS: `SUBJECT_RULES` (comma list of AI rules) for the subject's seat, `OTHER_RULES` for the other one
+  const env = side === job.subject ? process.env['SUBJECT_RULES'] : process.env['OTHER_RULES'];
+  const rules = env ? env.split(',') : [];
+  return bots.create(content, { generalId: s.general, tier: s.tier, side, seed: job.seed, format: job.format, ...(rules.length > 0 ? { rules } : {}) });
 }
 
 function play(job: Job, bots: BotFactory, content: CompiledContent): Tally {
@@ -238,7 +241,7 @@ function botJobs(content: CompiledContent, seeds: number, control = false, swap 
     }
     return jobs;
   }
-  const rows = control ? [...new Set(MECHANICS.map((m) => m.age))].map((age) => ({ id: `control-${age}`, age, cards: [] as CardId[] })) : MECHANICS;
+  const rows = process.env['MECH'] ? MECHANICS.filter((m) => (process.env['MECH'] ?? '').split(',').includes(m.id)) : control ? [...new Set(MECHANICS.map((m) => m.age))].map((age) => ({ id: `control-${age}`, age, cards: [] as CardId[] })) : MECHANICS;
   for (const m of rows) {
     const plan = withCards(base, m.age, m.cards);
     for (const tier of [3, 5, 7]) {

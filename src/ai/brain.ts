@@ -121,6 +121,9 @@ import {
   markerWanted,
   squareAhead,
   squareTrainBonus,
+  nearTieOrder,
+  NEAR_TIE_BP,
+  tunnelWorth,
   guardCard,
   raidGuardWanted,
   tunnelGuardWanted,
@@ -674,6 +677,9 @@ export class Brain {
    * Cover's answers halve per answer among them).
    */
   private recentTrains: CardId[] = [];
+  /** DROP2-BOTS: each card's last train number (the near-tie rule's recency). */
+  private readonly trainedAt = new Map<CardId, number>();
+  private trainCount = 0;
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -1357,6 +1363,8 @@ export class Brain {
     if (a?.kind !== 'train') return;
     this.lastTrain = this.lastTrain?.card === a.card ? { ...this.lastTrain, run: this.lastTrain.run + 1 } : { card: a.card, run: 1, cap: 0 };
     this.recentTrains = [...this.recentTrains.slice(-3), a.card];
+    this.trainedAt.set(a.card, this.trainCount);
+    this.trainCount += 1;
   }
 
   /**
@@ -1722,6 +1730,8 @@ export class Brain {
       if (foeAir && !c.hitsAir && (!bestNoAir || score > bestNoAir.score)) bestNoAir = { action, score };
     }
     sig.order(scored);
+    // DROP2-BOTS: between two near-tied cards of one group the one trained last loses the tie (drop-2 content only)
+    nearTieOrder(scored, book, (card) => this.trainedAt.get(card) ?? -1, t.nearTieBp ?? NEAR_TIE_BP);
     const out: { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } = { scored };
     const ba = bestAll as { card: CardId; cost: number; fc: number } | null;
     if (ba && ba.cost > v.gold && ba.fc - bestAffordable >= COUNTER_GOAL_EDGE_BP) out.counterGoal = { card: ba.card, cost: ba.cost };
@@ -1811,6 +1821,8 @@ export class Brain {
       const s = c.sig;
       let bp = 0;
       if (burn && s?.burn) bp += BURN_VS_HEAL_BONUS;
+      // DROP2-BOTS: a tunneler's worth, every tier (its matrix cells are neutral)
+      if (book.sig2Active && s?.tunnel) bp += tunnelWorth(c, v);
       if (!plans) return bp;
       if (guard && guardCard(c)) bp += TUNNEL_GUARD_BONUS;
       if (s?.tunnel) bp += tunnelTrainBonus(c, v);
