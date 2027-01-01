@@ -315,4 +315,7 @@ and the vitest suite runs 12,121 tests with 30 failures in 14 files, all of them
 step 6's four readings. Found while writing it: `counters.sig2.json`, `counters.m15.sig2.json` and
 `counters.shogun.sig2.json` also go stale at 11.0.0 (their tests only report it), so step 4 regenerates them.
 
-READY FOR REVIEW
+**Checks at 0 on 505a136b** (`LIVE_SIGNATURE_DROP` 0): `npm run typecheck`, `npm run lint`, the whole vitest suite (631
+files passed, 1 skipped; 12,118 tests passed, 3 skipped) and `npm run build` are green.
+
+READY FOR REVIEW 505a136b0
