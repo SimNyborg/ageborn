@@ -5,10 +5,12 @@
  *
  *   Recruit  the opponent at tier II, the autopilot at tier V    band: the autopilot wins at least 50% (else "hopeless")
  *   Veteran  the opponent at tier V, the autopilot at tier V     reported (the design sets no band)
- *   Warlord  the opponent at tier VIII, the autopilot at VIII    band: the autopilot wins at most 90% (else "trivial")
+ *   Warlord  the opponent at tier VIII, the autopilot at VIII    band: the autopilot wins 10-90% (else trivial or hopeless)
  *
- * A pairing is inside the bands when both its Recruit and Warlord cells are. The go/no-go (8.1, criterion 4): at least
- * 40 of the 56 pairings inside. A draw counts half a win. Each pairing plays on its own real dates (the dates in the
+ * A pairing is inside the bands when both its Recruit and Warlord cells are (Warlord 10-90% as ruled in the BOARD-L0
+ * review). The go/no-go (8.1, criterion 4): at least 40 of the 56 pairings inside (52 of 72), at least 4 armies per
+ * opponent. A cell whose 95% interval holds a band's edge is replayed with `--replay` runs (400), and its point
+ * estimate decides. A draw counts half a win. Each pairing plays on its own real dates (the dates in the
  * window on which the board deals it, so the date's modifier is the one a player would meet), cycling through them;
  * the nonces (the run's dice) are fixed per seed index, so a rerun reproduces the table.
  *
@@ -37,8 +39,20 @@ export const SWEEP_CELLS: readonly { difficulty: DailyDifficulty; pilotTier: num
   { difficulty: 'warlord', pilotTier: 8 },
 ];
 
-/** Design 4.2's starting bands: Recruit must not be hopeless, Warlord must not be trivial. */
-export const SWEEP_BANDS = { recruitMinWin: 50, warlordMaxWin: 90, mustPass: 40 } as const;
+/**
+ * Design 4.2's bands as ruled in the BOARD-L0 review: Recruit must not be hopeless, Warlord neither trivial nor
+ * hopeless. Keep at least 40 of 56 pairings (the same share of any other count: 52 of 72) and at least 4 armies per
+ * opponent.
+ */
+export const SWEEP_BANDS = { recruitMinWin: 50, warlordMaxWin: 90, warlordMinWin: 10, keepOf56: 40, armiesPerOpponent: 4 } as const;
+
+/** The go/no-go floor for `n` pairings: 40 of 56, scaled up (52 of 72). */
+export function keepFloor(n: number): number {
+  return Math.ceil((n * SWEEP_BANDS.keepOf56) / 56);
+}
+
+/** Runs a borderline cell is replayed with (the review: 400, then the point estimate decides). */
+export const REPLAY_SEEDS = 400;
 
 export interface SweepOptions {
   seeds: number;
@@ -46,6 +60,8 @@ export interface SweepOptions {
   days: number;
   /** Only these pairing keys (`army>opponent`); null: all. */
   pairs: string[] | null;
+  /** Replay borderline banded cells with this many runs (0: no replay). */
+  replay: number;
 }
 
 /** The jobs: per pairing, per cell, `seeds` runs on the pairing's own dates. Throws when a pairing has no date. */
@@ -118,7 +134,7 @@ export function sweepRows(results: readonly BoardJobResult[], meta: ReadonlyMap<
       warlord: cell(byDiff.get('warlord') ?? []),
     };
     const recruitOk = cells.recruit.win.value >= SWEEP_BANDS.recruitMinWin;
-    const warlordOk = cells.warlord.win.value <= SWEEP_BANDS.warlordMaxWin;
+    const warlordOk = cells.warlord.win.value <= SWEEP_BANDS.warlordMaxWin && cells.warlord.win.value >= SWEEP_BANDS.warlordMinWin;
     const straddles = (e: Estimate, edge: number): boolean => e.lo < edge && e.hi > edge;
     rows.push({
       pair,
@@ -127,7 +143,7 @@ export function sweepRows(results: readonly BoardJobResult[], meta: ReadonlyMap<
       recruitOk,
       warlordOk,
       inside: recruitOk && warlordOk,
-      borderline: straddles(cells.recruit.win, SWEEP_BANDS.recruitMinWin) || straddles(cells.warlord.win, SWEEP_BANDS.warlordMaxWin),
+      borderline: straddles(cells.recruit.win, SWEEP_BANDS.recruitMinWin) || straddles(cells.warlord.win, SWEEP_BANDS.warlordMaxWin) || straddles(cells.warlord.win, SWEEP_BANDS.warlordMinWin),
     });
   }
   return rows;
@@ -136,19 +152,44 @@ export function sweepRows(results: readonly BoardJobResult[], meta: ReadonlyMap<
 const pct = (e: Estimate): string => `${fmtNum(e.value, 0)}% (${fmtNum(e.lo, 0)}-${fmtNum(e.hi, 0)})`;
 
 /** The report: the verdict, the table (failing pairings first) and per-General summaries. */
-export function sweepMarkdown(rows: readonly SweepRow[], o: SweepOptions, extra: { seconds: number; workers: number; contentHash: string }): string {
+/** Per opponent, how many armies stay inside the bands (the ruling's floor: 4). */
+export function armiesPerOpponent(rows: readonly SweepRow[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of rows) {
+    const opp = r.pair.split('>')[1] as string;
+    out[opp] = (out[opp] ?? 0) + (r.inside ? 1 : 0);
+  }
+  return out;
+}
+
+/** The banded cells of borderline rows, to replay with more runs: `pair|difficulty`. */
+export function borderlineCells(rows: readonly SweepRow[]): { pair: string; difficulty: DailyDifficulty }[] {
+  const straddles = (e: Estimate, edges: number[]): boolean => edges.some((x) => e.lo < x && e.hi > x);
+  const out: { pair: string; difficulty: DailyDifficulty }[] = [];
+  for (const r of rows) {
+    if (straddles(r.cells.recruit.win, [SWEEP_BANDS.recruitMinWin])) out.push({ pair: r.pair, difficulty: 'recruit' });
+    if (straddles(r.cells.warlord.win, [SWEEP_BANDS.warlordMinWin, SWEEP_BANDS.warlordMaxWin])) out.push({ pair: r.pair, difficulty: 'warlord' });
+  }
+  return out;
+}
+
+export function sweepMarkdown(rows: readonly SweepRow[], o: SweepOptions, extra: { seconds: number; workers: number; contentHash: string; replayed: string[] }): string {
   const inside = rows.filter((r) => r.inside).length;
-  const go = rows.length === 56 ? inside >= SWEEP_BANDS.mustPass : null;
+  const all = allPairings().length;
+  const floor = keepFloor(rows.length);
+  const go = rows.length === all ? inside >= floor : null;
   const hopeless = rows.filter((r) => !r.recruitOk).map((r) => r.pair);
-  const trivial = rows.filter((r) => !r.warlordOk).map((r) => r.pair);
+  const warlordOut = rows.filter((r) => !r.warlordOk).map((r) => `${r.pair} (${fmtNum(r.cells.warlord.win.value, 0)}%)`);
+  const armies = armiesPerOpponent(rows);
+  const thin = Object.entries(armies).filter(([, n]) => n < SWEEP_BANDS.armiesPerOpponent);
   const lines: string[] = [];
   lines.push(`# Leaderboard pairings sweep (item 41 L0 criterion 4)`);
   lines.push('');
   lines.push(`Content ${extra.contentHash}; ${o.seeds} seeds per cell; dates from ${o.from} over ${o.days} days; ${rows.length} pairings, ${rows.length * SWEEP_CELLS.length * o.seeds} runs; ${fmtNum(extra.seconds / 60, 1)} min on ${extra.workers} workers.`);
   lines.push('');
-  lines.push(`**Inside the bands: ${inside} of ${rows.length}** (Recruit: the tier V autopilot wins at least ${SWEEP_BANDS.recruitMinWin}% against tier II; Warlord: the tier VIII autopilot wins at most ${SWEEP_BANDS.warlordMaxWin}% against tier VIII).` + (go === null ? '' : ` Criterion 4 (at least ${SWEEP_BANDS.mustPass} of 56): **${go ? 'met' : 'not met'}**.`));
+  lines.push(`**Inside the bands: ${inside} of ${rows.length}** (Recruit: the tier V autopilot wins at least ${SWEEP_BANDS.recruitMinWin}% against tier II; Warlord: the tier VIII autopilot wins ${SWEEP_BANDS.warlordMinWin}-${SWEEP_BANDS.warlordMaxWin}% against tier VIII).` + (go === null ? '' : ` Criterion 4 (at least ${floor} of ${all}, and at least ${SWEEP_BANDS.armiesPerOpponent} armies per opponent): **${go && thin.length === 0 ? 'met' : 'not met'}**.`));
   lines.push('');
-  lines.push(`Recruit hopeless (${hopeless.length}): ${hopeless.join(', ') || 'none'}. Warlord trivial (${trivial.length}): ${trivial.join(', ') || 'none'}. Borderline (the band's edge inside the 95% interval): ${rows.filter((r) => r.borderline).length}.`);
+  lines.push(`Recruit hopeless (${hopeless.length}): ${hopeless.join(', ') || 'none'}. Warlord outside 10-90% (${warlordOut.length}): ${warlordOut.join(', ') || 'none'}. Armies left per opponent: ${Object.entries(armies).map(([g, n]) => `${g} ${n}`).join(', ')}. Borderline after the replay (the band's edge inside the 95% interval): ${rows.filter((r) => r.borderline).length}; cells replayed with ${o.replay} runs: ${extra.replayed.join(', ') || 'none'}.`);
   lines.push('');
   const sorted = [...rows].sort((a, b) => Number(a.inside) - Number(b.inside) || a.pair.localeCompare(b.pair));
   lines.push(
@@ -161,7 +202,7 @@ export function sweepMarkdown(rows: readonly SweepRow[], o: SweepOptions, extra:
         pct(r.cells.veteran.win),
         pct(r.cells.warlord.win),
         `${fmtNum(r.cells.recruit.points, 0)} / ${fmtNum(r.cells.veteran.points, 0)} / ${fmtNum(r.cells.warlord.points, 0)}`,
-        r.inside ? 'yes' : r.recruitOk ? 'no (W trivial)' : r.warlordOk ? 'no (R hopeless)' : 'no (both)',
+        r.inside ? 'yes' : r.recruitOk ? 'no (Warlord)' : r.warlordOk ? 'no (Recruit)' : 'no (both)',
         r.borderline ? 'yes' : '',
       ]),
     ),
@@ -196,6 +237,7 @@ export async function cli(argv: readonly string[]): Promise<number> {
     from: str('from', '2027-01-01'),
     days: Number(str('days', '730')),
     pairs: typeof flags['pairs'] === 'string' ? (flags['pairs'] as string).split(',') : null,
+    replay: Number(str('replay', String(REPLAY_SEEDS))),
   };
   const workers = Number(str('workers', String(Math.max(1, availableParallelism() - 1))));
   const out = path.resolve(str('out', path.join('reports', 'board-sweep')));
@@ -203,16 +245,38 @@ export async function cli(argv: readonly string[]): Promise<number> {
   const { jobs, meta, dates } = sweepJobs(o);
   const t0 = performance.now();
   let last = -1;
-  const results = await runBoardJobs(jobs, workers, (done, total) => {
+  const progress = (label: string) => (done: number, total: number) => {
     const p = Math.floor((done * 100) / total);
     if (p === last || (p % 5 !== 0 && done !== total)) return;
     last = p;
-    process.stderr.write(`\rsweep: ${done}/${total} (${p}%) ${((performance.now() - t0) / 1000).toFixed(0)} s   `);
+    process.stderr.write(`\r${label}: ${done}/${total} (${p}%) ${((performance.now() - t0) / 1000).toFixed(0)} s   `);
     if (done === total) process.stderr.write('\n');
-  });
+  };
+  let results = await runBoardJobs(jobs, workers, progress('sweep'));
+  let rows = sweepRows(results, meta, dates);
+  // the review's rule: a cell whose interval holds a band's edge is played again with more runs, and its point
+  // estimate then decides (new dice: other nonces on the pairing's dates)
+  const again = o.replay > 0 ? borderlineCells(rows) : [];
+  const replayed = again.map((c) => `${c.pair} ${c.difficulty}`);
+  if (again.length > 0) {
+    const extra: BoardJob[] = [];
+    for (const c of again) {
+      const ds = dates.get(c.pair) ?? [];
+      const tier = SWEEP_CELLS.find((x) => x.difficulty === c.difficulty)?.pilotTier ?? 8;
+      for (let i = 0; i < o.replay; i += 1) {
+        const id = jobs.length + extra.length;
+        extra.push({ id, date: ds[i % ds.length] as string, difficulty: c.difficulty, nonce: nonceFor(i, 400), pilot: { kind: 'bot', tier } });
+        meta.set(id, c);
+      }
+    }
+    last = -1;
+    const more = await runBoardJobs(extra, workers, progress('replay'));
+    const gone = new Set(again.map((c) => `${c.pair}|${c.difficulty}`));
+    results = [...results.filter((r) => !gone.has(`${meta.get(r.id)?.pair}|${meta.get(r.id)?.difficulty}`)), ...more];
+    rows = sweepRows(results, meta, dates);
+  }
   const seconds = (performance.now() - t0) / 1000;
-  const rows = sweepRows(results, meta, dates);
-  const md = sweepMarkdown(rows, o, { seconds, workers, contentHash: gameContent.hash });
+  const md = sweepMarkdown(rows, o, { seconds, workers, contentHash: gameContent.hash, replayed });
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(`${out}.md`, `${md}\n`);
   writeFileSync(`${out}.json`, JSON.stringify({ options: o, contentHash: gameContent.hash, seconds, workers, rows }, null, 2));

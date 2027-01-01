@@ -7,6 +7,7 @@ import { botFortCard, botProfile, createBot } from '@/ai';
 import { content } from '@/content';
 import { createSim, SIM_VERSION } from '@/sim';
 import type { DailyDifficulty } from '@/content';
+import { boardVersionId } from '@/meta/board';
 import { BoardCheck, boardRunSetup, type BoardEngine, type BoardRunSetup, type TickedCommand } from './boardRun';
 
 export const engine: BoardEngine = {
@@ -20,7 +21,7 @@ export const engine: BoardEngine = {
 
 /** One game version as the board server uses it. */
 export interface VersionEngine {
-  /** What a run names its game by: `<contentHash>.<SIM_VERSION>` (content numbers and sim rules together). */
+  /** What a run names its game by: `<contentHash>.<SIM_VERSION>.b<BOARD_RULES_VERSION>` (content numbers, sim rules, board rules). */
   readonly id: string;
   readonly contentHash: string;
   readonly simVersion: string;
@@ -29,7 +30,7 @@ export interface VersionEngine {
 }
 
 export const version: VersionEngine = {
-  id: `${content.hash}.${SIM_VERSION}`,
+  id: boardVersionId(content.hash, SIM_VERSION),
   contentHash: content.hash,
   simVersion: SIM_VERSION,
   setup: (d, f, n) => boardRunSetup(engine, d, f, n),

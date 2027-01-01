@@ -267,13 +267,19 @@ This is a reversible recommendation inside the design, not an owner question.
 - **The date** gives the opponent General, the modifier and the window, exactly as today (`dailyDrawOn`).
 - **Today's army** (owner question 3): the player leads another Daily General's personal War Plan, drawn from the day
   seed after today's draws (so every date keeps its modifier, General and seed), never the opponent's own. Eight
-  Generals give 56 pairings. Both plans play at L7. A6.8's Legendary rule reads Today's army, so the opponent is
+  Generals give 56 pairings. Both plans play at L7, and both sides always play Home, Field and Fort (DESIGN A2.9.1,
+  A9.1, A16.14.6; the BOARD-L0 review's first ruling, built in BOARD-SLOTS): Home and Field from the General's plan
+  (the age's starter where it has none or the card is unreleased), the Fort from the AI's Fort card for that General,
+  the opponent at its tier and Today's army at tier VIII on every difficulty. The save's slot locks never apply. A6.8's Legendary rule reads Today's army, so the opponent is
   identical for everyone; the new-player mistake bonus never applies. The Daily card shows the army before Play
   ("You lead Captain Kettle's army"), and each card in it opens its detail and live Info preview (item 25), so a
   player meets cards they do not own yet.
 - **The L0 sweep** plays every pairing at the three tiers with the autopilot leading Today's army. Content data then
   leaves out pairings where Recruit is hopeless (a tier V autopilot wins under 50% against tier II) or Warlord is
-  trivial (a tier VIII autopilot wins over 90% against tier VIII). Starting bands, set in L0.
+  trivial or hopeless (a tier VIII autopilot wins over 90% or under 10% against tier VIII). Keep at least 40 of 56
+  pairings (52 of 72 with nine Generals) and at least 4 armies per opponent; a cell whose interval holds a band's edge
+  is replayed with 400 runs and its point estimate decides (`tools/boardSweep.ts`). A list of left-out pairings, if
+  ever needed, changes only at a month's start and raises `BOARD_RULES_VERSION`.
 - **Practice runs** use Today's army too, so the Daily has one rule. They keep the day's seed, so the copy line still
   compares like with like.
 - **A seed per run.** At the start the server sends a 32-bit nonce, and the run's seed is
@@ -309,7 +315,11 @@ place, the call sign, the points and the result in words ("Won 9:00 · Base 40%"
   trophies, ratings and ranks. The bottom of a board is never shown to others (A15.22): the top 100 is public, and
   Around you is shown only to you.
 - **Where it lives:** a sub-screen of the Progress tab, like the Trophy Road (ui-plan 2.1: every long-term standing
-  lives there), unlocked with the Daily at 6 wins. Jumps from the Daily card and from the Result return to their
+  lives there), unlocked with the Daily at 6 wins. Today's army and counted runs open later, once the player's Field
+  and Fort slots are open (400 trophies or War Path Bronze 4; BOARD-L0 review ruling): a leaderboard run plays both
+  slots, and forts are not met before they are taught (bug hunt 2026-10-01 #16). Until then the Daily plays as it
+  does without the leaderboard, the boards can be read, and the Daily card says "Leaderboard runs open once your Field
+  and Fort slots do." Jumps from the Daily card and from the Result return to their
   origin. No Home widget.
 
 ### 4.5 Seasons

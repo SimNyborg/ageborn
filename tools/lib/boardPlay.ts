@@ -3,7 +3,7 @@
  * (`tools/boardSweep.ts`) and the Daily row (`tools/boardDaily.ts`).
  *
  * A run is built exactly as the board builds it (`meta/board.ts boardRunSetup`: the date's opponent General, modifier
- * and Today's army, L7 on both sides, the opponent's own Fort cards, the seed from the nonce) and stepped by the game's
+ * and Today's army, L7 on both sides, Home, Field and Fort filled on both sides, the seed from the nonce) and stepped by the game's
  * own per-tick loop (`core/matchLoop`, as `BattleSession` and the server's verifier run it). The opponent on side 1
  * is created as the game creates it. Side 0, the player, is a pilot: the AI at a tier leading Today's army (the
  * design's "autopilot") or one of item 58's scripted players (`tools/proxies.ts`).

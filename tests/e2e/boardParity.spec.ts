@@ -76,6 +76,8 @@ let node: L0Api;
 let nodeRuns: RecordedRun[] = [];
 
 test.describe('leaderboard verifier parity (L0 criterion 1)', () => {
+  // an engine mismatch that comes and goes must fail the run, not pass on CI's one retry
+  test.describe.configure({ retries: 0 });
   test.beforeAll(async () => {
     test.setTimeout(600_000);
     code = await bundle();

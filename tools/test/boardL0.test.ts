@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { boardDay } from '../../src/meta/board';
-import { dailyCells, dailyJobs, dailyPass, meanDelta } from '../boardDaily';
+import { dailyGate, dailyJobs, meanDelta, seasonOf, type DailyOptions } from '../boardDaily';
 import { allPairings, nonceFor, pairingDates, playBoardJob, type BoardJob, type BoardJobResult } from '../lib/boardPlay';
-import { SWEEP_BANDS, SWEEP_CELLS, sweepJobs, sweepRows } from '../boardSweep';
+import { armiesPerOpponent, borderlineCells, keepFloor, SWEEP_CELLS, sweepJobs, sweepRows } from '../boardSweep';
 
 const result = (id: number, r: BoardJobResult['r'], points = 0): BoardJobResult => ({ id, army: 'a', opponent: 'b', r, reason: r === null ? null : 'baseDestroyed', tick: 1, points, base: 0, foe: 0 });
 
@@ -52,7 +52,7 @@ describe('board L0 tools: a run', () => {
 
 describe('board L0 tools: the sweep', () => {
   it('builds seeds × cells jobs per pairing on the pairing\'s own dates', () => {
-    const { jobs, meta, dates } = sweepJobs({ seeds: 3, from: '2027-01-01', days: 730, pairs: ['pip>kettle'] });
+    const { jobs, meta, dates } = sweepJobs({ seeds: 3, from: '2027-01-01', days: 730, pairs: ['pip>kettle'], replay: 0 });
     expect(jobs).toHaveLength(3 * SWEEP_CELLS.length);
     const own = dates.get('pip>kettle') ?? [];
     expect(jobs.every((j) => own.includes(j.date))).toBe(true);
@@ -85,42 +85,66 @@ describe('board L0 tools: the sweep', () => {
     expect(yx?.recruitOk).toBe(false);
     expect(yx?.warlordOk).toBe(false);
     expect(yx?.inside).toBe(false);
-    expect(SWEEP_BANDS.mustPass).toBe(40);
+    expect(borderlineCells(rows).map((c) => `${c.pair} ${c.difficulty}`)).toContain('x>y recruit');
+    expect(armiesPerOpponent(rows)).toEqual({ y: 1, x: 0 });
+  });
+
+  it('Warlord is also out under 10%, and the floor scales with the pairings (40 of 56, 52 of 72)', () => {
+    const meta = new Map<number, { pair: string; difficulty: 'recruit' | 'veteran' | 'warlord' }>();
+    const rs: BoardJobResult[] = [];
+    for (let i = 0; i < 20; i += 1) {
+      meta.set(rs.length, { pair: 'a>b', difficulty: 'recruit' });
+      rs.push(result(rs.length, 'w'));
+      meta.set(rs.length, { pair: 'a>b', difficulty: 'warlord' });
+      rs.push(result(rs.length, i === 0 ? 'w' : 'l'));
+    }
+    const [row] = sweepRows(rs, meta, new Map());
+    expect(row?.cells.warlord.win.value).toBe(5);
+    expect(row?.warlordOk).toBe(false);
+    expect([keepFloor(56), keepFloor(72)]).toEqual([40, 52]);
   });
 });
 
-describe('board L0 tools: the Daily row', () => {
-  it('pairs both scripts on the same date, difficulty and nonce', () => {
-    const jobs = dailyJobs({ seeds: 5, from: '2027-01-01', days: 365, a: 'steady_ctrbank', b: 'steady' });
-    expect(jobs).toHaveLength(5 * 3 * 2);
-    for (let i = 0; i < jobs.length; i += 2) {
-      const [a, b] = [jobs[i], jobs[i + 1]] as [BoardJob, BoardJob];
-      expect([a.date, a.nonce, a.difficulty]).toEqual([b.date, b.nonce, b.difficulty]);
-      expect([a.pilot, b.pilot]).toEqual([{ kind: 'proxy', proxy: 'steady_ctrbank' }, { kind: 'proxy', proxy: 'steady' }]);
+const OPTS: DailyOptions = { seeds: 5, from: '2031-01-01', days: 800, a: 'steady_ctrbank', b: 'steady', floor: 'cheap_spam', season: { best: 10, days: 30 } };
+
+describe('board L0 tools: the skill gate', () => {
+  it('plays every script on every date and difficulty, each script with its own dice', () => {
+    const jobs = dailyJobs(OPTS);
+    expect(jobs).toHaveLength(5 * 3 * 3);
+    for (let i = 0; i < jobs.length; i += 3) {
+      const [a, b, f] = [jobs[i], jobs[i + 1], jobs[i + 2]] as [BoardJob, BoardJob, BoardJob];
+      expect([a.date, a.difficulty]).toEqual([b.date, b.difficulty]);
+      expect([f.date, f.difficulty]).toEqual([b.date, b.difficulty]);
+      expect(new Set([a.nonce, b.nonce, f.nonce]).size).toBe(3);
+      expect([a.pilot, b.pilot, f.pilot]).toEqual([{ kind: 'proxy', proxy: 'steady_ctrbank' }, { kind: 'proxy', proxy: 'steady' }, { kind: 'proxy', proxy: 'cheap_spam' }]);
     }
     expect(new Set(jobs.map((j) => j.date)).size).toBe(5);
+    expect(new Set(dailyJobs({ ...OPTS, seeds: 800 }).map((j) => j.date)).size).toBe(800);
   });
 
-  it('the pass rule: at least 150 and an interval above 0', () => {
-    expect(dailyPass({ value: 150, lo: 1, hi: 300, n: 10 })).toBe(true);
-    expect(dailyPass({ value: 149.9, lo: 100, hi: 200, n: 10 })).toBe(false);
-    expect(dailyPass({ value: 160, lo: -1, hi: 320, n: 10 })).toBe(false);
+  it('a season total is the best 10 day values, a day its best run', () => {
+    const day = (p: number) => ({ points: { s: { recruit: p, veteran: p + 1, warlord: 0 } } });
+    const days = Array.from({ length: 30 }, (_, i) => day(i));
+    // the best 10 days: values 29+1 ... 20+1
+    expect(seasonOf(days, 's', 10)).toBe(Array.from({ length: 10 }, (_, i) => 30 - i).reduce((a, b) => a + b, 0));
     const e = meanDelta([100, 200, 300]);
-    expect(e.value).toBe(200);
-    expect(e.lo).toBeLessThan(200);
-    expect(e.hi).toBeGreaterThan(200);
+    expect([e.value, e.lo < 200, e.hi > 200]).toEqual([200, true, true]);
   });
 
-  it('folds paired results per difficulty and pooled', () => {
-    const jobs = dailyJobs({ seeds: 2, from: '2027-01-01', days: 365, a: 'steady_ctrbank', b: 'steady' });
-    // a scores 300 more on every seed
-    const rs = jobs.map((j, i) => result(j.id, i % 2 === 0 ? 'w' : 'l', i % 2 === 0 ? 320 : 20));
-    const cells = dailyCells(rs, jobs);
-    expect(cells.map((c) => c.difficulty)).toEqual(['recruit', 'veteran', 'warlord', 'all']);
-    const all = cells.at(-1);
-    expect(all?.delta.value).toBe(300);
-    expect(all?.better).toBe(6);
-    expect(all?.winA.value).toBe(100);
-    expect(all?.winB.value).toBe(0);
+  it('judges the gate: a always above b and the floor passes every row; a tie on every board fails', () => {
+    const jobs = dailyJobs({ ...OPTS, seeds: 40 });
+    const pts = { steady_ctrbank: 300, steady: 100, cheap_spam: 10 } as Record<string, number>;
+    const rs = jobs.map((j) => result(j.id, 'w', pts[(j.pilot as { proxy: string }).proxy]));
+    const g = dailyGate(rs, jobs, { ...OPTS, seeds: 40 });
+    expect(g.day.value).toBe(100);
+    expect(g.season.value).toBe(100);
+    expect(g.floor?.value).toBe(100);
+    expect(g.gap.all.value).toBe(200);
+    expect(g.pass.all).toBe(true);
+    const tie = dailyGate(jobs.map((j) => result(j.id, 'w', 100)), jobs, { ...OPTS, seeds: 40 });
+    expect(tie.day.value).toBe(50);
+    expect(tie.season.value).toBe(50);
+    expect(tie.pass.day).toBe(false);
+    expect(tie.pass.season).toBe(false);
   });
 });
