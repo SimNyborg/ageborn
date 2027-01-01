@@ -123,3 +123,6 @@ the same medians without intervals.
 1. Take the `fullWar` step into the default overlay (my recommendation, §4)?
 2. Gate 6 with the step is at the line (p95 807-870 ms). Accept it, or hold switch-on for
    `docs/requests/paths-pace-think-time.md`?
+
+
+READY FOR REVIEW 48d90b97
