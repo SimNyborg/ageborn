@@ -65,3 +65,5 @@ widens from 149 to 247 px on phones and stays inside its half, clear of the VS s
 - Note for the switch-on: with the gap on its own line the found player's VS card gains one text line on phones when
   lifted; `tests/e2e/simple-vs.spec.ts` counts lines with the switch off only.
 - The pooled ladder numbers (DEPTH-B-RECHECK) stay for push 2, after that package has merged.
+
+READY FOR REVIEW 1b9dcb96
