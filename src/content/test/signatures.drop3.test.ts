@@ -343,7 +343,7 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
   // Re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66).
-  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: '401860da' };
+  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: 'a6c6e5b2' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(content.hash).toBe(PINS[0]);

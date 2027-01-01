@@ -8385,6 +8385,13 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **A drag holds the grabbed spot under the finger** while the view zooms (review 1, finding 2): the centre is solved from the pointer's place, so it neither slips nor drifts. Everything that is not a drag still zooms about the screen's middle. The price is that the view moves up to 1.9 times as fast as a finger near the far edge of the screen.
 - **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
 
+## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
+
+- **The Grenadier goes from 253 to 262 HP** in drop 2 (`drop2.ts`). At 253 a Cuirassier one card level up killed an L7 Grenadier inside Smoke Screen with its charge and one plain hit (339.7 against 328.9), so the `w1.gunpowder` mono Anti-heavy row with the Heavy side one level up read 13.8-18%. At 262: 70.4% and 70.0% on two fresh 500-seed blocks (equal level 72.9% and 73.4%, mono Heavy vs tier VII 4.0%); his self probe −1.1 [−2.2, 0.1]; every G2 row of his named counters and of the cards that name him still passes. The margin on the level-up row is thin; 270 adds nothing (merge15 review), so 262 stands.
+- **Bot levels:** `wp.industrial.l02` 5 → 6 and `wp.industrial.l09` 5 → 7 (Ledger's plan; drop 2 made both 17-30 points easier for a new player). After the Grenadier: +1.8 / +3.5 and −1.4 / +0.3 (stand-in / starter). L9 takes two steps because only 7 brings both decks within ±10 (PLAN 10.9's rule; at 6 the starter deck stays +15.0).
+- **Teaching nodes:** the Firing Line on `wp.gunpowder.l02` (it forms in 81-89% of that level's matches, the Square in none) and the Square on `wp.gunpowder.l08` (in about a third). Tips `warPath.teach.firingLine` and `warPath.teach.square`.
+- **Not changed:** the bots' same-group card choice that keeps the Steam Driller, the Steam Tractor and the Sapper out of their trays. It is reported with a proposal (`docs/reports/cloud-drop2-4b.md`, DROP2-NUMBERS step 4) for its own package.
+
 ## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
 
 - Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder
@@ -8425,3 +8432,71 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **One prompt at a time.** Free-order beats also wait out an adaptive hint that is still on screen (at most 4 s).
 - **The tutorial bubble** avoids the card prices unless a card is the target, and shrinks to its widest drawn line.
 - **The turret hint** says "Try ranged troops" and points at the first ranged card in this age's tray. It stays quiet without one. The narrator line was rendered again with the Kokoro recipe.
+
+## MOTION-NITS (2027-01-01)
+- fallFromStep for the three d3.rock troops was already shipped by motion-b45 push B; not re-rendered.
+- Combat Medic helmet: a sideways offset plus a larger tip, because the tip alone did not separate the helmet from the head at game scale.
+- The Bulldozer-by-infantry scenario uses ranged infantry; melee troops covered the hull for the whole death.
+
+## MATCH-STORY-CARD, 2027-01-01: the war ledger on the Result (item 58 change 6, part b; behind MATCH_STORY_RELEASED)
+
+- **Where it stands.** The Result has two columns since item 61, so a 760 x 170 card cannot sit on the stats step at
+  844 x 390. The card takes the recap's stats rows' place (rows replaced, no step added, A15.13) at about 350 x 150, and
+  a tap opens the whole ledger at most of the screen's width (the design's "a tap opens the full-width graph"). On
+  phones (height up to 480 px) the MVP tile steps aside so the chart gets the width; on tall screens it stays beside
+  the card, narrowed to 170 px.
+- **The shared Sheet, widened.** The ledger opens in `components/Modal.tsx Sheet` (back, Escape, swipe, focus trap and
+  exit motion for free); its own CSS widens the panel to 90% on phones and 800 px on desktops, scoped to
+  `[data-testid='story-ledger']`, so no other sheet changes.
+- **The onboarding Result shows no ledger.** `src/app/ui/ResultScreen.tsx` (onboarding, training, `?quick=`) is left as it
+  is: a new player's first Results keep to what they earned (progressive disclosure). Every match from Home gets it.
+- **Reading the lines.** One zero line, you ahead above it; each line scaled to its own peak (floors of 200 gold and
+  20% HP so an even match does not look like a landslide). The army lead is a two-tone area in the HUD's team colours,
+  the base lead a dashed light line, so they differ by shape as well as colour. Overdrive gets no marker (the design
+  names evolves, Last Stand and Siege); the crumble is a hatched band from where it began, plus a fact line in the
+  ledger ("Their base crumbled from 6:02: 23% of the damage it took."). No cause or blame line anywhere (ruling (b)).
+- **Part a read-side addition.** `MatchStory.frameMs` (when each sample was taken) gives the chart an exact time axis.
+- **Words.** "Bounty" for the trade-gold number (the game's own term for kill gold) and "Even" for a tied age race
+  ("Level" is a card's strength step in the glossary). "War ledger" is the sheet's title, with the scroll icon on the
+  card as its sign.
+
+## MATCH-STORY-CARD round 2, 2027-01-01: the review's FIX (say less, ours, agree, comeback)
+
+- **The card says less.** Headline, one inked line over the lane, your age bands, the pennants, the coin and one short
+  line (the age race, "Evolved 8 s ahead"). The base line, the moment, the army time and the bounty are in the sheet.
+- **A page of the ledger.** Parchment with an ink rim; the lane strip is the zero line between the two bases (the
+  minimap's caps with each side's last age); your ink above the lane, theirs below, in the team colours darkened
+  toward ink, with a soft bleed; pale bands per age instead of grid rules and minutes. No legend on the card.
+- **Variant A over B.** B set the headline as a tag beside the coin; at card size it covered the line and the lane
+  and left the page's top empty. A keeps the headline in the reading position (top left) and the chart uncovered.
+- **The line and the words agree.** Part a adds `armyShown` (0 while neither army leads by the lead rule's ratio and
+  minimum gold) and `armyAheadMs` (the time each side's army led by that rule, no hold time): the ledger states the
+  time the drawn line spends on your side. `armyLeadMs` (with the 5 s hold) stays for SK14 and the turning point.
+  A zero time never prints: "Their army led for ... Yours never did." or "Neither army ever led by much."
+- **The comeback.** The turning point is the winner's base turn when the winner was behind by at least a decisive
+  lead (`decisiveBaseLeadBp`, 15%) and its base lead turned positive for good in the last third; else the last army
+  change as before. A 5% floor marked 32% of tier VII mirrors as comebacks; 15% marks 21% and keeps small swings out.
+  SK14 part 1 before and after: mirrors 96.0% to 97.0%, the decisive pair 99.5% to 99.5% (a comeback's leader is the
+  winner by definition, so part of the rise is by construction).
+- **Live nit (finding 10), its own commit.** The wallet chip plays inside the Rewards panel (the collect root), in the
+  heading row's empty end, scaled 0.7 (0.62 on tall screens) so it clears the first row.
+
+## MATCH-STORY-CARD round 3, 2027-01-01: the headline rules
+
+- Draws name the army that led for more than half of the match ("Your army led; both bases fell" / "...; it ended
+  even", by the outcome's reason, part a's `endReason`). "Together" is dropped so the line fits at 667x375.
+- "You led for good from {time}" when the leader had held the army lead for more than a quarter of the match before
+  its last change; "Your army led all match" for a lead taken in the first 30 s and never lost.
+- A comeback is dated at the last sample of its deepest deficit before the turn (`atMs`), with the turn as `levelMs`
+  ("Your base drew level at ..." in the sheet).
+- The property "the headline never favours the smaller ink, the comeback aside" holds on 16 seeds and breaks in 29 of
+  200 (late army changes by the winner); reported, no fifth rule until the orchestrator rules.
+- The live wallet chip rides the Rewards panel's top edge (the collect layer there draws past the panel): 8 px of air.
+
+## MATCH-STORY-CARD round 4, 2027-01-01: the fifth headline rule and the whole wallet chip
+
+- "You turned the war at {time}" when the last leader's ink is the smaller and no comeback applies; it comes before
+  "led all match" and "led for good". The property holds in 200 of 200 matches from both seats.
+- The live wallet chip plays in the Result's right column (the Rewards panel scrolls and clipped it) and rides the
+  panel's top edge whole, 11 px above the first reward row; chosen over the heading row, where it would have had to
+  shrink below a readable size at 667x375.

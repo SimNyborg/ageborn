@@ -118,7 +118,9 @@ const gunpowderPatches: Record<CardId, UnitPatch> = {
   fusilier: { formation: 'line', descKey: text('fusilier'), signature: sig('fusilier', 'firingLine', ['coehorn_crew', 'bronze_cannon', 'hussar']) },
   // Momentum: run-up 120, +25% pace, ×2, knockback 30 (today's)
   cuirassier: { abilities: [momentum(30)], formation: 'charger', descKey: text('cuirassier'), signature: sig('cuirassier', 'momentum', ['grenadier', 'dragoon', 'hussar']) },
-  grenadier: { signature: sig('grenadier', 'lob', ['corsair', 'highlander', 'voltigeurs']) },
+  // HP 262 (today's 253; DROP2-NUMBERS): inside Smoke Screen a Cuirassier one card level up dealt 339.7 with its
+  // charge and one plain hit against 328.9 HP at L7, so the mono Anti-heavy lane row fell to 13.8%; 262 is 340.6 at L7
+  grenadier: { hp: 262, signature: sig('grenadier', 'lob', ['corsair', 'highlander', 'voltigeurs']) },
   field_surgeon: { signature: sig('field_surgeon', 'heal', ['hussar', 'coehorn_crew']) },
   // Siege range: range 600 (item51 7.4), minimum 150, one ball every 5 s (the design's 5-6 s, as drop 1's Scorpion
   // and Mangonel), today's damage and splash 50 (the design's 50-60), a quarter of its damage to bases (110 / 4,
@@ -269,5 +271,17 @@ export const drop2: SignatureOverlay = {
     },
     burn: { healBp: 5000 },
     spotting: { extraLu: 100, marks: ['mark'] },
+  },
+  meta: {
+    // DROP2-NUMBERS (docs/reports/cloud-drop2-4b.md, PLAN 10.9): Ledger's two Industrial levels ended 17-30 points
+    // easier for a new player on drop 2; these bot levels put both decks within 10 of drop 1. The teaching nodes go
+    // where the level shows the rule: the Firing Line forms in 81-89% of Gunpowder L2's matches (the Square in none),
+    // the Square in about a third of Gunpowder L8's (the seed scan, DROP2-PLAY-REVIEW S2-2).
+    warPathLevels: {
+      'wp.gunpowder.l02': { teaches: 'firingLine' },
+      'wp.gunpowder.l08': { teaches: 'square' },
+      'wp.industrial.l02': { botLevel: 6 },
+      'wp.industrial.l09': { botLevel: 7 },
+    },
   },
 };

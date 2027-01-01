@@ -52,7 +52,9 @@ const ROWS: readonly Row[] = [
   {
     drop: 2,
     k: { name: 'w1.gunpowder ledger V vs tempest VII', format: 'w1.gunpowder', seed: 301, generals: ['ledger', 'tempest'], tiers: [5, 7], level: 7, plans: 'general' },
-    at: { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 },
+    // DROP2-NUMBERS (2027-01-01; drop 2 content a6c6e5b2: the Grenadier's HP 262, the matrices regenerated): the
+    // window ends the other way. Was { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 }
+    at: { ticks: 7200, winner: 1, commands: 165, commandHash: 583586548, finalHash: 2927205244 },
   },
   {
     drop: 2,
@@ -74,7 +76,8 @@ const ROWS: readonly Row[] = [
     k: { name: 'standard echo IX vs warden VII', format: 'standard', seed: 303, generals: ['echo', 'warden'], tiers: [9, 7], level: 7, plans: 'general' },
     // re-recorded at F2 round 3 (as above, and the Grand Marshal's War Cry every 7 s); was 13780 ticks, 328 commands
     // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 }
-    at: { ticks: 13840, winner: 0, commands: 330, commandHash: 2215075046, finalHash: 3503703529 },
+    // DROP2-NUMBERS (as above); same winner. Was { ticks: 13840, winner: 0, commands: 330, commandHash: 2215075046, finalHash: 3503703529 }
+    at: { ticks: 13217, winner: 0, commands: 314, commandHash: 1187842221, finalHash: 965628850 },
   },
 ];
 

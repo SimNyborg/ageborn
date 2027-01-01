@@ -1,0 +1,152 @@
+{
+  "tool": "balance",
+  "title": "Ageborn balance matrix (DESIGN A2.14), signatures drop 2",
+  "createdAt": "2027-01-01T21:19:22.893Z",
+  "durationMs": 189969,
+  "params": {
+    "mode": "full",
+    "deck": 5,
+    "pairsPerCard": 1000,
+    "matchesPerCard": 2000,
+    "mirrorMatchesPerFormat": 0,
+    "cards": [
+      "grenadier"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 3,
+    "ciBound": 3,
+    "contentHash": "a6c6e5b2",
+    "todaySelf": true,
+    "cardFormat": "w1.gunpowder",
+    "signatures": 2
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 2000",
+      "verdict": "pass"
+    },
+    {
+      "id": "card.grenadier",
+      "metric": "Win-rate delta, grenadier (gunpowder rare unit)",
+      "target": "95% CI within ±3 points",
+      "value": "-1.1 pts [-2.2, 0.1]",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.damagePerGold",
+      "metric": "Damage per gold per card",
+      "target": "reported, not gated",
+      "value": "7 cards, see table",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "mirrors": [],
+    "cards": [
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "kind": "unit",
+        "rarity": "rare",
+        "inBaseline": false,
+        "replaces": "grenadier",
+        "matches": 2000,
+        "winRatePct": 48.95,
+        "delta": {
+          "value": -1.050000000000001,
+          "lo": -2.1573652839711164,
+          "hi": 0.05736528397111429,
+          "n": 1000
+        },
+        "verdict": "pass",
+        "spotted": {
+          "drop": 0
+        }
+      }
+    ],
+    "baseKill": [],
+    "powerCoverage": [],
+    "powerBudgets": [],
+    "damagePerGold": [
+      {
+        "card": "swivel_gun",
+        "age": "gunpowder",
+        "damage": 4089173.95,
+        "gold": 319800,
+        "perGold": 12.786660256410258
+      },
+      {
+        "card": "cuirassier",
+        "age": "gunpowder",
+        "damage": 20997102.72,
+        "gold": 2344050,
+        "perGold": 8.957617252191719
+      },
+      {
+        "card": "corsair",
+        "age": "gunpowder",
+        "damage": 29390931.8,
+        "gold": 3719100,
+        "perGold": 7.9027000618429195
+      },
+      {
+        "card": "fusilier",
+        "age": "gunpowder",
+        "damage": 10205833.36,
+        "gold": 1464525,
+        "perGold": 6.968698629248391
+      },
+      {
+        "card": "grenadier",
+        "age": "gunpowder",
+        "damage": 5814441.58,
+        "gold": 969900,
+        "perGold": 5.994887699762862
+      },
+      {
+        "card": "grenadier_today",
+        "age": "gunpowder",
+        "damage": 5776096.27,
+        "gold": 981100,
+        "perGold": 5.887367516053409
+      },
+      {
+        "card": "field_surgeon",
+        "age": "gunpowder",
+        "damage": 2475375.58,
+        "gold": 905080,
+        "perGold": 2.7349798691828346
+      }
+    ],
+    "powerUse": [
+      {
+        "power": "smoke_screen",
+        "casts": 3611,
+        "unitsHitPerCast": 0,
+        "killMean": 0,
+        "valuePerGold": 0,
+        "zeroKillPct": 100
+      },
+      {
+        "power": "volley_fire",
+        "casts": 7458,
+        "unitsHitPerCast": 2.43148297130598,
+        "killMean": 97.62402788951462,
+        "valuePerGold": 1.015289890050995,
+        "zeroKillPct": 24.21560740144811
+      }
+    ],
+    "matches": 2000,
+    "avgMatchMs": 280.60994821250006
+  }
+}
