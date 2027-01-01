@@ -140,7 +140,11 @@ close-ups), m2.scroll at 844x390 before and after, the Economy beat's three step
 ## Checks (last push)
 
 - `npm run typecheck`, `npm run lint`, `npm run build`: pass.
-- vitest: `src/tutorial`, `src/app/test`, `src/audio`, `src/capsule`, `src/ui/components` pass; the whole suite: see below.
+- vitest: `src/tutorial`, `src/app/test`, `src/audio`, `src/capsule`, `src/ui/components` pass; the whole suite: 634 files, 12,130 passed, 3 skipped.
 - e2e, Chromium, against a preview of this branch: `flows`, `capsule-card-back`, `simple-capsules`, `onboarding`,
   `simple-hud`, `tutorial-hand` (34 passed), `overlap` (57 passed), `tutorial-hand` again after the drag-path fix (12 of
   12 with `--repeat-each=3`). `src/app/test/narration.test.ts` passes with the new line.
+- Probes 1, 3 and 5 again on the final build, 844x390 and 1280x720: PASS.
+
+Items 1-3 and 5-8 are ready for review. Item 4a follows in a later push once SHORT-PHONES has merged (I watch the
+feedback file for it).
