@@ -134,4 +134,28 @@ Pictures (old ones that showed plates under your own troops are deleted): `p3r3-
 `p3r3-crowd-667.jpg`, `p3r3-crowd-1280.jpg` (28 troops, three ranked lines a side, only orange plates) and
 `p3r3-enemy-plates-dpr2.jpg` (the III plate left of a burning troop's state icon and bar).
 
-READY FOR REVIEW 07cfd3f
+
+## Round 4 (follow-ups after the round 3 PASS)
+
+Merged origin/main-ipy06f first (battle-frame is in; only `docs/decisions.md` conflicted, both sides kept).
+
+1. **Tray pips with the new battle frame** (round 1 finding 4): with `data-frame="2"` on the cards' tightest size
+   (cards container up to 400 px, the 667 x 375 tray) the row goes under the price pill at the card's left edge, on the
+   hair line above the eyes, not beside the icon across them. 568 x 320 keeps its row at the card's foot and 844 x 390
+   its column under the icon. `councilPips.spec` gained the `frame=2` cases at 568 x 320, 667 x 375 and 844 x 390, with
+   and without the tightest tray: 20/20 pass (`p3r4-tray-frame2.jpg`).
+2. **battleView:** the two lines of `docs/requests/paths-art-battleview.md` are in (the wall courses in battle through
+   `councilMarks.base(...)` in `syncBases`, and `this.mySide` passed to the sync). Nothing else in the file changed;
+   on live content both are a null check. Walls in a real battle: `p3-base-dpr2.jpg` (retaken without the dev loop).
+3. **Nit 1:** the plate now sits 17 lu left of the HP bar (3 lu more than round 3), so it keeps 3 lu from a Heavy
+   leader's chevron tag.
+4. **Nit 2:** once per player (`ageborn.hud.enemyRankHint`, as `ageborn.hud.fortHint`), the first time an enemy line
+   with a rank is on the lane, one line under the top bar: "Enemy upgrade: this line is rank II" with the real rank
+   (`paths.hud.enemyRank`). It waits until no moment, research card, power or Fort hint or tutorial bubble is on screen
+   (checked twice a second, quiet for two checks), shows 4.5 s and fades; never in read-only or hint-free matches. It
+   mounts from the tray's first card (`CardPips`, my file) and draws into the HUD root through a portal, because the
+   tray clips its cards. Tests: the rank read from the enemy's research and scouted lines; shown once, with the real
+   rank, not with hints off (`src/ui/hud/test/cardPips.test.tsx`). Picture: `p3r4-enemy-rank-hint-844.jpg`. The hint is
+   live-bundled HUD code (`TurretPath.tsx`), about 1 KB, and renders nothing without paths.
+
+Checks: typecheck, lint, the whole vitest suite (12,304 passed) and `npm run build` pass; `councilPips.spec` 20/20.

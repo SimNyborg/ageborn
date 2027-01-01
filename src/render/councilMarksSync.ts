@@ -123,9 +123,9 @@ interface Line {
 /**
  * Where the plate sits: this far left of the HP bar's left end, and its middle this far under the bar's top (lu). The
  * gap clears the state icon (burn, stun, ...) that `signatureFeel.ts` puts on the bar's left end, 5 px out and about
- * 11 px wide, so the plate never covers it.
+ * 11 px wide, so the plate never covers it; 3 lu more keep it off a Heavy leader's chevron tag (review r3 nit 1).
  */
-const PLATE_GAP_LU = 14;
+const PLATE_GAP_LU = 17;
 const BAR_MID_LU = 2.6;
 
 /** A troop must lead the carrier by this much to take the plate over (no flicker between two that pass each other). */

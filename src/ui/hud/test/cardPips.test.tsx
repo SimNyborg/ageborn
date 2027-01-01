@@ -4,7 +4,7 @@
  */
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installDom, type FakeElement } from '../../screens/test/dom';
 import type { HudCtx } from '../context';
 import { CardPips } from '../TurretPath';
@@ -39,5 +39,53 @@ describe("a tray card's Council pips", () => {
     expect(pips(1, true)!.querySelectorAll('.is-on').length).toBe(1);
     expect(pips(0, true)).toBeNull();
     expect(pips(undefined, false)).toBeNull();
+  });
+});
+
+describe('the one-time enemy rank hint (review r3 nit 2)', () => {
+  it("reads the highest rank among the enemy lines seen on the lane", async () => {
+    const { content } = await import('@/content');
+    const { withUpgradePaths } = await import('@/content/upgradePaths');
+    const { foeLaneRank } = await import('../TurretPath');
+    const c = withUpgradePaths(content);
+    const owned = ['troops.infantry.weapons', 'troops.infantry.shield_wall', 'troops.ranged.weapons'];
+    expect(foeLaneRank(c, owned, [])).toBe(0);
+    expect(foeLaneRank(c, owned, ['pebbler'])).toBe(1);
+    expect(foeLaneRank(c, owned, ['pebbler', 'bonker'])).toBe(2);
+  });
+
+  it('shows once, on the first card, with the real rank, and not while hints are off', async () => {
+    const { content } = await import('@/content');
+    const { withUpgradePaths } = await import('@/content/upgradePaths');
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    const card = { card: 'bonker', councilRank: 0 };
+    const ctx = (hints: boolean) =>
+      ({
+        compact: false,
+        hints,
+        readOnly: false,
+        t: (k: string, p?: { rank?: string }) => `${k}:${p?.rank ?? ''}`,
+        config: { content: withUpgradePaths(content) },
+        m: { me: { cards: [card] }, foe: { research: { owned: ['troops.infantry.weapons', 'troops.infantry.shield_wall'] }, scouted: ['bonker'] } },
+      }) as unknown as HudCtx;
+    vi.useFakeTimers();
+    const show = (hints: boolean) => {
+      act(() => {
+        render(<CardPips c={ctx(hints)} card={card} cls="Infantry" />, container as unknown as Element);
+      });
+      // it waits for a quiet screen: two checks, half a second apart
+      act(() => {
+        vi.advanceTimersByTime(1100);
+      });
+      return container.querySelector('[data-testid="hud-enemy-rank-hint"]');
+    };
+    expect(show(false)).toBeNull();
+    expect(store.size).toBe(0);
+    expect(show(true)?.textContent).toBe('paths.hud.enemyRank:II');
+    render(null, container as unknown as Element);
+    expect(show(true)).toBeNull();
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+    vi.useRealTimers();
   });
 });

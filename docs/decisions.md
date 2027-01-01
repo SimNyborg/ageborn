@@ -8562,3 +8562,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+## PATHS-ART round 4 (2027-01-01): follow-ups
+
+- With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
+  courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
+  enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.

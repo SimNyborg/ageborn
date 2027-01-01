@@ -715,7 +715,7 @@ export class BattleView {
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
     this.trapViews = new TrapViews(o.art, this.layers.ground, this.config.content, () => this.settings.teamPreset, (p, side) => (side === 0 ? p : LANE_LU * MILLI_LU - p));
-    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset);
+    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset, this.mySide);
 
     this.applySettings(this.settings);
     this.resize(1280, 720);
@@ -4189,6 +4189,8 @@ export class BattleView {
         b.glow = glow;
         b.view.lastStandGlow(glow);
       }
+      // War Council III wall courses (queue item 12; inert on live content)
+      this.councilMarks.base(b.view, b.side, s.research, b.age, gameDt, s.baseHp > 0 && !b.collapse);
       if (b.flashLeftMs > 0) {
         b.flashLeftMs -= this.paused ? 0 : Math.max(gameDt, 16);
         const f = this.flashFilter();
