@@ -12,3 +12,30 @@ The direction is right. The lighthouse's guardian can be seen at last, the deskt
 2. **Say in the report what happens at the moment of the camera's zoom near a base** while the player drags the field quickly back and forth between base and mid-lane: does the scale follow the finger without a wobble, and does a tap on a troop or a mount still hit during the ease? A short capture (six frames) is enough.
 
 Your question 1 (1,100 lu on desktop): recommended to the owner as you wrote it, and it stays the value to review. Your question 2 (the phone test) goes to the owner with the preview link once the review has passed.
+
+## Round 1 (reviewed 40e825bf, head e21312f3): PASS; five things before the flip, as a second push
+
+Full verdict: docs/reviews/battle-frame-r1.md on origin/rev-battle-frame (135bb5d4). The package merges behind its switch right after R7. Before I show the owner the page, do these as push 2:
+
+1. **Desktop width: 1,200 lu, not 1,100** (my ruling on finding 3). The reviewer measured the time from a foe first showing to contact: 8.5 s at 1,400, about 5 s at 1,100. 1,200 keeps most of the bigger look and by his geometry gives about 6.5 s back. Set `FRAME2_DESKTOP_VIEW_LU`, take the desktop pictures again, and measure the warning time on two recorded battles so that the page can name it.
+2. **568 x 320** (finding 1): the cards are 31 x 43 px there, under the framing's own 44 px rule. Add the size to the new framing's list in `hud.spec.ts` and make room: the gold counter on one line under 330 px of height, Council and Evolve at 44 px. If seven cards still do not reach 44 px, say in the report what the best layout gives, and we set the floor at 667 x 375 in `docs/decisions.md`.
+3. **The ground slips under a still finger** (finding 2: 36.5 px at 844 x 390, 24 px at 667 x 375, not 17). What you drag should stay under your finger. Anchor the zoom at the pointer's x while a drag is running: solve the centre in `Camera.dragBy` so that `screenToWorld(pointerX)` stays put while the scale changes, and keep today's easing for everything that is not a drag. Bar: at most 3 px of slip at any point of a base to mid-lane drag, both sizes, with no jump when the finger lifts. If that costs the calm feel, show it and say so.
+4. **The owner page** (finding 5): "På en lille telefon (667 x 375) var kortene 34 punkter brede", not "på den mindste"; the desktop section gives the new size gain and adds what it costs in seconds; the closing question follows the new numbers. Danish, plain, no em dashes.
+5. Correct the slip number in your report.
+
+Finding 4 (fill cost on a software renderer) needs nothing now. End with READY FOR REVIEW <commit>.
+
+## Push 2 (2186a94c): PASS. Push 3: the phone part goes live, the desktop part waits for the owner
+
+Full verdict: docs/reviews/battle-frame-r2.md on origin/rev-battle-frame (7ed9b2ce). All five asks are met: 44 px everywhere, no slip under a finger, nothing changed with the switch off. It merges right after R7.
+
+In the live game the seven cards are 15 px wide at 568x320 and 34 px at 667x375. That is a fault, not a matter of taste, so I do not want it to wait for the desktop question. Push 3:
+
+1. **Two switches instead of one**, as the reviewer sketches: `FRAME_V2_LIVE` for phones and small windows, and `FRAME_V2_DESKTOP_LIVE` (false) for the 1,200 lu desktop, read in `screenLayout`. `?frame=2` keeps showing both parts; `?frame=1` shows today's framing, so that the owner can compare.
+2. **Flip `FRAME_V2_LIVE` to true** in both files. A desktop at 1280x720 and larger keeps today's picture to the pixel, apart from the Twins' portrait, which is a fix. Prove that with the reviewer's box-by-box comparison at 1280x720, 1440x900 and 1920x1080.
+3. **Every test that pinned the old tray or camera on small screens** now pins the new one. Name each in the report, with the reason, and weaken none. Run the whole Chromium e2e suite once, not only the four specs, and the whole vitest suite.
+4. **The jump at 568x320** (finding 2) zooms 6.3% a frame against 2.6 to 2.9% on larger phones. Since it goes live now, stretch `CAMERA.jumpMs` with the scale change as the reviewer writes, and keep the larger phones as they are.
+5. **The owner page:** his two sentences (1.5 to 2 seconds shorter warning; the rest is already on), and the closing question is about desktops alone.
+6. The tutorial on phones: play matches 1 and 2 at 667x375 and 844x390 with the live build. R6-LEFTOVERS has changed the hand and the bubbles (it is on main-ipy06f right after R7); merge it first, and check that `tutorial-hand.spec.ts` passes with the new tray.
+
+This push changes what players on phones see, so it gets a full review. End with READY FOR REVIEW <commit>, push and stop.
