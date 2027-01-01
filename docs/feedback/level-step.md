@@ -21,3 +21,13 @@ DEPTH-B-RECHECK push 2 passed. Paste the block under "The block for LEVEL-STEP" 
 The review is docs/reviews/level-step-r1.md on origin/rev-depth-b. DEPTH-B-RECHECK has passed (2e push, 3a2fcd08) and merges right after R7; its pooled ladder table and final anchors then become your push 2 (`src/content/levelStep.ts`, data only). Stop until this file says it has merged.
 
 **The owner preview** (your proposal, not built): yes in principle. The preview site exists so that the owner can try things, and a build constant keeps the sim pure. But it would switch the whole of phase B on for everyone who opens the preview, next to features that have their own URL flag, so it waits until the phase B switch-on is prepared. File it as `docs/requests/depth-b-owner-preview.md` with your sketch; build nothing now.
+
+## Round 1 (reviewed 0e92a5f0): FIX, one layout fault; everything else holds
+
+Full verdict: docs/reviews/level-step-r1.md on origin/rev-depth-b (a5f45463), picture beside it. The matchmaking, the MMR, the fingerprints (four mutations caught) and the words all pass.
+
+1. **The found player's level line runs into the VS emblem at 667x375** (blocking): the pill starts under the sword hilt and the "A" of "Average" is cut, and at 844x390 only 4.5 px are free. Let the gap take its own line when the card's half is narrow: two spans, "Average level 5.9" and "2 above the arena", the separator hidden and the second span on a new line below a container width, with the pill kept inside its half by `max-width`. Bar: at least 8 px clear of the emblem at 667x375, 844x340, 844x390 and 1280x720, measured in a test, with a two-digit level in it. Add the 667x375 picture to the report.
+2. **Take nit 1:** for picks without warm-up, `opponentRating` at the result equals `pickTierAndLevel(...).shown` for the same save, within 1 point. Today no test ties the two ends together.
+3. **Nits 2 and 3 as one decisions entry, no code:** at L1 and L10 the card spread is clamped, so the mean sits a little off the level; and a warm-up opponent may keep a downward lift, which makes them a bit weaker. Both are fine for a player.
+
+End with READY FOR REVIEW <commit>. The anchors and the ladder table stay your second push, after DEPTH-B-RECHECK has merged.
