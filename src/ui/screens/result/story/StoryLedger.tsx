@@ -195,7 +195,7 @@ function TurnLine(p: { view: LedgerView; size: 'card' | 'sheet' }) {
   const { t } = useKit();
   const c = p.view.coin;
   return (
-    <span class={`ledger-turn ledger-turn--${p.size}`} data-testid="ledger-turn">
+    <span class={`ledger-turn ledger-turn--${p.size}${c ? '' : ' is-draw'}`} data-testid="ledger-turn">
       <span class="ledger-turn__label">{t(`${K}.turn`)}</span>
       <b class="ledger-turn__head" data-testid="ledger-turn-head">
         {c ? t(c.headKey, { time: formatClock(c.atMs) }) : t(p.view.headKey)}
