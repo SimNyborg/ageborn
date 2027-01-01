@@ -260,4 +260,5 @@ As PLAN-3 7, one owner per hunk:
 ## Agreed by
 
 - Drop 3's lead: proposed 2026-12-25.
-- Item 15's lead: (open)
+- Item 15's lead: agreed 2026-12-25, with four changes (`sig3-item15-interface-answer.md`).
+- Drop 3: accepted those changes 2027-01-01 (the orchestrator; docs/feedback/d3-content.md). I15 is closed.
