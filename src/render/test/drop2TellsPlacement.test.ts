@@ -1,8 +1,8 @@
 /**
  * DROP2-TELLS round 2: where two drop-2 tells land on real battles (the real sim on the drop content, the real art,
  * the sigfx page's `r.driller` and `r.mantlet`). The Focus pip stands over the Driller's weapon tip, below both troops'
- * HP bars with room to spare, at every step and against a low and a tall target; a plate Shield Wall's edge runs from
- * the rear shield's face to the front one's, at shield height on the bearers' drawn bodies.
+ * HP bars with room to spare, at every step and against a low and a tall target; a plate Shield Wall's second shield
+ * stands on the front bearer's shield, facing with it, clear of the HP bars.
  * (A render test may cross layers: it runs the sim the view watches.)
  */
 import { contentFor } from '@/content/drops';
@@ -69,27 +69,25 @@ describe('DROP2-TELLS placements on real battles', () => {
     view.destroy();
   });
 
-  it('a plate Shield Wall\'s edge runs from the rear shield\'s face to the front one\'s, at shield height', () => {
+  it('a plate Shield Wall\'s second shield stands on the front bearer\'s shield, facing with it, under the bars and glyph', () => {
     const { run, view, v } = battle('r.mantlet');
     for (let t = 0; t < 40; t++) {
       view.onEvents(run.step());
       view.render(0, 50);
     }
-    const edge = v.layers.vfx.children.find((c) => c.label === 'fx.formation_band');
-    expect(edge).toBeDefined();
+    const plate = v.layers.vfx.children.find((c) => c.label === 'fx.formation_band');
+    expect(plate).toBeDefined();
     const [a, b] = [v.units.get(1)!, v.units.get(2)!];
-    const rear = a.drawX < b.drawX ? a : b;
-    const lead = rear === a ? b : a;
-    // it starts on the rear bearer's body, between its feet and its head, just ahead of its centre
-    // (the edge starts 7 lu before the rear face and ends 7 lu past the front one, so it spans both shields)
-    expect(edge!.x).toBeGreaterThan(rear.view.root.x - 8);
-    expect(edge!.x).toBeLessThan(rear.view.root.x + rear.sizeLu * 0.6);
-    expect(edge!.y).toBeLessThan(rear.view.root.y);
-    expect(edge!.y).toBeGreaterThan(rear.view.root.y + rear.view.anchors.head.y);
-    // and reaches the front bearer's face: the root's stretch is the gap over 100 lu
-    const reach = edge!.x + Math.cos(edge!.rotation) * edge!.scale.x * 100;
-    expect(reach).toBeGreaterThan(lead.view.root.x);
-    expect(reach).toBeLessThan(lead.view.root.x + lead.sizeLu * 0.6 + 8);
+    // the Mantlets face +x (side 0): the front bearer is the one further along
+    const lead = a.drawX > b.drawX ? a : b;
+    const r = lead.view.root;
+    // on the shield, ahead of the body, its bottom edge 4 lu into the shield's top (30.5 lu up), flipped with the bearer
+    expect(plate!.x).toBeCloseTo(r.x + 15 * Math.abs(r.scale.x || 1), 3);
+    expect(plate!.y).toBeCloseTo(r.y - 26.5 * Math.abs(r.scale.y || 1), 3);
+    expect(Math.sign(plate!.scale.x)).toBe(1);
+    // the plate is 26 lu tall: its top stays clear of both bearers' HP bars (the glyph is above the bars)
+    const top = plate!.y - 26 * Math.abs(plate!.scale.y);
+    for (const u of [a, b]) expect(top).toBeGreaterThan(v.sigOverlay.host.barTop(u) + BAR_HEIGHT_PX / v.camera.scale);
     view.destroy();
   });
 });

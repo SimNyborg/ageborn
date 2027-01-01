@@ -92,3 +92,16 @@ READY FOR REVIEW 4ace176
 **Gates.** Typecheck and lint are clean. The whole vitest suite had one failure on the first run: a drop-3 wall of Barrier Troopers took the plate edge, because their age's shield defaults to metal, so its glyph lost its linger. The plate tell is now only for shields the feel config names as plate (the Iron Mantlet), never a hardlight or sand Cover. After that fix, the render, visuals, HUD, dev and integrity suites pass.
 
 READY FOR REVIEW 830fb0689d
+
+## DROP2-TELLS Round 3 (orchestrator: show the second shield)
+
+- **The Shield Wall shows its second shield.** The lit edge and its parts are gone. While a plate wall stands, a second plate of the Iron Mantlet's own kind is locked on top of the front bearer's shield, its bottom edge 4 lu into the shield's top like a roof tile, in front of both men, so the shield stands twice as high. It is drawn after the Mantlet's sheet, idle frame (measured from the HD sheet: 19.5 x 26 lu, about 15 lu ahead of the feet, top at 30.5 lu). The body is steel with the team under it, as the sheet's plate shows the team underlay. Over it: an inked rim, the pale panel with its cog, the vent row and the corner rivets (new parts `fx.sig.p.mantletPlateBody` and `fx.sig.p.mantletPlate`). The overlay places it every frame from the front bearer's drawn body and facing, so it follows walk, hits and shoves.
+  - Forming (150 ms): it comes up from behind the shield's top, lands with a small squash and a short light along the seam.
+  - Standing: still, no glow.
+  - Breaking (200 ms): it tips forward off the top about its front foot and falls, with a spark at the seam in the default mode only. There is no linger.
+  - Reduce motion: a fade in and out where it stands. Lite: no spark.
+  - Bars: it may cover part of the front man's face, but its top stays below both bearers' HP bars (tested), and the glyph sits above the bars.
+  - It is still one effect, `fx.formation_band` with `plate: 1`, and only for shields the feel config names as plate (the Iron Mantlet).
+- **Blind look at 844x390** (one frame, no caption): two Mantlets behind one tall, double-panelled tower shield under the shield glyph. A newcomer would say "a shield wall" or "a big shield": the wall reads as a wall, and nothing in the frame looks like a weapon now. Strip: `docs/reports/img/dt-4-shieldwall.webp` (844 default, Lite and Reduce motion, and 1280: forming, standing, breaking; before is round 1's base, after is this round).
+- **Tests.** `drop2TellsPlacement.test.ts`: the plate stands on the front bearer's shield (position, facing), with its top under both HP bars. `signaturePolish.test.ts`: it rises, lands with the squash and the seam light, stands still with no glow, tips and falls with a spark; Lite has no spark; Reduce motion fades without falling; other formations keep their band.
+- The Focus pip is unchanged since round 2 (the orchestrator called it done). The previous READY line named the merge commit (830fb068, which does exist on the branch) rather than round 2's own commit f91f6de3. This one names this round's own commit.

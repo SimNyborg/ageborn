@@ -209,21 +209,21 @@ part('fx.sig.p.band', [
   { d: ellipse(0, 0, 43, 3.6), zone: 'white', line: 0, alpha: 0.22, shade: false, light: false },
 ]);
 /**
- * DROP2-TELLS round 2 (drop-2 play review S3-3): a plate Shield Wall's tell lies on the shields, not the ground. One
- * half of the lit steel edge joining the two shields' front faces: 50 lu long from x 0, an ink line under a bright core
- * with a white glint along its top, so it reads as one plate's lit rim at game scale (2-3 px). The effect draws two
- * (they split at the seam when the wall breaks) and scales them to the gap between the shields.
+ * DROP2-TELLS round 3 (drop-2 play review S3-3): a plate Shield Wall shows its second shield. The two Iron Mantlets
+ * stand one behind the other, so a player only ever sees the front shield; while the wall stands, a second plate of
+ * the same kind locks on top of it like a roof tile and the shield stands twice as high. Drawn after the Mantlet's own
+ * sheet (its idle frame: a dark steel plate with an inked rim, a pale panel with a cog, a row of vents and corner
+ * rivets), 19.5 x 26 lu, its origin at the middle of its bottom edge, facing +x. The body is drawn white and tinted with
+ * the team (the sheet's plate shows the team underlay through its steel), the details over it in their own colours.
  */
-part('fx.sig.p.plateEdge', [
-  { d: rrect(0, -2.6, 50, 5.2, 2.6), zone: '#2A2E33', line: 0, shade: false, light: false },
-  { d: rrect(0.5, -1.7, 49, 3.4, 1.7), zone: 'white', line: 0, shade: false, light: false },
-  { d: rect(1.4, -1.55, 47.2, 1), zone: '#FFFFFF', alpha: 0.9, line: 0, shade: false, light: false },
-]);
-/** A rivet at each end of the edge: an inked steel dot with a glint. */
-part('fx.sig.p.rivet', [
-  { d: circle(0, 0, 3.2), zone: '#2A2E33', line: 0, shade: false, light: false },
-  { d: circle(0, 0, 2.2), zone: 'white', line: 0, shade: false, light: false },
-  { d: circle(-0.7, -0.75, 0.75), zone: '#FFFFFF', line: 0, shade: false, light: false },
+part('fx.sig.p.mantletPlateBody', [{ d: rrect(-9.75, -26, 19.5, 26, 3), zone: 'white', line: 1.5 }]);
+part('fx.sig.p.mantletPlate', [
+  { d: rect(-8.2, -25.2, 16.4, 1.2), zone: '#FFFFFF', alpha: 0.35, line: 0, shade: false, light: false },
+  { d: rrect(-7.95, -23.2, 15.9, 13.6, 1.6), zone: '#E6E6E2', line: 0.9 },
+  { d: star(0, -16.4, 8, 3.3, 2.4), zone: '#8D9197', line: 0.6, shade: false, light: false },
+  { d: circle(0, -16.4, 1.3), zone: '#E6E6E2', line: 0, shade: false, light: false },
+  { d: join(...[-6, -2.4, 1.2, 4.8].map((x) => rrect(x, -7.6, 2.6, 2.8, 0.6))), zone: '#C6C9CE', line: 0.5, shade: false, light: false },
+  { d: join(circle(-7.6, -24, 0.85), circle(7.6, -24, 0.85), circle(-7.6, -2.4, 0.85), circle(7.6, -2.4, 0.85)), zone: '#C6C9CE', line: 0.4, shade: false, light: false },
 ]);
 
 /** The band's rim: a thin ellipse ring. */
@@ -472,8 +472,8 @@ export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
 /** The parts the custom players draw themselves (the colour-rule test rasterises them). */
 export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.burst',
-  'fx.sig.p.plateEdge',
-  'fx.sig.p.rivet',
+  'fx.sig.p.mantletPlateBody',
+  'fx.sig.p.mantletPlate',
   'fx.sig.p.zone',
   'fx.sig.p.zoneRim',
   'fx.sig.p.zoneEdge',
@@ -1354,8 +1354,8 @@ class BandFx implements CustomFx {
   private t = 0;
   private readonly band: Sprite;
   private readonly rim: Sprite;
-  /** DROP2-TELLS round 2: a plate Shield Wall's edge across its shields (`plate: 1`), in place of the ground band. */
-  private readonly edge: { halves: [Sprite, Sprite]; rivets: [Sprite, Sprite]; sparks: Motes | null } | null;
+  /** DROP2-TELLS round 3: a plate Shield Wall's second shield on top of the front one (`plate: 1`), in place of the band. */
+  private readonly plate: { body: Sprite; sprite: Sprite; seam: Sprite; sparks: Motes | null } | null;
   private readonly dur: number;
   private readonly out: boolean;
   private readonly reduce: boolean;
@@ -1372,29 +1372,28 @@ class BandFx implements CustomFx {
     this.rim = ctx.sprite('fx.sig.p.bandRim');
     this.rim.tint = mixRgb(team, WHITE, 0.45);
     if (flag(o, 'plate')) {
-      // lit steel with a breath of the team; the ground band is not drawn for this formation
-      const steel = mixRgb(0xdfe6ec, team, 0.12);
-      const a = ctx.sprite('fx.sig.p.plateEdge');
-      const b = ctx.sprite('fx.sig.p.plateEdge');
-      const r0 = ctx.sprite('fx.sig.p.rivet');
-      const r1 = ctx.sprite('fx.sig.p.rivet');
-      a.tint = b.tint = r0.tint = r1.tint = steel;
-      ctx.layer.addChild(a, b, r0, r1);
-      this.edge = { halves: [a, b], rivets: [r0, r1], sparks: this.out && !flag(o, 'lite') ? new Motes(ctx) : null };
-      this.band.visible = false;
-      this.rim.visible = false;
-      if (this.edge.sparks) {
-        // the split throws a short spark from the seam (not in Lite)
+      // the plate in the Mantlet's own colours: its steel body with the team under it, its panel, cog, vents and rivets;
+      // and a thin light at the seam for the clank
+      const body = ctx.sprite('fx.sig.p.mantletPlateBody');
+      body.tint = mixRgb(team, 0x2a2e34, 0.35);
+      const sprite = ctx.sprite('fx.sig.p.mantletPlate');
+      const seam = ctx.sprite('fx.p.flash');
+      seam.blendMode = 'add';
+      ctx.layer.addChild(body, sprite, seam);
+      // the break's spark at the seam: the default mode only (not Lite, not Reduce motion)
+      const sparks = this.out && !flag(o, 'lite') && !this.reduce ? new Motes(ctx) : null;
+      if (sparks) {
         const r = ctx.rng;
-        for (let k = 0; k < (this.reduce ? 3 : 6); k++) {
-          const ang = (-160 + r.next() * 140) * (Math.PI / 180);
-          const v = (this.reduce ? 40 : 80) + r.next() * 60;
-          this.edge.sparks.add('fx.p.spark', { x: 50, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 300, life: 140 + r.next() * 100, s0: 0.8, s1: 0.3, a0: 1, a1: 0, rot: ang }, steel, true);
+        for (let k = 0; k < 5; k++) {
+          const ang = (-165 + r.next() * 150) * (Math.PI / 180);
+          const v = 70 + r.next() * 70;
+          sparks.add('fx.p.spark', { x: (r.next() - 0.5) * 14, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 320, life: 130 + r.next() * 90, s0: 0.8, s1: 0.3, a0: 1, a1: 0, rot: ang }, 0xfff1d2, true);
         }
       }
+      this.plate = { body, sprite, seam, sparks };
     } else {
       ctx.layer.addChild(this.band, this.rim);
-      this.edge = null;
+      this.plate = null;
     }
     this.update(0);
   }
@@ -1402,8 +1401,8 @@ class BandFx implements CustomFx {
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
-    if (this.edge) {
-      this.updateEdge(dtMs);
+    if (this.plate) {
+      this.updatePlate(dtMs);
       return;
     }
     let a: number;
@@ -1427,67 +1426,80 @@ class BandFx implements CustomFx {
   }
 
   /**
-   * The edge: the view sets the root at the first shield's face, turned toward the second, and `root.scale.x` to the
-   * gap over 100 lu (`Shown.plate` in the overlay); the rivets keep their round shape against that scale. Forming: it
-   * sweeps in from the first shield to the second over 150 ms (Reduce motion: there at once, fading in). Breaking
-   * (`out`): it splits at the seam and the halves drop and tip apart with a short spark over 200 ms (Reduce motion: a
-   * fade; Lite: no spark).
+   * The second shield: the view puts the root on the front Mantlet's shield top (the plate's bottom edge overlapping it
+   * a little) and flips it with the bearer's facing (`Shown.plate` in the overlay). Forming (150 ms): it comes up from
+   * behind the front shield, drops onto it with a small squash and a short light at the seam. Standing: still, no glow.
+   * Breaking (`out`, 200 ms): it tips forward off the top about its front foot and falls, with a spark at the seam in the
+   * default mode. Reduce motion: it fades in and out where it stands. Lite: no spark.
    */
-  private updateEdge(dtMs: number): void {
-    const e = this.edge;
-    if (!e) return;
-    const [a, b] = e.halves;
-    const [r0, r1] = e.rivets;
-    const root = this.ctx.layer.parent;
-    const sx = root && root.scale.x !== 0 ? root.scale.x : 1;
-    const keep = (sp: Sprite): void => {
-      sp.scale.set(1 / sx, 1);
-    };
+  private updatePlate(dtMs: number): void {
+    const pl = this.plate;
+    if (!pl) return;
+    this.movePlate(pl, dtMs);
+    pl.body.position.copyFrom(pl.sprite.position);
+    pl.body.scale.copyFrom(pl.sprite.scale);
+    pl.body.rotation = pl.sprite.rotation;
+    pl.body.alpha = pl.sprite.alpha;
+    pl.body.visible = pl.sprite.visible;
+  }
+
+  private movePlate(pl: NonNullable<BandFx['plate']>, dtMs: number): void {
+    const { sprite, seam } = pl;
+    seam.scale.set(1.1, 0.18);
+    seam.position.set(0, 1);
     if (this.out) {
       const u = Math.min(1, this.t / 200);
-      const drop = this.reduce ? 0 : 9 * u * u;
-      const tip = this.reduce ? 0 : 0.35 * u * u;
-      const alpha = 1 - u * u;
-      a.position.set(0, drop);
-      a.rotation = tip;
-      b.position.set(50 + (this.reduce ? 0 : 4 * u), drop);
-      b.rotation = -tip;
-      a.scale.set(1, 1);
-      b.scale.set(1, 1);
-      r0.position.set(0, drop);
-      r1.position.set(100 + (this.reduce ? 0 : 4 * u), drop);
-      keep(r0);
-      keep(r1);
-      for (const sp of [a, b, r0, r1]) sp.alpha = alpha;
-      e.sparks?.update(dtMs);
-      if (u >= 1 && (e.sparks?.empty ?? true)) {
-        for (const sp of [a, b, r0, r1]) sp.visible = false;
+      if (this.reduce) {
+        sprite.position.set(0, 0);
+        sprite.rotation = 0;
+        sprite.alpha = 1 - u;
+      } else {
+        // about the plate's front foot (+x, bottom): it tips over the front and drops
+        const th = 1.1 * u * u;
+        const px = 9.75;
+        sprite.rotation = th;
+        sprite.position.set(px - px * Math.cos(th), 18 * u * u - px * Math.sin(th));
+        sprite.alpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+      }
+      seam.alpha = 0;
+      pl.sparks?.update(dtMs);
+      if (u >= 1 && (pl.sparks?.empty ?? true)) {
+        sprite.visible = false;
         this.done = true;
       }
       return;
     }
-    const u = this.reduce ? 1 : Math.min(1, this.t / 150);
-    const len = 100 * easeOut(u);
-    const alpha = this.reduce ? Math.min(1, this.t / 150) : 1;
-    a.position.set(0, 0);
-    a.scale.set(Math.min(50, len) / 50, 1);
-    b.position.set(50, 0);
-    b.scale.set(Math.max(0, len - 50) / 50, 1);
-    b.visible = len > 50;
-    r0.position.set(0, 0);
-    r1.position.set(len, 0);
-    keep(r0);
-    keep(r1);
-    for (const sp of [a, b, r0, r1]) sp.alpha = alpha;
+    if (this.reduce) {
+      sprite.position.set(0, 0);
+      sprite.scale.set(1, 1);
+      sprite.alpha = Math.min(1, this.t / 150);
+      seam.alpha = 0;
+    } else {
+      const t = this.t;
+      // up from 9 lu down (behind the front shield's top) to 2 lu over its seat in 90 ms, then down onto it
+      let y: number;
+      let sy = 1;
+      if (t < 90) y = 9 - 11 * easeOut(t / 90);
+      else if (t < 120) y = -2 + 2 * ((t - 90) / 30);
+      else y = 0;
+      if (t >= 120 && t < 150) sy = 1 - 0.1 * Math.sin(((t - 120) / 30) * Math.PI);
+      sprite.position.set(0, y);
+      sprite.scale.set(1 + (1 - sy) * 0.5, sy);
+      sprite.alpha = Math.min(1, t / 50);
+      // the clank: a short light along the seam as it lands
+      seam.alpha = t >= 115 && t < 175 ? 0.8 * (1 - Math.abs(t - 130) / 45) : 0;
+    }
     if (this.t >= this.dur) this.done = true;
   }
 
   destroy(): void {
     this.band.destroy();
     this.rim.destroy();
-    if (this.edge) {
-      for (const sp of [...this.edge.halves, ...this.edge.rivets]) sp.destroy();
-      this.edge.sparks?.destroy();
+    if (this.plate) {
+      this.plate.body.destroy();
+      this.plate.sprite.destroy();
+      this.plate.seam.destroy();
+      this.plate.sparks?.destroy();
     }
   }
 }

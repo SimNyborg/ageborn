@@ -309,41 +309,56 @@ describe('DROP2-TELLS (signature-polish review round 2)', () => {
     expect(tints({ reduce: 1 })).toContain(team);
   });
 
-  it('4: a plate Shield Wall\'s edge sweeps across the shields, holds, then splits and drops; no ground band', () => {
+  it('4: a plate Shield Wall\'s second shield comes up, lands with a clank, stands still, then tips off and falls', () => {
     const layer = new Container();
     const e = play(layer, 'fx.formation_band', { side: 0, kind: 0, plate: 1 }, 0, 0);
-    // the view stretches the root over the gap between the shields (here 60 lu)
-    e.root.scale.set(0.6, 1);
-    e.update(50);
-    const mid = lit(e.root);
-    // mid-sweep: the far rivet has not reached the second shield yet
-    const rivetX = (sp: Sprite[]): number => Math.max(...sp.filter((x) => Math.abs(x.scale.x - 1 / 0.6) < 1e-6).map((x) => x.x));
-    expect(rivetX(mid)).toBeLessThan(100);
+    e.update(40);
+    // rising: below its seat
+    expect(lit(e.root)[0]!.y).toBeGreaterThan(0);
+    e.update(85);
+    // landing (about 125 ms): squashed, and the light at the seam
+    const landing = lit(e.root);
+    // the body, its details and the seam's light
+    expect(landing).toHaveLength(3);
+    expect(landing[0]!.scale.y).toBeLessThan(1);
     e.update(200);
-    const held = lit(e.root);
-    // two halves and two rivets, nothing else (the faint ground band is not drawn for this formation)
-    expect(held).toHaveLength(4);
-    expect(rivetX(held)).toBeCloseTo(100, 5);
-    // the rivets keep their round shape against the stretch
-    expect(held.filter((x) => Math.abs(x.scale.x * 0.6 - 1) < 1e-6)).toHaveLength(2);
-    // the break: the halves drop and part, and it is gone in about 200 ms
+    // standing: the plate (its body and its details) on its seat, no glow
+    const standing = lit(e.root);
+    expect(standing).toHaveLength(2);
+    expect(standing[0]!.position.x).toBe(0);
+    expect(standing[0]!.position.y).toBe(0);
+    expect(standing[0]!.scale.y).toBe(1);
+    // the break: it tips forward and drops, with the spark, and is gone in about 200 ms
     const out = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1 });
     layer.addChild(out.root);
     out.playAt({ x: 0, y: 0 }, { out: 1 });
     out.update(120);
-    const falling = lit(out.root).filter((x) => x.texture === held[0]!.texture || true);
-    expect(falling.some((x) => x.y > 1)).toBe(true);
+    const falling = lit(out.root);
+    expect(falling[0]!.rotation).toBeGreaterThan(0.2);
+    expect(falling[0]!.y).toBeGreaterThan(2);
+    expect(falling.length).toBeGreaterThan(2);
     for (let t = 0; t < 400 && !out.done; t += 20) out.update(20);
     expect(out.done).toBe(true);
-    // Reduce motion: the edge is there at once (no sweep)
-    const r = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 }, 0, 0);
-    r.update(40);
-    expect(Math.max(...lit(r.root).map((x) => x.x))).toBeCloseTo(100, 5);
+    // Lite: no spark; Reduce motion: a fade where it stands, no fall
+    const lite = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1, lite: 1 });
+    lite.playAt({ x: 0, y: 0 }, { out: 1 });
+    lite.update(120);
+    expect(lit(lite.root)).toHaveLength(2);
+    const red = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 });
+    red.playAt({ x: 0, y: 0 }, { out: 1 });
+    red.update(120);
+    const fading = lit(red.root);
+    expect(fading).toHaveLength(2);
+    expect(fading[0]!.rotation).toBe(0);
+    expect(fading[0]!.alpha).toBeLessThan(1);
+    const redIn = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 }, 0, 0);
+    redIn.update(60);
+    expect(lit(redIn.root)[0]!.position.y).toBe(0);
     // other formations keep their ground band
     const plain = play(new Container(), 'fx.formation_band', { side: 0, kind: 1 }, 0, 0);
     plain.update(300);
     expect(lit(plain.root).length).toBe(2);
-    for (const x of [e, out, r, plain]) x.destroy();
+    for (const x of [e, out, lite, red, redIn, plain]) x.destroy();
   });
 
   it('live content forms nothing, so none of these tells can draw on drop 0', () => {
