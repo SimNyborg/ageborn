@@ -4,21 +4,31 @@
  * start a Long War battle. Without the flag no dialog shows.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { watchPage } from './helpers';
+import { loadLog, watchPage } from './helpers';
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
 /**
- * Confirms the chosen profile and waits for the page's own reload without `tester=1`. It reads the address, not the
- * reload's `load` event, which a slow engine can hold back past 30 s (the CI probe of 2027-01-01, WebKit, one run in
- * three). If the reload never comes, the failure shows what the dialog says ("could not", or still working).
+ * Confirms the chosen profile, waits for the page's own reload without `tester=1` and for Home after it. It reads the
+ * address, not the reload's `load` event, which a slow engine can hold back past 30 s (the CI probe of 2027-01-01,
+ * WebKit, one run in three). If the reload never comes, the failure shows what the dialog says ("could not", or still
+ * working); if Home never comes, it shows what the new page did since the tap.
  */
 async function confirmAndReload(page: Page): Promise<void> {
   const dialog = page.getByTestId('tester-dialog');
+  const log = loadLog(page);
   await dialog.getByTestId('tester-confirm').click();
   await expect
     .poll(async () => (new URL(page.url()).searchParams.has('tester') ? `no reload; the dialog says: ${await dialog.innerText({ timeout: 2000 }).catch(() => 'nothing')}` : 'reloaded'), { timeout: 60_000 })
     .toBe('reloaded');
+  try {
+    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
+  } catch (e) {
+    const first = await log.dump();
+    // a slow page gets there in the end, a hung one never does: say which
+    const late = await page.getByTestId('play').waitFor({ state: 'visible', timeout: 20_000 }).then(() => 'Home came after all', () => 'Home never came');
+    throw new Error(`Home did not show in 30 s after the reload; 20-30 s later: ${late}.\n${first}`, { cause: e });
+  }
 }
 
 test.describe('test profile', () => {
@@ -37,7 +47,6 @@ test.describe('test profile', () => {
     await confirmAndReload(page);
 
     // Home after the reload: no dialog, no onboarding, the whole hub.
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('tester-dialog')).toHaveCount(0);
     expect(new URL(page.url()).searchParams.has('tester')).toBe(false);
     await expect(page.getByTestId('home-modes')).toBeVisible();
@@ -86,7 +95,6 @@ test.describe('test profile', () => {
     await expect(dialog).toBeVisible({ timeout: 30_000 });
     await dialog.getByTestId('tester-everything').click();
     await confirmAndReload(page);
-    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('tab-customize').click();
     await expect(page.getByTestId('cust-general')).toBeVisible();
     // The creator's tools sit on the preview, inside the viewport and not under the tab bar (item 61: Undo shows
