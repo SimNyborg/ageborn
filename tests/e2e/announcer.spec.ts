@@ -11,14 +11,27 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fastForward, watchPage } from './helpers';
 
-// the project's launch options (playwright.config.ts) plus the autoplay policy; a file-level launchOptions replaces them
+// Chromium gets the project's launch options (playwright.config.ts) plus the autoplay policy; a file-level launchOptions
+// replaces them. Every other engine keeps its own: WebKit refuses to start on a Chromium flag (R7's CI run).
 const chromiumPath = process.env['PW_CHROMIUM_PATH'];
 test.use({
-  launchOptions: {
-    args: ['--font-render-hinting=none', '--autoplay-policy=no-user-gesture-required'],
-    ...(chromiumPath !== undefined && chromiumPath !== '' ? { executablePath: chromiumPath } : {}),
-  },
+  launchOptions: [
+    async ({ browserName }, use) => {
+      await use(
+        browserName === 'chromium'
+          ? {
+              args: ['--font-render-hinting=none', '--autoplay-policy=no-user-gesture-required'],
+              ...(chromiumPath !== undefined && chromiumPath !== '' ? { executablePath: chromiumPath } : {}),
+            }
+          : {},
+      );
+    },
+    { scope: 'worker' },
+  ],
 });
+
+/** The two switch-on tests time each word against the frame that shows its number (120 ms, a 700 ms grid). */
+const TIMED = "times words to the frame; CI's WebKit draws in software and has no autoplay policy flag (the switch-off test runs there)";
 
 interface Said {
   line: string;
@@ -91,7 +104,8 @@ async function instrument(page: Page): Promise<void> {
 const said = (page: Page) => page.evaluate(() => (window as unknown as { __said: Said[] }).__said);
 
 test.describe('the announcer at the countdown (P7)', () => {
-  test('with the switch on, says "Three!", "Two!", "One!", "Fight!" on their numbers', async ({ page }) => {
+  test('with the switch on, says "Three!", "Two!", "One!", "Fight!" on their numbers', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', TIMED);
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 844, height: 390 });
     const problems = watchPage(page);
@@ -129,7 +143,8 @@ test.describe('the announcer at the countdown (P7)', () => {
     expect(problems.errors).toEqual([]);
   });
 
-  test('with the switch on, the result says "Victory!" or "Defeat." on its stinger\'s first note, once (a first win is the narrator\'s)', async ({ page }) => {
+  test('with the switch on, the result says "Victory!" or "Defeat." on its stinger\'s first note, once (a first win is the narrator\'s)', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', TIMED);
     test.setTimeout(240_000);
     const problems = watchPage(page);
     await instrument(page);
