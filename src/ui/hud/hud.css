@@ -4774,3 +4774,258 @@
 .hud[data-reduce-motion='true'] .hud-clock.hud-rope .hud-phase-tag {
   animation: none !important;
 }
+
+/* ------------------------------------------------- the new framing (item 38; off: frameSwitch.ts) */
+
+/* Every rule here hangs on the HUD root's `data-frame="2"` (Tray.tsx), so the live HUD is untouched until the switch. */
+
+/* The narrowest phones (an iPhone SE or a 740 x 360 Android, up to 785 px): the tray's other groups give their slack to
+   the seven cards, which reach the 44 px target width with every control on show (667 x 375: 34 px before). */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray {
+    --hud-edge-pad: 6px;
+    --hud-cluster-w: 90px;
+    --hud-card-w: 56px;
+    --hud-card-h: 76px;
+    --hud-card-gap: 2px;
+    /* a wider phone gives its first spare px to the groups: the Fort button's emblem and the power's cost keep apart */
+    gap: clamp(3px, calc((100cqw - 716px) / 5), 8px);
+  }
+
+  .hud[data-frame='2'] .hud-stance-seg {
+    gap: 2px;
+    padding: 1px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 44px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 46px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col {
+    --hud-pw: 52px;
+    --hud-pw-gap: 4px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-kind {
+    right: -2px;
+  }
+
+  /* the seconds between the cost chip above and the troop cap below */
+  .hud[data-frame='2'] .hud-tray .hud-fort-secs {
+    inset: 1px 0 0 10px;
+    font-size: 14px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-pw-cost {
+    left: 0;
+  }
+}
+
+/* A match with one power kept an empty place for the second; these sizes give it to the cards. */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-pw-slot.is-gap {
+    display: none;
+  }
+}
+
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  .hud[data-frame='2'] .hud-pw-slot.is-gap {
+    display: none;
+  }
+}
+
+/* Under 736 px two powers stand one over the other (Home above Field), which is what frees the last 50 px. */
+@container hud (max-height: 499px) and (max-width: 735px) {
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 44px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
+    --hud-pw: 44px;
+    --hud-pw-gap: 2px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Two stacked powers: each cost chip rides its button's top rim to the left and the reach glyph shrinks into the lower
+   right corner, so the seconds stand clear of both and of the other button. */
+@container hud (max-width: 899px) {
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
+    --pw-chip-x: -5px;
+  }
+}
+
+@container hud (max-height: 499px) and (max-width: 735px) {
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-cost {
+    left: var(--pw-chip-x);
+    top: -5px;
+    height: 16px;
+    line-height: 16px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-secs {
+    inset: 11px 4px 0 0;
+    font-size: 15px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-reach {
+    right: -5px;
+    bottom: 0;
+    width: 18px;
+    height: 18px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-frame {
+    bottom: -4%;
+  }
+}
+
+/* Desktop-height windows under 1,100 px: the side groups kept their full size and squeezed the cards to 9-27 px. They
+   step down to sizes between the phone's and the desktop's; under 900 px the two powers stack in the 128 px tray. */
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  .hud[data-frame='2'] .hud-tray {
+    --hud-cluster-w: 116px;
+    --hud-round: 54px;
+    --hud-card-gap: 5px;
+    gap: 8px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 48px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 72px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col {
+    --hud-pw: 72px;
+    --hud-pw-gap: 6px;
+  }
+}
+
+@container hud (min-height: 500px) and (max-width: 899px) {
+  .hud[data-frame='2'] > * {
+    --hud-me-w: 190px;
+    --hud-foe-w: 210px;
+    --hud-gap: 8px;
+  }
+
+  .hud[data-frame='2'] .hud-tray {
+    --hud-cluster-w: 100px;
+    --hud-round: 48px;
+    --hud-card-gap: 4px;
+    gap: 6px;
+  }
+
+  .hud[data-frame='2'] .hud-stance-btn {
+    width: 46px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-fort-col {
+    --hud-fort: 60px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-power-col:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
+    --hud-pw: 56px;
+    --hud-pw-gap: 6px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-cost {
+    left: var(--pw-chip-x);
+    height: 18px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-secs {
+    inset: 10px 4px 0 0;
+    font-size: 19px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-reach {
+    right: -5px;
+    width: 21px;
+    height: 21px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-dock:not(:has(.is-gap)):has(.hud-pw-slot:nth-child(2)) .hud-pw-frame {
+    bottom: -4%;
+  }
+}
+
+/* and cards under about 70 px drop the cost's coin, as the narrow phone cards do: "150" met the class icon */
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  @container hudcards (max-width: 520px) {
+    .hud[data-frame='2'] .hud-card-cost {
+      padding: 0 4px;
+    }
+
+    .hud[data-frame='2'] .hud-card-cost svg {
+      display: none;
+    }
+  }
+}
+
+/* "Research complete" on phones: a one-line-high chip under your own panel, where your age banner hangs, instead of a
+   card over the middle of the lane (R7 screens review, finding 5). The badge, the pick's name and the sound carry it; a
+   tap still closes it. */
+@container hud (max-height: 499px) {
+  .hud[data-frame='2'] .hud-cdone {
+    left: max(8px, env(safe-area-inset-left));
+    top: 48px;
+    bottom: auto;
+    gap: 7px;
+    max-width: 196px;
+    min-height: 44px;
+    padding: 2px 12px 2px 5px;
+    border-width: 2px;
+    border-radius: 12px;
+    translate: 0 0;
+    transform-origin: 0 0;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-badge {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-rays {
+    left: 21px;
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-name {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-kicker {
+    line-height: 14px;
+  }
+
+  .hud[data-frame='2'] .hud-cdone-desc {
+    display: none;
+  }
+
+  /* your age banner hangs in the same place: the chip waits under it */
+  .hud[data-frame='2']:has(.hud-me .hud-banner) .hud-cdone {
+    top: 74px;
+  }
+}

@@ -25,9 +25,14 @@
  *   only while it follows on its own and nothing else frames; any camera input eases it out at once.
  * - **Reduce motion:** no momentum, no rubber band, no lean-in, 150 ms eases and a 200 ms spring half-life.
  *
+ * - **Room over the bases** (item 38, off: `frameSwitch.ts`): where a base stands in view the scale eases down to the
+ *   layout's `baseScale`, so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
+ *   depends on the centre alone, so every pan, jump and follow passes through it smoothly and the clamps hold still.
+ *
  * Zoom keeps the ground line where it is, so units grow upward and stay in the lane band.
  */
 import type { Pt } from '@/contracts';
+import { frameV2Enabled } from './frameSwitch';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
 
 /** Camera numbers (A17.4). Times in ms, speeds in lu/s, distances in CSS px unless named lu. */
@@ -71,6 +76,9 @@ export const CAMERA = {
 
 /** A lean-in that camera input ends eases out this fast (ms, queue item 38 A6). */
 export const LEAN_RELEASE_MS = 300;
+
+/** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
+export const BASE_EASE_LU = 300;
 
 /** The lane's middle: where the camera sits when the whole world fits. */
 export const WORLD_MID_LU = WORLD_LEFT_LU + WORLD_WIDTH_LU / 2;
@@ -208,7 +216,11 @@ export class Camera {
   /** Bumped on every manual input (the HUD's minimap and badges read it). */
   manualSeq = 0;
 
-  constructor(private maxZoom: number = CAMERA.zoomMax) {}
+  constructor(
+    private maxZoom: number = CAMERA.zoomMax,
+    /** The new framing (item 38): the layout's room over the bases and its desktop width. */
+    private readonly frame2: boolean = frameV2Enabled(),
+  ) {}
 
   /** Live tuning (dev feel page): the zoom cap. */
   setTuning(maxZoom: number): void {
@@ -220,7 +232,7 @@ export class Camera {
   private insets: HudInsets | null = null;
 
   resize(width: number, height: number): void {
-    this.layout = screenLayout(width, height, this.insets);
+    this.layout = screenLayout(width, height, this.insets, this.frame2);
     this.setZoom(this.zoom);
   }
 
@@ -240,7 +252,22 @@ export class Camera {
   }
 
   get scale(): number {
-    return this.layout.scale * this.zoom;
+    return this.scaleAt(this.centerX);
+  }
+
+  /** The scale with the centre at `x`: the layout's, easing to its `baseScale` toward either end of the lane. */
+  private scaleAt(x: number): number {
+    const L = this.layout;
+    if (L.baseScale >= L.scale) return L.scale * this.zoom;
+    const { lo, hi } = this.ends();
+    const k = easeInOut(Math.min(x - lo, hi - x) / BASE_EASE_LU);
+    return (L.baseScale + (L.scale - L.baseScale) * k) * this.zoom;
+  }
+
+  /** The centres that show the world's ends, at the scale used there (past each other when the whole world fits). */
+  private ends(): { lo: number; hi: number } {
+    const half = this.layout.width / (this.layout.baseScale * this.zoom) / 2;
+    return { lo: WORLD_LEFT_LU + half, hi: WORLD_RIGHT_LU - half };
   }
 
   /** Visible world width V (lu). */
@@ -250,9 +277,7 @@ export class Camera {
 
   /** The lowest and highest allowed centre (equal when the whole world fits). */
   bounds(): { lo: number; hi: number } {
-    const half = this.viewLu / 2;
-    const lo = WORLD_LEFT_LU + half;
-    const hi = WORLD_RIGHT_LU - half;
+    const { lo, hi } = this.ends();
     if (lo >= hi) return { lo: WORLD_MID_LU, hi: WORLD_MID_LU };
     return { lo, hi };
   }

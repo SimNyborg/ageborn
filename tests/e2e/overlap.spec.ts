@@ -12,11 +12,15 @@
  * page and size where it shows; that test fails when the entry no longer matches there, so a fixed finding leaves the
  * list.
  *
+ * The battle itself runs through the same scan (R15): a Quick Battle's HUD a moment in, paused so nothing moves, in the
+ * live framing and in the new one (item 38, `?dev=1&frame=2`).
+ *
  * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
  * fits (R5 review R1), and a battle turned upright shows one cover and pauses.
  */
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
+import { fastForward, pastOnboarding } from './helpers';
 
 const COLLECT = path.join(import.meta.dirname, 'overlap', 'collect.js');
 
@@ -100,11 +104,26 @@ const ALLOW: Allow[] = [
   },
 ];
 
+/** Accepted in the battle HUD, by the same rules as {@link ALLOW}; the power tab shows only while a power is ready, so neither has a `seen`. */
+const BATTLE_ALLOW: Allow[] = [
+  { check: 'overlap', match: /hud-pw-cost.*hud-power-grab/, reason: "a ready power's small grab arrow is tucked behind its cost chip's corner", seen: null },
+  { variant: /^live$/, size: /^667/, check: 'overlap', match: /hud-card-counter.*hud-card-class/, reason: 'at 667 px the live tray squeezes cards to 29-35 px, so "Beats Heavy" reaches the next card\'s class gem; the new framing widens them', seen: null },
+];
+
 const describe = (f: Finding): string => `${f.check}: ${[f.a, f.b].filter(Boolean).map((x) => `${x!.path}${x!.text ? ` "${x!.text.slice(0, 24)}"` : ''}`).join(' x ')}${f.detail ? ` (${f.detail})` : ''}`;
 
 /** Whether an accepted entry covers a finding on this page at this size. */
 const allows = (a: Allow, f: Finding, variant: string, size: string): boolean =>
   a.check === f.check && (!a.variant || a.variant.test(variant)) && (!a.size || a.size.test(size)) && a.match.test(describe(f));
+
+/** The collector's findings under `root`, without the low ones. */
+async function scan(page: Page, root: string, inset: Size['notch'] | null): Promise<Finding[]> {
+  const res = await page.evaluate(
+    (o) => (window as unknown as { __a59collect(o: object): { findings: Finding[] } }).__a59collect(o),
+    { inset, root },
+  );
+  return res.findings.filter((f) => f.sev !== 'low');
+}
 
 /** Finite animations run to their end, then three quiet checks in a row (the audit's settle). */
 async function settle(page: Page): Promise<void> {
@@ -169,14 +188,47 @@ test.describe('overlaps and cut text on key screens (item 59)', () => {
         await page.waitForSelector('[data-testid="ui-root"]', { timeout: 60_000 });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await settle(page);
-        const res = await page.evaluate((inset) => (window as unknown as { __a59collect(o: object): { findings: Finding[] } }).__a59collect({ inset, root: '[data-testid="ui-root"]' }), size.notch ?? null);
-        const real = res.findings.filter((f) => f.sev !== 'low');
+        const real = await scan(page, '[data-testid="ui-root"]', size.notch ?? null);
         const open = real.filter((f) => !ALLOW.some((a) => allows(a, f, spec.variant, size.name)));
         // an entry seen here must still match here, or it is stale
         const stale = ALLOW.filter((a) => a.seen === `${spec.variant} ${size.name}` && !real.some((f) => allows(a, f, spec.variant, size.name)));
         await ctx.close();
         expect(open.map(describe), `findings on ${spec.variant} at ${size.name}`).toEqual([]);
         expect(stale.map((a) => a.reason), `accepted findings no longer seen on ${spec.variant} at ${size.name}: remove them from ALLOW`).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('overlaps and cut text in the battle (R15)', () => {
+  for (const frame of ['live', 'frame2'] as const) {
+    for (const size of SIZES) {
+      test(`the battle HUD, ${frame}, ${size.name}`, async ({ browser }) => {
+        test.setTimeout(120_000);
+        const phone = size.w < 1000;
+        const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
+        await ctx.addInitScript({ path: COLLECT });
+        const page = await ctx.newPage();
+        if (size.notch) {
+          const cdp = await ctx.newCDPSession(page);
+          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: size.notch.l, right: size.notch.r, top: size.notch.t, bottom: size.notch.b } });
+        }
+        await pastOnboarding(page);
+        await page.goto(`./?dev=1&game=1&quick=short${frame === 'frame2' ? '&frame=2' : ''}`);
+        await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('hud')).toHaveAttribute('data-phase', /.+/);
+        expect(await page.getByTestId('hud').getAttribute('data-frame')).toBe(frame === 'frame2' ? '2' : null);
+        expect(await fastForward(page, 400)).toBeGreaterThanOrEqual(0);
+        // the match stops, so neither a passing banner nor a wait that counts down changes the picture mid-scan
+        await page.evaluate(() => {
+          type Dev = { controller: { route: { peek(): { battle?: { session: { pause(): void } } } } } };
+          (window as unknown as { __agebornDev: Dev }).__agebornDev.controller.route.peek().battle?.session.pause();
+        });
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await settle(page);
+        const open = (await scan(page, '[data-testid="hud"]', size.notch ?? null)).filter((f) => !BATTLE_ALLOW.some((a) => allows(a, f, frame, size.name)));
+        await ctx.close();
+        expect(open.map(describe), `findings in the battle (${frame}) at ${size.name}`).toEqual([]);
       });
     }
   }

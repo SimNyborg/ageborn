@@ -13,6 +13,8 @@
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
  *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
+ * - the new framing (item 38, `?dev=1&frame=2`, off for players): seven cards of 44 px at every size, a base's top
+ *   under the corner panels, "Research complete" out of the lane on phones;
  * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b) or
  *   of any other tag, such as the underdog's sale tag on Council (R5 delta review), and each sits inside the screen
  *   (R5-FIX review F1).
@@ -47,7 +49,7 @@ interface HudDev {
       };
     };
   };
-  view(): { camera: { layout: { groundY: number; scale: number } } } | null;
+  view(): { camera: { layout: { groundY: number; scale: number; baseScale: number }; scale: number; homeX(): number; scrubTo(x: number): void } } | null;
 }
 
 /**
@@ -120,7 +122,7 @@ async function cluster(page: Page): Promise<{ council: boolean | null; evolve: b
   });
 }
 
-async function battle(page: Page, full = false, beforeBattleLoad?: () => void): Promise<void> {
+async function battle(page: Page, full = false, beforeBattleLoad?: () => void, query = ''): Promise<void> {
   await page.goto('./?dev=1&game=1');
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
   await page.evaluate((full) => {
@@ -152,7 +154,7 @@ async function battle(page: Page, full = false, beforeBattleLoad?: () => void): 
     if (full) localStorage.setItem('ageborn.hud.fortHint', '1');
   }, full);
   beforeBattleLoad?.();
-  await page.goto('./?dev=1&game=1&quick=short');
+  await page.goto(`./?dev=1&game=1&quick=short${query}`);
   await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
   expect(await fastForward(page, 1)).toBeGreaterThanOrEqual(0);
 }
@@ -401,6 +403,71 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       // every size here both show), and the army counter is a badge on the stance, inside the tray.
       expect(await cluster(page)).toMatchObject({ council: true, evolve: true, armyOnStance: true });
       expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // Item 38, behind the frame switch: the tightest tray at every size the framing was drawn for, with the budget above.
+  for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
+    test(`the new framing at ${w} x ${h}: cards of 44 px and room over the base`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const problems = watchPage(page);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, true, undefined, '&frame=2');
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
+      await expect(page.getByTestId('hud-fort')).toBeVisible();
+      expect(await budget(page)).toEqual([]);
+      const widths = await page.evaluate(() => [...document.querySelectorAll('.hud-cards .hud-card')].map((el) => el.getBoundingClientRect().width));
+      expect(widths).toHaveLength(7);
+      for (const x of widths) expect(x).toBeGreaterThanOrEqual(44);
+      const f = await page.evaluate(() => {
+        const cam = (window as unknown as { __agebornDev: HudDev }).__agebornDev.view()!.camera;
+        cam.scrubTo(cam.homeX());
+        const home = cam.scale;
+        cam.scrubTo(1000);
+        const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+        return { home, mid: cam.scale, L: cam.layout, corner: Math.max(box('.hud-me').bottom, box('.hud-foe').bottom), tray: box('[data-testid="hud-tray"]').top };
+      });
+      // at home the tallest signature (335 lu) shows under the panels; mid-lane the view is back at full size
+      expect(f.L.groundY - 335 * f.home).toBeGreaterThanOrEqual(f.corner);
+      expect(f.mid).toBeCloseTo(f.L.scale, 6);
+      expect(f.L.groundY).toBeLessThanOrEqual(f.tray - 11);
+      expect(problems.errors).toEqual([]);
+    });
+  }
+
+  for (const [w, h] of [[844, 390], [667, 375]] as const) {
+    test(`the new framing at ${w} x ${h}: "Research complete" stays out of the lane`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page, false, undefined, '&frame=2');
+      // paid and finished through the sim's own command, then measured at rest the moment it mounts
+      const box = await page.evaluate(async () => {
+        type S = { issue(c: unknown): void; sim: { state: { sides: { gold: number }[] } } };
+        type Dev = { fastForward(n: number): Promise<number>; controller: { route: { peek(): { battle: { session: S } } } } };
+        const dev = (window as unknown as { __agebornDev: Dev }).__agebornDev;
+        const s = dev.controller.route.peek().battle.session;
+        s.sim.state.sides[0]!.gold = 900_000;
+        s.issue({ t: 'research', side: 0, track: 'economy', rank: 1, pick: 0 });
+        for (let i = 0; i < 60; i++) {
+          await dev.fastForward(40);
+          await new Promise((r) => setTimeout(r, 120));
+          const el = document.querySelector<HTMLElement>('[data-testid="hud-council-done"]');
+          if (!el) continue;
+          el.style.animation = 'none';
+          const r = el.getBoundingClientRect();
+          const mm = document.querySelector('.hud-minimap')?.getBoundingClientRect() ?? null;
+          const me = document.querySelector('.hud-me')!.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom, h: r.height, me: me.bottom, mm: mm?.left ?? 9999 };
+        }
+        return null;
+      });
+      expect(box, 'the research finished and its chip showed').not.toBeNull();
+      expect(box!.t).toBeGreaterThanOrEqual(box!.me);
+      expect(box!.b).toBeLessThanOrEqual(h * 0.35);
+      expect(box!.r).toBeLessThanOrEqual(w * 0.32);
+      expect(box!.h).toBeGreaterThanOrEqual(44);
     });
   }
 
