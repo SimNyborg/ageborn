@@ -16,7 +16,7 @@ import type { MatchRequest } from '../../router';
 import { useUi } from '../context';
 import { blockers, planIssueText, requestFormat } from '../model/match';
 import { activePlan } from '../model/plan';
-import { boardCounts } from '../board/model';
+import { boardCounts, boardRunsOpen } from '../board/model';
 
 export interface MatchStarter {
   /** Starts `req`; false (and the dialog opens) when the War Plan cannot play it. */
@@ -43,7 +43,8 @@ export function useMatchStarter(): MatchStarter {
   const inFlight = useRef(false);
 
   // With the leaderboard on, a Daily leads Today's army (queue item 41): the player's War Plan is not checked
-  const boardDaily = (req: MatchRequest) => req.mode === 'daily' && !!services.board;
+  // once its Field and Fort slots are open (before that the Daily plays as it does without the leaderboard)
+  const boardDaily = (req: MatchRequest) => req.mode === 'daily' && !!services.board && boardRunsOpen(save.value);
 
   function prepare(req: MatchRequest): OpponentSpec | null {
     const format = boardDaily(req) ? null : requestFormat(req, content);
@@ -65,7 +66,7 @@ export function useMatchStarter(): MatchStarter {
     const board = services.board;
     // one start at a time while the server deals a run: the slot allows only two starts (design 4.1)
     if (inFlight.current) return true;
-    if (board && req.mode === 'daily' && !req.board && boardCounts.value) {
+    if (board && req.mode === 'daily' && boardRunsOpen(save.value) && !req.board && boardCounts.value) {
       const difficulty = req.difficulty ?? 'veteran';
       if (board.chance(difficulty).kind === 'counts') {
         // A leaderboard run: the server deals it before VS (design 4.1); if it cannot, the run is practice
