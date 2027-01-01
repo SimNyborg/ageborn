@@ -8365,3 +8365,51 @@ Behind `SHOGUN_LIVE`; main-ipy06f merged first.
   0.4 on 150 gold, under tier V's 1.2. Push 41 wrote ×1.5.
 - **The merged matches that moved** did so through the bot's counter picks in Gunpowder and Industrial, not through
   Warp Strike.
+
+## Item 15: the rulings on push 41's question 1 and push 43's question 2 (MERGE15, push 45, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pots and Flooded Paddies are untouched.
+
+- **The drop-3 field list** carries `crab_mech: ['attacks.0.cleave']` (D3-CONTENT's C3b).
+- **The First Cut hint at ×1.0** (push 43's question 2). `READY_DRAW_CUT_BP`, `drawCell` and the counter sample's
+  `ready` flag are removed with the two `first-cut-off` strips that read them: the matrix is measured with the cut
+  live, so the ×1.5 counted it twice. Proxy win rate against the bot, w1.shogun, 400 matches a row (the same rows as
+  push 43's scratch measurement, which this build reproduces exactly):
+
+  | Proxy | Tier V: ×1.5 → ×1.0 | Tier VII: ×1.5 → ×1.0 |
+  |---|---|---|
+  | mono_draw | 42.0% → 13.8% | 30.6% → 7.3% |
+  | random_spam | 19.4% → 6.5% | 17.4% → 9.5% |
+  | draw_hold | 3.0% → 3.1% | 4.9% → 5.4% |
+
+  Re-read once: the VII+ Hold's row (mono_momentum against tier VII) 22.9%, against V 13.0% (≤ 35%); the scripted bait
+  check passes, and its gain bar (a script, no bot) is unchanged: +12.5 against +8.3, pass.
+- **Reed Beds as a rally, the War Fan at 125 gold, First Arrows at 80** (push 41's question 1). Reed Beds: reach
+  `army`, family `rally`, 75 gold, 30 s, telegraph 0.5 s, `buffAll` on the 8 frontmost units, +35% damage, +20% pace,
+  +25% attack speed, 15 s each; card text "Your 8 frontmost units burst from the reeds: they deal 35% more damage,
+  attack 25% faster and move 20% faster for 15 s." Its look: `fx.reed_burst` (green reed blades burst up around each
+  troop, a sage ring; Royal Decree's is a gold glow with sparkles) and `fx.reed_mark` (reed blades drift about each
+  buffed troop for the 15 s), wired as `power.fx.reed_beds.first`. Seen in the effects gallery at 844x390 and
+  1280x720 beside `fx.decree_glow`; not yet in a captured battle. The AI's rule valuing a Draw troop's drop at its
+  cut is deleted (`PowerInfo.plainDropValue`, `PowerContext.plainDrops`), and with it the `cutHints` tier flag, which
+  nothing read any more; `first-cut-off` now turns off the VII+ Hold only. Lady Angler's ambush rule takes a rally as
+  well as a drop and casts a rally only with one of her front troops in contact. sh2 7dd9021b → 76d09d63, sh3
+  cf133821 → 17cec779. First Arrows at 80 is 32% of the Infantry, over the lane volley's 30% cap; the ruling set it.
+- **Its bars, on the built content** (w1.shogun, L7, tier V; lane rows 240 a block):
+
+  | Row | Result | Bar |
+  |---|---|---|
+  | mono Heavy vs tier VII, seeds 1-120 / 9001-9120 | 2.5% / 2.9% | ≤ 35% |
+  | mono Anti-heavy vs mono Heavy | 85.0% / 89.2% | ≥ 70% |
+  | the same, Heavy one level up | 81.7% / 78.3% | ≥ 70% |
+  | Reed Beds over an empty slot (2,000) | +18.3 [16.3, 20.3] | ≥ +15 |
+  | War Fan vs Reed Beds (2,000) | −1.6 [−3.6, +0.5] | ±3, CI within ±6 |
+  | First Arrows vs Reed Beds (2,000) | −0.5 [−2.7, +1.6] | ±3, CI within ±6 |
+  | G5, 400 a row | cover 1.3%, formation 18.8%, draw_hold 0.5%, mono_draw 4.5%, mono_momentum 2.0%, raider_rush 0.3% | all pass |
+
+  The three Field options sit within 1.6 points of each other. The bait check passes.
+- **Lady Angler's L10 fell** (`wp.shogun.l10`, 40 seeds a side): the new player wins 13.1% [7.4, 22.2] with GATES'
+  stand-in and 9.4% [4.7, 17.7] with the starter deck (push 36: 20.0% and 23.1%), under the Boss band (25-40%) and its
+  10-point margin. The bot is stronger everywhere in the age (the hint, the rally, her contact check). Not tuned: the
+  War Path levels are read last, on the final content (the verdict's next step 6).
+- **Parity:** 100 non-Samurai matches identical against push 44's tip.
