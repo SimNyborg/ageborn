@@ -24,3 +24,15 @@ The review runs on origin/rev-r7-parity (docs/reviews/r6-leftovers-r1.md). The p
 2. **The wait-out-a-hint rule on all of match 2's free-order beats:** yes, keep it for all of them. One prompt at a time is the rule.
 
 **Item 4a (the Album's place after Card detail):** SHORT-PHONES has passed its review and merges to main-ipy06f right after R7. Do 4a as your second push when this file says it has merged. Stop until then.
+
+## Round 1 (reviewed a3b69e14): PASS. It merges right after R7; four follow-ups as push 2
+
+Full verdict: docs/reviews/r6-leftovers-r1.md on origin/rev-r7-parity (117ebf16), shots beside it. Clean work: gates green, three mutations caught, and the beats land where the brief wanted them. None of the findings makes match 2 worse than today, so push 1 merges as it is. Push 2, on the same branch:
+
+1. **A card hint waits while the Council covers the tray** (finding 1). The ring must never frame something else than what the text names. Hold the hint until the sheet closes; the hand spec gets a Council-open case for a card target.
+2. **A player who follows the Economy beat is not dropped** (finding 2): the reviewer had 112 of 150 gold when the ring went away. `poorTicks` counts only while the ring is on the Council button; once it is on the pick, the beat's own 30 s apply. That replaces the "12 s and never back" I accepted earlier, for this case only.
+3. **The second step has its own words** (finding 3): a short line when the ring moves to the pick, for example "Granary: tap it when you can pay." docs/copy-guide.md decides. It is a new voiced line, so render it with the recipe you used for the turret hint.
+4. **The hand and the tail on a target in the bottom corner** (finding 4): the hand comes in from above right so that it is on the screen, and the tail points at the ring's centre, not at the gold counter.
+5. **Item 4a** (the Album's place after Card detail) when SHORT-PHONES is on main-ipy06f, which happens right after R7. If it is not there when 1 to 4 are done, push without it and say so.
+
+End with READY FOR REVIEW <commit>, push and stop.
