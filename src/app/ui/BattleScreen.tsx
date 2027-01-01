@@ -54,6 +54,26 @@ export function BattleScreen(p: {
     if (s.status.peek() === 'paused') s.resume();
     else ui.controller.pauseBattle(b);
   };
+  // Escape toggles this screen's own Pause, as P does and as the meta flow's Pause resumes on Escape (R7 code review,
+  // nit 2: Escape did nothing in the onboarding battle on desktop). Bubble phase on `window`, after everything that
+  // claims Escape first: an open confirm, toast, chip or the HUD's aiming modes prevent it, and the HUD's mount
+  // popover (which closes on Escape without claiming it) is checked here. Not under the meta flow's Pause
+  // (`externalPause`: its router has the key), not while Settings covers the battle, and never in a live match,
+  // which does not pause (its menu has Escape).
+  const ownsEscape = !p.externalPause && !p.covered && !b.live;
+  useEffect(() => {
+    if (!ownsEscape || typeof window === 'undefined') return undefined;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
+      const st = s.status.peek();
+      if (st === 'ended' || st === 'disposed') return;
+      if (root.current?.querySelector('[data-testid="hud-mount-popover"]')) return;
+      e.preventDefault();
+      togglePause();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ownsEscape, b]);
   // F1: never two teaching texts at once. The HUD's own one-time hint (the power's "Drag onto the battlefield") is
   // on screen: a first-seen caption waits for it (the HUD's hint, in turn, waits while the bubble shows a caption).
   useEffect(() => {

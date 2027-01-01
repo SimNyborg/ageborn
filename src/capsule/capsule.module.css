@@ -979,24 +979,26 @@
   height: 100%;
 }
 /* A quote's bubble (R6 screens review, finding 8: "great / invent / ion." in a 56 px square): its picture takes the
-   tile's width, the words wrap whole (a long one may hyphenate) in smaller type, and at most 3 whole lines show. */
+   tile's width, the words wrap whole in smaller type, and at most 3 whole lines show. No hyphens: with the bubble's
+   full width every quote in the game fits 3 lines of whole words (all 40 measured at 667, 844 and 1280 wide); a word
+   longer than a whole line (a later language) still breaks rather than spill. */
 .foundArt:has(:global(.cos-qb)) {
   width: min(100%, 120px);
 }
 .foundArt :global(.cos-qb) {
-  width: calc(100% - 8px);
+  width: 100%;
 }
 .foundArt :global(.cos-qb__body) {
   flex: 1;
-  padding: 4px 6px 5px;
+  padding: 4px 5px 5px;
   font-size: 10.5px;
   line-height: 1.15;
 }
 .foundArt :global(.cos-qb__text) {
   display: -webkit-box;
   overflow: hidden;
-  overflow-wrap: normal;
-  hyphens: auto;
+  overflow-wrap: break-word;
+  hyphens: manual;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -1144,7 +1146,8 @@
   .pity { font-size: 12px; min-width: 150px; }
   .portrait { width: 64px; height: 64px; }
   .foundArt { width: 56px; height: 56px; }
-  .foundArt:has(:global(.cos-qb)) { width: 100%; }
+  /* a quote's bubble reaches 3 px into the tile's padding on each side: "Upgrade complete." fits one line */
+  .foundArt:has(:global(.cos-qb)) { width: calc(100% + 6px); margin-inline: -3px; }
   .foundWide .foundArt { width: min(100%, 132px); height: auto; }
   .item { gap: 4px; padding: 8px 6px 9px; }
   /* five tiles still fit one row beside the pity panel (600 px at 844 x 390) */
