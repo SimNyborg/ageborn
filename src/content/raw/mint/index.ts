@@ -9,7 +9,7 @@
  * Types and pure functions only: {@link applyMint} returns patched copies and never mutates its inputs.
  */
 import type { AgeId, CardId } from '@/contracts/ids';
-import type { MetaTables } from '../../types';
+import type { AgeRosterShape, MetaTables } from '../../types';
 import { mint } from '../fortKit';
 import type { FortSpec, RawContent } from '../types';
 
@@ -31,6 +31,12 @@ export const MINT_ROWS: Readonly<Record<AgeId, FortSpec>> = {
 /** Every Mint's card id, in age order. */
 export const MINT_IDS: readonly CardId[] = Object.values(MINT_ROWS).map((m) => m.id);
 
+/** An age's roster shape with one Mint; where its Album has headings (item 15's merged Future) the Mint joins the first, the age's own. */
+function withMint(shape: AgeRosterShape, id: CardId): AgeRosterShape {
+  const groups = shape.albumGroups?.map((g, i) => (i === 0 ? { ...g, cards: [...g.cards, id] } : g));
+  return { ...shape, forts: { ...shape.forts, mint: 1 }, ...(groups ? { albumGroups: groups } : {}) };
+}
+
 /**
  * The raw and meta tables with the Mint: each age's fort table gains its Mint (appended, so every other fort keeps
  * its place) and its roster shape counts one Mint. Ages without a row (a raw copy of fewer ages) are left alone.
@@ -41,7 +47,7 @@ export function applyMint(raw: RawContent, meta: MetaTables): { raw: RawContent;
     return row ? { ...t, forts: [...(t.forts ?? []), row] } : t;
   });
   const rosterShape = Object.fromEntries(
-    Object.entries(meta.rosterShape).map(([age, shape]) => [age, MINT_ROWS[age as AgeId] ? { ...shape, forts: { ...shape.forts, mint: 1 } } : shape]),
+    Object.entries(meta.rosterShape).map(([age, shape]) => [age, MINT_ROWS[age as AgeId] ? withMint(shape, MINT_ROWS[age as AgeId].id) : shape]),
   ) as MetaTables['rosterShape'];
   return { raw: { ...raw, ages }, meta: { ...meta, rosterShape } };
 }

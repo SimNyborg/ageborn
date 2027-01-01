@@ -1016,6 +1016,18 @@ export class SignatureOverlay {
     }
   }
 
+  /**
+   * Is a formation glyph of `side` drawn this frame within `lu` of world x `x` (its members' drawn extent)? A lingering
+   * one counts until it has gone. For the Hold flag's pill (docs/requests/drop2fix-hud-tells.md 3).
+   */
+  formationNear(x: number, side: Side, lu: number): boolean {
+    for (const s of this.shown.values()) {
+      if (s.side !== side || !s.on || s.leaving) continue;
+      if (x >= s.lo - lu && x <= s.hi + lu) return true;
+    }
+    return false;
+  }
+
   /** The gather of a legionary into its shell this frame (lu, on the drawn x only; 0 for everyone else). */
   gatherOf(id: number): number {
     // drop 3: a diver's drawn shift over its point (no unit is both a legionary and a diver)
@@ -1925,6 +1937,8 @@ export class SignatureOverlay {
       const u = this.host.unit(id);
       if (!u || u.dying || !this.host.near(u.drawX)) continue;
       this.leaving.push(this.make('fx.backstep_dust', this.host.layers.ground, { dir: facingOf(u.side), size: sizeCodeOf(u.def), land: 1 }, { x: u.drawX, y: u.y }));
+      // signature-polish (review N10): the puff over the bodies, so the squad's front rank no longer hides it
+      this.leaving.push(this.make('fx.backstep_dust', this.host.layers.vfx, { dir: facingOf(u.side), size: sizeCodeOf(u.def), land: 1, puff: 1 }, { x: u.drawX, y: u.y }));
     }
     if (this.state.hops.size === 0) return;
     for (const id of this.state.hops) {

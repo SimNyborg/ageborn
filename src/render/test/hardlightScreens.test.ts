@@ -10,7 +10,7 @@ import { GLASS_MAX_PARTS, GLASS_MAX_POINTS } from '@/visuals/effects/signatureRe
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from '../hardlightScreens';
 import { SCREEN_MATCH_LU, screenFrameOf } from '../signatureFeel';
 
-const SHEETS = import.meta.glob<string>('/public/art/units/future/barrier_trooper{,.x,.sig.x}{,.hd}.json', { query: '?raw', import: 'default', eager: true });
+const SHEETS = import.meta.glob<string>('/public/art/units/future/barrier_trooper{,.x,.sig3.x}{,.hd}.json', { query: '?raw', import: 'default', eager: true });
 const CARD = 'barrier_trooper';
 /**
  * The clips a switched-off Barrier Trooper can show: it stands, walks, stands in its guard loop in melee contact (`ready`,
@@ -25,7 +25,7 @@ interface SheetJson {
 }
 
 function sheets(hd: boolean): SheetJson[] {
-  return ['', '.x', '.sig.x'].map((s) => {
+  return ['', '.x', '.sig3.x'].map((s) => {
     const raw = SHEETS[`/public/art/units/future/${CARD}${s}${hd ? '.hd' : ''}.json`];
     if (!raw) throw new Error(`missing sheet ${CARD}${s}${hd ? '.hd' : ''}`);
     return JSON.parse(raw) as SheetJson;

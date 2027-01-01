@@ -432,6 +432,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
                 }
               : null,
           board: boardTicket ? { attempt: boardTicket.attempt } : null,
+          // Queue item 58 change 6: the war ledger, only while the match-story switch recorded it (null otherwise).
+          ...(r.result.battle?.story ? { story: r.result.battle.story.finish(input.outcome) } : {}),
         },
       });
     } else if (r.id === 'title') {

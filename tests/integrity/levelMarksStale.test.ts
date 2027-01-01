@@ -75,7 +75,7 @@ describe('level marks bundles are measured on the installed sheets', () => {
   it('a pose sheet change makes the hash stale (N1)', () => {
     const age = 'cosmic';
     const slug = 'void_skimmer';
-    const pose = path.join(UNITS, age, `${slug}.sig.x.json`);
+    const pose = path.join(UNITS, age, `${slug}.sig3.x.json`);
     expect(fs.existsSync(pose)).toBe(true);
     const bundle = JSON.parse(fs.readFileSync(path.join(MARKS, `${age}.json`), 'utf8')) as Bundle;
     expect(bundle.units[slug]?.sheet).toBe(sheetHash(age, slug));

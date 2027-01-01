@@ -48,7 +48,7 @@ and `firefox` projects, so those two answers come from CI after the orchestrator
 
 **54 of 56 pairings inside the bands: criterion 4 (at least 40) is met.** 16,800 runs, 25 min on 4 workers, no run
 without an outcome. Outside: **boomsworth>moss** (Warlord 97%, 92-99) and **boomsworth>rook** (Warlord 93%, 86-97,
-borderline). No Recruit pairing is hopeless (the lowest is 79%). Five more Boomsworth-army pairings are borderline at
+borderline). No Recruit pairing is hopeless (the lowest, ledger>kettle, reads 79% here and 68% over 400 new runs in the review). Five more Boomsworth-army pairings are borderline at
 Warlord (boomsworth>pip, >ledger, >twins, >tempest, and >rook above). Cells are "win % (95% interval)".
 
 | Army > opponent | Dates | Recruit win (V vs II) | Veteran win (V vs V) | Warlord win (VIII vs VIII) | Points R / V / W | Inside | Borderline |
@@ -144,13 +144,11 @@ Warlord it is nothing (−4.4, −32.8 to 24.1).
 | warlord | -4.4 (-32.8 to 24.1) | 83.8 / 88.2 | 21% (15-27) | 24% (19-30) | 97 / 44 / 59 | fail |
 | all | 22.4 (9.2 to 35.5) | 142.1 / 119.8 | 52% (48-56) | 47% (43-51) | 351 / 78 / 171 | fail |
 
-Reading: against the Daily's AI, counter-picking and banking raise the win rate by 8-13 points at Recruit and Veteran
-and not at all at Warlord, so a day's points still measure the pairing and the dice far more than decisions. Item 58
-sets this row as a condition "before the board opens", so as measured it blocks opening the board, and the fix lies
-with item 58's depth changes, not with the board. I also note a doubt about the target itself: a win and a loss differ
-by roughly 200-400 points, so +150 on average needs the better script to win about half its seeds more often than the
-plain one; that is a very high bar next to SK1's guard, which asks the two-rule script to beat the plain one at least 85% head to head in a mirror, not against the AI.
-Whether 150 is the intended number is a question for the orchestrator (question 2).
+Reading (corrected by the round 1 review, docs/feedback/board-l0.md): this row measures a leaderboard run as
+`boardRunSetup` builds it today, with the Field and Fort slots empty on both sides. SK1 is measured with the Field slot
+filled, so the two rows are not comparable. The review filled the slots and the gap rose from about 25 to about 77
+points, so the first fix is the board's own setup. The review also retires the 150 target, which cannot be reached at
+the win rates item 58 allows.
 
 ## What is not done
 
@@ -173,8 +171,7 @@ READY FOR REVIEW 4bffb463 (the report's own last edit follows it)
 # BOARD-SLOTS (round 2): leaderboard runs play both slots
 
 Items 2-8 of the round 1 review's "Next step", on `board-l0` (main-ipy06f merged in first). The board stays off while
-`VITE_BOARD_URL` is not set. The round 1 text above is left as it was; the orchestrator corrects findings 1-3 in its
-merge commit.
+`VITE_BOARD_URL` is not set. Findings 1-3 of the round 1 review are corrected in the text above.
 
 ## What I did
 
@@ -202,7 +199,7 @@ and presses Battle). No list of left-out pairings was needed, so `src/content` i
 - `boardRunSetup` is called only from `app/board/setup.ts`, which `metaUi` reaches only while the board is switched on
   (`board` exists only with `VITE_BOARD_URL`) and now also only with both slots open. The UI changes sit behind
   `services.board`, which is absent without the switch.
-- Content hash ae96420f, `SIM_VERSION` 10.0.0 and `SAVE_VERSION` 18 are unchanged. The goldens, determinism and replay
+- Content hash ae96420f, `SIM_VERSION` 10.1.0 and `SAVE_VERSION` 18 are unchanged. The goldens, determinism and replay
   tests pass in the whole suite: 12,134 passed, 3 skipped.
 
 ## Measured, with the slots filled beside the old numbers
@@ -219,7 +216,7 @@ cell, so nothing replayed.**
 | Warlord, VIII vs VIII | 6 / 49 / 97% | 16 / 49 / 84% |
 | Pairings inside | 54 of 56 (Warlord 10% floor not yet in force) | 56 of 56 |
 
-boomsworth>moss went from 97% to 77% at Warlord, boomsworth>rook from 93% to 66%, moss>boomsworth from 6% to 25%.
+boomsworth>moss went from 97% to 77% at Warlord, boomsworth>rook from 93% to 66%, moss>boomsworth from 6% to 40%.
 
 | General | As army: R / V / W | As opponent: R / V / W | Pairings outside (army / opponent) |
 | --- | --- | --- | --- |
@@ -345,8 +342,8 @@ with forts in play. WebKit and Firefox need CI (item 7): this is the run that co
 
 `docs/reports/board-slots/`: `daily-before-slots-844.jpg` (the Daily card before the slots open: the one line, the
 normal deck), `daily-slots-open-844.jpg` (switch, rules line, Today's army), `board-practice-run-844.jpg` (a board run
-with the Fort card and the Home and Field buttons on the right). 1280x720 looked the same and was checked, not
-committed. The line uses the plate's existing description style; nothing new to animate.
+with the Fort card and the Home and Field buttons on the right). 1280x720 was checked too, not committed; the line
+wraps differently there. The line uses the plate's existing description style; nothing new to animate.
 
 ## Found, not fixed (not my files)
 

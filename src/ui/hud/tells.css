@@ -1,0 +1,92 @@
+/*
+ * Drop 2's HUD tells (signatures drop 2, A18.17.17; docs/requests/drop2fix-hud-tells.md, art review S2-3 and S3-2).
+ * Kept apart from hud.css (another package's file this wave). Nothing here shows on content without Tunnel or
+ * formations: each rule hangs on a class or element only those tells add.
+ */
+
+/* 1. The Fort button steps back while an enemy surfaces at your gate, so the crack ring and the Sapper beside it are
+   the brightest things there for the 1.5 s that matter. 68%, not 40% (review round 1, finding 2: at 40% it read as
+   switched off, the moment a wall may be the answer). Dimming only the frame and price kept the ready glow at full
+   strength, so the button still pulled the eye; the whole slot at 68% is calmer and still reads as tappable
+   (docs/reports/img/sigpolish-fort-yield.webp). Taps still work. */
+.hud-fort-slot {
+  transition: opacity var(--ui-dur-medium-out) var(--ui-ease-out);
+}
+
+.hud-fort-slot.is-yield {
+  opacity: 0.68;
+  transition-duration: var(--ui-dur-release);
+}
+
+/* 2. The minimap's chevron just inside your base cap, in the enemy's colour, pointing at your base. */
+.hud-mm-tunnel {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 14px;
+  translate: -50% -50%;
+  color: var(--hud-foe);
+  filter: drop-shadow(0 0 1px var(--hud-ink)) drop-shadow(0 0 1px var(--hud-ink));
+  pointer-events: none;
+  animation:
+    hud-tunnel-in var(--ui-dur-small) var(--ui-ease-back) both,
+    hud-tunnel-pulse 500ms var(--ui-ease-out) var(--ui-dur-small) infinite;
+}
+
+/* the base caps sit at 3.6% and 96.4%, var(--mm-h) + 8 px across: the chevron stands 9 px inside the cap's rim */
+.hud-mm-tunnel-l {
+  left: calc(3.6% + (var(--mm-h) + 8px) / 2 + 9px);
+}
+
+.hud-mm-tunnel-r {
+  left: calc(96.4% - (var(--mm-h) + 8px) / 2 - 9px);
+}
+
+.hud-mm-tunnel svg {
+  display: block;
+}
+
+@keyframes hud-tunnel-in {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* once per 500 ms: a quick swell toward the base, then back */
+@keyframes hud-tunnel-pulse {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  35% {
+    scale: 1.35;
+    opacity: 0.75;
+  }
+}
+
+/* 3. The Hold flag's pill steps back to half while a formation's glyph is drawn at the flag; a drag shows it whole. */
+.hud-flag-grip .hud-flag-handle {
+  transition: opacity var(--ui-dur-medium-out) var(--ui-ease-out);
+}
+
+.hud-flag-grip.is-yield .hud-flag-handle {
+  opacity: 0.5;
+  transition-duration: var(--ui-dur-release);
+}
+
+/* Reduce motion (U14): the chevron shows steady; the fades stay (they are not movement). */
+.hud[data-reduce-motion='true'] .hud-mm-tunnel {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-mm-tunnel {
+    animation: none;
+  }
+}

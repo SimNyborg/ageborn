@@ -347,7 +347,7 @@ place, the call sign, the points and the result in words ("Won 9:00 · Base 40%"
 | Real time | The end arrives no earlier than the match's game time at 2x (minus 5 s) and no later than its game time at 1x plus 10 minutes |
 | Clean input | Commands are rebuilt from the spike's whitelist, extended to every command kind; at most 2,000 commands and 64 KB; ticks sorted and inside the match; only the player's own side. Any opponent commands sent are ignored |
 | Plausible input | Held, not listed (never a ban): more than 10 commands in any second, more than 60 in any 10 s, or near-identical gaps between most commands. Starting values, to tune from real runs after launch |
-| The right version | The run's content hash and `SIM_VERSION` are ones the server bundles (5.9) |
+| The right version | The run's content hash, `SIM_VERSION` and board rules version are ones the server bundles (5.9) |
 | Open dates | A date is open from its 04:00 at UTC+14 to its end at UTC−12: from 14:00 UTC the day before to 16:00 UTC the day after |
 | Moderation by commit | A list of hidden public ids and retired word pairs in `server/board/moderation.ts`, deployed like any change |
 

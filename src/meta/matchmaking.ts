@@ -18,6 +18,10 @@
  *   Rares, Epics from Arena 2. A bot fields its age's Legendary only when the player's loadout for
  *   that age holds one, at the player's level of it. The Warden is the only exception: all five
  *   Legendaries at L9, disclosed on the VS screen (A7.4).
+ * - **The level step** (item 58 change 3 step 6, behind `DEPTH_B_LIVE`, off): on the Ladder the tier and the bot's
+ *   card level are picked together (`levelStep.ts`), within ±2 of the arena's level and never above
+ *   `economy.maxLevel`; the step's level replaces the Commander's ±1 roll, which still draws so the seeded stream
+ *   after it is unchanged. The Warden keeps his fixed tier and level; the other modes are untouched.
  * - **Conquest.** The board General at its fixed tier and level, with its personal War Plan, Full War.
  * - **Daily Challenge.** The day's General, modifier and seed at the chosen difficulty's tier,
  *   Standard War at L7 (A15.7).
@@ -33,12 +37,13 @@
  * bot profile from it with {@link commanderInfo}.
  */
 import type { AgeId, CardId, FormatId, Loadout, MatchResultInput, OpponentSpec, Rarity, SaveDoc, SideConfig, SkirmishOptions, WarPathMatch } from '@/contracts';
-import { commanderName, isReleased, levelChapter, type ArenaDef, type Content, type DailyDifficulty, type GeneralDef, type GeneralId } from '@/content';
+import { commanderName, isReleased, levelChapter, LEVEL_STEP_LADDER, type ArenaDef, type Content, type DailyDifficulty, type GeneralDef, type GeneralId } from '@/content';
 import { recruits, type RecruitTables } from '@/content/recruits';
-import { chanceBp, fnv1a32, pick, pickWeighted, seedSfc32, type Sfc32State } from '@/core';
+import { chanceBp, DEPTH_B_LIVE, fnv1a32, pick, pickWeighted, seedSfc32, type Sfc32State } from '@/core';
 import { TURRET_SLOTS, UNIT_SLOTS } from './advisor';
 import { formatAges } from './formats';
-import { starterLoadout, activePlan } from './warplan';
+import { starterLoadout, activePlan, planAverageLevelCenti } from './warplan';
+import { levelStepArena, pickTierAndLevel } from './levelStep';
 import { dailyDrawAt, defaultDailyDifficulty } from './daily';
 import { ladderTier } from './mmr';
 import { COMMANDER_ID_PREFIX, FIRST_LADDER_GENERAL, GENERAL_SHARE_BP, META_FLAGS, TUTORIAL_MATCH2 } from './rules';
@@ -250,7 +255,8 @@ function seedOf(s: SaveDoc, parts: string): number {
 /** A named General on the ladder or in the Daily Challenge (rarity allowance applied, except The Warden). */
 function ladderGeneral(s: SaveDoc, t: Content, g: GeneralDef, tier: number, arena: ArenaDef, format: FormatId, seed: number, extra: Partial<SpecParts> = {}): OpponentSpec {
   const ages = formatAges(t, format);
-  const level = clampLevel(t, arena.botLevel);
+  // Item 58 step 6: the level step's level when the Ladder picked one (`extra.level`), else the arena's.
+  const level = clampLevel(t, extra.level ?? arena.botLevel);
   let loadouts: Plan;
   let legendaryLevels: Record<CardId, number>;
   if (g.legendaryLevel !== null) {
@@ -283,7 +289,8 @@ function commander(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena:
   const name = commanderName(rng, t.names, ages);
   const roll = t.arenas.ladder.levelRollBp;
   const delta = [-1, 0, 1][pickWeighted(rng, [roll.minus, roll.zero, roll.plus])] ?? 0;
-  const level = clampLevel(t, arena.botLevel + delta);
+  // Item 58 step 6: the level step replaces the ±1 roll; the roll still draws, so the stream after it is unchanged.
+  const level = clampLevel(t, extra.level ?? arena.botLevel + delta);
   const legendaries = playerLegendaries(s, t, ages);
   const loadouts = allowedPlan(t, generalDef(t, personality)?.warPlan ?? null, ages, arena.botMaxRarity, legendaries, arena.index - 1);
   const units = ages.flatMap((age) => loadouts[age]?.units ?? []).filter((id): id is CardId => id !== null);
@@ -413,7 +420,8 @@ function recruit(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena: A
   const name = commanderName(rng, t.names, ages);
   const roll = t.arenas.ladder.levelRollBp;
   const delta = [-1, 0, 1][pickWeighted(rng, [roll.minus, roll.zero, roll.plus])] ?? 0;
-  const level = clampLevel(t, arena.botLevel + delta);
+  // Item 58 step 6: the level step replaces the ±1 roll; the roll still draws, so the stream after it is unchanged.
+  const level = clampLevel(t, extra.level ?? arena.botLevel + delta);
   const legendaries = playerLegendaries(s, t, ages);
   const { plan, favorite } = recruitPlan(t, rng, personality, ages, arena, legendaries);
   const levels = recruitLevels(t, rng, plan, level, mirroredLegendaryLevels(s, legendaries));
@@ -447,13 +455,15 @@ function ladderOpponent(s: SaveDoc, t: Content, o: OpponentOptions): OpponentSpe
   const rules = t.arenas.ladder;
   const format = o.format && arena.ladderFormats.includes(o.format) ? o.format : (arena.ladderFormats[0] ?? 'short');
   const warmUp = s.lossStreak >= rules.lossProtection.streak;
-  const base = ladderTier(s.mmr, arena, rules);
+  // Item 58 step 6 (behind DEPTH_B_LIVE): tier and card level together, nearest rating + edge − 70, ±2 levels.
+  const step = DEPTH_B_LIVE ? pickTierAndLevel(LEVEL_STEP_LADDER, { mmr: s.mmr, planAvgCenti: planAverageLevelCenti(s, t, format), ...levelStepArena(t, arena) }) : null;
+  const base = step ? step.tier : ladderTier(s.mmr, arena, rules);
   const tier = warmUp ? Math.max(0, base - rules.lossProtection.tierDrop) : base;
   // One draw for every length (bug hunt 2026-10-01 #23): switching Short, Medium or Long on the plate
   // changes the war, not who you fight. The format only shapes the opponent's plan.
   const seed = seedOf(s, 'ladder');
   const rng = seedSfc32(seed);
-  const extra = { warmUp };
+  const extra: Partial<SpecParts> = { warmUp, ...(step ? { level: step.level } : {}) };
   const kettle = generalDef(t, FIRST_LADDER_GENERAL);
   // Item 55 design-1: a found player is a recruit with its own plan (the first one plays Kettle's brain).
   if (!s.flags[META_FLAGS.ladderPlayed] && kettle) return o.online ? recruit(s, t, rng, tier, arena, format, seed, extra, kettle.id) : ladderGeneral(s, t, kettle, tier, arena, format, seed, extra);

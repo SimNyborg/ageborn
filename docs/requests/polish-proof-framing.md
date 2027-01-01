@@ -1,5 +1,7 @@
 # Request (POLISH job 12): the scene proofs frame under the live HUD
 
+**Status:** done (BATTLE-FRAME, 2027-01-01); `--frame 2` adds the new framing.
+
 **From:** Track POLISH. **To:** the owner of `tools/art/scene/real.mjs` (item 56's proof set), for the round after R3.
 
 `real.mjs` frames each scene through the capture page with the battle HUD's insets, so a proof shows what a player sees.

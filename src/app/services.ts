@@ -237,6 +237,12 @@ export interface BuildServicesOptions {
   mint?: boolean;
   /** The upgrade paths preview (`?dev=1&paths=1`, `pathsSwitch.ts`, queue item 12 prototype); dev and owner preview builds only. */
   paths?: boolean;
+  /**
+   * The ranks preview (`?dev=1&ranks=1&game=1`, `ranksSwitch.ts`, queue item 9): the real game with the service ranks
+   * on and a save of its own; dev and owner preview builds only. Omitted, the page's URL decides (false outside a
+   * browser).
+   */
+  ranks?: boolean;
 }
 
 /**
@@ -270,7 +276,15 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   // the upgrade paths preview (queue item 12 prototype) on top of the Mint, as the tools compose them (not with item
   // 15's merge, whose ages the overlay's tables do not describe)
   const paths = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' && o.paths === true && !preview.merge15;
-  const loaders = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, preview) : mintL;
+  const pathsL = paths ? (await import('./pathsPreview')).pathsLoaders(mintL, preview) : mintL;
+  // the ranks preview (queue item 9, `ranksSwitch.ts`): real Ranked with the ranks on, over the live content only (its
+  // save is seeded from the plain preview's, which the drop, Mint and paths previews keep apart). The switch module
+  // too loads only behind the literals, so the live build carries none of it.
+  const ranksSw = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && want.content === 'real' ? await import('./ranksSwitch') : null;
+  const ranksAsked = ranksSw !== null && (o.ranks ?? ranksSw.pageRanks());
+  const ranks = ranksAsked && !isPreview(preview) && !mint && !paths;
+  if (ranksAsked && !ranks) warn('[services] the ranks preview runs on its own (not with sig, merge, shogun, mint or paths): ranks stay off');
+  const loaders = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && ranks ? (await import('./ranksPreview')).ranksLoaders(pathsL) : pathsL;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),
@@ -298,6 +312,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ? pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths) : null }),
+    eventLog: new EventLog({ clock, store: o.storage ? (ranksSw && ranks ? ranksSw.ranksStorage(pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths), true) : pathsStorage(previewStorage(mintStorage(o.storage, mint), preview), paths)) : null }),
   };
 }

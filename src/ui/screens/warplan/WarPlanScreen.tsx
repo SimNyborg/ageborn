@@ -323,6 +323,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     setHintCaret(Math.max(16, Math.round(x)));
   }, [deckHint]);
   const gridRef = useRef<HTMLDivElement>(null);
+  const [longNames, setLongNames] = useState('');
   const autoRef = useRef<HTMLSpanElement>(null);
   const avgRef = useRef<HTMLSpanElement>(null);
   const flipper = useRef(flip(() => Array.from(gridRef.current?.querySelectorAll?.('[data-army-cell]') ?? [])));
@@ -376,6 +377,42 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const selSlot = sel?.type === 'slot' ? slotFromKey(sel.key) : null;
   const selCard = sel?.type === 'card' ? sel.id : null;
   const pool = ageSections(s, content, age, inArmy, selSlot ? selSlot.kind : null, selSlot?.kind === 'power' ? selSlot.slot : null);
+  // SHORT-PHONES: a pool name keeps one line on phones (warplan.css). A name wider than its line steps down a size
+  // (army-cell--long). Measured, not guessed from its length, so each browser's own font metrics decide: once per pool
+  // (its cards and the age), again on a resize (a turned phone) and once the fonts are in. Above 480 px of height no
+  // rule uses the class, so nothing is measured there. One pass of reads between one pass of writes; the result is
+  // kept as state so a re-rendered cell keeps its class.
+  const poolKey = `${age}|${pool.available.join(',')}|${pool.locked.join(',')}`;
+  useLayoutEffect(() => {
+    const mark = () => {
+      const grid = gridRef.current;
+      const ui = grid?.closest?.('.ui-root');
+      // (the unit tests' light DOM has no classList or layout: nothing to mark there)
+      const cells = Array.from(grid?.querySelectorAll?.<HTMLElement>('.army-cell') ?? []).filter((c) => !!c.classList);
+      if (!ui || ui.clientHeight > 480 || cells.length === 0) {
+        setLongNames('');
+        return;
+      }
+      for (const c of cells) c.classList.remove('army-cell--long');
+      const long = cells.filter((c) => {
+        const name = c.querySelector?.<HTMLElement>('.ui-card__name');
+        return !!name && name.scrollWidth > name.clientWidth + 0.5;
+      });
+      for (const c of long) c.classList.add('army-cell--long');
+      setLongNames(long.map((c) => c.dataset.armyCell ?? '').join(' '));
+    };
+    mark();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => mark());
+    const ui = gridRef.current?.closest?.('.ui-root');
+    if (ui) ro?.observe(ui);
+    let live = true;
+    void document.fonts?.ready.then(() => live && mark());
+    return () => {
+      live = false;
+      ro?.disconnect();
+    };
+  }, [poolKey]);
+  const longSet = new Set(longNames ? longNames.split(' ') : []);
 
   function setAge(a: AgeId) {
     if (a === age) return;
@@ -957,7 +994,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     return (
       <div
         key={id}
-        class={`army-cell${isSel ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`}
+        class={`army-cell${isSel ? ' is-selected' : ''}${locked ? ' is-locked' : ''}${longSet.has(id) ? ' army-cell--long' : ''}`}
         data-army-cell={id}
         data-army-keep=""
         style={{ '--i': Math.min(i, 12) }}

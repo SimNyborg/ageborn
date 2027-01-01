@@ -15,6 +15,7 @@
  */
 import './settings.css';
 import type { Bus, Settings } from '@/contracts';
+import { DEPTH_B_LIVE } from '@/core';
 import { useContext, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { Pill } from '../../components/Chips';
@@ -338,6 +339,8 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               <ul class="set-about">
                 <li data-testid="about-ai">{t('ui.ai.allAi')}</li>
                 <li>{t('ui.ai.adapts')}</li>
+                {/* Item 58 change 3 step 6 (behind DEPTH_B_LIVE): the level step's one line. */}
+                {DEPTH_B_LIVE ? <li data-testid="about-level-step">{t('ui.ai.levelStep')}</li> : null}
                 <li>{t('ui.settings.offline')}</li>
                 {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
                 {/* Queue item 35: the founder rule, for everyone, only while the switch is on (design 4.4) */}

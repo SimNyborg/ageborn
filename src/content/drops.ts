@@ -24,7 +24,7 @@ import { LIVE_SIGNATURE_DROP, applyOverlay, applyOverlays, overlaysUpTo, type Si
 import { drop1 } from './raw/signatures/drop1';
 import { drop2 } from './raw/signatures/drop2';
 import { applyMerge15, MERGE15_AGE_KEYS, MERGE15_INTO, MERGE15_LIVE } from './raw/merge15';
-import { drop3Modern } from './raw/signatures/drop3';
+import { drop3 } from './raw/signatures/drop3';
 import { applyShogun, SHOGUN_LIVE, SHOGUN_MIN_DROP } from './raw/shogun';
 import { formationNameKey, formationRuleKey, formationsIn, kwChipKeys } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
@@ -34,10 +34,10 @@ import type { Content, CounterFile, MetaTables } from './types';
 /**
  * Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1.
  *
- * Drop 3 (CONTENT-3, A18.17.18): its Modern half alone. `drop3Future` joins once item 15's `merge15` overlay exists
- * (C3b, PLAN-3 7a); until then `contentFor({ signatures: 3 })` leaves the Future and Cosmic as live, unsigned.
+ * Drop 3 (CONTENT-3, A18.17.18) patches item 15's merged Future rows, so a build with it is always merged
+ * ({@link isMerged}).
  */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3Modern];
+export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2, drop3];
 
 /** The highest drop defined so far (`contentFor` accepts 0 to this). */
 export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
@@ -136,7 +136,7 @@ export interface ContentBuild {
   signatures: number;
   /**
    * Item 15's merge of the Future and Cosmic ages (`raw/merge15`): true applies it after drops 1 and 2, false or absent
-   * leaves the content as live has it (eight ages until the merge's switch-on, `MERGE15_LIVE`).
+   * leaves the content as live has it (eight ages until the merge's switch-on, `MERGE15_LIVE`). Drop 3 implies it.
    */
   merge15?: boolean;
   /**
@@ -147,18 +147,21 @@ export interface ContentBuild {
   shogun?: boolean;
 }
 
-/** Is the merge applied in this build? (Always once it is live: the live tables are merged then. The Samurai Age implies it.) */
+/** The last signature drop applied before item 15's merge; later drops apply on the merged tables (PLAN-3 7a). */
+export const DROPS_BEFORE_MERGE15 = 2;
+
+/**
+ * Is the merge applied in this build? Always once it is live (the live tables are merged then); the Samurai Age and
+ * drop 3 and later imply it (drop 3's Future patches are deltas over the merged rows).
+ */
 export function isMerged(opts: ContentBuild): boolean {
-  return MERGE15_LIVE || opts.merge15 === true || opts.shogun === true;
+  return MERGE15_LIVE || opts.merge15 === true || opts.shogun === true || opts.signatures > DROPS_BEFORE_MERGE15;
 }
 
 /** Does this build have the Samurai Age? (Always once it is live.) */
 export function hasShogun(opts: ContentBuild): boolean {
   return SHOGUN_LIVE || opts.shogun === true;
 }
-
-/** The last signature drop applied before item 15's merge; later drops apply on the merged tables (PLAN-3 7a). */
-export const DROPS_BEFORE_MERGE15 = 2;
 
 /**
  * The raw and meta tables of a build, in the agreed order (PLAN-3 7a, `docs/requests/sig3-item15-interface-answer.md`
@@ -181,9 +184,9 @@ export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTa
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
  * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
- * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern; the merged
- * Future joins with C3b), and so on. `merge15: true` adds item 15's merge of
- * the Future and Cosmic ages on top (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), `{ signatures: 3 }` drops 1 to 3 (Modern and
+ * the merged Future, so it always has item 15's merge), and so on. `merge15: true` adds item 15's merge of the Future
+ * and Cosmic ages to a lower drop (`{ signatures: 0, merge15: true }` is item 15's own measuring build). The live
  * build returns `content` itself; any other build is compiled once, on its first call, and frozen. Tools, tests and
  * dev pages use it (the tools' `--signatures` and `--merge15`, the app's `?dev=1&sig=1` and `&merge=1`); the game
  * itself plays `content`. Throws on a drop that is not defined.

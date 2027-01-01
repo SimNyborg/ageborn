@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { TutorialDirector, type DirectorLogEntry } from '../director';
-import { KILLS_EARN_GOLD_TICKS, MATCH1, MATCH1_PEBBLER_TICK, MATCH1_STALL_TICKS, MATCH1_SPEAR_TICK, MATCH1_TURRET_GRANT_TICK, MATCH2, sec } from '../scripts';
+import { KILLS_EARN_GOLD_TICKS, MATCH1, MATCH1_PEBBLER_TICK, MATCH1_STALL_TICKS, MATCH1_SPEAR_TICK, MATCH1_TURRET_GRANT_TICK, MATCH2, MATCH2_STANCE_TICK, match1Script, match2Script, sec, type MatchScript } from '../scripts';
 import { Harness, config, type Ev } from './helpers';
 
-function match1(): { h: Harness; d: TutorialDirector; log: DirectorLogEntry[] } {
+/** Match 1's director, with the stance from match `stanceFrom` (the owner decision `STANCE_FROM_MATCH`; both values are tested). */
+function match1(stanceFrom: 1 | 2 = 1): { h: Harness; d: TutorialDirector; log: DirectorLogEntry[]; script: MatchScript } {
   const h = new Harness(config({ format: 'tutorial' }));
   const log: DirectorLogEntry[] = [];
-  const d = new TutorialDirector(MATCH1, { adaptive: false, onLog: (e) => log.push(e) });
-  return { h, d, log };
+  const script = match1Script(stanceFrom);
+  const d = new TutorialDirector(script, { adaptive: false, onLog: (e) => log.push(e) });
+  return { h, d, log, script };
 }
 
 const kill = (): Ev => ({ e: 'died', id: 900, side: 1, card: 'training_dummy', killerId: 1, killerCard: 'bonker', killerKind: 'unit', killerSide: 0, bountyGold: 30000, bountyXp: 50000, x: 600_000 });
@@ -34,8 +36,8 @@ describe('TutorialDirector: the Spear Hunter beat waits for the Heavy', () => {
 });
 
 describe('TutorialDirector: match 1 beats in A8 order', () => {
-  it('walks Bonker → kill → Pebbler → Rock Thrower → Spear Hunter → Evolve → Arrow Storm → stance → Future', () => {
-    const { h, d, log } = match1();
+  it.each([1, 2] as const)('walks Bonker → kill → Pebbler → Rock Thrower → Spear Hunter → Evolve → Arrow Storm → stance → Future (stance from match %i)', (from) => {
+    const { h, d, log, script } = match1(from);
     h.advance();
     d.update(h.input());
     expect(d.prompt).toMatchObject({ id: 'm1.sendBonker', textKey: 'tutorial.m1.sendBonker', target: 'card0' });
@@ -108,14 +110,16 @@ describe('TutorialDirector: match 1 beats in A8 order', () => {
     expect(d.prompt).toBeNull();
 
     // Gunpowder brings the one stance hint (owner feedback 2026-09-28); it points at Charge for 6 s
-    // (MVP fix 2026-10-01: never at Hold).
+    // (MVP fix 2026-10-01: never at Hold). With the stance from match 2, match 1 has no stance and no hint.
     h.advance(100);
     d.update(h.input([{ e: 'ageUp', side: 0, age: 'gunpowder' }]));
     h.advance();
     d.update(h.input());
-    expect(d.prompt).toMatchObject({ id: 'm1.stance', textKey: 'tutorial.m1.stance', target: 'stanceCharge' });
-    h.advance(sec(6));
-    d.update(h.input());
+    if (from === 1) {
+      expect(d.prompt).toMatchObject({ id: 'm1.stance', textKey: 'tutorial.m1.stance', target: 'stanceCharge' });
+      h.advance(sec(6));
+      d.update(h.input());
+    }
     expect(d.prompt).toBeNull();
     h.advance(100);
     d.update(h.input([{ e: 'ageUp', side: 0, age: 'modern' }]));
@@ -133,7 +137,8 @@ describe('TutorialDirector: match 1 beats in A8 order', () => {
     expect(d.finished).toBe(true);
 
     const shown = log.filter((e) => e.kind === 'beatShown').map((e) => e.id);
-    expect(shown).toEqual(MATCH1.beats.filter((b) => !b.rearm).map((b) => b.id));
+    expect(shown).toEqual(script.beats.filter((b) => !b.rearm).map((b) => b.id));
+    expect(shown.includes('m1.stance')).toBe(from === 1);
     // Each beat appears at most once (C5 #2).
     expect(new Set(shown).size).toBe(shown.length);
     expect(log.filter((e) => e.kind === 'beatTimeout' || e.kind === 'beatSkipped')).toEqual([]);
@@ -217,12 +222,17 @@ describe('TutorialDirector: Evolve jumps the queue', () => {
   });
 });
 
-describe('TutorialDirector: the match 1 stall guard (MVP fix 2026-10-01)', () => {
-  it('points at Charge after 10 s off Charge, ends on Charge, and re-arms', () => {
+// The stall guard rides in the stance's first match: match 1 (`m1.charge`, today) or match 2 (`m2.charge`), with the
+// same line and target either way.
+describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
+  const guards = [
+    { id: 'm1.charge', scriptId: 'match1' as const, guard: match1Script(1).beats.find((b) => b.id === 'm1.charge')! },
+    { id: 'm2.charge', scriptId: 'match2' as const, guard: match2Script(2).beats.find((b) => b.id === 'm2.charge')! },
+  ];
+  it.each(guards)('$id points at Charge after 10 s off Charge, ends on Charge, and re-arms', ({ id, scriptId, guard }) => {
     const h = new Harness(config({ format: 'tutorial' }));
-    const guard = MATCH1.beats.find((b) => b.id === 'm1.charge')!;
     const log: DirectorLogEntry[] = [];
-    const d = new TutorialDirector({ id: 'match1', sequential: true, beats: [guard] }, { adaptive: false, onLog: (e) => log.push(e) });
+    const d = new TutorialDirector({ id: scriptId, sequential: true, beats: [guard] }, { adaptive: false, onLog: (e) => log.push(e) });
     d.update(h.input());
     expect(d.prompt).toBeNull();
     h.state.sides[0].stance = 'hold';
@@ -233,11 +243,11 @@ describe('TutorialDirector: the match 1 stall guard (MVP fix 2026-10-01)', () =>
     expect(d.prompt).toBeNull();
     h.advance(1);
     d.update(h.input());
-    expect(d.prompt).toMatchObject({ id: 'm1.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge' });
+    expect(d.prompt).toMatchObject({ id, textKey: 'tutorial.m1.charge', target: 'stanceCharge' });
     // It never times out: the match has no clock.
     h.advance(sec(120));
     d.update(h.input());
-    expect(d.prompt?.id).toBe('m1.charge');
+    expect(d.prompt?.id).toBe(id);
     h.state.sides[0].stance = 'charge';
     h.advance();
     d.update(h.input());
@@ -249,8 +259,23 @@ describe('TutorialDirector: the match 1 stall guard (MVP fix 2026-10-01)', () =>
     d.update(h.input());
     h.advance(MATCH1_STALL_TICKS);
     d.update(h.input());
-    expect(d.prompt?.id).toBe('m1.charge');
-    expect(log.filter((e) => e.id === 'm1.charge' && e.kind === 'beatShown')).toHaveLength(2);
+    expect(d.prompt?.id).toBe(id);
+    expect(log.filter((e) => e.id === id && e.kind === 'beatShown')).toHaveLength(2);
+  });
+
+  it('match 2 (stance from match 2) rings the whole stance control at 0:30 for 6 s, in match 1\'s voiced line', () => {
+    const h = new Harness();
+    const stance = match2Script(2).beats.find((b) => b.id === 'm2.stance')!;
+    const d = new TutorialDirector({ id: 'match2', sequential: false, beats: [stance] }, { adaptive: false });
+    h.state.tick = MATCH2_STANCE_TICK - 1;
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    h.state.tick = MATCH2_STANCE_TICK;
+    d.update(h.input());
+    expect(d.prompt).toMatchObject({ id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance' });
+    h.advance(sec(6));
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
   });
 });
 

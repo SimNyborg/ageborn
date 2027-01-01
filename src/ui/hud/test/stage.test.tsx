@@ -22,11 +22,14 @@ import { Minimap } from '../Minimap';
 const ids = (s: { beats: readonly { id: string }[] } | null): string[] => (s ? s.beats.map((b) => b.id) : []);
 
 describe('the stance: match 1 or match 2 (owner decision, STANCE_FROM_MATCH)', () => {
-  it('ships today\'s behaviour: the stance from match 1', () => {
-    expect(STANCE_FROM_MATCH).toBe(1);
+  it('the shipped value drives the stages and the cached scripts (a one-line flip, either way)', () => {
+    expect([1, 2]).toContain(STANCE_FROM_MATCH);
     expect(STAGES.stanceFromMatch).toBe(STANCE_FROM_MATCH);
-    expect(ids(MATCH1)).toContain('m1.stance');
-    expect(ids(MATCH2)).not.toContain('m2.stance');
+    expect(ids(MATCH1).includes('m1.stance')).toBe(STANCE_FROM_MATCH === 1);
+    expect(ids(MATCH2).includes('m2.stance')).toBe(STANCE_FROM_MATCH === 2);
+    expect(stagedTraining(1)).toEqual(stagedTraining(1, STANCE_FROM_MATCH));
+    expect(scriptForMatch(1)).toBe(MATCH1);
+    expect(scriptForMatch(2)).toBe(MATCH2);
   });
 
   it('value 1: match 1 shows and teaches the stance; match 2 does not teach it again', () => {
@@ -34,8 +37,7 @@ describe('the stance: match 1 or match 2 (owner decision, STANCE_FROM_MATCH)', (
     expect(stagedTraining(2, 1).stanceEnabled).toEqual([true, true]);
     expect(ids(scriptForMatch(1, 1))).toEqual(expect.arrayContaining(['m1.stance', 'm1.charge']));
     expect(ids(scriptForMatch(2, 1))).not.toContain('m2.stance');
-    expect(scriptForMatch(1, 1)).toBe(MATCH1);
-    expect(scriptForMatch(2, 1)).toBe(MATCH2);
+    expect(ids(scriptForMatch(2, 1))).not.toContain('m2.charge');
   });
 
   it('value 2: match 1 has no stance (its slot stays empty) and match 2 teaches it at 0:30', () => {
@@ -48,9 +50,11 @@ describe('the stance: match 1 or match 2 (owner decision, STANCE_FROM_MATCH)', (
     expect(m1).toEqual(ids(MATCH1).filter((id) => id !== 'm1.stance' && id !== 'm1.charge'));
     const m2 = scriptForMatch(2, 2)!;
     const stance = m2.beats.find((b) => b.id === 'm2.stance')!;
-    expect(stance.textKey).toBe('tutorial.m2.stance');
+    // match 1's voiced line (docs/feedback/item61-p1.md round 2: the narrator reuses its files), ringing the control
+    expect(stance.textKey).toBe('tutorial.m1.stance');
+    expect(i18n.t(stance.textKey!)).toBe(i18n.t('tutorial.m2.stance'));
     expect(stance.target).toBe('stance');
-    expect(i18n.t('tutorial.m2.stance')).not.toBe('tutorial.m2.stance');
+    expect(ids(m2)).toContain('m2.charge');
     // match 2's own beats come first and stay as they are
     expect(ids(m2).slice(0, ids(MATCH2).length)).toEqual(ids(MATCH2));
   });

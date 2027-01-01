@@ -214,7 +214,7 @@ export class BattleInput {
     if (this.downs.size !== 1 || !this.canPan()) return;
     if (!d.dragging && d.moved > TAP_MAX_MOVE_PX) {
       d.dragging = true;
-      this.host.camera.dragStart();
+      this.host.camera.dragStart(d.x);
       try {
         this.el.setPointerCapture?.(e.pointerId);
       } catch {
