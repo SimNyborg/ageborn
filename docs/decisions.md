@@ -8516,3 +8516,51 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+## PATHS-ART (item 12 P3, 2027-01-01): the upgrade paths' final art and marks, behind LIVE_UPGRADE_PATHS
+
+- **Pips stay one look in every age.** The Council pip is a UI vocabulary shared with the tray and the popover (A.6 "one
+  vocabulary"), so it does not change per age; its outline is now the team colour darkened 55% (A11: never black). The
+  age shows in what carries it: the mount plate (a field stone, a bronze tablet, a riveted plate, a dark plank with
+  brass studs, a panel with a light seam), whose empty sockets replace the ink rings.
+- **Turret bands are straps round the turret's foot,** not stickers on the barrel: one per rank, stacked upward, drawn
+  as a wrapping strap (ends in shadow, lit top) in the age's material: hide lashing (Stone), bronze hoops, iron straps
+  with rivets, bolted clamps, a light strip (Future, Cosmic). Their width is measured from the turret's art once it is
+  in (the narrower half about the mount, so an arm or barrel never stretches them), 18-40 lu.
+- **Rank III parts per age:** heavy shot is the age's ammunition (a big boulder, sandstone balls, trebuchet stones, iron
+  round shot, shells, a crate, a slug cell, a void orb), tar is its vessel (clay pot, cauldrons, tar barrel, pitch drum,
+  fuel drum, sealed gel canisters that do not smoke). Colours follow A11/A17.12; saturated bronze, brass, copper and
+  embers are accents only.
+- **Wall courses** run along the base's lane-facing foot (from 78 lu behind the gate to 20 lu past it), stopping short
+  of the doorway further back: Thick Walls a course on the ground, Keep Walls a second one on top with the age's crown
+  (stakes, merlons, gabions, sandbags, fins). They need one line in `battleView.syncBases` and a widened contract type
+  (`docs/requests/paths-art-battleview.md`, `paths-art-contract.md`); the sync method and the art are done and tested.
+- **Rank-up from state** (critic's conflict 4): `CouncilMarksSync` already plays the stamp when a rank it reads is
+  higher than the one drawn; P3 adds the band drop, a light ring and the rank III part's pop, and a rising wall course.
+  The sound cue is a request (`paths-art-sound-cue.md`), the prompts are in `docs/art-round/paths-sounds.md`.
+- **Draw calls:** every marks Graphics is forced into the sprite batch (`batchMode = 'batch'`); Pixi batches a
+  Graphics only under 200 vertices by default, and the bands and parts cost +22 draw calls for eight ranked turrets
+  without it. Measured in the paths preview at 844 x 390: 42 draw calls a frame with every mark (eight ranked turrets,
+  both walls, pipped troops) against 57 before P3 with unranked plates only.
+- **N2, tray pips:** no backing pill; each pip carries its own contrast (ink rim, drop shadow, see-through empty place),
+  and the row became a short column down the card's right edge under the icon, beside the face (a row there read as a
+  pair of goggles on desktop too). The tightest trays (cards container up to 400 px) keep the measured row beside the
+  icon, the 667 x 375 tray its row at the foot. `councilPips.spec.ts` passes at all 14 sizes (its `tiny` check now
+  accepts a column).
+
+## PATHS-ART round 2 (2027-01-01): the review's seven findings
+
+- Troop pips: one plate per line and side on the foremost living troop, 1.5x on a dark team pill, in the troops' layer
+  above every ground troop; it changes carrier only on death or a 40 lu lead, with a 160 ms fade. The carrier pick runs
+  from the plates' `onRender`, once a frame, so no battleView call is needed for it.
+- Wall runs start at the gate's outer edge (+5 to +46 lu; the Star Ark +10 to +48), so no door is covered.
+- Bands: curved ring segments (Bronze, Medieval) or stepped plinth collars under the foot (Gunpowder, Industrial,
+  Modern); Stone, Future and Cosmic unchanged.
+- Nothing at rank 0; the stamp's dust is behind the plate, 60 ms later, none in Lite; the ring twice as bright.
+- The drawing and the sync load on demand (their own chunks); live `provider` and `index` chunks are smaller than before.
+
+## PATHS-ART round 3 (2027-01-01): only the enemy's lines on the lane
+
+- The player's own ranked lines draw no plate on the lane (their ranks are on the tray cards); the enemy's lines show
+  one plate each on the leader's HP bar row, left of the bar and its state icon, 1.2x, same carrier rule. The tray
+  card's pip stamp grew to 2.2x with a team ring so your own rank-up is felt with the "Research complete" banner.
