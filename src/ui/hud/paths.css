@@ -75,6 +75,31 @@
   filter: drop-shadow(0 1px 1px rgba(8, 10, 14, 0.7));
 }
 
+/* Your own new rank stamps in on the card (review r2: your lines have no plate on the lane, so this is the moment the
+   battle shows it, with the "Research complete" banner): the pip lands from 2.2x with a flash of the team colour
+   round it, 420 ms. */
+.hud-card-pips .council-pip.is-on {
+  animation: council-pip-card-stamp 420ms var(--ui-ease-back) backwards;
+}
+
+@keyframes council-pip-card-stamp {
+  0% {
+    scale: 2.2;
+    opacity: 0.2;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--team, var(--hud-me)) 80%, #fff);
+  }
+
+  45% {
+    scale: 0.92;
+    opacity: 1;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--team, var(--hud-me)) 45%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
 .hud-card-pips .council-pip:not(.is-on) {
   background: rgba(8, 10, 14, 0.28);
   box-shadow: inset 0 0 0 1px #c9ced6;
@@ -323,7 +348,8 @@
   }
 }
 
-.hud[data-reduce-motion="true"] .council-pip.is-on {
+.hud[data-reduce-motion="true"] .council-pip.is-on,
+.hud[data-reduce-motion="true"] .hud-card-pips .council-pip.is-on {
   animation: council-pip-fade 150ms ease-out backwards;
 }
 
@@ -338,7 +364,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .council-pip.is-on {
+  .council-pip.is-on,
+  .hud-card-pips .council-pip.is-on {
     animation: council-pip-fade 150ms ease-out backwards;
   }
 

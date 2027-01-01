@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { CouncilMarks } from '@/visuals/councilMarks';
 import { CouncilMarksSync } from '../councilMarks';
+import { barWidthLu } from '../healthbars';
 import { CARRIER_LEAD_LU, CouncilMarksSyncImpl, classRankAt, pickCarrier, wallCourses } from '../councilMarksSync';
 
 const PATHS = withUpgradePaths(live) as CompiledContent;
@@ -80,33 +81,42 @@ describe('Council marks sync', () => {
     expect(set).toHaveBeenCalledWith({ ranks: 3, branch: 1, animate: true });
   });
 
-  it("shows one plate per line and side, on the line's foremost troop (review r1 finding 1)", () => {
+  it("marks only the enemy's ranked lines, one plate each on its leader's HP bar row (review r2)", () => {
     const { art } = provider();
     const sync = new CouncilMarksSyncImpl(art, PATHS, () => 'default');
     const layer = new Container();
     const troop = (x: number) => {
       const root = new Container();
       root.x = x;
+      root.y = 10;
       layer.addChild(root);
-      return { root, play: vi.fn() } as unknown as import('@/contracts').UnitView;
+      return { root, play: vi.fn(), anchors: { head: { x: 0, y: -50 } } } as unknown as import('@/contracts').UnitView;
     };
-    const research = owned(PATHS, ['troops.infantry.weapons', 'troops.ranged.weapons']);
-    const a = troop(100);
-    const b = troop(160);
-    const c = troop(120);
-    sync.unit(a, 0, 'bonker', research);
-    sync.unit(b, 0, 'bonker', research);
-    sync.unit(c, 0, 'pebbler', research);
+    const research = owned(PATHS, ['troops.infantry.weapons', 'troops.infantry.mail', 'troops.ranged.weapons']);
+    // side 0 is the player's: no plate at all
+    sync.unit(troop(100), 0, 'bonker', research);
+    sync.unit(troop(120), 0, 'pebbler', research);
+    // side 1 faces left: its leader is the lowest x
+    const a = troop(900);
+    const b = troop(860);
+    const c = troop(880);
+    sync.unit(a, 1, 'bonker', research);
+    sync.unit(b, 1, 'bonker', research);
+    sync.unit(c, 1, 'pebbler', research);
     for (let i = 0; i < 20; i++) sync.tick(i * 16);
     const plates = layer.children.filter((ch) => ch.label === 'council.unit');
     expect(plates).toHaveLength(3);
     const shown = plates.filter((p) => p.alpha > 0.99);
-    // one for the infantry line (the troop at 160), one for the ranged line
-    expect(shown.map((p) => p.x).sort()).toEqual([120, 160]);
+    expect(shown).toHaveLength(2);
+    // each sits left of its leader's HP bar (bar width 30-84 lu, centred), on the bar's row (12 lu over the head)
+    const bonkerBar = barWidthLu(PATHS.economy.sizes[PATHS.units['bonker']!.size] ?? 24);
+    const inf = shown.find((p) => p.x < 860)!;
+    expect(inf.x).toBeCloseTo(860 - bonkerBar / 2 - 14, 5);
+    expect(inf.y).toBeCloseTo(10 - 50 - 12 + 2.6, 5);
     // the leader dies: the plate fades over to the next troop of its line
     b.play('die');
     for (let i = 20; i < 40; i++) sync.tick(i * 16);
-    expect(plates.filter((p) => p.alpha > 0.99).map((p) => p.x).sort()).toEqual([100, 120]);
+    expect(plates.filter((p) => p.alpha > 0.99).map((p) => Math.round(p.x + bonkerBar / 2 + 14))).toContain(900);
   });
 
   it('keeps the plate on its carrier while two troops pass each other', () => {

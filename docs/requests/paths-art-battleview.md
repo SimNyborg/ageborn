@@ -14,3 +14,12 @@ It draws Thick Walls and Keep Walls as wall courses of the age on the base's foo
 new course when it is bought (read from state, no event) and hides them while the base collapses. A new base view
 (after an evolve) gets its courses again without the rise. Until the line lands, the courses show only in the
 contact sheet (`?dev=1#council/...`); PATHS-ART's battle shots called the same method from a dev loop.
+
+**Round 3 addition:** pass the player's side to the sync, so it knows whose lines draw no plate on the lane (today it
+assumes side 0, which is right wherever `mySide` is 0):
+
+```ts
+this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset, this.mySide);
+```
+
+(`src/render/battleView.ts` about line 715; `this.mySide` is set a few lines earlier, at about 640.)

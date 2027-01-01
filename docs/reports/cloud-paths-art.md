@@ -94,8 +94,7 @@ Merged origin/main-ipy06f first (only `docs/decisions.md` conflicted; both sides
 
 **Bars, measured:** draw calls at 844 x 390 with every mark (eight turrets at III, both walls, 14 troops a side): 42
 against 43 with the same scene unranked; switch off changes nothing (the thin shells make nothing on live content;
-chunk sizes above). The crowd at 844 x 390 and 1280 x 720 (`p3r2-crowd-phone.jpg`, `p3r2-crowd-desktop.jpg`): one plate
-per ranked line. The eight turrets on one sheet at 0.915 (`p3r2-turrets-0915.jpg`).
+chunk sizes above). The crowd at 844 x 390 and 1280 x 720 ((round 2 pictures, replaced in round 3). The eight turrets on one sheet at 0.915 (`p3r2-turrets-0915.jpg`).
 
 **A limit to know:** on a phone the ground sits 12 px above the tray, so a plate under a troop on one of the front rows
 can reach the tray's top edge (the role rings do too). Moving the plate elsewhere would break the placement the review
@@ -104,4 +103,33 @@ asked for, so it stays; if it matters in play, a smaller pill on compact layouts
 Checks: typecheck, lint, the whole vitest suite and `npm run build` pass; `councilPips.spec` 14/14 (unchanged CSS since
 round 1).
 
-READY FOR REVIEW 6a9f420
+
+## Round 3 (answer to docs/feedback/paths-art.md round 2, FIX for the troop plate)
+
+1. **Your own lines draw no plate on the lane.** `CouncilMarksSync.unit` makes nothing for the player's side; your
+   ranks stand on your cards in the tray, one per line. The sync takes the player's side as an optional argument
+   (default 0); `docs/requests/paths-art-battleview.md` now also asks battleView to pass `this.mySide`.
+2. **Only the enemy's ranked lines are marked:** one plate per line on its leader, on the leader's HP bar row at its
+   left end, 1.2x, the same pill, the same carrier rule (40 lu lead, 160 ms fade). The plate's right edge sits 14 lu
+   left of the bar: the state icon (burn, stun, ...) that `signatureFeel.ts` draws on the bar's left end takes the
+   first 5 px plus its own width, so the plate never covers it; the bar itself and the Heavy flag (over the head) are
+   clear by construction. The plate follows the bar's own placement (head anchor, `overheadLiftLu`) and the bar width
+   battleView uses (`barWidthLu`). It shows the highest rank of the line seen on the field; a higher one (a newly
+   trained troop after the enemy researched) pops in on the leader's plate (1.6x to 1.2x, 260 ms; a fade with Reduce
+   motion). Tests (`src/render/test/councilMarks.test.ts`): side 0's ranked lines give no plate; side 1's give one
+   each, placed left of the leader's bar on its row; a dying leader hands the plate on; two troops trading the lead do
+   not make it jump.
+3. **The 8 px:** measured in the paths preview with 28 troops and Infantry III, Ranged II and Heavy I on both sides
+   (a production build cannot run `paths=1`, so this is a dev measurement, not an e2e spec): the plates' tops are
+   147-176 px under the HUD's top bar at 844 x 390, 138-165 px at 667 x 375 and 265-297 px at 1280 x 720. The bar row
+   the plate shares sits where the layout already keeps HP bars under the top bar.
+4. **Your own rank-up in the battle:** the tray card's pip now lands from 2.2x with a ring of the team colour round it
+   (420 ms; a fade with Reduce motion), and the "Research complete" banner plays as before. Probed frame by frame in the
+   preview after a grant: scale 2.2 at 8 ms, 0.83 at 126 ms, 1.0 at 360 ms, with the team ring fading out. My still
+   screenshots in the software renderer arrive after the 420 ms, so I have no picture of it; the banner carries the
+   moment in the battle and the card says which line, and I judge the two together enough.
+5. **The Stone nit:** left as it is (the pole reads as planted in the wall).
+
+Pictures (old ones that showed plates under your own troops are deleted): `p3r3-crowd-844.jpg`,
+`p3r3-crowd-667.jpg`, `p3r3-crowd-1280.jpg` (28 troops, three ranked lines a side, only orange plates) and
+`p3r3-enemy-plates-dpr2.jpg` (the III plate left of a burning troop's state icon and bar).

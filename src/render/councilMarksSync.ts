@@ -9,6 +9,7 @@
  * fast-forward or a restored match draws the marks it finds without replaying them. Inert on content without turret
  * paths (the live game): it makes nothing and costs one check per call.
  */
+import { barWidthLu } from './healthbars';
 import type { AgeId, ArtProvider, CardId, CompiledContent, CouncilMarksView, ResearchState, Side, TeamPreset, TurretState, UnitView } from '@/contracts';
 
 /**
@@ -31,6 +32,18 @@ export function wallCourses(content: CompiledContent, research: Readonly<Researc
     if (id !== undefined && WALL_PICKS.includes(id)) n++;
   }
   return Math.min(2, n);
+}
+
+/**
+ * The plate's place for a troop: its right edge `PLATE_GAP_LU` left of the troop's HP bar (past the state icon there)
+ * and its middle on the bar's row. The bar is drawn centred on the troop, its top 12 lu over the head anchor and lifted with it (battleView
+ * `put(...)`, `overheadLift`), so the plate never covers the bar, nor the status icons and flags over and right of it.
+ */
+export function platePlace(root: { x: number; y: number }, view: UnitView, barW: number): { x: number; y: number } {
+  const v = view as UnitView & { overheadLiftLu?: number };
+  const head = v.anchors?.head.y ?? -60;
+  const lift = typeof v.overheadLiftLu === 'number' && Number.isFinite(v.overheadLiftLu) ? v.overheadLiftLu : 0;
+  return { x: root.x - barW / 2 - PLATE_GAP_LU, y: root.y + head - 12 - lift + BAR_MID_LU };
 }
 
 /** Calls `dead` once the troop starts to die (its `die` clip or the atlas views' `dieWith`). */
@@ -87,6 +100,10 @@ interface TurretMarks {
 interface TroopMarks {
   marks: AgedMarks;
   root: import('pixi.js').Container;
+  view: UnitView;
+  /** The troop's own snapshot of its line's ranks, and its HP bar's width (lu). */
+  ranks: number;
+  barW: number;
   dead: boolean;
   /** The plate's shown share, 0-1, easing toward `want`. */
   shown: number;
@@ -98,7 +115,18 @@ interface Line {
   side: Side;
   troops: TroopMarks[];
   carrier: TroopMarks | null;
+  /** The highest rank of the line seen on the field, and the rank the plate last stamped. */
+  rank: number;
+  stamped: number;
 }
+
+/**
+ * Where the plate sits: this far left of the HP bar's left end, and its middle this far under the bar's top (lu). The
+ * gap clears the state icon (burn, stun, ...) that `signatureFeel.ts` puts on the bar's left end, 5 px out and about
+ * 11 px wide, so the plate never covers it.
+ */
+const PLATE_GAP_LU = 14;
+const BAR_MID_LU = 2.6;
 
 /** A troop must lead the carrier by this much to take the plate over (no flicker between two that pass each other). */
 export const CARRIER_LEAD_LU = 40;
@@ -128,6 +156,7 @@ export class CouncilMarksSyncImpl {
     private readonly content: CompiledContent,
     private readonly preset: () => TeamPreset,
     motion: { reduce: boolean; lite: boolean } = { reduce: false, lite: false },
+    private readonly mySide: Side = 0,
   ) {
     this.motion = motion;
     this.on = content.turretPaths !== undefined && art.createCouncilMarks !== undefined;
@@ -145,28 +174,31 @@ export class CouncilMarksSyncImpl {
    * it moves, fades and is destroyed with it.
    */
   unit(view: UnitView, side: Side, card: CardId, research: Readonly<ResearchState>): void {
-    if (!this.on) return;
+    // your own lines draw no plate on the lane: your ranks stand on your cards in the tray (review r2)
+    if (!this.on || side === this.mySide) return;
     const ranks = classRankAt(this.content, research, card);
     if (ranks <= 0) return;
+    const def = this.content.units[card];
     const m = this.create!({ kind: 'unit', side, teamPreset: this.preset() });
-    const age = this.content.units[card]?.age;
-    if (age) m.setAge?.(age);
+    if (def?.age) m.setAge?.(def.age);
     m.set({ ranks });
     m.root.alpha = 0;
-    // the plate lives in the troops' own layer above every ground troop (it is read in a crowd), placed on its troop
-    // each frame (`tick`); until the troop is in that layer it waits on the troop itself
+    // the plate lives in the troops' own layer above every ground troop, placed at its carrier's HP bar row each
+    // frame (`tick`); until the troop is in that layer it waits on the troop itself
     m.root.zIndex = PLATE_Z;
     view.root.addChild(m.root);
-    const troop: TroopMarks = { marks: m, root: view.root, dead: false, shown: 0, want: 0 };
+    const sizeLu = def ? (this.content.economy.sizes[def.size] ?? 24) : 24;
+    const troop: TroopMarks = { marks: m, root: view.root, view, ranks, barW: barWidthLu(sizeLu), dead: false, shown: 0, want: 0 };
     watchDeath(view, () => (troop.dead = true));
-    const role = this.content.units[card]?.role;
+    const role = def?.role;
     const key = `${side}:${role && role !== 'fort' ? this.content.research.classOfRole[role] : card}`;
     let line = this.lines.get(key);
     if (!line) {
-      line = { side, troops: [], carrier: null };
+      line = { side, troops: [], carrier: null, rank: 0, stamped: 0 };
       this.lines.set(key, line);
     }
     line.troops.push(troop);
+    line.rank = Math.max(line.rank, ranks);
     // every frame the plates are drawn, the lines pick their carriers (once a frame, whichever plate asks first)
     m.root.onRender = () => this.tick();
   }
@@ -190,13 +222,22 @@ export class CouncilMarksSyncImpl {
       }
       pickCarrier(line);
       const step = this.motion.reduce ? 1 : dt / CARRIER_FADE_MS;
+      const lead = line.carrier as TroopMarks | null;
+      if (lead) {
+        // the plate says the line's rank; a higher one than last shown stamps in on the leader
+        lead.marks.set({ ranks: line.rank, animate: line.rank > line.stamped && line.stamped > 0 });
+        if (line.rank > line.stamped) line.stamped = line.rank;
+      }
       for (const t of line.troops) {
         t.want = t === line.carrier ? 1 : 0;
         t.shown = t.want > t.shown ? Math.min(t.want, t.shown + step) : Math.max(t.want, t.shown - step);
         const plate = t.marks.root;
         const layer = t.root.parent;
         if (layer && plate.parent !== layer) layer.addChild(plate);
-        if (plate.parent === layer) plate.position.set(t.root.x, t.root.y);
+        if (plate.parent === layer) {
+          const p = platePlace(t.root, t.view, t.barW);
+          plate.position.set(p.x, p.y);
+        }
         plate.visible = t.root.visible;
         plate.alpha = t.shown * t.root.alpha;
         if (t.shown > 0) t.marks.update(dt);

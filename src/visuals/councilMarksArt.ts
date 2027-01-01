@@ -30,14 +30,8 @@ export const PIP = {
   line: 1.1,
   /** Centre-to-centre spacing in a row. */
   step: 7.4,
-  /**
-   * A troop's role glyph and level trim end 11.3 lu below its feet (`atlas.ts` places the glyph at y 5.2, 10.5 lu
-   * tall, and the trim at y 5.4, 7.4 lu tall at 0.8); the troop plate's top edge sits `troopGap` below that.
-   */
-  troopMarksBottom: 11.3,
-  troopGap: 4,
-  /** The troop plate's scale (review r1 finding 1: 1.5x on the pill). */
-  troopScale: 1.5,
+  /** The troop plate's scale (review r2: 1.2x on the pill, at the left end of the enemy leader's HP bar row). */
+  troopScale: 1.2,
   /** A turret's plate row: its centre this far below the turret's foot. */
   plateY: 6.5,
   /** The mount plate's width. */
@@ -167,19 +161,15 @@ export class CouncilMarksArt {
     this.plate.clear();
     if (this.kind === 'unit') {
       if (this.ranks <= 0) return;
-      // the line's plate: the pips on a dark pill in the team colour, scaled up so it reads in a crowd
-      const s = PIP.troopScale;
+      // the line's plate: the pips on a dark pill in the team colour. Its right edge is at x 0 and its middle at y 0:
+      // the render layer sets it against the left end of the leader's HP bar row
       const w = (this.ranks - 1) * PIP.step + PIP.r * 2 + 4.6;
       const h = PIP.r * 2 + 3.4;
-      const top = PIP.troopMarksBottom + PIP.troopGap;
-      for (const c of [this.plate, g]) {
-        c.scale.set(s);
-        c.position.set(0, top);
-      }
-      this.plate.roundRect(-w / 2, 0, w, h, h / 2).fill({ color: darken(this.team, 0.62), alpha: 0.9 }).stroke({ color: darken(this.team, 0.78), width: 0.8 });
-      this.plate.roundRect(-w / 2 + 1.6, 0.7, w - 3.2, 0.7, 0.35).fill({ color: lighten(this.team, 0.2), alpha: 0.45 });
-      const x0 = (-(this.ranks - 1) * PIP.step) / 2;
-      for (let i = 0; i < this.ranks; i++) drawPip(g, x0 + i * PIP.step, h / 2, this.team, true);
+      for (const c of [this.plate, g]) c.scale.set(PIP.troopScale);
+      this.plate.roundRect(-w, -h / 2, w, h, h / 2).fill({ color: darken(this.team, 0.62), alpha: 0.92 }).stroke({ color: darken(this.team, 0.78), width: 0.8 });
+      this.plate.roundRect(-w + 1.6, -h / 2 + 0.7, w - 3.2, 0.7, 0.35).fill({ color: lighten(this.team, 0.2), alpha: 0.45 });
+      const x0 = -w / 2 - ((this.ranks - 1) * PIP.step) / 2;
+      for (let i = 0; i < this.ranks; i++) drawPip(g, x0 + i * PIP.step, 0, this.team, true);
       return;
     }
     if (this.kind === 'base') {
@@ -272,11 +262,6 @@ export class CouncilMarksArt {
     if (this.kind === 'turret') {
       this.measure();
       if (this.stampT < 0) this.pips.scale.x = this.mirror();
-    } else if (this.kind === 'unit') {
-      // keep the plate reading left to right on a troop facing left
-      const s = PIP.troopScale * this.mirror();
-      this.pips.scale.x = s;
-      this.plate.scale.x = s;
     }
     this.bits.update(dtMs);
     this.updateStamp(dtMs);
@@ -293,10 +278,7 @@ export class CouncilMarksArt {
     if (this.stampT < 0) return;
     this.stampT += dtMs;
     if (this.kind === 'base') return this.updateWallStamp();
-    if (this.kind !== 'turret') {
-      this.stampT = -1;
-      return;
-    }
+    if (this.kind === 'unit') return this.updatePlateStamp();
     const parent = this.root.parent;
     const reduce = this.motion.reduce;
     const DIP = 100;
@@ -359,6 +341,17 @@ export class CouncilMarksArt {
       }
       this.ring.clear();
     }
+  }
+
+  /** A troop plate's new rank: the whole plate pops from 1.6 with an overshoot (260 ms); Reduce motion fades it in. */
+  private updatePlateStamp(): void {
+    const t = Math.min(1, this.stampT / 260);
+    const k = this.motion.reduce ? 1 : (1.6 - 0.6 * easeOutBack(t, 2.2)) * PIP.troopScale;
+    for (const c of [this.plate, this.pips]) {
+      c.scale.set(t >= 1 ? PIP.troopScale : k);
+      c.alpha = this.motion.reduce ? Math.min(1, 0.3 + t) : 1;
+    }
+    if (t >= 1) this.stampT = -1;
   }
 
   /** A bright ring in the team colour opening round the plate (`u` 0-1); none at 1 or with Reduce motion. */

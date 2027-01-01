@@ -8262,3 +8262,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   Modern); Stone, Future and Cosmic unchanged.
 - Nothing at rank 0; the stamp's dust is behind the plate, 60 ms later, none in Lite; the ring twice as bright.
 - The drawing and the sync load on demand (their own chunks); live `provider` and `index` chunks are smaller than before.
+
+## PATHS-ART round 3 (2027-01-01): only the enemy's lines on the lane
+
+- The player's own ranked lines draw no plate on the lane (their ranks are on the tray cards); the enemy's lines show
+  one plate each on the leader's HP bar row, left of the bar and its state icon, 1.2x, same carrier rule. The tray
+  card's pip stamp grew to 2.2x with a team ring so your own rank-up is felt with the "Research complete" banner.

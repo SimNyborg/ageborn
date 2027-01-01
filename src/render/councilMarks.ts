@@ -14,10 +14,11 @@ export class CouncilMarksSync {
   private impl: CouncilMarksSyncImpl | null = null;
   private motion = { reduce: false, lite: false };
 
-  constructor(art: ArtProvider, content: CompiledContent, preset: () => TeamPreset) {
+  /** `mySide`: the player's side, whose lines draw no plate on the lane (battleView passes `this.mySide`; default 0). */
+  constructor(art: ArtProvider, content: CompiledContent, preset: () => TeamPreset, mySide: Side = 0) {
     if (content.turretPaths === undefined || art.createCouncilMarks === undefined) return;
     void import('./councilMarksSync').then((m) => {
-      this.impl = new m.CouncilMarksSyncImpl(art, content, preset, this.motion);
+      this.impl = new m.CouncilMarksSyncImpl(art, content, preset, this.motion, mySide);
     });
   }
 
