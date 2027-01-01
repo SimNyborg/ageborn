@@ -255,3 +255,5 @@ Checks for push 4:
 - e2e Chromium: `album-place`, `album`, `tutorial-hand`, `escape-council`, `onboarding`, `simple-hud`,
   `album-jump-engines` and `overlap` pass. `overlap` "card-mammoth_matriarch 844x390n" failed once in a run of 81 under
   load; it passes alone on this branch and on the tip.
+
+READY FOR REVIEW 304c3dd2 (push 4)
