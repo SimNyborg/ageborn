@@ -8203,6 +8203,25 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
 - The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
 
+## Orchestrator, 2027-01-01: three fixes from R7's screens review (docs/reviews/r7-screens.md on rev-r7-screens: SHIP)
+
+- **The foe's age-up banner (finding 1).** P1's wider foe block moved it onto the follow button for 2.6 s at every foe age-up on phones. The review's proposal (`left: 0`) still overlapped by 5-10 px at 844x390, 844x340 and 800x360, so the banner ends 64 px from the block's left edge and grows toward the clock: 6-33 px clear of the button with every age name, over the minimap strip's foe end, where R6 had it. `simple-hud.spec.ts` measures it at four phone sizes with the longest names.
+- **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
+- **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
+- Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
+## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
+
+- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
+- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
+- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
+
+## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
+
+- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
+- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
+
 ## Item 58 phase B part 8a: the level step's call sites (LEVEL-STEP, 2027-01-01)
 
 - Applied `docs/requests/depth-b-level-step.md` sections 1 and 2 as written, behind `DEPTH_B_LIVE` (off): Ladder

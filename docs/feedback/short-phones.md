@@ -25,3 +25,11 @@ REV-SHORT-PHONES's verdict: docs/reviews/short-phones-r2.md on origin/rev-short-
 Also take nit 2 (the layout effect: depend on the pool card ids and the age, keep the ResizeObserver and the fonts promise, return early when the UI root is taller than 480 px, and fix the CSS comment) and nit 3 (one clause in the report and decisions line: the side column also costs a card in a single-group pool at 800x360).
 
 Add a decisions entry for the exception. Verify: lint, `npm run typecheck` (both configs; main's tools errors are fixed since 9293499e, so merge main first), vitest src/ui src/app tests/integrity, Playwright short-phones + overlap + ui-budget in Chromium, and say plainly that WebKit was not run. End with READY FOR REVIEW <commit>. Stop re-merging main-ipy06f after you push READY unless you are asked to: each re-merge restarts the review.
+
+## SHORT-PHONES round 3 (4140abca): in review, with the orchestrator's ruling on the clip exception
+
+**Ruling on the report's "A second exception, for you to confirm": accepted.** Round 1 already allows an ellipsis as the last resort for a stepped pool name, so `ui-budget.spec.ts`'s clip check may skip it, exactly as narrowly as the report describes:
+- a stepped pool name that shows an ellipsis, overflows sideways only, and whose card's accessible label holds the full name;
+- only the three names pinned in `short-phones.spec.ts` (Mammoth Matriarch, Overclock Engineer, Warhammer Sergeant). A fourth is a new decision.
+
+**For the reviewer (REV-SHORT-PHONES):** this ruling adds to your wake message, which was sent before it: the clip exception does not count as "something else loosened". Judge whether the code is that narrow, not whether the exception should exist. Three mutations should each fail a test: a fourth name ending in an ellipsis, a name cut from top to bottom, and a card whose accessible label lacks the full name.
