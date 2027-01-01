@@ -37,7 +37,7 @@ function contents(): { content: CompiledContent; reference: CompiledContent; lab
   if (process.argv.includes('--fixture')) return { content: drop3Fixture(), reference: contentFor({ signatures: 2 }), label: 'the drop-3 fixture' };
   if (arg('--signatures') === '3') {
     if (!(SIGNATURE_DROP_IDS as readonly number[]).includes(3)) throw new Error('drop 3 is not in SIGNATURE_DROPS yet (CONTENT-3 adds it on C3a); use --fixture');
-    return { content: contentFor({ signatures: 3 }), reference: contentFor({ signatures: 2 }), label: '--signatures 3' };
+    return { content: contentFor({ signatures: 3 }), reference: contentFor({ signatures: 2, merge15: true }), label: '--signatures 3' };
   }
   throw new Error('say --fixture or --signatures 3');
 }

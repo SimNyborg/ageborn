@@ -4872,6 +4872,15 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   `signatures.drop1.test.ts` drop 3 changes.
 - **The schema's variant rule matches G3a's integrity rule**: a family outside Flying repeats only when the first card
   and every later card each carry a variant and the variants differ.
+- **C3b: drop 3 is always merged** (2027-01-01). `isMerged` is true for drop 3 and later, and the overlay itself refuses
+  unmerged tables (`mergedRows`), so neither a tool nor a preview can build the Future's patches on the wrong rows.
+- **C3b: the Future's patches are a function of the merged rows** (`futurePatches`), so the patch-only test rebuilds them over
+  perturbed rows. The deck drones' gun is a ratio of the Attack Drone's (three quarters), not the design's typed 6.
+- **C3b: an overrunner may pass troops of its own size.** Drop 2's schema rule said "smaller than itself"; the Board Bandit
+  is small and skates over small troops (A18.17.18). The sim needed no change.
+- **C3b: Rook gives up the Lance Corporal, Kettle the Walker Mech.** Rook keeps an Anti-heavy that hits air and one with
+  reach; Kettle's plan is raiders and chargers, and the Walker Mech became a slow Phalanx spear.
+- **C3b: no number was tuned.** The Board Bandit's rush fails its smoke read (report, question 6); tuning waits for X3.
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 

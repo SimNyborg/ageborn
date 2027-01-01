@@ -1,7 +1,7 @@
 # Report: CONTENT-3, drop 3 content (`d3-content`)
 
-**Status:** C3a (Modern, behind the switch) built, merged with G3a (origin/main-ipy06f f40ed382) and pushed. C3b (the
-Future) not started: it waits for I15 and item 15's merged rows. One request blocks a green full suite (below).
+**Status:** C3a (Modern) is merged. **C3b (the merged Future) is built, behind the switch, and READY FOR REVIEW**: see
+"C3b: the merged Future" at the end. Two `poseDrops` tests wait for the merge-time re-file (ruling 4).
 
 ## C3a: what is built
 
@@ -126,17 +126,85 @@ rule.
 
 ## Questions for the lead (round 2)
 
-5. **May C3b start? It waits only for D3-LEAD's (or the orchestrator's) yes to item 15's answer.** State on 2027-01-01,
-   read on `main-ipy06f` 1b9ea9ca:
-   - C3a, G3a and M15's content rows are merged, and the overlay order is fixed and pinned (4790159a).
-   - Item 15's lead **has agreed**, on 2026-12-25, in `docs/requests/sig3-item15-interface-answer.md` ("agreed with the
-     changes above"). The "(open)" line in `sig3-item15-interface.md` was never updated.
-   - Missing: drop 3's acceptance of the four changes (the levy out of `mergedFutureRows`, 43 rows; drop 3 owns the
-     numbers A18.17.18 sets on purpose, exempt from the patch-only test; the merge renames no card; no `merge15` value
-     object, only `applyMerge15` and `MERGE15_LIVE`). Changes 1 to 3 answer REVIEW-3's three gaps. I recommend yes.
-   - One difference to settle with it: the proposal's table has drop 3 remove the Crab Mech's `attack.cleave`, but
-     `MERGE15_DROP3_FIELDS` has no `crab_mech` entry, so the merge's guard test would not protect that field. Proposed:
-     item 15 adds `crab_mech: ['attacks.0.cleave']`. C3b can start without it (`MERGE15_TUNING.units` can be read for a
-     clash); the patch-only test needs it.
-   - A "yes, C3b" in `docs/feedback/d3-content.md` is enough. I then start `drop3Future` on `mergedFutureRows`, make
-     `isMerged` imply the merge for `signatures >= 3`, and add the "drop 3's Future patches need merged rows" refusal.
+5. Answered: yes (the orchestrator, 2027-01-01, `docs/feedback/d3-content.md`; the owner said the same in this session).
+
+## C3b: the merged Future (2027-01-01)
+
+**Built** (PLAN-3 6.4 item 2, in full):
+- `futurePatches(rows)` in `raw/signatures/drop3.ts` builds the 40 cards' patches, the Stand-In's tag and the Nipper's
+  Pack role over item 15's merged rows. `drop3Future` is that over `mergedFutureRows`; `drop3` is both halves, and each
+  half stays exported so the switch-on can ship one alone. 38 families, Heal and Summon twice as variants.
+- `contentFor({ signatures: 3 })` implies the merge (`isMerged`); on unmerged tables the overlay throws "drop 3's Future
+  patches need merged rows" (`SignatureOverlay.mergedRows`).
+- Plan swaps: Rook the EMP Saboteur for the Lance Corporal, Kettle the Hover Tank for the Walker Mech. Every other card
+  the design names is in its General's plan already.
+- Strings: 29 new card lines, 11 kept, 40 Strong and 40 Weak lines, and six chips (`kw.emp`, `kw.barrier`, Repair, Mend,
+  Decoys, Brood). The design never listed `kw.emp` and `kw.barrier`; both families had no string.
+- Tests: `signatures.drop3.future.test.ts` (21), with the patch-only test: the patches are rebuilt over perturbed rows, every
+  ratio must follow its base, and only `MERGE15_DROP3_FIELDS`, the Crab Mech's cleave and the new kinds' fields may be set.
+
+**Small changes outside the drop's own files, each needed by "drop 3 is always merged":**
+- `tools/lib/signatures.ts`: a drop-3 run counts as merged, and its reference is drop 2 merged. `tools/signatures/drop3.ts`
+  reads the same reference.
+- `src/app/sigSwitch.ts`: the `sig=3` preview is merged, so it gets the merged save shim and its own storage.
+- `src/content/mint.ts`, `raw/mint`: the Mint builds on a merged drop (the Gold Printer joins the Album's City heading).
+- The owner preview's "all in" link plays drops 1 and 2: the Mint and paths previews do not run on the merge.
+- Schema: an overrunner may pass troops of its own size (the Board Bandit, small over small); Sunder may come from a pulse.
+
+**Nothing else moves:** live `ae96420f`, drop 1 `d4973043`, drop 2 `401860da`, drop 2 merged `5bda8648`, drop 2 with the
+Samurai Age `7c714c7a`, all as before; goldens untouched. Drop 3 is now `3780a221` (with the Samurai Age `589a04e7`),
+re-pinned in `shogun.test.ts`.
+
+### Smoke reads (drop 2's merged matrix, no tuning; tier VII, `w1.future`)
+
+| Read | Result | Gate |
+|---|---|---|
+| `overrun_rush`, the design's Board Bandit | **80% of 60** (seeds 21000+), 83% of 24 (9000+) | ≤ 25%: **fails** |
+| the same without Overrun | 4% of 24 | |
+| lever: `vsBaseDamage` at 50% of its hit | 17% of 60, 8% of 24 | passes |
+| lever: `vsBaseDamage` at 75% | 30% of 60 | |
+| lever: `trampleBp` 2,500 | 58% of 60 | |
+| lever: HP × 0.8 and speed 75 | 60% of 60 | |
+| `mono_air` | 4% of 24 (the reference 13%) | ≤ 35% |
+| `heal_ball` | 0% of 24 | band 35-45: below |
+| the other seven proxies | 2 matches each, too few to read | |
+| G4, 511 fighting pairs | 24 at or above 0.92 (18 in the Future) | hard gate: **fails** |
+
+- **G4's strongest Future pairs:** Deckhand / Rock Candy 0.996, Barrier Trooper / Rock Candy 0.995, White Knight / Deckhand
+  0.993, Hover Biker / Board Bandit 0.991, Crab Mech / Moon Rock 0.990, Walker Mech / Crab Mech 0.988. The design's shape
+  changes (the Walker Mech's heavier blows, the Barrier Trooper's wall) were not enough.
+- **In real General play** (12 matches, tier VII each, three replayed hash-identical): tramples, raids past, charges,
+  Phalanxes and glances happen; no dive locked and no wall was switched off. Both fire elsewhere: the strafe in the
+  proxies (6 locks in 20 matches), the EMP switch in `hardlight_wall` (15 switch-offs in 5 pulses), where it did not change
+  who won (4,107 with and without).
+- **Scenarios that fail:** the four strafe set-ups fire 0 times (GATES-3's open question 5: a diver with no escort never
+  reaches the held ball), and `death_blast` with the Needle Gunner (Shatter kills outside the burst). Shatter against the
+  wall reads 45%.
+
+### Waiting pieces this wakes up
+
+AI-3's split wave (Clock Titan, Moon Whale), the healer-to-army match, the EMP tap and the ally-pulse power rule; ART-3's
+Moonlings warm-up (Backstep); VIEW-3's and UI-3's Future beats on real content; GATES-3's six Future scenarios.
+
+### The pose re-file (ruling 4's recipe, at merge)
+
+`poseDrops.test.ts` names eight cards whose drop-3 pose sits in the `sig` sheet: `cosmic/crystal_guard`, `cosmic/graviton_halberdier`,
+`cosmic/hover_tank`, `cosmic/moonlings`, `cosmic/star_fighter`, `cosmic/void_skimmer`, `future/barrier_trooper`,
+`future/particle_cannon`. The Rock Candy's `shield_lock` is a drop-3 pose no drop-3 rule plays now: it left Cover for Death Blast.
+
+### Questions for the lead (round 3)
+
+6. **The Board Bandit:** I recommend `vsBaseDamage` at half its hit, and kept the design's row. It leaves the duel, the
+   price and the Overrun alone, and its line makes no claim about bases. It is not one of A18.17.18's levers, so it is yours.
+7. **G4:** the pairs above need shape levers at T3. Which pair first? I would start with the Rock Candy, which is in three
+   of the strongest pairs: less HP and a larger burst.
+8. **The Lance Corporal's Burn** is the design's 15% a second. Drop 2's own burns were tuned to 4%. I kept 15% for X3 to read.
+9. **A mirror of Board Bandits** now passes through itself (each is small), so two rushes trade bases. Intended?
+
+### The 40 lines, in crew order (the copy pass)
+
+One gravity word in the age (the Sky Hermit's heavy air), no shard word, no dash. Each line was read against its card's art script.
+
+| Crew | Card | Card text | Strong | Weak |
+|---|---|---|---|---|
+
