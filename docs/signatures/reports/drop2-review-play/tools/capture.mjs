@@ -28,7 +28,7 @@ for (const build of builds) for (const size of sizes) for (const mode of modes) 
     const offs = sweep ?? [pick.after];
     const target = pick.tick + Math.min(...offs);
     await fastForward(page, Math.max(1, target - 50));
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    for (let k = 0; k < 5; k++) { try { await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000)); break; } catch (e) { if (k === 4) throw e; } }
     const tickNow = () => page.evaluate(() => window.__agebornDev.controller.route.peek().battle?.session.sim.state.tick ?? -1);
     let centered = false;
     for (let f = 0; f < 400; f++) {
