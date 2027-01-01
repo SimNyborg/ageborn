@@ -23,8 +23,8 @@ export interface VoiceFile {
 
 export const VOICE_RECIPE = "Kokoro v1.0 int8 (Apache 2.0), 0.7 bm_lewis + 0.3 am_onyx, en-gb, speed 0.88; item 39 mastering chain";
 
-/** 55 lines, 125.2 s: Ogg Opus 1016 KB, AAC 799 KB. */
-export const VOICE_BYTES = { ogg: 1040132, aac: 817665 };
+/** 55 lines, 125.6 s: Ogg Opus 1019 KB, AAC 802 KB. */
+export const VOICE_BYTES = { ogg: 1043858, aac: 820828 };
 
 export const VOICE_LINES: Readonly<Record<string, Readonly<Record<string, VoiceFile>>>> = /* data */ {
   "en": {
@@ -43,7 +43,7 @@ export const VOICE_LINES: Readonly<Record<string, Readonly<Record<string, VoiceF
     "tutorial.m2.secondMount": {"src": "audio/voice/tutorial.m2.secondMount.3a677ca6.ogg", "alt": "audio/voice/tutorial.m2.secondMount.cc8b68b3.m4a", "seconds": 2.114, "bytes": 17697, "altBytes": 13942, "text": "Buy a second turret mount", "hash": "b8e75f6830620c59", "altGain": -0.43},
     "tutorial.m2.lastStand": {"src": "audio/voice/tutorial.m2.lastStand.2204af84.ogg", "alt": "audio/voice/tutorial.m2.lastStand.8aa0910a.m4a", "seconds": 2.201, "bytes": 18344, "altBytes": 14262, "text": "Low base? Tap Last Stand.", "hash": "bf58e48b168428eb", "altGain": -2.89},
     "tutorial.hint.crumbling": {"src": "audio/voice/tutorial.hint.crumbling.ee39a4ba.ogg", "alt": "audio/voice/tutorial.hint.crumbling.687be910.m4a", "seconds": 3.052, "bytes": 25175, "altBytes": 19730, "text": "Your base crumbles. Push past the middle.", "hash": "bc271496ee7ccfc0", "altGain": -1.19},
-    "tutorial.hint.turretShredsMelee": {"src": "audio/voice/tutorial.hint.turretShredsMelee.e54d8051.ogg", "alt": "audio/voice/tutorial.hint.turretShredsMelee.e2d6847c.m4a", "seconds": 2.994, "bytes": 24851, "altBytes": 19128, "text": "Their turret shreds melee. Try Pebblers.", "hash": "63f8d4875536f33d"},
+    "tutorial.hint.turretShredsMelee": {"src": "audio/voice/tutorial.hint.turretShredsMelee.656e09b7.ogg", "alt": "audio/voice/tutorial.hint.turretShredsMelee.2d76faa3.m4a", "seconds": 3.46, "bytes": 28577, "altBytes": 22291, "text": "Their turret shreds melee. Try ranged troops.", "hash": "12ef04d58d58cd72", "altGain": -0.87},
     "tutorial.hint.heaviesStopInfantry{card=card.spear_hunter.name}": {"src": "audio/voice/tutorial.hint.heaviesStopInfantry.card.spear_hunter.name.30d5178c.ogg", "alt": "audio/voice/tutorial.hint.heaviesStopInfantry.card.spear_hunter.name.b7300e3c.m4a", "seconds": 2.027, "bytes": 16886, "altBytes": 13149, "text": "Heavies! Send Spear Hunter.", "hash": "77e88a5d2b6e6522", "altGain": -1.23},
     "tutorial.hint.heaviesStopInfantry{card=card.boulder_hurler.name}": {"src": "audio/voice/tutorial.hint.heaviesStopInfantry.card.boulder_hurler.name.ead1620a.ogg", "alt": "audio/voice/tutorial.hint.heaviesStopInfantry.card.boulder_hurler.name.34509081.m4a", "seconds": 2.109, "bytes": 17534, "altBytes": 13776, "text": "Heavies! Send Boulder Hurler.", "hash": "668d3238ac9a4070", "altGain": -1.41},
     "tutorial.hint.heaviesStopInfantry{card=card.phalangite.name}": {"src": "audio/voice/tutorial.hint.heaviesStopInfantry.card.phalangite.name.84806a5a.ogg", "alt": "audio/voice/tutorial.hint.heaviesStopInfantry.card.phalangite.name.c641f2d7.m4a", "seconds": 1.929, "bytes": 16037, "altBytes": 12778, "text": "Heavies! Send Phalangite.", "hash": "a6f21b94b2c09b57"},
