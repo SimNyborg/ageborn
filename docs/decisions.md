@@ -8216,3 +8216,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button and the clock in a Quick Battle and in Ranked from 667x375 to 1440x900 with the longest age names. At 667x375 it covers 4 px of the foe's marker for its 2.6 s.
 - `simple-hud.spec.ts` measures both kinds of battle at seven sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule.
 - Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
+
+## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
+
+- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
+- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
