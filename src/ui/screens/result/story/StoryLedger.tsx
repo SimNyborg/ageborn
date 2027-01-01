@@ -1,25 +1,26 @@
 /**
- * The war ledger on the Result (queue item 58 change 6, part b; behind MATCH_STORY_RELEASED): the recap's stats rows
- * give way to one ledger card, and a tap on it opens the whole ledger in the shared Sheet.
+ * The war's ledger on the Result (queue item 58 change 6, part b; behind MATCH_STORY_RELEASED): the recap's stats rows
+ * give way to one page of the ledger, and a tap opens the whole ledger in the shared Sheet.
  *
- * - The card (`StoryRecap`): the two lines over time with the pennants, the turning point's coin and its line, and
- *   the three numbers. It plays when the recap is shown: the ink draws in from the left (transform only, under
+ * - The card (`StoryRecap`, review round 1): the headline, one inked line over the lane between the two bases (your
+ *   ink above the lane, theirs below), pale bands for your ages, the pennants, the turning point's coin and one short
+ *   line (the age race). It plays when the recap is shown: the ink draws in from your base (transform only, under
  *   300 ms), each pennant pops up as the ink passes it, then the coin stamps onto its line.
- * - The ledger (`LedgerSheet`): the same chart at the sheet's width with its axis, legend and Siege tag, the turning
- *   point and the three numbers as sentences, the Siege crumble as a measured fact, idle gold and what each economy
- *   pick returned.
+ * - The ledger (`LedgerSheet`): the same page at the sheet's width with the base line, the Siege line and crumble,
+ *   the axis, the turning point and its event, the numbers as sentences, idle gold and what each economy pick returned.
  *
  * Ruling (b) (`docs/feedback/match-story.md`): facts and the leader only, never a cause or a blame line.
  */
 import { useMemo, useState } from 'preact/hooks';
 import './story.css';
+import type { AgeId } from '@/contracts';
 import { MATCH_STORY_TUNING } from '@/content/matchStory';
 import { Sheet } from '../../../components/Modal';
 import { SvgPennant } from '../../../components/SvgPennant';
 import { formatClock, formatInt } from '../../../components/format';
 import { useId } from '../../../components/Controls';
 import { useKit } from '../../../components/kit';
-import { ChevronIcon, ScrollIcon } from '../../../components/icons';
+import { AgeGlyph, ChevronIcon, ScrollIcon } from '../../../components/icons';
 import { ledgerView, VIEW_H, VIEW_W, ZERO_Y, type LedgerStory, type LedgerView, type Who } from './model';
 
 /** The two team colours (the HUD's: yours and theirs). */
@@ -32,8 +33,10 @@ const K = 'stakes.story';
 /** The sheet's axis: the turning point's time keeps this far (% of the width) from the ends, and hides an end label within `AXIS_CLEAR`. */
 const AXIS_EDGE = 4;
 const AXIS_CLEAR = 10;
-
-type T = (k: string, p?: Record<string, string | number>) => string;
+/** An age band shows its glyph only when it is at least this wide (% of the match). */
+const BAND_GLYPH = 12;
+/** The Siege tag sits left of its line in the last part of the match, so it is never cut at the right edge. */
+const SIEGE_FLIP = 80;
 
 /** A pennant's glyph: an evolve is an up chevron, a Last Stand a burst. */
 function PennantGlyph(p: { kind: 'evolve' | 'lastStand' }) {
@@ -46,13 +49,11 @@ function PennantGlyph(p: { kind: 'evolve' | 'lastStand' }) {
 
 /** One pennant on its pole, as the lane flies them: yours from the top rail, theirs from the bottom rail. */
 function Pennant(p: { kind: 'evolve' | 'lastStand'; who: Who; color: string; phase: number }) {
-  // pole at x 3, cloth 16 x 11 from the top; theirs hangs from the bottom rail (the same drawing, mirrored)
   return (
     <svg class="ledger-pennant__art" viewBox="0 0 22 26" aria-hidden="true">
       <g transform={p.who === 'foe' ? 'translate(0 26) scale(1 -1)' : undefined}>
-        <path d="M3 1.5v23" stroke="#2b2418" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M3 1.5v23" stroke="#c9b48a" stroke-width="1.1" stroke-linecap="round" />
-        <SvgPennant x={3.6} y={2.2} w={16} h={11} notch={3.4} fill={p.color} stroke="#14110c" strokeWidth={1.2} fold="rgba(0,0,0,.22)" phase={p.phase} />
+        <path d="M3 1.5v23" stroke="#2b2418" stroke-width="2.2" stroke-linecap="round" />
+        <SvgPennant x={3.6} y={2.2} w={16} h={11} notch={3.4} fill={p.color} stroke="#2b2418" strokeWidth={1.2} fold="rgba(0,0,0,.22)" phase={p.phase} />
         <g transform={p.who === 'foe' ? 'translate(0 15.6) scale(1 -1)' : undefined}>
           <PennantGlyph kind={p.kind} />
         </g>
@@ -61,100 +62,109 @@ function Pennant(p: { kind: 'evolve' | 'lastStand'; who: Who; color: string; pha
   );
 }
 
-/** The two lines over time, the pennants, the Siege line, the crumble bands and the turning point's coin. */
+/** A base at an end of the lane, as the minimap draws it: the age medallion inside a ring in the side's colour. */
+function BaseCap(p: { who: Who; age: AgeId | null; color: string }) {
+  return (
+    <span class={`ledger-base ledger-base--${p.who}`} style={{ '--team': p.color }} data-testid={`ledger-base-${p.who}`}>
+      <span class="ledger-base__core">{p.age ? <AgeGlyph age={p.age} size={14} /> : null}</span>
+    </span>
+  );
+}
+
+/** The stamped gold coin (the chart's turning point). */
+function CoinFace() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10.6" fill="#8c5a0c" />
+      <circle cx="12" cy="11.4" r="10" fill="#f5c344" />
+      <circle cx="12" cy="11.4" r="7.2" fill="none" stroke="#b77d16" stroke-width="1.4" stroke-dasharray="1.6 1.4" />
+      <path d="m12 6.6 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.03l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="#b77d16" />
+      <path d="M5.4 8.2a7.8 7.8 0 0 1 5-4.3" fill="none" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round" opacity=".85" />
+    </svg>
+  );
+}
+
+/** The ledger page's chart: your age bands, the lane between the bases, the ink, the pennants and the coin. */
 export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: 'card' | 'sheet'; play: boolean }) {
   const { t } = useKit();
   const id = useId('ledger');
   const v = p.view;
-  const hatch = (who: Who) => `${id}-hatch-${who}`;
+  const sheet = p.size === 'sheet';
   return (
     <span class={`ledger-chart ledger-chart--${p.size}${p.play ? ' is-playing' : ''}`} data-testid={`ledger-chart-${p.size}`} aria-hidden="true">
-      <span class="ledger-chart__plot">
-        <svg class="ledger-chart__paper" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none">
-          <defs>
-            {(['me', 'foe'] as const).map((who) => (
-              <pattern key={who} id={hatch(who)} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="14" height="14" fill={who === 'me' ? p.colors.me : p.colors.foe} opacity=".1" />
-                <rect width="5" height="14" fill={who === 'me' ? p.colors.me : p.colors.foe} opacity=".3" />
-              </pattern>
-            ))}
-          </defs>
-          {/* the ledger's ruled lines and minute rules */}
-          {[12.5, 25, 37.5, 62.5, 75, 87.5].map((y) => (
-            <line key={y} class="ledger-chart__rule" x1="0" x2={VIEW_W} y1={y} y2={y} />
+      <span class="ledger-chart__field">
+        <span class="ledger-chart__lane" />
+        <BaseCap who="me" age={v.baseAges.me} color={p.colors.me} />
+        <BaseCap who="foe" age={v.baseAges.foe} color={p.colors.foe} />
+        <span class="ledger-chart__plot">
+          {v.ageBands.map((b, i) => (
+            <span key={`${b.age}-${b.fromPct}`} class={`ledger-band${i % 2 ? ' is-odd' : ''}`} data-testid="ledger-band" style={{ left: `${b.fromPct}%`, width: `${b.toPct - b.fromPct}%` }}>
+              {b.toPct - b.fromPct >= BAND_GLYPH ? <AgeGlyph age={b.age} size={sheet ? 16 : 12} /> : null}
+            </span>
           ))}
-          {v.minutes.map((x) => (
-            <line key={x} class="ledger-chart__minute" x1={x * 10} x2={x * 10} y1="0" y2={VIEW_H} />
-          ))}
-          {v.crumble.map((c) => (
-            <rect key={c.who} data-testid={`ledger-crumble-${c.who}`} x={c.fromPct * 10} width={VIEW_W - c.fromPct * 10} y={c.who === 'me' ? ZERO_Y : 0} height={ZERO_Y} fill={`url(#${hatch(c.who)})`} />
-          ))}
-          {v.siegePct !== null ? <line class="ledger-chart__siege" data-testid="ledger-siege" x1={v.siegePct * 10} x2={v.siegePct * 10} y1="0" y2={VIEW_H} /> : null}
-          <line class="ledger-chart__zero" x1="0" x2={VIEW_W} y1={ZERO_Y} y2={ZERO_Y} />
-        </svg>
-        {/* the ink: revealed left to right by two counter-moving boxes (transform only) */}
-        <span class="ledger-chart__ink">
-          <span class="ledger-chart__inkIn">
-            <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none">
+          {sheet ? (
+            <svg class="ledger-chart__under" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none">
               <defs>
-                <clipPath id={`${id}-up`}>
-                  <rect x="0" y="0" width={VIEW_W} height={ZERO_Y} />
-                </clipPath>
-                <clipPath id={`${id}-down`}>
-                  <rect x="0" y={ZERO_Y} width={VIEW_W} height={ZERO_Y} />
-                </clipPath>
+                {(['me', 'foe'] as const).map((who) => (
+                  <pattern key={who} id={`${id}-hatch-${who}`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="4" height="12" fill={who === 'me' ? p.colors.me : p.colors.foe} opacity=".28" />
+                  </pattern>
+                ))}
               </defs>
-              <path class="ledger-chart__area" d={v.army.area} fill={p.colors.me} clip-path={`url(#${id}-up)`} />
-              <path class="ledger-chart__area" d={v.army.area} fill={p.colors.foe} clip-path={`url(#${id}-down)`} />
-              <path class="ledger-chart__base" data-testid="ledger-base" d={v.base.line} />
-              <path class="ledger-chart__army" data-testid="ledger-army" d={v.army.line} stroke={p.colors.me} clip-path={`url(#${id}-up)`} />
-              <path class="ledger-chart__army" d={v.army.line} stroke={p.colors.foe} clip-path={`url(#${id}-down)`} />
+              {v.crumble.map((c) => (
+                <rect key={c.who} data-testid={`ledger-crumble-${c.who}`} x={c.fromPct * 10} width={VIEW_W - c.fromPct * 10} y={c.who === 'me' ? ZERO_Y : 0} height={ZERO_Y} fill={`url(#${id}-hatch-${c.who})`} />
+              ))}
+              {v.siegePct !== null ? <line class="ledger-chart__siege" data-testid="ledger-siege" x1={v.siegePct * 10} x2={v.siegePct * 10} y1="0" y2={VIEW_H} /> : null}
             </svg>
-          </span>
-        </span>
-        <span class="ledger-chart__side ledger-chart__side--me">
-          <i style={{ background: p.colors.me }} />
-          {t(`${K}.you`)}
-        </span>
-        <span class="ledger-chart__side ledger-chart__side--foe">
-          <i style={{ background: p.colors.foe }} />
-          {t(`${K}.them`)}
-        </span>
-        {v.pennants.map((m, i) => (
-          <span
-            key={`${m.who}-${m.kind}-${m.atMs}`}
-            class={`ledger-pennant ledger-pennant--${m.who}`}
-            data-testid="ledger-pennant"
-            data-kind={m.kind}
-            data-who={m.who}
-            style={{ left: `${m.xPct}%`, '--ledger-at': m.xPct / 100 }}
-          >
-            <Pennant kind={m.kind} who={m.who} color={m.who === 'me' ? p.colors.me : p.colors.foe} phase={(i * 0.37) % 1} />
-          </span>
-        ))}
-        {v.siegePct !== null && p.size === 'sheet' ? (
-          <span class="ledger-chart__tag ledger-chart__tag--siege" style={{ left: `${v.siegePct}%`, '--ledger-at': v.siegePct / 100 }}>
-            {t(`${K}.siege`)} {formatClock(v.siegeMs ?? 0)}
-          </span>
-        ) : null}
-        {v.coin ? (
-          <span class={`ledger-coin ledger-coin--${v.coin.who}`} data-testid="ledger-coin" style={{ left: `${v.coin.xPct}%`, top: `${v.coin.yPct}%` }}>
-            <i class="ledger-coin__ring" />
-            <i class="ledger-coin__face">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10.6" fill="#8c5a0c" />
-                <circle cx="12" cy="11.4" r="10" fill="#f5c344" />
-                <circle cx="12" cy="11.4" r="7.2" fill="none" stroke="#b77d16" stroke-width="1.4" stroke-dasharray="1.6 1.4" />
-                <path d="m12 6.6 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.03l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="#b77d16" />
-                <path d="M5.4 8.2a7.8 7.8 0 0 1 5-4.3" fill="none" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round" opacity=".85" />
+          ) : null}
+          {/* the ink: revealed from your base by two counter-moving boxes (transform only) */}
+          <span class="ledger-chart__ink">
+            <span class="ledger-chart__inkIn">
+              <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none">
+                <defs>
+                  <clipPath id={`${id}-up`}>
+                    <rect x="0" y="-20" width={VIEW_W} height={ZERO_Y + 20} />
+                  </clipPath>
+                  <clipPath id={`${id}-down`}>
+                    <rect x="0" y={ZERO_Y} width={VIEW_W} height={ZERO_Y + 20} />
+                  </clipPath>
+                </defs>
+                {sheet ? <path class="ledger-chart__base" data-testid="ledger-base-line" d={v.base} /> : null}
+                <path class="ledger-chart__bleed" d={v.army} />
+                <path class="ledger-chart__army" data-testid="ledger-army" d={v.army} stroke={p.colors.me} clip-path={`url(#${id}-up)`} />
+                <path class="ledger-chart__army" d={v.army} stroke={p.colors.foe} clip-path={`url(#${id}-down)`} />
               </svg>
-            </i>
+            </span>
           </span>
-        ) : null}
+          {v.pennants.map((m, i) => (
+            <span
+              key={`${m.who}-${m.kind}-${m.atMs}`}
+              class={`ledger-pennant ledger-pennant--${m.who}`}
+              data-testid="ledger-pennant"
+              data-kind={m.kind}
+              data-who={m.who}
+              style={{ left: `${m.xPct}%`, '--ledger-at': m.xPct / 100 }}
+            >
+              <Pennant kind={m.kind} who={m.who} color={m.who === 'me' ? p.colors.me : p.colors.foe} phase={(i * 0.37) % 1} />
+            </span>
+          ))}
+          {sheet && v.siegePct !== null ? (
+            <span class={`ledger-chart__tag${v.siegePct > SIEGE_FLIP ? ' is-left' : ''}`} data-testid="ledger-siege-tag" style={{ left: `${v.siegePct}%`, '--ledger-at': v.siegePct / 100 }}>
+              {t(`${K}.siege`)} {formatClock(v.siegeMs ?? 0)}
+            </span>
+          ) : null}
+          {v.coin ? (
+            <span class="ledger-coin" data-testid="ledger-coin" style={{ left: `${v.coin.xPct}%`, top: `${v.coin.yPct}%` }}>
+              <i class="ledger-coin__ring" />
+              <i class="ledger-coin__face">
+                <CoinFace />
+              </i>
+            </span>
+          ) : null}
+        </span>
       </span>
-      {p.size === 'sheet' ? (
+      {sheet ? (
         <span class="ledger-chart__axis">
-          {/* the turning point's time stands under its coin; an end label it would cover steps aside */}
           <span class={v.coin && v.coin.xPct < AXIS_CLEAR ? 'is-hidden' : undefined}>{formatClock(0)}</span>
           {v.coin ? (
             <span class="ledger-chart__axisTurn" data-testid="ledger-axis-turn" style={{ left: `${Math.min(100 - AXIS_EDGE, Math.max(AXIS_EDGE, v.coin.xPct))}%` }}>
@@ -168,8 +178,65 @@ export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: '
   );
 }
 
-/** The two lines' key: a two-tone area for the army lead, a dashed light line for the base lead. */
-export function Legend(p: { colors: LedgerColors }) {
+function headline(t: (k: string, p?: Record<string, string | number>) => string, v: LedgerView): string {
+  return v.coin ? t(v.coin.headKey, { time: formatClock(v.coin.atMs) }) : t(v.headKey);
+}
+
+/**
+ * The recap's page of the ledger: it stands where the stats rows were (the meter test, A15.13: rows replaced, no new
+ * step) and opens the whole ledger on a tap. `play` starts its draw-in once the recap is on screen.
+ */
+export function StoryRecap(p: { story: LedgerStory; colors: LedgerColors; play: boolean }) {
+  const { t, sound } = useKit();
+  const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 7 }), [p.story]);
+  const [open, setOpen] = useState(false);
+  const hint = useId('ledger-hint');
+  const a = v.numbers.ageRace;
+  const note = v.noteKey ? t(v.noteKey, a.kind === 'ahead' || a.kind === 'behind' ? { s: a.s } : {}) : null;
+  return (
+    <>
+      <button
+        type="button"
+        class={`story-card${p.play ? ' is-playing' : ''}`}
+        data-testid="story-card"
+        aria-describedby={hint}
+        aria-haspopup="dialog"
+        onClick={(e) => {
+          e.stopPropagation();
+          sound?.('ui_click');
+          setOpen(true);
+        }}
+        onAnimationStart={(e) => {
+          // the coin's landing is heard (reduce motion fades it in, and keeps the sound)
+          if ((e.target as Element | null)?.classList?.contains('ledger-coin__face')) sound?.('ui_stamp', { pitchBp: 9_000 });
+        }}
+      >
+        <span class="story-card__head">
+          <b class={`story-card__title${v.coin ? '' : ' is-draw'}`} data-testid="ledger-turn-head">
+            {headline(t, v)}
+          </b>
+          <span class="story-card__more" aria-hidden="true">
+            <ScrollIcon size={18} />
+            <ChevronIcon size={14} />
+          </span>
+        </span>
+        <LedgerChart view={v} colors={p.colors} size="card" play={p.play} />
+        {note ? (
+          <span class="story-card__note" data-testid="ledger-note">
+            {note}
+          </span>
+        ) : null}
+        <span class="story-card__hint" id={hint}>
+          {t(`${K}.open`)}
+        </span>
+      </button>
+      {open ? <LedgerSheet story={p.story} colors={p.colors} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+/** The sheet's key: your ink and theirs for the army lead, a dashed line for the base lead. */
+function Legend(p: { colors: LedgerColors }) {
   const { t } = useKit();
   return (
     <span class="ledger-legend">
@@ -185,96 +252,6 @@ export function Legend(p: { colors: LedgerColors }) {
   );
 }
 
-function ageValue(t: T, v: LedgerView): string {
-  const a = v.numbers.ageRace;
-  return a.kind === 'ahead' || a.kind === 'behind' ? t(`${K}.num.${a.kind}`, { s: a.s }) : t(`${K}.num.${a.kind}`);
-}
-
-/** The turning point: the coin, its headline and the event that names it. */
-function TurnLine(p: { view: LedgerView; size: 'card' | 'sheet' }) {
-  const { t } = useKit();
-  const c = p.view.coin;
-  return (
-    <span class={`ledger-turn ledger-turn--${p.size}${c ? '' : ' is-draw'}`} data-testid="ledger-turn">
-      <span class="ledger-turn__label">{t(`${K}.turn`)}</span>
-      <b class="ledger-turn__head" data-testid="ledger-turn-head">
-        {c ? t(c.headKey, { time: formatClock(c.atMs) }) : t(p.view.headKey)}
-      </b>
-      {c?.moment ? (
-        <span class="ledger-turn__moment" data-testid="ledger-turn-moment">
-          {t(c.moment.key, { time: formatClock(c.moment.atMs) })}
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
-/** The three numbers. */
-function Numbers(p: { view: LedgerView }) {
-  const { t, locale } = useKit();
-  const n = p.view.numbers;
-  const cells = [
-    { id: 'armyLead', label: t(`${K}.num.armyLead`), value: formatClock(n.armyLead.mineMs), sub: t(`${K}.num.of`, { total: formatClock(n.armyLead.totalMs) }) },
-    { id: 'ageRace', label: t(`${K}.num.ageRace`), value: ageValue(t, p.view), sub: '' },
-    { id: 'trade', label: t(`${K}.num.trade`), value: `+${formatInt(n.trade.mine, locale)}`, sub: t(`${K}.num.vs`, { theirs: `+${formatInt(n.trade.theirs, locale)}` }) },
-  ];
-  return (
-    <span class="ledger-nums" data-testid="ledger-numbers">
-      {cells.map((c) => (
-        <span key={c.id} class="ledger-nums__cell" data-testid={`ledger-num-${c.id}`}>
-          <span class="ledger-nums__label">{c.label}</span>
-          <span class="ledger-nums__value">
-            <b>{c.value}</b>
-            {c.sub ? <small>{c.sub}</small> : null}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/**
- * The recap's war ledger card: it stands where the stats rows were (the meter test, A15.13: rows replaced, no new
- * step) and opens the whole ledger on a tap. `play` starts its draw-in once the recap is on screen.
- */
-export function StoryRecap(p: { story: LedgerStory; colors: LedgerColors; play: boolean }) {
-  const { t, sound } = useKit();
-  const card = useMemo(() => ledgerView(p.story, { pennantGapPct: 7 }), [p.story]);
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        class={`story-card${p.play ? ' is-playing' : ''}`}
-        data-testid="story-card"
-        aria-label={t(`${K}.open`)}
-        aria-haspopup="dialog"
-        onClick={(e) => {
-          e.stopPropagation();
-          sound?.('ui_click');
-          setOpen(true);
-        }}
-        onAnimationStart={(e) => {
-          // the coin's landing is heard (reduce motion fades it in, and keeps the sound)
-          if ((e.target as Element | null)?.classList?.contains('ledger-coin__face')) sound?.('ui_stamp', { pitchBp: 9_000 });
-        }}
-      >
-        <LedgerChart view={card} colors={p.colors} size="card" play={p.play} />
-        <span class="story-card__row">
-          <TurnLine view={card} size="card" />
-          {/* what a tap does: the ledger opens */}
-          <span class="story-card__more" aria-hidden="true">
-            <ScrollIcon size={18} />
-            <ChevronIcon size={14} />
-          </span>
-        </span>
-        <Numbers view={card} />
-      </button>
-      {open ? <LedgerSheet story={p.story} colors={p.colors} onClose={() => setOpen(false)} /> : null}
-    </>
-  );
-}
-
 /** The whole ledger, in the shared Sheet. */
 export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClose: () => void }) {
   const { t, locale } = useKit();
@@ -283,16 +260,31 @@ export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClo
   const n = v.numbers;
   const a = n.ageRace;
   const fmtGold = (g: number) => formatInt(g, locale);
+  const army = n.armyAhead;
+  const armyLine =
+    army.mineMs > 0
+      ? t(`${K}.line.army.me`, { held: formatClock(army.mineMs), total: formatClock(army.totalMs) })
+      : army.theirsMs > 0
+        ? t(`${K}.line.army.foe`, { held: formatClock(army.theirsMs), total: formatClock(army.totalMs) })
+        : t(`${K}.line.army.none`);
   return (
     <Sheet title={t(`${K}.title`)} onClose={p.onClose} testid="story-ledger" icon={<ScrollIcon size={24} />}>
-      <section class="ledger-sheet__chart">
+      <section class="ledger-page">
         <Legend colors={p.colors} />
         <LedgerChart view={v} colors={p.colors} size="sheet" play />
       </section>
       <section class="ledger-sheet__facts">
-        <TurnLine view={v} size="sheet" />
+        <div class="ledger-sheet__turn" data-testid="ledger-turn">
+          <span class="ledger-sheet__label">{t(`${K}.turn`)}</span>
+          <b class="ledger-sheet__head">{headline(t, v)}</b>
+          {v.coin?.moment ? (
+            <span class="ledger-sheet__moment" data-testid="ledger-turn-moment">
+              {t(v.coin.moment.key, { time: formatClock(v.coin.moment.atMs) })}
+            </span>
+          ) : null}
+        </div>
         <ul class="ledger-sheet__lines" data-testid="ledger-lines">
-          <li>{t(`${K}.line.armyLead`, { held: formatClock(n.armyLead.mineMs), total: formatClock(n.armyLead.totalMs) })}</li>
+          <li data-testid="ledger-line-army">{armyLine}</li>
           <li>{a.kind === 'ahead' || a.kind === 'behind' ? t(`${K}.line.${a.kind}`, { s: a.s }) : t(`${K}.line.${a.kind}`)}</li>
           <li>{t(`${K}.line.trade`, { mine: fmtGold(n.trade.mine), theirs: fmtGold(n.trade.theirs) })}</li>
           {v.crumble.map((c) => (
@@ -317,7 +309,7 @@ export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClo
         ) : (
           <ul class="ledger-econ">
             {v.economy.map((e) => (
-              <li key={`${e.who}-${e.id}`} class={`ledger-econ__row ledger-econ__row--${e.who}`} data-testid="ledger-econ-row" data-who={e.who}>
+              <li key={`${e.who}-${e.id}`} class="ledger-econ__row" data-testid="ledger-econ-row" data-who={e.who}>
                 <span class="ledger-econ__who" style={{ background: e.who === 'me' ? p.colors.me : p.colors.foe }}>
                   {t(e.who === 'me' ? `${K}.you` : `${K}.them`)}
                 </span>

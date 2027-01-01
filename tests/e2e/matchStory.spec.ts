@@ -61,19 +61,19 @@ type Box = { x: number; y: number; width: number; height: number };
 const inside = (a: Box, b: Box, slack = 1) => a.x >= b.x - slack && a.y >= b.y - slack && a.x + a.width <= b.x + b.width + slack && a.y + a.height <= b.y + b.height + slack;
 const apart = (a: Box, b: Box) => a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5;
 
-/** The card fits its recap box and its three parts (chart, turning point, numbers) never overlap. */
+/** The card fits its recap box and its parts (headline, chart, the one short line) never overlap. */
 async function expectCardFits(page: Page): Promise<void> {
   const card = page.getByTestId('story-card');
   await expect(card).toBeVisible();
   const recap = (await page.getByTestId('result-recap').boundingBox())!;
   const c = (await card.boundingBox())!;
   expect(inside(c, recap), 'the card stays inside the recap box').toBe(true);
-  const plot = (await card.locator('.ledger-chart__plot').boundingBox())!;
-  const turn = (await card.locator('.story-card__row').boundingBox())!;
-  const nums = (await card.getByTestId('ledger-numbers').boundingBox())!;
-  for (const [name, b] of [['chart', plot], ['turning point', turn], ['numbers', nums]] as const) expect(inside(b, c), `${name} inside the card`).toBe(true);
-  expect(apart(plot, turn) && apart(turn, nums) && apart(plot, nums), 'chart, turning point and numbers do not overlap').toBe(true);
-  expect(plot.height).toBeGreaterThanOrEqual(34);
+  const head = (await card.locator('.story-card__head').boundingBox())!;
+  const plot = (await card.locator('.ledger-chart__field').boundingBox())!;
+  const note = await card.getByTestId('ledger-note').boundingBox();
+  for (const [name, b] of [['headline', head], ['chart', plot], ['note', note]] as const) if (b) expect(inside(b, c), `${name} inside the card`).toBe(true);
+  expect(apart(head, plot) && (!note || apart(plot, note)), 'headline, chart and the short line do not overlap').toBe(true);
+  expect(plot.height).toBeGreaterThanOrEqual(40);
   expect(c.height).toBeGreaterThanOrEqual(48);
   // text at least 12 px, tags (the sides' names, the numbers' labels on short phones) at least 11 px bold
   const small = await card.evaluate((el) =>
@@ -85,7 +85,7 @@ async function expectCardFits(page: Page): Promise<void> {
   );
   expect(small).toEqual([]);
   // nothing in the card is cut: each text fits its own box
-  const clipped = await card.evaluate((el) => [...el.querySelectorAll<HTMLElement>('.ledger-nums__value, .ledger-turn__head, .ledger-nums__label')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent));
+  const clipped = await card.evaluate((el) => [...el.querySelectorAll<HTMLElement>('.story-card__title, .story-card__note')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent));
   expect(clipped).toEqual([]);
 }
 
@@ -111,22 +111,31 @@ for (const outcome of ['win', 'loss', 'draw'] as const) {
     await expect(page.getByTestId('ledger-army')).toHaveAttribute('d', /^M0 50 L/);
     // the ink drew in, the pennants popped up and the coin was stamped (a draw has no coin)
     const played = await cardAnimations(page);
-    expect(played).toEqual(expect.arrayContaining(['ledger-ink', 'ledger-ink-in', 'ledger-rise', ...(outcome === 'draw' ? [] : ['ledger-coin-stamp'])]));
+    expect(played).toEqual(expect.arrayContaining(['ledger-ink', 'ledger-ink-in', ...(outcome === 'draw' ? [] : ['ledger-coin-stamp'])]));
+    // the page says little: no legend, no tiles, no second line on the card; the bases cap the lane
+    await expect(page.getByTestId('story-card').locator('.ledger-legend')).toHaveCount(0);
+    await expect(page.getByTestId('story-card').getByTestId('ledger-base-line')).toHaveCount(0);
+    await expect(page.getByTestId('ledger-base-me')).toBeVisible();
+    await expect(page.getByTestId('ledger-base-foe')).toBeVisible();
+    // the card's text is read by a screen reader, with the verb as its description
+    await expect(page.getByTestId('story-card')).not.toHaveAttribute('aria-label', /./);
+    await expect(page.getByTestId('story-card')).toHaveAccessibleDescription("Opens the war's ledger");
     if (outcome === 'draw') {
       await expect(page.getByTestId('ledger-coin')).toHaveCount(0);
       await expect(page.getByTestId('ledger-turn-head')).toHaveText('Neither side pulled clear');
     } else {
       await expect(page.getByTestId('ledger-coin')).toHaveCount(1);
-      await expect(page.getByTestId('ledger-turn-head')).toHaveText(/^(You|They) took the lead at \d+:\d\d$|^(Your|Their) base pulled clear at \d+:\d\d$/);
+      await expect(page.getByTestId('ledger-turn-head')).toHaveText(/^(You|They) (took the lead|came back) at \d+:\d\d$|^(Your|Their) base pulled clear at \d+:\d\d$/);
     }
-    await expect(page.getByTestId('ledger-num-armyLead')).toContainText(/\d+:\d\d\s*of \d+:\d\d/);
-    await expect(page.getByTestId('ledger-num-trade')).toContainText(/\+\d+\s*vs \+\d+/);
 
     await page.getByTestId('story-card').click();
     const sheet = page.getByTestId('story-ledger');
     await expect(sheet).toBeVisible();
     await expect(sheet.getByTestId('ledger-chart-sheet')).toBeVisible();
-    await expect(sheet.getByTestId('ledger-lines').locator('li').first()).toHaveText(/^You held the army lead for \d+:\d\d of \d+:\d\d\.$/);
+    // never "0:00 of ...": the army line names the side that led, or says neither did
+    await expect(sheet.getByTestId('ledger-line-army')).toHaveText(/^(Your army led for \d+:\d\d of \d+:\d\d\.|Their army led for \d+:\d\d of \d+:\d\d\. Yours never did\.|Neither army ever led by much\.)$/);
+    await expect(sheet.getByTestId('ledger-line-army')).not.toHaveText(/ 0:00 of/);
+    await expect(sheet.getByTestId('ledger-base-line')).toHaveCount(1);
     await expect(sheet.getByTestId('ledger-idle')).toContainText('Idle gold');
     await expect(sheet.getByTestId('ledger-economy')).toContainText('What the economy returned');
     // ruling (b): facts and the leader, never a cause or a blame line
@@ -180,7 +189,6 @@ test('with the switch off the Result keeps its stats rows and shows no ledger', 
   await page.setViewportSize({ width: 844, height: 390 });
   await playTo(page, 'win', false);
   await expect(page.getByTestId('story-card')).toHaveCount(0);
-  await expect(page.locator('.result__hRow')).toHaveCount(0);
   await expect(page.getByTestId('recap-time')).toBeVisible();
   await expect(page.getByTestId('recap-trained')).toBeVisible();
 });

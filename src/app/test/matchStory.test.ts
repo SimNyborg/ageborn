@@ -15,7 +15,7 @@ import { botSeed, createBattle } from '../battle';
 import { MemoryKeyValueStore } from '../eventLog';
 import { buildServices, DEFAULT_CHOICE } from '../services';
 import { quickBattle } from '../matchSetup';
-import { armyLeadOf, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
+import { armyLeader, armyLeadOf, comebackTick, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
 import { DefeatCauseTracker } from '../defeatCause';
 
@@ -195,6 +195,44 @@ describe('the turning point and its moment', () => {
     );
     expect(s.leadChanges).toEqual([]);
     expect(s.turningPoint).toMatchObject({ leader: 0, by: 'base', atMs: 200 * 50, decisiveMs: 200 * 50, moment: { kind: 'none' } });
+  });
+
+  it('names a comeback: the winner was far behind on the base and turned it for good in the last third', () => {
+    const n = 1200;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 takes the army lead early and holds it; side 0's base falls to 20% from tick 300, side 1's base is worn
+    // down from 700 and falls below side 0's at tick 900 (the last third of the match); side 0 wins
+    const armies = (t: number): [number, number, number, number] => [6 * c, c, t < 300 ? 10_000 : 2_000, t < 700 ? 10_000 : t < 900 ? 4_000 : 1_000];
+    const s = story(Array.from({ length: n }, () => []), armies, { winner: 0, reason: 'baseDestroyed', tick: n, baseHpBp: [2_000, 0] });
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 900 * 50 });
+  });
+
+  it('keeps the army change when the base turn came early or the deficit was small', () => {
+    const f = (tick: number, b0: number, b1: number): StoryFrame => frame(tick, 0, 0, b0, b1);
+    // behind by 30% until a third of the way: too early for a comeback
+    expect(comebackTick([f(20, 7_000, 10_000), f(400, 7_000, 10_000), f(420, 9_000, 7_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
+    // behind by only 10% before a late turn: not a comeback
+    expect(comebackTick([f(20, 9_000, 10_000), f(1000, 9_000, 10_000), f(1020, 9_000, 8_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
+    // behind by 30%, turned at 1020 of 1200: a comeback
+    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toBe(1020);
+    // the winner was never behind
+    expect(comebackTick([f(20, 10_000, 9_000), f(1200, 10_000, 0)], 0, T)).toBeNull();
+  });
+
+  it('draws the army line on the lane while neither army leads by the rule, and counts the time it spends on each side', () => {
+    const n = 600;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 slightly ahead (inside the even band) until 200, clearly ahead until 400, then side 1 clearly ahead
+    const armies = (t: number): [number, number, number, number] => (t < 200 ? [c + 50, c, 10_000, 10_000] : t < 400 ? [4 * c, c, 10_000, 10_000] : [c, 4 * c, 10_000, 10_000]);
+    const s = story(Array.from({ length: n }, () => []), armies, { winner: 1, reason: 'finalBell', tick: n, baseHpBp: [10_000, 9_000] });
+    // inside the band the drawn line lies on the lane although the raw lead is positive
+    expect(s.armyLead[3]).toBe(50);
+    expect(s.armyShown[3]).toBe(0);
+    expect(armyLeader({ army: [c + 50, c] }, T)).toBeNull();
+    // the time the drawn line spends on each side is what the ledger says
+    const onSide = (sign: number): number => s.armyShown.reduce((a, v, i) => a + (Math.sign(v) === sign ? s.frameMs[i]! - (s.frameMs[i - 1] ?? s.frameMs[i]!) : 0), 0);
+    expect(s.armyAheadMs).toEqual([onSide(1), onSide(-1)]);
+    expect(Math.abs(s.armyAheadMs[0] - 200 * 50)).toBeLessThanOrEqual(1000);
   });
 
   it('has no turning point in a draw', () => {

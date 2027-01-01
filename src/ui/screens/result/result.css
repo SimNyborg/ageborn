@@ -1160,3 +1160,11 @@
     transform: translateY(-50%) scale(0.62);
   }
 }
+
+/* The war's ledger (queue item 58 change 6, behind MATCH_STORY_RELEASED) needs the recap's width on phones: the MVP
+   tile steps aside there and stays beside the ledger on tall screens. */
+@container ui-root (max-height: 480px) {
+  .result__recapBody:has(.story-card) .result__mvp {
+    display: none;
+  }
+}

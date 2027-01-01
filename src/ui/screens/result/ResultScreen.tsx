@@ -74,7 +74,7 @@ import { FounderSkinPickSlot as FounderSkinPick, FounderWallSlot as FounderWall 
 import { FRAME_ON_DELAY_MS, FRAME_SWAP_MS, FRAME_SWAP_REDUCED_MS, opensArmy, RANK_SOUNDS, rankById, rankLabel, rankProgress, ranksOn } from '../model/ranks';
 import { hudTeamColors } from '../../hud/model';
 import { MomentSlot } from './victory/MomentSlot';
-import { Legend, StoryRecap } from './story/StoryLedger';
+import { StoryRecap } from './story/StoryLedger';
 import { lastMove, momentFlags, momentPreview, moveById, pickMove, type VictoryMoveDef } from './victory/moves';
 
 const BANNER_KEYS = { win: 'ui.result.victory', loss: 'ui.result.defeat', draw: 'ui.result.draw' } as const;
@@ -1309,18 +1309,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
       }
       recap={
         <section class="result__recap" aria-labelledby="result-recap-title" data-testid="result-recap">
-          {info.story ? (
-            <div class="result__hRow">
-              <h2 class="result__h" id="result-recap-title">
-                {t('ui.result.recap')}
-              </h2>
-              <Legend colors={hudTeamColors(settings.teamPreset, 0)} />
-            </div>
-          ) : (
-            <h2 class="result__h" id="result-recap-title">
-              {t('ui.result.recap')}
-            </h2>
-          )}
+          <h2 class="result__h" id="result-recap-title">
+            {t('ui.result.recap')}
+          </h2>
           <div class="result__recapBody">
             {mvp ? (
               <div class="result__mvp" data-testid="result-mvp">

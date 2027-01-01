@@ -1,21 +1,21 @@
 /**
- * The war ledger's card model (queue item 58 change 6, part b; `docs/design-history/item58-strategic-depth.md` 3.3
- * change 6): turns the match story the battle recorded (`src/app/matchStory.ts`, part a) into what the Result's
- * ledger card draws, from the player's own seat. Pure, so it is unit-tested without a DOM.
+ * The war ledger's model (queue item 58 change 6, part b; `docs/design-history/item58-strategic-depth.md` 3.3 change 6):
+ * turns the match story the battle recorded (`src/app/matchStory.ts`, part a) into what the Result draws, from the
+ * player's own seat. Pure, so it is unit-tested without a DOM.
  *
- * - Two lines over time on one zero line, "you ahead" above it: the army value lead (trained troops on the lane) and
- *   the base health lead. Each is scaled to its own peak, so a small lead in a quiet match still reads.
- * - Pennants for both sides' evolves and Last Stands (yours on the top rail, theirs on the bottom rail), a line where
- *   Siege began, and a band from where the Siege crumble first took a base.
- * - The turning point (a stamped coin on the line it belongs to), its headline and the event that names it.
- * - Three numbers: the army lead held, the age race, gold from trades.
- * - Behind a tap: the crumble as a measured fact, idle gold and what each economy pick returned.
+ * The card says little (review round 1, finding 2): one headline, one inked line over the lane (the army lead, "you
+ * ahead" above it), the pennants, the turning point's coin and at most one short line (the age race). The sheet adds
+ * the base line, the event that names the turning point, the numbers as sentences, the Siege crumble as a measured
+ * fact, idle gold and what each economy pick returned.
+ *
+ * The line and the words agree (finding 3): the line is `armyShown`, which lies on the lane while neither army leads
+ * by the lead rule, and "Your army led for ..." is the time the line spends on your side (`armyAheadMs`).
  *
  * Ruling (b) of `docs/feedback/match-story.md`: the ledger shows facts and the leader, never a cause or blame line.
- * The UI layer may not import `src/app`, so `LedgerStory` names the part of `MatchStory` the card reads; the app passes
- * the recorder's `MatchStory` as it is (it is assignable to this type).
+ * The UI layer may not import `src/app`, so `LedgerStory` names the part of `MatchStory` the ledger reads; the app
+ * passes the recorder's `MatchStory` as it is (it is assignable to this type).
  */
-import type { Side } from '@/contracts';
+import type { AgeId, Side } from '@/contracts';
 
 /** The part of the match story (`MatchStory`, `src/app/matchStory.ts`) the ledger reads. */
 export interface LedgerStory {
@@ -25,20 +25,25 @@ export interface LedgerStory {
   readonly durationMs: number;
   /** Per sample: side 0's army value minus side 1's (whole gold). */
   readonly armyLead: readonly number[];
+  /** The same, 0 while neither army leads by the lead rule (what the ledger draws). Falls back to `armyLead`. */
+  readonly armyShown?: readonly number[];
+  /** How long each side's army led by that rule (ms). */
+  readonly armyAheadMs?: readonly [number, number];
   /** Per sample: side 0's base HP minus side 1's (bp of max). */
   readonly baseGap: readonly number[];
   readonly sampleMs: number;
   /** When each sample was taken (ms). Without it the samples are taken to be `sampleMs` apart from `sampleMs`. */
   readonly frameMs?: readonly number[];
   readonly markers: readonly { readonly kind: string; readonly side: Side | null; readonly atMs: number }[];
-  readonly armyLeadMs: readonly [number, number];
+  /** Each side's ages: the starting age at 0, then each evolve. */
+  readonly ageSteps?: readonly [readonly { readonly atMs: number; readonly age: AgeId }[], readonly { readonly atMs: number; readonly age: AgeId }[]];
   /** Side 1's mean evolve time minus side 0's (ms); null when no age was raced by both. */
   readonly evolveGapMs: number | null;
   readonly tradeGold: readonly [number, number];
   readonly turningPoint: {
     readonly atMs: number;
     readonly leader: Side;
-    readonly by: 'army' | 'base';
+    readonly by: 'army' | 'base' | 'comeback';
     readonly decisiveMs: number;
     readonly moment: LedgerMoment;
   } | null;
@@ -60,12 +65,12 @@ export interface LedgerRope {
 /** Whose a thing is, from the player's seat. */
 export type Who = 'me' | 'foe';
 
-/** The chart's own coordinates: x 0..1000 over the match, y 0..100 with the zero line at 50 ("you ahead" above). */
+/** The chart's own coordinates: x 0..1000 over the match, y 0..100 with the lane at 50 ("you ahead" above). */
 export const VIEW_W = 1000;
 export const VIEW_H = 100;
 export const ZERO_Y = 50;
-/** How far a line may swing from the zero line (view units), leaving room for the stroke. */
-const SWING = 43;
+/** How far a line may swing from the lane (view units), leaving room for the stroke and the pennants. */
+const SWING = 40;
 /** The smallest peak a line is scaled to, so a near-even match does not look like a landslide. */
 const ARMY_FLOOR = 200;
 const BASE_FLOOR_BP = 2_000;
@@ -81,7 +86,7 @@ export interface LedgerPennant {
 export interface LedgerCoin {
   atMs: number;
   xPct: number;
-  /** On the line it belongs to (0..100 from the top). */
+  /** On the army line for an army-lead change, on the lane for a base turn (0..100 from the top). */
   yPct: number;
   /** The headline: an i18n key with `{time}`. */
   headKey: string;
@@ -104,23 +109,38 @@ export interface LedgerEconomyRow {
 
 export type AgeRace = { kind: 'ahead' | 'behind'; s: number } | { kind: 'level' | 'none' };
 
+/** One of the player's ages as a band along the match. */
+export interface LedgerAgeBand {
+  age: AgeId;
+  fromPct: number;
+  toPct: number;
+}
+
 export interface LedgerView {
   durationMs: number;
-  army: { line: string; area: string };
-  base: { line: string };
-  /** Minute rules (0..100 along the match). */
-  minutes: number[];
+  /** The army line (view units), and its points for tests. */
+  army: string;
+  armyPts: [number, number][];
+  /** The base line (the sheet's second line). */
+  base: string;
+  /** The player's ages as pale bands behind the line. */
+  ageBands: LedgerAgeBand[];
+  /** Each side's last age (the bases' medallions at the lane's ends); null when unknown. */
+  baseAges: { me: AgeId | null; foe: AgeId | null };
   pennants: LedgerPennant[];
   /** Where Siege began (0..100), or null. */
   siegePct: number | null;
   siegeMs: number | null;
-  /** The crumble against each base, as a band from where it began (0..100) to the end. */
+  /** The crumble against each base, from where it began (0..100) to the end. */
   crumble: { who: Who; fromPct: number; startMs: number; sharePct: number }[];
   /** The draw (no winner) has no turning point. */
   coin: LedgerCoin | null;
   headKey: string;
+  /** The card's one short line (the age race), or null when no age was raced by both. */
+  noteKey: string | null;
   numbers: {
-    armyLead: { mineMs: number; totalMs: number };
+    /** The time each army led by the lead rule: the time the drawn line spends on each side. */
+    armyAhead: { mineMs: number; theirsMs: number; totalMs: number };
     ageRace: AgeRace;
     trade: { mine: number; theirs: number };
   };
@@ -156,18 +176,12 @@ function points(values: readonly number[], times: readonly number[], durationMs:
   let peak = floor;
   for (const v of values) peak = Math.max(peak, Math.abs(v));
   const pts: [number, number][] = [[0, ZERO_Y]];
-  values.forEach((v, i) => pts.push([xOf(times[i] ?? durationMs, durationMs), ZERO_Y - ((v * sign) / peak) * SWING]));
+  values.forEach((v, i) => pts.push([r1(xOf(times[i] ?? durationMs, durationMs)), r1(ZERO_Y - ((v * sign) / peak) * SWING)]));
   return pts;
 }
 
 function linePath(pts: readonly [number, number][]): string {
   return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)}`).join(' ');
-}
-
-function areaPath(pts: readonly [number, number][]): string {
-  if (pts.length === 0) return '';
-  const last = pts[pts.length - 1]!;
-  return `${linePath(pts)} L${f1(last[0])} ${ZERO_Y} L0 ${ZERO_Y}Z`;
 }
 
 /** The line's height (view units) at x, between its points. */
@@ -183,6 +197,16 @@ export function yAt(pts: readonly [number, number][], x: number): number {
     prev = p;
   }
   return prev[1];
+}
+
+/**
+ * The time (ms) a drawn line spends above the lane (y < `ZERO_Y`), counting each stretch between samples by its end
+ * sample, as the recorder counts `armyAheadMs`.
+ */
+export function timeAbove(pts: readonly [number, number][], durationMs: number): number {
+  let ms = 0;
+  for (let i = 1; i < pts.length; i++) if (pts[i]![1] < ZERO_Y) ms += ((pts[i]![0] - pts[i - 1]![0]) / VIEW_W) * durationMs;
+  return Math.round(ms);
 }
 
 /** Pennants on one rail pushed apart (left to right) so none sits closer than `gap` to the one before it. */
@@ -229,6 +253,13 @@ export function ageRaceOf(evolveGapMs: number | null, me: Side): AgeRace {
   return { kind: mine > 0 ? 'ahead' : 'behind', s };
 }
 
+/** The player's ages as bands along the match (sorted, each to the next evolve or the end). */
+export function ageBandsOf(steps: readonly { atMs: number; age: AgeId }[] | undefined, durationMs: number): LedgerAgeBand[] {
+  if (!steps || steps.length === 0 || durationMs <= 0) return [];
+  const s = [...steps].sort((a, b) => a.atMs - b.atMs);
+  return s.map((x, i) => ({ age: x.age, fromPct: r1((Math.max(0, x.atMs) / durationMs) * 100), toPct: r1((Math.min(durationMs, s[i + 1]?.atMs ?? durationMs) / durationMs) * 100) })).filter((b) => b.toPct > b.fromPct);
+}
+
 export interface LedgerOptions {
   /** The least distance between two pennants on one rail (0..100 of the width). */
   pennantGapPct?: number;
@@ -236,17 +267,14 @@ export interface LedgerOptions {
 
 export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerView {
   const me = story.side;
+  const foe = (1 - me) as Side;
   const sign = me === 0 ? 1 : -1;
   const dur = Math.max(1, story.durationMs);
   const times = sampleTimes(story);
-  const armyPts = points(story.armyLead, times, dur, sign, ARMY_FLOOR);
+  const shown = story.armyShown && story.armyShown.length === story.armyLead.length ? story.armyShown : story.armyLead;
+  const armyPts = points(shown, times, dur, sign, ARMY_FLOOR);
   const basePts = points(story.baseGap, times, dur, sign, BASE_FLOOR_BP);
   const pct = (atMs: number): number => r1(xOf(atMs, dur) / (VIEW_W / 100));
-
-  const minutes: number[] = [];
-  const whole = Math.floor((dur - 1) / 60_000);
-  const step = Math.max(1, Math.ceil(whole / 12));
-  for (let m = step; m <= whole; m += step) minutes.push(pct(m * 60_000));
 
   const gap = o.pennantGapPct ?? 5;
   const raw: LedgerPennant[] = [];
@@ -265,8 +293,8 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
   const tp = story.turningPoint;
   let coin: LedgerCoin | null = null;
   if (tp) {
-    const x = xOf(tp.atMs, dur);
-    const y = yAt(tp.by === 'army' ? armyPts : basePts, x);
+    // an army-lead change sits on the army line; a base turn (a comeback, or no army change) on the lane
+    const y = tp.by === 'army' ? yAt(armyPts, xOf(tp.atMs, dur)) : ZERO_Y;
     coin = { atMs: tp.atMs, xPct: pct(tp.atMs), yPct: r1(y), headKey: headKeyOf(tp, me), moment: momentOf(tp.moment, me), who: whoOf(me, tp.leader) };
   }
 
@@ -284,21 +312,32 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
     costPct: r1((e.cost / top) * 100),
   }));
 
+  // the recorder's count; without it (older stories), read the time off the drawn line itself
+  const mirrored = armyPts.map(([x, y]) => [x, 2 * ZERO_Y - y] as [number, number]);
+  const mineMs = story.armyAheadMs ? story.armyAheadMs[me] : timeAbove(armyPts, dur);
+  const theirsMs = story.armyAheadMs ? story.armyAheadMs[foe] : timeAbove(mirrored, dur);
+  const ageRace = ageRaceOf(story.evolveGapMs, me);
+  const steps = story.ageSteps;
+  const last = (s: readonly { atMs: number; age: AgeId }[] | undefined): AgeId | null => (s && s.length ? [...s].sort((a, b) => a.atMs - b.atMs)[s.length - 1]!.age : null);
+
   return {
     durationMs: story.durationMs,
-    army: { line: linePath(armyPts), area: areaPath(armyPts) },
-    base: { line: linePath(basePts) },
-    minutes,
+    army: linePath(armyPts),
+    armyPts,
+    base: linePath(basePts),
+    ageBands: ageBandsOf(steps?.[me], story.durationMs),
+    baseAges: { me: last(steps?.[me]), foe: last(steps?.[foe]) },
     pennants,
     siegePct: siegeMs === null ? null : pct(siegeMs),
     siegeMs,
     crumble,
     coin,
     headKey: headKeyOf(tp, me),
+    noteKey: ageRace.kind === 'none' ? null : `${K}.note.${ageRace.kind}`,
     numbers: {
-      armyLead: { mineMs: story.armyLeadMs[me], totalMs: story.durationMs },
-      ageRace: ageRaceOf(story.evolveGapMs, me),
-      trade: { mine: story.tradeGold[me], theirs: story.tradeGold[(1 - me) as Side] },
+      armyAhead: { mineMs, theirsMs, totalMs: story.durationMs },
+      ageRace,
+      trade: { mine: story.tradeGold[me], theirs: story.tradeGold[foe] },
     },
     idle: { ms: story.idle.ms, peakGold: story.idle.peakGold },
     economy,

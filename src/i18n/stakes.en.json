@@ -21,8 +21,8 @@
       "siege": "When Siege starts, the side in its own half loses base health every second."
     },
     "story": {
-      "open": "Open the war ledger",
-      "title": "War ledger",
+      "open": "Opens the war's ledger",
+      "title": "The war's ledger",
       "you": "You",
       "them": "Them",
       "army": "Army lead",
@@ -38,7 +38,11 @@
           "me": "Your base pulled clear at {time}",
           "foe": "Their base pulled clear at {time}"
         },
-        "draw": "Neither side pulled clear"
+        "draw": "Neither side pulled clear",
+        "comeback": {
+          "me": "You came back at {time}",
+          "foe": "They came back at {time}"
+        }
       },
       "moment": {
         "lastStand": {
@@ -66,19 +70,12 @@
           "foe": "Their big wave at {time}"
         }
       },
-      "num": {
-        "armyLead": "Army lead",
-        "of": "of {total}",
-        "ageRace": "Age race",
-        "ahead": "{s} s ahead",
-        "behind": "{s} s behind",
-        "level": "Even",
-        "none": "No race",
-        "trade": "Bounty",
-        "vs": "vs {theirs}"
-      },
       "line": {
-        "armyLead": "You held the army lead for {held} of {total}.",
+        "army": {
+          "me": "Your army led for {held} of {total}.",
+          "foe": "Their army led for {held} of {total}. Yours never did.",
+          "none": "Neither army ever led by much."
+        },
         "ahead": "You evolved {s} s before them on average.",
         "behind": "They evolved {s} s before you on average.",
         "level": "You both evolved at the same time on average.",
@@ -91,13 +88,18 @@
       },
       "idle": {
         "title": "Idle gold",
-        "some": "{time} sitting on over {gold} gold with your army behind your flag (at most {peak}).",
-        "none": "None. You never sat on over {gold} gold behind your flag for {hold} s."
+        "some": "Over {gold} gold waited behind your flag for {time} (at most {peak}).",
+        "none": "Your gold never piled up over {gold} behind your flag for {hold} s."
       },
       "economy": {
         "title": "What the economy returned",
         "row": "Paid {cost}, returned {returned}",
         "none": "Neither side built an economy this match."
+      },
+      "note": {
+        "ahead": "Evolved {s} s ahead",
+        "behind": "Evolved {s} s behind",
+        "level": "Evolved side by side"
       }
     }
   }
