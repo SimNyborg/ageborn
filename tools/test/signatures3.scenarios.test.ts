@@ -69,6 +69,15 @@ describe('judged (lesson 19)', () => {
   });
 });
 
+describe('drop-3 dive scenarios on drop 3 (the merged Future)', () => {
+  it('lock the strafer in every strafe row, with its side on Charge as in play (orchestrator 2027-01-01)', () => {
+    const rows = drop3Scenarios(contentFor({ signatures: 3 }), ['dive_ball', 'dive_aa', 'dive_bait']);
+    const strafe = rows.filter((r) => r.sub.startsWith('strafe'));
+    expect(strafe.length).toBe(5);
+    for (const r of strafe) expect(r.fired, `${r.scenario} ${r.sub}`).toBeGreaterThan(0);
+  }, 120_000);
+});
+
 describe('drop-3 scenarios on content without drop 3', () => {
   it('give no row for a drop-3-only kind on live or drop-2 content', () => {
     const only = ['fuse_window', 'fuse_dud', 'dive_ball', 'dive_spread', 'dive_aa', 'dive_bait', 'hardlight_wall', 'heal_tags', 'volley_row', 'pulse_window', 'splash_stagger'] as const;

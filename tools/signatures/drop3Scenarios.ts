@@ -84,7 +84,7 @@ const BP = 10_000;
 const mean = (xs: readonly number[]): number => (xs.length > 0 ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
 const pct = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
 
-/** The ages that make one drop-3 age: the merged Future spans the fixture's Future and Cosmic until item 15's overlay. */
+/** The ages that make one drop-3 age: the merged Future is one age on drop 3 and the fixture's Future and Cosmic on the fixture. */
 export function ageGroup(content: CompiledContent, age: AgeId): AgeId[] {
   const ages = agesOf(content);
   if (age === 'future' || age === 'cosmic') return ages.filter((a) => a === 'future' || a === 'cosmic');
@@ -244,9 +244,13 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   const shooter = first(content, t.age, plainCommon('ranged'));
   const inf = first(content, t.age, plainCommon('infantry'));
   if (!shooter || !inf) return [missing('dive_ball', shape, t.id, 'Ranged or Infantry Common')];
+  // The diver's side: held at 900 for a bomber. A strafer on its own never locks from there (no escort, and the
+  // fronts stand 400 lu or more apart, past its search), so its side is on Charge, as it is in play (orchestrator
+  // 2027-01-01, from REVIEW-D3S's C3b finding 2).
+  const diverHold: number | null = shape === 'strafe' ? null : 900;
   const front = (seed: number, onCharge: boolean): Lane3 => ({
     groups: [[G(inf.id, 2, 820), G(shooter.id, 6, 760)], [G(inf.id, 2, 900), G(t.id, 1, 860)]],
-    hold: [onCharge ? null : 800, 900],
+    hold: [onCharge ? null : 800, diverHold],
     counted: [null, [1]],
     seconds: 30,
     seed,
@@ -278,7 +282,7 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   if (aa.length === 0) rows.push(missing('dive_aa', shape, t.id, 'ground anti-air'));
   for (const a of aa.slice(0, 2)) {
     const n = countFor(a, t.cost + 2 * inf.cost);
-    const runs = seeded(content, (seed) => ({ groups: [[G(a.id, n, 800)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, 900], counted: [null, [1]], seconds: 40, seed }));
+    const runs = seeded(content, (seed) => ({ groups: [[G(a.id, n, 800)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, diverHold], counted: [null, [1]], seconds: 40, seed }));
     const score = mean(runs.map((r) => r.scoreBp));
     const sum = { diveStrike: { bomb: total(runs, (c) => c.diveStrike.bomb), strafe: total(runs, (c) => c.diveStrike.strafe) }, diveSpoiled: { bomb: total(runs, (c) => c.diveSpoiled.bomb), strafe: total(runs, (c) => c.diveSpoiled.strafe) } };
     const sp = spoiledShareBp(sum, shape);
@@ -309,7 +313,7 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   // bait: two cheap troops stand at the flag while the army walks up from the gate
   const bait = troops(content, t.age).filter((u) => !isAir(u) && u.group === 'infantry' && u.cost > 0).sort((a, b) => a.cost - b.cost)[0] ?? inf;
   const baited = seeded(content, (seed) => ({
-    groups: [[G(bait.id, 2, 800), G(shooter.id, 6, 150)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, 900], seconds: 12, seed, until: 'time', decoys: [bait.id],
+    groups: [[G(bait.id, 2, 800), G(shooter.id, 6, 150)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, diverHold], seconds: 12, seed, until: 'time', decoys: [bait.id],
   }));
   const cycles = total(baited, (c) => c.cycles);
   const onBait = total(baited, (c) => c.cyclesOnDecoys);
@@ -577,7 +581,7 @@ export function drop3Scenarios(content: CompiledContent, only?: readonly Drop3Sc
   return rows.map((r, i) => ({ r, i })).sort((a, b) => (order.get(a.r.scenario) ?? 0) - (order.get(b.r.scenario) ?? 0) || a.i - b.i).map(({ r }) => r);
 }
 
-/** Drop 3's ages (Modern and the merged Future; the fixture's Cosmic until the merge). */
+/** Drop 3's ages (Modern and the merged Future; on the fixture also its Cosmic, which stands for half of the merged Future). */
 export const DROP3_AGES: readonly AgeId[] = ['modern', 'future', 'cosmic'];
 const inDrop3Age = (u: UnitDef): boolean => DROP3_AGES.includes(u.age);
 

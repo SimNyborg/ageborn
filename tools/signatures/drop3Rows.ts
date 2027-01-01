@@ -3,9 +3,9 @@
  * Modern and the merged Future with its watch list, G1's reported unchanged air-hitting Commons, the WP rows, and the
  * smoke table's event rows (lesson 14).
  *
- * The merged Future is the fixture's (and today's) Future and Cosmic together until item 15's `merge15` overlay
- * exists: `drop3AgeGroups` reads one group per drop-3 age from the content, so the same code reads the merged age
- * once the overlay compiles it as one.
+ * The merged Future is one age on `--signatures 3` (item 15's `merge15` overlay compiles it, 40 cards) and the
+ * fixture's Future and Cosmic together on `--fixture`: `drop3AgeGroups` reads one group per drop-3 age from the
+ * content, so the same code reads both.
  */
 import type { CounterFile } from '../../src/content/types';
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
@@ -38,7 +38,7 @@ export const G4_WATCH: readonly (readonly [CardId, CardId])[] = [
   ['tankette', 'assault_gun'],
 ];
 
-/** Drop 3's ages as groups of content ages: Modern, and the merged Future (the Future and Cosmic until the merge). */
+/** Drop 3's ages as groups of content ages: Modern, and the merged Future (one age, or the fixture's Future and Cosmic). */
 export function drop3AgeGroups(content: CompiledContent): { name: 'modern' | 'future'; ages: AgeId[] }[] {
   const has = (a: AgeId): boolean => unitsOfAge(content, a).length > 0;
   const groups: { name: 'modern' | 'future'; ages: AgeId[] }[] = [];

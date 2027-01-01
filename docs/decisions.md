@@ -4852,6 +4852,16 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   catch is judged at the cast's start, so a cast on the lock tick can find a diver still over its own half; the late
   try is the player's timing (REVIEW-D3S round 5).
 - **The battle test asks every drop-3 kind to fire** now that K3a and K3b are both on main (REVIEW-D3S round 5).
+- **The strafer's side is on Charge in its scenarios** (orchestrator 2027-01-01, from REVIEW-D3S's C3b finding 2): an
+  unescorted strafer with a 200 lu search never locks on a ball held 400 lu or more away, so the five strafe rows
+  (`dive_ball`, both `dive_aa` troops, the power, `dive_bait`) charge the diver's side as play does. Bomb rows keep
+  the held 900; the bars stay as they are.
+- **`--merge15` in `tools/signatures/drop3.ts`** is explicit and changes nothing: `--signatures 3` always carries item
+  15's merge (`contentFor`) and is read against drop 2 merged; the fixture predates the merge, so `--fixture
+  --merge15` is refused rather than silently unmerged. G4's merged Future is one age on drop 3 (40 cards).
+- **The vanguard skip stays in content** (lead, 2027-01-01): the sim does not widen its raider skip to overrunners.
+- **One loop for the two lane runners waits until drop 3 ships:** it needs an `onEvents` hook on F2's `runLane`
+  (`tools/signatures/scenarios.ts`, not GATES-3's file), so it is not the small change the lead allowed.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 
