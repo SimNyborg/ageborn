@@ -129,3 +129,5 @@ bd0ef67 and 29007e0 carried conflict marks in `docs/decisions.md` for a few minu
 
 **Checks:** Chromium e2e `hud`, `overlap`, `simple-hud` and `controls` 122 of 122; the whole vitest suite 12,137 passed, 3 skipped;
 typecheck, lint and `npm run build` clean. Not tried on a real phone, in WebKit or in Firefox.
+
+READY FOR REVIEW 2186a94
