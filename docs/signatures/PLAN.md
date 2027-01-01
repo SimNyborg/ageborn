@@ -229,35 +229,65 @@ mechanic once, recorded after R1 and R2 on the tree REVIEW passed; the orchestra
 words. Exit: the owner says go, or the owner's changes go back to R1 or R2.
 
 **R4. The switch-on commit** (the lead's, one commit on `sig`, merged to `main` by the orchestrator; the Pages deploy
-ships it):
-- `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION` 11.0.0.
-- Goldens 01-17 re-recorded for the version string only (they play the frozen fixture, so their hashes stay), golden 18
-  too.
-- The live content hash moves on purpose: CONTENT's live-hash pin takes the new hash; `signatures.test.ts` (pins drop
-  0), `compile.test.ts` and `signatures.schema.test.ts` (compile `raw` directly) follow, as CONTENT noted.
-- `counters.json` regenerated on the live drop (drop 1, the summon duel); `counters.sig1.json` and its lazy import go.
-- The AI's live regression (`src/ai/test/signatures.live.test.ts`) re-recorded: the bots' drop-1 rules are live play.
-- Chips, lines, captions and tells need no switch of their own (they read the content's fields): check that nothing
-  else reads `LIVE_SIGNATURE_DROP`. The tools' live drop is drop 1; drop 2's G1 reads drop 1 as its live row.
-- Saves: no change (A18.17.13): saves key cards by id, and the captions count in `SaveDoc.tutorial.hintsShown`. Stored
-  replays read "Recorded on an older build" (D8: the hash and the version differ). A Ladder match open at the deploy
-  counts as a Retreat on the next boot (`abandon.ts`), as with any deploy. The preview's own storage
-  (`ageborn.sig1/`) stays; nothing reads it after the switch.
-- The War Path: its levels play the changed cards and the Generals' drop-1 plans. GATES runs each region's levels at
-  their Normal tier with a new-player stand-in, drop against live; a level that moves more than 10 points is retuned
-  through its own numbers or reported. REVIEW plays the first two levels of Stone, Bronze and Medieval and reads the
-  map texts that name a changed card or mechanic. The onboarding e2e (matches 1 and 2 on Stone, where the Bonker now
-  staggers) is green on the switched content.
-- The release notes, `docs/signatures/release-1.md`: what changed for players (the families, the formations, every
-  changed card's line from A18.17.7, the Legion if it ships) and A15.20's risk note (raids in new players' games and
-  the hold-back order, held balls, the stagger). The orchestrator writes the owner's Danish summary.
-- The docs: DESIGN A18.17's status line ("built and live"), A18.17.13 in the past tense, PLAN section 7's R row,
-  `docs/PROGRESS.md`, `docs/decisions.md`.
-- Checks before the commit: tsc (both), eslint, the whole vitest suite, the e2e suite (onboarding and the UI budget
-  included), a production build (the drop's rows and matrix now ship in the main bundle), and a smoke table on the
-  switched live content (a G1 sample and G7's rows) that matches the drop's table.
-- Rollback: one revert commit (`LIVE_SIGNATURE_DROP` 0, `SIM_VERSION` 10.0.0). Saves are untouched either way;
-  replays recorded on the drop then read as "older build".
+ships it). Rewritten as exact steps by DROP1-RECHECK's R4-PREP (2027-01-01, `docs/reports/cloud-drop1-recheck.md`,
+"R4-PREP"): everything else the switch-on needs is already on the tree behind the switch, so the commit changes two
+constants, the version, one generated file and the pins in step 5. The dry run of these steps on drop1-recheck left only
+step 5's pins and step 6's four readings failing.
+
+1. **Start from green.** A checkout of the tree REVIEW passed, with `main-ipy06f` merged: `npm ci`, `npm run typecheck`,
+   `npm run lint`, `npx vitest run`, all green with `LIVE_SIGNATURE_DROP` 0.
+2. **The constants** (`src/content/raw/signatures/index.ts`):
+   - `export const LIVE_SIGNATURE_DROP = 1;`
+   - `export const LIVE_OVERLAYS: readonly SignatureOverlay[] = [drop1];` with `import { drop1 } from './drop1';` next to
+     the file's other imports. Without this line every test file fails at import ("Unknown signature drop 1").
+3. **The version** (`src/sim/replay.ts`): `export const SIM_VERSION = '11.0.0';`. Stored replays then read "Recorded on
+   an older build" (D8: the hash and the version differ); nothing else reads the version.
+4. **The generated files** (the counter input hash carries `SIM_VERSION`, so every matrix goes stale):
+   - `npx tsx tools/counters.ts` (about 2.5 minutes): `counters.json` becomes drop 1's matrix.
+   - `npx tsx tools/counters.ts --signatures 2`, `--merge15 --signatures 2` and `--shogun --signatures 2`: the later
+     drops' files, then `for a in "" "--signatures 2" "--merge15 --signatures 2" "--shogun --signatures 2"; do npx tsx
+     tools/counters.ts $a --check; done` prints no stale file.
+   - `counters.sig1.json` stays as it is: no build reads it while drop 1 is live (`counterFileFor` reads only drops
+     above the live one), and its two tests run only while drop 1 is above live. Its removal, with its import in
+     `src/content/drops.ts`, is a cleanup commit after the switch-on.
+   - Optional, to keep drop 0 measurable with its own matrix: `npx tsx tools/counters.ts --signatures 0` writes
+     `counters.sig0.json`; register it as `0:` in `SIGNATURE_COUNTERS` (`src/content/drops.ts`). Without it
+     `contentFor({ signatures: 0 })` compiles with the live (drop 1) matrix.
+   - Goldens 01-19 need no re-record: their files keep the version they were recorded on (01-18 read 10.0.0 today) and
+     the golden test compares the play, not the version string. Run `npx vitest run src/sim/test/golden.test.ts` to
+     confirm.
+5. **The pins that move** (each takes the new value the failing test prints; nothing else may fail):
+   - live content hash `ae96420f` → drop 1's (`d4973043` on today's tree): `src/content/test/signatures.test.ts` (its
+     switch block: the constant, the live hash, "compiles the live content from the live tables", "contentFor the live
+     drop is `content`"), `merge15.test.ts` (2), `shogun.test.ts`, `signatures.drop3.test.ts`, `upgradePaths.test.ts`
+     (the default overlay's hash).
+   - the recorded live matches: `src/ai/test/signatures.live.test.ts` (10 matches and the fuzz case),
+     `src/ai/test/signatures3.identity.test.ts` (drop 0's Future match now plays drop 1), `src/tutorial/test/ui3Inert.test.ts`
+     (2), `src/render/test/signatures3.hash.test.ts` (live and liveReachOff).
+6. **The four readings** (the dry run's, in the report): `src/tutorial/test/retime.test.ts` (match 1 is about 12 s
+   longer on drop 1; its beats keep their order, and `MATCH1_TIMING` takes the measured times if the lead accepts them),
+   `src/ai/test/paths.test.ts` and `tools/test/lead.test.ts` (prototypes behind their own switches: their owners
+   re-read them on drop 1), `src/app/test/modesReplay.test.ts` (a Standard War runs past the test's 12-minute budget on
+   drop 1: raise the budget).
+7. **Checks before the commit:** `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run test:e2e` (the onboarding
+   spec plays matches 1 and 2 on drop 1: green in the dry run), `npm run build`.
+8. **A smoke table that matches the drop's:** before step 2, `npx tsx tools/sim-cli.ts balance --signatures 1 --cards
+   torch_runner,crossbowman --card-format w1.stone --no-mirror --no-scenarios --matches 60 --out /tmp/pre --no-gate`;
+   after step 4 the same command without `--signatures 1` into `/tmp/post`. The two `balance.json` files match except
+   `createdAt`, `durationMs` and `avgMatchMs` (the content hash is the same; only the version string moved).
+   Not run end to end yet: the dry run used the same batch to prove the tree byte-identical at 0. The War Path's
+   drop-against-live table on SIM 10.1.0 is in the report (14 of 15 levels within ±10; Stone L4 easier); R4 needs no new
+   War Path run unless content moved since.
+9. **In the browser** (`npm run play`, http://localhost:4173/ageborn/, 844 × 390 and 1280 × 720): a fresh save plays
+   match 1 and match 2 (the Bonker staggers), the Stone, Bronze and Medieval cards show their chips and Strong and Weak
+   lines in the card detail, Stone L2 shows the War Path tip, the Legion is in no tray, Collection or capsule, the drop's
+   sounds play, and a replay saved before the deploy reads "Recorded on an older build".
+10. **The docs:** DESIGN A18.17's status line ("built and live"), A18.17.13 in the past tense, PLAN section 7's R row,
+    `docs/PROGRESS.md`, `docs/decisions.md`, the release notes `docs/signatures/release-1.md` (what changed for players,
+    A15.20's risk note). Saves need nothing (A18.17.13). A Ladder match open at the deploy counts as a Retreat on the
+    next boot (`abandon.ts`), as with any deploy; the preview's storage (`ageborn.sig1/`) stays and nothing reads it.
+- Rollback: one revert commit (`LIVE_SIGNATURE_DROP` 0, `LIVE_OVERLAYS` [], `SIM_VERSION` 10.1.0, the regenerated
+  matrices back). Saves are untouched either way; replays recorded on the drop then read as "older build".
 
 ## 10. Fix round F1 (2026-12-23): what stands between drop 1 and its switch-on
 
