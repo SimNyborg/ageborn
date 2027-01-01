@@ -364,4 +364,4 @@ committed. The line uses the plate's existing description style; nothing new to 
 
 None open: every ruling was measurable and holds on the real builder.
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW 338f8cac (the report's own last edit follows it)
