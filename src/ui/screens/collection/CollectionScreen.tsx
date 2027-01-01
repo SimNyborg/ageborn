@@ -7,7 +7,7 @@
 import './collection.css';
 import { ageNameKey, rarityNameKey, skinNameKey } from '@/content/keys';
 import type { AgeId, SkinDef } from '@/contracts';
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { useCollect } from '../../components/collect';
 import { CardArt } from '../../components/CardTile';
@@ -22,6 +22,7 @@ import { FeatMedal } from './FeatMedal';
 import { CompletionStrip } from '../customize/CollectionPanels';
 import { cardDef, cardGlyph } from '../model/cards';
 import { featViews } from '../model/collection';
+import { albumPlace, type AlbumTab } from './albumPlace';
 import { CardDex } from './CardDex';
 import { reasonKey } from '../model/reasons';
 
@@ -174,7 +175,20 @@ function FeatsPanel() {
 export function CollectionScreen(p: { route: RouteOf<'collection'> }) {
   const { save, content, t, router } = useUi();
   const s = save.value;
-  const [tab, setTab] = useState<'cards' | 'skins' | 'feats'>(p.route.tab ?? 'cards');
+  // Back from a Card detail finds the album as it was left: its tab, scroll and filters (R6 battle review, finding 1)
+  const place = useMemo(() => {
+    const stack = router.stack.peek();
+    return albumPlace(
+      router,
+      stack.find((e) => e.route === p.route)?.key,
+      stack.map((e) => e.key),
+    );
+  }, [p.route]);
+  const [tab, setTabState] = useState<AlbumTab>(place.tab ?? p.route.tab ?? 'cards');
+  const setTab = (v: AlbumTab): void => {
+    place.tab = v;
+    setTabState(v);
+  };
   const foils = Object.values(s.collection).filter((e) => e.foil !== 'none').length;
   const skins = content.order.skins.map((id) => content.skins[id]!);
 
@@ -205,7 +219,7 @@ export function CollectionScreen(p: { route: RouteOf<'collection'> }) {
         />
         <div class="col-panel" role="tabpanel" id="col-panel" aria-labelledby={`col-tab-${tab}`}>
           {tab === 'cards' ? (
-            <CardDex age={p.route.age} own={p.route.own} />
+            <CardDex age={p.route.age} own={p.route.own} place={place} />
           ) : tab === 'skins' ? (
             <>
               {/* A18.9.4: completion of every cosmetic collection; Customize equips them */}

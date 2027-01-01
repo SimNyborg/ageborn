@@ -125,7 +125,7 @@ describe('which lines are voiced', () => {
     const keys = [
       ...MATCH1.beats.flatMap((b) => (b.textKey ? [b.textKey] : [])),
       ...MATCH2.beats.flatMap((b) => (b.textKey ? [b.textKey] : [])),
-      ...ADAPTIVE_HINTS.filter((h) => !h.varKeys && h.id !== 'heaviesStopInfantry').map((h) => h.textKey),
+      ...ADAPTIVE_HINTS.filter((h) => !h.varKeys && h.id !== 'heaviesStopInfantry' && h.id !== 'turretShredsMelee').map((h) => h.textKey),
       'capsule.tapStarter',
       'avatar.ui.make',
       'tutorial.upgrade.title',
@@ -141,6 +141,16 @@ describe('which lines are voiced', () => {
     const antiHeavy = Object.values(content.units).filter((u) => u.group === 'antiArmor' && !u.hidden && u.released !== false);
     expect(antiHeavy.length).toBeGreaterThan(8);
     expect(antiHeavy.filter((u) => r.d.lineId('tutorial.hint.heaviesStopInfantry', { card: u.nameKey }) === null).map((u) => u.id)).toEqual([]);
+    // the turret hint names a ranged card of your tray that outranges the turret: every card it can name has its line
+    const outrangers = Object.values(content.units).filter(
+      (u) =>
+        u.tags.includes('ranged') &&
+        !u.hidden &&
+        u.released !== false &&
+        Object.values(content.turrets).some((t) => t.age === u.age && t.attack.range < Math.max(0, ...u.attacks.map((a) => a.range))),
+    );
+    expect(outrangers.length).toBeGreaterThan(20);
+    expect(outrangers.filter((u) => r.d.lineId('tutorial.hint.turretShredsMelee', { card: u.nameKey }) === null).map((u) => u.id)).toEqual([]);
   });
 
   it('every rendered line still says its string (a changed string must be rendered again)', () => {

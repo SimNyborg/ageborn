@@ -22,7 +22,7 @@
     },
     "hint": {
       "crumbling": "Your base crumbles. Push past the middle.",
-      "turretShredsMelee": "Their turret shreds melee. Try ranged troops.",
+      "turretShredsMelee": "Their turret shreds melee. Send {card}.",
       "heaviesStopInfantry": "Heavies! Send {card}.",
       "powerReady": "Your power is ready.",
       "evolveFirst": "Evolve before they do.",

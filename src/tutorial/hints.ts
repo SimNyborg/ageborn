@@ -39,6 +39,8 @@ export class AdaptiveHints {
   private readonly counts: Record<string, number>;
   private readonly disabled: Set<AdaptiveHintId>;
   private deaths: Death[] = [];
+  /** The tray slot the turret hint names, found when its pattern matched (its deaths are cleared right after). */
+  private outranger: number | null = null;
   private lastHintTick = -Infinity;
   private lastBaseHitTick = -Infinity;
   /** Ticks of the rope beats (`crumbled`) on our base inside the window. */
@@ -89,11 +91,13 @@ export class AdaptiveHints {
         const nameKey = card ? i.config.content.units[card]?.nameKey : undefined;
         return { ...def, target: slot !== null && slot <= 6 ? (`card${slot}` as PromptTarget) : null, ...(nameKey ? { varKeys: { card: nameKey } } : {}) };
       }
-      // "Try ranged troops" points at the player's first ranged card in this age's tray (R7 flows review, finding 3:
-      // it always pointed at card 2, next to a card it did not name)
+      // "Send {card}." names and points at a ranged card in this age's tray that outranges the turret that killed the
+      // melee (R7 flows review, finding 3: it said Pebblers and pointed at card 2, whatever sat there)
       if (def.id === 'turretShredsMelee') {
-        const slot = trayRoleSlot(i, (c) => i.config.content.units[c]?.tags.includes('ranged') === true);
-        return { ...def, target: slot !== null && slot <= 6 ? (`card${slot}` as PromptTarget) : null };
+        const slot = this.outranger;
+        const card = slot === null ? null : trayCard(i, slot);
+        const nameKey = card ? i.config.content.units[card]?.nameKey : undefined;
+        return { ...def, target: slot !== null && slot <= 6 ? (`card${slot}` as PromptTarget) : null, ...(nameKey ? { varKeys: { card: nameKey } } : {}) };
       }
       return def;
     }
@@ -136,10 +140,16 @@ export class AdaptiveHints {
       case 'crumbling':
         return this.crumbles.length >= ADAPTIVE.crumbleBeats;
       case 'turretShredsMelee': {
-        // a ranged card in this age's tray, so the hint can point at it
-        const hasRanged = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true) !== null;
-        const n = this.deaths.filter((d) => d.killerKind === 'turret' && units[d.card]?.tags.includes('melee')).length;
-        return hasRanged && n >= ADAPTIVE.deaths;
+        const shred = this.deaths.filter((d) => d.killerKind === 'turret' && units[d.card]?.tags.includes('melee'));
+        if (shred.length < ADAPTIVE.deaths) return false;
+        // the right advice is a ranged troop that outranges the turret doing it (the longest reach among the killers);
+        // with none in this age's tray the hint stays quiet
+        const turrets = i.config.content.turrets;
+        let reach = 0;
+        for (const d of shred) reach = Math.max(reach, d.killerCard ? (turrets[d.killerCard]?.attack.range ?? 0) : 0);
+        const range = (c: CardId): number => Math.max(0, ...(units[c]?.attacks ?? []).map((a) => a.range));
+        this.outranger = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true && range(c) > reach);
+        return this.outranger !== null;
       }
       case 'heaviesStopInfantry': {
         if (antiHeavySlot(i) === null) return false;
@@ -418,6 +428,8 @@ interface Waiting {
   /** The tick it started waiting (a carried one waits without limit). */
   tick: number;
   carried: boolean;
+  /** A carried caption's family did its thing in this match (its event, in view): it may show (drop1-recheck item 1). */
+  armed?: boolean;
   /**
    * Drop 3's urgent warnings: the tick the moment it warns about is over (a blast, a landing, a mark's end); the glint:
    * the tick its cycle can be lit again (it shows next to a bait or not at all).
@@ -457,6 +469,8 @@ export class SignatureCaptions {
   private current: { caption: SignatureCaption; since: number; until: number; warnUntil?: number } | null = null;
   /** The tick the last caption left the screen: the next one rests SIG_CAPTION.quietTicks after it. */
   private lastEnd = -SIG_CAPTION.quietTicks;
+  /** The match's first clash happened (a troop attacked or died): from then a carried caption may show. */
+  private clashed = false;
   /** The player tapped the caption away (its tick is the next update's). */
   private dismissed = false;
   /** The cards of the match's content by caption trait, found once. */
@@ -517,6 +531,7 @@ export class SignatureCaptions {
       this.lastEnd = tick;
     }
     for (const e of i.events) {
+      if (e.e === 'attackStarted' || e.e === 'died') this.clashed = true;
       const met = this.met(e, i);
       if (met === null || this.seen(met.family) || this.current?.caption.family === met.family) continue;
       // met off screen: it does not count (the next one in view does); a warning counts wherever it happens
@@ -525,6 +540,7 @@ export class SignatureCaptions {
       const same = this.pending.find((p) => p.family === met.family);
       if (same) {
         same.tick = same.carried ? same.tick : tick;
+        if (same.carried) same.armed = true;
         if (same.until !== undefined && met.until !== undefined && met.until >= same.until) {
           same.until = met.until;
           if (met.subject) same.subject = met.subject;
@@ -564,7 +580,11 @@ export class SignatureCaptions {
     if (this.quiet || this.current || busy || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
     // a caption starts only while a troop of its family is in view (a carried one waits for that; a fresh one waits
     // within its 15 s, and one whose family no card holds, a drop's own line, starts as it did)
-    const k = this.pending.findIndex((p) => (p.carried ? this.onField(p.family, i, gate.inView) : !gate.inView || !this.held(p.family, i) || this.onField(p.family, i, gate.inView)));
+    // (drop1-recheck item 1: a carried caption also waits for its family's event or the match's first clash, so match 2
+    // does not open on a Stagger line 7 s in, before any fight)
+    const k = this.pending.findIndex((p) =>
+      p.carried ? (p.armed === true || this.clashed) && this.onField(p.family, i, gate.inView) : !gate.inView || !this.held(p.family, i) || this.onField(p.family, i, gate.inView),
+    );
     if (k < 0) return { show: null, ended };
     return { show: this.start(k, tick), ended };
   }

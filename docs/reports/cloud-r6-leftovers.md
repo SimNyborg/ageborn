@@ -202,3 +202,56 @@ Checks for push 3: typecheck and lint pass. vitest `src/app/test src/tutorial`: 
 `escape-council`, `tutorial-hand`, `onboarding` and `simple-hud`: 16 passed.
 
 READY FOR REVIEW 56a48179 (push 3; item 4a still waits for SHORT-PHONES)
+
+## Push 4: the last items (orchestrator, 2027-01-01 23:27)
+
+Merged `origin/main-ipy06f` (86d38206, with push 3 and SHORT-PHONES) first.
+
+**1. Item 4a: the Album keeps its place after a Card detail** (`src/ui/screens/collection/{albumPlace.ts, CollectionScreen.tsx, CardDex.tsx}`).
+- The album's place is kept per router entry: the tab, the age section at the top and the distance into it, and the
+  filters (Have / Missing and the rest, and the keyword pick).
+- Back from a Card detail, or a return to the tab, finds the same entry and restores the place. The restore uses the
+  album's own jump with an offset, so the lazy sections are measured first. A new visit to the album (a new entry)
+  starts fresh, as before, and so does Army's "open at this age".
+- Probe and the new `tests/e2e/album-place.spec.ts`: Progress > Feats > Cards, scroll 1,400 px, open a card, Back. The
+  Cards tab is selected and the same card sits within 1 px of its old height, at 844x390 and 1280x720. On the
+  `main-ipy06f` tip it lands on Feats (fails); on this branch it passes.
+- `album.spec` and `album-jump-engines` still pass.
+- I did not use `router.replace` for the tab: it makes a new entry, which remounts the screen.
+- Places are kept per router as well as per entry, since each router (a test's, Settings over a battle) counts its
+  keys from 0. The first version collided across the unit tests' routers, and three album tests caught it.
+
+**2. The turret hint names a card that is the right advice.**
+- `tutorial.hint.turretShredsMelee` is now "Their turret shreds melee. Send {card}.", the same shape as "Heavies! Send
+  {card}.".
+- `{card}` is the first card in this age's tray that is a ranged troop and outranges the turret doing the killing (the
+  longest reach among the turrets that killed the melee troops in the window). The hint points at that slot. With no
+  such card in the tray it does not show.
+- This changes when the hint fires. Most basic ranged troops do not outrange their age's turrets: the Pebbler reaches
+  200 and the shortest Stone turret 220. So in Stone it fires only with an Atlatl Thrower (400) against a shorter turret.
+  That is what "a ranged troop that outranges the turret" allows.
+- Voice: one line per card the hint can name (`each: turretOutrangerNames` in `lines.json`, expansion in
+  `list-lines.ts`: released, visible ranged units that outrange at least one turret of their age). 32 lines rendered
+  here with the same Kokoro recipe, at -15.9 to -16.5 LUFS, and the old single line dropped. No line is missing. I could
+  not listen to them; names like Coehorn, Ghillie and Dreadnought may need a `respell`.
+- Size: the narrator's files grow from about 1.0 to 1.9 MB Ogg (0.8 to 1.5 MB AAC). Each line is fetched only when it
+  plays.
+- Tests: `r6Leftovers.test.ts` (names and points at the Atlatl Thrower in slot 3; quiet with only Pebblers; measured
+  against the killing turret: quiet against a Grumpy Toad, 420, advised against a Log Roller, 300). `hints.test.ts`'s
+  turret case now puts an Atlatl Thrower in the tray.
+
+**3. The Stagger caption 7 s into match 2 (drop 1 only)** (`src/tutorial/hints.ts`, `SignatureCaptions`).
+- A carried caption now also waits for its family's own event in this match, or for the match's first clash (a troop
+  attacks or dies). It still needs its family on screen, as before.
+- Four existing caption tests described the old rule; each now gives the clash before its caption shows.
+- New test in `sigCaptions.test.ts`: a Bonker on screen 7 s and 27 s in, no fight, no caption; its own event (a shove)
+  shows it; the first clash shows it.
+- Live is unchanged: live content has no signatures, so no caption is ever carried.
+
+Checks for push 4:
+- typecheck (both configs) and lint on the touched folders pass.
+- vitest `src/tutorial src/app/test src/audio src/i18n src/ui/screens tests/integrity`: 2,036 passed, 2 skipped.
+  `narration.test.ts` now also asserts that every card the turret hint can name has a line.
+- e2e Chromium: `album-place`, `album`, `tutorial-hand`, `escape-council`, `onboarding`, `simple-hud`,
+  `album-jump-engines` and `overlap` pass. `overlap` "card-mammoth_matriarch 844x390n" failed once in a run of 81 under
+  load; it passes alone on this branch and on the tip.
