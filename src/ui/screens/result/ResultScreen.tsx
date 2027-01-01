@@ -1115,7 +1115,9 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
 
   // Queue item 48: once the rewards are all in, what was earned flies into the wallet: the Amber and Dust
   // pills burst, the pieces arc to the counter (a wallet chip that drops in at the top right, where Home keeps
-  // it) and it counts up to the save's total. Once per match; presentation only (the save already holds it).
+  // it) and it counts up to the save's total. The Result has no header bar, so the wallet plays inside the Rewards
+  // panel (its root), in the empty end of the panel's heading row, and never lands on a reward row. Once per match;
+  // presentation only (the save already holds it).
   const collect = useCollect();
   const rewardsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -1129,11 +1131,11 @@ export function ResultScreen(p: { route: RouteOf<'result'> }) {
       const at = (kind: 'amber' | 'dust') => (box ? Array.from(box.querySelectorAll(`[data-currency="${kind}"]`)) : []);
       if (earned.amber > 0) {
         const from = at('amber');
-        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber });
+        if (from.length) collect({ kind: 'amber', amount: earned.amber, from, total: wallet.amber, root: box });
       }
       if (earned.dust > 0) {
         const from = at('dust');
-        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0 });
+        if (from.length) collect({ kind: 'dust', amount: earned.dust, from, total: wallet.dust, delay: earned.amber > 0 ? 260 : 0, root: box });
       }
     }, RESULT_COLLECT_DELAY_MS);
     return () => clearTimeout(id);

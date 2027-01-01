@@ -201,6 +201,8 @@
 }
 .result__rewards {
   cursor: pointer;
+  /* the wallet's collect layer plays inside the panel (the Result has no header bar for it, R7 review finding 10) */
+  position: relative;
 }
 .result__h {
   margin-bottom: var(--ui-s2);
@@ -1141,5 +1143,20 @@
   }
   .result-rank__frame-text {
     flex: 1;
+  }
+}
+
+/* The wallet chip inside the Rewards panel: in the heading row's empty right end, scaled to sit between the panel's
+   top edge and the first reward row while the pieces land (about 1.5 s). */
+.result__rewards > .ui-collect .ui-collect__wallet {
+  top: 12px;
+  right: var(--ui-s2);
+  transform: translateY(-50%) scale(0.7);
+  transform-origin: right center;
+}
+@container ui-root (min-height: 600px) {
+  .result__rewards > .ui-collect .ui-collect__wallet {
+    top: 12.5px;
+    transform: translateY(-50%) scale(0.62);
   }
 }
