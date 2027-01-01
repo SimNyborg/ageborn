@@ -7,17 +7,20 @@ measured on SIM 10.0.0), and say which values in `src/content/levelStep.ts` fall
 
 ## Summary
 
+Push 2 answers the orchestrator's feedback on push 1: the rating fit from two independent runs, pooled, criterion 3
+with the pooled fit as the truth, and the block LEVEL-STEP can paste.
+
 - **SK10 at +3% now lands in the band.** L5 +1 is 66.9% [63.5, 70.0] in Short and 69.7% [66.5, 72.8] in Standard
   (66-74%); L5 +2 is 82.6% and 84.9% (≤ 85%). Round 4 had Short just under (65.1%). `levelStepBp` 300 stays.
-- **The stored anchors are stale above tier V.** Tier VII's stored 1,351 is outside the new interval (1,443 ± 49),
-  VI-X sit 33-92 points under the new fit, and the stored VI-VII gap (28) is outside the new pair's interval [52, 122].
-  Tiers 0-V and all three `levelPoints` bands are inside.
-- **Criterion 3:** the refit passes 12 of 12 (60.0-60.9%, finals 1,290-1,310). The **stored table** against the new
-  truth passes only **6 of 12**: the win rate still holds at 60%, but a player with a card edge of +1 or +2 settles
-  49-89 points under their strength (finals 1,211-1,251), because the stored anchors under-rate tiers VI-X. So
-  LEVEL-STEP should take the refit below before the switch-on.
-- **Criterion 2 (60-140 points a tier) still fails** on 6 of 10 pairs, above tier V on V-VI, VII-VIII, VIII-IX and IX-X
-  (56, 29, 23, 21); item 58 makes criterion 3 the gate instead (recorded in `docs/decisions.md`).
+- **`--seed 2` replays seed 1** (the tool seeds a cell's matches `seed + i`), so the second run is `--seed 10001`.
+- **The stored table is stale.** Against the pooled fit of seeds 1 and 10001, tier VII's stored anchor (1,351) and
+  tier III's (1,039) are outside their intervals (1,429 [1,394, 1,464], 996 [958, 1,034]), and L1-L4's 170 points a
+  level is outside L3's pooled edge (147 [133, 161]). VI-VII's jump (28 → 87 points) shows in both seeds alone.
+- **Criterion 3 (truth: the pooled fit):** the pooled table passes 12 of 12 (59.7-61.5%, finals within 7 points);
+  seed 1's table alone 10 of 12 (the +2 cases settle up to 46 high); seed 10001's alone 12 of 12 but 10-25 low; the
+  stored table 6 of 12 (−62 to +41). LEVEL-STEP should take the pooled block in the rating section.
+- **Criterion 2 (60-140 points a tier) still fails** on 7 of 10 pooled pairs, above tier V on V-VI, VII-VIII, VIII-IX
+  and IX-X (42, 7, 4, 13); item 58 makes criterion 3 the gate instead (recorded in `docs/decisions.md`).
 - **War Path rows:** phase B's paired change is as in round 2 (0 to −7.7 points; the boss now +3.4, inside noise).
 - **Think time:** phase B's Ladder bot costs the same per tick as today's (3.7-5.5 ms of bot time per 1,000 ticks,
   within about ±15% of live in every cell; median call 0.002 ms, p99 under 0.07 ms).
@@ -30,13 +33,17 @@ All on this branch at f3e0b07c plus the two scripts below; content `ae96420f`, c
 | Run | Command | Matches | Wall |
 |---|---|---|---|
 | SK10 | `skill --mode full --rows SK10 --formats short,standard --ai-rules depth-b,floor-home,floor-counter --floor phase-in --seed 58001 --patch tools/patches/item58-change5.json --workers 2` | 6,400 | 824 s |
-| Rating refit | `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json --workers 2` (seed 1) | 7,600 | 1,043 s |
+| Rating refit, seed 1 | `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json --workers 2` (seed 1) | 7,600 | 1,043 s |
+| Rating refit, seed 2 (set aside: replays seed 1's seeds) | the same with `--seed 2 --workers 2` | 7,600 | 1,147 s |
+| Rating refit, seed 10001 | the same with `--seed 10001 --workers 3` | 7,600 | 632 s |
+| Pool | `npx tsx tools/depthBRecheck/pool.ts reports/dbr/pooled.json reports/dbr/rating/rating.json reports/dbr/rating3/rating.json` | 0 | 1 s |
 | War Path roles | `arms --mode full --wp-seeds 20 --a-name live --b-name phaseB --b-rules depth-b,floor-home,floor-counter --b-patch tools/patches/item58-change5.json --workers 1` (seed 58001) | 6,400 | 1,004 s |
-| Criterion 3, stored table | `npx tsx tools/depthBRecheck/criterion3.ts reports/dbr/rating/rating.json` (model only) | 0 | 2 s |
+| Criterion 3 | `npx tsx tools/depthBRecheck/criterion3.ts reports/dbr/pooled.json reports/dbr/pooled.json reports/dbr/rating/rating.json reports/dbr/rating3/rating.json` (model only; push 1 ran it with seed 1 as the truth) | 0 | 4 s |
 | Think time | `npx tsx tools/depthBRecheck/thinkTime.ts --seeds 10` (one thread, idle machine) | 160 | 36 s |
 
 The first SK10 and rating runs were killed by the usage stop on 2026-12-28; both were rerun whole on 2027-01-01 (the
-War Path run had finished before the stop). The two full runs together took about 17 minutes of wall time.
+War Path run had finished before the stop). Push 1's two full runs together took about 17 minutes of wall time; push
+2's two rating runs ran one after the other (the first alongside the whole vitest suite).
 
 ## SK10: +3% a level (800 matches a cell, seed 58001)
 
@@ -55,84 +62,115 @@ War Path run had finished before the stop). The two full runs together took abou
 Every cell moved by less than its interval. +3% passes at L5 in both formats; the worse format at L5 +1 is Short,
 3.1 points under 70%. No other step was measured: the brief asks only whether +3% still lands, and it does.
 
-## Rating refit (7,600 matches)
+## Rating refit: two independent runs and the pool (7,600 matches each)
 
-| Measure | Round 4 (SIM 10.0.0) | **SIM 10.1.0** [95%] |
-|---|---|---|
-| Level edge, L3 / L5 / L8 | 165 [145, 187] / 139 [120, 159] / 155 [135, 176] | **152** [132, 173] / **135** [116, 155] / **145** [125, 165] |
-| Level edge, pooled | | 144 [133, 155] |
-| Pair 0-I | 65 [30, 100] | 81 [46, 116] |
-| Pair I-II | 72 [38, 107] | 70 [36, 105] |
-| Pair II-III | 308 [260, 356] | 308 [260, 356] |
-| Pair III-IV | 72 [38, 107] | 96 [61, 131] |
-| Pair IV-V | 189 [149, 228] | 185 [146, 224] |
-| Pair V-VI | 23 [−11, 58] | 56 [22, 91] |
-| Pair VI-VII | 28 [−6, 62] | **87** [52, 122] |
-| Pair VII-VIII | 61 [27, 96] | 29 [−5, 63] |
-| Pair VIII-IX | 26 [−8, 60] | 23 [−11, 57] |
-| Pair IX-X | 3 [−31, 37] | 21 [−13, 55] |
-| Anchors (tier V at 1,300) | 594, 659, 731, 1039, 1111, 1300, 1323, 1351, 1413, 1439, 1442 | **559, 640, 710, 1019, 1115, 1300, 1356, 1443, 1472, 1494, 1515** |
+Push 2 (the orchestrator's feedback on push 1): the fit from two runs, pooled. **`--seed 2` is not a second sample.**
+`tools/rating.ts` gives each cell's matches the seeds `seed + i` (level edges) and `seed + 5000 + j` (tier pairs), so
+seed 2 replays 99 of seed 1's 100 seeds a cell; its numbers came out within a few matches of seed 1's (II-III, V-VI
+and VII-VIII identical). I ran it (1,147 s, 0 crashed) and set it aside. The second sample is **`--seed 10001`**
+(seeds 10,001-10,100 and 15,001-15,100, no overlap with seed 1's 1-100 and 5,001-5,100; 632 s with 3 workers, 0
+crashed). The pool sums the raw counts of both runs and reruns `tools/rating.ts`'s own fits on the sums
+(`tools/depthBRecheck/pool.ts`; fed the same run twice it gives seed 1's values back exactly).
 
-On the A2.7 tree tiers VI and VII measure stronger (VI-VII 28 → 87 points), so tier VII moved up about 90 points and
-VIII-X rise with it. Why A2.7 helps the top tiers more is not measured here. Below tier V the fit barely moved.
-
-### Which stored values fall outside
-
-An anchor's interval here is the new anchor ± the pair half-widths between it and tier V, added in quadrature (the
-pairs are independent runs; the refit needed no isotonic pooling this time, so the anchors are the pairs' sums).
-
-| Tier | Stored | New [≈95%] | Stored − new | |
+| Measure [95%] | Round 4 (SIM 10.0.0) | Seed 1 | Seed 10001 | **Pooled** |
 |---|---|---|---|---|
-| 0 | 594 | 559 [472, 646] | +35 | in |
-| I | 659 | 640 [561, 719] | +19 | in |
-| II | 731 | 710 [639, 781] | +21 | in |
-| III | 1039 | 1019 [966, 1072] | +20 | in |
-| IV | 1111 | 1115 [1076, 1154] | −4 | in |
+| Level edge L3 | 165 [145, 187] | 152 [132, 173] | 141 [122, 161] | **147** [133, 161] |
+| Level edge L5 | 139 [120, 159] | 135 [116, 155] | 132 [113, 151] | **133** [120, 147] |
+| Level edge L8 | 155 [135, 176] | 145 [125, 165] | 139 [120, 158] | **142** [128, 156] |
+| Level edge, all levels | | 144 [133, 155] | 137 [126, 148] | 140 [133, 148] |
+| Pair 0-I | 65 [30, 100] | 81 [46, 116] | 81 [46, 116] | 81 [57, 106] |
+| Pair I-II | 72 [38, 107] | 70 [36, 105] | 33 [−1, 67] | 52 [27, 76] |
+| Pair II-III | 308 [260, 356] | 308 [260, 356] | 319 [270, 368] | 314 [279, 348] |
+| Pair III-IV | 72 [38, 107] | 96 [61, 131] | 100 [65, 135] | 98 [73, 123] |
+| Pair IV-V | 189 [149, 228] | 185 [146, 224] | 228 [186, 269] | 206 [177, 234] |
+| Pair V-VI | 23 [−11, 58] | 56 [22, 91] | 28 [−6, 62] | 42 [18, 66] |
+| Pair VI-VII | 28 [−6, 62] | 87 [52, 122] | **88** [53, 123] | **87** [63, 112] |
+| Pair VII-VIII | 61 [27, 96] | 29 [−5, 63] | −16 [−50, 18] | 7 [−18, 31] |
+| Pair VIII-IX | 26 [−8, 60] | 23 [−11, 57] | −14 [−48, 20] | 4 [−20, 28] |
+| Pair IX-X | 3 [−31, 37] | 21 [−13, 55] | 5 [−29, 39] | 13 [−11, 37] |
+| Anchors (tier V at 1,300) | 594, 659, 731, 1039, 1111, 1300, 1323, 1351, 1413, 1439, 1442 | 559, 640, 710, 1019, 1115, 1300, 1356, 1443, 1472, 1494, 1515 | 539, 620, 654, 972, 1072, 1300, 1328, 1398, 1398, 1398, 1398 (VII-X pooled flat) | **550, 631, 683, 996, 1094, 1300, 1342, 1429, 1436, 1440, 1453** |
+| `levelPoints` L1-L10 | 170 ×4, 140 ×2, 150 ×4 | 150 ×4, 140 ×2, 140 ×4 | 140 ×4, 130 ×2, 140 ×4 | **150 ×4, 130 ×2, 140 ×4** |
+
+- **VI-VII's jump is real:** seed 10001 alone measures 88 [53, 123] (seed 1: 87), against 28 on SIM 10.0.0. Tier VII
+  is about 75-90 points stronger than the stored table says on both seeds.
+- What the second seed moved most: VII-X. Seed 10001 measures VIII, IX and X no stronger than VII (the isotonic refit
+  pools them flat at 1,398); pooled, VII to X span only 24 points. IV-V (185 / 228) and I-II (70 / 33) also differ by
+  about their intervals; the pool narrows every interval by about 30%.
+- The pooled level edges are 6-10 points under seed 1's. Rounded, L5-L6 become 130 (133.3) and L7-L10 140 (141.6);
+  L1-L4 stay 150 (146.7). (Push 1 said L7-L10 would round to 150; seed 1's L8 is 144.9, which rounds to 140, as the
+  rating tool's own rule column shows. Corrected here.)
+
+### Which stored values fall outside the pooled fit
+
+An anchor's interval is the pooled anchor ± the pooled pair half-widths between it and tier V, added in quadrature
+(the pool needed no isotonic pooling, so the anchors are the pairs' sums).
+
+| Tier | Stored | Pooled [≈95%] | Stored − pooled | |
+|---|---|---|---|---|
+| 0 | 594 | 550 [488, 612] | +44 | in |
+| I | 659 | 631 [574, 688] | +28 | in |
+| II | 731 | 683 [632, 734] | +48 | in (at the edge) |
+| III | 1039 | 996 [958, 1034] | **+43** | **out** |
+| IV | 1111 | 1094 [1066, 1122] | +17 | in |
 | V | 1300 | 1300 (fixed) | 0 | |
-| VI | 1323 | 1356 [1322, 1390] | −33 | in (at the edge) |
-| VII | 1351 | 1443 [1394, 1492] | **−92** | **out** |
-| VIII | 1413 | 1472 [1412, 1532] | −59 | in (at the edge) |
-| IX | 1439 | 1494 [1425, 1563] | −55 | in |
-| X | 1442 | 1515 [1438, 1592] | −73 | in (near the edge) |
+| VI | 1323 | 1342 [1318, 1366] | −19 | in |
+| VII | 1351 | 1429 [1394, 1464] | **−78** | **out** |
+| VIII | 1413 | 1436 [1394, 1478] | −23 | in |
+| IX | 1439 | 1440 [1391, 1489] | −1 | in |
+| X | 1442 | 1453 [1399, 1507] | −11 | in |
 
-- The stored pair gap VI-VII (28) is outside the new pair interval [52, 122]; every other stored gap is inside its
-  new pair's interval.
-- `levelPoints` (L1-L4 170, L5-L6 140, L7-L10 150) are all inside: L3 152 [132, 173], L5 135 [116, 155], L8 145
-  [125, 165]. The tool's rounding of the new fit gives L1-L4 **150**, L5-L6 140, L7-L10 150, so only the first band
-  changes (170 → 150).
-- `levelStepBp` 300 (economy, behind the switch): inside, see SK10.
-- `range` 2, `liftCost` 30 and `aim` 70 are rules, not fits; nothing to re-measure.
+- Stored pair gaps outside the pooled pairs' intervals: VI-VII (28 against [63, 112]) and VII-VIII (62 against
+  [−18, 31]). The rest are inside.
+- `levelPoints`: stored L1-L4 170 is outside the pooled L3 edge [133, 161]; L5-L6 140 and L7-L10 150 are inside
+  (L5 [120, 147], L8 [128, 156]).
+- `levelStepBp` 300: inside (SK10). `range`, `liftCost` and `aim` are rules, not fits.
 
-**Proposed values for LEVEL-STEP** (`src/content/levelStep.ts`, data only, nothing reads it while the switch is off):
-`anchors: [559, 640, 710, 1019, 1115, 1300, 1356, 1443, 1472, 1494, 1515]`, `levelPoints: [150, 150, 150, 150, 150,
-140, 140, 150, 150, 150, 150]` (index 0 unused), and the comment's source line to this run (2027-01-01, SIM 10.1.0,
-L3 152 [132, 173], L5 135 [116, 155], L8 145 [125, 165]). The refit is not cosmetic: the next section shows the
-stored table fails criterion 3 on the new tree.
+### The block for LEVEL-STEP (`src/content/levelStep.ts`, data only)
+
+```ts
+  // `rating --mode full --ai-rules depth-b,floor-home,floor-counter --patch tools/patches/item58-change5.json`,
+  // seeds 1 and 10001 pooled (2027-01-01, SIM 10.1.0, +3% a level, 15,200 matches; depth-b-recheck push 2): the
+  // refit with tier V at 1,300; VII-X measure within 24 points of each other (phase C's step 4b retunes them).
+  // Every seat had the whole floor; in the game Arena 1's tiers 0-II play `depth-b-a1` without the counter floor
+  // (today's counter depth), so their true strength there may sit a little below these anchors (not measured).
+  anchors: [550, 631, 683, 996, 1094, 1300, 1342, 1429, 1436, 1440, 1453],
+  // The same pool's level edge: L3 147 [133, 161], L5 133 [120, 147], L8 142 [128, 156]; each arena level takes the
+  // nearest measured level's (L4 ties to L3, as `tools/rating.ts` does), rounded to 10 (index 0 is unused).
+  levelPoints: [150, 150, 150, 150, 150, 130, 130, 140, 140, 140, 140],
+```
+
+`range: 2`, `liftCost: 30` and `aim: 70` stay. The header comment's "the +3% level step (depth-b round 4)" becomes
+"(depth-b round 4, refitted on SIM 10.1.0 by depth-b-recheck)".
 
 ## Criterion 3 (200 model players of 1,300 a case, 600 battles, L3/L5/L8 × card edge −1 to +2)
 
-| Rule (truth: the SIM 10.1.0 run) | Cases at 1,300 ± 40 and 60 ± 3% | Win rates | Finals | Sweep 900-1,700 (L5, edge 0) |
-|---|---|---|---|---|
-| Round 4 for comparison (truth and rule both SIM 10.0.0) | 12 of 12 | 59.8-60.7% | 1,297-1,309 | 59.9-60.9% |
-| **The refit as the rule**, level step ±2, lift cost 30, K 48 while settling | **12 of 12** | 60.0-60.9% | 1,290-1,309 | 59.9-60.9% |
-| The same with K 32 throughout | **12 of 12** | 60.0-60.9% | 1,290-1,310 | 59.9-60.9% |
-| **The stored table as the rule** (today's `levelStep.ts`), K 48 while settling | **6 of 12** | 59.9-60.7% | **1,211-1,322** | 59.8-60.9% |
-| The stored table, K 32 throughout | 6 of 12 | 60.0-60.8% | 1,211-1,322 | 59.8-60.9% |
+Truth: the pooled fit (`npx tsx tools/depthBRecheck/criterion3.ts reports/dbr/pooled.json reports/dbr/pooled.json
+reports/dbr/rating/rating.json reports/dbr/rating3/rating.json`). Each rule: the level step ±2, lift cost 30, the
+table's anchors and its rounded level edges. K 48 while settling and K 32 throughout give the same counts and ranges
+(within 0.1 point and 1 rating point), so one row a rule:
 
-- The refit rows are `rating`'s own phase B fallback rows; `criterion3.ts` reproduces them exactly (the same seeds),
-  which checks the script.
-- The stored table fails every case with a card edge of +1 or +2 (finals L3 1,235 / 1,211, L5 1,251 / 1,221, L8
-  1,247 / 1,225): matchmaking still finds a 60% opponent, but the shown ratings of tiers VI-X are too low, so the
-  player's rating settles under their strength. Edge −1 and 0 pass. This is what the switch-on would ship if the table
-  stayed as it is.
-- How often the bot steps (the 12 cases, after the climb), with the refit: its level differs from the arena's in 26% of
-  battles, by two in 0.0%, up in 13% (round 4: 43%, 1.1%, 29%). The new anchors are closer together around tier V's
-  neighbours, so a tier change fits more often than a level step.
+| Rule (truth: the pooled fit) | Cases at 1,300 ± 40 and 60 ± 3% | Win rates | Finals (drift) | Sweep 900-1,700 | Bot steps / by two / up |
+|---|---|---|---|---|---|
+| **The pooled table** (the block above) | **12 of 12** | 59.7-61.5% | 1,295-1,307 (−5 to +7) | 59.8-61.6% | 35% / 0.2% / 23% |
+| Seed 1's table alone | 10 of 12 | 59.8-61.1% | 1,308-1,346 (**up to +46**) | 59.8-61.1% | 33% / 0.1% / 19% |
+| Seed 10001's table alone | 12 of 12 | 60.1-60.7% | 1,275-1,290 (−10 to −25) | 58.9-60.9% | 51% / 2.1% / 35% |
+| The stored table (SIM 10.0.0) | 6 of 12 | 60.0-60.8% | 1,238-1,341 (**−62 to +41**) | 59.8-60.9% | 38% / 0.1% / 21% |
+| Push 1 for comparison: seed 1's table, truth seed 1 | 12 of 12 | 60.0-60.9% | 1,290-1,310 | 59.9-60.9% | 26% / 0.0% / 13% |
+
+- **What one noisy run costs a player.** Seed 1's table fails the two +2 cases (L3 1,342, L8 1,346): a player whose
+  cards are two levels above the arena's bots is shown a rating about 45 points above their strength. Seed 10001's
+  table passes but shows every player 10-25 points low and steps the bot's level in half the battles. The pooled table
+  keeps every case within 7 points.
+- The stored table fails six cases both ways: +1 and +2 at L3 and L8 and +2 at L5 settle 41-62 points low (tier VII
+  and VIII under-rated), and L3 −1 settles 41 high (L3's 170 points a level over-counts the card edge).
+- The win rate holds at 60% under every table: the level step finds a 60% opponent whatever the anchors say. What the
+  tables change is the rating the player is shown, which is what criterion 3's ±40 guards.
 
 ## Criterion 2 (60-140 points a tier)
 
-Still fails: II-III 308, IV-V 185, V-VI 56, VII-VIII 29, VIII-IX 23, IX-X 21 (0-I, I-II, III-IV and VI-VII pass).
-Above tier V it fails on four of five pairs (round 4: V-VI 23, VI-VII 28, VIII-IX 26, IX-X 3). Item 58 makes
+Still fails on the pool: II-III 314, IV-V 206, V-VI 42, VII-VIII 7, VIII-IX 4, IX-X 13 (0-I 81, I-II 52 just under,
+III-IV 98 and VI-VII 87 pass; so I-II fails too, 7 of 10 in all). Above tier V it fails on four of five pairs (round 4:
+V-VI 23, VI-VII 28, VIII-IX 26, IX-X 3). Item 58 makes
 criterion 3 the gate instead (change 3 step 6; item58-strategic-depth.md:308 and :470), and phase C's step 4b is the
 lever for the top tiers. Recorded in `docs/decisions.md`.
 
@@ -196,6 +234,10 @@ request to `src/ai` is needed.
   and the level-step table is not compiled content, so a patch cannot change it.
 - **Think time** read as the bot's compute cost per tick in a Ladder match (one bot, the player stood in by a bot),
   the same method ECON-MEASURE used (`docs/requests/done/econ-measure-ai-think-time.md`).
+- **The second seed** is 10001, not 2: `rating` seeds a cell's matches `seed + i`, so seed 2 shares 99 of 100 seeds
+  with seed 1. 10001 keeps both the edge seeds (10,001-10,100) and the pair seeds (15,001-15,100) clear of seed 1's.
+- **Pooling** sums the raw counts of the runs and refits, rather than averaging the two fits: the same estimator
+  `rating` would give on one 15,200-match run with both seed ranges.
 - **Run outputs** stay in `reports/dbr/` (ignored by git); the tables above are their summaries.
 
 ## What is not done
@@ -206,5 +248,7 @@ request to `src/ai` is needed.
 
 ## Questions for the orchestrator
 
-- **Q1.** Should LEVEL-STEP take the refit above before the level step's call sites land? My advice: yes; with the
-  stored table criterion 3 fails 6 of 12 on the A2.7 tree, with the refit it passes 12 of 12.
+- **Q1** (answered in push 1's feedback: yes, from two seeds). The pooled block is in the rating section.
+- **Q2.** `rating --seed N` overlaps seed N−1's matches almost wholly. Worth a note in the tool's help (or seeding
+  cells from a hash of the seed and the index) so the next two-seed check does not repeat it? That is `tools/rating.ts`,
+  outside this package.
