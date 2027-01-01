@@ -408,6 +408,16 @@ function cardFor(
   return { slot, card, cost, queued, trainFillBp: fill, state: st, foil: foils[card] ?? 'none' };
 }
 
+/**
+ * Signatures drop 2 (A18.17.17): is an enemy tunneler surfacing at `side`'s gate now? A tunneler surfaces only at the
+ * gate it marches on, so any enemy one in `surfacing` is a warning at this side's gate. Content without Tunnel never
+ * has one (the HUD then shows nothing new).
+ */
+export function tunnelWarningOf(state: Readonly<SimState>, side: Side): boolean {
+  for (const u of state.units) if (u.side !== side && u.tunnel?.phase === 'surfacing' && u.hp > 0 && u.mode !== 'dying') return true;
+  return false;
+}
+
 /** Builds the HUD model for `side` (the player is side 0; the replay viewer may show side 1). */
 export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0, tray?: TrayUnlocks): HudModel {
   const state = src.state;
@@ -532,6 +542,7 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
     speed: extras.speed,
     paused: extras.paused,
     canRetreat: !noClock && retreatAfter !== null && clockMs >= retreatAfter && state.phase !== 'ended',
+    ...(tunnelWarningOf(state, side) ? { tunnelWarning: true as const } : {}),
   };
 }
 

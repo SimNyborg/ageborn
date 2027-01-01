@@ -462,13 +462,21 @@ function FortSlot(p: { c: HudCtx; v: FortSlotView; def: FortDef; powerAiming: bo
   const noPad = dragging && v.legal.length === 0;
   const hoverWhy = dragging && aim?.pointer && aim.snap === null && aim.over === 'lane' && !noPad ? blockedAt(aim.pointer.x) : null;
   const team = c.colors?.me;
+  // Drop 2 (docs/requests/drop2fix-hud-tells.md 1): while an enemy surfaces at your gate the button steps back, so the
+  // warning beside it is the brightest thing there; it stays live, and a fort in hand keeps it bright
+  const yieldTo = m.tunnelWarning === true && !aiming;
   // The fort's own still (the same object as on the lane, A16.14.8), bare so the stone frame shows.
   // at the size the button shows it on this screen (`portraitPx.ts`)
   const [px, artEl] = usePortraitPx(140);
   const still = usePortrait(FORT_PORTRAITS ? c.portrait : undefined, def.id, 'none', px, false);
 
   return (
-    <div class={cls('hud-fort-slot', ready && 'is-ready', aiming && 'is-aiming')} data-testid="hud-fort-slot" data-state={v.state}>
+    <div
+      class={cls('hud-fort-slot', ready && 'is-ready', aiming && 'is-aiming', yieldTo && 'is-yield')}
+      data-testid="hud-fort-slot"
+      data-state={v.state}
+      {...(yieldTo ? { 'data-yield': 'tunnel' } : {})}
+    >
       <button
         ref={btn}
         class={cls(

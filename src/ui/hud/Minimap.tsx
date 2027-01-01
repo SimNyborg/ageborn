@@ -341,6 +341,21 @@ function BaseCap(p: { side: 0 | 1; mine: boolean; ui: StripUi; label: string }) 
   );
 }
 
+/**
+ * Drop 2 (docs/requests/drop2fix-hud-tells.md 2): a small chevron in the enemy's colour just inside your base cap,
+ * pointing at it, while an enemy tunneler surfaces at your gate (the camera is often elsewhere when the warning
+ * starts). It pulses once per 500 ms; with Reduce motion it shows steady (`tells.css`).
+ */
+function TunnelChevron(p: { side: 0 | 1; label: string }) {
+  return (
+    <span class={`hud-mm-tunnel hud-mm-tunnel-${p.side === 0 ? 'l' : 'r'}`} data-testid="hud-mm-tunnel" role="img" aria-label={p.label}>
+      <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true">
+        <path d={p.side === 0 ? 'M7.5 1.5 2.5 6l5 4.5' : 'M2.5 1.5 7.5 6l-5 4.5'} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function Minimap(p: { c: HudCtx }) {
   const { c } = p;
   const view = c.view;
@@ -513,6 +528,7 @@ export function Minimap(p: { c: HudCtx }) {
             <BaseCap side={1} mine={mySide === 1} ui={ui} label={c.t(mySide === 1 ? 'hud.camera.yourBase' : 'hud.camera.theirBase')} />
           </>
         ) : null}
+        {c.m.tunnelWarning ? <TunnelChevron side={mySide} label={c.t('hud.camera.tunnel')} /> : null}
       </div>
       {buttons ? (
         <button
