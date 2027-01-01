@@ -27,8 +27,13 @@ live play is unchanged.
 - `src/ui/screens/vs/levelStep.test.tsx`: the line function; VS and About with the switch off and mocked on.
 - `tools/test/depthB.test.ts`: the game's `opponentRating` equals the rating model's shown rating within 1 point; the
   call sites exist once each and only behind the switch; the skill tier stays off the anchors.
-- typecheck, lint, `vitest src/meta src/ui/screens src/i18n tools/test/depthB.test.ts` pass; full suite and build:
-  see the final section.
+- `src/ui/screens/vs/levelStepOn.test.tsx`: VS and About with the switch mocked on. Its own file because the test
+  setup (`tests/setup/lazyPacks.ts`) loads the UI before a hoisted `vi.mock` applies, and swapping the mock mid-file
+  (off, then on) was flaky under a loaded full run (the VS saw the switch off once); now the modules are reset once
+  and loaded under the mock, stress-run 4 times beside a parallel sim suite without a failure.
+- typecheck, lint, `npm run build` and the whole vitest suite pass (635 files, 12,138 tests, 2027-01-01). An earlier
+  full run under load failed two timing budgets outside this package (`src/audio/test/prerender.test.ts` 300 ms,
+  `src/sim/test/perf.test.ts`); they passed in the final run.
 
 ## Screenshots (switch on by a local edit, not committed; a local dev variant with a found player at L6 in Arena 4)
 `docs/reports/cloud-level-step/`: on at 844x340 and 1280x720, the switch off at 844x390 (no gap), Settings on at
@@ -36,7 +41,9 @@ live play is unchanged.
 widens from 149 to 247 px on phones and stays inside its half, clear of the VS shield.
 
 ## Not done / for the orchestrator
-- DEPTH-B-RECHECK may change values in `src/content/levelStep.ts`; none applied here.
+- DEPTH-B-RECHECK's block "final anchors and levelPoints" is not yet in docs/reports/cloud-depth-b-recheck.md
+  (origin/depth-b-recheck, checked 2027-01-01), so `src/content/levelStep.ts` is unchanged, as the feedback file says.
+  The tests read `LEVEL_STEP_LADDER` and hold no anchor values, so the refit is a data change only.
 - Owner-preview proposal (not built): `DEPTH_B_LIVE` is a core constant with no URL flag. A `?depthB=1` preview would
   need the switch read from a seam the sim, AI, content and meta can all import without DOM access, e.g. the build's
   owner-preview mode (`vite.config.ts` already has `ownerPreview`) defining `import.meta.env` at build time so the
