@@ -136,39 +136,80 @@ for (const size of SIZES) {
   });
 }
 
-// R7 screens review, finding 1: the foe's age-up banner hung over the follow button for 2.6 s at every foe age-up
-for (const size of [
-  { width: 844, height: 390 },
+// R7 screens review, finding 1: the foe's age-up banner hung over the follow button for 2.6 s at every foe age-up. Its
+// first fix held only in an offline battle on phones (R7's delta review), so this measures a Ranked battle too (one
+// button beside the foe's block instead of two) and every size from a small phone to a laptop. The battle's own banner
+// gives the place; a still copy of it, in the same parent, is measured at each size with the longest names.
+const BANNER_SIZES = [
+  { width: 568, height: 320 },
+  { width: 667, height: 375 },
   { width: 800, height: 360 },
   { width: 844, height: 340 },
-  { width: 667, height: 375 },
-]) {
-  test(`the foe's age-up banner stays clear of the follow button at ${size.width}x${size.height}`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.setViewportSize(size);
+  { width: 844, height: 390 },
+  { width: 932, height: 430 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+] as const;
+
+for (const kind of ['a Quick Battle', 'a Ranked battle'] as const) {
+  test(`the foe's age-up banner stays clear of the follow button in ${kind}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 844, height: 390 });
     await profile(page, 4, 30);
-    await page.goto('./?dev=1&game=1&quick=short');
-    await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 40_000 });
-    const banner = page.locator('.hud-banner-foe');
-    for (let i = 0; i < 60 && (await banner.count()) === 0; i++) {
-      await fastForward(page, 60);
+    if (kind === 'a Quick Battle') await page.goto('./?dev=1&game=1&quick=short');
+    else {
+      await page.evaluate(() => {
+        const c = (window as unknown as { __agebornDev: Dev }).__agebornDev.controller;
+        const s = c.save.peek();
+        // past the War Path's first steps, in an arena where Home's Battle finds a player
+        c.setSave({ ...s, warPath: { ...(s['warPath'] as object), legacy: true }, trophies: { ...(s['trophies'] as object), current: 450, best: 450 }, arenaIndex: 2, flags: { ...s.flags, 'ui-seen.decks': true } }, { immediate: true });
+        c.showTitle();
+      });
+      await page.getByTestId('play').click({ timeout: 30_000 });
+    }
+    await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId(kind === 'a Quick Battle' ? 'hud-pause' : 'hud-live-menu')).toBeVisible();
+    // a still copy of the battle's own banner, taken in the page as the banner appears: it stays only 2.6 s, less than one
+    // slow frame on CI's software-GL WebKit, so a look from outside can miss it or find it gone
+    await page.evaluate(() => {
+      const keep = (): void => {
+        const el = document.querySelector<HTMLElement>('.hud-banner-foe');
+        if (!el || document.querySelector('[data-testid="still-banner"]')) return;
+        const still = el.cloneNode(true) as HTMLElement;
+        still.dataset['testid'] = 'still-banner';
+        still.style.animation = 'none';
+        el.parentElement!.append(still);
+      };
+      new MutationObserver(keep).observe(document, { subtree: true, childList: true });
+      keep();
+    });
+    const still = page.getByTestId('still-banner');
+    for (let i = 0; i < 20 && (await still.count()) === 0; i++) {
+      await fastForward(page, 300);
       await page.waitForTimeout(60);
     }
-    await expect(banner, 'the foe reached a new age').toHaveCount(1);
-    // the age on screen, then the longest names in its place (the banner lasts 2.6 s, the foe's later ages many minutes)
-    const gaps = await page.evaluate(() => {
-      const banner = document.querySelector('.hud-banner-foe')!;
-      const shown = banner.textContent!;
-      return [shown, 'Gunpowder Age', 'Industrial Age'].map((name) => {
-        banner.textContent = name;
-        const [b, f, c] = [banner, document.querySelector('[data-testid="hud-mm-front"]')!, document.querySelector('[data-testid="hud-clock"]')!].map((e) => e.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
-        const apart = (o: DOMRect) => Math.max(o.left - b.right, b.left - o.right, o.top - b.bottom, b.top - o.bottom);
-        return { name, follow: Math.round(apart(f)), clock: Math.round(apart(c)) };
+    await expect(still, 'the foe reached a new age').toHaveCount(1);
+    for (const size of BANNER_SIZES) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(250);
+      const gaps = await page.evaluate(() => {
+        const at = (sel: string): DOMRect => document.querySelector(sel)!.getBoundingClientRect();
+        const still = document.querySelector('[data-testid="still-banner"]')!;
+        return ['Bronze Age', 'Gunpowder Age', 'Industrial Age'].map((name) => {
+          still.textContent = name;
+          const b = still.getBoundingClientRect();
+          const apart = (o: DOMRect) => Math.round(Math.max(o.left - b.right, b.left - o.right, o.top - b.bottom, b.top - o.bottom));
+          return { name, width: Math.round(b.width), button: Math.round(at('[data-testid="hud-mm-front"]').width), follow: apart(at('[data-testid="hud-mm-front"]')), marker: apart(at('[data-testid="hud-mm-base-foe"]')), clock: apart(at('[data-testid="hud-clock"]')) };
+        });
       });
-    });
-    for (const g of gaps) {
-      expect(g.follow, `px from the follow button: ${g.name}`).toBeGreaterThanOrEqual(3);
-      expect(g.clock, `px from the clock: ${g.name}`).toBeGreaterThanOrEqual(3);
+      for (const g of gaps) {
+        const where = `${g.name} at ${size.width}x${size.height}`;
+        expect(g.width, `the banner shows: ${where}`).toBeGreaterThan(40);
+        expect(g.button, `the follow button shows: ${where}`).toBeGreaterThanOrEqual(44);
+        expect(g.follow, `px from the follow button: ${where}`).toBeGreaterThanOrEqual(3);
+        expect(g.marker, `px from the foe's marker on the strip: ${where}`).toBeGreaterThanOrEqual(1);
+        expect(g.clock, `px from the clock: ${where}`).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 }

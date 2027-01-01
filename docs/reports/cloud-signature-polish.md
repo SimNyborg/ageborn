@@ -52,3 +52,5 @@ Branch `signature-polish`, from `origin/main-ipy06f` at `f3e0b07c`, merged with 
 - Tests: `signaturePolish.test.ts` covers the two beats (the pip's position and greying, the ring's width, the root on top, the heat cooling), the no-pip reset after a run of one, and Reduce motion. The mapper test checks `last`.
 - Finding 4 (the bit at the ground line) is older than this branch and left for the next art round, as the review says.
 
+
+READY FOR REVIEW c853587
