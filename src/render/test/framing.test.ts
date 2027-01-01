@@ -129,8 +129,8 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     });
   }
 
-  it('draws a desktop 27% larger', () => {
-    expect(screenLayout(1280, 720, DESKTOP, true).scale / screenLayout(1280, 720, DESKTOP, false).scale).toBeCloseTo(1400 / 1100, 6);
+  it('draws a desktop 17% larger', () => {
+    expect(screenLayout(1280, 720, DESKTOP, true).scale / screenLayout(1280, 720, DESKTOP, false).scale).toBeCloseTo(1400 / 1200, 6);
   });
 
   it('the camera eases between the two scales along the lane and never shows past the ends', () => {
@@ -195,6 +195,38 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     for (let i = 1; i < out.scales.length; i++) {
       expect(out.scales[i]!).toBeGreaterThanOrEqual(out.scales[i - 1]!);
       expect(out.scales[i]! - out.scales[i - 1]!).toBeLessThan(0.012);
+    }
+  });
+
+  it('a drag holds the grabbed spot under the finger through the zoom, and lets go without a jump', () => {
+    for (const [w, h] of [[844, 390], [667, 375], [844, 340], [568, 320]] as const) {
+      // from the base out with the finger going left, from the far right of the screen to the far left; and back at the foe's end
+      for (const [from, x0, dir] of [[w - 20, -180, -1], [w * 0.6, -180, -1], [20, 2180, 1], [w * 0.4, 2180, 1]] as const) {
+        const cam = new Camera(1, true);
+        cam.resize(w, h);
+        cam.setInsets(PHONE);
+        cam.scrubTo(x0);
+        const spot = cam.screenToWorld(from, 200).x;
+        cam.dragStart(from);
+        let px: number = from;
+        let last = cam.centerX;
+        for (let i = 0; i < 90 && px > 5 && px < w - 5; i++) {
+          cam.dragBy(dir * 7);
+          px += dir * 7;
+          // the far end of the lane: the rubber band takes over, as it always has
+          if (cam.centerX !== cam.clampX(cam.centerX)) break;
+          expect(Math.abs(cam.worldToScreen(spot, 0).x - px)).toBeLessThan(0.1);
+          // the view follows one way, never more than 2.5 times the finger's own speed
+          const step = (cam.centerX - last) * -dir;
+          expect(step).toBeGreaterThan(0);
+          expect(step * cam.scale).toBeLessThan(7 * 2.5);
+          last = cam.centerX;
+        }
+        if (cam.centerX !== cam.clampX(cam.centerX)) continue;
+        cam.dragEnd(0);
+        cam.update(16);
+        expect(cam.centerX).toBeCloseTo(last, 6);
+      }
     }
   });
 

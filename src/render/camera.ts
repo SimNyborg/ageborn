@@ -79,8 +79,6 @@ export const LEAN_RELEASE_MS = 300;
 
 /** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
 export const BASE_EASE_LU = 300;
-/** The step a drag's way is measured in (CSS px): the sum is within 0.1 lu of the exact way. */
-const TRAVEL_STEP_PX = 8;
 
 /** The lane's middle: where the camera sits when the whole world fits. */
 export const WORLD_MID_LU = WORLD_LEFT_LU + WORLD_WIDTH_LU / 2;
@@ -213,9 +211,9 @@ export class Camera {
   private dragging = false;
   /** Unclamped drag position (the rubber band shows a soft version of it). */
   private rawX = 0;
-  /** Where the drag began and how far the pointer has come since (CSS px), for the new framing (`dragBy`). */
-  private dragX0 = 0;
-  private dragPx = 0;
+  /** The new framing's drag: the world x the pointer took hold of, and where the pointer is, from the middle (CSS px). */
+  private grabX = 0;
+  private grabPx = 0;
   /** A destroyed base holds the camera (no input, no follow) until the view is rebuilt. */
   private locked = false;
   /** Bumped on every manual input (the HUD's minimap and badges read it). */
@@ -414,16 +412,16 @@ export class Camera {
     if (this.ease?.kind === 'jump' && !this.locked) this.ease = null;
   }
 
-  /** A drag starts (after the 10 px threshold). */
-  dragStart(): void {
+  /** A drag starts (after the 10 px threshold) with the press at `atPx` (view-local CSS px; the middle when not given). */
+  dragStart(atPx: number = this.layout.width / 2): void {
     if (this.locked) return;
     this.manual();
     this.ease = null;
     this.fling = 0;
     this.dragging = true;
     this.rawX = this.centerX;
-    this.dragX0 = this.centerX;
-    this.dragPx = 0;
+    this.grabPx = atPx - this.layout.width / 2;
+    this.grabX = this.centerX + this.grabPx / this.scale;
     this.hold('pointer', true);
   }
 
@@ -432,22 +430,28 @@ export class Camera {
     if (this.locked || !this.dragging) return;
     this.manual();
     if (this.layout.baseScale < this.layout.scale) {
-      // The scale changes under the drag, so the centre comes from the pointer's whole way, not from a sum of steps:
-      // back where it started, the finger finds the same view, however fast it went or how few events it sent.
-      this.dragPx += dxPx;
-      this.rawX = this.travel(this.dragX0, -this.dragPx);
+      this.grabPx += dxPx;
+      this.rawX = this.centreHolding(this.grabPx);
     } else this.rawX -= dxPx / this.scale;
     this.centerX = this.rubber(this.rawX);
   }
 
-  /** The centre after a pan of `px` of screen from `x`, with the scale of each place on the way (midpoint steps). */
-  private travel(x: number, px: number): number {
-    const dir = Math.sign(px);
-    for (let left = Math.abs(px); left > 0; left -= TRAVEL_STEP_PX) {
-      const step = dir * Math.min(TRAVEL_STEP_PX, left);
-      x += step / this.scaleAt(x + step / 2 / this.scaleAt(x));
+  /**
+   * The centre that puts the grabbed spot `px` from the middle while the scale eases (new framing): it solves
+   * `x + px / scaleAt(x) = grabX`. The left side grows with x for every pointer on the screen (the scale gains at most
+   * 0.18 over 300 lu), so there is one answer and it depends on the pointer's place alone: no drift, no jump.
+   */
+  private centreHolding(px: number): number {
+    const a = this.grabX - px / (this.layout.baseScale * this.zoom);
+    const b = this.grabX - px / (this.layout.scale * this.zoom);
+    let lo = Math.min(a, b);
+    let hi = Math.max(a, b);
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      if (mid + px / this.scaleAt(mid) < this.grabX) lo = mid;
+      else hi = mid;
     }
-    return x;
+    return (lo + hi) / 2;
   }
 
   /** The drag ended; `vPxPerSec` is the pointer's release velocity (0 for no swipe). */
@@ -456,7 +460,9 @@ export class Camera {
     this.dragging = false;
     this.hold('pointer', false);
     this.idleMs = 0;
-    const v = -vPxPerSec / this.scale;
+    // the swipe goes on at the speed the view had under the finger
+    const luPerPx = this.layout.baseScale < this.layout.scale ? this.centreHolding(this.grabPx + 0.5) - this.centreHolding(this.grabPx - 0.5) : -1 / this.scale;
+    const v = vPxPerSec * luPerPx;
     this.fling = this.reduceMotion ? 0 : Math.max(-CAMERA.flingMaxLuPerSec, Math.min(CAMERA.flingMaxLuPerSec, v));
     if (Math.abs(this.fling) < CAMERA.flingStopLuPerSec) this.fling = 0;
     this.springBack();

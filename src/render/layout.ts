@@ -54,7 +54,7 @@ export const TABLET_VIEW_LU = 1100;
 export const DESKTOP_VIEW_LU = 1400;
 
 /** The new framing (item 38) shows a desktop the tablet's width: troops about 27% larger than at 1,400 lu. */
-export const FRAME2_DESKTOP_VIEW_LU = 1100;
+export const FRAME2_DESKTOP_VIEW_LU = 1200;
 
 /** The ground line sits this far down the lane band. */
 export const GROUND_IN_BAND = 0.8;
