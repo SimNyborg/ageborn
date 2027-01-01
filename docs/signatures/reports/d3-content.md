@@ -223,7 +223,10 @@ Phalanxes and glances happen; no dive locked and no wall was switched off.
    gold (2 against 6) they win 63% and 61% in `death_blast` and 61% and 60% in duels; the Hover Tank wins 54% and 62%. The
    scenario has a row per named counter now. Departure from A18.17.18 in `docs/decisions.md`.
 4. **The pose re-file is in this push:** eight cards, 48 files, each frame proved pixel-identical by the split tool. There is no
-   Blender here, so `bpy` was an empty stand-in module outside the repo; the tool only re-packs PNGs. No red test is left.
+   Blender here, so `bpy` was an empty stand-in module outside the repo; the tool only re-packs PNGs.
+   Three followers moved with the file names: the eight cards' sheet hashes in `public/art/marks` (re-stamped, not re-measured: the
+   pixels and clips are the same, and each old hash matched the sheets the re-file started from) and the sheet names in
+   `levelMarksStale.test.ts` and `hardlightScreens.test.ts`.
 5. The 40 lines, below. Round 1's table was empty: my script read the wrong constant and I did not check the output.
 6. The patch-only test moves every numeric leaf. The own-size exception is `small` over `small` only.
 7. **The Mech Bay's levy follows the Walker Mech** (`mini_mech`: damage 35 to 46, every 1,500 to 2,000 ms), as the Conscript
