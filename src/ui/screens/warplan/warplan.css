@@ -1539,7 +1539,7 @@
    band's slots are a little smaller and the paddings pack tighter, so the first row shows whole with room to spare.
    667 x 375, 844 x 390 and taller are unchanged (667 x 375 already fit, and its narrow pool needs the heading's width).
    The cost: the heading takes the row's left edge, so at 844 x 340 and 800 x 360 one class group fewer fits per row
-   and the pool scrolls a little more. Accepted, because the heading on its own line costs 17 px the first row does not
+   (a single-group pool shows a card fewer, 5 instead of 6 at 800 x 360) and the pool scrolls a little more. Accepted, because the heading on its own line costs 17 px the first row does not
    have even with the copies bar laid over the frame (measured in round 2: the troop row ends 11 px past the pool).
 */
 @container ui-root (max-height: 370px) {
@@ -1598,9 +1598,11 @@
    frame's foot. Under the frame the bar took 26 px and a long name a second line, and the troop rows ran past
    the pool's edge on every short phone (review r1, finding 1). The bar now covers the rarity gem's spot (the
    frame's rim colour still reads rarity); the Album and Card detail keep their bars as they were.
-   The name keeps one line: names that do not fit step down to 0.88x (army-cell--long, set in cell() from the
-   name's length), and only a name that still does not fit ends in an ellipsis. The tile's accessible label and
-   Card detail carry the full name. */
+   The name keeps one line: names that do not fit step down to 0.88x (army-cell--long, measured by a layout effect
+   in WarPlanScreen), and only a name that still does not fit ends in an ellipsis. The tile's accessible label and
+   Card detail carry the full name. A stepped name is 10.56 px, under the house's 11/12 px text floor: the
+   orchestrator's ruling (feedback short-phones round 2) allows exactly this, and ui-budget.spec.ts skips only these
+   names at 10.5 px and up. */
 @container ui-root (max-height: 480px) {
   .army-pool .ui-card .ui-copies {
     order: 1;

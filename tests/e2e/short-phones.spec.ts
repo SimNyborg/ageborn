@@ -96,7 +96,11 @@ const GALLERY: { name: string; state: string; minTiles: number; copies: boolean 
   { name: 'a mid-game pool', state: 'army/mid', minTiles: 3, copies: false },
   { name: "a new player's troop rows", state: 'army-first/new', minTiles: 1, copies: true },
   { name: 'a mid-game pool with warnings', state: 'army-warn/mid', minTiles: 1, copies: true },
+  { name: 'a maxed pool with many long names', state: 'army/maxed', minTiles: 1, copies: true },
 ];
+
+/** The pool names that still end in an ellipsis after the step-down, of all 391 (round 2, docs/decisions.md). */
+const ELLIPSIZED = ['Mammoth Matriarch', 'Overclock Engineer', 'Warhammer Sergeant'];
 
 const COS = '.cust-panel .cos-tile';
 /** Customize's groups and segments, each with its tiles: the tab to tap (a group, then a segment) and the selector. */
@@ -153,7 +157,7 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
     });
 
     for (const g of GALLERY) {
-      test(`Army, ${g.name} in the tab shell, ${vp}`, async ({ page }) => {
+      test(`Army, ${g.name} in the tab shell, ${vp}`, async ({ page, browserName }) => {
         test.setTimeout(90_000);
         await page.setViewportSize({ width, height });
         await page.addInitScript(() => {
@@ -179,6 +183,21 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
         );
         expect(lines.length, 'the pool shows names').toBeGreaterThan(0);
         expect(lines.filter((l) => l.lines > 1), 'every pool name keeps one line').toEqual([]);
+        // a stepped-down name keeps ui-budget's one exception honest: never under 10.5 px (orchestrator's ruling, round 2)
+        const stepped = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('.army-pool .army-cell--long .ui-card__name')]
+            .filter((n) => n.getClientRects().length > 0)
+            .map((n) => ({ name: n.textContent ?? '', px: parseFloat(getComputedStyle(n).fontSize) })),
+        );
+        expect(stepped.filter((n) => n.px < 10.5), 'no stepped-down name under 10.5 px').toEqual([]);
+        // the last resort stays rare: only these names still end in an ellipsis after the step-down (Chromium, 62 px cards)
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('.army-pool .ui-card__name')]
+            .filter((n) => n.getClientRects().length > 0 && n.scrollWidth > n.clientWidth + 1)
+            .map((n) => (n.textContent ?? '').trim()),
+        );
+        // (pinned in Chromium, where the list was measured; another engine's font metrics may cut a name more or less)
+        if (browserName === 'chromium') expect(cut.filter((n) => !ELLIPSIZED.includes(n)), 'no other pool name ends in an ellipsis').toEqual([]);
       });
     }
   }
