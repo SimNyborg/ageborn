@@ -35,6 +35,9 @@ export const SHOGUN_PARAM = 'shogun';
 /** The lowest signature drop the Samurai preview runs on (`SHOGUN_MIN_DROP` in `content/raw/shogun`, kept apart so this module stays content-free). */
 export const SHOGUN_PREVIEW_MIN_DROP = 2;
 
+/** The first signature drop that always plays merged (`isMerged` in `content/drops.ts`, kept apart so this module stays content-free). */
+export const MERGED_FROM_DROP = 3;
+
 /**
  * A preview the URL asks for: a signature drop (0: none), whether the Future and Cosmic are merged, and whether the
  * Samurai Age is in (which implies the merge and drop 2 or later).
@@ -63,14 +66,14 @@ export function shogunFromUrl(search: string, dev: boolean = DEV_SWITCHES): bool
 export function previewFromUrl(search: string, dev: boolean = DEV_SWITCHES): Preview {
   const drop = signatureDropFromUrl(search, dev);
   if (shogunFromUrl(search, dev)) return { drop: Math.max(drop, SHOGUN_PREVIEW_MIN_DROP), merge15: true, shogun: true };
-  return { drop, merge15: merge15FromUrl(search, dev) };
+  return { drop, merge15: merge15FromUrl(search, dev) || drop >= MERGED_FROM_DROP };
 }
 
 /** A preview given as a drop number (the drop-only callers) or in full. */
 export type PreviewLike = number | Preview;
 
 function asPreview(p: PreviewLike): Preview {
-  return typeof p === 'number' ? { drop: p, merge15: false } : p;
+  return typeof p === 'number' ? { drop: p, merge15: p >= MERGED_FROM_DROP } : p;
 }
 
 /** True when the preview is any preview at all (its storage is kept apart). */

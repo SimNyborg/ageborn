@@ -76,6 +76,11 @@ export interface MetaPatch {
 export interface SignatureOverlay {
   /** The drop number (1, 2, 3): drop n applies on top of drops 1..n-1. */
   readonly drop: number;
+  /**
+   * True when the patches are deltas over item 15's merged Future rows (drop 3's, PLAN-3 7a): the tables must be merged
+   * (no Cosmic table left), by `applyMerge15` or because the merge is live. On others {@link applyOverlay} throws.
+   */
+  readonly mergedRows?: true;
   /** Patches of existing unit rows by id (see {@link UnitPatch}). */
   readonly units: Readonly<Record<CardId, UnitPatch>>;
   /** New unit rows, appended to their age's table in this order. */
@@ -157,6 +162,9 @@ export function patchUnit(u: UnitDef, patch: UnitPatch): UnitDef {
  * `src/content/drops.ts` also calls it to apply the drops that come after item 15's merge (PLAN-3 7a).
  */
 export function applyOverlay(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw: RawContent; meta: MetaTables } {
+  if (o.mergedRows === true && raw.ages.some((t) => t.age === 'cosmic')) {
+    throw new Error(`drop ${o.drop}'s Future patches need merged rows: build it with item 15's merge (\`contentFor\`)`);
+  }
   const seen = new Set<CardId>();
   const ages: RawAgeTables[] = raw.ages.map((t) => {
     const units = t.units.map((u) => {

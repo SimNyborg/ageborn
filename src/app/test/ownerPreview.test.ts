@@ -450,7 +450,8 @@ describe('the preview links and words', () => {
     expect(pathsFromUrl(search('paths'), true)).toBe(true);
     expect(leadFromUrl(search('lead'))).toBe(true);
     expect(stakesOn(search('stakes'))).toBe(true);
+    // drop 2, not 3: drop 3 always plays the merged Future, which the Mint and the paths previews leave out
     const all = search('allIn');
-    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([3, true, true]);
+    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([2, true, true]);
   });
 });
