@@ -445,4 +445,4 @@ rules, screens, tools) pass. The whole suite: 12,145 passed, 3 skipped; the prod
 - After merge15: the sweep (`--days 2190`), the gate, the one-difficulty row, parity and fresh pins.
 - The Cloudflare items.
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW f01f5f2e (the report's own last edit follows it)
