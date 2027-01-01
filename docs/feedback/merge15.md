@@ -2043,3 +2043,79 @@ Review verdict (local workflow, gates and parity plus rulings and copy): FIX on 
   8. The snare family question for the Home slot (Flooded Paddies, Caltrops).
 
   `SHOGUN_LIVE` stays false until all of these pass.
+
+## merge15 push 42 (bb988bc1, report 639468bc): rulings on its two questions (orchestrator, 2027-01-01)
+
+Push 41 (78118ee3) is still in review; its verdict and the answers to its two questions (Reed Beds, the w1.gunpowder level-up row) come in a section below this one. Do not wait for it: start push 43 with the two commits below, and read this file again before you write READY.
+
+Push 43 is two commits in this order: the deletion, then the Flooded Paddies price. The Caltrops part is a separate live package that someone else gets after R7; do not touch the live card.
+
+## Push 42 (bb988bc1): rulings
+
+Build both in push 43 as two commits: first the deletion (no behaviour change), then the Flooded Paddies price. Nothing live changes before R7 ships.
+
+### Question 1: the bait train
+
+**Decision: delete the bait train for good. No rework and no last attempt.**
+
+**Why.** It has failed its bar before and after A2.7 (mono_draw at tier V: +36.5, then +42.5). The suggested exception, no bait against an all-samurai army, cannot pass: random_spam is a mixed army and still fails (+8.5 at V, +6.5 at VII). Waiting less was also tried: with no wait the player still won 76.5% (mono_draw) and 29.0% (random_spam) at tier V, so the harm is the Bearer trained in place of a Spear. The bot has no better order to give, because Hold moves the whole side and only train order can put a bait in front. The player keeps the lesson through the L1 hint, and it works for them: in the scripted check a bait gains 12.5 points with the cut and 8.3 without.
+
+**Build (commit 1).**
+1. Delete the rule:
+   - `src/ai/firstCut.ts`: `CUT_BAIT_WAIT_TICKS`, `CUT_REST_TICKS`, `cutBaitSlot`, `readyDraws`, `baitCountOf`, `cutBaitEnd`, `cutBaitOver` and the `CutBait*` types.
+   - `brain.ts`: `cutBait`, `cutBaitRest`, `cutTally`, `endCutBait`, `cutBaitTrains` and the call to them. `controller.ts`: `cutTally`.
+   - `tiers.ts` and `rules.ts`: `cutBait`, `CUT_BAIT_FROM` and the rule name `first-cut-bait`. `book.ts`: `UnitCard.common`, which only the bait reads.
+   - Tools: the `cutbait` command, `tools/signatures/cutBaitRows.ts`, `tools/test/shogunCutBaitRows.test.ts`, the bait tally in `jobs.ts` and `metrics.ts`, and the README row. Also the bait tests in `firstCutRules.test.ts`.
+2. Keep `cutHints`, the VII+ Hold (`cutHold`, `cutHoldWanted`, `fieldsDraw`, `CutSlot`), the `first-cut-off` rule and the scripted bait check.
+3. Text: replace the bait rule in item15 4.8 with a short "tried, measured, dropped" note, and correct the AI line in `item15-merge-future-cosmic.md` (lines 474-475). Put both result tables and the reason in a new decisions entry.
+4. Judge the gain bar. Push 42 left this half of item 7 out, and item15 4.10 makes it a condition for the switch. Change `gainVerdict` from "reported" to pass or fail, and print the paired 95% CI on the current Bearer. Push 41's +12.5 against +8.3 meets the bar as written.
+
+**Bar.**
+- Every match is identical before and after commit 1: the usual 100-match non-Samurai batch, plus 24 `--shogun` matches, 12 of them with seven-troop plans that carry the Bamboo Bearer.
+- All nine content pins are unchanged after commit 1, and no `cutBait`, `cutTally` or `first-cut-bait` is left in `src` or `tools`.
+- The gain bar reads pass: the gain with the cut is above 0 and above the gain without it.
+
+**If it fails.**
+- A match differs: the deletion took out more than the rule. Find that line and restore it; the rule still goes.
+- The gain bar fails: `SHOGUN_LIVE` stays false. Bring the numbers back, and do not tune the Bearer.
+- Playtesters later finish the region without ever sending a cheap troop first: script one bait in a War Path level. Do not bring back a general bot rule.
+
+**Not in push 43: the proposed loss tip.** It needs a new detector and a place in the order of Result tips. File it as a request for the switch-on's UI list.
+
+**One extra measurement, reported only.** The bot's hint counts the cut twice. The Spear's matrix cell against the Foot Samurai was 8,005 before the cut existed and is 7,398 with it; `drawCell` then divides that by 1.5, to 4,932, so the bot rates a 74% matchup as slightly losing. Run mono_draw, random_spam, draw_hold and balanced at tiers V and VII, 400 matches a cell, with the divisor at 1.5 and at 1.0 (scratch edit). Change nothing without a ruling.
+
+### Question 2: the snare Home powers
+
+**Decision: no separate G7 bar for snares. Raise the price from 75 to 100 gold: Flooded Paddies now, on the Samurai branch; Caltrops in its own live balance package after R7.**
+
+**Why.** A separate bar would approve an automatic pick: the other Home options in the two ages read between −1.9 and +3.9 against the same starters (400 matches each). Price is the lever with the best record here: 25 gold more took the War Fan from +28.4 to +15.1, while 10 s more reload did nothing (+29.6). A higher price also keeps each cast as strong and as easy to see, whereas cutting 8 s to 6 s would push both cards below the family's 30% damage floor. The step is 100 and not 90, because every power price in the game is a multiple of 25. It is not proven that the whole family is too strong (Nano Mesh read −2.4 at 400 matches), so the other live snares are measured before anyone changes them.
+
+**Build and measure: Flooded Paddies (push 43, commit 2).**
+1. First run an empty Home slot against the Powder Pots (w1.shogun, 2,000 matches, push 41's scratch edit). If the empty slot reads above −5, stop: the starter is then the problem, as with Reed Beds. Leave the price at 75 and bring it back.
+2. Then run this, with `{"powers":{"flooded_paddies":{"cost":100}}}` in `p.json`:
+   `npx tsx tools/sim-cli.ts balance --signatures 2 --shogun --mode full --matches 2000 --tier 5 --level 7 --card-format w1.shogun --cards flooded_paddies --no-mirror --no-scenarios --patch p.json`
+3. If it passes, set `cost: 100` in `src/content/raw/shogun/table.ts` and in item15's two power tables (lines 295 and 1979). Keep 40%, 8 s, cap 6, 6 a pulse and the 30 s reload.
+4. Re-pin sh2 and sh3 only. Re-read Lady Angler's L10, since she is the only General who brings the card.
+
+**Bar.** Item15 4.10's own rule: the estimate within ±3 and its 95% CI within ±6, at 2,000 matches. The tool's row prints the older, stricter rule (the whole CI within ±3), so judge by the numbers and not by its pass or fail. The age's three Home options must also stay within 5 points of each other.
+
+**If it fails.** One more try, in the same push:
+- Above +3 at 100 gold: 100 gold with cap 5. That gives 16.0 disabled unit-seconds per 100 gold (the floor is 12), and the card text becomes "up to 5".
+- Below −3 at 100 gold: 75 gold with cap 5 (21.3), with the same text change.
+- If that fails too, leave 75 gold and cap 6 in place and bring the table back. Do not use the reload, the slow's strength or its duration.
+
+**Caltrops: a separate live package, after R7 ships,** with its own branch, measurements and review.
+1. Measure today's content first, 2,000 matches each: Caltrops (w1.medieval), Sticky Tar (w1.stone), Barbed Wire (w1.industrial), Nano Mesh (w1.future), and an empty Home slot against the Arrow Storm, with the same stop rule.
+2. Measure Caltrops at 100 gold, with the same bar and the same fallback (cap 5 gives 14.0 at 100 gold and 18.7 at 75). Record that reading of the bar as a decision, since DESIGN A2.9.12 still words it the old way. Any other snare above +3 gets the same step; one within ±3 stays as it is.
+3. Before it ships, build the nerf compensation that DESIGN A16 promises when a patch costs a card more than 3 points: once, the Dust value of the copies spent, with levels kept. I found no code for it. Add a patch note.
+4. It moves all nine content pins, `cards.test.ts:320`, `raw.test.ts:234` and DESIGN lines 1211 and 1257, and replays saved on older content stop playing. Ship it with the next live balance changes, so this happens once.
+
+### What I did not verify
+
+- **The measurements themselves were not rerun here.** Push 42's rows, push 41's diagnostics and the older logs are taken as written. I read source, docs and logs only, with no simulation or test run.
+- I found no run at 100 gold or at cap 5 for either snare. That 100 gold lands within ±3 is an expectation from the War Fan, which is another kind of power. Singularity is not proof either: its price, pull, damage and snare changed together.
+- The other Home options' 400-match readings are from before A2.7 and may have moved.
+- I found no reading of either Home starter against an empty slot. That is why it is the first run.
+- I did not check the judges' value-per-gold figures for the two starters, or the estimate that a cut costs the Spear under 30 gold. Neither ruling depends on them.
+- The symbols to delete come from a text search at origin/merge15 (639468bc). Typecheck, lint and the identical-match check are the proof.
+- Every reading is bot against bot. How often real players bait, or pick a snare, is unknown.
