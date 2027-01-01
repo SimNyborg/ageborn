@@ -8210,6 +8210,18 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
 
+## Orchestrator, 2027-01-01: the foe's age-up banner hangs on the minimap strip (R7's delta review)
+
+- **Replaces the placement in "three fixes from R7's screens review", finding 1.** That rule measured 64 px from the foe's block, and the block moves with the controls beside it: one button in a live match, two offline. So the banner still covered 37 of the follow button's 44 px in Ranked at 844x390, and all of it at 932x430 and 1280x720, where R6 was clear on phones.
+- The banner is now a child of the top band, 40 px in from the strip's foe end, with the strip's own half width in the rule. It names the age beside the foe's marker on the strip, and clears the follow button, the foe's marker and the clock in a Quick Battle and in Ranked from 568x320 to 1440x900 with the longest age names. The strip's width is one custom property (`--mm-w`) that both read, so the banner follows the narrower strip under 720 px too.
+- `simple-hud.spec.ts` measures both kinds of battle at eight sizes (before: a Quick Battle at four phone sizes); both tests fail on the old rule. It keeps a still copy of the banner from inside the page the moment it appears, because the banner lives 2.6 s and a frame on CI's WebKit can take longer.
+- Left for later, not new: the app's own battle screen (training, `?quick=`) opens Pause without focus on Resume, and Escape does not resume it there (r6-leftovers, item 5).
+
+## Orchestrator, 2027-01-01: two rulings on the upgrade paths (item 12; docs/feedback/paths-pace.md)
+
+- **The default overlay takes the `fullWar` pace step** (Full War's Overdrive and Siege 30 s earlier) in the switch-on work. Measured on SIM 10.1.0 over 3,000 mirrors an arm: +32 s [24, 39] and 5.1% Final Bells without it, +1 s [-7, +9] and 2.0% with it, against 2.8% today. Until that commit the overlay and its hash pins are unchanged.
+- **Gate 6 (Full War p95 at or under 850 ms with both bots thinking) is a tooling budget, not a player budget,** and does not hold the switch-on: 807-870 ms for a 15-minute war is under 0.1 ms a tick. The profile in docs/requests/paths-pace-think-time.md is an open optimisation.
+
 ## Item 15: the rulings on push 39 part 2 (MERGE15, push 40, 2026-12-28)
 
 Behind `SHOGUN_LIVE`; main-ipy06f merged first, with A2.7 (SIM_VERSION 10.1.0).
