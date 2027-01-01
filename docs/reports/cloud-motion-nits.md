@@ -124,5 +124,28 @@ torso, the measured crest is visible (100 %) on every die frame. Its place moves
   my step numbers differ from the reviewer's 219-250.
 
 Merges only after R7 ships.
+(Round 3: READY FOR REVIEW 13b0380b)
 
-READY FOR REVIEW 13b0380b
+## Round 4 (answer to FIX round 3)
+
+**A gap between helmet and head on every cell from die_04 on.** `HAT_*` keys 4-7 only:
+- die_04: the helmet is above his head (it went up and to the left before, touching his brow).
+- die_05: over and behind his shoulder, never over the crown.
+- die_06 and die_07: on the ground behind his back, tipped on its side (`HAT_R` -120, `HAT_RZ` 100), about a
+  head-width from his bare head.
+
+Measured on the 1x sheet (`medic-die04-07-1x-sheet-x2.5-r4.jpg`, nearest-neighbour): at least 4 px of clear gap between
+helmet and head on die_04, about 9-10 px on die_05 to die_07. The sheet is the same in both facings (the runtime
+mirrors it), so the gap holds in both.
+- Crest visible (100 %) on every die cell: die_04-07 at (-20.2, 67.0), (-3.6, 33.9), (-6.4, 37.6), (-8.3, 36.3) lu.
+  From die_05 to die_06 it moves back 2.8 lu: that is the landing's small bounce (the helmet lands beyond its rest
+  place and settles). Carrying the rest place further along his back took the HD sheet over its +2 % pixel limit
+  (1.029), so I kept it. Team fill 22.6 % minimum.
+- `hdSheetPxVsRef` 1.0098; `clippedFrames` []; `failures` []. Only `die_04`-`die_07` and their `_team` cells change.
+  Clip meta and `animations` byte-identical. `check_timing.mjs` timing unchanged (168 units). Marks, damage and the
+  pixel table restamped. vitest src/visuals src/render tests/integrity 5,677 passed.
+- Game scale, every sim step at levels 1, 7 and 10, both sides: the helmet is visible and apart from the head on every
+  step (`medic-death-844-every-frame-L1-L7-right-r4.jpg`). Blind check of the last cell alone at game scale
+  (`medic-last-cell-game-scale-r4.jpg`): a bare-headed man lying on his side with his helmet behind his back.
+
+Merges only after R7 ships.
