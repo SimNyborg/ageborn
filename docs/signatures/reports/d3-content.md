@@ -208,3 +208,10 @@ One gravity word in the age (the Sky Hermit's heavy air), no shard word, no dash
 | Crew | Card | Card text | Strong | Weak |
 |---|---|---|---|---|
 
+
+### Final checks
+
+On ca561e77 (origin/main-ipy06f merged): typecheck, lint and `npm run build` clean; full suite 12,139 passed, 3 skipped, 2 failed
+(both `poseDrops.test.ts`, the re-file above). The three longest card pages were read at 844x390 and 1280x720.
+
+READY FOR REVIEW ca561e77
