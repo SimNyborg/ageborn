@@ -575,11 +575,6 @@ export function TopBar(p: {
       </div>
       <HpBar bp={m.foe.baseHpBp} team="foe" label={t('hud.baseHp')} />
       <XpBar bp={m.foe.xpBp} team="foe" ready={false} label={t('hud.xp')} />
-      {foeBanner ? (
-        <div key={foeBanner.id} class="hud-banner hud-banner-foe">
-          {t(`age.${foeBanner.age}.name`)}
-        </div>
-      ) : null}
     </>
   );
 
@@ -676,6 +671,13 @@ export function TopBar(p: {
           </>
         ) : null}
       </div>
+      {/* placed from the minimap strip, not from the foe's block: the block's place depends on the controls beside it
+          (one button in a live match, two offline) and the strip's does not */}
+      {foeBanner ? (
+        <div key={foeBanner.id} class="hud-banner hud-banner-foe">
+          {t(`age.${foeBanner.age}.name`)}
+        </div>
+      ) : null}
     </div>
   );
 }
