@@ -416,7 +416,10 @@ describe('the drop-1 strings (A18.17.9)', () => {
     for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove?.knockback, id).toBe(0);
     expect(s('kw.shove.name')).toBe('Stagger');
     expect(keys.filter((k) => /\bshov|push far/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
-    for (const id of ['bonker', 'hoplite']) expect(s(`card.${id}.weak`), id).toContain('shrug off a spoiled swing');
+    // Size and Brace resist only a push, never the spoiled swing (the sim staggers every target), so no line says a
+    // troop shrugs the stagger off: a heavy loses the swing and wins on its bulk (D3 orchestrator, UI-3 question 4)
+    for (const id of ['bonker', 'hoplite']) expect(s(`card.${id}.weak`), id).toContain('lose a swing and still win the trade');
+    expect(keys.filter((k) => /shrugs? (it|the stagger|a spoiled)|shrug off a spoiled|big troops/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
     for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
       const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
       expect(slows, id).toBe(true);
