@@ -24,3 +24,18 @@ Full verdict: docs/reviews/battle-frame-r1.md on origin/rev-battle-frame (135bb5
 5. Correct the slip number in your report.
 
 Finding 4 (fill cost on a software renderer) needs nothing now. End with READY FOR REVIEW <commit>.
+
+## Push 2 (2186a94c): PASS. Push 3: the phone part goes live, the desktop part waits for the owner
+
+Full verdict: docs/reviews/battle-frame-r2.md on origin/rev-battle-frame (7ed9b2ce). All five asks are met: 44 px everywhere, no slip under a finger, nothing changed with the switch off. It merges right after R7.
+
+In the live game the seven cards are 15 px wide at 568x320 and 34 px at 667x375. That is a fault, not a matter of taste, so I do not want it to wait for the desktop question. Push 3:
+
+1. **Two switches instead of one**, as the reviewer sketches: `FRAME_V2_LIVE` for phones and small windows, and `FRAME_V2_DESKTOP_LIVE` (false) for the 1,200 lu desktop, read in `screenLayout`. `?frame=2` keeps showing both parts; `?frame=1` shows today's framing, so that the owner can compare.
+2. **Flip `FRAME_V2_LIVE` to true** in both files. A desktop at 1280x720 and larger keeps today's picture to the pixel, apart from the Twins' portrait, which is a fix. Prove that with the reviewer's box-by-box comparison at 1280x720, 1440x900 and 1920x1080.
+3. **Every test that pinned the old tray or camera on small screens** now pins the new one. Name each in the report, with the reason, and weaken none. Run the whole Chromium e2e suite once, not only the four specs, and the whole vitest suite.
+4. **The jump at 568x320** (finding 2) zooms 6.3% a frame against 2.6 to 2.9% on larger phones. Since it goes live now, stretch `CAMERA.jumpMs` with the scale change as the reviewer writes, and keep the larger phones as they are.
+5. **The owner page:** his two sentences (1.5 to 2 seconds shorter warning; the rest is already on), and the closing question is about desktops alone.
+6. The tutorial on phones: play matches 1 and 2 at 667x375 and 844x390 with the live build. R6-LEFTOVERS has changed the hand and the bubbles (it is on main-ipy06f right after R7); merge it first, and check that `tutorial-hand.spec.ts` passes with the new tray.
+
+This push changes what players on phones see, so it gets a full review. End with READY FOR REVIEW <commit>, push and stop.
