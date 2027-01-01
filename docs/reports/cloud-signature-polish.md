@@ -43,4 +43,13 @@ Branch `signature-polish`, from `origin/main-ipy06f` at `f3e0b07c`, merged with 
 
 - Should the focus sigfx scene get a beat where a stun breaks a run, so the reset ring can be judged on screen? (It is in `src/dev/sigfx/scenes2.ts`, which is not mine.)
 
-READY FOR REVIEW a23f065
+## Round 2 (feedback round 1: PASS with three fixes and a scripted beat)
+
+- **Finding 1, the reset lost in the shove's dust.** The break now plays where the eye already is. The run's last pip (the mapper passes `last`, the run's step) loses its heat to steel in 60 ms, then tips, drops 7 lu and fades over 200 ms at its own anchor above the head. 60 ms later, as the second beat, a steel ring 1.5 times the bit's length opens on the bite. It starts at 85% of its size, so it reads wide from its first frame. While it plays, the effect lifts its root to the top of its layer, so a shove's or a stun's burst drawn in the same batch no longer covers it. Reduce motion: the pip greys and fades without the drop or tilt, and the ring keeps its size. After a run of one there is no pip, only the ring. Strip: `docs/reports/img/sigpolish-reset-stun-844.webp` (844x390, device scale 1, ticks 145-149 of the new beat: the grey "3" drops, then the ring opens).
+- **Finding 2, the Fort slot looked switched off.** I tried both options side by side (`docs/reports/img/sigpolish-fort-yield.webp`: normal, then only the frame, ring, timer and price at 45% with the picture at full strength, then the whole slot at 68%). Dimming only the parts kept the ready glow at full strength, so the button still pulled the eye, which defeats the point of the fade. **Choice: the whole slot at 68%.** It is calmer, and the picture and price still read, so it looks tappable.
+- **Finding 3, the Lite landing puff.** Lite has no particles, so its pale ring read as a sparkle. In Lite the ring now takes the push-off's ochre dust tint, and two low dust clouds slide out either way from the feet (`docs/reports/img/sigpolish-lite-landing-844.webp`, ticks 20-23). The default and Reduce motion puffs are unchanged.
+- **Item 4, the scripted beat.** The `focus` scene in `src/dev/sigfx/scenes2.ts` goes on after the kill: a run of 1, 2, 3 on the Bonker, a stun on the Driller at tick 144 while both live, and a fresh step 1 at 170. New beats: `run3: 137`, `stunBreak: 145`, `after: 152`. The strip above comes from it. I judged the shove case through the unit test only: the mapper takes the same path for `knockback` as for a stun (`sigSpoil`), and the root lift covers any burst played in that batch.
+- Tests: `signaturePolish.test.ts` covers the two beats (the pip's position and greying, the ring's width, the root on top, the heat cooling), the no-pip reset after a run of one, and Reduce motion. The mapper test checks `last`.
+- Finding 4 (the bit at the ground line) is older than this branch and left for the next art round, as the review says.
+
+READY FOR REVIEW 28106e4

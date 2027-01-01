@@ -2057,26 +2057,56 @@ class FocusHeatFx implements CustomFx, FocusLive {
 export const FOCUS_RESET_MS = 200;
 
 /**
- * A Focus stack that broke without a last bite (a swarm, a stun, a stagger, a new target): a short cool-grey ring
- * flashes on the old target and the heat still on it cools out at once (`{ step: 0, reset: 1 }`; request
- * drop2fix-focus-reset, art review S2-2 b). Steel grey, the bit's own colour, so it reads as the heat going out rather
- * than as a new tell. Reduce motion: the ring holds its size and only fades.
+ * A Focus stack that broke without a last bite (a swarm, a stun, a stagger, a new target): `{ step: 0, reset: 1, last }`
+ * (request drop2fix-focus-reset, art review S2-2 b; signature-polish review round 1, finding 1). Two beats:
+ * - where the player's eye already is, the run's last pip (`last`, its step) loses its heat to steel, tips and drops
+ *   and fades over `FOCUS_RESET_MS` at its own anchor above the head (a pip that simply vanished read as "the number
+ *   went", not "the run broke");
+ * - 60 ms later, a steel-grey ring about 1.5 times the bit's length opens on the bite, drawn above the contact dust (the
+ *   effect lifts its root to the top of its layer while it plays, so a shove's or a stun's burst does not bury it).
+ * The heat still on that bite cools out at once. Steel grey, the bit's own colour: the heat going out, not a new tell.
+ * Reduce motion: the pip fades and greys without the drop, the ring holds its size and fades.
  */
 class FocusResetFx implements CustomFx, FocusLive {
   private t = 0;
   private live: Set<FocusLive> | null = null;
   private readonly ring: Sprite;
   private readonly inner: Sprite;
+  private readonly pip: Sprite | null;
+  private readonly pipDigit: Sprite | null;
+  private readonly pipHot: number;
+  private readonly px: number;
+  private readonly ringK: number;
+  private readonly dir: 1 | -1;
   private readonly reduce: boolean;
   done = false;
 
   constructor(private readonly ctx: CustomFxContext) {
     this.reduce = flag(ctx.o, 'reduce');
+    this.dir = dirOf(ctx.o);
+    const last = Math.round(ctx.o['last'] ?? 0);
+    // the heat the last pip showed (FocusHeatFx's own sizes and colours, so it reads as that pip)
+    const step = Math.max(2, Math.min(HEAT_RAMP.length, last || 2));
+    const heat = (step - 2) / (HEAT_RAMP.length - 2);
+    const bk = 1.45 + 0.4 * heat;
+    this.px = -this.dir * 11 * bk;
+    // the bit is about 22 lu times its scale; the ring part is 20 lu across, so 1.5 bits across is this scale
+    this.ringK = (1.5 * 22 * bk) / 20;
+    this.pipHot = mixRgb(0xc8c4bc, HEAT_RAMP[step - 1] ?? WHITE, 0.35 + 0.65 * Math.min(1, heat * 1.4 + 0.3));
     this.ring = ctx.sprite('fx.p.ring');
     this.ring.tint = 0xb4b8bc;
     this.inner = ctx.sprite('fx.p.ring');
-    this.inner.tint = 0x6e737a;
+    this.inner.tint = 0x5c6168;
     ctx.layer.addChild(this.inner, this.ring);
+    if (last >= 2) {
+      this.pip = ctx.sprite('fx.sig.p.plate');
+      this.pipDigit = ctx.sprite(FOCUS_DIGITS[step - 1] ?? 'fx.sig.p.digit2');
+      this.pipDigit.tint = 0x2e241e;
+      ctx.layer.addChild(this.pip, this.pipDigit);
+    } else {
+      this.pip = null;
+      this.pipDigit = null;
+    }
     this.update(0);
   }
 
@@ -2099,16 +2129,42 @@ class FocusResetFx implements CustomFx, FocusLive {
     if (this.done) return;
     this.t += dtMs;
     this.live = focusJoin(this, this.ctx.layer, this.live);
-    const u = Math.min(1, this.t / FOCUS_RESET_MS);
-    const grow = this.reduce ? 1 : 0.55 + 0.75 * easeOut(u);
-    const fade = 1 - u * u;
+    // above the contact dust: the root goes to the top of its layer while it plays
+    const root = this.ctx.layer.parent;
+    const host = root?.parent;
+    if (root && host && host.children[host.children.length - 1] !== root) host.addChild(root);
+    // beat 1: the pip loses its heat (the first 60 ms), tips and drops, and fades
+    const pu = Math.min(1, this.t / FOCUS_RESET_MS);
+    if (this.pip && this.pipDigit) {
+      const cold = Math.min(1, this.t / 60);
+      const drop = this.reduce ? 0 : 7 * pu * pu;
+      const tilt = this.reduce ? 0 : this.dir * 0.32 * pu * pu;
+      const sc = 1 - 0.12 * pu;
+      const a = 1 - pu * pu;
+      this.pip.tint = mixRgb(this.pipHot, 0x9a9fa6, cold);
+      this.pip.position.set(this.px, -40 + drop);
+      this.pip.rotation = tilt;
+      this.pip.scale.set(1.05 * sc);
+      this.pip.alpha = a;
+      this.pipDigit.position.set(this.px, -40 + drop);
+      this.pipDigit.rotation = tilt;
+      this.pipDigit.scale.set(1.45 * sc);
+      this.pipDigit.alpha = a;
+    }
+    // beat 2: the ring, 60 ms later
+    const ru = Math.max(0, Math.min(1, (this.t - 60) / FOCUS_RESET_MS));
+    const on = this.t >= 60;
+    const grow = this.ringK * (this.reduce ? 1 : 0.85 + 0.15 * easeOut(ru));
+    const fade = on ? 1 - ru * ru : 0;
     this.ring.scale.set(grow, grow * 0.8);
     this.ring.alpha = 0.95 * fade;
-    this.inner.scale.set(grow * 0.86, grow * 0.86 * 0.8);
-    this.inner.alpha = 0.55 * fade;
-    if (u >= 1) {
+    this.inner.scale.set(grow * 0.9, grow * 0.9 * 0.8);
+    this.inner.alpha = 0.6 * fade;
+    if (pu >= 1 && ru >= 1) {
       this.ring.visible = false;
       this.inner.visible = false;
+      if (this.pip) this.pip.visible = false;
+      if (this.pipDigit) this.pipDigit.visible = false;
       this.done = true;
       this.live?.delete(this);
     }
@@ -2118,6 +2174,8 @@ class FocusResetFx implements CustomFx, FocusLive {
     this.live?.delete(this);
     this.ring.destroy();
     this.inner.destroy();
+    this.pip?.destroy();
+    this.pipDigit?.destroy();
   }
 }
 
@@ -2148,7 +2206,14 @@ export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce
     // above the bodies): on the ground layer the front rank of the squad hid it. It billows out both ways past the
     // feet and rises to the shin, wider than a body, so the edges show beside the figures in front; the skid stays on
     // the ground under them. Lite keeps a flat ring; Reduce motion a slower, smaller billow.
-    const sprites: SpriteSpec[] = [{ ...k.ring(3.6 * s, 380, LAND_DUST, 0.26) }];
+    // review round 1, finding 3: Lite has no particles, and its pale ring alone read as a sparkle; there the ring
+    // takes the darker dust of the push-off, with two low dust clouds sliding out either way
+    const sprites: SpriteSpec[] = lite
+      ? [
+          { ...k.ring(3.6 * s, 380, OCHRE_DUST, 0.26) },
+          ...[-1, 1].map((d): SpriteSpec => ({ sprite: 'fx.p.dust', life: 460, keys: [{ t: 0, x: 4 * d, y: -3, sx: 1.1 * s, sy: 0.75 * s, a: 0.95 }, { t: 0.35, x: 15 * d * s, y: -6, sx: 1.8 * s, sy: 1.15 * s, a: 0.85 }, { t: 1, x: 24 * d * s, y: -9, sx: 2.1 * s, sy: 1.3 * s, a: 0 }], tint: OCHRE_DUST })),
+        ]
+      : [{ ...k.ring(3.6 * s, 380, LAND_DUST, 0.26) }];
     const particles: ParticleSpec[] = [];
     if (!lite) {
       const side = (angle: [number, number]): ParticleSpec => ({ ...k.dust(reduce ? 3 : 5, 1.2 * s), tint: LAND_DUST, angle, speed: [70 * v, 150 * v], drag: 3.2, gravity: -10, spread: 2, box: [8, 1], life: [380, 620], alpha: [0.85, 0] });
