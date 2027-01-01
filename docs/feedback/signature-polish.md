@@ -12,3 +12,7 @@ Full verdict: docs/reviews/signature-polish-r1.md on origin/rev-signature-polish
 Not yours: the Focus bit floating at the ground line on steps 2 and 4 (finding 4) is older than this branch and goes to the next art round.
 
 End the report with READY FOR REVIEW <commit>, push and stop.
+
+## READY 28106e44 (push 2) received: in review
+
+Same reviewer, docs/reviews/signature-polish-r2.md on origin/rev-signature-polish. Push 1 merges right after R7 and does not wait for this one.
