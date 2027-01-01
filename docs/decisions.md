@@ -8202,3 +8202,25 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 
 - CI run 52253287073 on the R7 candidate: 1,303 passed, 4 failed, 1 flaky, all in WebKit. Three failures were one test bug: `tests/e2e/announcer.spec.ts` set file-level `launchOptions` with Chromium flags, and WebKit does not start on them. Chromium alone gets them now. The two switch-on tests time words to the frame and run in Chromium only (the announcer is not released); the switch-off test, which is what players get, runs in every engine.
 - The fourth, `memory.spec.ts` "round 3", lost its page twice (ticks 11,288 and 3,039) at 309-340 MB of game memory with 10 GB free on the runner. That is CI WebKit's known crash ("MEM: CI's WebKit long-war crashes are not a regression"): the content process's start and peak sizes are the same as in R6's green run (R6: 2,405 MB at the start, at most 3,828; R7: 1,998-2,371 and at most 4,033). A WebKit probe repeats the test on the fixed tip.
+
+## MATCH-STORY-CARD, 2027-01-01: the war ledger on the Result (item 58 change 6, part b; behind MATCH_STORY_RELEASED)
+
+- **Where it stands.** The Result has two columns since item 61, so a 760 x 170 card cannot sit on the stats step at
+  844 x 390. The card takes the recap's stats rows' place (rows replaced, no step added, A15.13) at about 350 x 150, and
+  a tap opens the whole ledger at most of the screen's width (the design's "a tap opens the full-width graph"). On
+  phones (height up to 480 px) the MVP tile steps aside so the chart gets the width; on tall screens it stays beside
+  the card, narrowed to 170 px.
+- **The shared Sheet, widened.** The ledger opens in `components/Modal.tsx Sheet` (back, Escape, swipe, focus trap and
+  exit motion for free); its own CSS widens the panel to 90% on phones and 800 px on desktops, scoped to
+  `[data-testid='story-ledger']`, so no other sheet changes.
+- **The onboarding Result shows no ledger.** `src/app/ui/ResultScreen.tsx` (onboarding, training, `?quick=`) is left as it
+  is: a new player's first Results keep to what they earned (progressive disclosure). Every match from Home gets it.
+- **Reading the lines.** One zero line, you ahead above it; each line scaled to its own peak (floors of 200 gold and
+  20% HP so an even match does not look like a landslide). The army lead is a two-tone area in the HUD's team colours,
+  the base lead a dashed light line, so they differ by shape as well as colour. Overdrive gets no marker (the design
+  names evolves, Last Stand and Siege); the crumble is a hatched band from where it began, plus a fact line in the
+  ledger ("Their base crumbled from 6:02: 23% of the damage it took."). No cause or blame line anywhere (ruling (b)).
+- **Part a read-side addition.** `MatchStory.frameMs` (when each sample was taken) gives the chart an exact time axis.
+- **Words.** "Bounty" for the trade-gold number (the game's own term for kill gold) and "Even" for a tied age race
+  ("Level" is a card's strength step in the glossary). "War ledger" is the sheet's title, with the scroll icon on the
+  card as its sign.

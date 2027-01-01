@@ -89,6 +89,11 @@ async function expectCardFits(page: Page): Promise<void> {
   expect(clipped).toEqual([]);
 }
 
+/** The CSS animations the card played (finished ones with a fill stay listed). */
+function cardAnimations(page: Page): Promise<string[]> {
+  return page.getByTestId('story-card').evaluate((el) => [...new Set(el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName))].sort());
+}
+
 async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
   await page.screenshot({ path: info.outputPath(`${name}.png`) });
 }
@@ -104,6 +109,9 @@ for (const outcome of ['win', 'loss', 'draw'] as const) {
     await shot(page, info, `${outcome}-844x390`);
     await expectCardFits(page);
     await expect(page.getByTestId('ledger-army')).toHaveAttribute('d', /^M0 50 L/);
+    // the ink drew in, the pennants popped up and the coin was stamped (a draw has no coin)
+    const played = await cardAnimations(page);
+    expect(played).toEqual(expect.arrayContaining(['ledger-ink', 'ledger-ink-in', 'ledger-rise', ...(outcome === 'draw' ? [] : ['ledger-coin-stamp'])]));
     if (outcome === 'draw') {
       await expect(page.getByTestId('ledger-coin')).toHaveCount(0);
       await expect(page.getByTestId('ledger-turn-head')).toHaveText('Neither side pulled clear');
@@ -149,6 +157,12 @@ for (const [outcome, width, height, mode] of SIZES) {
     await playTo(page, outcome);
     await shot(page, info, `${outcome}-${width}x${height}${mode ? `-${mode}` : ''}`);
     await expectCardFits(page);
+    // Reduce motion replaces the travel, scale and stamp with fades (ui-plan 5.6)
+    if (mode === 'reduce') {
+      const played = await cardAnimations(page);
+      expect(played).toContain('ledger-fade');
+      expect(played.filter((n) => ['ledger-ink-in', 'ledger-coin-stamp', 'ledger-coin-ring', 'ledger-pennant', 'ledger-rise'].includes(n))).toEqual([]);
+    }
     await page.getByTestId('story-card').click();
     await expect(page.getByTestId('story-ledger')).toBeVisible();
     await page.waitForTimeout(900);

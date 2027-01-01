@@ -72,9 +72,9 @@
         "ageRace": "Age race",
         "ahead": "{s} s ahead",
         "behind": "{s} s behind",
-        "level": "Level",
+        "level": "Even",
         "none": "No race",
-        "trade": "Trade gold",
+        "trade": "Bounty",
         "vs": "vs {theirs}"
       },
       "line": {
@@ -83,7 +83,7 @@
         "behind": "They evolved {s} s before you on average.",
         "level": "You both evolved at the same time on average.",
         "none": "No age was reached by both sides.",
-        "trade": "You earned {mine} gold from kills, they earned {theirs}."
+        "trade": "You earned {mine} gold in kill bounty, they earned {theirs}."
       },
       "crumble": {
         "me": "Your base crumbled from {time}: {share}% of the damage it took.",
