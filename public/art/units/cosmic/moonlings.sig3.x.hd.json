@@ -2,22 +2,22 @@
  "frames": {
   "moonlings_hop_back_00": {
    "frame": {
-    "x": 108,
+    "x": 542,
     "y": 2,
-    "w": 55,
-    "h": 91
+    "w": 109,
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 89,
-    "w": 55,
-    "h": 91
+    "x": 195,
+    "y": 179,
+    "w": 109,
+    "h": 181
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -26,22 +26,22 @@
   },
   "moonlings_hop_back_00_team": {
    "frame": {
-    "x": 205,
-    "y": 95,
-    "w": 42,
-    "h": 50
+    "x": 655,
+    "y": 2,
+    "w": 83,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 125,
-    "w": 42,
-    "h": 50
+    "x": 203,
+    "y": 251,
+    "w": 83,
+    "h": 99
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -50,22 +50,22 @@
   },
   "moonlings_hop_back_01": {
    "frame": {
-    "x": 2,
+    "x": 443,
     "y": 2,
-    "w": 48,
-    "h": 110
+    "w": 95,
+    "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 70,
-    "w": 48,
-    "h": 110
+    "x": 186,
+    "y": 141,
+    "w": 95,
+    "h": 218
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -74,22 +74,22 @@
   },
   "moonlings_hop_back_01_team": {
    "frame": {
-    "x": 167,
-    "y": 95,
-    "w": 34,
-    "h": 57
+    "x": 744,
+    "y": 110,
+    "w": 68,
+    "h": 112
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 110,
-    "w": 34,
-    "h": 57
+    "x": 200,
+    "y": 221,
+    "w": 68,
+    "h": 112
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -98,22 +98,22 @@
   },
   "moonlings_hop_back_02": {
    "frame": {
-    "x": 2,
-    "y": 116,
-    "w": 52,
-    "h": 103
+    "x": 215,
+    "y": 2,
+    "w": 103,
+    "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 65,
-    "w": 52,
-    "h": 103
+    "x": 185,
+    "y": 131,
+    "w": 103,
+    "h": 204
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -122,22 +122,22 @@
   },
   "moonlings_hop_back_02_team": {
    "frame": {
-    "x": 115,
-    "y": 156,
-    "w": 33,
-    "h": 52
+    "x": 823,
+    "y": 105,
+    "w": 65,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 104,
-    "w": 33,
-    "h": 52
+    "x": 200,
+    "y": 209,
+    "w": 65,
+    "h": 102
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -146,22 +146,22 @@
   },
   "moonlings_hop_back_03": {
    "frame": {
-    "x": 58,
-    "y": 114,
-    "w": 53,
-    "h": 102
+    "x": 2,
+    "y": 2,
+    "w": 106,
+    "h": 203
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 67,
-    "w": 53,
-    "h": 102
+    "x": 184,
+    "y": 134,
+    "w": 106,
+    "h": 203
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -170,22 +170,22 @@
   },
   "moonlings_hop_back_03_team": {
    "frame": {
-    "x": 205,
-    "y": 149,
-    "w": 34,
-    "h": 50
+    "x": 823,
+    "y": 2,
+    "w": 67,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
-    "y": 107,
-    "w": 34,
-    "h": 50
+    "x": 198,
+    "y": 214,
+    "w": 67,
+    "h": 99
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -194,22 +194,22 @@
   },
   "moonlings_hop_back_04": {
    "frame": {
-    "x": 54,
+    "x": 112,
     "y": 2,
-    "w": 50,
-    "h": 108
+    "w": 99,
+    "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 70,
-    "w": 50,
-    "h": 108
+    "x": 190,
+    "y": 141,
+    "w": 99,
+    "h": 215
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -218,22 +218,22 @@
   },
   "moonlings_hop_back_04_team": {
    "frame": {
-    "x": 115,
-    "y": 97,
-    "w": 38,
-    "h": 53
+    "x": 744,
+    "y": 2,
+    "w": 75,
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 100,
-    "y": 113,
-    "w": 38,
-    "h": 53
+    "x": 200,
+    "y": 227,
+    "w": 75,
+    "h": 104
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -242,22 +242,22 @@
   },
   "moonlings_hop_back_05": {
    "frame": {
-    "x": 167,
+    "x": 322,
     "y": 2,
-    "w": 59,
-    "h": 89
+    "w": 117,
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
-    "y": 91,
-    "w": 59,
-    "h": 89
+    "x": 195,
+    "y": 182,
+    "w": 117,
+    "h": 178
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -266,22 +266,22 @@
   },
   "moonlings_hop_back_05_team": {
    "frame": {
-    "x": 152,
-    "y": 156,
-    "w": 43,
-    "h": 48
+    "x": 655,
+    "y": 105,
+    "w": 85,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 101,
-    "y": 127,
-    "w": 43,
-    "h": 48
+    "x": 202,
+    "y": 254,
+    "w": 85,
+    "h": 95
    },
    "sourceSize": {
-    "w": 239,
-    "h": 201
+    "w": 478,
+    "h": 402
    },
    "anchor": {
     "x": 0.49791,
@@ -310,22 +310,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "moonlings.sig.x.png",
+  "image": "moonlings.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 256,
+   "w": 896,
    "h": 224
   },
-  "scale": "1.5",
+  "scale": "3",
   "ageborn": {
    "visualId": "unit.moonlings",
    "name": "Moonling",
    "heightLu": 64,
    "widthLu": 34.6,
-   "pxPerLu": 1.23,
+   "pxPerLu": 2.46,
    "feetPx": [
-    119.0,
-    172.0
+    238,
+    344
    ],
    "anchorsLu": {
     "head": [
@@ -345,8 +345,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "biped",
    "extrasOf": "moonlings",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "hop_back": {
      "frames": 6,

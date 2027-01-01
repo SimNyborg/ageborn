@@ -6,7 +6,7 @@
  *
  *   scenarios   G2's drop-3 scenarios (a row whose kind fires 0 times fails, lesson 19)
  *   breakers    G6's Dive and EMP breaker rows on the forced row on Hold (`--matches` seeds a row, default 20)
- *   g4          G4 on Modern and the merged Future, with the watch list; G1's reported air-hitting Commons
+ *   g4          (--matrix <file>, default generated/counters.sig3.json, from `tools/counters.ts --signatures 3`) G4 on Modern and the merged Future, with the watch list; G1's reported air-hitting Commons
  *   proxies     G5's drop-3 proxies against tier VII (`--matches` a proxy and format, default 4; smoke reads only)
  *   skill       the SK rows at smoke size (`--matches` seeds a row and format, default 2; each seed both ways)
  *   shards      the release-size batch list and the five-shard table
@@ -14,6 +14,8 @@
  * `--fixture` plays the drop-3-shaped test fixture (`tools/test/drop3Fixture.ts`); `--signatures 3` plays CONTENT-3's
  * drop 3 once it is in `SIGNATURE_DROPS` (the reference is drop 2, plus the merge once item 15's overlay exists).
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { parseCounterFile } from '../../src/content/counters/matrix';
 import { contentFor, SIGNATURE_DROP_IDS } from '../../src/content/drops';
 import type { CompiledContent, FormatId } from '../../src/contracts';
 import { loadBots } from '../lib/modules';
@@ -58,7 +60,9 @@ async function main(): Promise<void> {
       out.push(table(['breaker', 'card', 'wall', 'format', 'value', 'with breaker', 'margin', 'margin with', 'locks', 'fired', 'status', 'note'], drop3Breakers(content, Number(arg('--matches') ?? 20)).map((r) => [r.breaker, r.card, r.wall, r.format, r.value, r.valueWith, r.margin, r.marginWith, r.breaker === 'emp' ? '' : r.locks, r.fired, r.status, r.note])));
       break;
     case 'g4': {
-      const rows = drop3G4(content, reference);
+      const file = arg('--matrix') ?? 'src/content/generated/counters.sig3.json';
+      if (!existsSync(file)) throw new Error(`g4 needs drop 3's own matrix: run npx tsx tools/counters.ts --signatures 3 (looked for ${file})`);
+      const rows = drop3G4(content, reference, parseCounterFile(JSON.parse(readFileSync(file, 'utf8'))));
       out.push(`${rows.length} fighting pairs; ${g4Fails3(rows).length} at or above 0.92 (not report-only).`, '');
       out.push(table(['group', 'pair', 'r', 'watched', 'report only'], rows.filter((r) => r.r >= 0.9 || r.watched).map((r) => [r.group, `${r.a} / ${r.b}`, r.r.toFixed(3), r.watched ? 'yes' : '', r.reportOnly ? 'yes' : ''])));
       out.push('', `G1 reported (unchanged air-hitting Commons): ${airHittingCommons(content, reference).join(', ') || 'none'}`);

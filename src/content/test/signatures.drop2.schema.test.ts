@@ -76,9 +76,9 @@ describe('the drop-2 schema (A18.17.17)', () => {
     expect(broken((c) => setAbilities(c, 'sapper', [dig]))).toContainEqual(expect.stringMatching(/a tunneler is a ground siege troop/));
     expect(broken((c) => setAbilities(c, 'sapper', [{ kind: 'siegeOnly' }, { ...dig, powerBp: 0 }]))).toContainEqual(expect.stringMatching(/powers hit it for a share/));
     const stomp: AbilityDef = { kind: 'overrun', maxSize: 'medium', trampleBp: 5000, everyMs: 2000 };
-    expect(broken((c) => { setAbilities(c, 'steam_driller', [{ ...stomp, maxSize: 'large' }]); })).toContainEqual(expect.stringMatching(/no larger than itself/));
-    // its own size passes (drop 3's Board Bandit, small over small, A18.17.18)
-    expect(broken((c) => { setAbilities(c, 'steam_driller', [stomp]); }).filter((m) => /than itself/.test(m))).toEqual([]);
+    expect(broken((c) => { setAbilities(c, 'steam_driller', [stomp]); })).toContainEqual(expect.stringMatching(/smaller than itself/));
+    // one exception: small over small (drop 3's Board Bandit, A18.17.18)
+    expect(broken((c) => { setAbilities(c, 'corsair', [{ ...stomp, maxSize: 'small' }]); }).filter((m) => /than itself/.test(m))).toEqual([]);
     expect(broken((c) => { setAbilities(c, 'mammoth_matriarch', [{ ...stomp, trampleBp: 0 }]); })).toContainEqual(expect.stringMatching(/a trample deals damage/));
     const feed: AbilityDef = { kind: 'rampage', perKillBp: 1000, maxStacks: 2, targetsPerStack: 1 };
     expect(broken((c) => { setAbilities(c, 'grand_marshal', [feed]); attack0(c, 'grand_marshal').cleave = undefined; })).toContainEqual(expect.stringMatching(/needs a cleave/));

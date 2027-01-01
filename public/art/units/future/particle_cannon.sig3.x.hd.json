@@ -1,6 +1,6 @@
 {
  "frames": {
-  "particle_cannon_particle_cannon.sig.x_empty": {
+  "particle_cannon_particle_cannon.sig3.x.hd_empty": {
    "frame": {
     "x": 2,
     "y": 2,
@@ -16,8 +16,8 @@
     "h": 1
    },
    "sourceSize": {
-    "w": 359,
-    "h": 278
+    "w": 718,
+    "h": 556
    },
    "anchor": {
     "x": 0.52089,
@@ -38,22 +38,22 @@
  "meta": {
   "app": "ageborn art/blender pipeline",
   "version": "2",
-  "image": "particle_cannon.sig.x.png",
+  "image": "particle_cannon.sig3.x.hd.png",
   "format": "RGBA8888",
   "size": {
    "w": 128,
    "h": 8
   },
-  "scale": "1.5",
+  "scale": "3",
   "ageborn": {
    "visualId": "unit.particle_cannon",
    "name": "Particle Cannon",
    "heightLu": 92,
    "widthLu": 84.1,
-   "pxPerLu": 1.23,
+   "pxPerLu": 2.46,
    "feetPx": [
-    187.0,
-    245.0
+    374,
+    490
    ],
    "anchorsLu": {
     "head": [
@@ -69,8 +69,8 @@
    "note": "anchorsLu are screen-plane lu from the feet (x right, y up)",
    "gait": "tracked",
    "extrasOf": "particle_cannon",
-   "poseSheet": "sig",
-   "drop": null,
+   "poseSheet": "sig3",
+   "drop": 3,
    "clips": {
     "aim": {
      "frames": 2,

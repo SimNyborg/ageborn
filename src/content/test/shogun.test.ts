@@ -70,10 +70,10 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
     // drop 3 re-pinned with its Future half (C3b; before: b3a996a0 unmerged, 3801d534 merged, dcb51c1a with the age);
     // drop 3 implies the merge, so the two builds are one
-    expect(contentFor({ signatures: 3 }).hash).toBe('3780a221');
+    expect(contentFor({ signatures: 3 }).hash).toBe('95c1688e');
     expect(contentFor({ signatures: 3, merge15: true })).toBe(contentFor({ signatures: 3 }));
     expect(s2.hash).toBe('7c714c7a');
-    expect(s3.hash).toBe('589a04e7');
+    expect(s3.hash).toBe('45432cb8');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 

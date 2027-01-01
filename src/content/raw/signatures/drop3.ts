@@ -33,6 +33,7 @@ import type { CardId } from '@/contracts/ids';
 import { cloneData } from '../../util';
 import { mergedFutureRows } from '../merge15';
 import { modern } from '../modern';
+import { BURN } from './drop2';
 import type { SignatureOverlay, UnitPatch } from './index';
 
 /** A card's signature (A18.17.1): its family, its "Strong:" and "Weak:" keys and its named counters. */
@@ -271,10 +272,10 @@ export function futurePatches(rows: Readonly<Record<CardId, UnitDef>>): Record<C
       signature: sig('crab_mech', 'hardened', ['needle_gunner', 'antimatter_rifler']),
     },
     arc_lobber: { signature: sig('arc_lobber', 'longRange', ['jetpack_trooper', 'warp_stalker']) },
-    // Burn, drop 2's kind at the design's start (drop 2's own burns were tuned to 4% a second; T3 reads this one). No
+    // Burn at drop 2's tuned number, not the design's 15%: one keyword, one rule (the C3b review's question 8). No
     // formation role: the Can Opener is the Anti-heavy that stands in a Phalanx
     plasma_lancer: {
-      attackPatches: { 0: { onHit: [{ kind: 'burn', magnitudeBp: 1500, durationMs: 3000 }] } }, descKey: text('plasma_lancer'),
+      attackPatches: { 0: { onHit: [{ ...BURN }] } }, descKey: text('plasma_lancer'),
       signature: sig('plasma_lancer', 'burn', ['android_pair', 'photon_knight']),
     },
     overclock_engineer: { signature: sig('overclock_engineer', 'aura', ['warp_stalker', 'star_mortar']) },
@@ -315,9 +316,10 @@ export function futurePatches(rows: Readonly<Record<CardId, UnitDef>>): Record<C
     starwarden: { descKey: text('starwarden'), signature: sig('starwarden', 'warCry', ['needle_gunner', 'warp_stalker']) },
     warp_stalker: { signature: sig('warp_stalker', 'leap', ['asteroid_golem', 'star_legionnaire']) },
     mothership: { descKey: text('mothership'), signature: sig('mothership', 'callIn', ['rail_gunner', 'needle_gunner']) },
-    // Overrun, small; slower than the Hover Biker and no raider (its base bonus goes)
+    // Overrun, small; slower than the Hover Biker and no raider: half damage to bases, where the design only dropped its
+    // bonus (its rush won 80-87% against tier VII, 14% at half; the C3b review's question 6)
     void_skimmer: {
-      speed: 90, attackPatches: { 0: { vsBaseDamage: undefined } },
+      speed: 90, attackPatches: { 0: { vsBaseDamage: ratio(swing('void_skimmer').damage, 1, 2) } },
       abilities: swap('void_skimmer', null, { kind: 'overrun', maxSize: 'small', trampleBp: 5000, everyMs: 2000 }), descKey: text('void_skimmer'),
       signature: sig('void_skimmer', 'overrun', ['hover_bike', 'graviton_halberdier']),
     },
@@ -343,10 +345,10 @@ export function futurePatches(rows: Readonly<Record<CardId, UnitDef>>): Record<C
     },
 
     // --- The Moon ---
-    // Death Blast in place of its Guard resist
+    // Death Blast in place of its Guard resist. Its named counters are measured ones: the design's shooters lose to it
     crystal_guard: {
       abilities: swap('crystal_guard', 'resist', { kind: 'onDeathExplode', damage: 120, radius: 60 }), descKey: text('crystal_guard'),
-      signature: sig('crystal_guard', 'deathBlast', ['pulse_trooper', 'needle_gunner']),
+      signature: sig('crystal_guard', 'deathBlast', ['asteroid_golem', 'crab_mech']),
     },
     moonlings: {
       abilities: swap('moonlings', null, { kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }), descKey: text('moonlings'),

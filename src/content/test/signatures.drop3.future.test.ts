@@ -124,7 +124,9 @@ describe('the numbers and kinds on the merged rows (A18.17.18)', () => {
     expect(a0('needle_gunner').shatter).toBe(true);
     expect(a0('crab_mech').cleave).toBeUndefined();
     expect(ability('crab_mech', 'hardened').perHit).toBe(16);
-    expect(a0('plasma_lancer').onHit).toEqual([{ kind: 'burn', magnitudeBp: 1500, durationMs: 3000 }]);
+    expect(a0('plasma_lancer').onHit).toEqual([{ kind: 'burn', magnitudeBp: 400, durationMs: 3000 }]);
+    // one keyword, one number: the Lance Corporal burns as drop 2's Lindworm does
+    expect(a0('plasma_lancer').onHit).toEqual(unit('lindworm').attacks[0]?.onHit?.filter((x) => x.kind === 'burn'));
     expect(a0('particle_cannon')).toMatchObject({ windupPct: 70, aim: true, pierce: { count: 3, length: 200 } });
     expect(ability('drone_carrier', 'riders')).toMatchObject({ count: 2, onDeathSpawn: 'attack_drone', attack: { damage: 6, intervalMs: 300, range: 150, hitsGround: true, hitsAir: true } });
     expect(a0('star_legionnaire')).toMatchObject({ damage: 60, shove: { every: 3, knockback: 0 } });
@@ -133,7 +135,7 @@ describe('the numbers and kinds on the merged rows (A18.17.18)', () => {
     expect(unit('graviton_halberdier').abilities.some((a) => a.kind === 'brace')).toBe(true);
     expect(ability('crystal_guard', 'onDeathExplode')).toMatchObject({ damage: 120, radius: 60 });
     expect(unit('void_skimmer').speed).toBe(90);
-    expect(a0('void_skimmer').vsBaseDamage).toBeUndefined();
+    expect(a0('void_skimmer').vsBaseDamage).toBe(35);
     expect(ability('void_skimmer', 'overrun')).toMatchObject({ maxSize: 'small', trampleBp: 5000, everyMs: 2000 });
     expect(ability('moonlings', 'backstep')).toMatchObject({ triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 });
     expect(a0('star_mortar')).toMatchObject({ damage: 47, volley: 3, volleyStepLu: 40, splashRadius: 25, vsBaseDamage: 24, range: 440, minRange: 90 });
@@ -157,17 +159,17 @@ describe('the numbers and kinds on the merged rows (A18.17.18)', () => {
 });
 
 describe('every patch is a delta over the merged row (the patch-only test, sig3-item15-interface.md 4)', () => {
-  /** The same rows after a merge retune nobody planned: every number the merge tunes moves by a different factor. */
+  /** The same rows after a merge retune nobody planned: every numeric leaf moves, so a copied absolute of any field shows. */
   const perturb = (rows: Readonly<Record<string, UnitDef>>): Record<string, UnitDef> => {
     let n = 0;
-    const bump = (v: number): number => Math.round((v * (13 + (n++ % 5) * 2)) / 11);
-    const walk = (v: unknown, key: string): unknown => {
-      if (typeof v === 'number') return /^(hp|damage|vsBaseDamage|hpPerSec|radius|triggerRadius|stunMs|everyMs|pulseMs|intervalMs|range|speed|cost|regenPerSec|amount|shield|bp|magnitudeBp|splashRadius)$/.test(key) ? bump(v) : v;
-      if (Array.isArray(v)) return v.map((x) => walk(x, key));
-      if (v !== null && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    const bump = (v: number): number => (v === 0 ? 0 : Math.round((v * (13 + (n++ % 5) * 2)) / 11) + 1);
+    const walk = (v: unknown): unknown => {
+      if (typeof v === 'number') return bump(v);
+      if (Array.isArray(v)) return v.map(walk);
+      if (v !== null && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
       return v;
     };
-    return Object.fromEntries(Object.entries(rows).map(([id, u]) => [id, walk(cloneData(u), '') as UnitDef]));
+    return Object.fromEntries(Object.entries(rows).map(([id, u]) => [id, walk(cloneData(u)) as UnitDef]));
   };
   const rows = perturb(mergedFutureRows);
   const patches = futurePatches(rows);
@@ -192,6 +194,7 @@ describe('every patch is a delta over the merged row (the patch-only test, sig3-
   const RATIOS: Record<string, Record<string, (u: UnitDef) => number>> = {
     walker_mech: { 'attacks.0.damage': (u) => round(((u.attacks[0]?.damage ?? 0) * 2000) / (u.attacks[0]?.intervalMs ?? 1)) },
     barrier_trooper: { hp: (u) => round((u.hp * 6) / 5), 'attacks.0.damage': (u) => round(((u.attacks[0]?.damage ?? 0) * 36) / 47) },
+    void_skimmer: { 'attacks.0.vsBaseDamage': (u) => round((u.attacks[0]?.damage ?? 0) / 2) },
     hover_bike: { 'attacks.0.vsBaseDamage': (u) => 2 * (u.attacks[0]?.damage ?? 0) },
     star_legionnaire: { 'attacks.0.damage': (u) => round(((u.attacks[0]?.damage ?? 0) * 9) / 10) },
     star_mortar: { 'attacks.0.damage': (u) => round((u.attacks[0]?.damage ?? 0) / 3), 'attacks.0.vsBaseDamage': (u) => round((u.attacks[0]?.vsBaseDamage ?? 0) / 3) },
@@ -323,7 +326,7 @@ describe('the Future\'s strings (A18.17.9, A18.17.18)', () => {
   });
 
   it('says what blocks the Board Bandit by class, never by size', () => {
-    expect(d('void_skimmer')).toContain('Anti-heavies, Heavies, the Hover Biker, most Epics and forts stop it');
+    expect(d('void_skimmer')).toContain('Anti-heavies, Heavies, the Hover Biker, other Board Bandits, most Epics and forts stop it. Half damage to bases.');
     expect(`${d('void_skimmer')} ${weak('void_skimmer')}`).not.toMatch(/medium/i);
     const stops = (u: UnitDef): boolean => u.size !== 'small' || u.abilities.some((a) => a.kind === 'brace');
     const ground = IDS.map(unit).filter((u) => u.tags.includes('ground'));

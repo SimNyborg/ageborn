@@ -4876,11 +4876,18 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
   unmerged tables (`mergedRows`), so neither a tool nor a preview can build the Future's patches on the wrong rows.
 - **C3b: the Future's patches are a function of the merged rows** (`futurePatches`), so the patch-only test rebuilds them over
   perturbed rows. The deck drones' gun is a ratio of the Attack Drone's (three quarters), not the design's typed 6.
-- **C3b: an overrunner may pass troops of its own size.** Drop 2's schema rule said "smaller than itself"; the Board Bandit
-  is small and skates over small troops (A18.17.18). The sim needed no change.
+- **C3b: a small overrunner may pass small troops.** Drop 2's schema rule said "smaller than itself"; the Board Bandit is small
+  and skates over small troops (A18.17.18). Every larger size keeps drop 2's rule.
+- **C3b: overrunners block each other** (the review's question 9). Two Board Bandits rode through each other and traded bases;
+  now they meet. No drop 1 or drop 2 overrunner could pass another, so nothing earlier moves.
+- **C3b: the Board Bandit does half damage to bases** (35, a ratio of its hit), where A18.17.18 only drops its bonus. Its rush won
+  80-87% against tier VII, and 14% at half (360 matches, the review).
+- **C3b: Burn is one number, 4% a second,** on the Lance Corporal too, not A18.17.18's 15%: a keyword is one rule to the player.
+- **C3b: the Rock Candy's named counters are the Moon Rock and the Crab Mech,** not A18.17.18's Long Shot and Needle Gunner, who win
+  13% and 8% against it at equal gold. The two win 61-63% and 60-61% (scenario and duel).
 - **C3b: Rook gives up the Lance Corporal, Kettle the Walker Mech.** Rook keeps an Anti-heavy that hits air and one with
   reach; Kettle's plan is raiders and chargers, and the Walker Mech became a slow Phalanx spear.
-- **C3b: no number was tuned.** The Board Bandit's rush fails its smoke read (report, question 6); tuning waits for X3.
+- **C3b: no other number was tuned.** G4, G2 and the Night Light's row wait for T3 (report, "Smoke reads").
 
 ## MEM follow-up: what CI's WebKit number is made of, and three screens the game kept alive (WP5 render, WP7 UI, WP6 audio, WP12 tests; 2026-12-25)
 

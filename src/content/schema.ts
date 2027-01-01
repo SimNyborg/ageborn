@@ -2455,7 +2455,7 @@ function checkSignatures(issues: Issues, c: Content): void {
       }
       if (ab.kind === 'overrun') {
         const sizes = ['small', 'medium', 'large', 'huge'];
-        issues.check(sizes.indexOf(ab.maxSize) <= sizes.indexOf(u.size), p, 'an overrunner walks through troops no larger than itself (A18.17.17; the Board Bandit, A18.17.18)');
+        issues.check(sizes.indexOf(ab.maxSize) < sizes.indexOf(u.size) || (ab.maxSize === 'small' && u.size === 'small'), p, 'an overrunner walks through troops smaller than itself only (A18.17.17), small over small aside (the Board Bandit, A18.17.18)');
         issues.check(ab.trampleBp > 0 && ab.everyMs >= TICK_MS, p, 'a trample deals damage, at most once a tick per troop (A18.17.17)');
       }
       if (ab.kind === 'rampage') {
