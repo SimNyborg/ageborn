@@ -1281,6 +1281,21 @@
    "hook_type": "dilemma",
    "experiment": "batch2-variety",
    "arm": "devlog"
+  },
+  {
+   "id": "17980680807194144",
+   "permalink": "https://www.instagram.com/reel/DhptQS8A5BH/",
+   "timestamp": "2027-01-01T11:35:33+0000",
+   "name": "dv48-eleven-riveters",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2",
+   "trial": false,
+   "length_s": 21.7,
+   "format": "devlog",
+   "hook_type": "how-many",
+   "experiment": "batch2-variety",
+   "arm": "devlog"
   }
  ]
 }

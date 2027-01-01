@@ -20,13 +20,6 @@
     "experiment": "batch2-variety",
     "arm": "devlog"
   },
-  "dv48-eleven-riveters": {
-    "length_s": 21.7,
-    "format": "devlog",
-    "hook_type": "how-many",
-    "experiment": "batch2-variety",
-    "arm": "devlog"
-  },
   "dv49-gun-or-commandos": {
     "length_s": 19.4,
     "format": "devlog",
