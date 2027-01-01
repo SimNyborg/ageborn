@@ -8209,6 +8209,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Leaving a training battle (finding 3).** The confirmation reads "Leave battle?" and its leave button looks like Retreat's (red), never the gold primary.
 - **One name for the foe's card list (finding 4).** The HUD's drop-down is titled "Enemy cards seen", as the block's label and Pause already say; "Cards the AI has played" and "Cards they have played" are retired.
 - Not taken: finding 5 (the research toast over the lane, as in R6) goes to the battle-frame package. Finding 2 (the stance from battle 2) is with the owner.
+
 ## BOARD-L0, 2027-01-01: the leaderboard's L0 checks without the account (item 41)
 
 - Criterion 1 is a Playwright spec (`tests/e2e/boardParity.spec.ts`) that reuses the server's own L0 page bundle and run set, so CI's WebKit and Firefox projects answer it; Chromium here: 50/50 in every direction.
