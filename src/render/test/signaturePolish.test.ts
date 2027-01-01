@@ -53,6 +53,7 @@ describe('Focus reset (drop2fix-focus-reset)', () => {
     expect(r).toHaveLength(1);
     expect(r[0]?.at).toEqual({ k: 'unit', id: 2, part: 'hit' });
     expect(r[0]?.opts?.['step']).toBe(0);
+    expect(r[0]?.opts?.['last']).toBe(3);
     expect(r[0]?.follow).toBe(true);
     expect(out.some((a) => a.a === 'sound' && a.id === 'focus_drill')).toBe(false);
     // the run is gone: the next swing (step 1) shows no second reset
@@ -168,35 +169,60 @@ describe('Focus effects in the art (N8, N9, the reset ring)', () => {
     expect(sat(tintOf(4).bit)).toBeGreaterThan(sat(two.bit));
   });
 
-  it('the reset ring flashes for 200 ms in steel grey and cools the heat on the bite at once', () => {
+  it('the reset: the last pip greys and drops at its own anchor, then a steel ring 1.5 bits wide; the heat cools at once', () => {
     const layer = new Container();
     const heat = play(layer, { step: 4, dir: 1, durationMs: 400 }, 100);
     for (let t = 0; t < 600; t += 20) heat.update(20);
     expect(shown(heat.root).length).toBeGreaterThan(0);
-    const ring = play(layer, { step: 0, reset: 1, dir: 1 }, 102);
-    ring.update(16);
-    const lit = shown(ring.root);
-    expect(lit.length).toBe(2);
-    for (const s of lit) {
-      const c = Number(s.tint);
-      expect(Math.abs(((c >> 16) & 255) - (c & 255))).toBeLessThan(16);
-    }
-    for (let t = 0; t < 200; t += 20) {
-      ring.update(20);
+    const reset = play(layer, { step: 0, reset: 1, last: 4, dir: 1 }, 102);
+    reset.update(16);
+    // beat 1 alone: the pip and its digit, up where the heat's pip stood (40 lu above the bite)
+    const first = shown(reset.root);
+    expect(first).toHaveLength(2);
+    for (const s of first) expect(s.position.y).toBeLessThan(-30);
+    for (let t = 0; t < 80; t += 20) {
+      reset.update(20);
       heat.update(20);
     }
-    expect(ring.done).toBe(true);
+    // the pip has lost its heat to steel and dropped; beat 2, the ring pair, has opened
+    const now = shown(reset.root);
+    expect(now).toHaveLength(4);
+    const pip = now.find((s) => s.position.y < -20)!;
+    const c = Number(pip.tint);
+    expect(Math.abs(((c >> 16) & 255) - (c & 255))).toBeLessThan(16);
+    expect(pip.position.y).toBeGreaterThan(-40);
+    const rings = now.filter((s) => s.position.y === 0);
+    // about 1.5 bits across: the bit at step 4 is about 22 x 1.65 lu, the ring part 20 lu
+    expect(Math.max(...rings.map((r) => r.scale.x)) * 20).toBeGreaterThan(1.2 * 22 * 1.65);
+    // the effect's root sits on top of its layer (above the contact dust)
+    expect(layer.children[layer.children.length - 1]).toBe(reset.root);
+    for (let t = 0; t < 260; t += 20) {
+      reset.update(20);
+      heat.update(20);
+    }
+    expect(reset.done).toBe(true);
     expect(shown(heat.root)).toHaveLength(0);
-    for (const e of [heat, ring]) e.destroy();
+    for (const e of [heat, reset]) e.destroy();
   });
 
-  it('Reduce motion: the ring holds its size and only fades', () => {
-    const e = play(new Container(), { step: 0, reset: 1, dir: 1, reduce: 1 }, 100);
-    e.update(10);
-    const s0 = shown(e.root).map((s) => s.scale.x);
-    e.update(120);
-    const s1 = shown(e.root).map((s) => s.scale.x);
-    expect(s1).toEqual(s0);
+  it('a reset after a run of one shows no pip, only the ring', () => {
+    const e = play(new Container(), { step: 0, reset: 1, dir: 1 }, 100);
+    e.update(100);
+    expect(shown(e.root)).toHaveLength(2);
+    e.destroy();
+  });
+
+  it('Reduce motion: the pip fades without the drop, the ring holds its size and only fades', () => {
+    const e = play(new Container(), { step: 0, reset: 1, last: 3, dir: 1, reduce: 1 }, 100);
+    e.update(70);
+    const s0 = shown(e.root).map((s) => [s.scale.x, s.position.y, s.rotation]);
+    e.update(60);
+    const s1 = shown(e.root).map((s) => [s.scale.x, s.position.y, s.rotation]);
+    // the pip shrinks a little as it fades; nothing drops, tips or grows
+    expect(s1.map((v) => v[1])).toEqual(s0.map((v) => v[1]));
+    expect(s1.map((v) => v[2])).toEqual(s0.map((v) => v[2]));
+    const rings = (v: number[][]) => v.filter((x) => x[1] === 0).map((x) => x[0]);
+    expect(rings(s1)).toEqual(rings(s0));
     e.destroy();
   });
 });

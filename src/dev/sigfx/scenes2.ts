@@ -81,9 +81,14 @@ export const SCENES_2: Record<string, Scene> = {
       ...[1, 2, 3, 4, 5, 6].map((step, k) => strike(4 + k * 14, { from: 1, card: 'steam_driller', to: 2, toX: 630, windup: 8, dmg: 400 + step * 150, type: 'pierce', focus: step })).flat(),
       died(4 + 5 * 14 + 8, { id: 2, side: 1, card: 'woolly_rhino', by: 1, byCard: 'steam_driller', x: 630 }),
       ...strike(100, { from: 1, card: 'steam_driller', to: 3, toX: 700, windup: 8, dmg: 400, type: 'pierce', focus: 1 }),
+      // signature-polish review round 1, item 4: a run of three on the Bonker that a stun breaks while both live, so
+      // the reset (the last pip greys and drops, then the ring) is judged on screen; the drill starts over after it
+      ...[2, 3].map((step, k) => strike(114 + k * 14, { from: 1, card: 'steam_driller', to: 3, toX: 700, windup: 8, dmg: 400 + step * 150, type: 'pierce', focus: step })).flat(),
+      ev(144, { e: 'statusApplied', id: 1, kind: 'stun', ms: 1200, frozen: false }),
+      ...strike(170, { from: 1, card: 'steam_driller', to: 3, toX: 700, windup: 8, dmg: 400, type: 'pierce', focus: 1 }),
     ],
     moves: { 1: [[88, 100, 6]] },
-    beats: { step1: 9, step2: 23, step3: 37, step4: 51, step5: 65, step6: 79, reset: 105 },
+    beats: { step1: 9, step2: 23, step3: 37, step4: 51, step5: 65, step6: 79, reset: 105, run3: 137, stunBreak: 145, after: 152 },
   },
   backstep: {
     title: 'Backstep: the skirmishers hop back from the melee foe and shoot again',

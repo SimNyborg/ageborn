@@ -1509,7 +1509,7 @@ export class EventMapper {
     if (ev.focus !== undefined) {
       const run = this.focusRuns.get(ev.id);
       // a new run (step 1, or another target) after a run of two or more: the old one broke without a last bite
-      if (run && run.step >= 2 && (ev.focus < 2 || ev.targetId !== run.targetId)) this.sigFocusReset(ev.id, run.targetId, unit, out);
+      if (run && run.step >= 2 && (ev.focus < 2 || ev.targetId !== run.targetId)) this.sigFocusReset(ev.id, run.targetId, run.step, unit, out);
       if (ev.targetId > 0) this.focusRuns.set(ev.id, { targetId: ev.targetId, step: ev.focus });
       else this.focusRuns.delete(ev.id);
     }
@@ -1726,7 +1726,7 @@ export class EventMapper {
     // Focus: a stun, a stagger or a knockback ends the attacker's run (sim `cancelWindups`, `breakFocus`)
     const run = this.focusRuns.get(id);
     if (run) {
-      if (run.step >= 2) this.sigFocusReset(id, run.targetId, unit, out);
+      if (run.step >= 2) this.sigFocusReset(id, run.targetId, run.step, unit, out);
       this.focusRuns.delete(id);
     }
     if (!this.sig.endAim(id, true)) return;
@@ -1736,17 +1736,18 @@ export class EventMapper {
 
   /**
    * Drop 2, Focus: a run of two or more hits broke without a last bite (a stun, a stagger, a knockback, a new target or
-   * a pause past the reset). While both troops live, the old target shows the reset: a short cool-grey ring flash
-   * (`fx.focus_heat` with `step: 0` and `reset: 1`; its residual heat cools out at once). No sound: the whine simply
-   * stops. Request drop2fix-focus-reset (art review S2-2 b).
+   * a pause past the reset). While both troops live, the old target shows the reset: the last pip greys, tips and drops
+   * above the head, then a cool-grey ring opens on the bite (`fx.focus_heat` with `step: 0`, `reset: 1` and `last`, the
+   * run's last step; its residual heat cools out at once). No sound: the whine simply stops. Request
+   * drop2fix-focus-reset (art review S2-2 b; signature-polish review round 1, finding 1).
    */
-  private sigFocusReset(id: number, targetId: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+  private sigFocusReset(id: number, targetId: number, last: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
     const u = unit(id);
     if (!u || targetId <= 0 || !unit(targetId) || this.diedBatch.has(targetId) || this.diedBatch.has(id)) return;
     const r = feelRule(this.feel, 'sig.focus');
     const p = r.particles?.[0];
     if (!p) return;
-    out.push({ a: 'fx', effectId: p.effectId, at: { k: 'unit', id: targetId, part: 'hit' }, count: 1, priority: p.priority, opts: { step: 0, reset: 1, dir: dirOf(u.side) }, follow: true, contact: { from: id } });
+    out.push({ a: 'fx', effectId: p.effectId, at: { k: 'unit', id: targetId, part: 'hit' }, count: 1, priority: p.priority, opts: { step: 0, reset: 1, last: Math.min(FOCUS_MAX_STEP, last), dir: dirOf(u.side) }, follow: true, contact: { from: id } });
   }
 
   /** A War Cry (A18.17.3): the ring by its boons, the shout, and the crier's horn, tune or fanfare by its age. */
