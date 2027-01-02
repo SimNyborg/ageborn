@@ -41,15 +41,23 @@ describe('trickle detector (A16.6)', () => {
     expect(d.fired).toBe(false);
   });
 
-  it('does not count troops sent while the army stands on Hold: they gather at the flag (SMALL-FIXES-4 item 6)', () => {
+  it('a troop that joins an army on Hold ends the pattern: gathering is the wave the tip asks for (SMALL-FIXES-4 item 6)', () => {
     const ticks = [0, 50, 100, 150, 200, 250];
-    expect(run(ticks, outnumbered, { sides: () => stance('hold') }).fired).toBe(false);
-    // two of the six on Hold: four counted spawns are not six
-    expect(run(ticks, outnumbered, { sides: (t) => stance(t === 50 || t === 150 ? 'hold' : 'charge') }).fired).toBe(false);
-    // Fall back is not the gathering the tip asks for (the brief: Hold only): those still count
-    expect(run(ticks, outnumbered, { sides: () => stance('fallback') }).fired).toBe(true);
-    // after the gathering, six sent one by one on Charge still fire it
-    expect(run([...ticks, 300, 350, 400, 450, 500, 550], outnumbered, { sides: (t) => stance(t < 300 ? 'hold' : 'charge') }).firstTick).toBe(550);
+    const gathered = army(['bonker', 'bonker', 'bonker', 'bonker'], ['mammoth_matriarch', 'mammoth_matriarch']);
+    expect(run(ticks, gathered).fired).toBe(true); // the same lane on Charge: sent one by one
+    expect(run(ticks, gathered, { sides: () => stance('hold') }).fired).toBe(false);
+    // Fall back is not the gathering the tip asks for (the brief: Hold only)
+    expect(run(ticks, gathered, { sides: () => stance('fallback') }).fired).toBe(true);
+    // after the gathering, six sent one by one on Charge still fire it, and not five
+    expect(run([...ticks, 300, 350, 400, 450, 500, 550], gathered, { sides: (t) => stance(t < 300 ? 'hold' : 'charge') }).firstTick).toBe(550);
+    // one that joins the gathering in between starts the count again
+    expect(run(ticks, gathered, { sides: (t) => stance(t === 50 ? 'hold' : 'charge') }).fired).toBe(false);
+  });
+
+  it('Hold alone is no gathering: troops that fall at the flag one at a time still fire it (R12 review)', () => {
+    expect(run([0, 50, 100, 150, 200, 250], outnumbered, { sides: () => stance('hold') }).firstTick).toBe(250);
+    const pair = army(['bonker', 'bonker'], ['mammoth_matriarch']); // one other: not an army yet
+    expect(run([0, 50, 100, 150, 200, 250], pair, { sides: () => stance('hold') }).fired).toBe(true);
   });
 
   it('shows the wave tip only after a loss where it fired', () => {

@@ -7,9 +7,10 @@
  * one tip: "Tip: units sent one by one fall one by one. Bank gold, then send a wave."
  *
  * It is pure over the sim's events and state (no DOM, no clock) and checks only when the player
- * spawns a unit, so it costs nothing on most ticks. Summoned units (abilities, powers) do not count, and neither
- * do units sent while the player's army stands on Hold (SMALL-FIXES-4 item 6): they gather at the flag, which is the
- * wave the tip asks for, so a player who gathered is not told "units sent one by one fall one by one".
+ * spawns a unit, so it costs nothing on most ticks. Summoned units (abilities, powers) do not count. A unit that joins
+ * an army standing on Hold ends the pattern (SMALL-FIXES-4 item 6): that is the wave the tip asks for, so a player who
+ * gathered is not told "units sent one by one fall one by one". Hold alone is no gathering: a player whose units fall
+ * at the flag one at a time still hears it (R12 review: half the losses of a player always on Hold had no tip at all).
  */
 import type { CompiledContent, Side, SimEvent, SimState } from '@/contracts';
 import { defeatCauseKey, type DefeatCause } from './defeatCause';
@@ -22,6 +23,11 @@ export const TRICKLE_MIN_SPAWNS = 6;
 export const TRICKLE_MIN_GAP_TICKS = 2 * 20;
 /** ... while the enemy army value is at least 1.5 × the player's (bp). */
 export const TRICKLE_RATIO_BP = 15000;
+/**
+ * On Hold, a unit that finds at least this many of its own on the lane joins a gathering army; with one or none it stands
+ * there alone. Of a stand-in's losses always on Hold 16 of 29 show the tip (R12: none), on Charge 91 of 91 as before.
+ */
+export const TRICKLE_GATHERED = 2;
 
 /** The loss tip's i18n key (A16.6). */
 export const TRICKLE_TIP_KEY = 'app.tip.trickle';
@@ -44,8 +50,6 @@ export class TrickleDetector {
 
   /** Feeds one tick's events and the state after it. Returns true on the tick the pattern first shows. */
   update(events: readonly SimEvent[], state: Pick<SimState, 'tick' | 'units' | 'sides'>): boolean {
-    // on Hold a spawn joins the gathering army at the flag: not a trickle
-    if (state.sides[this.side].stance === 'hold') return false;
     let spawned = false;
     for (const e of events) {
       if (e.e === 'unitSpawned' && e.side === this.side && !e.summoned) {
@@ -54,6 +58,10 @@ export class TrickleDetector {
       }
     }
     if (!spawned) return false;
+    if (state.sides[this.side].stance === 'hold' && state.units.filter((u) => u.side === this.side).length > TRICKLE_GATHERED) {
+      this.spawns = [];
+      return false;
+    }
     const from = state.tick - TRICKLE_WINDOW_TICKS;
     while (this.spawns.length > 0 && (this.spawns[0] as number) < from) this.spawns.shift();
     if (this.firedValue || this.spawns.length < TRICKLE_MIN_SPAWNS) return false;
