@@ -551,6 +551,26 @@
     line-height: 18px;
   }
 }
+/* The smallest phones (568 x 320; R8 screens review, finding 1): the short line (the sheet has it) and the bottom
+   pennant rail step aside, and the chart takes the card's height. */
+@container ui-root (max-height: 339px) {
+  .story-card__note,
+  .ledger-chart--card .ledger-pennant--foe {
+    display: none;
+  }
+  .ledger-chart--card .ledger-chart__field {
+    flex-basis: 64px;
+    min-height: 28px;
+  }
+  .story-card {
+    gap: 1px;
+    padding: 3px 7px;
+  }
+  .story-card__title {
+    font-size: 13px;
+    line-height: 17px;
+  }
+}
 /* Tall screens: the page fills the recap beside the MVP (narrowed a little), the chart takes the height. */
 @container ui-root (min-height: 600px) {
   .result__recapBody .story-card {

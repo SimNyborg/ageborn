@@ -249,5 +249,21 @@ Gates: typecheck and lint clean; vitest `src/app/test/matchStory.test.ts src/ui/
 passed, 1 skipped; e2e `matchStory` 12 passed and `simple-result` passed (Chromium, production build). No merge of
 main-ipy06f this round (no conflict).
 
+## Round 6 (after R8's screens review): the ledger at 568x320 and the flaky chip check
 
-READY FOR REVIEW 1bd88ae1
+Dansk kort: på den mindste telefon (568x320) viger den korte linje, den nederste vimpel-række og recap-overskriften,
+så grafen får højden; testen af tegnebogs-chippen venter nu, til chippen er landet.
+
+- **568x320 (finding 1).** Under 340 px of height the short line and the bottom pennant rail step aside, the recap's
+  heading too (the ledger's own headline says what it is; rule in `result.css`), and the chart takes the card's height
+  (at least 28 px where a long player name wraps the banner to four lines). The headline is 13 px there and may take
+  two lines on the 568 px phone; the one-line bar stays checked from 667 px up. `matchStory.spec.ts` adds 568x320 in a
+  win, a loss and a comeback (a new case: your base cut to 20% at 1:20, then the win), each with the "nothing
+  overlaps" check, which now also checks that every pennant on show hangs inside the card. Picture:
+  `cloud-match-story-card/r5-568x320-win-loss-comeback.jpg`: who led reads from the ink above or below the lane and
+  the headline. (The forced loss reads "You turned the war at 1:29": the spec ends the match by setting your base to
+  0, so the last army change before the end was yours; a real loss does not do that.)
+- **The chip check (finding 4).** The probe waits until the chip's own animations have ended (`getAnimations()`).
+
+Gates: typecheck and lint clean; e2e `matchStory` 15 passed, `simple-result` passed (Chromium, production build).
+
