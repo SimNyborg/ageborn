@@ -1,6 +1,7 @@
-# BATTLE-FRAME: battle framing on phones and desktop, behind a switch (item 38)
+# BATTLE-FRAME: battle framing on phones and desktop (item 38)
 
-Branch `battle-frame`. Everything is off for players; `?dev=1&frame=2` turns it on (also in the production build).
+Branch `battle-frame`. Since push 3 the phone part is live and the desktop part is off; `?dev=1&frame=2` shows both
+(also in the production build), `?dev=1&frame=1` neither. Sections before "Push 3" describe the state at their push.
 Before/after page for the owner, in Danish: [`battle-frame/README.md`](battle-frame/README.md).
 
 ## What changed with the switch on
@@ -130,4 +131,49 @@ bd0ef67 and 29007e0 carried conflict marks in `docs/decisions.md` for a few minu
 **Checks:** Chromium e2e `hud`, `overlap`, `simple-hud` and `controls` 122 of 122; the whole vitest suite 12,137 passed, 3 skipped;
 typecheck, lint and `npm run build` clean. Not tried on a real phone, in WebKit or in Firefox.
 
-READY FOR REVIEW 2186a94
+## Push 3: the phone part goes live
+
+1. **Two switches.** `FRAME_V2_LIVE` (true: phones, and windows under 1,280 px) and `FRAME_V2_DESKTOP_LIVE` (false), in both
+   `frameSwitch.ts` files; `screenLayout` picks one by device class, so a phone never reads the desktop's and the other way
+   round. Two small desktop CSS rules (the Fort badge, the "drag me" arrow) moved behind the desktop switch too.
+2. **Desktops are unchanged.** Against a build of `main-ipy06f` (86d38206), same seeded battle, paused: 0 of 680 HUD boxes
+   (place, size, font size, colour, opacity, visibility) and no camera value (scale, view, bounds, ground) differ at
+   1280 x 720, 1440 x 900 and 1920 x 1080, apart from the minimap hammer's idle bob in some runs. `?frame=1` also matches
+   the old build at the four phone sizes. The canvas pixels were not compared, only what places them. The Twins' portrait changes there, as asked.
+3. **Tests that pinned the old tray**, each now pinning the new one:
+
+   | Test | Change and reason |
+   |---|---|
+   | `framing.test.ts`, switch test | both switches, their copies and `frame=1`; new: desktops equal the old layout, smaller screens the new |
+   | `framing.test.ts`, "off, the layout…" | turns the framing off itself, because off is no longer the default |
+   | `overlap.spec.ts`, battle HUD | "live" expects `data-frame="2"`; `frame=2` runs at 1280 x 720 only, since on phones it is now the live run. The allowed finding for 29-35 px cards at 667 px is **gone**: nothing is allowed there any more |
+   | `hud.spec.ts`, new framing | runs as players get it below 1,280 px, without the dev switch |
+   | `hud.spec.ts`, names and icons at 667 x 375 | "no names at 667" became "all names or none, by the same 39 px rule": the starter tray's four cards now show theirs. 568 x 320 and 800 x 600 added |
+   | `hud.spec.ts`, three keyboard hint tests | unchanged rules, with 568 x 320, 720 x 600 and 800 x 600 added |
+
+   **The whole Chromium suite** (753 tests) found what my four specs had not: five failures in `hud.spec.ts`, all real and all
+   in my tray, fixed in `hud.css`: the class gem reached 1 px over the next card at 667 x 375; a key cap was 1.9 px from a wait
+   at 740 x 360 (the rule is 2); the Fort's key sat on its army size at 1024 x 600. The added sizes found one more: Council's
+   key on the underdog's tag at 800 x 600. The sixth failure, `overlap.spec.ts` "card-mammoth_matriarch 844x390n" (the
+   "Copies" label and the figure), is not mine: it fails 3 of 12 runs on the `main-ipy06f` build as well.
+4. **The jump under 640 px wide** takes `350 * (1 + 2 * (scale ratio - 1))` ms. At exact 60 fps steps, the largest zoom per frame:
+   568 x 320 6.6% before, 5.2% now (467 ms). Larger phones keep 350 ms. **But by this measure they are the faster ones**: 9% at
+   667 x 375 and 8% at 844 x 390, where the review's frame samples gave 2.6 to 2.9%. I kept them as you asked; if a jump feels
+   quick on the phone, raise `SLOW_JUMP_BELOW_PX` (640) and they stretch too.
+5. **The owner page** has the two sentences and asks about desktops alone, with links to compare.
+6. **Tutorial matches 1 and 2**, played by a script that taps where the hand points (touch, 667 x 375 and 844 x 390): both won
+   at both sizes, no page errors, and every scripted prompt that came up was carried out. The point under the hand was the
+   prompt's own control (card, Evolve, power, stance, minimap, Council; turret mounts are on the canvas), except card 2, which was
+   still dealing in when its prompt first showed. The script also taps cards by itself, so it is a check, not a person. The
+   "Evolve before they do." hint lies over cards 1 to 4 until it goes or is tapped; I did not compare that with the old tray. Starter cards are 50 px wide at 667 x 375 and show their names. `tutorial-hand.spec.ts` passes.
+
+**Looked at again on the merged tree** at 568 x 320, 667 x 375, 844 x 340 and 844 x 390, seven cards, both powers and the Fort:
+nothing overlaps. Seen on the way, in the live game too: the red "base under attack" button lies over the Pause panel's
+title and Retreat at 568 x 320 (`Hud`'s, not my files).
+
+**Checks:** the whole Chromium suite once: 746 passed, 6 failed (above), 1 skipped. After the fixes, on the final build, the specs
+that touch the battle (`hud`, `simple-hud`, `overlap`, `controls`, `camera`, `short-phones`, `tutorial-hand`, `onboarding`,
+`councilPips`, `power`, `live`): 184 of 184. The whole vitest suite: 12,291 passed, 3 skipped. Typecheck, lint and build clean.
+Not tried on a real phone, in WebKit or in Firefox.
+
+READY FOR REVIEW a6b3ef4

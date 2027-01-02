@@ -16,12 +16,12 @@
  *
  * The camera shows a window of the world at that scale (times an optional zoom) and scrolls.
  *
- * The new framing (item 38, off: `frameSwitch.ts`) widens a desktop's world scale to `FRAME2_DESKTOP_VIEW_LU` and gives
- * the layout a second, smaller scale for where a base stands (`baseScale`), so its top shows under the HUD's corners.
+ * The new framing (item 38, `frameSwitch.ts`: phones and tablets live, desktops off) gives the layout a second, smaller
+ * scale for where a base stands (`baseScale`), so its top shows under the HUD's corners, and a desktop `FRAME2_DESKTOP_VIEW_LU`.
  */
 import type { Side } from '@/contracts';
 import { LANE_MLU } from '@/core';
-import { frameV2Enabled } from './frameSwitch';
+import { frameV2DesktopEnabled, frameV2Enabled } from './frameSwitch';
 
 /** The lane from core (A17.15: 2,000 lu); the world width and the gates follow it. */
 export const LANE_LU = LANE_MLU / 1000;
@@ -53,7 +53,7 @@ export const MIN_WORLD_HEIGHT_LU = 330;
 export const TABLET_VIEW_LU = 1100;
 export const DESKTOP_VIEW_LU = 1400;
 
-/** The new framing (item 38) shows a desktop the tablet's width: troops about 27% larger than at 1,400 lu. */
+/** The new framing's desktop part (item 38, off until the owner answers): troops 17% larger than at 1,400 lu. */
 export const FRAME2_DESKTOP_VIEW_LU = 1200;
 
 /** The ground line sits this far down the lane band. */
@@ -129,10 +129,11 @@ export interface ScreenLayout {
  * and the scale shrinks when needed so the tallest unit and its HP pips stay under the top band; unit
  * feet and pips never sit under HUD chrome. At 844 × 340 that zooms out rather than cropping units.
  */
-export function screenLayout(width: number, height: number, insets?: HudInsets | null, frame2: boolean = frameV2Enabled()): ScreenLayout {
+export function screenLayout(width: number, height: number, insets?: HudInsets | null, phones2: boolean = frameV2Enabled(), desktops2: boolean = frameV2DesktopEnabled()): ScreenLayout {
   const w = Math.max(1, width);
   const h = Math.max(1, height);
   const device = deviceClass(w, h);
+  const frame2 = device === 'desktop' ? desktops2 : phones2;
   let topBarH: number;
   let bandH: number;
   let scale: number;

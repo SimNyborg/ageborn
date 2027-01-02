@@ -5,6 +5,7 @@
  * none, though they draw with a marked Common's sheet. Each age is a row of AGES; Stone has its own tests.
  */
 import { Texture } from 'pixi.js';
+import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import type { AgeId } from '@/contracts/ids';
@@ -182,7 +183,8 @@ for (const row of AGES) {
   const lowJson = files[`/public/art/marks/${age}.kit.json`] as { frames: Record<string, unknown> } | undefined;
   const kitPieces = new Set(Object.values(kitJson?.meta.ageborn.pieces ?? {}).map((p) => p.piece));
   // the 20 cards (summons, levies, forts and the dummy are hidden: they wear no marks)
-  const troops = Object.values(content.units).filter((u) => u.age === age && !('hidden' in u && u.hidden));
+  // a card the release gate holds back has no marks yet (the Legion once drop 1 is live; tests/fixtures/pausedWave.ts)
+  const troops = Object.values(content.units).filter((u) => u.age === age && !('hidden' in u && u.hidden) && !PAUSED_WAVE_IDS.has(u.id));
 
   describe(`the shipped ${age} marks`, () => {
     it('is one of the marked ages, in the store and on the card alike', () => {

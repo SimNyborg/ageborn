@@ -317,9 +317,10 @@ place, the call sign, the points and the result in words ("Won 9:00 · Base 40%"
 - **Where it lives:** a sub-screen of the Progress tab, like the Trophy Road (ui-plan 2.1: every long-term standing
   lives there), unlocked with the Daily at 6 wins. Today's army and counted runs open later, once the player's Field
   and Fort slots are open (400 trophies or War Path Bronze 4; BOARD-L0 review ruling): a leaderboard run plays both
-  slots, and forts are not met before they are taught (bug hunt 2026-10-01 #16). Until then the Daily plays as it
-  does without the leaderboard, the boards can be read, and the Daily card says "Leaderboard runs open once your Field
-  and Fort slots do." Jumps from the Daily card and from the Result return to their
+  slots, and forts are not met before they are taught (bug hunt 2026-10-01 #16). Until then the Daily card and the
+  Daily are exactly as without the leaderboard. The Leaderboard screen can be read and says in its status line
+  "Leaderboard runs open at War Path Bronze 4 or 400 trophies." (built from the Army's own unlock string); it shows
+  no Today's army, no "Play the Daily" and no Join, and the Progress card no Join (BOARD-SLOTS review). Jumps from the Daily card and from the Result return to their
   origin. No Home widget.
 
 ### 4.5 Seasons

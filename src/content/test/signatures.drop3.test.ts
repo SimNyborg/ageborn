@@ -10,7 +10,7 @@ import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { compileContent } from '../compile';
 import { buildTables, contentFor, counterFileFor, signatureStringKeys } from '../drops';
-import { baseMetaTables, content, kwChipKeys } from '../index';
+import { baseMetaTables, kwChipKeys } from '../index';
 import { raw } from '../raw';
 import { applyMerge15 } from '../raw/merge15';
 import { applyOverlay, applyOverlays } from '../raw/signatures';
@@ -346,7 +346,7 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
   const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: 'a6c6e5b2' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
-    expect(content.hash).toBe(PINS[0]);
+    expect(contentFor({ signatures: 0 }).hash).toBe(PINS[0]);
     for (const n of [1, 2]) expect(contentFor({ signatures: n }).hash, `drop ${n}`).toBe(PINS[n]);
   });
 

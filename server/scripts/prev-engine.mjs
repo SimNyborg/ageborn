@@ -5,7 +5,8 @@
 // `git archive` only reads the repository; the tree is extracted under test/results/prev (ignored by git).
 //
 // A release older than the board has no `core/matchLoop`; then the current one is added to the old tree (it only
-// steps a sim and bots through their interfaces). Usage: node scripts/prev-engine.mjs [--ref <git ref>]
+// steps a sim and bots through their interfaces). A release before the board rules version gets a `boardVersionId`
+// that names its runs as it did. Usage: node scripts/prev-engine.mjs [--ref <git ref>]
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -31,6 +32,13 @@ if (!existsSync(path.join(core, 'matchLoop.ts'))) {
   copyFileSync(path.join(REPO, 'src/core/matchLoop.ts'), path.join(core, 'matchLoop.ts'));
   writeFileSync(path.join(core, 'index.ts'), `${readFileSync(path.join(core, 'index.ts'), 'utf8')}\nexport * from './matchLoop';\n`);
   added.push('core/matchLoop');
+}
+// A release from before BOARD_RULES_VERSION has no `boardVersionId`; its runs named `<hash>.<SIM_VERSION>`, so the
+// old engine keeps that id (the server must accept what that release's tabs send).
+const board = path.join(TREE, 'src/meta/board.ts');
+if (existsSync(board) && !/export function boardVersionId\b/.test(readFileSync(board, 'utf8'))) {
+  writeFileSync(board, `${readFileSync(board, 'utf8')}\n/** Added by prev-engine.mjs: this release named its runs without a board rules version. */\nexport function boardVersionId(contentHash: string, simVersion: string): string {\n  return \`\${contentHash}.\${simVersion}\`;\n}\n`);
+  added.push('meta/board boardVersionId');
 }
 
 /** `@/x` resolves into the old tree. */

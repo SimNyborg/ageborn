@@ -5,7 +5,6 @@
  * (the release switch, A18.17.13). Fake art and audio; the drop-1 fields are put on live cards by hand (`withDrop1`).
  */
 import type { MatchConfig, SimEvent } from '@/contracts';
-import { content } from '@/content';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
 import { FakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
@@ -16,6 +15,10 @@ import type { LabelFactory } from '../feel/numbers';
 import { STATE_ICON_CODE } from '../signatureFeel';
 import type { ViewSettings } from '../types';
 import { withDrop1 } from './drop1Content';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 type FakeUnit = ReturnType<FakeArtProvider['createUnit']>;
 interface PoseSpy {

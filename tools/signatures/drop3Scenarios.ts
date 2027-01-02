@@ -30,8 +30,10 @@
  *
  * The power rows (`fuse_dud` "power", `dive_aa` "power") use {@link runLane3}'s `castAt`: the age's harmful powers that
  * can hit the source (ground for a planter, air for a diver; A18.17.18 judges the catch at the cast, the lead's ruling
- * 14.1.1) are each tried on every seed, and the best one judges the row; a power out of reach (a `home` power over a
- * ball in the enemy half) is a true read and shows in the note.
+ * 14.1.1) are each tried on every seed, cast at once (as the charge sticks or the dive locks) and late (inside the
+ * last second, {@link LATE_CAST_TICKS} before the blast or the impact: the player's timing), and the best try judges
+ * the row; every try shows in the note. A cast at once can find a diver still over its own half, out of a `home`
+ * power's reach (the catch is judged at the cast's start, ruling 14.1.1); the late try meets it at the point.
  */
 import type { AgeId, CardId, CompiledContent, PowerDef, UnitDef } from '../../src/contracts';
 import { agesOf, unitsOfAge } from '../lib/plans';
@@ -82,7 +84,7 @@ const BP = 10_000;
 const mean = (xs: readonly number[]): number => (xs.length > 0 ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
 const pct = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
 
-/** The ages that make one drop-3 age: the merged Future spans the fixture's Future and Cosmic until item 15's overlay. */
+/** The ages that make one drop-3 age: the merged Future is one age on drop 3 and the fixture's Future and Cosmic on the fixture. */
 export function ageGroup(content: CompiledContent, age: AgeId): AgeId[] {
   const ages = agesOf(content);
   if (age === 'future' || age === 'cosmic') return ages.filter((a) => a === 'future' || a === 'cosmic');
@@ -128,21 +130,27 @@ export function catchPowers(content: CompiledContent, age: AgeId, air: boolean):
     .sort((a, b) => rank(a) - rank(b) || a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-/** A power row's tries: each power's share (bp, null with nothing resolved), casts and rejections, best first. */
+/** `castAt`'s late try: the cast this many ticks before the blast or the impact, inside the last second (A18.17.18). */
+export const LATE_CAST_TICKS = 10;
+
+/** A power row's tries: each power, cast at once and late, with its share (bp, null with nothing resolved), casts and rejections, best first. */
 interface PowerTry {
   power: CardId;
+  late: boolean;
   share: number | null;
   casts: number;
   rejected: number;
   fired: number;
 }
 
-function powerTries(powers: readonly PowerDef[], play: (power: CardId) => Lane3Run[], share: (runs: Lane3Run[]) => number | null, fired: (runs: Lane3Run[]) => number): PowerTry[] {
+function powerTries(powers: readonly PowerDef[], play: (power: CardId, late: number | undefined) => Lane3Run[], share: (runs: Lane3Run[]) => number | null, fired: (runs: Lane3Run[]) => number): PowerTry[] {
   return powers
-    .map((p) => {
-      const runs = play(p.id);
+    .flatMap((p) => [false, true].map((late) => ({ p, late })))
+    .map(({ p, late }) => {
+      const runs = play(p.id, late ? LATE_CAST_TICKS : undefined);
       return {
         power: p.id,
+        late,
         share: share(runs),
         casts: runs.reduce((n, r) => n + r.casts, 0),
         rejected: runs.reduce((n, r) => n + Object.values(r.castRejected).reduce((a, b) => a + b, 0), 0),
@@ -152,8 +160,10 @@ function powerTries(powers: readonly PowerDef[], play: (power: CardId) => Lane3R
     .sort((a, b) => (b.share ?? -1) - (a.share ?? -1));
 }
 
+const when = (t: PowerTry): string => (t.late ? 'late' : 'at once');
+
 const triesNote = (tries: readonly PowerTry[]): string =>
-  tries.map((t) => `${t.power} ${t.share === null ? 'n/a' : pct(t.share)} (${t.casts} casts${t.rejected > 0 ? `, ${t.rejected} rejected` : ''})`).join('; ');
+  tries.map((t) => `${t.power} ${when(t)} ${t.share === null ? 'n/a' : pct(t.share)} (${t.casts} casts${t.rejected > 0 ? `, ${t.rejected} rejected` : ''})`).join('; ');
 
 /** The number of `card` closest to `gold` (at least 1). */
 const countFor = (u: UnitDef, gold: number): number => Math.max(1, Math.round(gold / Math.max(1, u.cost)));
@@ -169,9 +179,15 @@ function seeded(content: CompiledContent, lane: (seed: number) => Lane3): Lane3R
 const total = (runs: readonly Lane3Run[], f: (c: Drop3Counts, r: Lane3Run) => number): number => runs.reduce((s, r) => s + f(r.counts, r), 0);
 
 /** The judged row, with lesson 19's rule applied: no firing fails whatever the number. */
+/** The note of a row whose kind fired but that reads the same on and off (see {@link judged}). */
+export const NO_SIGNAL = 'no signal: the kind fired but the row reads the same with it off (a tool read, not the card)';
+
 export function judged(r: Omit<Scenario3Row, 'pass'> & { ok: boolean | null }): Scenario3Row {
   const { ok, ...rest } = r;
   if (r.fired === 0) return { ...rest, pass: false, note: `the kind fired 0 times (lesson 19: fails). ${r.note}`.trim() };
+  // The kind fired, but the row reads the same with it switched off: the set-up cannot see it. A tool read, never a
+  // card fail (REVIEW-DEPTH-B round 6, S2-1), so it is reported (null), not passed or failed.
+  if (r.offValue !== undefined && r.value === r.offValue) return { ...rest, pass: null, note: `${NO_SIGNAL}. ${r.note}`.trim() };
   return { ...rest, pass: ok };
 }
 
@@ -216,14 +232,14 @@ function fusePowerRow(content: CompiledContent, t: UnitDef, hull: UnitDef, plain
   if (powers.length === 0) return missing('fuse_dud', 'a power on the planter', t.id, 'harmful power that hits the planter');
   const tries = powerTries(
     powers,
-    (power) => seeded(content, (seed) => ({ groups: [[G(hull.id, 2, 450)], [G(t.id, 2, 300)]], hold: [480, null], seconds: 40, seed, castAt: { side: 0, power, on: 'fuse' } })),
+    (power, late) => seeded(content, (seed) => ({ groups: [[G(hull.id, 2, 450)], [G(t.id, 2, 300)]], hold: [480, null], seconds: 40, seed, castAt: { side: 0, power, on: 'fuse', ...(late !== undefined ? { late } : {}) } })),
     (runs) => dudShareBp(sum(runs)),
     (runs) => total(runs, (c) => c.fuseStuck),
   );
   const best = tries[0] as PowerTry;
   const share = best.share ?? 0;
   return judged({
-    scenario: 'fuse_dud', sub: 'a power on the planter', threat: t.id, answer: `${hull.id} ×2 casting ${best.power}`, ok: share >= POWER_CATCH_MIN_BP && share > plainShare,
+    scenario: 'fuse_dud', sub: 'a power on the planter', threat: t.id, answer: `${hull.id} ×2 casting ${best.power} ${when(best)}`, ok: share >= POWER_CATCH_MIN_BP && share > plainShare,
     value: share, offValue: plainShare, target: `≥ ${pct(POWER_CATCH_MIN_BP)} duds for the best power, more than unstunned`, fired: best.fired,
     note: triesNote(tries),
   });
@@ -234,9 +250,13 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   const shooter = first(content, t.age, plainCommon('ranged'));
   const inf = first(content, t.age, plainCommon('infantry'));
   if (!shooter || !inf) return [missing('dive_ball', shape, t.id, 'Ranged or Infantry Common')];
+  // The diver's side: held at 900 for a bomber. A strafer on its own never locks from there (no escort, and the
+  // fronts stand 400 lu or more apart, past its search), so its side is on Charge, as it is in play (orchestrator
+  // 2027-01-01, from REVIEW-D3S's C3b finding 2).
+  const diverHold: number | null = shape === 'strafe' ? null : 900;
   const front = (seed: number, onCharge: boolean): Lane3 => ({
     groups: [[G(inf.id, 2, 820), G(shooter.id, 6, 760)], [G(inf.id, 2, 900), G(t.id, 1, 860)]],
-    hold: [onCharge ? null : 800, 900],
+    hold: [onCharge ? null : 800, diverHold],
     counted: [null, [1]],
     seconds: 30,
     seed,
@@ -268,7 +288,7 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   if (aa.length === 0) rows.push(missing('dive_aa', shape, t.id, 'ground anti-air'));
   for (const a of aa.slice(0, 2)) {
     const n = countFor(a, t.cost + 2 * inf.cost);
-    const runs = seeded(content, (seed) => ({ groups: [[G(a.id, n, 800)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, 900], counted: [null, [1]], seconds: 40, seed }));
+    const runs = seeded(content, (seed) => ({ groups: [[G(a.id, n, 800)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, diverHold], counted: [null, [1]], seconds: 40, seed }));
     const score = mean(runs.map((r) => r.scoreBp));
     const sum = { diveStrike: { bomb: total(runs, (c) => c.diveStrike.bomb), strafe: total(runs, (c) => c.diveStrike.strafe) }, diveSpoiled: { bomb: total(runs, (c) => c.diveSpoiled.bomb), strafe: total(runs, (c) => c.diveSpoiled.strafe) } };
     const sp = spoiledShareBp(sum, shape);
@@ -286,12 +306,12 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
     const spoiled = (runs: Lane3Run[]) =>
       spoiledShareBp({ diveStrike: { bomb: total(runs, (c) => c.diveStrike.bomb), strafe: total(runs, (c) => c.diveStrike.strafe) }, diveSpoiled: { bomb: total(runs, (c) => c.diveSpoiled.bomb), strafe: total(runs, (c) => c.diveSpoiled.strafe) } }, shape);
     const without = spoiled(ballOn) ?? 0;
-    const tries = powerTries(airPowers, (power) => seeded(content, (s) => ({ ...front(s, false), castAt: { side: 0, power, on: 'dive' } })), spoiled, (runs) => total(runs, (c) => c.diveLock[shape]));
+    const tries = powerTries(airPowers, (power, late) => seeded(content, (s) => ({ ...front(s, false), castAt: { side: 0, power, on: 'dive', ...(late !== undefined ? { late } : {}) } })), spoiled, (runs) => total(runs, (c) => c.diveLock[shape]));
     const best = tries[0] as PowerTry;
     const share = best.share ?? 0;
     rows.push(
       judged({
-        scenario: 'dive_aa', sub: `${shape}, a power on the diver`, threat: t.id, answer: `${shooter.id} ×6 held, casting ${best.power}`, ok: share >= POWER_CATCH_MIN_BP && share > without,
+        scenario: 'dive_aa', sub: `${shape}, a power on the diver`, threat: t.id, answer: `${shooter.id} ×6 held, casting ${best.power} ${when(best)}`, ok: share >= POWER_CATCH_MIN_BP && share > without,
         value: share, offValue: without, target: `≥ ${pct(POWER_CATCH_MIN_BP)} spoiled for the best power, more than without`, fired: best.fired, note: triesNote(tries),
       }),
     );
@@ -299,7 +319,7 @@ function diveRows(content: CompiledContent, t: UnitDef): Scenario3Row[] {
   // bait: two cheap troops stand at the flag while the army walks up from the gate
   const bait = troops(content, t.age).filter((u) => !isAir(u) && u.group === 'infantry' && u.cost > 0).sort((a, b) => a.cost - b.cost)[0] ?? inf;
   const baited = seeded(content, (seed) => ({
-    groups: [[G(bait.id, 2, 800), G(shooter.id, 6, 150)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, 900], seconds: 12, seed, until: 'time', decoys: [bait.id],
+    groups: [[G(bait.id, 2, 800), G(shooter.id, 6, 150)], [G(inf.id, 2, 900), G(t.id, 1, 860)]], hold: [800, diverHold], seconds: 12, seed, until: 'time', decoys: [bait.id],
   }));
   const cycles = total(baited, (c) => c.cycles);
   const onBait = total(baited, (c) => c.cyclesOnDecoys);
@@ -324,9 +344,10 @@ function decoyRows(content: CompiledContent, summoner: UnitDef): Scenario3Row[] 
     }));
     const cycles = total(runs, (x) => x.cycles);
     const spent = total(runs, (x) => x.cyclesOnDecoys);
+    const touching = total(runs, (x) => x.cyclesTouchingDecoys);
     return judged({
       scenario: 'decoy_bait', sub: c.id, threat: c.id, answer: `${summoner.id} (${decoy})`, ok: null, value: cycles > 0 ? Math.trunc((spent * 10_000) / cycles) : 0,
-      target: 'reported: cycles spent on decoys alone', fired: cycles, note: `${spent} of ${cycles} cycles (${(spent / SCENARIO_SEEDS).toFixed(1)} a match)`,
+      target: 'reported: cycles spent on decoys alone', fired: cycles, note: `${spent} of ${cycles} cycles on decoys alone (${(spent / SCENARIO_SEEDS).toFixed(1)} a match); ${touching} touched a decoy`,
     });
   });
 }
@@ -363,16 +384,28 @@ function hardlightRows(content: CompiledContent, wall: UnitDef): Scenario3Row[] 
   if (!emp) rows.push(missing('hardlight_wall', 'the EMP switch', wall.id, 'EMP switch'));
   else {
     const n = Math.max(1, Math.round((gold - emp.cost) / Math.max(1, shooter.cost)));
-    const attacker = [G(emp.id, 1, 520), G(shooter.id, n, 480)];
-    const on = seeded(content, (seed) => held(seed, attacker));
-    const offRuns = seeded(off(content, 'hardlight', emp.id), (seed) => held(seed, attacker));
+    // The Saboteur walks in behind its shooters, as a player sends it, so it lives to pulse more than once; the row
+    // judges the switch on what it does (REVIEW-DEPTH-B round 6, S2-1): the damage the attackers deal to the held side
+    // inside the switch's windows, against the same ticks of the same seed with the switch off. The held side, not
+    // only its shooters: the attackers fight the front, and the walls in the column cover each other too.
+    // The end score only moves when the switch flips who is left, so it is shown, not judged.
+    const attacker = [G(emp.id, 1, 440), G(shooter.id, n, 480)];
+    const lane = (seed: number): Lane3 => ({ ...held(seed, attacker), watch: { side: 0, groups: [0, 1] } });
+    const on = seeded(content, lane);
+    const offRuns = seeded(off(content, 'hardlight', emp.id), lane);
+    const inWindows = (r: Lane3Run, windows: readonly [number, number][]): number =>
+      r.watchedDamage.reduce((sum, [tick, d]) => sum + (windows.some(([from, until]) => tick >= from && tick < until) ? d : 0), 0);
+    const dmgOn = on.reduce((sum, r) => sum + inWindows(r, r.switchWindows), 0);
+    const dmgOff = offRuns.reduce((sum, r, i) => sum + inWindows(r, (on[i] as Lane3Run).switchWindows), 0);
     const sOn = BP - mean(on.map((r) => r.scoreBp));
     const sOff = BP - mean(offRuns.map((r) => r.scoreBp));
+    const gainBp = dmgOff > 0 ? Math.trunc(((dmgOn - dmgOff) * BP) / dmgOff) : dmgOn > 0 ? BP : 0;
     rows.push(
       judged({
-        scenario: 'hardlight_wall', sub: 'the EMP switch', threat: wall.id, answer: `${emp.id} and ${shooter.id} ×${n}`, ok: sOn >= SCENARIO_PASS_BP || sOn - sOff >= SWITCH_GAIN_MIN_BP,
-        value: sOn, offValue: sOff, target: `≥ ${pct(SCENARIO_PASS_BP)}, or ≥ ${pct(SWITCH_GAIN_MIN_BP)} over the switch off`, fired: total(on, (c) => c.hardlightOff),
-        note: `${total(on, (c) => c.empPulses)} pulses`,
+        scenario: 'hardlight_wall', sub: 'the EMP switch', threat: wall.id, answer: `${emp.id} behind ${shooter.id} ×${n}`, ok: dmgOn > dmgOff && gainBp >= SWITCH_GAIN_MIN_BP,
+        value: dmgOn, offValue: dmgOff, target: `≥ ${pct(SWITCH_GAIN_MIN_BP)} more damage to the held side in the switch's windows than with it off (HP × 100)`,
+        fired: total(on, (c) => c.hardlightOff),
+        note: `${gainBp >= 0 ? '+' : ''}${pct(gainBp)} in ${on.reduce((k, r) => k + r.switchWindows.length, 0)} windows; ${total(on, (c) => c.empPulses)} pulses; glances ${total(on, (_c, r) => r.glanced)} (off ${total(offRuns, (_c, r) => r.glanced)}); end score ${pct(sOn)} (off ${pct(sOff)})`,
       }),
     );
   }
@@ -567,7 +600,7 @@ export function drop3Scenarios(content: CompiledContent, only?: readonly Drop3Sc
   return rows.map((r, i) => ({ r, i })).sort((a, b) => (order.get(a.r.scenario) ?? 0) - (order.get(b.r.scenario) ?? 0) || a.i - b.i).map(({ r }) => r);
 }
 
-/** Drop 3's ages (Modern and the merged Future; the fixture's Cosmic until the merge). */
+/** Drop 3's ages (Modern and the merged Future; on the fixture also its Cosmic, which stands for half of the merged Future). */
 export const DROP3_AGES: readonly AgeId[] = ['modern', 'future', 'cosmic'];
 const inDrop3Age = (u: UnitDef): boolean => DROP3_AGES.includes(u.age);
 

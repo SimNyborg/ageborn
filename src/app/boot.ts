@@ -84,11 +84,16 @@ function previewOptions(search: string): { signatures: number; merge15: boolean;
   return { signatures: p.drop, merge15: p.merge15, shogun: p.shogun === true };
 }
 
-/** B11 step 2: language and volumes. The graphics settings reach the view when a battle starts. */
+/**
+ * B11 step 2: language, volumes and the voice switch. Settings has one switch for both voices: the narrator reads it
+ * itself (`narration/`), the announcer is told here (`WebAudioService.setAnnouncer`, duck-typed; a fake has none). The
+ * graphics settings reach the view when a battle starts.
+ */
 export function applySettings(services: Pick<Services, 'i18n' | 'audio'>, settings: Settings | undefined): void {
   if (!settings) return;
   services.i18n.setLocale(settings.locale);
   for (const bus of BUSES) services.audio.setBusVolume(bus, settings.volume[bus] ?? 1);
+  (services.audio as AudioService & { setAnnouncer?: (on: boolean) => void }).setAnnouncer?.(settings.narrator !== false);
 }
 
 /**

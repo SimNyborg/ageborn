@@ -1,10 +1,10 @@
 /**
- * Queue item 58 change 6, part b: the war ledger on the Result (behind MATCH_STORY_RELEASED, on here with
- * `?dev=1&story=1`). A real Ranked match from Home with the dev autopilot on your side, fast-forwarded about two
- * minutes, then ended as a win, a loss or a draw by setting the bases' HP (a dev-only poke of the sim, like
- * `sim/debug.ts devSetBaseBp`). Checks that the card stands in for the stats rows, fits its box at every phone size
- * with nothing overlapping, opens the whole ledger, keeps ruling (b) (no blame line), and that with the switch off the
- * Result keeps its stats rows. Screenshots go to the test's output folder for the review.
+ * Queue item 58 change 6, part b: the war ledger on the Result, on for every player (`MATCH_STORY_RELEASED`). A real
+ * Ranked match from Home with the dev autopilot on your side, fast-forwarded about two minutes, then ended as a win, a
+ * loss or a draw by setting the bases' HP (a dev-only poke of the sim, like `sim/debug.ts devSetBaseBp`). Checks that
+ * the card stands in for the stats rows, fits its box at every phone size with nothing overlapping, opens the whole
+ * ledger, keeps ruling (b) (no blame line), and that `?dev=1&story=0` brings the stats rows back. Screenshots go to
+ * the test's output folder for the review.
  */
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { watchPage } from './helpers';
@@ -26,7 +26,7 @@ interface DevHooks {
 /** Plays a Ranked match from Home to its Result, ended as `outcome`. */
 async function playTo(page: Page, outcome: Outcome, story = true): Promise<void> {
   test.setTimeout(120_000);
-  await page.goto(`./?dev=1${story ? '&story=1' : ''}&stakes=1&game=1`);
+  await page.goto(`./?dev=1${story ? '' : '&story=0'}&stakes=1&game=1`);
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
   await page.evaluate(() => {
     const c = (window as unknown as { __agebornDev: DevHooks }).__agebornDev.controller;

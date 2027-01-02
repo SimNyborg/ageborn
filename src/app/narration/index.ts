@@ -2,9 +2,9 @@
  * The narrator's place in the app (queue item 39): the small, eager part. It decides when a line can be due (a
  * tutorial or early match, the first win, a line a screen shows) and only then loads the director, the narrator
  * and the voice manifest (`./director.ts`, one lazy chunk), so the first load keeps its size and no voice file
- * is fetched before a line is about to play. With Settings › Narrator off nothing loads.
+ * is fetched before a line is about to play. With Settings › Voices off nothing loads.
  */
-import { effect } from '@preact/signals';
+import { computed, effect } from '@preact/signals';
 import type { SaveDoc } from '@/contracts';
 import { STAGES } from '@/tutorial';
 import type { BattleHandle } from '../battle';
@@ -105,6 +105,13 @@ export function createNarration(o: NarrationOptions): Narration {
     victoryHold?.();
     victoryHold = null;
   };
+  /** Hands a battle whose lines may be read to the director, while it is the one on screen (attaching twice is once). */
+  const attach = (b: BattleHandle): void => {
+    if (!mayNarrate(b) || !on()) return;
+    void get().then((d) => {
+      if (d && attached === b) d.attach(b);
+    });
+  };
   const stopRoute = effect(() => {
     const r = o.controller.route.value;
     const battle = r.id === 'battle' ? r.battle : null;
@@ -117,11 +124,7 @@ export function createNarration(o: NarrationOptions): Narration {
         const s = o.controller.save.peek();
         if (s && firstVictoryAhead(s)) victoryHold = announcerHold(o.services.audio, 'victory');
       }
-      const b = battle;
-      if (b && mayNarrate(b) && on())
-        void get().then((d) => {
-          if (d && attached === b) d.attach(b);
-        });
+      if (battle) attach(battle);
     }
     if (stopVictory && !onVictoryResult()) {
       stopVictory();
@@ -145,6 +148,12 @@ export function createNarration(o: NarrationOptions): Narration {
           return () => undefined;
         });
     }
+  });
+
+  // Voices switched on in the middle of a battle that started with them off: its next prompts are read.
+  const voicesOn = computed(() => o.controller.save.value?.settings.narrator !== false);
+  const stopSwitch = effect(() => {
+    if (voicesOn.value && attached) attach(attached);
   });
 
   return {
@@ -189,6 +198,7 @@ export function createNarration(o: NarrationOptions): Narration {
       disposed = true;
       releaseVictory();
       stopRoute();
+      stopSwitch();
       director?.dispose();
       director = null;
     },

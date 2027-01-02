@@ -23,7 +23,7 @@
  * A mode change cross-fades the plate's body (MR-120).
  */
 import type { DailyDifficulty } from '../../router';
-import { boardCounts, boardRunsOpen, chanceLine, generalName } from '../board/model';
+import { boardCounts, chanceLine, generalName } from '../board/model';
 import type { BoardUi } from '../board/types';
 import { formatNameKey, modifierNameKey } from '@/content/keys';
 import type { Difficulty } from '@/content/types';
@@ -758,9 +758,12 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
   const done = s.daily.bank <= 0;
   // Bug hunt 2026-10-01 #22: the plate names today's AI General, as the VS screen does.
   const foe = useMemo(() => services.previewDaily?.(d) ?? null, [s, d]);
-  // The leaderboard's Daily (Today's army, counted runs) opens with the Field and Fort slots; before that one line says so
-  const board = services.board && boardRunsOpen(s) ? services.board : null;
-  const boardLater = !!services.board && !board;
+  // The leaderboard's Daily (Today's army, counted runs) opens with the Field and Fort slots; before that the card is
+  // exactly the Daily's own (the Leaderboard screen says when runs open)
+  const board = services.board?.runsOpen() ? services.board : null;
+  const dayLine = done
+    ? t('ui.hub.dailyDone', { n: formatInt(ch.winAmber, locale) })
+    : t('ui.hub.dailyLine', { modifier: modifier ? t(modifierNameKey(modifier)) : '', format: t(formatNameKey(ch.format)) });
   const foeName = foe ? opponentName(foe, content, t) : null;
   const rows: ChoiceRow<DailyDifficulty>[] = DAILY_DIFFICULTIES.map((x) => ({ value: x, name: t(DAILY_KEY[x]!), detail: tierLabel(ch.difficulties[x], t) }));
   return (
@@ -800,16 +803,10 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
       }
       line={
         board ? (
-          <BoardDailyLine board={board} difficulty={d} />
-        ) : boardLater ? (
-          <span class="hub-plate__desc" data-testid="home-board-later">
-            {t('ui.board.opensWithSlots')}
-          </span>
+          <BoardDailyLine board={board} difficulty={d} dayLine={dayLine} />
         ) : (
           <span class="hub-plate__desc" data-testid="home-format-desc">
-            {done
-              ? t('ui.hub.dailyDone', { n: formatInt(ch.winAmber, locale) })
-              : t('ui.hub.dailyLine', { modifier: modifier ? t(modifierNameKey(modifier)) : '', format: t(formatNameKey(ch.format)) })}
+            {dayLine}
           </span>
         )
       }
@@ -822,7 +819,7 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
  * Queue item 41, with the leaderboard on: whether this Daily counts (the switch, on by default) or why it is
  * practice, in one line under the difficulty.
  */
-function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty }) {
+function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty; dayLine: string }) {
   const { t, locale, router } = useUi();
   const st = p.board.state.value;
   void p.board.runs.value;
@@ -838,7 +835,8 @@ function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty }) {
   if (c.kind === 'practice' && (c.why === 'notJoined' || c.why === 'under13'))
     return (
       <div class="hub-board" data-testid="home-board-line">
-        <span class="hub-board__note is-calm">{t('ui.board.practiceNotJoined')}</span>
+        {/* the day's own line; the Join button is the invitation (it was said twice) */}
+        <span class="hub-board__note is-calm">{p.dayLine}</span>
         {c.why === 'notJoined' ? (
           <button type="button" class="hub-board__link" data-testid="home-board-join" onClick={() => router.jump({ id: 'leaderboard', difficulty: p.difficulty }, 'progress')}>
             {t('ui.board.join')}

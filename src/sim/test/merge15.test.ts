@@ -5,11 +5,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Loadout } from '@/contracts';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { createSim } from '../createSim';
 import { rulesFor } from '../rules';
 import { STRATEGIES, matchConfig, runMatch, scriptedPlayer, sideConfig } from './helpers';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const merged = contentFor({ signatures: 0, merge15: true });
 

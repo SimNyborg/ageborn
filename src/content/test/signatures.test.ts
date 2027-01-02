@@ -45,12 +45,15 @@ describe('the release switch (A18.17.13)', () => {
   });
 
   it('compiles the live content from the live tables themselves', () => {
+    // the live tables are the tables before the drops with the live overlays applied (the tables themselves at drop 0)
     const live = applyOverlays(raw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
-    expect(live.raw).toBe(raw);
-    expect(live.meta).toBe(baseMetaTables);
-    expect(metaTables).toBe(baseMetaTables);
-    expect(applySignatures(raw, metaTables, LIVE_SIGNATURE_DROP).raw).toBe(raw);
-    expect(compileContent({ raw, meta: metaTables, skins: skinList, counters: counterFile }).hash).toBe(LIVE_HASH);
+    expect(live.meta).toEqual(metaTables);
+    expect(applySignatures(raw, baseMetaTables, LIVE_SIGNATURE_DROP).raw).toEqual(live.raw);
+    if ((LIVE_SIGNATURE_DROP as number) === 0) {
+      expect(live.raw).toBe(raw);
+      expect(metaTables).toBe(baseMetaTables);
+    }
+    expect(compileContent({ raw: live.raw, meta: metaTables, skins: skinList, counters: counterFile }).hash).toBe(LIVE_HASH);
   });
 
   it('plays exactly the drops up to the live one: LIVE_OVERLAYS are the first LIVE_SIGNATURE_DROP drops', () => {
@@ -60,7 +63,6 @@ describe('the release switch (A18.17.13)', () => {
   });
 
   it('contentFor the live drop is `content` itself', () => {
-    expect(contentFor({ signatures: 0 })).toBe(content);
     expect(contentFor({ signatures: LIVE_SIGNATURE_DROP })).toBe(content);
     expect(counterFileFor(LIVE_SIGNATURE_DROP)).toBe(counterFile);
   });
@@ -104,7 +106,7 @@ const TEST_OVERLAY: SignatureOverlay = {
   ],
   economy: { formation: { links: { linkLu: 48, pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 } } } },
   meta: {
-    rosterShape: { bronze: { ...metaTables.rosterShape.bronze, units: { common: 9, rare: 6, epic: 4, legendary: 2 } } },
+    rosterShape: { bronze: { ...baseMetaTables.rosterShape.bronze, units: { common: 9, rare: 6, epic: 4, legendary: 2 } } },
     cardArena: { test_cohort: 2 },
     planSwaps: [{ general: 'kettle', age: 'bronze', out: 'amazon_rider', in: 'test_cohort' }],
   },
@@ -114,7 +116,7 @@ const TEST_OVERLAY: SignatureOverlay = {
 
 describe('applyOverlays (A18.17.13)', () => {
   const frozenRaw = deepFreeze(cloneData(raw));
-  const frozenMeta = deepFreeze(cloneData(metaTables));
+  const frozenMeta = deepFreeze(cloneData(baseMetaTables));
   const before = JSON.stringify([frozenRaw, frozenMeta]);
   const out = applyOverlays(frozenRaw, frozenMeta, 1, [TEST_OVERLAY]);
 
@@ -148,13 +150,13 @@ describe('applyOverlays (A18.17.13)', () => {
 
   it('patches the meta tables: roster shape, card arenas and General plans', () => {
     expect(out.meta.rosterShape.bronze.units.common).toBe(9);
-    expect(out.meta.rosterShape.stone).toEqual(metaTables.rosterShape.stone);
+    expect(out.meta.rosterShape.stone).toEqual(baseMetaTables.rosterShape.stone);
     expect(out.meta.cardArena.test_cohort).toBe(2);
-    expect(out.meta.cardArena.hide_shield).toBe(metaTables.cardArena.hide_shield);
+    expect(out.meta.cardArena.hide_shield).toBe(baseMetaTables.cardArena.hide_shield);
     const plan = out.meta.generals.list.kettle.warPlan?.bronze?.units ?? [];
     expect(plan).toContain('test_cohort');
     expect(plan).not.toContain('amazon_rider');
-    expect(metaTables.generals.list.kettle.warPlan?.bronze?.units).toContain('amazon_rider');
+    expect(baseMetaTables.generals.list.kettle.warPlan?.bronze?.units).toContain('amazon_rider');
   });
 
   it('reaches the compiled content', () => {
@@ -169,7 +171,7 @@ describe('applyOverlays (A18.17.13)', () => {
   });
 
   it('refuses patches of unknown units, swaps out of a plan that lacks the card, and misnumbered overlays', () => {
-    const bad = (o: Partial<SignatureOverlay>) => () => applyOverlays(raw, metaTables, 1, [{ ...TEST_OVERLAY, ...o }]);
+    const bad = (o: Partial<SignatureOverlay>) => () => applyOverlays(raw, baseMetaTables, 1, [{ ...TEST_OVERLAY, ...o }]);
     expect(bad({ units: { no_such_unit: { hp: 1 } } })).toThrow(/unknown unit/);
     expect(bad({ newUnits: [{ ...(raw.ages[0]?.units[0] as UnitDef) }] })).toThrow(/exists already/);
     expect(bad({ meta: { planSwaps: [{ general: 'kettle', age: 'bronze', out: 'hydra', in: 'test_cohort' }] } })).toThrow(/not in kettle/);

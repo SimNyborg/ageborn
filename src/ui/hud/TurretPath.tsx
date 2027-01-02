@@ -5,7 +5,11 @@
  * the second buys. A refused press shakes the row and says why on the row itself ("Need 75 gold", "Opens in the
  * Bronze Age", "Refitting"). Renders nothing on live content (the mount carries no path).
  */
+import { createPortal } from 'preact/compat';
+import { unitClass } from '@/core/cardClass';
+import { CLASS_NAME_KEY } from '../components/ClassIcon';
 import { useEffect, useState } from 'preact/hooks';
+import type { CardId, CompiledContent } from '@/contracts';
 import type { HudCtx } from './context';
 import { CoinIcon } from './icons';
 import { ageNameKey, rankBlockReason, turretPathView, turretRankIntent, type TurretPathView } from './paths';
@@ -149,10 +153,121 @@ export function TurretPath(p: { c: HudCtx; mount: number; onDone: () => void }) 
 /** A tray card's Council pips: its class line's ranks this battle; nothing at rank 0 or on live content. */
 export function CardPips(p: { c: HudCtx; card: { councilRank?: number }; cls: string }) {
   const n = p.card.councilRank ?? 0;
-  if (n <= 0) return null;
+  // the first card also carries the one-time enemy rank hint (it needs a place in the tray, and this one is ours)
+  const first = p.c.config?.content.turretPaths !== undefined && p.c.m?.me.cards.find((x) => x.card !== null) === p.card;
   return (
-    <span class="hud-card-pips" data-testid="hud-card-pips" data-rank={n}>
-      <CouncilPips ranks={n} size={p.c.compact ? 'sm' : 'md'} label={p.c.t('paths.hud.cardRank', { cls: p.cls, n })} />
-    </span>
+    <>
+      {n > 0 ? (
+        <span class="hud-card-pips" data-testid="hud-card-pips" data-rank={n}>
+          <CouncilPips ranks={n} size={p.c.compact ? 'sm' : 'md'} label={p.c.t('paths.hud.cardRank', { cls: p.cls, n })} />
+        </span>
+      ) : null}
+      {first ? <EnemyRankHint c={p.c} /> : null}
+    </>
   );
+}
+
+/** The one-time enemy rank hint, remembered per player (as the Fort button's `ageborn.hud.fortHint`). */
+export const ENEMY_RANK_HINT_STORAGE = 'ageborn.hud.enemyRankHint';
+/** How long the hint stays. */
+const ENEMY_RANK_HINT_MS = 4500;
+
+function hintSeen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(ENEMY_RANK_HINT_STORAGE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markHintSeen(): void {
+  try {
+    globalThis.localStorage?.setItem(ENEMY_RANK_HINT_STORAGE, '1');
+  } catch {
+    // Storage blocked: the hint may show again next match.
+  }
+}
+
+/**
+ * The enemy line seen on the lane with the highest class rank (their research is public, A18.5.1): its rank (0-3) and
+ * its class, as the tray cards name it (`paths.hud.cardRank`). `cls` is null at rank 0.
+ */
+export function foeLaneRank(
+  content: CompiledContent,
+  owned: readonly string[],
+  scouted: readonly CardId[],
+): { rank: number; cls: keyof typeof CLASS_NAME_KEY | null } {
+  let best = 0;
+  let cls: keyof typeof CLASS_NAME_KEY | null = null;
+  for (const card of scouted) {
+    const def = content.units[card];
+    const role = def?.role;
+    if (!def || !role || role === 'fort') continue;
+    const group = content.research.classOfRole[role];
+    for (const id of owned) {
+      const pick = content.research.picks.find((q) => q.id === id);
+      if (pick && pick.track === 'troops' && pick.group === group && pick.rank > best) {
+        best = pick.rank;
+        cls = unitClass(def);
+      }
+    }
+  }
+  return { rank: best, cls };
+}
+
+/** Another hint, moment or tutorial line on screen (the Stakes banner's own test, `Stakes.tsx`). */
+function screenBusy(): boolean {
+  const d = globalThis.document;
+  if (!d) return false;
+  return !!(
+    d.querySelector('.hud-moment') ||
+    d.querySelector('[data-testid="hud-council-done"]') ||
+    d.querySelector('[data-testid="hud-power-hint"]') ||
+    d.querySelector('[data-testid="hud-fort-hint"]') ||
+    d.querySelector('[data-testid="tutorial-bubble"]') ||
+    // the opponent's emote and quick-chat bubbles hang from the side panels under the top bar, where the hint shows
+    d.querySelector('.hud-bubble')
+  );
+}
+
+/**
+ * The first time an enemy line shows a Council plate on the lane (an enemy troop of a ranked line is on the field),
+ * one line says what the dots on a troop are and names the line: "Dots mark upgrades. Their Infantry is rank II."
+ * (review r3 nit 2, worded in round 5). Once per player,
+ * only while no other hint or tutorial line is on screen, and never in read-only or hint-free matches.
+ */
+function EnemyRankHint(p: { c: HudCtx }) {
+  const { c } = p;
+  const lane = foeLaneRank(c.config.content, c.m.foe.research?.owned ?? [], c.m.foe.scouted);
+  const rank = lane.rank;
+  const [shown, setShown] = useState<number>(0);
+  const can = rank > 0 && c.hints !== false && !c.readOnly;
+  useEffect(() => {
+    if (!can || shown !== 0 || hintSeen()) return undefined;
+    // wait for a quiet screen: checked twice a second, and it must stay quiet for one check more (a research card or
+    // a moment that starts with the same grant shows first)
+    let quiet = 0;
+    const t = setInterval(() => {
+      quiet = screenBusy() ? 0 : quiet + 1;
+      if (quiet < 2 || hintSeen()) return;
+      clearInterval(t);
+      markHintSeen();
+      setShown(rank);
+    }, 500);
+    return () => clearInterval(t);
+  }, [can, rank, shown]);
+  useEffect(() => {
+    if (shown <= 0) return undefined;
+    const t = setTimeout(() => setShown(-1), ENEMY_RANK_HINT_MS);
+    return () => clearTimeout(t);
+  }, [shown > 0]);
+  if (shown <= 0) return null;
+  const chip = (
+    <div class="hud-enemy-rank-hint" data-testid="hud-enemy-rank-hint" role="status">
+      {c.t('paths.hud.enemyRank', { cls: lane.cls ? c.t(CLASS_NAME_KEY[lane.cls]) : '', rank: ROMAN[shown] ?? String(shown) })}
+    </div>
+  );
+  // the tray clips its cards, so the chip goes to the HUD's root, under the top bar (where the HUD's moments show)
+  const root = globalThis.document?.querySelector('.hud');
+  return root ? createPortal(chip, root) : chip;
 }

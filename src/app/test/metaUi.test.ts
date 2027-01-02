@@ -8,6 +8,7 @@ import { FixedClock } from '@/contracts/fakes/clock';
 import type { SaveDoc } from '@/contracts';
 import { createRouter, type MatchRequest } from '@/ui/screens';
 import { signal, type Signal } from '@preact/signals';
+import { BATTLE_LINES } from '@/audio/announcer';
 import { content } from '@/content';
 import { BoardClient } from '../board/client';
 import { BoardService } from '../board/service';
@@ -589,6 +590,32 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
     };
     ui.services.updateSettings({ volume: { ...c.save.value!.settings.volume, music: 0.25 } });
     expect(volumes).toContainEqual(['music', 0.25]);
+    ui.dispose();
+  });
+
+  it("VS loads the announcer's battle lines too, before the battle starts; a tutorial match's VS loads none", async () => {
+    const { c, ui, services } = await app();
+    const warmed: [string | undefined, readonly string[] | undefined][] = [];
+    Object.assign(services.audio, { warmAnnouncer: (locale?: string, lines?: readonly string[]) => warmed.push([locale, lines]) });
+    const tutorial: MatchRequest = { mode: 'tutorial', match: 2 };
+    ui.services.warmMatch?.(tutorial, ui.services.prepareMatch(tutorial));
+    expect(warmed).toEqual([]);
+    const req: MatchRequest = { mode: 'ladder', format: 'short' };
+    ui.services.warmMatch?.(req, ui.services.prepareMatch(req));
+    expect(warmed).toEqual([['en', BATTLE_LINES]]);
+    expect(c.route.value.id).toBe('title');
+    ui.dispose();
+  });
+
+  it('the voice switch reaches the announcer at once, once a change, and the save keeps it', async () => {
+    const { c, ui, services } = await app();
+    const switched: boolean[] = [];
+    Object.assign(services.audio, { setAnnouncer: (on: boolean) => switched.push(on) });
+    ui.services.updateSettings({ narrator: false });
+    expect(switched).toEqual([false]);
+    expect(c.save.value!.settings.narrator).toBe(false);
+    ui.services.updateSettings({ narrator: true });
+    expect(switched).toEqual([false, true]);
     ui.dispose();
   });
 });

@@ -2,7 +2,7 @@
  * Army's rules (ui-plan 4.2, UI-4): the "Equip now" placement, reached ages, the status marks, the
  * grid's views, filters and sorts, the album count, and when a touch move becomes a drag.
  */
-import { content } from '@/content';
+import { contentFor } from '@/content/drops';
 import type { Loadout } from '@/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { dragStarts } from '../../components/drag';
@@ -35,6 +35,9 @@ import {
   slotKey,
   slotOfCard,
 } from '../model/plan';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const mid = midGameSave(content);
 const stone = (): Loadout => normalizeLoadout(mid.warPlans[0]!.loadouts.stone);
@@ -281,7 +284,9 @@ describe('Card detail (ui-plan 4.4)', () => {
   });
 
   it('counters come first, as class icons with one plain sentence', () => {
+    // drop 0's Bonker: a card without a signature block (drop 1 leads with its chips, cardDetail/test/signatures.test.tsx)
     m = mount({
+      content,
       state: 'mid',
       routes: [{ id: 'home' }, { id: 'cardDetail', card: 'bonker' }],
     });

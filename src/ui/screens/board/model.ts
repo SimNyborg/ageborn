@@ -3,25 +3,15 @@
  * results, the day's setup and the Daily panel's "Counts for the leaderboard" switch.
  */
 import { signal } from '@preact/signals';
-import type { AgeId, SaveDoc } from '@/contracts';
+import type { AgeId } from '@/contracts';
 import { CALL_SIGN_FIRST, type Content } from '@/content';
 import { modifierNameKey } from '@/content/keys';
 import type { Translate } from '../../components/kit';
 import { formatClock, formatInt } from '../../components/format';
-import { fieldSlotOpen, fortSlotOpen } from '../model/plan';
 import type { BoardDay, BoardRowView, CallSign, RunChance } from './types';
 
 /** The sim's tick (core TICK_MS); a row's end tick reads as the battle clock. */
 const TICK_MS = 50;
-
-/**
- * Whether Today's army and counted leaderboard runs are open for this save: once the Field and the Fort slot are (a
- * leaderboard run plays both; meta's `boardRunsOpen`). Until then the Daily looks and plays as it does without the
- * leaderboard, and the boards can still be read.
- */
-export function boardRunsOpen(save: SaveDoc): boolean {
-  return fieldSlotOpen(save) && fortSlotOpen(save);
-}
 
 /** The Daily panel's switch (design 4.1): on by default, off for a warm-up. Kept for the session only. */
 export const boardCounts = signal(true);
@@ -115,6 +105,8 @@ export function chanceLine(c: RunChance, counts: boolean, t: Translate, o: { res
   }
   if (c.kind === 'done') return { key: 'done', text: t('ui.board.practice'), tone: 'calm' };
   switch (c.why) {
+    case 'slots':
+      return { key: 'slots', text: t('ui.board.opensAt', { unlock: t('army.fortSlot.locked') }), tone: 'calm' };
     case 'offline':
       return { key: 'offline', text: t('ui.board.offline'), tone: 'calm' };
     case 'full': {

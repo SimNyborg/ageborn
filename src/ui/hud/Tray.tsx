@@ -74,7 +74,7 @@ import { FortButton } from './FortButton';
 import { LeadBar, LeadPad, LeadPip } from './Lead';
 import { PowerDock } from './PowerButton';
 import { rimLabelAvail, useFitLabel } from './fit';
-import { frameV2Enabled } from './frameSwitch';
+import { frameV2DesktopEnabled, frameV2Enabled } from './frameSwitch';
 import { fitTrayName, trayNames, trayNamesHidden, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
@@ -731,11 +731,13 @@ export function Tray(p: {
   const [powerAiming, setPowerAiming] = useState(false);
   const lead = c.m.me.lead;
   const isLeading = lead?.led != null;
-  // The new framing (item 38, off): the HUD root carries the mark its rules in hud.css hang on. Set before the HUD
+  // The new framing (item 38, frameSwitch.ts): the HUD root carries the mark its rules in hud.css hang on. Set before the HUD
   // measures itself for the camera; an attribute Hud.tsx does not render, so its updates never clear it.
   const el = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (frameV2Enabled()) el.current?.closest<HTMLElement>('.hud')?.setAttribute('data-frame', '2');
+    const root = el.current?.closest<HTMLElement>('.hud');
+    if (frameV2Enabled()) root?.setAttribute('data-frame', '2');
+    if (frameV2DesktopEnabled()) root?.setAttribute('data-frame-desktop', '2');
   }, []);
   const fortCol = hasFort ? (
     <div class="hud-fort-col">

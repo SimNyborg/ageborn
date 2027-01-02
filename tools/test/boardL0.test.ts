@@ -120,6 +120,10 @@ describe('board L0 tools: the skill gate', () => {
     }
     expect(new Set(jobs.map((j) => j.date)).size).toBe(5);
     expect(new Set(dailyJobs({ ...OPTS, seeds: 800 }).map((j) => j.date)).size).toBe(800);
+    expect(() => dailyJobs({ ...OPTS, seeds: 40, days: 37 })).toThrow(/repeats/);
+    // each script's own dice per difficulty too
+    const one = jobs.filter((j) => j.pilot.kind === 'proxy' && j.pilot.proxy === 'steady' && j.date === jobs[0]!.date);
+    expect(new Set(one.map((j) => j.nonce)).size).toBe(3);
   });
 
   it('a season total is the best 10 day values, a day its best run', () => {
