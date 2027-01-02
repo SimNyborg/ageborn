@@ -293,7 +293,8 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
    the switched live content. The tool is `docs/signatures/reports/drop1-modern-lane/laneRows.ts` (`LANE_DROP` unset
    reads the live drop): `npx tsx docs/signatures/reports/drop1-modern-lane/laneRows.ts w1.<age> 60001 500 /tmp/lane-<age>.json`
    for the eight ages. On drop 1 before the switch (b8bd265c) every row passes; Modern's level-up row reads 85.4% and
-   83.8% on blocks 80001 and 90001 (the report, "DROP1-MODERN-LANE").
+   83.8% on blocks 80001 and 90001 (the report, "DROP1-MODERN-LANE"). Also read mono Anti-heavy (the
+   Bazooka Trooper alone) against tier VII in `w1.modern`, at most 35%: damage 69 was not read there.
 9. **In the browser** (`npm run play`, http://localhost:4173/ageborn/, 844 × 390 and 1280 × 720): a fresh save plays
    match 1 and match 2 (the Bonker staggers), the Stone, Bronze and Medieval cards show their chips and Strong and Weak
    lines in the card detail, Stone L2 shows the War Path tip, the Legion is in no tray, Collection or capsule, the drop's
