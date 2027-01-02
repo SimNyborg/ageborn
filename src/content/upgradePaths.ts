@@ -36,19 +36,23 @@ export interface UpgradePaceStep {
 }
 
 /**
- * The pace steps, by name. None is in the default overlay: a run asks for one (`withUpgradePaths(c, null, 'fullWar')`,
- * the tools' `AGEBORN_UPGRADES_PACE=fullWar`), and the switch-on commit decides whether the default takes it.
+ * The pace steps, by name. The default overlay plays {@link DEFAULT_UPGRADE_PACE}; a run can ask for another or for
+ * none (`withUpgradePaths(c, null, null)`, the tools' `--upgrades-pace none`), which is the overlay as it was before
+ * the ruling, kept for measuring.
  *
  * `fullWar`: Overdrive and Siege 30 s earlier in Full War (Overdrive 11:30, Siege 14:00, the rope's second step 15:00;
- * the Final Bell stays at 17:30). With the paths on, Full War ran 40 s longer than today with twice the Final Bells
- * (gate 3); a 30 s earlier clock brings both back within the gate (`docs/reports/cloud-econ-measure.md`). Measured
- * before the A2.7 targeting fix, which also moves match length: re-measure after it merges.
+ * the Final Bell stays at 17:30). With the paths on, Full War runs 32 s longer than today [+24, +39] with nearly twice
+ * the Final Bells (gate 3); with the step it is +1 s [-7, +9] with slightly fewer Bells (SIM 10.1.0, 3,000 tier V
+ * mirrors per arm, `docs/reports/cloud-paths-pace.md`).
  */
 export const UPGRADE_PACE_STEPS = {
   fullWar: { kinds: { full: { shiftMs: -30_000 } } },
 } as const satisfies Record<string, UpgradePaceStep>;
 
 export type UpgradePace = keyof typeof UPGRADE_PACE_STEPS;
+
+/** The default overlay's pace step (PATHS-PACE ruling 1, `docs/feedback/paths-pace.md`). */
+export const DEFAULT_UPGRADE_PACE: UpgradePace = 'fullWar';
 
 /** The pace steps (ECON-MEASURE), by name. */
 export const UPGRADE_PACE_IDS = Object.keys(UPGRADE_PACE_STEPS) as UpgradePace[];
@@ -85,10 +89,11 @@ export function hasUpgradePaths(c: { turretPaths?: unknown }): boolean {
  * `base` with War Council III and the turret paths (compiled once per base content and bot option, then frozen).
  * Works on any compiled content (the live content or a signature drop's); applying it to an overlaid content returns
  * that content. `bot` adds one of the gate 2 bot options (A.7) to the turret path table, which only the AI reads; the
- * option is part of the hash, so a replay recorded with one never plays with another. `pace` adds a pace step
- * ({@link UPGRADE_PACE_STEPS}); it is part of the hash too, and without one the overlay is exactly as before.
+ * option is part of the hash, so a replay recorded with one never plays with another. `pace` is the pace step
+ * ({@link UPGRADE_PACE_STEPS}; default {@link DEFAULT_UPGRADE_PACE}, `null` for none); it is part of the hash too, and
+ * with `null` the overlay is exactly the one before the ruling (same hash).
  */
-export function withUpgradePaths(base: Content, bot: UpgradeBotOption | null = null, pace: UpgradePace | null = null): Content {
+export function withUpgradePaths(base: Content, bot: UpgradeBotOption | null = null, pace: UpgradePace | null = DEFAULT_UPGRADE_PACE): Content {
   if (hasUpgradePaths(base)) return base;
   const key = `${bot ?? ''}|${pace ?? ''}`;
   let byBot = cache.get(base);
@@ -97,7 +102,7 @@ export function withUpgradePaths(base: Content, bot: UpgradeBotOption | null = n
   const research = cloneData(councilThree);
   const paths = bot === null ? cloneData(turretPaths) : { ...cloneData(turretPaths), bot: cloneData(UPGRADE_BOT_OPTIONS[bot]) };
   const step = pace === null ? null : UPGRADE_PACE_STEPS[pace];
-  // The default overlay's hash input is unchanged (a pace step adds its own field), so its hash pin holds.
+  // Without a pace step the hash input is the pre-ruling overlay's (a step adds its own field).
   const hash = hashCanonical({ base: base.hash, overlay: 'upgradePaths', research, turretPaths: paths, ...(step ? { pace: { id: pace, step } } : {}) });
   const formats = step ? pacedFormats(base.formats, step) : base.formats;
   const c = deepFreeze({ ...base, hash, research, turretPaths: paths, formats }) as Content;

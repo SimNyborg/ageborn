@@ -8649,3 +8649,13 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
   courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
   enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.
+
+## ITEM12-SWITCH-PREP (2027-01-02): the default overlay takes the fullWar pace step
+
+- `withUpgradePaths(base, bot, pace)` now defaults `pace` to `DEFAULT_UPGRADE_PACE` (`fullWar`), per PATHS-PACE
+  ruling 1 (`docs/feedback/paths-pace.md`); `pace: null` is the overlay before the ruling (its hash `8410ad4a` is kept
+  as a pin). The default overlay's hash on the live content is now `59f260e1`. Live play is unchanged
+  (`LIVE_UPGRADE_PATHS` stays false; `src/content/index.ts` does not import the overlay).
+- Tools: `--upgrades 1` plays the default step; `--upgrades-pace none` (env `AGEBORN_UPGRADES_PACE=none`) plays the
+  pre-ruling overlay. Report params always carry `upgradesPace` (`none` for none); titles name it only when it is not
+  the default.
