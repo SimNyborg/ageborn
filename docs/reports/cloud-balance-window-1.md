@@ -96,3 +96,5 @@ outside ±6, about 40 cards × 2,000 matches); drop 1's list; drop 2's list; G2-
 ## Checks
 
 Typecheck and eslint on the changed tools (`tools/proxies.ts`, `tools/balance1/pair.ts`); no `src/**` change.
+
+READY FOR REVIEW 6597eb61e6308946b9e29f41764ff403790e71e3
