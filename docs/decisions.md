@@ -9076,3 +9076,28 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   easier** with the age, and Gunpowder L10 with the starter deck 12.5 points easier; **Lady Angler's L10 is under the
   Boss band** by 8-13 points. The side nodes Gunpowder s1 and s2 produced no row in this run (the tool's level filter
   reads L1-L10 only); they are not read yet. Nothing is changed: question 1 of push 54.
+
+### Item 15: push 54's War Path readings corrected; Gunpowder s1 and s2 (MERGE15, push 55, 2027-01-02)
+
+- **Correction 1, the bands** (push 54 wrote that Lady Angler's L10 is "under the Boss band"). The bands of A18.7.2
+  are for the tier-matched player bot, not for the new-player stand-in (starter cards, no level modifiers, no boss
+  bases). With the stand-in every boss reads far under 25-40%: live Gunpowder L10 11.3 / 3.8%, Industrial L10 8.8%,
+  Modern L10 6.3 / 1.3%. Lady Angler at 11.9 / 16.9% is at the easy end of the bosses for this player, not under a band.
+- **Correction 2, Captain Kettle** (push 54 wrote that Gunpowder L3 and L9 are 34-44 points "easier" with the age).
+  With the age the region runs in order (stand-in): L2 68, L3 52, L5 51, L7 68, L8 57, L9 49, L9 the designed spike.
+  Without it L3 reads 13.8% between an L2 of 63% and an L5 of 45%, and L9 5% next to an L8 of 57%. The 34-44 points are
+  an old wall going away, not a level that became too easy; the same holds for Gunpowder L10 with the starter deck.
+  No level is tuned.
+- **`sigrows` takes side nodes by `--wp-ids`**: side nodes are not in the War Path's `order`, so `wpLevelsOf` now
+  reads every level of the regions, side nodes appended, when ids are named (`warPathLevels(…, sideNodes)`); a test
+  pins it.
+- **Gunpowder s1 and s2, read once** (same seeds, 40 a side; stand-in / starter deck):
+
+  | Node (hangs off) | Drop | Live | Its neighbours with the age |
+  |---|---|---|---|
+  | s1, Tempest III (after L5) | 17.5 / 19.4% | 23.8 / 17.5% | L5 51.3 / 55.0% |
+  | s2, Moss IV (after L8) | 13.8 / 8.8% | 8.8 / 15.0% | L8 57.5 / 63.8%, L9 48.8 / 44.4% |
+
+  By the ruling's rule both are findings: **s1 sits 34-36 points under L5, s2 35-55 points under L8 and L9.** Both
+  read the same without the age (drop − live within ±7), so the age did not make them; they are optional side
+  nodes, and the finding goes with them to whoever owns the War Path's side nodes.
