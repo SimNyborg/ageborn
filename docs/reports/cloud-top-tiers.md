@@ -247,3 +247,52 @@ After merging main-ipy06f (scripted.ts, two tests, one CSS file): typecheck and 
 and teach-lesson tests (83 files, 968 tests) pass.
 
 READY FOR REVIEW a6637bd28ec69ab4b7288a7f5842ce17326d1a6a
+
+## Part 2b (2027-01-02): reads of their own for VIII-X — none of the buildable candidates passes
+
+On top of 2a (b7ff9b3e), main-ipy06f merged. `tools/topTiers/reads.ts`: tier VII (Echo) with one experiment rule
+against plain tier VII, same plan and card level 7, every seed twice with the sides swapped (the plain mirror is 50%),
+400 matches a format in Standard, `w1.medieval` and `w2.future`, 0 crashed. The bar: +5 points or more somewhere, no
+worse than −2 anywhere. Each run takes about 75 s with 3 workers.
+
+| Read (rule) | Seeds | Standard | `w1.medieval` | `w2.future` | Verdict |
+|---|---|---|---|---|---|
+| Age window (`age-window`, exists) | 81000-81199 | 56.3% [51.4, 61.0] (+6.3) | 50.0% (0.0) | 48.5% (−1.5) | passes on these seeds |
+| Age window, second fresh set | 82000-82199 | 45.4% [40.6, 50.3] (**−4.6**) | 50.0% (0.0) | 49.4% (−0.6) | fails |
+| Age window, both sets pooled (800 a format) | | 50.9% [47.4, 54.3] | 50.0% | 49.0% | **fails** |
+| One strong wave (`strong-wave`, new: a new wave waits for 1.40× the push gate instead of 1.15×) | 81000-81199 | 48.8% (−1.3) | 51.1% (+1.1) | 49.3% (−0.8) | fails |
+| The same at 1.70× | 81000-81199 | 51.3% (+1.3) | 52.6% (+2.6) | 48.4% (−1.6) | fails |
+| Muster read (`muster-read`, new: a foe holding every troop on its own half is hit at army parity) | 81000-81199 | 40.4% (**−9.6**) | 48.0% (−2.0) | 49.0% (−1.0) | fails |
+
+- **The age window** looked like a pass on the first 400 and reversed on a second fresh 400; pooled it is +0.9
+  points in Standard. I checked the second set because the first result sat just over the bar with an interval of ±5;
+  a read that lands on players should not rest on one draw. In the one-age window it changes exactly nothing (50.0%
+  on both sets: there is no age to be ahead in), which also shows the experiment kit itself is neutral.
+- **One strong wave** moves nothing at either margin: the wave commit already waits for a margin and keeps going
+  until the wave has lost half its value, so a wider start margin only delays the same wave.
+- **The muster read**, as a general "hit the gathering army" rule, attacks into the foe's turrets at parity and loses
+  9.6 points in Standard.
+- **The caught read and the Legendary muster read cannot be built yet.** Both answer sim rules of item 58 that are not
+  in the game: change 8 (a power on troops that are charging or aiming deals ×1.5, `committedBp`) and change 9 (a
+  fallen Legendary musters for 30 s). Neither exists in `src/sim` or the content, and on live content the observation
+  carries no aim or charge state to read (`charging` is a signature field). Without the payoff a "caught" cast is an
+  ordinary cast.
+
+**So 2b stops here without a read to send in.** Proposals, the smallest first:
+1. Build change 8's sim rule (caught ×1.5, judged at the cast) behind a switch, then the caught read on top: it is the
+   one candidate the design gives a payoff that faster numbers cannot buy, and it works in a one-age window (what X
+   needs for Legendary).
+2. If the sim rule is not wanted now: look for reads in what VII already does badly rather than new terms; part 1's
+   by-hand matches point at gold timing in short wars (the second turret was one case). A trace of VII v VII losses
+   by cause (where the gold went, which wave lost the lane) would name the next candidate.
+3. The age window stays an experiment rule: it is neutral over 800 matches a format.
+
+**What a player sees:** nothing; no rule here is on in the game. The three rules (`age-window`, `strong-wave`,
+`muster-read`) are experiment rules in `AI_RULES`, off everywhere, live-neutral (the live and identity recordings
+pass unchanged). `strong-wave` and `muster-read` can be deleted if the orchestrator prefers; they are kept so the rows
+above can be rerun.
+
+Checks: typecheck, eslint on the changed files, and `npx vitest run` on `rules`, `brain` and the live recordings
+(99 tests).
+
+READY FOR REVIEW 8b2aed4a167dcc532a010aa4addb4ddd22243317
