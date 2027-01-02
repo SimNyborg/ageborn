@@ -2,7 +2,7 @@
  * Drop 3's gate tools from the command line (PLAN-3 6.10), until `tools/sim-cli.ts` takes them after F2 (the hooks
  * request). Prints markdown.
  *
- *   npx tsx tools/signatures/drop3.ts <what> [--fixture | --signatures 3] [--matches n] [--formats a,b]
+ *   npx tsx tools/signatures/drop3.ts <what> [--fixture | --signatures 3 [--merge15]] [--matches n] [--formats a,b]
  *
  *   scenarios   G2's drop-3 scenarios (a row whose kind fires 0 times fails, lesson 19)
  *   breakers    G6's Dive and EMP breaker rows on the forced row on Hold (`--matches` seeds a row, default 20)
@@ -11,8 +11,10 @@
  *   skill       the SK rows at smoke size (`--matches` seeds a row and format, default 2; each seed both ways)
  *   shards      the release-size batch list and the five-shard table
  *
- * `--fixture` plays the drop-3-shaped test fixture (`tools/test/drop3Fixture.ts`); `--signatures 3` plays CONTENT-3's
- * drop 3 once it is in `SIGNATURE_DROPS` (the reference is drop 2, plus the merge once item 15's overlay exists).
+ * `--fixture` plays the drop-3-shaped test fixture (`tools/test/drop3Fixture.ts`, built on drop 2 before the merge, so
+ * its Future and Cosmic stand for the merged Future); `--signatures 3` plays CONTENT-3's drop 3, which always carries
+ * item 15's merge (`contentFor`), against drop 2 merged (`--signatures 2 --merge15`). `--merge15` says so out loud: it
+ * is implied by `--signatures 3` and refused with `--fixture`, whose cards are the unmerged ages'.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { parseCounterFile } from '../../src/content/counters/matrix';
@@ -36,10 +38,14 @@ function arg(name: string): string | undefined {
 }
 
 function contents(): { content: CompiledContent; reference: CompiledContent; label: string } {
-  if (process.argv.includes('--fixture')) return { content: drop3Fixture(), reference: contentFor({ signatures: 2 }), label: 'the drop-3 fixture' };
+  const merge15 = process.argv.includes('--merge15');
+  if (process.argv.includes('--fixture')) {
+    if (merge15) throw new Error('the fixture is built on drop 2 before the merge (its Future and Cosmic stand for the merged Future); use --signatures 3 for the merged content');
+    return { content: drop3Fixture(), reference: contentFor({ signatures: 2 }), label: 'the drop-3 fixture' };
+  }
   if (arg('--signatures') === '3') {
     if (!(SIGNATURE_DROP_IDS as readonly number[]).includes(3)) throw new Error('drop 3 is not in SIGNATURE_DROPS yet (CONTENT-3 adds it on C3a); use --fixture');
-    return { content: contentFor({ signatures: 3 }), reference: contentFor({ signatures: 2, merge15: true }), label: '--signatures 3' };
+    return { content: contentFor({ signatures: 3 }), reference: contentFor({ signatures: 2, merge15: true }), label: '--signatures 3 (with item 15\'s merge: the merged Future is one age)' };
   }
   throw new Error('say --fixture or --signatures 3');
 }

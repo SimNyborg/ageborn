@@ -4844,10 +4844,32 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
   command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
   up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
-  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
-  true read rather than a failed row (REVIEW-D3S round 4).
+  and the best judges the row (≥ 90%, and more than without); each is reported, so one weak power does not fail
+  the row (REVIEW-D3S round 4).
 - **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
   from the helper, not from a list of our own.
+- **A power row tries each power at once and late** (`LATE_CAST_TICKS`, 0.5 s before the blast or the impact): the
+  catch is judged at the cast's start, so a cast on the lock tick can find a diver still over its own half; the late
+  try is the player's timing (REVIEW-D3S round 5).
+- **The battle test asks every drop-3 kind to fire** now that K3a and K3b are both on main (REVIEW-D3S round 5).
+- **The strafer's side is on Charge in its scenarios** (orchestrator 2027-01-01, from REVIEW-D3S's C3b finding 2): an
+  unescorted strafer with a 200 lu search never locks on a ball held 400 lu or more away, so the five strafe rows
+  (`dive_ball`, both `dive_aa` troops, the power, `dive_bait`) charge the diver's side as play does. Bomb rows keep
+  the held 900; the bars stay as they are.
+- **`--merge15` in `tools/signatures/drop3.ts`** is explicit and changes nothing: `--signatures 3` always carries item
+  15's merge (`contentFor`) and is read against drop 2 merged; the fixture predates the merge, so `--fixture
+  --merge15` is refused rather than silently unmerged. G4's merged Future is one age on drop 3 (40 cards).
+- **The vanguard skip stays in content** (lead, 2027-01-01): the sim does not widen its raider skip to overrunners.
+- **One loop for the two lane runners waits until drop 3 ships:** it needs an `onEvents` hook on F2's `runLane`
+  (`tools/signatures/scenarios.ts`, not GATES-3's file), so it is not the small change the lead allowed.
+- **The EMP switch row is judged on what the switch does** (REVIEW-DEPTH-B round 6, S2-1): the damage the attackers
+  deal to the held side inside the switch's windows against the same ticks of the same seed with it off, at least 5%
+  more. The whole held side is watched, because the walls in a column cover each other and the troops behind them
+  take no damage. The Saboteur starts behind its shooters; it still pulses once, being faster than they are.
+- **"No signal"** (S2-1): a row whose kind fired and reads the same on and off is reported, not failed, so a set-up
+  that cannot see its kind is never booked to a card.
+- **Hits on marked troops are read from the target's status**, not from the hit's `modBp`: the mark raises the damage
+  after `modBp`, so the old count was always 0.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 
