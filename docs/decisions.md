@@ -8516,6 +8516,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+- **Push 4.** The Card Album keeps its place (tab, section and offset, filters) per router entry, so Back from a Card detail finds it as left. The turret hint says "Send {card}." and names the first ranged card in this age's tray that outranges the killing turret; without one it stays quiet; one voice line per card it can name. A carried first-seen caption waits for its family's event or the match's first clash (drop 1 only).
 
 ## PATHS-ART (item 12 P3, 2027-01-01): the upgrade paths' final art and marks, behind LIVE_UPGRADE_PATHS
 

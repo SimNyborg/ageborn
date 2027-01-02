@@ -19,7 +19,7 @@
     { "key": "tutorial.m2.secondMount", "where": "match 2: a second mount is affordable" },
     { "key": "tutorial.m2.lastStand", "where": "match 2: Last Stand is armed" },
     { "key": "tutorial.hint.crumbling", "where": "hint, matches 2-5" },
-    { "key": "tutorial.hint.turretShredsMelee", "where": "hint, matches 2-5" },
+    { "key": "tutorial.hint.turretShredsMelee", "each": { "card": "turretOutrangerNames" }, "where": "hint, matches 2-5: one line per ranged card that can outrange a turret of its age" },
     { "key": "tutorial.hint.heaviesStopInfantry", "each": { "card": "antiArmorNames" }, "where": "hint, matches 2-5: one line per Anti-heavy card" },
     { "key": "tutorial.hint.powerReady", "where": "hint, matches 2-5" },
     { "key": "tutorial.hint.evolveFirst", "where": "hint, matches 2-5" },
