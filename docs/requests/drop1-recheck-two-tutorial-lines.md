@@ -1,3 +1,5 @@
+> **Closed (2027-01-02, R6-LEFTOVERS).** Item 1: a carried first-seen caption waits for its family's event or the match's first clash (`SignatureCaptions` in `src/tutorial/hints.ts`, tests in `src/tutorial/test/sigCaptions.test.ts`; merged with R6-LEFTOVERS push 4). Item 2: the turret hint names a ranged troop that outranges the turret, else says how to attack it (pushes 4 and 5).
+
 # Request from DROP1-RECHECK (R4-PREP round 2): two things the reviewer saw on screen
 
 To: the owner of `src/tutorial` and its strings (the orchestrator assigns). Source: `docs/reviews/r4-prep-r1.md` on

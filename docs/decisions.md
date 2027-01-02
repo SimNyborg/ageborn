@@ -9205,3 +9205,11 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **A rule or lesson token is no script.** `teaches` (added for drop 3's lessons) put `rule:teach:basics` into the profile of War Path Stone L1's Old Grogg, and `ScriptedController` took any non-empty list for his script: he stood still. The R9 parity review caught it; the orchestrator's own test had compared two other levels. `ScriptedController` now falls back to `GROGG_SCRIPT` unless the profile holds at least one script line, and `teachLesson.test.ts` plays every live level that has a lesson. Checked against R8: all 96 levels at Normal and Hard play tick for tick the same (192 matches).
 - **The recap with the ledger shrinks again below 340 px** (`result.css`): merging two fixes had let it run 4-22 px under the action bar at 568 x 320. `matchStory.spec.ts` now asks that the whole recap shows in its column.
 
+
+## SMALL-FIXES-3, 2027-01-02 (R6-LEFTOVERS session)
+
+- **Army band.** Its cards and empty buttons get 44 px invisible touch targets.
+- **Home.** The arena chip's backdrop hugs it under 640 px. The wallet captions sit beside their chip, not under it.
+- **Session.** Its tick listeners are guarded one by one.
+- **Dive lines.** They keep the drop-3 template and fit two lines at 844x390: "Shoot the plane down, or pull back troops not yet fighting."
+- **Exploit rows.** They name the tier played.
