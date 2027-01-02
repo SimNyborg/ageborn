@@ -135,3 +135,6 @@ Also taken: the new Dust icon (P3), the late-age name list as built (P4; the own
 - Menu music: take 1. The flute is a little too aggressive and the tune could be more catchy: take 1 goes on now, and a revised take (softer flute, a clear hook that comes back) is generated for the owner to pick.
 - The ten new battle sounds are "much better": all switched on.
 - Announcer: the female voice (B). "Defeat" sounds too seductive; it must sound sad and disappointed: re-rendered in voice B, and the other lines checked for the same problem.
+
+## Owner decision 2027-01-02
+- **The stance buttons (Back, Hold, Charge) first appear in battle 2.** Owner: "Ja, først i kamp 2". In R11.

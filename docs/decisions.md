@@ -9304,3 +9304,7 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Pennants near the end of the war fly left of their pole,** clear of the base's cap.
 - **The held-line tip speaks without a card.** Where no siege card can be named (the Stone Age has none), it says "Their line held. Gather your army at the flag, then Charge together." Measured over the War Path, 2,304 matches: in the losses where it shows, gathering and charging wins 26.1% (12.8% for playing the same way again); in the losses where it does not show, it changes nothing (22.9% and 24.2%).
 - **The Warden:** "Brings a Legendary to every age, eight in all."
+
+## Owner decision, 2027-01-02: the stance buttons come in battle 2
+
+- **Back, Hold and Charge first appear in a new player's second battle** ("Ja, først i kamp 2"). `STANCE_FROM_MATCH` is 2: battle 1 is a pure Charge war with three buttons fewer, battle 2 introduces them with battle 1's voiced line and the ring. This replaces the owner's feedback of 2026-09-28 ("the stance is there from match 1").

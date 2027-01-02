@@ -930,7 +930,7 @@ The targets that tighten after v1 are in A16.5. **Release rule for the Bell rows
   - "Medieval has only 3 units"
   - "No splash anywhere: swarms will hurt"
 - **Rarity is a sidegrade.** Every card starts at L1 and gains the same +5% per level. At equal level, Rare, Epic and Legendary cards are more specialised, not more efficient. Balance rule: A2.14.
-- **Unlock order (built 2026-09-28).** Match 1 uses scripted trays. Match 2 uses the full Short War starter plan. The War Plan screen, Customize, Quick Battle and Skirmish open after match 1 (was match 3). The stance flag is there from match 1 and the manual Last Stand button from match 2 (was matches 4 and 5). With the War Path (A18.7.5) the War Council, Fall back and the Hold flag are taught on its nodes.
+- **Unlock order (built 2026-09-28).** Match 1 uses scripted trays. Match 2 uses the full Short War starter plan. The War Plan screen, Customize, Quick Battle and Skirmish open after match 1 (was match 3). The stance flag is there from match 1 (since the owner's choice of 2027-01-02: from match 2, `STANCE_FROM_MATCH`) and the manual Last Stand button from match 2 (was matches 4 and 5). With the War Path (A18.7.5) the War Council, Fall back and the Hold flag are taught on its nodes.
 
 ## A4. (Reserved: formats are in A2.10)
 

@@ -257,7 +257,7 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
 };
 
 /**
- * The match the stance control first appears in (owner decision pending, item 61 P1): 1 keeps today's match 1 with
+ * The match the stance control first appears in (item 61 P1; the owner chose 2 on 2027-01-01): 1 keeps today's match 1 with
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
  * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
  *
@@ -265,7 +265,7 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
  * says match 1's voiced line (`tutorial.m1.stance`), so no narrator line needs rendering. Two e2e specs
  * (`tests/e2e/onboarding.spec.ts`, `simple-hud.spec.ts`) read `STAGES.stanceFromMatch` too.
  */
-export const STANCE_FROM_MATCH: 1 | 2 = 1;
+export const STANCE_FROM_MATCH: 1 | 2 = 2;
 
 /** Match 1's beats; the stance beats ride along only when the stance is there from match 1. */
 export function match1Script(stanceFrom: number = STANCE_FROM_MATCH): MatchScript {
