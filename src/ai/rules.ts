@@ -33,8 +33,6 @@
  * - `depth-b`: the whole of step 4a (phase B, `depthBTier` in `tiers.ts`): tier VIII's one base turret and the counter
  *   depth spread over the paired tiers, drawn per decision where a tier sits between two depths. With the floor rules
  *   that {@link depthBRules} picks for a profile it is what the game plays once `DEPTH_B_LIVE` is on.
- * - `first-cut-off` (item 15 4.8, 4d's `strength` rows): the First Cut's VII+ Hold against chargers off (`cutHold`).
- *   The hints it also turned off are deleted.
  * - `depth-b-a1` (with `depth-b` only): Arena 1's step 4a, where the tiers below III keep today's counter depth (0),
  *   so a new player meets tier II as today (SK9b); from Arena 2 the counter floor gives those tiers counters anyway.
  *
@@ -47,7 +45,7 @@ import { UtilityController, botSeed, type AiBotController } from './controller';
 import { personalityFor } from './personalities';
 import { COUNTER_DEPTH_ALL, depthBTier, step4aTier, tierParams, type TierParams } from './tiers';
 
-export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-off'] as const;
+export const AI_RULES = ['trace', 'floor', 'floor-home', 'floor-counter', 'floor-turrets', 'last-stand', 'last-stand-4', 'age-window', 'ab-counter', 'ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1'] as const;
 export type AiRuleId = (typeof AI_RULES)[number];
 
 /** The parsed switches the brain and controller read. */
@@ -91,7 +89,7 @@ export function parseRules(list: readonly string[]): { rules: AiRules; tierOff: 
       depthB: has('depth-b'),
       depthBArena1: has('depth-b-a1'),
     },
-    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1', 'first-cut-off'] as const).filter(has),
+    tierOff: (['ab-no-forts', 'ab-no-punish', 'ab-no-craft', 'ab-no-turret2', 'step-4a', 'depth-b', 'depth-b-a1'] as const).filter(has),
   };
 }
 
@@ -107,9 +105,6 @@ export function tierWithSwitchesOff(base: TierParams, off: readonly AiRuleId[]):
     if (t.tier < 8) t.baseTurrets = 0;
   }
   if (off.includes('ab-no-turret2')) t.baseTurrets = Math.min(t.baseTurrets, 1);
-  if (off.includes('first-cut-off')) {
-    t.cutHold = false;
-  }
   if (off.includes('depth-b')) return depthBTier(t, off.includes('depth-b-a1'));
   return off.includes('step-4a') ? step4aTier(t) : t;
 }

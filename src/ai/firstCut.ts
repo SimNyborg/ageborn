@@ -35,34 +35,3 @@ export function bigHitter(c: UnitCard | undefined): boolean {
 export function readyDraw(u: Pick<SeenUnit, 'ready' | 'def'>): boolean {
   return u.ready === true && u.def?.sig?.draw === true;
 }
-
-/** Playing the First Cut (4.8, tier VII+): Hold while this many enemy chargers or leapers are scouted. */
-export const CUT_HOLD_CHARGERS = 2;
-
-/** A tray slot as the rules read it (`View.tray`). */
-export interface CutSlot {
-  card: UnitCard;
-}
-
-/** A ground melee charger (Momentum) or leaper (a diver): what the Hold of 4.8's "Playing the First Cut" waits for. */
-export function chargerOrLeaper(c: UnitCard | undefined): boolean {
-  return !!c && c.melee && !c.air && ((c.sig?.momentum ?? null) !== null || c.diver);
-}
-
-/** The enemy chargers and leapers scouted on the lane (4.8 "Playing the First Cut"). Pure. */
-export function scoutedChargers(foes: readonly Pick<SeenUnit, 'def' | 'summoned' | 'levy'>[]): number {
-  return foes.filter((u) => !u.levy && chargerOrLeaper(u.def)).length;
-}
-
-/** The bot fields the First Cut itself: a Draw troop of its own on the lane or a Draw card in its tray. Pure. */
-export function fieldsDraw(mine: readonly Pick<SeenUnit, 'def'>[], tray: readonly CutSlot[]): boolean {
-  return mine.some((u) => u.def?.sig?.draw === true) || tray.some((x) => x.card.sig?.draw === true);
-}
-
-/**
- * Playing the First Cut (4.8, VII+): Hold while the bot fields a Draw troop and {@link CUT_HOLD_CHARGERS} or more enemy
- * chargers or leapers are scouted, so its samurai stay ready for the charge. Pure.
- */
-export function cutHoldWanted(mine: readonly Pick<SeenUnit, 'def'>[], tray: readonly CutSlot[], foes: readonly Pick<SeenUnit, 'def' | 'summoned' | 'levy'>[]): boolean {
-  return fieldsDraw(mine, tray) && scoutedChargers(foes) >= CUT_HOLD_CHARGERS;
-}

@@ -11,16 +11,16 @@ import { strengthDefaults, strengthJobs } from '../strength';
 
 const sh = contentFor({ signatures: 2, merge15: true, shogun: true });
 
-describe('strength with AI rules (4d\'s rows with and without the First Cut\'s Hold)', () => {
+describe('strength with AI rules (any AI rule reaches every bot seat)', () => {
   it('gives every bot seat the rules, and none without them', () => {
     const o = { ...strengthDefaults('smoke'), matchesPerCell: 2, matchesPerPair: 2, tiers: [2, 4], proxies: ['balanced' as const], formats: ['standard' as const], workers: 1 };
     const bots = (jobs: ReturnType<typeof strengthJobs>) => jobs.flatMap((j) => j.seats).filter((s) => s.kind === 'bot');
     const plain = bots(strengthJobs(sh, o));
     expect(plain.length).toBeGreaterThan(0);
     expect(plain.every((s) => s.kind === 'bot' && s.rules === undefined)).toBe(true);
-    const off = bots(strengthJobs(sh, { ...o, botRules: ['first-cut-off'] }));
+    const off = bots(strengthJobs(sh, { ...o, botRules: ['trace'] }));
     expect(off).toHaveLength(plain.length);
-    expect(off.every((s) => s.kind === 'bot' && s.rules?.join() === 'first-cut-off')).toBe(true);
+    expect(off.every((s) => s.kind === 'bot' && s.rules?.join() === 'trace')).toBe(true);
   });
 });
 

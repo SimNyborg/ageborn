@@ -65,7 +65,6 @@ import {
   shieldWallValue,
 } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
-import { cutHoldWanted, drawOn } from './firstCut';
 import {
   COUNTER_RADIUS,
   counterScore,
@@ -1160,19 +1159,16 @@ export class Brain {
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance && !lsHold;
     // Lady Angler's lure and push (7.1 rules 2 and 4): her stance before the shared rules, past the stance dwell.
     const amb = stanceTier && !siege && !allIn && (P.lure || P.evolvePush) ? this.ambushStance(v, mem) : null;
-    // The First Cut (item 15 4.8, VII+): the bot's own samurai Hold against two or more scouted chargers or leapers.
-    // After Lady Angler's stance, before the shared rules.
-    const cutWant = stanceTier && !siege && !allIn && t.cutHold && drawOn(book) && cutHoldWanted(v.mine, v.tray, v.foes) ? 'hold' : null;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
     // Drop 3 (`sig3.ts` `sig3Taps`): the Charge taps from Hold, before the stance dwell, only while `stanceReady`.
     const taps = s3 && stanceTier ? sig3Taps(v, this.sig3, t, siege || allIn, add, this.sig3Read) : null;
-    if (stanceTier && v.stanceReady && (siege || amb !== null || cutWant !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
+    if (stanceTier && v.stanceReady && (siege || amb !== null || v.now - this.stanceTick >= STANCE_DWELL) && taps?.busy !== true) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
       const wantHold = !siege && !allIn && !agePress && (weak || ballCharging || ageBehind || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-      const want = amb ?? cutWant ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
+      const want = amb ?? (baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge');
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
       // lane clear for their run-up. Drop-1 facts only, so live play never waits here.

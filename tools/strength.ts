@@ -58,8 +58,8 @@ export interface StrengthOptions {
   level: number;
   seed: number;
   /**
-   * AI experiment switches for the bot (`src/ai` `rules.ts`, off in the game), e.g. item 15's `first-cut-off` for 4d's
-   * rows with and without the First Cut hints. Empty or absent: the live AI.
+   * AI experiment switches for the bot (`src/ai` `rules.ts`, off in the game), e.g. `depth-b` for step 4a's rows.
+   * Empty or absent: the live AI.
    */
   botRules?: readonly string[];
   workers: number;
