@@ -129,3 +129,5 @@ after the fixes: the brief allows two full runs, and those were stage B and this
 - `tests/e2e/{ui-budget,simple-army,album-place}.spec.ts`
 - `docs/signatures/PLAN-2.md` (section 9, row 8), `docs/signatures/PLAN.md` (R4 steps 4 and 5), `docs/decisions.md`
 - No change to `tools/sim-cli.ts`, `package.json`, the lockfile or `src/ui/hud`.
+
+READY FOR REVIEW 8a38aad25
