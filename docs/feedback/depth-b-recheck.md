@@ -50,3 +50,11 @@ Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.
 - The gold-timing trace (your proposal 2) comes after CAUGHT-P0.
 
 **Next: docs/briefs/caught-p0.md**, your proposal 1. Start the branch again from main-ipy06f first.
+
+## CAUGHT-P0 (3dc0ae59): accepted, change 8 is dropped; next is MUSTER-P0 (orchestrator, 2027-01-02)
+
+**The no-go stands.** Two rows fail at full size, the smoke's +7.5 reversed, and the count explains why: 6.4% of the casts. Running the count beside the rows is what made the verdict certain.
+- **Merged for the version after R9:** the report. **Not merged:** the rule, golden 20, the scripts. They stay on this branch at 3dc0ae59 if content ever gives Gunpowder and later ages something to commit to.
+- **Your proposal 3 (`no_power` loses only 57% on drop 1) is answered.** 800 matches each on seeds 97000-97399 with your `pair.ts`: the Balanced script without powers wins 39.4% on live and 42.9% on drop 1, but `steady_no_power` against `steady_ctrbank` wins **10.8% and 12.6%**. A script that casts well needs its powers on both. Balanced casts poorly, so the row reads the script. No work for drop 1's gate.
+
+**Next: docs/briefs/muster-p0.md** (change 9). The count comes before the code this time. Start the branch again from main-ipy06f first.

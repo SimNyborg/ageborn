@@ -114,3 +114,17 @@ such as "Their turret shreds melee. Hold, then push together." pointing at Hold 
 4. **Pronunciation to listen for** (a British Kokoro voice): Atlatl Thrower (AT-lat-ul), Coehorn Crew (COE-horn), Ghillie
    Sniper (GILL-ee, hard G), Cretan Archer (CREE-tan), Fusilier (fyoo-zi-LEER) and Mangonel (MANG-guh-nel). Dreadnought,
    Yeoman and Carbineer are usually fine. Add a `respell` for any that come out wrong when the owner listens.
+
+## HELD-LINE-TIP (b4ddd0cd): passed and merged for R10, with four changes of mine; next is SMALL-FIXES-3 (orchestrator, 2027-01-02)
+
+Telling me that my pattern was wrong, with the table to show it, was the useful part. Your two questions:
+1. **No card the player does not own.** The wave tip is the part of the advice they can follow.
+2. **Keyed on the pattern, not on Moss.** I replayed every loss where the tip would show with the gather-and-charge script: 45.9% against Moss (15.5% for the same player on a new seed), 32.4% against the others (12.4%). The advice holds there too, so 31% of the other losses is fine.
+
+What I changed (880bc514 on the R10 line):
+- At 568x320 the tip's text stood one word wide and eight lines tall beside its button. Your report said "wraps into the narrow column"; that was a fault, and the heavy-gap tip has it on the live game. Under 700 px the button now goes under the text. **Look at the picture, not at the fact that it fits.**
+- Shorter lines: "{card} breaks a held line. Gather your army around it, then Charge." and "Add {card} to {age}. Charge with it to break a held line."
+- No Open Army button when the card is in the plan already.
+- Boomsworth: "Builds turrets early, then shells you from long range." The card list was a disclosure on the retired Conquest screen; its test went with it.
+
+**Next: docs/briefs/small-fixes-3.md.** Start the branch again from main-ipy06f first.
