@@ -432,3 +432,8 @@ The row is now step 8b of PLAN 9 R4 (switch day), with the tool at `docs/signatu
 Not done: no HP or Tankette lever was measured (the brief asks for the Bazooka Trooper first, and damage 69 passes);
 the trace names the deciding breakpoint, not the single swing of each seed.
 
+
+**Checks on 24382602**: typecheck, lint, the whole vitest suite (649 files passed, 1 skipped; 12,395 tests passed, 3
+skipped) and the build are green.
+
+READY FOR REVIEW 243826028
