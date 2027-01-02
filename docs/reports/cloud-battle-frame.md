@@ -201,4 +201,8 @@ the whole vitest suite 12,396 passed, 3 skipped; typecheck, lint and build clean
 before the merge and passed here. The whole Chromium suite was not run for this push. Not tried on a real phone, in WebKit
 or in Firefox.
 
-READY FOR REVIEW fdebe4a2
+**After the READY line fdebe4a2** (the orchestrator's note on R8): R8's three numbers were already kept (the nudge straight up, the
+counter at 59 px, the check at every step). What was missing is now in: the starter tray's test measures the arrow at every step
+too, and runs at 568 x 320, 667 x 375, 740 x 360, 844 x 340, 844 x 390 and 800 x 600. It found one more fault, older than this push: at 667 x 375 a
+single power's price reached 4 px under its arrow. Up to 785 px that price now drops its coin, as the cards do. Run again on this:
+`hud`, `simple-hud`, `power`, `tutorial-hand` (68 of 68), `overlap`, `onboarding`, and the unit tests of `ui/hud`, `render` and `integrity`.

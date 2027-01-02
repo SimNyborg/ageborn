@@ -325,6 +325,25 @@ async function corner(page: Page, ids = ['hud-fort', 'hud-power', 'hud-power-fie
   }, ids);
 }
 
+/** `corner` with every "drag me" arrow at each step of its nudge; the powers must be charged. */
+async function cornerThroughNudge(page: Page, ids?: string[]): Promise<void> {
+  // an arrow nudges up, now on one power, now on the other: both are measured at every step of the nudge,
+  // not wherever it happens to be
+  const steps = await page.evaluate(() => {
+    for (const el of document.querySelectorAll('.hud-power-grab'))
+      for (const a of el.getAnimations())
+        if (a instanceof CSSAnimation && a.animationName === 'hud-power-nudge') return [...new Set((a.effect as KeyframeEffect).getKeyframes().map((k) => String(k['translate'])))];
+    return [];
+  });
+  expect(steps.length, 'an arrow nudges').toBeGreaterThan(1);
+  for (const step of steps) {
+    await page.evaluate((translate) => {
+      for (const el of document.querySelectorAll<HTMLElement>('.hud-power-grab')) Object.assign(el.style, { animation: 'none', translate });
+    }, step);
+    expect(await corner(page, ids), `every arrow at ${step}`).toEqual([]);
+  }
+}
+
 /** The 1.3 DOM checks inside the HUD root. */
 async function budget(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -495,28 +514,14 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       await fastForward(page, 260);
       await page.waitForTimeout(600);
       expect(await page.locator('.hud-power-grab').count()).toBe(2);
-      // an arrow nudges up, now on one power, now on the other: both are measured at every step of the nudge,
-      // not wherever it happens to be
-      const steps = await page.evaluate(() => {
-        for (const el of document.querySelectorAll('.hud-power-grab'))
-          for (const a of el.getAnimations())
-            if (a instanceof CSSAnimation && a.animationName === 'hud-power-nudge') return [...new Set((a.effect as KeyframeEffect).getKeyframes().map((k) => String(k['translate'])))];
-        return [];
-      });
-      expect(steps.length, 'an arrow nudges').toBeGreaterThan(1);
-      for (const step of steps) {
-        await page.evaluate((translate) => {
-          for (const el of document.querySelectorAll<HTMLElement>('.hud-power-grab')) Object.assign(el.style, { animation: 'none', translate });
-        }, step);
-        expect(await corner(page), `both arrows at ${step}`).toEqual([]);
-      }
+      await cornerThroughNudge(page);
       expect(problems.errors).toEqual([]);
     });
   }
 
   // A new player's tray: four cards, three empty slots and one power. At 568 x 320 the power stands over the stance as
   // in the full tray, or its cards stay 36 px wide (review round 3, finding 2).
-  for (const [w, h] of [[568, 320], [667, 375], [844, 390]] as const) {
+  for (const [w, h] of [[568, 320], [667, 375], [740, 360], [844, 340], [844, 390], [800, 600]] as const) {
     test(`the new framing at ${w} x ${h}: the starter tray's cards are 44 px too`, async ({ page }) => {
       test.setTimeout(120_000);
       const problems = watchPage(page);
@@ -531,6 +536,10 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       expect(widths).toHaveLength(4);
       for (const x of widths) expect(x).toBeGreaterThanOrEqual(44);
       expect(await corner(page, ['hud-power'])).toEqual([]);
+      await fastForward(page, 260);
+      await page.waitForTimeout(600);
+      await expect(page.locator('.hud-power-grab')).toHaveCount(1);
+      await cornerThroughNudge(page, ['hud-power']);
       expect(problems.errors).toEqual([]);
     });
   }

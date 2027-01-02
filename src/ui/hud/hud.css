@@ -4892,6 +4892,17 @@
   }
 }
 
+/* A single power beside the stance drops its price's coin, as the cards do here: "125" reached under the "drag me" arrow. */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  .hud[data-frame='2'] .hud-tray:not([data-corner]) .hud-pw-cost {
+    padding: 0 5px;
+  }
+
+  .hud[data-frame='2'] .hud-tray:not([data-corner]) .hud-pw-cost svg {
+    display: none;
+  }
+}
+
 /* and the Fort's smaller button in a window leaves no room for its key beside the army size: under the button, as on
    phones, or to the right where the stance stands under it */
 @container hud (min-height: 500px) and (max-width: 1099px) {
