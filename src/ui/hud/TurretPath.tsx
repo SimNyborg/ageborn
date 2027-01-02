@@ -6,6 +6,8 @@
  * Bronze Age", "Refitting"). Renders nothing on live content (the mount carries no path).
  */
 import { createPortal } from 'preact/compat';
+import { unitClass } from '@/core/cardClass';
+import { CLASS_NAME_KEY } from '../components/ClassIcon';
 import { useEffect, useState } from 'preact/hooks';
 import type { CardId, CompiledContent } from '@/contracts';
 import type { HudCtx } from './context';
@@ -186,19 +188,31 @@ function markHintSeen(): void {
   }
 }
 
-/** The highest class rank among the enemy lines seen on the lane (their research is public, A18.5.1), 0-3. */
-export function foeLaneRank(content: CompiledContent, owned: readonly string[], scouted: readonly CardId[]): number {
+/**
+ * The enemy line seen on the lane with the highest class rank (their research is public, A18.5.1): its rank (0-3) and
+ * its class, as the tray cards name it (`paths.hud.cardRank`). `cls` is null at rank 0.
+ */
+export function foeLaneRank(
+  content: CompiledContent,
+  owned: readonly string[],
+  scouted: readonly CardId[],
+): { rank: number; cls: keyof typeof CLASS_NAME_KEY | null } {
   let best = 0;
+  let cls: keyof typeof CLASS_NAME_KEY | null = null;
   for (const card of scouted) {
-    const role = content.units[card]?.role;
-    if (!role || role === 'fort') continue;
+    const def = content.units[card];
+    const role = def?.role;
+    if (!def || !role || role === 'fort') continue;
     const group = content.research.classOfRole[role];
     for (const id of owned) {
       const pick = content.research.picks.find((q) => q.id === id);
-      if (pick && pick.track === 'troops' && pick.group === group && pick.rank > best) best = pick.rank;
+      if (pick && pick.track === 'troops' && pick.group === group && pick.rank > best) {
+        best = pick.rank;
+        cls = unitClass(def);
+      }
     }
   }
-  return best;
+  return { rank: best, cls };
 }
 
 /** Another hint, moment or tutorial line on screen (the Stakes banner's own test, `Stakes.tsx`). */
@@ -210,18 +224,22 @@ function screenBusy(): boolean {
     d.querySelector('[data-testid="hud-council-done"]') ||
     d.querySelector('[data-testid="hud-power-hint"]') ||
     d.querySelector('[data-testid="hud-fort-hint"]') ||
-    d.querySelector('[data-testid="tutorial-bubble"]')
+    d.querySelector('[data-testid="tutorial-bubble"]') ||
+    // the opponent's emote and quick-chat bubbles hang from the side panels under the top bar, where the hint shows
+    d.querySelector('.hud-bubble')
   );
 }
 
 /**
  * The first time an enemy line shows a Council plate on the lane (an enemy troop of a ranked line is on the field),
- * one line says what the orange pips mean: "Enemy upgrade: this line is rank II" (review r3 nit 2). Once per player,
+ * one line says what the enemy pips are and names the line: "Enemy pips: their upgrades. Their Infantry is rank II"
+ * (review r3 nit 2, worded in round 5). Once per player,
  * only while no other hint or tutorial line is on screen, and never in read-only or hint-free matches.
  */
 function EnemyRankHint(p: { c: HudCtx }) {
   const { c } = p;
-  const rank = foeLaneRank(c.config.content, c.m.foe.research?.owned ?? [], c.m.foe.scouted);
+  const lane = foeLaneRank(c.config.content, c.m.foe.research?.owned ?? [], c.m.foe.scouted);
+  const rank = lane.rank;
   const [shown, setShown] = useState<number>(0);
   const can = rank > 0 && c.hints !== false && !c.readOnly;
   useEffect(() => {
@@ -246,7 +264,7 @@ function EnemyRankHint(p: { c: HudCtx }) {
   if (shown <= 0) return null;
   const chip = (
     <div class="hud-enemy-rank-hint" data-testid="hud-enemy-rank-hint" role="status">
-      {c.t('paths.hud.enemyRank', { rank: ROMAN[shown] ?? String(shown) })}
+      {c.t('paths.hud.enemyRank', { cls: lane.cls ? c.t(CLASS_NAME_KEY[lane.cls]) : '', rank: ROMAN[shown] ?? String(shown) })}
     </div>
   );
   // the tray clips its cards, so the chip goes to the HUD's root, under the top bar (where the HUD's moments show)

@@ -137,7 +137,7 @@
       "refitting": "Refitting",
       "maxed": "Fully ranked",
       "cardRank": "{cls} rank {n} of 3",
-      "enemyRank": "Enemy upgrade: this line is rank {rank}"
+      "enemyRank": "Enemy pips: their upgrades. Their {cls} is rank {rank}."
     },
     "hint": {
       "fallBack": "Outnumbered? Fall back and fight under your turrets."

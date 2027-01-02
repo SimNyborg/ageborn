@@ -155,9 +155,21 @@ Merged origin/main-ipy06f first (battle-frame is in; only `docs/decisions.md` co
    (checked twice a second, quiet for two checks), shows 4.5 s and fades; never in read-only or hint-free matches. It
    mounts from the tray's first card (`CardPips`, my file) and draws into the HUD root through a portal, because the
    tray clips its cards. Tests: the rank read from the enemy's research and scouted lines; shown once, with the real
-   rank, not with hints off (`src/ui/hud/test/cardPips.test.tsx`). Picture: `p3r4-enemy-rank-hint-844.jpg`. The hint is
+   rank, not with hints off (`src/ui/hud/test/cardPips.test.tsx`). (Picture replaced in round 5.) The hint is
    live-bundled HUD code (`TurretPath.tsx`), about 1 KB, and renders nothing without paths.
 
 Checks: typecheck, lint, the whole vitest suite (12,304 passed) and `npm run build` pass; `councilPips.spec` 20/20.
 
-READY FOR REVIEW fa0e82a
+
+## Round 5 (the enemy hint's words)
+
+1. **The hint names the pips and the line.** `paths.hud.enemyRank` is now "Enemy pips: their upgrades. Their {cls} is
+   rank {rank}." `foeLaneRank` returns the enemy line with the highest rank as `{ rank, cls }`, and `cls` is the class
+   name the tray cards use (`ui.class.*`), so it reads "Their Infantry is rank II". I wrote "Enemy pips" rather than
+   the review's "Orange pips": in the Blue/Yellow preset the enemy's pips are yellow, and the colour would then be
+   wrong. It leads with the keyword and a colon, sentence case, no exclamation mark or dash, and it fits one line at
+   667 x 375 (`p3r5-enemy-rank-hint-667.jpg`, frame 2). The test checks the real class and rank.
+2. **Quiet check:** `screenBusy()` also waits for the emote and quick-chat bubbles (`.hud-bubble`), which hang from
+   the side panels under the top bar, where the hint shows.
+
+Checks: typecheck, lint and the touched tests (`src/ui/hud/test`, `src/i18n`, `tests/integrity`: 428 passed).
