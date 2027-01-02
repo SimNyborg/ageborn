@@ -39,7 +39,7 @@
  */
 import type { AudioService, Bus, MusicCueId, MusicLayer, SoundId } from '@/contracts';
 import { SoundBank, type RenderStats } from './bank';
-import { ANNOUNCE_SOUND_PREFIX, announcerEnabled, announcerSpeaks } from './announcer';
+import { ANNOUNCE_SOUND_PREFIX, ANNOUNCER_LINE_GAIN_DB, announcerEnabled, announcerSpeaks } from './announcer';
 import { ELEVEN_ANNOUNCER, type AnnouncerFile } from './eleven.gen';
 import { assetUrl, canPlayOpus, decodedBytes, sfxFiles as defaultSfxFiles, SfxFileBank, sourceOrder, type Clip, type SfxFiles, type SheetState } from './files';
 import { holdParam, Mixer } from './mixer';
@@ -1150,6 +1150,7 @@ export class WebAudioService implements AudioService {
     const at = Math.max(ctx.currentTime, when ?? 0);
     const src = ctx.createBufferSource();
     const gain = ctx.createGain();
+    gain.gain.value = 10 ** ((ANNOUNCER_LINE_GAIN_DB[line] ?? 0) / 20);
     src.buffer = buffer;
     src.connect(gain);
     gain.connect(mixer.input('voice'));

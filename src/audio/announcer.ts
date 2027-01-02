@@ -52,6 +52,14 @@ export function announcerSpeaks(files: Readonly<Record<string, AnnouncerFile>>, 
   return f !== undefined && locale !== undefined && f.lang === locale;
 }
 
+/**
+ * How much louder than its file a line is said (dB). "Legendary!" is the one line with a full fanfare under it
+ * (`rarity_legendary`), which was 2 dB louder than the line in the speech band (300 Hz to 3 kHz), on a phone's speaker
+ * too. The countdown has only the music under it, and on a phone's speaker "Victory!" and "Defeat." already lead the
+ * falling base by about 7 dB.
+ */
+export const ANNOUNCER_LINE_GAIN_DB: Readonly<Record<string, number>> = { legendary: 6 };
+
 /** The lines a battle may say: the countdown and the result ("legendary" belongs to the capsule show). */
 export const BATTLE_LINES: readonly string[] = ['three', 'two', 'one', 'fight', 'victory', 'defeat'];
 

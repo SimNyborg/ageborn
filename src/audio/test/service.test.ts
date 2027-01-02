@@ -439,6 +439,16 @@ describe('WebAudioService', () => {
     }
   });
 
+  it('says "Legendary!" louder than its file, over its fanfare; every other line plays as it is', async () => {
+    const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+    svc.warmAnnouncer('en');
+    await settle();
+    for (const line of ANNOUNCER_LINES) expect(svc.announce(line)).toBe(true);
+    const levels = linesSaid(svc, ctx).map((x) => 20 * Math.log10((x.outputs[0] as FakeGain).gain.value));
+    expect(levels.map((db) => Math.round(db * 10) / 10)).toEqual(ANNOUNCER_LINES.map((l) => (l === 'legendary' ? 6 : 0)));
+    svc.dispose();
+  });
+
   it('says nothing and fetches nothing while the release switch is off', async () => {
     const fetched: string[] = [];
     const { svc, ctx } = await unlocked({ announcerLive: false, locale: () => 'en', fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
