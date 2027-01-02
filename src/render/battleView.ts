@@ -3335,6 +3335,8 @@ export class BattleView {
         side,
         teamPreset: this.settings.teamPreset,
       });
+    // the damage spots are filed by the age that draws the unit: a card of the merged Future may be a Cosmic one (item 15)
+    void this.askDamage((view as UnitView & { artAge?: AgeId | null }).artAge ?? undefined);
     const air = def?.tags.includes(AIR_TAGS) ?? false;
     const sizeLu = def ? this.config.content.economy.sizes[def.size] : 24;
     const e: UnitEntry = {

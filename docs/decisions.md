@@ -8658,3 +8658,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   wear, but too fine to warn of a burst at game scale.
 - The Star Mortar shows a star per landing in place of the single splash ring; a row is only a row when all three show.
 - The pull tab belongs to the Can Opener alone; the Corsair's and the Harpoon Gunner's hooks keep their look.
+
+## VIEW-3 round 9, 2027-01-02: the geode, drawn again
+
+- Cracks are thin dark violet lines cut to the crystal's own faces and never leave the body; a white zigzag in a thick rim is
+  the sign for electricity. Without a damage spot on the frame a crack is not drawn.
+- The battle view asks for damage spots and level marks by the age of the sheet that draws a unit, next to its content age.

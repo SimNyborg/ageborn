@@ -206,16 +206,16 @@ export class Drop3Overlay {
       const [c, s] = [Math.cos(body.r), Math.sin(body.r)];
       const shown = u.view.root.visible && this.host.near(u.drawX);
       list.forEach((fx, i) => {
-        const [id, x, y, dx, dy] = CRACK_SPOTS[i] as (typeof CRACK_SPOTS)[number];
-        const spot = (u.view as UnitView & SpotView).damageSpot?.(id);
-        const at = spot ?? { x, y, r: 0 };
-        const [lx, ly] = [(at.x + dx) * body.sx, (at.y + dy) * body.sy];
-        fx.root.position.set(body.x + lx * c - ly * s, body.y + lx * s + ly * c);
-        fx.root.rotation = body.r + at.r * (Math.sign(body.sx) || 1);
-        fx.root.scale.set(body.sx, body.sy);
-        fx.root.zIndex = u.view.root.zIndex + 0.5;
-        // (null: an arm or the weapon is in front of the spot on this frame)
-        fx.root.visible = shown && spot !== null;
+        // no spot: an arm or the weapon is in front of it on this frame, or the sheet's spots are not in yet
+        const at = (u.view as UnitView & SpotView).damageSpot?.(CRACK_SPOTS[i] as string) ?? null;
+        fx.root.visible = shown && at !== null;
+        if (at) {
+          const [lx, ly] = [at.x * body.sx, at.y * body.sy];
+          fx.root.position.set(body.x + lx * c - ly * s, body.y + lx * s + ly * c);
+          fx.root.rotation = body.r + at.r * (Math.sign(body.sx) || 1);
+          fx.root.scale.set(body.sx, body.sy);
+          fx.root.zIndex = u.view.root.zIndex + 0.5;
+        }
         fx.update(gameDt);
       });
     }
@@ -583,12 +583,8 @@ export class Drop3Overlay {
   }
 }
 
-/** What each crack runs across: a damage spot of the card's sheet, and where it is at rest (lu from the feet, y down), and how far it sits from the spot (onto the slab's face). */
-const CRACK_SPOTS: readonly (readonly [spot: string, x: number, y: number, dx: number, dy: number])[] = [
-  ['slab', 16, -24, -6, -9],
-  ['head', -3, -47, 1, 0],
-  ['slab', 16, -24, -9, -6],
-];
+/** The damage spot of the card's sheet each crack is drawn about. */
+const CRACK_SPOTS: readonly string[] = ['slab', 'head', 'head'];
 
 /** The atlas view's damage spots on the frame on screen (absent on stand-ins; null: hidden on this frame). */
 interface SpotView {

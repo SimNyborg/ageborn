@@ -2225,6 +2225,11 @@ class AtlasUnitView implements UnitView {
     }
   }
 
+  /** The age folder of the sheet this unit is drawn from (duck-typed): the merged Future's ex-Cosmic units keep `cosmic`. */
+  get artAge(): AgeId | null {
+    return unitSheetAge(this.def.source);
+  }
+
   /** Queue item 40 (duck-typed): the damage stage shown (0 unhurt, 1-3 at 75%, 50% and 25% HP). */
   get damageStage(): number {
     return this.dmg.stage;

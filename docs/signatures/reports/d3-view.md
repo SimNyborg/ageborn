@@ -629,3 +629,57 @@ UI or copy changed.
 Screenshots: `d3-view-shots/r8-*.jpg`.
 
 READY FOR REVIEW 9180b6eb9
+
+## Round 9 (2027-01-02): the burst and the cracks, drawn again
+
+**The burst.** The reviewer's nine splinters, their start and their timing, as written. In default it reads as broken
+crystal from the first frame, alone and in the brawl. Lite's first seven were checked: no flower either. Reduce motion
+stands still at the full distance with the same turns.
+
+**The cracks.** One redraw, and they stay.
+- Three long, thin, uneven lines with a side branch, in the crystal's dark violet, with a hairline of pale violet in them.
+  No white bolt and no thick rim. Each has its own shape, made for the face it runs over: the slab above its strap, the
+  front of the head, the back of the head.
+- They come up in place and do not grow or swell. At the last stage only the hairline beats (default motion only).
+- **They stay inside the body.** I drew all three over the 56 frames of the nine sheet clips a living guard has data for.
+  No crack pixel falls outside the body. In the game I looked at ten ticks of `r.geode`, the ones of the review included.
+- Blind, at 844 x 390: a cracked stone. They are quiet. In a tight pile the HP bar still says it first, and the cracks say
+  it to whoever looks at the guard.
+
+**Why the old ones hung in the air: a fault outside the drawing.** The battle asked for damage spots by a unit's content age.
+In the merged Future an ex-Cosmic card has the content age Future, but its spots are filed under Cosmic, so they never
+loaded. Two things followed:
+- Round 8's cracks always stood on their fixed fallback place. My round 8 line that they follow the slab and the head on
+  every frame was wrong in the game.
+- **For MERGE15:** unless a Cosmic bundle had loaded earlier on the page, every ex-Cosmic unit in the merged Future also
+  lacked its damage marks (item 40). The level marks are filed and asked for the same way.
+
+The battle view now also asks for the age of the sheet that draws the unit (`artAge` on the atlas view). Today's live cards
+are drawn from their own age, so nothing changes for them. It asks when such a unit first appears, so the marks can come a moment after
+it. The cracks have no fallback place any more: without a spot they are not drawn.
+
+**Weak spots**
+- In Reduce motion the two tallest splinters stand over the fallen guard for a moment and can look a little like ears. I
+  kept the reviewer's values.
+- I have drawn and judged these myself. The review's newcomer has not seen them yet.
+
+**What I looked at:** both at 844 x 390 in default, Lite and Reduce motion, and at 1280 x 720 in Reduce motion. The brawl in
+default and Lite at 844.
+
+**G9** (844 x 390): `stress3` High 21.6 draws (max 51), Lite 12.4 (36). `r.brawl3` High 16.6 (57), Lite 12.3 (52). At most 82
+particles, nothing dropped.
+
+**AI-tells pass** (Part 8), for the two drawings: 1, specific: yes, the lines are cut to this guard's crystal. 2, seen in its
+set: yes, in the brawl. 3, no residue: the old crack part is gone. 4, glow only as a signal: yes, the beat means the last
+stage. 5-6, timing by the sim, things work: yes, and the spots now do. 7-12: no UI or copy changed.
+
+**Checks**
+- main-ipy06f at 36ea3bc8 is merged in (one conflict, `docs/decisions.md`, both sides kept).
+- `npm run typecheck` (both configs), `npm run lint` and `npm run build` pass.
+- vitest over `src/render`, `src/visuals`, `src/dev` and `tests/integrity`: 165 files, 6,045 passed, 1 skipped. The live and
+  drop-2 digests are unchanged.
+- New: a crack shows only on its spot and turns with it, and the battle asks for the damage spots of the age that draws a
+  unit, once.
+- Nothing in `src/sim`, `src/content` or the art sheets changed.
+
+Screenshots: `d3-view-shots/r9-*.jpg`.

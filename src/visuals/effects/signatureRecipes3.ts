@@ -1512,15 +1512,16 @@ const GEODE_LIGHT = 0xefe6ff;
 const HALO = 0xe9defc;
 const HALO_INK = 0x4a3a6c;
 
-/** The geode's splinters: angle (deg, 0 = along the facing), size, and how far of the blast's reach each flies. */
+/** The geode's splinters: angle (deg, 0 = along the facing), size, and how far of the blast's reach each flies. Clearly unequal, big and small mixed. */
 const SPLINTERS: readonly (readonly [a: number, s: number, far: number])[] = [
-  [-94, 1.5, 0.95], [-12, 1.35, 1], [-166, 1.3, 1], [-52, 1.05, 0.9], [-131, 1.15, 0.85], [8, 0.9, 0.95], [-190, 0.95, 0.9], [-74, 0.75, 0.7], [-34, 0.7, 0.75], [-112, 0.7, 1], [-150, 0.65, 0.7], [22, 0.65, 0.8],
+  [-62, 1.9, 1], [-158, 1.45, 0.95], [-8, 1.1, 0.9], [-112, 0.8, 0.6], [14, 1.3, 0.55], [-30, 0.6, 1], [-188, 0.7, 0.6], [-84, 0.55, 1], [-136, 0.5, 0.75],
 ];
 
 /**
  * `fx.geode_burst` `{ radius }` at the fallen guard's middle: the slab bursts like a split geode. Uneven crystal
- * splinters, pale inside a dark rim, fly out of one core to the blast's edge (60 lu), turning as they go; they leave at
- * once and never stand as a crown (a still ring of points reads as a flower). No fire, no smoke.
+ * splinters, pale inside a dark rim, fly to the blast's edge (60 lu). Each is turned out of its own line of flight from
+ * the first frame on, and the core is empty at once: points that stand straight out from one middle read as a flower.
+ * No fire, no smoke. Reduce motion: the splinters stand where they end, turned the same way, and fade.
  */
 export function geodeBurstRecipe(k: FxKit, radius: number, lite: boolean, reduce: boolean): FxRecipe {
   const sprites: SpriteSpec[] = [];
@@ -1530,12 +1531,13 @@ export function geodeBurstRecipe(k: FxKit, radius: number, lite: boolean, reduce
     const end = Math.max(12, radius * far - 20 * s);
     const at = (d: number): { x: number; y: number } => ({ x: cx * d, y: cy * d });
     const turn = (i % 2 ? 1 : -1) * (35 + 12 * (i % 4));
+    const r0 = a + turn;
     sprites.push({
       sprite: 'fx.sig.p.crystal',
       life: reduce ? 420 : 420 + 30 * (i % 4),
       keys: reduce
-        ? [{ t: 0, ...at(end * 0.6), sx: s, sy: s, r: a, a: 1 }, { t: 0.5, ...at(end * 0.6), a: 1 }, { t: 1, ...at(end * 0.6), sx: s, sy: s, r: a, a: 0 }]
-        : [{ t: 0, ...at(2), sx: s * 0.6, sy: s, r: a, a: 1 }, { t: 0.18, ...at(end * 0.5), sx: s * 1.15, sy: s, r: a, a: 1 }, { t: 0.5, ...at(end * 0.86), sx: s, sy: s, r: a + turn * 0.4, a: 1 }, { t: 1, ...at(end), sx: s * 0.75, sy: s * 0.75, r: a + turn, a: 0 }],
+        ? [{ t: 0, ...at(end), sx: s, sy: s, r: r0, a: 1 }, { t: 0.5, ...at(end), a: 1 }, { t: 1, ...at(end), sx: s, sy: s, r: r0, a: 0 }]
+        : [{ t: 0, ...at(end * 0.35), sx: s, sy: s, r: r0, a: 1 }, { t: 0.15, ...at(end * 0.75), sx: s, sy: s, r: r0 + turn * 0.2, a: 1 }, { t: 0.5, ...at(end * 0.92), sx: s, sy: s, r: r0 + turn * 0.5, a: 1 }, { t: 1, ...at(end), sx: s * 0.75, sy: s * 0.75, r: r0 + turn, a: 0 }],
     });
   });
   sprites.push({ ...k.flash(2.2, GEODE_LIGHT, 140) });
@@ -1544,32 +1546,32 @@ export function geodeBurstRecipe(k: FxKit, radius: number, lite: boolean, reduce
   return { id: `fx.geode_burst/${radius}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 760, sprites, particles };
 }
 
-/** The three cracks' turn (deg) and size: down the slab, across the head, across the slab. */
-const CRACKS: readonly (readonly [r: number, s: number])[] = [[10, 0.8], [-28, 0.72], [70, 0.72]];
+/** How many cracks a Crystal Guard can show, and how long one takes to open. */
+const CRACKS = 3;
+const CRACK_OPEN_MS = 160;
 
 /**
- * `fx.geode_cracks` `{ crack, last }` (loop): one of a Crystal Guard's lit cracks (0 to 2), one more at each damage stage. It
- * snaps open; at the last stage (`last`) the light in the cracks beats: the slab is about to burst. The view keeps it
- * on the spot of the slab or the head it runs across.
+ * `fx.geode_cracks` `{ crack, last }` (loop): one of a Crystal Guard's cracks (0 to 2), one more at each damage stage,
+ * drawn about the damage spot the view puts it on. It comes up in place and never grows past its own lines, so it stays
+ * on the crystal. At the last stage (`last`) the hairline of light in it beats: the slab is about to burst.
  */
 class GeodeCracksFx implements CustomFx {
   private t = 0;
-  private readonly s: Sprite;
-  private readonly k: number;
+  private readonly dark: Sprite;
+  private readonly light: Sprite;
   private readonly beat: boolean;
-  private readonly snap: boolean;
+  private readonly fade: boolean;
   private readonly life: number;
   done = false;
 
   constructor(ctx: CustomFxContext) {
-    const [r, k] = CRACKS[code(ctx.o, 'crack', CRACKS.length)] as readonly [number, number];
-    this.k = k;
-    this.snap = !flag(ctx.o, 'reduce');
-    this.beat = flag(ctx.o, 'last') && this.snap && !flag(ctx.o, 'lite');
+    const i = code(ctx.o, 'crack', CRACKS);
+    this.fade = !flag(ctx.o, 'reduce');
+    this.beat = flag(ctx.o, 'last') && this.fade && !flag(ctx.o, 'lite');
     this.life = ctx.o['durationMs'] ?? 0;
-    this.s = ctx.sprite('fx.sig.p.slabCrack');
-    this.s.rotation = (r * Math.PI) / 180;
-    ctx.layer.addChild(this.s);
+    this.dark = ctx.sprite(`fx.sig.p.crack${i}`);
+    this.light = ctx.sprite(`fx.sig.p.crackLight${i}`);
+    ctx.layer.addChild(this.dark, this.light);
     this.update(0);
   }
 
@@ -1577,16 +1579,18 @@ class GeodeCracksFx implements CustomFx {
     if (this.done) return;
     this.t += dtMs;
     if (this.life > 0 && this.t >= this.life) {
-      this.s.visible = false;
+      this.dark.visible = this.light.visible = false;
       this.done = true;
       return;
     }
-    const open = this.snap && this.t < 160 ? 1 + 0.9 * (1 - this.t / 160) : 1;
-    this.s.scale.set(this.k * open * (this.beat ? 1 + 0.12 * Math.max(0, Math.sin((this.t / 420) * Math.PI * 2)) : 1));
+    const open = this.fade ? Math.min(1, this.t / CRACK_OPEN_MS) : 1;
+    this.dark.alpha = open;
+    this.light.alpha = open * (this.beat ? 0.6 + 0.4 * Math.sin((this.t / 420) * Math.PI * 2) : 0.8);
   }
 
   destroy(): void {
-    this.s.destroy();
+    this.dark.destroy();
+    this.light.destroy();
   }
 }
 

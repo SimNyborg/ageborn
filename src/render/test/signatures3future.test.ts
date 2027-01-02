@@ -333,12 +333,15 @@ describe('drop 3 in the view: what the overlay draws for the second batch', () =
     class StagedArt extends FakeArtProvider {
       override createUnit(...a: Parameters<FakeArtProvider['createUnit']>): DrawnUnit {
         const v = super.createUnit(...a);
+        // the slab's spot is hidden on this stand-in, the head's is turned: a crack shows only on its spot, turned with it
+        Object.assign(v, { artAge: 'cosmic', damageSpot: (id: string) => (id === 'head' ? { x: 4, y: -50, r: 0.3 } : null) });
         Object.defineProperty(v, 'damageStage', { get: () => stageOf((v as unknown as { lastPose: { hpBp: number } | null }).lastPose?.hpBp ?? 10_000) });
         return v;
       }
     }
     const stageOf = (hp: number): number => (hp <= 2500 ? 3 : hp <= 5000 ? 2 : hp <= 7500 ? 1 : 0);
     const seen = new Set<number>();
+    const drawn = new Set<number>();
     watch(
       scene('r.geode'),
       C3,
@@ -348,10 +351,29 @@ describe('drop 3 in the view: what the overlay draws for the second batch', () =
         const cracks = labelled(root, 'fx.geode_cracks').length;
         expect(cracks, `tick ${tick}`).toBe(want);
         seen.add(cracks);
+        for (const c of labelled(root, 'fx.geode_cracks')) if (c.visible) drawn.add(Math.round(c.rotation * 10));
       },
       new StagedArt(),
     );
     expect(seen).toEqual(new Set([0, 1, 2, 3]));
+    // never at a fixed place beside the body: only the head's two showed, with the spot's own turn
+    expect(drawn).toEqual(new Set([3]));
+  });
+
+  it("asks for the damage spots of the age that draws a unit, not only its content age (the merged Future's Cosmic units)", () => {
+    const asked: string[] = [];
+    class SpotArt extends FakeArtProvider {
+      damageBundleReady(age: string): Promise<void> | null {
+        asked.push(age);
+        return null;
+      }
+      override createUnit(...a: Parameters<FakeArtProvider['createUnit']>): DrawnUnit {
+        return Object.assign(super.createUnit(...a), { artAge: a[0].visualId === 'unit.crystal_guard' ? 'cosmic' : null });
+      }
+    }
+    watch(scene('r.geode'), C3, 5, () => {}, new SpotArt());
+    expect(asked).toContain('future');
+    expect(asked.filter((a) => a === 'cosmic')).toHaveLength(1);
   });
 
   it("the ground glows under the pulse's troops for the sim's 4 s and no longer", () => {
