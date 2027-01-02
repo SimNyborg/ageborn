@@ -272,8 +272,8 @@ async function capsWithLongWait(page: Page): Promise<{ got: Awaited<ReturnType<t
  * The Fort button and both powers (BATTLE-FRAME early notes, 1): a tap area of 44 px each that no other button shares,
  * at least half of each picture free of its own badges, and a price nothing else touches.
  */
-async function corner(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+async function corner(page: Page, ids = ['hud-fort', 'hud-power', 'hud-power-field']): Promise<string[]> {
+  return page.evaluate((ids) => {
     const out: string[] = [];
     const q = (root: Element | Document, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getBoundingClientRect().width > 0);
     const hit = (a: DOMRect, b: DOMRect, slack = 1) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
@@ -284,7 +284,7 @@ async function corner(page: Page): Promise<string[]> {
       return new DOMRect((r.left + r.right - el.offsetWidth) / 2, (r.top + r.bottom - el.offsetHeight) / 2, el.offsetWidth, el.offsetHeight);
     };
     const BADGES = '.hud-fort-cost, .hud-fort-kind, .hud-fort-pop, .hud-pw-cost, .hud-pw-reach, .hud-power-grab, .hud-key';
-    const btns = ['hud-fort', 'hud-power', 'hud-power-field'].map((id) => ({ id, el: document.querySelector<HTMLElement>(`[data-testid="${id}"]`)! }));
+    const btns = ids.map((id) => ({ id, el: document.querySelector<HTMLElement>(`[data-testid="${id}"]`)! }));
     // the tap area as the browser resolves it, 2 px apart
     const taps = new Map(btns.map((b) => [b.el, { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, n: 0 }]));
     for (let y = innerHeight / 2; y < innerHeight; y += 2)
@@ -317,7 +317,7 @@ async function corner(page: Page): Promise<string[]> {
       for (const o of q(document, '[data-testid="hud-army"]')) if (own.some((b) => hit(b, o.getBoundingClientRect())) || hit(art, o.getBoundingClientRect())) out.push(`${id}: the army counter covers it`);
     }
     return out;
-  });
+  }, ids);
 }
 
 /** The 1.3 DOM checks inside the HUD root. */
@@ -490,7 +490,31 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       await fastForward(page, 260);
       await page.waitForTimeout(600);
       expect(await page.locator('.hud-power-grab').count()).toBe(2);
+      // (the arrow that asks for a tap nudges 4 px up: measured at the top of its nudge, whichever frame this is)
+      expect(await page.locator('.hud-power.is-pulse .hud-power-grab').evaluateAll((els) => els.map((e) => getComputedStyle(e).animationName).filter((n) => !n.includes('hud-power-nudge-up')))).toEqual([]);
+      await page.addStyleTag({ content: '.hud-power.is-pulse .hud-power-grab { animation: none !important; translate: 0 -4px !important; }' });
       expect(await corner(page)).toEqual([]);
+      expect(problems.errors).toEqual([]);
+    });
+  }
+
+  // A new player's tray: four cards, three empty slots and one power. At 568 x 320 the power stands over the stance as
+  // in the full tray, or its cards stay 36 px wide (review round 3, finding 2).
+  for (const [w, h] of [[568, 320], [667, 375], [844, 390]] as const) {
+    test(`the new framing at ${w} x ${h}: the starter tray's cards are 44 px too`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const problems = watchPage(page);
+      await page.setViewportSize({ width: w, height: h });
+      await battle(page);
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      await expect(page.getByTestId('hud-power')).toBeVisible();
+      await expect(page.getByTestId('hud-fort')).toHaveCount(0);
+      expect(await budget(page)).toEqual([]);
+      const widths = await page.evaluate(() => [...document.querySelectorAll('.hud-cards .hud-card:not(.is-empty)')].map((el) => el.getBoundingClientRect().width));
+      expect(widths).toHaveLength(4);
+      for (const x of widths) expect(x).toBeGreaterThanOrEqual(44);
+      expect(await corner(page, ['hud-power'])).toEqual([]);
       expect(problems.errors).toEqual([]);
     });
   }

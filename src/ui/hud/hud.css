@@ -4864,6 +4864,25 @@
     left: 82%;
     top: -5px;
   }
+
+  .hud[data-frame='2'] .hud-tray .hud-power.is-pulse .hud-power-grab {
+    animation-name: hud-pop, hud-power-nudge-up;
+  }
+}
+
+/* straight up: 3 px to the side, it touched the next power's price */
+@keyframes hud-power-nudge-up {
+  0%,
+  55%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0 -4px;
+  }
+  40% {
+    translate: 0 1px;
+  }
 }
 
 .hud[data-frame-desktop='2'] .hud-tray .hud-fort-kind {
@@ -4873,6 +4892,10 @@
 .hud[data-frame-desktop='2'] .hud-tray .hud-pw .hud-power-grab {
   left: 82%;
   top: -5px;
+}
+
+.hud[data-frame-desktop='2'] .hud-tray .hud-power.is-pulse .hud-power-grab {
+  animation-name: hud-pop, hud-power-nudge-up;
 }
 
 /* The cards stand 2 px apart on these phones, so what hung over a 4-5 px gap moves with it: the class gem keeps off the
@@ -4913,11 +4936,12 @@
   }
 }
 
-/* Two rows at the right of these trays, as soon as there is a Fort or a second power: the Fort and the powers above, the
+/* Two rows at the right of these trays, as soon as there is a Fort or a second power, and on the smallest phones with any
+   power (`data-corner`, set in Tray.tsx): the Fort and the powers above, the
    stance below them. A power is the costliest and most timed tap of a match, so it never shares its place (orchestrator's
    early notes, 1): each of the three has a cell of its own, with its price beside or on its own picture. */
 @container hud ((max-height: 499px) and (max-width: 785px)) or ((min-height: 500px) and (max-width: 899px)) {
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+  .hud[data-frame='2'] .hud-tray[data-corner] {
     display: grid;
     grid-template: auto auto / var(--hud-cluster-w) minmax(0, 1fr) auto auto;
     align-content: end;
@@ -4925,32 +4949,32 @@
     row-gap: 3px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > :is(.hud-cluster, .hud-cards-area) {
+  .hud[data-frame='2'] .hud-tray[data-corner] > :is(.hud-cluster, .hud-cards-area) {
     grid-row: 1 / 3;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-cluster {
+  .hud[data-frame='2'] .hud-tray[data-corner] > .hud-cluster {
     align-self: end;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-fort-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] > .hud-fort-col {
     grid-area: 1 / 3;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-power-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] > .hud-power-col {
     grid-area: 1 / 4;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) > .hud-stance-wrap {
+  .hud[data-frame='2'] .hud-tray[data-corner] > .hud-stance-wrap {
     grid-area: 2 / 3 / 3 / 5;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-stance-seg {
     height: 54px;
     box-sizing: border-box;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-btn {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-stance-btn {
     flex: 1;
     width: auto;
   }
@@ -4958,57 +4982,57 @@
 
 /* on phones the picture is 44 px and the price and the badge stand beside it, inside the same tap area */
 @container hud (max-height: 499px) and (max-width: 785px) {
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+  .hud[data-frame='2'] .hud-tray[data-corner] {
     --cell-side: 30px;
     align-content: center;
     column-gap: 3px;
     row-gap: 2px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-stance-seg {
     height: 46px;
     padding: 0;
     border-width: 1px;
     border-radius: 12px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-army-count {
     left: 0;
     bottom: calc(100% + 46px);
     translate: 0 0;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-fort-col {
     --hud-fort: 44px;
     padding-right: var(--cell-side);
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-power-col {
     --hud-pw: 44px;
     --hud-pw-gap: calc(var(--cell-side) + 3px);
     padding-right: var(--cell-side);
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw)::before {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort, .hud-pw)::before {
     content: '';
     position: absolute;
     inset: 0 calc(-1 * var(--cell-side)) 0 0;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort, .hud-pw).is-ready {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort, .hud-pw).is-ready {
     translate: 0 -1px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw .hud-power-grab {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-pw .hud-power-grab {
     left: 50%;
     top: -12px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw-frame {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-pw-frame {
     bottom: -3%;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort-cost, .hud-pw-cost) {
     left: calc(100% + 1px);
     top: 3px;
     justify-content: center;
@@ -5016,11 +5040,11 @@
     padding: 0;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) svg {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort-cost, .hud-pw-cost) svg {
     display: none;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-kind, .hud-pw-reach) {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort-kind, .hud-pw-reach) {
     left: calc(100% + 5px);
     right: auto;
     top: auto;
@@ -5045,16 +5069,16 @@
     --hud-round: 44px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+  .hud[data-frame='2'] .hud-tray[data-corner] {
     --cell-side: 0px;
     column-gap: 2px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-power-col {
     --hud-pw-gap: 2px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-cost, .hud-pw-cost) {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort-cost, .hud-pw-cost) {
     left: 50%;
     top: auto;
     bottom: -1px;
@@ -5063,7 +5087,7 @@
     translate: -50% 0;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) :is(.hud-fort-kind, .hud-pw-reach) {
+  .hud[data-frame='2'] .hud-tray[data-corner] :is(.hud-fort-kind, .hud-pw-reach) {
     left: auto;
     right: -1px;
     top: -1px;
@@ -5072,26 +5096,41 @@
     height: 16px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-stance-seg {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-stance-seg {
     gap: 1px;
     border-width: 0;
   }
 
-  /* clear of the kind badge */
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
-    bottom: calc(100% + 54px);
+  /* one power alone is narrower than the three stance buttons */
+  .hud[data-frame='2'] .hud-tray[data-corner] > .hud-stance-wrap {
+    min-width: 134px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-kind svg {
+  .hud[data-frame='2'] .hud-tray[data-corner]:not(.has-fort) > .hud-power-col {
+    grid-area: 1 / 3 / 2 / 5;
+    justify-self: end;
+  }
+
+  /* clear of the kind badge and of the "drag me" arrow, which nudges 4 px up */
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-army-count {
+    bottom: calc(100% + 58px);
+  }
+
+  /* one power leaves the row's left free */
+  .hud[data-frame='2'] .hud-tray[data-corner]:not(.has-fort):has(.hud-pw-slot.is-gap) .hud-army-count {
+    bottom: calc(100% + 4px);
+  }
+
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-fort-kind svg {
     width: 16px;
     height: 16px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-pop {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-fort-pop {
     display: none;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-pw .hud-power-grab {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-pw .hud-power-grab {
     left: 11px;
     top: -5px;
     width: 18px;
@@ -5109,22 +5148,22 @@
 
 /* windows use the free height above their tray instead: the three keep the size they have today (96 px) from 785 px up */
 @container hud (min-height: 500px) and (max-width: 899px) {
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) {
+  .hud[data-frame='2'] .hud-tray[data-corner] {
     --cell: clamp(78px, calc((100cqw - 478px) / 3), 96px);
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-fort-col {
     --hud-fort: calc(var(--cell) - 4px);
     width: var(--cell);
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-power-col {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-power-col {
     --hud-pw: var(--cell);
     --hud-pw-gap: 6px;
   }
 
-  .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
+  .hud[data-frame='2'] .hud-tray[data-corner] .hud-army-count {
     left: 2px;
     bottom: calc(100% + var(--cell) + 9px);
     translate: 0 0;

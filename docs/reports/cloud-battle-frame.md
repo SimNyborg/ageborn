@@ -176,4 +176,31 @@ that touch the battle (`hud`, `simple-hud`, `overlap`, `controls`, `camera`, `sh
 `councilPips`, `power`, `live`): 184 of 184. The whole vitest suite: 12,291 passed, 3 skipped. Typecheck, lint and build clean.
 Not tried on a real phone, in WebKit or in Firefox.
 
-READY FOR REVIEW a6b3ef4
+## Push 4: the five points of review round 3
+
+1. **The starter tray at 568 x 320**: 45.7 px cards (36 before). One power is enough for the two-row corner under 640 px of
+   width. The stance keeps its three 44 px buttons (the first try squeezed them to 22 px; the new test caught it), and the army
+   counter sits beside the single power. `hud.spec.ts` holds the starter tray at 568 x 320, 667 x 375 and 844 x 390 to the
+   44 px budget. Two powers without a Fort at 568 x 320 looked right in a shot; no test holds that one.
+2. **Reduce motion**: a jump or a tap on Follow shows one scale change, on its first frame, and the centre moves in its 150 ms. The
+   follow camera zooms at most 3.5% a frame in every mode. At 60 fps and 1x it never reached that (1.4% at 568 x 320); on
+   50 ms frames it did, 4.8% at 667 x 375. A slow device now follows a little later instead.
+3. **`SLOW_JUMP_BELOW_PX` is gone.** With your eased jump and plain 350 ms, the largest zoom per 60 fps frame is 3.7% at
+   568 x 320, 4.5% at 667 x 375 and 4.2% at 844 x 390, so the smallest phone is already the calmest of the three.
+4. `simple-hud`'s wheel test waits until no finite animation runs in the wheel; `overlap.spec.ts` says `frame=1` is only for comparing.
+5. **`data-corner`** replaces all 33 uses of the long selector, set in `Tray.tsx` from the same conditions. Box comparison
+   against the merged tree before this push (d6415a34), full tray, at 1280 x 720, 1440 x 900, 1920 x 1080, 568 x 320, 667 x 375,
+   740 x 360, 844 x 340, 844 x 390, 720 x 600, 800 x 600 and 1024 x 600: no box, text size, colour or camera value differs,
+   apart from the minimap hammer's idle bob in some runs.
+
+One thing more at 568 x 320: the ready power's arrow nudges 4 px up and touched the army counter there for a moment (since
+push 2; the check met it only on some frames). The counter sits 4 px higher, and the test measures the arrow at its
+highest. That found a second one: at 844 x 390, 844 x 340, 900 x 600 and 1024 x 600 the arrow's 3 px to the side touched the next
+power's price, so in the new framing it now nudges straight up. These two are intended differences in the full tray, made after
+the comparison.
+
+**Checks:** Chromium e2e for the battle (the specs of push 3's last run): 195 of 197. One failure was the arrow above; the other is
+`card-mammoth_matriarch 844x390n`, flaky before this branch too (push 3, point 3). After the two arrow fixes, on the final build:
+`hud`, `simple-hud` and `power` 61 of 61; `overlap` and the rest were not run again after the last CSS line. The whole vitest suite
+12,393 passed, 3 skipped, before the arrow fixes; `src/render`, `src/ui/hud` and `tests/integrity` again after them, 1,717 passed.
+Typecheck, lint and build clean. The whole Chromium suite was not run for this push. Not tried on a real phone, in WebKit or Firefox.

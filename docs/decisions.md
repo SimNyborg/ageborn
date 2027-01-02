@@ -8414,6 +8414,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
 - **Push 3, two switches** (the orchestrator, after review 2): `FRAME_V2_LIVE` is true, because 15 px cards on small phones were a fault, not a taste; `FRAME_V2_DESKTOP_LIVE` (from 1,280 px wide and 500 px high) waits for the owner. `?dev=1&frame=2` shows both parts, `?dev=1&frame=1` neither. The Twins' face is live everywhere.
 - **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
+- **Push 4** (after review 3): that longer jump is gone again. Jumps now ease in and out where a base zooms the view, and then the smallest phone zooms at most 3.7% a frame in the plain 350 ms, less than the larger ones. The follow camera zooms at most 3.5% a frame, however slow the frame; under Reduce motion a jump changes the scale once.
+- **The two-row corner hangs on `data-corner`**, which `Tray.tsx` sets: a Fort or two powers, or any power under 640 px of width. The CSS no longer derives it with `:has()`.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
 

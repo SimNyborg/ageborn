@@ -241,27 +241,45 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     }
   });
 
-  it('a jump that zooms takes longer on the smallest phone alone', () => {
-    const ms = (w: number, h: number): number => {
-      const cam = new Camera(1, true);
-      cam.resize(w, h);
-      cam.setInsets(PHONE);
-      cam.scrubTo(-180);
-      cam.jumpTo(1000);
-      let t = 0;
-      while (cam.centerX < 999.99 && t < 2000) {
-        cam.update(5);
-        t += 5;
+  it('under Reduce motion a jump changes the scale once, in either direction', () => {
+    for (const [w, h] of [[568, 320], [844, 390]] as const)
+      for (const [a, b] of [[-180, 1000], [1000, -180], [1000, 2180]] as const) {
+        const cam = new Camera(1, true);
+        cam.reduceMotion = true;
+        cam.resize(w, h);
+        cam.setInsets(PHONE);
+        cam.scrubTo(a);
+        const scales = [cam.scale];
+        cam.jumpTo(b);
+        for (let t = 0; t < 400; t += 1000 / 60) {
+          scales.push(cam.scale);
+          cam.update(1000 / 60);
+        }
+        scales.push(cam.scale);
+        expect(new Set(scales.map((x) => x.toFixed(9))).size, `${w}x${h} ${a} to ${b}`).toBe(2);
       }
-      return t;
-    };
-    expect(ms(568, 320)).toBeGreaterThan(440);
-    expect(ms(568, 320)).toBeLessThan(520);
-    // 350 ms; the last steps are under a hundredth of a unit
-    for (const [w, h] of [[667, 375], [844, 390]] as const) {
-      expect(ms(w, h)).toBeGreaterThan(330);
-      expect(ms(w, h)).toBeLessThanOrEqual(350);
-    }
+  });
+
+  it('the follow camera zooms under 4% a frame out of a base and back, and still arrives', () => {
+    for (const [w, h] of [[568, 320], [667, 375], [844, 390]] as const)
+      for (const reduceMotion of [false, true])
+        for (const ms of [1000 / 60, 50]) {
+          const cam = new Camera(1, true);
+          cam.reduceMotion = reduceMotion;
+          cam.resize(w, h);
+          cam.setInsets(PHONE);
+          cam.setHome(0);
+          for (const to of [1000, -180]) {
+            cam.follow(to);
+            let last = cam.scale;
+            for (let t = 0; t < 5000; t += ms) {
+              cam.update(ms);
+              expect(Math.max(cam.scale / last, last / cam.scale), `${w}x${h}`).toBeLessThan(1.04);
+              last = cam.scale;
+            }
+            expect(cam.centerX, `${w}x${h} to ${to}`).toBeCloseTo(cam.clampX(to), 0);
+          }
+        }
   });
 
   it('a jump out of a base spreads its zoom over the jump, never in its first frames (review round 3, finding 1)', () => {
