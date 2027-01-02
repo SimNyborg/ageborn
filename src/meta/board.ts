@@ -29,8 +29,10 @@ import { dayFromKey, dayKeyOf } from './time';
  * so a tab opened before a rules change never plays a match the server checks differently. Raise it with any change
  * to what `boardRunSetup` builds or `dayResult` scores (`src/app/test/boardRules.test.ts` pins both).
  * 1: the first builder (Field and Fort slots empty). 2: both sides play Home, Field and Fort (the BOARD-SLOTS ruling).
+ * 3: tiers VIII-X build one base turret on spare gold, not two (TOP-TIERS 2a): the veteran and warlord opponents play
+ * differently.
  */
-export const BOARD_RULES_VERSION = 2;
+export const BOARD_RULES_VERSION = 3;
 
 /** The game version a leaderboard run names: content numbers, sim rules and the board's own rules. */
 export function boardVersionId(contentHash: string, simVersion: string): string {

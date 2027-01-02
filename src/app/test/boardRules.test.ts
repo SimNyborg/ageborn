@@ -112,8 +112,8 @@ describe('leaderboard rules (BOARD-SLOTS)', () => {
   });
 
   it('names the game version with the board rules', () => {
-    expect(BOARD_RULES_VERSION).toBe(2);
-    expect(boardVersionId('ae96420f', '10.0.0')).toBe('ae96420f.10.0.0.b2');
+    expect(BOARD_RULES_VERSION).toBe(3);
+    expect(boardVersionId('ae96420f', '10.0.0')).toBe('ae96420f.10.0.0.b3');
   });
 
   it('pins every setup of a year, six played runs and the points table, keyed by the game version', () => {
@@ -137,6 +137,19 @@ describe('leaderboard rules (BOARD-SLOTS)', () => {
 
 /** Pins by game version id (`<content hash>.<SIM_VERSION>.b<BOARD_RULES_VERSION>`): the setup digest and the six runs. */
 const PINS: Record<string, { digest: number; runs: { hash: number; tick: number; points: number }[] }> = {
+  // TOP-TIERS 2a (2027-01-02): tiers VIII-X build one base turret on spare gold; the two runs against a tier VIII-X
+  // opponent move (the setups do not).
+  'ae96420f.10.1.0.b3': {
+    digest: 2747521743,
+    runs: [
+      { hash: 3673243944, tick: 5762, points: 262 },
+      { hash: 1545264363, tick: 6794, points: 255 },
+      { hash: 2512543533, tick: 7850, points: 0 },
+      { hash: 3099328804, tick: 15000, points: 240 },
+      { hash: 4013112938, tick: 10640, points: 429 },
+      { hash: 2630831278, tick: 13800, points: 0 },
+    ],
+  },
   'ae96420f.10.1.0.b2': {
     digest: 2747521743,
     runs: [

@@ -829,8 +829,8 @@ describe('upper-tier craft (owner feedback 2026-09-28)', () => {
   it('turns the craft on from tier VI', () => {
     expect(tierParams(5)).toMatchObject({ econPlan: false, waveCommit: false, baseTurrets: 0 });
     expect(tierParams(6)).toMatchObject({ econPlan: true, waveCommit: true, baseTurrets: 1 });
-    expect(tierParams(8)).toMatchObject({ baseTurrets: 2 });
-    expect(tierParams(10)).toMatchObject({ baseTurrets: 2 });
+    // TOP-TIERS 2a: one base turret on spare gold at every craft tier (VIII-X built two before).
+    for (const t of [7, 8, 9, 10]) expect(tierParams(t)).toMatchObject({ baseTurrets: 1 });
   });
 });
 

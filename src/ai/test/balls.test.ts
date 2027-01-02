@@ -302,14 +302,14 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(on).not.toContain('destrier_knight');
   });
 
-  it('keeps one base turret, not two, while it is read (tier VIII and up keep two)', () => {
+  it('keeps one base turret, not two, while it is read (on a row that keeps two; no live tier does since TOP-TIERS 2a)', () => {
     expect(SHIELD_BALL_BASE_TURRETS).toBe(1);
-    expect(tierParams(8).baseTurrets).toBe(2);
+    expect(tierParams(8).baseTurrets).toBe(1);
     // One own turret up, a free mount, spare gold and an army past both gates: the second base turret is wanted against
     // a plain ball only.
     const mine: [string, number][] = Array.from({ length: 12 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
     const build = (foes: [string, number][]): number =>
-      decideAt(sigBrain({ tier: 8, book }).brain, (tick) => lane({ tick, gold: 600 * MILLI, mine, foes, myTurret: true }), READ).candidates.find((c) => c.action.kind === 'build')?.score ?? -1;
+      decideAt(sigBrain({ tier: 8, book, tierOverride: { baseTurrets: 2 } }).brain, (tick) => lane({ tick, gold: 600 * MILLI, mine, foes, myTurret: true }), READ).candidates.find((c) => c.action.kind === 'build')?.score ?? -1;
     expect(build(shieldBall)).toBeLessThan(build(plainBall));
   });
 });

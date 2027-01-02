@@ -125,6 +125,125 @@ matches would no longer replay (a new golden or a switch, as part 2 decides). Ti
 
 Outputs stay in `reports/tt/` (ignored by git).
 
-Checks: typecheck and eslint on `tools/topTiers`; no `src/**` change in this package.
 
-READY FOR REVIEW 1d0b078d51af95195fc5f765c77f1bcdd9d996ca
+## Part 2a (2027-01-02): one base turret on spare gold at every tier
+
+Branch `depth-b-recheck` started again from `origin/main-ipy06f` 7c1a0b29 (AI-3, DROP2-BOTS and the Sally Port fix
+merged). **The change, live:** `src/ai/tiers.ts` `baseTurrets: t >= CRAFT_FROM * 100 ? 1 : 0` (was 2 from tier VIII).
+Tiers 0-VII are unchanged (VI and VII already had 1, 0-V 0). `step-4a`'s turret part and `ab-no-turret2` now change
+nothing; their tests say so. "Before" is a worktree at 7c1a0b29, "after" this branch, on the same seeds.
+
+### Which rule gave tier VII a second turret on seed 7002
+
+`tools/topTiers/turretTrace.ts --lo 7 --hi 8 --hi-base 1 --format w1.medieval --seeds 7002` (VII on side 1):
+
+| Time | Action | Turret pressure | Turrets up |
+|---|---|---|---|
+| 0:35 | builds a Crossbow Nest (its one spare-gold turret) | 0 | 0 |
+| 3:56 | buys a second mount | 3,750 bp | 1 |
+| 5:10 | builds a Pitch Cauldron on it | 1,250 bp | 1 |
+
+The mount comes from the **pressure rule** (`wantTurret`, `brain.ts`: turrets wanted by age and the General's turret
+weight, scored when the base's turret pressure is 2,500 bp or more), not from `baseTurrets`; the turret then fills the
+empty mount. It is a defence against a wave at the base, and rare: over 40 seeds (7000-7039) VII built 44 turrets, 40
+of them its first, 4 onto a base that had one (2 under pressure ≥ 2,500, 2 below, which are fills of a mount bought
+under pressure), and bought 8 mounts. **It should stay:** it is what a player does when the base is hit, and it is not
+the spare-gold spend that cost VIII its games. 2a does not touch it.
+
+### The ladder VI-X, before and after (400 matches a pair, fresh seeds 35001-35200, both sides)
+
+`strength --mode full --tiers 6,7,8,9,10 --matches 0 --pairs 400 --formats standard,short,w1.medieval,w2.modern,w2.future
+--seed 30001` (8,000 matches an arm, 0 crashed). Higher tier's win rate; bold under 48%:
+
+| Format | VII v VI | VIII v VII before → after | IX v VIII before → after | X v IX before → after |
+|---|---|---|---|---|
+| Standard | 67.6% (unchanged) | **47.3%** → **46.0%** [41.2, 50.9] | 55.0% → 52.5% | 54.3% → 54.0% |
+| Short | 53.9% (unchanged) | **46.3%** → 49.6% | 54.4% → **46.5%** [41.7, 51.4] | 55.8% → 48.8% |
+| `w1.medieval` | 66.1% (unchanged) | **30.8%** → 48.1% | 52.8% → 51.3% | 48.9% → 51.8% |
+| `w2.modern` | 56.5% (unchanged) | **43.4%** → 54.5% | 53.8% → 49.8% | 54.4% → 55.5% |
+| `w2.future` | **44.9%** (unchanged) | **32.8%** → 49.1% | **45.3%** → 52.5% | **44.9%** → **42.3%** [37.5, 47.1] |
+
+- The two deep holes are gone: VIII v VII rises by 17.3 points in the Medieval window and 16.3 in the Future one, and
+  the lowest upper cell rises from 30.8% to 42.3%. Cells under 48% fall from 7 to 3 (of the 15 upper cells).
+- **The target "nothing under 48%" is not met.** Three cells stay under it: VIII v VII Standard 46.0% (before 47.3%,
+  inside noise of 50%), IX v VIII Short 46.5% (before 54.4%: IX and VIII now both build one turret, so the pair
+  shows how little IX's faster numbers buy) and X v IX in the two-age Future window 42.3% (before 44.9%, the one cell
+  under 48% on both sides of its interval). VII v VI in `w2.future` (44.9%) is 2b's, untouched here.
+- What this shows is part 1's cause 2: without the turret the upper ladder is flat around 50%. 2a removes the
+  reversal; only 2b's reads can make VIII-X climb.
+
+### The turtle and cover rows (`exploits`, tiers VIII and X, 400 matches a proxy and format)
+
+`exploits --mode full --tier 8|10 --proxies <the 8 turtles>,cover_ball,balanced --formats short,standard --no-a18
+--no-power-rows --no-lane` (default seeds, 8,000 matches a run, 0 crashed). Proxy win rate, before → after:
+
+| Proxy | VIII Short | VIII Standard | X Short | X Standard |
+|---|---|---|---|---|
+| The eight turtles (turret, tech, fall-back, home, long range, siege, turret rank, keep) | 0.0% → 0.0% | 0.0% → 0.0% | 0.0% → 0.0% | 0.0% → 0.0% |
+| `cover_ball` | 52.5% → 47.8% | 52.5% → 51.8% | 71.3% → **56.9%** | 53.0% → 51.0% |
+| `balanced` | 3.5% → 3.5% | 3.0% → 4.3% (+1.3) | 2.5% → 1.9% | 1.3% → 3.6% (+2.3) |
+
+No row is worse for the bot by more than 3 points (the largest is `balanced` at X Standard, +2.3, at 1-4%). The cover
+ball gets harder to win with, most at X in Short (−14.4 points): the gold of the second turret, out of the ball's
+reach, goes into the army. The Final Bell shares fall or stay (cover ball 7-8% → 3-5% in Short).
+
+### Ten War Path levels at VIII-X (`tools/topTiers/warPath.ts`, 120 matches a cell, seeds 61000-61599)
+
+Every Normal level whose General plays VIII or IX, and the same five on Hard (one tier up). Stand-ins on the
+new-player plan at the level's bot level: a tier V bot (Echo) and the two-rule script (`steady_ctrbank`). Modifiers
+and a boss's extra HP and turret are not played. Stand-in win rate, before → after:
+
+| Level (format) | General (tier) | Tier V stand-in | Two-rule stand-in |
+|---|---|---|---|
+| Future l10 boss (`w4.gunpowder`), Normal | Tempest (VIII) | 34.2% → 35.0% | 25.8% → 30.8% |
+| Cosmic l05 lieutenant (`short.modern`), Normal | Tempest (VIII) | 70.8% → 61.7% | 42.5% → 39.2% |
+| Cosmic l08 puzzle (`w2.future`), Normal | Twins (VIII) | 60.8% → **43.8%** | 33.8% → **17.1%** |
+| Cosmic l09 spike (`w2.future`), Normal | Tempest (VIII) | 76.3% → 66.7% | 35.4% → 27.1% |
+| Cosmic l10 boss (`w4.industrial`), Normal | Warden (IX) | 76.3% → 67.5% | 19.2% → 21.7% |
+| Future l10 boss, Hard | Tempest (IX) | 35.0% → 35.8% | 15.0% → 27.5% |
+| Cosmic l05, Hard | Tempest (IX) | 64.2% → 60.0% | 36.7% → 34.2% |
+| Cosmic l08, Hard | Twins (IX) | 59.2% → 53.3% | 28.3% → 20.4% |
+| Cosmic l09, Hard | Tempest (IX) | 73.3% → 67.1% | 28.3% → 23.3% |
+| Cosmic l10, Hard | Warden (X) | 65.8% → 62.5% | 17.5% → 29.2% |
+
+Intervals are about ±9 points a cell. Against the tier V stand-in eight of ten levels get harder (by 3-17 points; the
+largest is the Cosmic puzzle, the Twins in the two-age Future window) and two stay level. Against the two-rule script
+the picture is mixed: five levels get harder by 3-17 points (Cosmic l05 Normal, l08 and l09 on both difficulties),
+the Future boss (Normal +5.0, Hard +12.5) and the Cosmic boss on Hard (+11.7) get easier (the two-rule script banks
+and counters; a General with one turret less is easier for it to break). The
+sawtooth's roles against these stand-ins are not A18.7.2's bands (the stand-ins are not the player the bands describe),
+so the rows read as the change, not as a verdict on the bands.
+
+### What it does to replays, goldens and players
+
+- **Stored replays:** unchanged. A replay stores the commands both sides gave (`ReplayDoc.commands`) and
+  re-simulates them; the sim, `SIM_VERSION` (10.1.0) and the content hash are untouched, so every stored replay plays
+  as before, including ones with a tier VIII-X bot.
+- **Goldens:** `src/sim`'s goldens pass unchanged (they play recorded commands). The AI's recorded bot-vs-bot
+  matches move where a tier VIII-X bot reached a second spare-gold turret, as an intended live change, re-recorded
+  with the old values in comments: `signatures.live.test.ts` 5 of 12 fixed cases and fuzz cases 1, 3 and 4 (winners
+  change in five: `short warden X vs echo V` now tier X, fuzz 1 now tier IX over VIII, `short rook VIII vs tempest VIII`
+  between equals, and `w2.stone tempest IX vs ledger VI` and fuzz 3, X v VI, which the lower tier now wins);
+  `signatures3.identity.test.ts` 3 of 7 (same winners).
+- **How a player meets it:** an opponent at tier VIII, IX or X keeps one turret at its base instead of two and puts
+  that gold into troops. On the War Path that is Normal's Future boss and Cosmic l05, l08, l09 and l10, more levels
+  on Hard and Expert, and every level on Legendary; on the Ladder the top tiers; and any Daily or Skirmish opponent set to VIII-X. The player sees one turret fewer and a larger army, and most of these levels play a little harder
+  (the table above).
+
+- **The Daily leaderboard's game version:** `BOARD_RULES_VERSION` goes from 2 to 3 (`src/meta/board.ts`), as its
+  pin test demands: two of the six pinned board runs play against a tier VIII-X opponent and score differently (382 →
+  429 and 22 → 0 points), the setups do not move. Runs now name `ae96420f.10.1.0.b3`; a tab still open on b2 plays
+  b2's rules, as the version exists for. The board server (`server/`) is local only, not deployed, so nothing needs
+  redeploying.
+
+### Checks
+
+Typecheck, lint, the whole vitest suite (652 files, 12,460 tests; the one failure was the board pin above, fixed by
+the version raise and rerun with `src/meta` and the board test: 45 files, 513 tests) and `npm run build`. Before the
+re-recording, `npx vitest run src/ai src/sim tests/integrity` showed exactly the 9 recorded-match tests above failing
+and nothing else.
+
+After merging main-ipy06f (scripted.ts, two tests, one CSS file): typecheck and `npx vitest run src/ai src/meta` with the board
+and teach-lesson tests (83 files, 968 tests) pass.
+
+READY FOR REVIEW a6637bd28ec69ab4b7288a7f5842ce17326d1a6a

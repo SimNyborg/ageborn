@@ -116,7 +116,7 @@ export const SHIELD_BALL_RUN_MIN = 4;
 export const SHIELD_BALL_RUN_MAX = 6;
 export const SHIELD_BALL_RUN_PENALTY = 8000;
 /**
- * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds
+ * Base turrets (`TierParams.baseTurrets`; 2 from tier VIII until TOP-TIERS 2a, 1 since) kept on spare gold while a shield ball is read: it holds
  * out of their reach, so the gold goes to the army (tier X: 54% / 47% with two, 22% / 38% with one, n = 100).
  */
 export const SHIELD_BALL_BASE_TURRETS = 1;

@@ -29,6 +29,12 @@
  * `short rook VIII vs tempest VIII` and fuzz case 5 (equal tiers), `w2.stone tempest IX vs ledger VI` (now tier IX)
  * and `standard rook IX vs warden X` (now tier X, 84 s sooner than the old Final Bell result). Since the over-commit
  * now lasts the dwell, the bot makes none into a held ball it reads.
+ *
+ * TOP-TIERS 2a (2027-01-02, `tiers.ts`): tiers VIII-X build one base turret on spare gold, not two (the second cost
+ * tier VIII 19 points against tier VII; docs/reports/cloud-top-tiers.md). Every match with a tier VIII-X bot that
+ * reached a second spare-gold turret moved: 5 of the 12 fixed cases and fuzz cases 1, 3 and 4. Winners changed in
+ * five: `short warden X vs echo V` (now tier X), fuzz case 1 (now tier IX over VIII), `short rook VIII vs tempest VIII`
+ * (equal tiers), and `w2.stone tempest IX vs ledger VI` and fuzz case 3 (X v VI), which the lower tier now wins.
  */
 import { describe, expect, it } from 'vitest';
 import { fnv1a32 } from '@/core';
@@ -55,10 +61,12 @@ const RECORDED: Readonly<Record<string, FixedResult>> = {
   'short boomsworth VI vs twins VII': { ticks: 9340, winner: 1, commands: 217, commandHash: 1044202232, finalHash: 1296262368 },
   // F1-AI (2026-12-23); was { ticks: 10200, winner: 0, commands: 287, commandHash: 2100236140, finalHash: 3681025631 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 10200, winner: 1, commands: 269, commandHash: 708015063, finalHash: 2431328845 }
-  'short rook VIII vs tempest VIII': { ticks: 9500, winner: 1, commands: 235, commandHash: 38337283, finalHash: 2489572265 },
+  // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 9500, winner: 1, commands: 235, commandHash: 38337283, finalHash: 2489572265 }
+  'short rook VIII vs tempest VIII': { ticks: 8600, winner: 0, commands: 208, commandHash: 1074201364, finalHash: 4261742862 },
   // F1-AI (2026-12-23); was { ticks: 8640, winner: 0, commands: 191, commandHash: 1468617862, finalHash: 2134842517 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 9647, winner: 0, commands: 256, commandHash: 851850652, finalHash: 1841805873 }
-  'short warden X vs echo V': { ticks: 8899, winner: 1, commands: 226, commandHash: 2222529811, finalHash: 4034935864 },
+  // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 8899, winner: 1, commands: 226, commandHash: 2222529811, finalHash: 4034935864 }
+  'short warden X vs echo V': { ticks: 8820, winner: 0, commands: 207, commandHash: 785963863, finalHash: 4093112337 },
   'w1.stone echo 0 vs echo II': { ticks: 6272, winner: 1, commands: 77, commandHash: 3212567351, finalHash: 3952698730 },
   // F1-AI (2026-12-23); was { ticks: 4740, winner: 0, commands: 82, commandHash: 1420853496, finalHash: 338557194 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 4983, winner: 0, commands: 91, commandHash: 1343515643, finalHash: 513433796 }
@@ -68,14 +76,17 @@ const RECORDED: Readonly<Record<string, FixedResult>> = {
   'w1.medieval moss IV vs boomsworth VII': { ticks: 6300, winner: 1, commands: 147, commandHash: 1686959838, finalHash: 3254275631 },
   // F1-AI (2026-12-23); was { ticks: 8203, winner: 1, commands: 212, commandHash: 663706284, finalHash: 41765557 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7806, winner: 0, commands: 191, commandHash: 1960944714, finalHash: 3408994127 }
-  'w2.stone tempest IX vs ledger VI': { ticks: 7923, winner: 0, commands: 191, commandHash: 3285332572, finalHash: 531742095 },
+  // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 7923, winner: 0, commands: 191, commandHash: 3285332572, finalHash: 531742095 }
+  'w2.stone tempest IX vs ledger VI': { ticks: 8100, winner: 1, commands: 191, commandHash: 2492832257, finalHash: 1795360783 },
   // F1-AI (2026-12-23); was { ticks: 6740, winner: 0, commands: 105, commandHash: 3335350479, finalHash: 2080293842 }
   // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 3 s later.
   // Was { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 }
-  'w2.bronze twins VIII vs pip II': { ticks: 6311, winner: 0, commands: 103, commandHash: 497842615, finalHash: 2273543175 },
+  // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 6311, winner: 0, commands: 103, commandHash: 497842615, finalHash: 2273543175 }
+  'w2.bronze twins VIII vs pip II': { ticks: 6244, winner: 0, commands: 101, commandHash: 950021320, finalHash: 4159440378 },
   // F1-AI (2026-12-23); was { ticks: 15000, winner: 0, commands: 354, commandHash: 968338122, finalHash: 1609903912 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 13320, winner: 1, commands: 316, commandHash: 757734982, finalHash: 3990842446 }
-  'standard rook IX vs warden X': { ticks: 13160, winner: 1, commands: 317, commandHash: 627315888, finalHash: 664678131 },
+  // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 13160, winner: 1, commands: 317, commandHash: 627315888, finalHash: 664678131 }
+  'standard rook IX vs warden X': { ticks: 14140, winner: 1, commands: 354, commandHash: 842927890, finalHash: 1138930588 },
   // F1-AI (2026-12-23); was { ticks: 14500, winner: 0, commands: 338, commandHash: 1403681064, finalHash: 2726631117 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14420, winner: 0, commands: 354, commandHash: 2432788121, finalHash: 1470198062 }
   'standard echo VII vs echo V': { ticks: 9815, winner: 0, commands: 200, commandHash: 1242329309, finalHash: 537218417 },
@@ -84,14 +95,14 @@ const RECORDED: Readonly<Record<string, FixedResult>> = {
 /**
  * The first fuzz cases (`runs.ts`: random plans, Generals, tiers, levels, formats, modifiers), recorded at c05a3fd;
  * cases 1, 3 and 5 re-recorded for SIG-AI job 2, cases 1, 3, 4 and 5 for F1-AI, and all six for the A2.7 reach retarget
- * (SIM_VERSION 10.1.0, a sim rule switched on in live: no AI change).
+ * (SIM_VERSION 10.1.0, a sim rule switched on in live: no AI change); cases 1, 3 and 4 again for TOP-TIERS 2a.
  */
 const RECORDED_FUZZ: readonly FixedResult[] = [
   { ticks: 3478, winner: 0, commands: 44, commandHash: 3850138913, finalHash: 639283762 }, // reach retarget was 3468, 0, 44, 3634879147, 554996264
-  { ticks: 9680, winner: 0, commands: 230, commandHash: 3892330194, finalHash: 1309177250 }, // job 2 was 9042, 1, 229, 3184960808, 1460631461; F1-AI was 9085, 1, 224, 2983593610, 1853639743; reach retarget was 9019, 1, 210, 3653362594, 3485606337
+  { ticks: 8679, winner: 1, commands: 220, commandHash: 1139893051, finalHash: 2385634829 }, // job 2 was 9042, 1, 229, 3184960808, 1460631461; F1-AI was 9085, 1, 224, 2983593610, 1853639743; reach retarget was 9019, 1, 210, 3653362594, 3485606337; TOP-TIERS 2a was 9680, 0, 230, 3892330194, 1309177250
   { ticks: 6249, winner: 1, commands: 73, commandHash: 2127476384, finalHash: 3141725761 }, // reach retarget was 8960, 1, 122, 3669507584, 2811453040
-  { ticks: 14320, winner: 0, commands: 356, commandHash: 355257041, finalHash: 4141303018 }, // job 2 was 14880, 1, 414, 1644358539, 1150776745; F1-AI was 14260, 0, 409, 1470066014, 3294527305; reach retarget was 13160, 0, 328, 3838053856, 1983357868
-  { ticks: 8035, winner: 1, commands: 116, commandHash: 1490719594, finalHash: 1310146657 }, // F1-AI was 7018, 1, 100, 1208118857, 174298278; reach retarget was 7096, 1, 96, 2570974973, 1300518490
+  { ticks: 12500, winner: 1, commands: 305, commandHash: 65851041, finalHash: 957761589 }, // job 2 was 14880, 1, 414, 1644358539, 1150776745; F1-AI was 14260, 0, 409, 1470066014, 3294527305; reach retarget was 13160, 0, 328, 3838053856, 1983357868; TOP-TIERS 2a was 14320, 0, 356, 355257041, 4141303018
+  { ticks: 7770, winner: 1, commands: 113, commandHash: 3352382145, finalHash: 2585273816 }, // F1-AI was 7018, 1, 100, 1208118857, 174298278; reach retarget was 7096, 1, 96, 2570974973, 1300518490; TOP-TIERS 2a was 8035, 1, 116, 1490719594, 1310146657
   { ticks: 6012, winner: 0, commands: 139, commandHash: 4259561573, finalHash: 3932262989 }, // job 2 was 15000, 1, 401, 1826044925, 875278023; F1-AI was 12660, 0, 336, 2784110730, 1621835368; reach retarget was 12734, 1, 293, 43193735, 3496816494
 ];
 
