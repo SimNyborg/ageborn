@@ -119,13 +119,6 @@ export function shellShut(u: UnitRt): boolean {
   return u.testudo !== undefined && u.testudo.phase !== 'open';
 }
 
-/** The shell as the observation shows it (A18.17.6): the phase while not open, and the formation while it closes or stands closed. */
-export function shellView(u: UnitRt): { testudo?: Exclude<TestudoPhase, 'open'>; formation?: 'testudo' } {
-  const ph = u.testudo?.phase;
-  if (ph === undefined || ph === 'open') return {};
-  return ph === 'opening' ? { testudo: ph } : { testudo: ph, formation: 'testudo' };
-}
-
 // ---------------------------------------------------------------------------------------------
 // B3 step 15: the phases.
 
