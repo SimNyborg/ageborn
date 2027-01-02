@@ -155,7 +155,7 @@ export function mapJobs(o: MapOptions, played: CompiledContent = o.arms.includes
   // the played arm reads its levels from the played content (a patched level's tier and bot level included); the live
   // arm beside drop 1 plays the unpatched live game
   const levels = new Map<WpArm, MapLevel[]>([['live', mapLevels(o.arms.includes('drop1') ? liveContent : played)], ['drop1', mapLevels(played)]]);
-  const decks: Record<WpDeck, Plan> = { standin: newPlayerPlan(played), starter: starterDeckPlan(played) };
+  const decks: Record<Exclude<WpDeck, 'tiered'>, Plan> = { standin: newPlayerPlan(played), starter: starterDeckPlan(played) };
   const jobs: MatchJob[] = [];
   for (const arm of o.arms) {
     const variant = arm === 'live' && o.arms.includes('drop1') ? { variant: 'live' } : {};
