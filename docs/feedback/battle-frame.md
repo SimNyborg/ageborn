@@ -51,3 +51,13 @@ The full review is docs/reviews/battle-frame-r3.md on origin/rev-battle-frame. F
 5. **The CSS:** the two-row corner repeats one long `:has()` selector about twenty times. Give the tray a data attribute that says it (set in `Tray.tsx`), and let the rules hang on that. Same pixels: prove it with the same box comparison as before.
 
 End with READY FOR REVIEW <commit>, push and stop.
+
+## Push 4: what R8 changed under you (orchestrator, 2027-01-02)
+
+Merge `origin/main-ipy06f` (545b4ed7 or later) before you end. R8 fixed three things in your files, because CI failed on them in Safari and now and then in Chromium:
+
+- The arrow on a charged power nudges **straight up** (`hud-power-nudge`): 3 px aside it touched the next power's price at 844x390, 844x340, 900x600 and 1024x600.
+- The army counter at 639 px and narrower stands at `calc(100% + 59px)`: 4 px up, the arrow reached it.
+- `hud.spec`'s framing test measures both arrows at every step of the nudge, not wherever they happen to be. Keep that in every size you add, the starter tray at 568x320 included.
+
+When the two-row corner hangs on a data attribute (item 5), keep these numbers.

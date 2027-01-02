@@ -313,8 +313,13 @@ async function corner(page: Page): Promise<string[]> {
       if (cost.scrollWidth > cost.clientWidth + 1) out.push(`${id}: price cut`);
       if (c.left < 0 || c.right > innerWidth) out.push(`${id}: price off the screen`);
       const others = [...btns.filter((o) => o.el !== el).flatMap((o) => [o.el, ...q(o.el, BADGES)]), ...q(el, BADGES).filter((b) => b !== cost), ...q(document, '[data-testid="hud-army"], .hud-stance-btn, .hud-card')];
-      for (const o of others) if (hit(c, boxOf(o))) out.push(`${id}: price meets ${o.className}`);
-      for (const o of q(document, '[data-testid="hud-army"]')) if (own.some((b) => hit(b, o.getBoundingClientRect())) || hit(art, o.getBoundingClientRect())) out.push(`${id}: the army counter covers it`);
+      for (const o of others) if (hit(c, boxOf(o))) out.push(`${id}: price meets ${o.className} of ${o.closest('button')?.dataset['testid'] ?? 'the tray'} (${[c, boxOf(o)].map((b) => [b.left, b.top, b.right, b.bottom].map((v) => v.toFixed(1)).join(' ')).join(' / ')})`);
+      for (const o of q(document, '[data-testid="hud-army"]')) {
+        const army = o.getBoundingClientRect();
+        const met = [...own, art].find((b) => hit(b, army));
+        const at = (b: DOMRect): string => [b.left, b.top, b.right, b.bottom].map((v) => v.toFixed(1)).join(' ');
+        if (met) out.push(`${id}: the army counter covers it (${at(army)} over ${at(met)})`);
+      }
     }
     return out;
   });
@@ -490,7 +495,21 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
       await fastForward(page, 260);
       await page.waitForTimeout(600);
       expect(await page.locator('.hud-power-grab').count()).toBe(2);
-      expect(await corner(page)).toEqual([]);
+      // an arrow nudges up, now on one power, now on the other: both are measured at every step of the nudge,
+      // not wherever it happens to be
+      const steps = await page.evaluate(() => {
+        for (const el of document.querySelectorAll('.hud-power-grab'))
+          for (const a of el.getAnimations())
+            if (a instanceof CSSAnimation && a.animationName === 'hud-power-nudge') return [...new Set((a.effect as KeyframeEffect).getKeyframes().map((k) => String(k['translate'])))];
+        return [];
+      });
+      expect(steps.length, 'an arrow nudges').toBeGreaterThan(1);
+      for (const step of steps) {
+        await page.evaluate((translate) => {
+          for (const el of document.querySelectorAll<HTMLElement>('.hud-power-grab')) Object.assign(el.style, { animation: 'none', translate });
+        }, step);
+        expect(await corner(page), `both arrows at ${step}`).toEqual([]);
+      }
       expect(problems.errors).toEqual([]);
     });
   }
