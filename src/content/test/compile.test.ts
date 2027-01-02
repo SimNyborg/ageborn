@@ -6,17 +6,21 @@ import type { CompiledContent } from '@/contracts/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { raw as fixtureRaw } from '../../../tests/fixtures/content';
 import { compileContent, contentHash } from '../compile';
-import { asContent, content, counterFile, metaTables } from '../index';
+import { asContent, baseMetaTables, counterFile } from '../index';
 import { raw } from '../raw';
 import { skinList } from '../skins';
 import type { Content } from '../types';
 import { cloneData } from '../util';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import { contentFor } from '../drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 function compileWith(mutate: (r: typeof raw) => void = () => {}): Content {
   const r = cloneData(raw);
   mutate(r);
-  return compileContent({ raw: r, meta: metaTables, skins: skinList, counters: counterFile });
+  return compileContent({ raw: r, meta: baseMetaTables, skins: skinList, counters: counterFile });
 }
 
 describe('contentHash (B4, B3 replays)', () => {
@@ -58,7 +62,7 @@ describe('contentHash (B4, B3 replays)', () => {
     // Re-baselined deliberately with the SIM_VERSION 5.0.0 golden re-record (the fixture gained forts), and
     // again with the SIM_VERSION 8.0.0 re-record (the fixture gained `economy.formation`, A2.7 Ranks).
     const FIXTURE_HASH = 'a68a3f4a';
-    const fixture = compileContent({ raw: fixtureRaw, meta: metaTables, skins: skinList, counters: counterFile });
+    const fixture = compileContent({ raw: fixtureRaw, meta: baseMetaTables, skins: skinList, counters: counterFile });
     expect(fixture.hash).toBe(FIXTURE_HASH);
   });
 

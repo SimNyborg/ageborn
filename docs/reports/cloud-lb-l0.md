@@ -362,3 +362,87 @@ wraps differently there. The line uses the plate's existing description style; n
 None open: every ruling was measurable and holds on the real builder.
 
 READY FOR REVIEW 338f8cac (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-2 (round 3): the board before the slots open, and the last fixes before it opens
+
+The "Next step for the builder" list of the BOARD-SLOTS review, items 1-5, on `board-l0` with main-ipy06f merged in
+first. The board stays off while `VITE_BOARD_URL` is not set; no rule changes, so `BOARD_RULES_VERSION` stays 2 and no
+sweep or gate was rerun.
+
+## 1. One answer from the service (findings 1, 3, 5, 6)
+
+- `BoardService.runsOpen()` (meta's `boardRunsOpen`: Field and Fort slots both open) is the one answer; `chance()`
+  answers `{ kind: 'practice', why: 'slots' }` first when it is false. `BoardUi` and the fixture carry it (new fixtures
+  `closed` and `closedJoined`). The UI's copy of `boardRunsOpen` is gone; Home, MatchStarter, the Leaderboard screen,
+  the Progress card, the Join sheet and `metaUi` (the Daily's setup and `noteLocal`) all read `runsOpen()`.
+- While closed the Daily card is exactly today's card (the closed branch and `ui.board.opensWithSlots` are removed).
+  The Leaderboard screen keeps its boards readable and shows "Leaderboard runs open at War Path Bronze 4 or 400
+  trophies." in its status line, joined or not (`ui.board.opensAt` with the Army's own `army.fortSlot.locked`); no
+  Today's army, no "Play the Daily", no Join. The Progress card shows no Join. The Join sheet, if a code move ever
+  lands there closed, says the opening line instead of "Your first Daily run ... now counts".
+- `noteLocal` runs only when `runsOpen()`: a Daily with the player's own deck is never placed against Today's army.
+- Tests: `src/app/test/boardGate.test.ts` (new) plays the app over the four flag states: closed, the Daily's setup and
+  brain equal the board-off ones; open, they differ; and a run start sends `boardVersionId(hash, sim)`. Removing the
+  gate in `metaUi` fails three of its five tests (checked). `src/ui/screens/test/board.test.tsx`: the closed Home card
+  equals the board-off card and asks no server; the closed Leaderboard screen (both fixtures) and Progress card; the
+  opening line's text. Design 4.4 is updated with the new text.
+
+## 2. The version guard (findings 2, 7)
+
+- `src/app/test/boardRules.test.ts` now pins, keyed by `boardVersionId(content.hash, SIM_VERSION)`
+  (`ae96420f.10.1.0.b2`): a digest of every setup for 366 dates × 3 difficulties (`config.content` left out), and six
+  played runs on dates where all eight Daily Generals and all six modifiers play. An unknown id fails with "the game
+  version moved: add a pin"; the same id with other results fails with "raise BOARD_RULES_VERSION". The pin is no
+  longer compared with itself. Timeout 120 s; the file takes about 10 s here.
+- Checked: swapping two troops in Captain Kettle's War Plan (content hash unchanged) fails the pin with "raise
+  BOARD_RULES_VERSION".
+- The "same army at every difficulty" test loops over 366 dates on the live content and on `mintContentFor()`; a
+  comment says the army's Fort tier only picks the kind of fort.
+
+## 3. The previous engine and `turretRank` (findings 4, 9)
+
+- `server/scripts/prev-engine.mjs` appends a `boardVersionId` returning `<hash>.<SIM_VERSION>` to an old tree that
+  has none, and lists it in `added`. Built: `--ref 80cc1df1` and main at `af76cfbe` both build (`added: ["meta/board
+  boardVersionId"]`, 1.53 MB). (`origin/main` is not a local ref in this container; the fetched main was used.)
+- `server/board/commands.ts` accepts `turretRank: { mount: INT(0, 3), branch: INT(0, 1) optional }`, with four cases
+  in `server/test/board/pure.test.ts`. `npm run typecheck` in `server/` is clean now; `npm test` 38 of 38.
+
+## 4. Before the board opens (findings 10, 11, 12, nits 8)
+
+- 10: a view made stale (joining, leaving, a run landing) keeps its `fetchedAt` and gets `stale: true`; `load()`
+  refetches a stale copy, and the open Leaderboard screen reloads when its view turns stale. Test in
+  `boardService.test.ts`.
+- 11: `chance()` no longer reads a stored `online: false`; only `navigator.onLine` makes the card say offline. A failed
+  start plays as practice, and the next Play asks the server again. Test in `boardService.test.ts`.
+- 12: the not-joined Home line is the day's own line, with the Join button kept ("practiceNotJoined" removed); the
+  rule line reads "No pause, even in another tab." (one line at 667x375, see the shot); the switch and the links are
+  48 px; a counted run's Retreat confirmation says "Counts as a loss and uses today's leaderboard run."
+  (`ui.board.retreatBody`, through a `retreatBody` prop on `PauseCard`, only for a running leaderboard run).
+- 8: `boardDaily` uses `seasonTotal` when the count is the board's own, throws on a repeated date, gives each
+  difficulty its own nonce, and reports the one-difficulty season row (no bar); `boardSweep` saves raw runs with date,
+  difficulty, nonce and tier, defaults to `--days 2190`, and the misplaced comment moved.
+
+## 5. Screenshots (the real game)
+
+Taken in the dev build with `?boardUrl` pointing at a Playwright-served fake board (rows from the real word lists)
+and fixture saves written to localStorage: Field open and Fort closed (260 trophies), or both open (1,020). All three
+viewports (844x390, 1280x720, 667x375) were checked for every state; committed, small, in `docs/reports/board-slots/`:
+`slots2-closedNew-home-844` (today's card), `slots2-open-home-667` (switch, rule line on one line, Today's army),
+`slots2-closedNew-leaderboard-844` and `slots2-closedJoined-leaderboard-667` (the opening line, no army, no Join, no
+Play), `slots2-open-leaderboard-1280` (army, rule line, Play the Daily), `slots2-closedNew-progress-844` (no Join)
+and `slots2-openNew-progress-844` (Join). The two gallery pictures of round 2 are removed.
+
+## Checks
+
+Root typecheck and lint clean; the server's typecheck clean and its 38 tests pass; the board tests (service, gate,
+rules, screens, tools) pass. The whole suite: 12,145 passed, 3 skipped; the production build passes.
+
+## Not done
+
+- WebKit and Firefox parity (CI, after the merge).
+- After merge15: the sweep (`--days 2190`), the gate, the one-difficulty row, parity and fresh pins.
+- The Cloudflare items.
+
+READY FOR REVIEW f01f5f2e (the report's own last edit follows it)

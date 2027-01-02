@@ -11,17 +11,22 @@ import type { UnitDef } from '@/contracts/content';
 import { BP } from '@/core/fixed';
 import { DUEL_RULES, duelCounts, runDuel, type DuelContent } from '../counters/duel';
 import { counterInputHash, duelPair, duelUnitTable, matrixBpOf, SIM_DUEL_ENGINE, strongWeak, type DuelFn } from '../counters/matrix';
-import { content, counterFile } from '../index';
-import { raw } from '../raw';
+import { baseMetaTables, content, counterFile } from '../index';
+import { raw as baseRaw } from '../raw';
+import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from '../raw/signatures';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 // Tests may cross layers (eslint): the counter file is the sim's own duel output.
 import { runDuel as simDuel } from '@/sim/duel';
 import { SIM_VERSION } from '@/sim/replay';
+import { counterDuelFor, SUMMONS_COUNT_FROM_DROP } from '../../../tools/counterDuel';
 
+/** The live tables (the drops the live game plays applied: none at drop 0), which counters.json is made from. */
+const raw = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS).raw;
 const allUnits = raw.ages.flatMap((t) => t.units);
 const duelContent: DuelContent = { units: duelUnitTable(allUnits), economy: raw.economy, battle: raw.battle };
 const M = (a: string, b: string): number => counterFile.matrixBp[a]?.[b] ?? Number.NaN;
-const onSim: DuelFn = (a, b, na, nb) => simDuel(content, a, b, na, nb);
+// The live drop's duel: the plain sim duel at drop 0, summons and riders counted from drop 1 (tools/counterDuel.ts).
+const onSim: DuelFn = LIVE_SIGNATURE_DROP >= SUMMONS_COUNT_FROM_DROP ? counterDuelFor(content, LIVE_SIGNATURE_DROP) : (a, b, na, nb) => simDuel(content, a, b, na, nb);
 
 describe('generated/counters.json', () => {
   it('is up to date with the unit tables, economy, battle rules and duel engine', () => {

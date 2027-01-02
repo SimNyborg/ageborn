@@ -11,17 +11,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import { BP } from '@/core/fixed';
-import { counterInputHash, SIM_DUEL_ENGINE } from '../counters/matrix';
+import { counterInputHash, parseCounterFile, SIM_DUEL_ENGINE } from '../counters/matrix';
+import countersSig0Json from '../generated/counters.sig0.json';
 import { applySignatures, contentFor, counterFileFor } from '../drops';
-import { counterFile, metaTables } from '../index';
+import { LIVE_SIGNATURE_DROP, baseMetaTables, content, counterFile } from '../index';
 import { raw } from '../raw';
 import { SIM_VERSION } from '@/sim/replay';
+
+/**
+ * Tests of drop 1 as a drop above the live game (its own counter matrix file). They run while the live game
+ * plays drop 0; once drop 1 is live (R4) counters.json is drop 1's matrix and drop 2's tests cover the drop files
+ * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ */
+const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+
 
 const file = counterFileFor(1);
 const drop1 = contentFor({ signatures: 1 });
 
 describe('generated/counters.sig1.json (A18.17.13)', () => {
-  it('is drop 1\'s own file and names its drop', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('is drop 1\'s own file and names its drop', () => {
     expect(file).not.toBe(counterFile);
     expect(file.inputHash).toMatch(/^sig1-[0-9a-f]{8}$/);
     expect(file.engine).toBe(SIM_DUEL_ENGINE);
@@ -29,7 +38,7 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
   });
 
   it('covers every collectable unit of drop 1, released or held back, in content order', () => {
-    const units = applySignatures(raw, metaTables, 1).raw.ages.flatMap((t) => t.units).filter((u) => !u.hidden).map((u) => u.id);
+    const units = applySignatures(raw, baseMetaTables, 1).raw.ages.flatMap((t) => t.units).filter((u) => !u.hidden).map((u) => u.id);
     expect(file.units).toEqual(units);
     expect(file.units).toContain('legion');
   });
@@ -83,11 +92,27 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
     }
   });
 
-  it('records the hash of the drop-1 duel inputs it was made from (stale only by a later content change)', () => {
-    const t = applySignatures(raw, metaTables, 1).raw;
+  it.runIf(DROP1_ABOVE_LIVE)('records the hash of the drop-1 duel inputs it was made from (stale only by a later content change)', () => {
+    const t = applySignatures(raw, baseMetaTables, 1).raw;
     const now = `sig1-${counterInputHash(t.ages.flatMap((x) => x.units), t.economy, t.battle, SIM_VERSION)}`;
     // Informational: a mismatch means drop1.ts changed since the last regeneration (not a failure, see above).
     if (file.inputHash !== now) console.info(`counters.sig1.json is stale (${file.inputHash} vs ${now}): npx tsx tools/counters.ts --signatures 1`);
     expect(file.inputHash.startsWith('sig1-')).toBe(true);
+  });
+});
+
+describe('generated/counters.sig0.json (drop 0, PLAN 9 R4 step 4)', () => {
+  it('is drop 0\'s own file: the live matrix while drop 0 is live, its own once drop 1 is', () => {
+    const d0 = parseCounterFile(countersSig0Json);
+    expect(d0.inputHash).toMatch(/^sig0-[0-9a-f]{8}$/);
+    if ((LIVE_SIGNATURE_DROP as number) === 0) {
+      // the same duels as counters.json, under drop 0's own name (the switch-on regenerates it at 11.0.0)
+      expect(d0.inputHash).toBe(`sig0-${counterFile.inputHash}`);
+      expect(d0.units).toEqual(counterFile.units);
+      expect(d0.matrixBp).toEqual(counterFile.matrixBp);
+    } else {
+      expect(counterFileFor(0).inputHash).toBe(d0.inputHash);
+      expect(contentFor({ signatures: 0 }).counters).not.toBe(content.counters);
+    }
   });
 });

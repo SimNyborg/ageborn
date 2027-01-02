@@ -8,10 +8,13 @@ import { describe, expect, it } from 'vitest';
 import { flattenStrings } from '@/i18n';
 import warpathStrings from '@/i18n/warpath.en.json';
 import { contentFor } from '../drops';
-import { baseMetaTables, content } from '../index';
+import { baseMetaTables } from '../index';
 import { raw } from '../raw';
 import { applyOverlays, type SignatureOverlay } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const table = flattenStrings(warpathStrings);
 const d1 = contentFor({ signatures: 1 });

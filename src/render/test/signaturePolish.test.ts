@@ -178,8 +178,8 @@ describe('Focus effects in the art (N8, N9, the reset ring)', () => {
     reset.update(16);
     // beat 1 alone: the pip and its digit, up where the heat's pip stood (40 lu above the bite)
     const first = shown(reset.root);
-    expect(first).toHaveLength(2);
-    for (const s of first) expect(s.position.y).toBeLessThan(-30);
+    // beat 1 alone: the pip and its digit, up where the heat's pip stood (13 lu over the weapon tip)
+    for (const s of first) expect(s.position.y).toBeCloseTo(-13, 0);
     for (let t = 0; t < 80; t += 20) {
       reset.update(20);
       heat.update(20);
@@ -187,10 +187,10 @@ describe('Focus effects in the art (N8, N9, the reset ring)', () => {
     // the pip has lost its heat to steel and dropped; beat 2, the ring pair, has opened
     const now = shown(reset.root);
     expect(now).toHaveLength(4);
-    const pip = now.find((s) => s.position.y < -20)!;
+    const pip = now.find((s) => s.position.y < -5)!;
     const c = Number(pip.tint);
     expect(Math.abs(((c >> 16) & 255) - (c & 255))).toBeLessThan(16);
-    expect(pip.position.y).toBeGreaterThan(-40);
+    expect(pip.position.y).toBeGreaterThan(-13);
     const rings = now.filter((s) => s.position.y === 0);
     // about 1.5 bits across: the bit at step 4 is about 22 x 1.65 lu, the ring part 20 lu
     expect(Math.max(...rings.map((r) => r.scale.x)) * 20).toBeGreaterThan(1.2 * 22 * 1.65);
@@ -245,5 +245,124 @@ describe('the HUD\'s Tunnel warning (drop2fix-hud-tells 1-2)', () => {
   it('live content has no tunneler, so the model never carries the field', () => {
     for (const d of Object.values(content.units)) expect(d.abilities?.some((a) => a.kind === 'tunnel') ?? false, d.id).toBe(false);
     expect(Object.values(D2.units).some((d) => d.abilities?.some((a) => a.kind === 'tunnel'))).toBe(true);
+  });
+});
+
+describe('DROP2-TELLS (signature-polish review round 2)', () => {
+  const art = createArtProvider({ warn: () => {}, dpr: 1 });
+  const lit = (c: Container): Sprite[] => {
+    const out: Sprite[] = [];
+    for (const ch of c.children) {
+      if (ch instanceof Sprite) {
+        if (ch.visible && ch.alpha > 0.05) out.push(ch);
+      } else if (ch instanceof Container) out.push(...lit(ch));
+    }
+    return out;
+  };
+  const play = (layer: Container, id: string, o: Record<string, number>, x: number, y: number) => {
+    const e = art.createEffect(id, o);
+    layer.addChild(e.root);
+    e.playAt({ x, y }, o);
+    return e;
+  };
+
+  it('1: the broken pip starts where the live pip was last drawn, whatever the reset\'s own anchor', () => {
+    const layer = new Container();
+    const heat = play(layer, 'fx.focus_heat', { step: 5, dir: 1, durationMs: 400 }, 100, -60);
+    for (let t = 0; t < 600; t += 20) heat.update(20);
+    const live = (heat.root.children[0] as Container).children.filter((c) => c instanceof Sprite && c.visible).map((c) => ({ x: heat.root.x + c.x, y: heat.root.y + c.y }));
+    const livePip = live.reduce((a, b) => (b.y < a.y ? b : a));
+    // the reset lands 30 lu lower (another anchor): its pip still starts at the live pip's place
+    const reset = play(layer, 'fx.focus_heat', { step: 0, reset: 1, last: 5, dir: 1 }, 104, -30);
+    reset.update(1);
+    const pip = lit(reset.root).reduce((a, b) => (b.y < a.y ? b : a));
+    expect(reset.root.x + pip.x).toBeCloseTo(livePip.x, 0);
+    expect(reset.root.y + pip.y).toBeCloseTo(livePip.y, 0);
+    for (const e of [heat, reset]) e.destroy();
+  });
+
+  it('2: the heat and its reset sit on the Driller\'s own weapon tip and follow it', () => {
+    const m = mapper();
+    run(m, [swing(1)]);
+    const out = run(m, [swing(2)], T + 24);
+    const heat = out.find((a): a is Extract<ViewAction, { a: 'fx' }> => a.a === 'fx' && a.effectId === 'fx.focus_heat');
+    expect(heat?.contact).toEqual({ from: 1, tip: true });
+    expect(heat?.follow).toBe(true);
+    const reset = resets(run(m, [ev('statusApplied', { id: 1, kind: 'stun', ms: 1000, frozen: false })], T + 30));
+    expect(reset[0]?.contact).toEqual({ from: 1, tip: true });
+  });
+
+  it('3: the War Cry keeps its team rim in Lite', () => {
+    const tints = (o: Record<string, number>): number[] => {
+      const e = play(new Container(), 'fx.war_cry_ring', { side: 0, variant: 0, radius: 180, heightLu: 100, ...o }, 0, 0);
+      e.update(200);
+      const out = lit(e.root).map((x) => Number(x.tint));
+      e.destroy();
+      return out;
+    };
+    // the team rim is the ring in the side's colour (not the call's steel); Lite used to drop it
+    const steel = 0xe4e9ec;
+    const full = tints({}).filter((c) => c !== steel && c !== 0xffffff);
+    expect(full.length).toBeGreaterThan(0);
+    const team = full[0];
+    expect(tints({ lite: 1 })).toContain(team);
+    expect(tints({ reduce: 1 })).toContain(team);
+  });
+
+  it('4: a plate Shield Wall\'s second shield comes up, lands with a clank, stands still, then tips off and falls', () => {
+    const layer = new Container();
+    const e = play(layer, 'fx.formation_band', { side: 0, kind: 0, plate: 1 }, 0, 0);
+    e.update(40);
+    // rising: below its seat
+    expect(lit(e.root)[0]!.y).toBeGreaterThan(0);
+    e.update(85);
+    // landing (about 125 ms): squashed, and the light at the seam
+    const landing = lit(e.root);
+    // the body, its details and the seam's light
+    expect(landing).toHaveLength(3);
+    expect(landing[0]!.scale.y).toBeLessThan(1);
+    e.update(200);
+    // standing: the plate (its body and its details) on its seat, no glow
+    const standing = lit(e.root);
+    expect(standing).toHaveLength(2);
+    expect(standing[0]!.position.x).toBe(0);
+    expect(standing[0]!.position.y).toBe(0);
+    expect(standing[0]!.scale.y).toBe(1);
+    // the break: it tips forward and drops, with the spark, and is gone in about 200 ms
+    const out = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1 });
+    layer.addChild(out.root);
+    out.playAt({ x: 0, y: 0 }, { out: 1 });
+    out.update(120);
+    const falling = lit(out.root);
+    expect(falling[0]!.rotation).toBeGreaterThan(0.2);
+    expect(falling[0]!.y).toBeGreaterThan(2);
+    expect(falling.length).toBeGreaterThan(2);
+    for (let t = 0; t < 400 && !out.done; t += 20) out.update(20);
+    expect(out.done).toBe(true);
+    // Lite: no spark; Reduce motion: a fade where it stands, no fall
+    const lite = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1, lite: 1 });
+    lite.playAt({ x: 0, y: 0 }, { out: 1 });
+    lite.update(120);
+    expect(lit(lite.root)).toHaveLength(2);
+    const red = art.createEffect('fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 });
+    red.playAt({ x: 0, y: 0 }, { out: 1 });
+    red.update(120);
+    const fading = lit(red.root);
+    expect(fading).toHaveLength(2);
+    expect(fading[0]!.rotation).toBe(0);
+    expect(fading[0]!.alpha).toBeLessThan(1);
+    const redIn = play(new Container(), 'fx.formation_band', { side: 0, kind: 0, plate: 1, reduce: 1 }, 0, 0);
+    redIn.update(60);
+    expect(lit(redIn.root)[0]!.position.y).toBe(0);
+    // other formations keep their ground band
+    const plain = play(new Container(), 'fx.formation_band', { side: 0, kind: 1 }, 0, 0);
+    plain.update(300);
+    expect(lit(plain.root).length).toBe(2);
+    for (const x of [e, out, lite, red, redIn, plain]) x.destroy();
+  });
+
+  it('live content forms nothing, so none of these tells can draw on drop 0', () => {
+    for (const d of Object.values(content.units)) expect(d.formation, d.id).toBeUndefined();
+    expect(D2.units['iron_mantlet']?.formation).toBeDefined();
   });
 });

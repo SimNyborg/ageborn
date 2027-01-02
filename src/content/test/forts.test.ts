@@ -4,13 +4,23 @@
  * tower reach and the cover invariant, the wall hold time at the contact cap, fort life in Siege against
  * the shortest Siege, the starter answer, sources and the Road fort sets.
  */
+import { LIVE_SIGNATURE_DROP } from '@/content';
 import { describe, expect, it } from 'vitest';
 import type { AgeId, FortDef, UnitDef } from '@/contracts';
 import { carriesStructureMod } from '@/core/forts';
 import { AGE_ORDER } from '../ages';
-import { content } from '../index';
 import { validateContent } from '../schema';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import { contentFor } from '../drops';
+
+/**
+ * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
+ * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
+ */
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+
+describe.each(DROPS)('%s', (_label, drop, content) => {
+void drop;
 
 const f = content.economy.fort;
 if (!f) throw new Error('content has no economy.fort');
@@ -70,7 +80,8 @@ describe('the Fort roster (A16.14.4)', () => {
     }
   });
 
-  it.each(AGE_ORDER.map((a) => [a] as const))('%s: the A16.14.4 ids and L1 numbers', (age) => {
+  // A16.14.4's L1 numbers are drop 0's (drop 1 changes the Stone and Bronze levies' Infantry Common)
+  it.runIf(drop === 0).each(AGE_ORDER.map((a) => [a] as const))('%s: the A16.14.4 ids and L1 numbers', (age) => {
     const [wall, tower, camp, levy, trap] = ROSTER[age];
     const [wallHp, towerHp, towerDmg, towerMs, towerRange, campHp, levyHp, levyDmg] = TABLE[age];
     expect(of(age, 'wall')).toMatchObject({ id: wall, hp: wallHp, cost: age === 'modern' ? 175 : 125, pop: 6, size: 'large', pads: 'home', source: 'starter' });
@@ -130,7 +141,8 @@ describe('static gates (A16.14.9, spec 12.2)', () => {
       const hp = common(age, 'infantry').hp;
       // Rounded to whole percent: (x × 200 + hp) ÷ (2 × hp).
       const pct = Math.trunc((t.charges * t.damage * 200 + hp) / (2 * hp));
-      if (want[age] !== null) expect(pct, age).toBe(want[age]);
+      // the exact percentages are drop 0's; every drop keeps the band below
+      if (drop === 0 && want[age] !== null) expect(pct, age).toBe(want[age]);
       expect(pct, age).toBeLessThanOrEqual(120);
       if (t.statuses.length === 0) expect(pct, age).toBeGreaterThanOrEqual(60);
       expect(t.radius).toBeLessThanOrEqual(60);
@@ -207,4 +219,5 @@ describe('static gates (A16.14.9, spec 12.2)', () => {
     const eng = content.research.picks.find((p) => p.id === 'defences.engineers');
     expect(eng?.effects).toContainEqual({ kind: 'fortScaffold', ms: 3000 });
   });
+});
 });

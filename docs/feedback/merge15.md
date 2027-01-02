@@ -2298,3 +2298,179 @@ Morning Fog reads -17.9 (one block), but the bot cast it only 41 times in 1,000 
   6. The 13 shifted War Path levels and Lady Angler's L10, last, on the final content.
 
   `SHOGUN_LIVE` stays false until all of these pass.
+
+## Pushes 42 and 43: FIX (tests and text only); the Home starters ruled; pushes 46 and 47 (orchestrator, 2027-01-02)
+
+I take the verdict below as written, the ruling on the Home starters included. Do this now:
+
+1. **Push 46,** with READY FOR REVIEW and a push of its own: merge main-ipy06f as in finding 6, then findings 1 to 5 and the decisions entry.
+2. Also in push 46, a finding from UI-3, confirmed by their reading: **`applyMerge15` rebuilds the War Path after drops 1 and 2 are applied, so on every merged build their teaching nodes are gone** (Stone L2 teaches the live `stance` instead of drop 1's `runUp`; Gunpowder L2 and L8 teach nothing instead of the Firing Line and the Square). UI-3 fixed the same fault for the Samurai build in `raw/shogun/index.ts` (branch d3-ui, 1590349a: a teaching node set by the tables below is kept). Do the same in `mergedWarPath` (`src/content/raw/merge15/index.ts`), which both the merge and the Samurai build go through (the screens reviewer's reading, docs/reviews/d3-ui-r5.md on origin/rev-r7-screens), with a test that compares the teaching nodes of drop 2 and of drop 2 merged, node by node. Their three lines in `shogunWarPath` arrive with their branch and can go again once yours carry it.
+3. **Push 47:** the Home starters, without waiting for push 46's review.
+4. Then the three items under "After that", in that order, one push each.
+
+Be economical with the weekly limit: the verdict says where no parity batch is needed. The live snares package is closed for now: it becomes "the Home starters", measured first and only after the next releases. The verdict in full:
+
+### Pushes 42 and 43 (74c0b2b4): FIX
+
+**Summary.** The FIX is tests and text only. The code passes and needs no second review: the bait train is fully gone, the live game is unchanged, and the gain bar passes. Two things block. Three tests of rules that stay were deleted together with the bait file, and decisions.md says a request was filed that does not exist. Both go in the next push, which is needed anyway: main-ipy06f has moved, and merge15 no longer merges with one conflict.
+
+- **Push 42** (measurements only): its bait cell repeats exactly (40.0% to 82.5%) and holds on new seeds (44.8% to 81.0%).
+- **Parity:** 160 of 160 matches are identical before and after.
+  - The review ran 100 non-Samurai, 24 Samurai, and 16 live matches against main.
+  - I ran 20 more on fresh seeds: 12 live and 8 Samurai.
+  - All nine content pins are unchanged.
+- **Gain bar:** +12.5 [11.8, 13.3] with the cut against +8.3 without, over 80 paired seeds. It passes.
+- **Gates, 988b80d5 merged with db336258:** both typecheck configs and eslint on the changed files are clean. vitest: 3,223 passed, 1 skipped (src/ai, src/content, src/sim, tools/test, tests/integrity).
+- **Gates, today's tip 517afdd7 merged with today's main (86d38206), after the steps in finding 6:** typecheck and eslint exit 0. vitest: 2,171 of 2,171 (src/ai, src/content, tools/test, with the three tests restored).
+
+#### Findings
+
+**1. Three tests of kept rules were deleted (FIX, blocks).**
+- **Where:** `tools/test/shogunCutBaitRows.test.ts` at d0545996, from line 108. Still missing at 517afdd7.
+- **Why:** the file also held two blocks that have nothing to do with the bait. One checks that `--ai-rules` reaches every bot seat (1 test). The other checks the War Path rows' reference window (2 tests: ruling 6 on push 37 and fix (e) on push 38). I broke `rulesOf` (`tools/strength.ts:93`) and `refFormatOf` (`tools/signatures/rows.ts:221`): the other test files that import this code stayed green, and the three restored tests went red. Our ruling on push 42 told the builder to delete the whole file, so this is our miss too.
+- **Exact fix:** new file `tools/test/shogunRows.test.ts` with everything from line 108 of `git show d0545996:tools/test/shogunCutBaitRows.test.ts`, the line `const sh = contentFor({ signatures: 2, merge15: true, shogun: true });`, and these imports: `describe, expect, it`; `contentFor`; `AgeId`; `setMerge15, setShogun, setSignatureDrop`; `refFormatOf, rowsDefaults, rowsJobs`; `strengthDefaults, strengthJobs`. In that form all three pass at 988b80d5 and on today's merged tree.
+
+**2. "The proposed loss tip is filed for the switch-on's UI list" is not true (FIX, blocks).**
+- **Where:** push 43's entry in `docs/decisions.md` (line 8353 at 517afdd7).
+- **Why:** no request exists, and `docs/requests` did not change in this range.
+- **Exact fix:** add `docs/requests/shogun-bait-loss-tip.md`. It should say: a Result tip for a loss in the Samurai Age where the player's Heavies, chargers or leapers kept taking the First Cut and no cheap troop went in first. It needs a new detector and a place in the order of Result tips. It is for the switch-on's UI list, not for now. Correct the sentence in the new decisions entry below; do not edit push 43's entry.
+
+**3. The gain bar is judged, but four places still call it reported (same commit, does not block).**
+- **Where:** `tools/exploits.ts:596` prints "reported until the A2.7 fix" beside "gain pass". The comments at `tools/exploits.ts:570-571` and `tools/signatures/firstCut.ts:18` say the same, and so does the last part of item15 4.10's bait check row.
+- **Why:** 4.10 makes "a judged bar, not a reported one" a condition for the switch.
+- **Exact fix:** in all four, write "judged since push 43".
+
+**4. The hint table does not say how it was run, and a row is missing (same commit, does not block).**
+- **Why:** the numbers are right. I repeated mono_draw 42.0%, random_spam 19.4% and draw_hold 3.0% at tier V exactly, with the bot on the **deck-5** plan from seed 1. Push 42's bait cells use deck 7, where random_spam reads 18.8%, so the two tables look as if they disagree. The ruling also asked for `balanced`. The review ran it on deck 7: 7.8% to 7.3% at V and 4.4% to 5.1% at VII, so no change.
+- **Exact fix:** the decisions entry below.
+
+**5. Nits (same commit).**
+- item15 4.8, "Measured before the switch" (712-713 at 517afdd7): delete "the bait train's firing rows".
+- item15 4.8, "As built": about 50 lines describe the deleted rule. Replace the bullets on the bait pick, the train, "Off by default", where it would fire and the firing rows with one line that points to decisions.md, pushes 37, 38, 42 and 43. Keep the Hold bullets and the strength rows.
+- `CutSlot.slot` is read by no rule, `slotsOf`'s parameter `b` is unused, and there are double blank lines in `firstCut.ts` and `firstCutRules.test.ts`.
+
+**6. Merging now gives four conflicts (not a fault of these pushes; do it first in the next push).** Drop 2's Grenadier at 262 HP and drop 3's Future cards landed on main-ipy06f. 988b80d5 and 517afdd7 both conflict in `docs/decisions.md`, both item 15 matrices and `src/content/test/shogun.test.ts`. What worked for me:
+- `docs/decisions.md`: keep both blocks, main's first.
+- `counters.m15.sig2.json`: take main's file. `--check` says it is up to date.
+- `counters.shogun.sig2.json`: regenerate with `npx tsx tools/counters.ts --signatures 2 --shogun` (8.5 minutes here). Neither side's file fits.
+- `shogun.test.ts`: take main's pins, then re-pin the two builds with the age. On 517afdd7 plus 86d38206 they read sh2 `3ce5751f` and sh3 `d8fbb6ad`.
+- Read G4's top six pairs again on the new matrix. The highest passed by only 0.003.
+
+**7. The VII+ Hold shows no gain (info).** Against mono_heavy at tier VII the player wins 14.4% with it and 14.4% without, over 400 matches. Measure it in the strength rows with `first-cut-off`, and bring it back if it still does nothing.
+
+**The new decisions entry:**
+
+```
+### Item 15: the verdict on pushes 42 and 43 (MERGE15, push 46, <date>)
+
+- **Tests restored.** Push 43 deleted three tests that had nothing to do with the bait train, with the file they stood
+  in: the strength command's AI rules, and the War Path rows' reference window (2). They are back in
+  `tools/test/shogunRows.test.ts`.
+- **The loss tip** was not filed in push 43, as its entry says. It is now: `docs/requests/shogun-bait-loss-tip.md`.
+- **The hint table of push 43** ran with the bot on the deck-5 plan, first seed 1, 400 matches a row. `balanced`, which
+  the table lacks, does not move (the review, deck 7): 7.8% to 7.3% at tier V, 4.4% to 5.1% at tier VII.
+- **The bait check's gain bar is judged, not reported,** since push 43.
+```
+
+#### Ruling: the Home starters
+
+**The yardstick.** The bar for a Home starter is **at least +5 over an empty slot, with the whole 95% interval above 0**, in the one-age window (tier V, level 7, 2,000 matches over seeds 1-500 and 9001-9500). Our suggested +15 stands for the Field slot only: no live Home starter reaches it. Across the eight live ages they read from -11.9 (Arrow Storm) to +8.7 (Strafing Run), -3.1 on average. I repeated both ends on fresh seeds: -11.9 [-14.7, -9.1] and +8.9 [5.9, 11.8].
+
+**The cause is the card, not the bot.** The Powder Pots kill 0.55 gold of troops per gold spent, and the bot's own troops kill 0.80-0.86. No casting rule that was tried brings the card up to an empty slot.
+
+**The change: Powder Pots at 75 gold (was 125), up to 4 enemies (was 3), pots fall over 1.5 s (was 2.5 s).** Damage stays 95. I ran it on the real push 45 content:
+
+| Row | Result | Bar |
+|---|---|---|
+| over an empty slot, w1.shogun (2,000) | **+10.2 [8.1, 12.2]** (+11.0 and +9.4 by block) | ≥ +5, interval above 0 |
+| today's Pots, same test (1,000, seeds 9001-9500) | -7.3 [-10.0, -4.5] | fails |
+| mono Heavy vs tier VII (240 a block) | 0.0% / 0.8% | ≤ 35% |
+| mono Anti-heavy vs mono Heavy | 82.5% / 82.5% | ≥ 70% |
+| the same, Heavy one level up | 76.7% / 83.3% | ≥ 70% |
+
+The fast fall is required. At 75 gold with the 2.5 s fall, every variant tried fails the level-up row or sits on its edge.
+
+**Know the limit of this fix: it does not show in a three-age match.** In short.shogun today's Pots read -0.3 [-2.2, 1.7] over an empty slot (1,600 matches) and the new ones about -1.4 [-3.4, 0.7] (2,000). The two live starters I tested are just as flat there. The change helps one-age windows (War Path L1 is one) and makes the Home options comparable. Do not describe it as a balance gain for ordinary matches.
+
+**Flooded Paddies: the price stays 75.** At 100 gold they read -10.7 against a slightly weaker version of the new Pots, so the earlier ruling on 100 gold is withdrawn. They need the buff below.
+
+**Build list** (lines at 517afdd7). I applied all of `table.ts` at once: typecheck is clean, the four cards pass the static power budget, and 1,090 of 1,091 tests pass. The one failure is the content pin.
+
+1. `src/content/raw/shogun/table.ts`, with the comment above each card:
+   - 324-325 `powder_pots`: `cost: 75`, `maxTargets: 4`, `durationMs: 1500`. The comment's "about 228" becomes 236.
+   - 331-332 `flooded_paddies`: `reloadMs: 25000`, `aiValueBp: 5500`, `zone: 350`, `durationMs: 12000`, `damagePerPulse: 4`, snare `magnitudeBp: 5000`. Keep cost 75 and cap 6.
+   - 338 `pikes_down`: `cost: 75`, `maxTargets: 3`.
+   - 345-346 `big_drum`: `maxTargets: 6`, `damagePerPulse: 108`. Keep 75 gold, 35 s and the 2 s stun.
+2. `src/i18n/content.en.json` 1152-1155: Pots "up to 4", Paddies "for 12 s", Pikes "up to 3", Drum "up to 6".
+3. `docs/design-history/item15-samurai-age.md`: 125, 127, 294-297 and 1970-1973. Add the two starter bars (Field +15, Home +5) to G7 in 4.10. Add one decisions entry with these tables.
+4. Tests: one that pins the four cards' new numbers. Re-pin sh2 and sh3 only.
+5. The look: capture the faster pot rain and the wider, longer flood in a real battle at 844x390 and 1280x720.
+
+**Bars for the builder's own rows** (two seed blocks each):
+
+| Row | Bar | Measured so far |
+|---|---|---|
+| Powder Pots over an empty slot, 2,000 | ≥ +5, interval above 0 | +10.2 |
+| the three lane rows, 240 a block | 35 / 70 / 70, in each block | pass |
+| Flooded Paddies vs the Pots, 2,000 | within ±3, interval within ±6 | -1.6 [-3.7, 0.6] |
+| Pikes Down vs the Pots, 2,000 | the same | -1.5 [-3.5, 0.6] |
+| Big Drum vs the Pots, 2,000 | reported, within ±5 | -4.9 [-7.0, -2.8] |
+| the Pots over an empty slot in short.shogun, 2,000 | reported; bring it back below -3 | about -1.4 |
+| G5, 400 a row | 4.10's limits | not run on these numbers |
+| Final Bell and powers' share of kills, short.shogun and w1.shogun mirrors | reported | Bell 8.3 to 9.3% (short, V), 10.0 to 12.0% (short, VII), **10.0 to 30.5% (w1, V)** |
+
+**The Big Drum stays an open G7 row.** It fails ±3, and its damage is at the family's ceiling. At 50 gold it would pass (+1.7 [-0.4, 3.9], 2,000 matches), but the content rules set 75 gold as the lowest price for a Home power. Do not change that rule for one card, and do not tune the Drum further in this push.
+
+**If a bar fails:**
+- **A lane row:** take the Pots back to 3 enemies and keep 95 damage, 75 gold and 1.5 s. That reads +3.6 [1.5, 5.7] and passes all the lane rows (the lowest is 73.3%), but it misses +5, so bring it back. Do not use 100 damage: it breaks the static power budget (104% of a Foot Samurai, limit 100%).
+- **Flooded Paddies:** move only the price, the reload or the AI value. Their damage is at the 40% ceiling.
+
+#### For the live snares package
+
+- **Do not raise Caltrops to 100 gold.** The stop rule fires: an empty slot beats the Arrow Storm by 11.9.
+- No live snare is too strong. Over an empty slot: Caltrops -5.4, Sticky Tar -5.2, Barbed Wire -4.6, Nano Mesh -0.9.
+- The package becomes **"the Home starters"**. In the one-age window Arrow Storm, Gun Line, Tidal Wave, Starfall and Rockslide read below an empty slot.
+- **Measure before changing anything live.** In a three-age match both starters I tested are level with an empty slot: Arrow Storm -0.9 [-3.5, 1.7], Strafing Run +1.2 [-1.9, 4.4] (800 each).
+- First step: all eight starters over an empty slot in Short and Standard, 2,000 each. Change only one whose whole interval is below 0 there; otherwise close the package.
+- If one does change: one card at a time, with every age's lane rows and the Final Bell. A 25-gold step once took Modern's Anti-heavy lane row from 100% to 0%.
+- It is not urgent and does not belong in R8.
+
+#### What I did not verify
+
+- e2e, a production build and a full `eslint .`. On today's merged tree I did not run src/sim or tests/integrity.
+- Push 42's strength rows and its other firing cells with the rule on. The rule is deleted, so those cells decide nothing now.
+- Pushes 44 and 45 as such. I used push 45's content for the Home rows. Push 44's own changes touch only text and the request file, as asked.
+- I did not repeat the live rows other than Arrow Storm and Strafing Run, the bot-rule trials, the mirrors' Final Bell, or the 2,000-match rows for Paddies, Pikes and the Drum at 75 gold. My 600-match checks of two of them agree: Paddies -3.3 [-7.0, 0.4], Pikes +1.2 [-2.6, 5.0].
+- The new Home numbers in G5, Lady Angler's L10, other Generals' plans, Standard, Full War, and on drop 3.
+- Every reading is bot against bot.
+
+#### Next step
+
+- **Merges now:** nothing. Pushes 41-45 wait for push 46, because the branch is one line, the restored tests land on top, and the matrix has to be regenerated first. Once push 46 is checked and push 45 has passed its own review, pushes 41-46 merge together.
+- **Push 46, on its own, with READY FOR REVIEW:** merge main-ipy06f as in finding 6, then findings 1-5 and the decisions entry. Pushes 44 (text) and 45 (the Crab Mech field, the hint at ×1.0, the Reed Beds rally with the War Fan and First Arrows) are already pushed, so nothing in them waits for this.
+  - **Re-check:** the three tests are there and green, the request file exists, `counters.ts --signatures 2 --shogun --check` is current, and only sh2 and sh3 differ from main's pins. No parity batch.
+- **Push 47: the Home starters,** as ruled above, without waiting for push 46's review.
+- **After that, in this order:**
+  1. G2 Castle Lord ← Gate Mallet, and G3 the Pike Pair.
+  2. The strength rows, with enough matches to tell tier 10 from tier 8, with and without the VII+ Hold.
+  3. The 13 shifted War Path levels and Lady Angler's L10 (13.1% and 9.4% after push 45), last, on the final content.
+- `SHOGUN_LIVE` stays false until all of these pass.
+## Pushes 47 and 48: your four questions ruled (orchestrator, 2027-01-02)
+
+Pushes 45 and 46 are in review; push 47 goes to the same reviewer after them. Your questions:
+
+1. **The cover ball's Final Bell share (16% against 4% + 2).** Do not change the bar, and do not take the lane fallback yet: it costs the starter its +5. Find the cause first. Run this one row (400 a block, two blocks) with each of the four Home cards put back to push 46's numbers in turn, and once with all four back. Then look at what a Bell match of the row looks like: who holds, and what the bot spends on in the last two minutes. Bring me the table with a proposal. If the cause is that cheap Pots let the bot sit behind them instead of pushing, the AI value or the cast rule is the place to fix it, not the card.
+2. **The capture page gets a `shogun` option now.** It is small, and two looks wait for it: the rally's reeds and the faster, wider pot rain. Put the captures at 844x390 and 1280x720 in the report.
+3. **The Castle Lord's third name: (b).** The Gate Mallet stays, judged by its `overrun` scenario, as `front` judges the Far Shot. A named counter may win by its family's rule instead of by the duel, but then the card must say which: his Weak line says that he cannot ride through the Gate Mallet, not that it beats him. Check the same for every other name in 4.1 that is judged by a scenario.
+4. **The Pike Pair's G3: (a), written as a rule and not as an exception.** For a card at the age's lowest price, "no dearer than it" has nothing to choose from, so G3 reads "within one price step (25 gold)" there. The Far Shot (75, 88.9) and the Pot Lobber (75, 62.7) pass it. Put the rule in 4.1 and 4.10 and in the gate's code, and check that it changes no other card's reading in any age.
+
+Then go on with the verdict's item 2 (the strength rows) and item 3 (the 13 shifted War Path levels and Lady Angler's L10), last, on the final content. One push each, READY FOR REVIEW <commit>. Be economical with the weekly limit.
+
+## Push 49: your two questions ruled (orchestrator, 2027-01-02)
+
+Clear work: one cause, found by changing one thing at a time. Pushes 47 and 49 are with the same reviewer.
+
+1. **The cover ball's Bell share: the price first, the bot rule only if the price fails.** A bot that learns to answer a held ball hides the problem from our tools, but a player who holds would still get a 75-gold volley on every wave. Measure the Pots at **100 gold, cap 4, 1.5 s, 95 damage**, and if that misses by a little, at 90. Rows, two blocks each: over an empty slot (bar +5, interval above 0), the three lane rows, the cover ball's Bell share (baseline + 2), Flooded Paddies and Pikes Down against it (±3). Take the cheapest price that passes all of them. If none does, bring back the table with the one bar you would give up, and we decide about the counter-timing rule then: it would be a rule for every age, so it needs its own package.
+2. **G3's price step stays for every age.** The reason is the same everywhere: nothing can be cheaper than the cheapest card. Write one line in drop 1's report (docs/reports/cloud-drop1-recheck.md is not yours: file it as docs/requests/drop1-g3-price-step.md) that the Torch Runner and the Thracian Raider now pass, and by which answer and at what price.
+
+Then the strength rows and the War Path levels, as before.

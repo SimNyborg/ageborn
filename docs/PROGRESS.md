@@ -20,6 +20,12 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 **What the owner said on release night:** they cannot hear the narrator. The narrator speaks only in a profile's first five matches, and the announcer they chose (voice B) was still off. She goes on in the next version, with one voice switch in Settings (branch `announcer-on`).
 
+## 2027-01-01: drop 1's switch-on prepared (DROP1-RECHECK and R4-PREP, behind the switch)
+
+- **Drop 1 on SIM 10.1.0:** G1 changes five verdicts by small moves across ±3, all from A2.7; the War Path table keeps 14 of 15 levels within ±10; the Legion's G6 levers meet neither release condition (the bots form the testudo in 17% of matches). `docs/reports/cloud-drop1-recheck.md`.
+- **R4-PREP:** the switch-on is two constants, the version, the generated files and a listed set of pins (PLAN 9 R4, ten steps). The live game is byte-identical with the switch off.
+- **Match 1 with drop 1 on, what to watch** (the reviewer's reading, `docs/reviews/r4-prep-r1.md` on `rev-r4-prep`): the new times are accepted (`MATCH1_TIMING_DROP1`). Gunpowder comes 9 s later at the pinned pace, and the two stretches without a prompt grow (1:04 to 1:32, then 1:38 to 2:17). If real players go quiet there, move one hint; do not change the numbers. Ordinary players gain: a player who taps every 2.5 to 4 s now reaches the Future before Grogg falls.
+- **The owner must do:** nothing yet; the switch-on waits for the owner's go.
 
 ## 2026-12-28: R6 is live (item 61: simpler screens everywhere; the death fling; album fixes); a wave of packages merged behind switches for R7
 

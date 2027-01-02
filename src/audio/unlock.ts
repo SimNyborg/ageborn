@@ -83,9 +83,10 @@ export const GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'touchend', 'c
  * Keeps a context running: while it is not `running` (it was created outside a user activation, the
  * first attempt came from an event that carries none, or iOS interrupted it), every gesture on
  * `target` retries the resume and the silent blip until it runs; the page becoming visible resumes it
- * too, and a hidden page suspends it. Returns a function that removes the listeners.
+ * too, and a hidden page suspends it. `onHide` is called just before that, for what should not play on from
+ * where it was when the page comes back (a spoken line). Returns a function that removes the listeners.
  */
-export function keepAlive(ctx: AudioContext, target: EventTarget | null, doc: Document | null): () => void {
+export function keepAlive(ctx: AudioContext, target: EventTarget | null, doc: Document | null, onHide?: () => void): () => void {
   let armed = false;
   const onGesture = (): void => {
     if (isRunning(ctx) || (ctx.state as string) === 'closed') {
@@ -119,6 +120,7 @@ export function keepAlive(ctx: AudioContext, target: EventTarget | null, doc: Do
   const onVisible = (): void => {
     if (!doc || (ctx.state as string) === 'closed') return;
     if (doc.visibilityState === 'hidden') {
+      onHide?.();
       if (isRunning(ctx)) void ctx.suspend().catch(() => undefined);
     } else if (!isRunning(ctx)) {
       void ctx.resume().catch(() => undefined);

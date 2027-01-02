@@ -306,3 +306,364 @@ Leave design 4.4 (lines 321-322) and the two Daily pictures to the next package,
 **Waits for the owner's Cloudflare account and its two GitHub secrets:** the probe Worker (the real CPU limit), the first deploy with `BOARD_MODE=off`, the CI server and deploy jobs, and the adversarial run against it. After that come `VITE_BOARD_URL` in `pages.yml`, `BOARD_CONTACT`, `BOARD_MODE=open`, and the owner's test on a PC and a phone.
 
 Nothing was committed or pushed, and my worktrees are removed.
+
+## BOARD-SLOTS-2 (ad193e48): PASS for the merge, and your last package before the board can open: BOARD-SLOTS-3 (orchestrator, 2027-01-02)
+
+Merged into the next main-ipy06f behind the switch. The code review passed; the screens review found small things that must be right before the board opens. Merge main-ipy06f first when it moves past 86d38206.
+
+**Rulings:**
+1. **A closed board is not shown.** While `board.runsOpen()` is false and the player has not joined, there is no Progress card and no Leaderboard panel in Settings. This changes my earlier ruling that the board can be read while closed: a screen with no action on it is one thing too many (the owner asks for an interface as simple as possible). A joined player whose runs are closed keeps both, and there the opening line shows in place of the season rule too (screens finding 4) and the under-13 note does not (finding 9).
+2. **Settings, open board (finding 1):** no "Leaderboard" button; the line is "Have a call sign on another device? Move it here with a board code."
+3. **An empty board reads "No runs yet today."** in every state (finding 2).
+4. **The board opened from Home uses `router.go`** (finding 3), as the Result does.
+5. **The Daily card's links are the shared small secondary button** (finding 5); delete the `.hub-board__link` rules.
+6. **Retreat in a counted run (finding 6):** "Counts as a loss. No rewards, and your leaderboard run at this difficulty is used."
+7. **The Join sheet's last promise fits at 667x375 (finding 7):** "Leave in Settings at any time. Everything is deleted." Check that it stays true: it must really delete everything.
+8. **Home's "Join the leaderboard" opens the Join sheet directly,** and a finished join lands on the board. One title, one tap less.
+9. **Targets (finding 8):** Retry 44 px high, the word arrows 44 px wide.
+10. "No pause, even in another tab." goes from the Leaderboard screen at every size; Home and the start of the run say it. Delete the Join sheet's closed branch, which can never run.
+
+**Code:** one assertion for each of the behaviours in the code review's finding 2 that still exists after the rulings above, the comment at `BOARD_ARMY_FORT_TIER`, the RAISE message, and `BoardState.online` removed if nothing reads it. A start request gives up after 5 s, not 15, and the Daily then plays as practice. A view invalidated while its own load is in flight must not come back as fresh.
+
+You may touch `src/ui/screens/board/`, the Daily card in `src/ui/screens/home/`, `ProgressScreen.tsx` and `SettingsScreen.tsx` (only the board's card and panel), `PauseScreen.tsx`, the board's strings, `src/app/board/`, `src/app/metaUi.ts` (the board's lines) and your tests. With the board off nothing a player sees may change: prove it as before.
+
+End with READY FOR REVIEW <commit>, push and stop. After this package comes only the opening itself: the owner's free Cloudflare account and the exact steps for it. Write those steps now as docs/board-opening-steps.md, in plain Danish for someone who is not a developer: what to click, what to copy, where to put it, how to check it, how to close the board again. No key or token may ever be put in the repository or in a chat.
+
+Both reviews in full:
+
+### BOARD-SLOTS-2, code review
+
+PASS
+
+Code part of BOARD-SLOTS-2: ad193e48, reviewed at head d3eb2df7. Findings 1-12 of the earlier verdict are built, and nothing a player sees changes while the board is off. What is left is small and does not block the merge. Items 1 and 2 should be done before the board opens.
+
+#### New findings, by weight
+
+**1. MINOR (before the board opens): two texts still invite the player while runs are closed.**
+- `src/ui/screens/board/LeaderboardScreen.tsx:322`: an empty Today board reads "No runs yet today. Yours could be the first." I rendered the screen with closed slots, and the opening line stands right beside it.
+- `src/ui/screens/board/BoardSettings.tsx:138`: Settings reads "You have not joined. Join from the leaderboard, ...", but the Leaderboard has no Join while closed.
+- `LeaderboardScreen.tsx:108`: an under-13 player reads "Your places are worked out on this device only." While closed, no place is worked out.
+- Smallest fix: when `board.runsOpen()` is false, show "No runs yet today.", leave out the "Join from the leaderboard" half in Settings, and hide the under-13 note.
+
+**2. MINOR (before the board opens): six of the new behaviours have no test.** I removed each one, and the 59 tests in the gate, service and screen files stayed green:
+- The `noteLocal` gate at `src/app/metaUi.ts:410` (this is finding 6 itself).
+- The open screen's reload of a stale view, `LeaderboardScreen.tsx:61`.
+- `stale: true` when a run lands, `src/app/board/service.ts:445`. I put the old `fetchedAt: 0` back.
+- The Retreat text, `src/ui/screens/pause/PauseScreen.tsx:50`.
+- The gate in `src/ui/screens/shared/MatchStarter.tsx:47, 69`. Without it, a closed Daily skips the player's War Plan check.
+- The Join sheet's closed line, `JoinSheet.tsx:168`.
+- Smallest fix: one assertion for each. `boardGate.test.ts` can play a closed Daily and check that `local` stays empty.
+
+**3. NITS**
+- The comment asked for at `BOARD_ARMY_FORT_TIER` (`src/meta/board.ts:41`) was put in the test instead (`boardRules.test.ts:92`). Repeat it at the constant when `src/meta` is next touched.
+- The RAISE message (`boardRules.test.ts:20`) also appears when only sim code changed. Add "or SIM_VERSION, if the sim changed".
+- No screen reads `BoardState.online` any more.
+- A view invalidated while its own load is in flight comes back as fresh, so an older copy can stand for up to 60 s. I reproduced it: 0 extra requests. This is rare.
+- Every Play now asks the server, as ruled. A server that hangs costs up to 15 s per Daily (`client.ts:185`), not only the first time. A shorter timeout for the start alone would help.
+
+#### The earlier findings
+| No. | Status |
+|---|---|
+| 1 | Done, apart from the texts in new finding 1 |
+| 2 | Done: digest, six runs, key and 120 s timeout. The file takes about 10 s. |
+| 3 | Done: while closed, the card takes the same code path as with the board off |
+| 4, 5, 9 | Done and confirmed by running |
+| 6 | Done, without a test |
+| 7 | Done. The comment sits in the test. |
+| 8 | Done, all five tool nits. Both tools ran on a tiny set, and a repeated date throws. |
+| 10 | Done. Confirmed with the real service under the screen: joining reloads once, the time is kept, and a failed reload does not loop. |
+| 11 | Done: a failed start plays as practice, and the next Play asks again and gets a ticket |
+| 12 | Done. The Retreat text has no test. |
+
+**Is `runsOpen()` the only condition?** Yes. The grep finds no other slot check in the board UI or `metaUi`. The only call to meta's `boardRunsOpen` is `service.ts:293`. Home, MatchStarter, the Leaderboard screen, the Join sheet, the Progress card and `metaUi` all read the service.
+
+#### Mutations
+| Change | Result |
+|---|---|
+| Gate removed in `metaUi` | 3 of the 5 gate tests red |
+| Old version id sent | Red: `'ae96420f.10.1.0'` against `'...b2'` |
+| UI opens on Field alone | Red |
+| One troop in Kettle's War Plan | Red, "raise BOARD_RULES_VERSION" (right) |
+| A modifier's number changed | Red, "the game version moved: add a pin", with the new id and numbers printed (right, the content hash changed) |
+| Modifier order, a General's AI weight, the points, the sim's modifier code | Red, "raise BOARD_RULES_VERSION" |
+| Only the version raised | Red, asks for a new pin; one older assertion must be updated too |
+| A troop in an age after Industrial | Stays green; Modern, Future and Cosmic plans never enter a leaderboard setup |
+
+- I removed the modifier from each of the six played runs. Every final hash changed, so each modifier really matters there.
+- For all eight Generals, troop, turret and power swaps in the five ages that play are seen. The only exceptions are three Stone first-slot swaps (Ledger, Boomsworth, Tempest), where the built setup came out identical.
+
+#### Counted runs
+- After a reload, a started run reads "counts, one more", and the second start works.
+- An unsent end goes out after a reload, whether the slots are open or not.
+- An old version gives "update".
+
+#### Server
+- The typecheck is clean on both configs, and 38 of 38 tests pass.
+- `prev-engine` builds for 80cc1df1 and for origin/main (af76cfbe), both with the id `ae96420f.10.1.0`. That is the id 80cc1df1's own tabs send.
+- It also builds for main-ipy06f, with `.b2` and nothing added.
+
+#### Live parity with the board off
+- Nothing changed in `src/sim`, `ai`, `core`, `meta`, `content`, `save`, `contracts`, `render`, `visuals` or `audio`.
+- SIM_VERSION is 10.1.0, SAVE_VERSION is 18 and the content hash is ae96420f.
+- I built 72 Daily setups through the app on both trees: 12 dates, 3 difficulties, slots open and closed. Three of them were played to the end. The output files are byte-identical.
+
+#### Merge into next6 (93ccf029)
+- `git merge-tree` reports one conflict, `docs/decisions.md`. Both sides add at the end, so keep both: the three PATHS-ART sections first, then BOARD-SLOTS-2.
+- No other file is touched by both sides.
+- I built the merged tree without `decisions.md`. Both typechecks are clean, and 74 tests in the 5 board files pass with the same pins.
+
+#### Checks on the branch
+- Both root typechecks are clean, and eslint has 0 errors on the changed files. It ignores the three server files by config.
+- All five touched test files pass (74 tests). `boardRun`, `screens`, `boardContact` and six integrity files pass too.
+
+#### Not checked
+- The full vitest suite and a production build. Those rest on the builder's report.
+- Screenshots, layout and the 48 px rows on small phones, which belong to the screens review.
+- WebKit and Firefox parity, Playwright specs, `boardLive.test.ts`, `wrangler dev` and Cloudflare.
+- The gate and sweep at real size, and merge15's content.
+- A counted run played through in a real browser.
+
+I edited, committed and pushed nothing on the branch, and my three worktrees and temporary files are removed.
+
+### BOARD-SLOTS-2, screens review
+
+FIX: with the slots closed, two places still invite the player to something they cannot do, and the board opened from Home is cut off on phones. All the fixes are small. None of this shows in the live game, so it does not stop a merge with the board off. It must be right before the board opens.
+
+Measured on production builds of d3eb2df7 (board off and board on) and of its merged main-ipy06f base 86d38206, at 844x390, 667x375 and 1280x720, with a fake board server. Pictures are in /tmp/claude-0/s/448263306536/scratchpad/rev7/board-slots2-shots/ ("sheet-*" are the side-by-sides), scripts in rev7/board-slots2-scripts/.
+
+#### What holds
+- **Daily card, board on, slots closed: pixel for pixel today's card.** It differs by 0 pixels from base, with the same DOM and positions, at all three sizes. States compared: no slot, Field only, joined, and today's capsule already taken. No board request is sent.
+- **Board off, nothing changes.**
+  - Home: the card is 0 pixels different in 4 states at 3 sizes.
+  - At 844x390, Capsules, Progress, Customize and Settings are 0 pixels different.
+  - Army differs only in art still loading, and base against base does the same.
+  - The VS chips, pause menu, Retreat question and Result have the same text. No requests, no errors.
+  - The only CSS change is in `.hub-board`.
+- **Closed Leaderboard screen, Today tab with rows:** the opening line shows, joined or not. No army, no "Play the Daily", no Join. The Progress card has no Join.
+- **Earlier findings fixed:**
+  - After joining, the board says "Updated just now".
+  - After a failed start, the player sees the toast, plays practice, and the next Battle tap asks the server again.
+  - The rule line stays on one line at 667x375.
+  - The switch and links on the Home card are 48 px high.
+
+#### Findings
+
+**1. FIX: Settings sends a player with closed slots to a Join that is not there.**
+- Where: `src/ui/screens/board/BoardSettings.tsx:138, 141`; text at `src/i18n/ui.en.json:1290`.
+- Evidence: Settings says "You have not joined. Join from the leaderboard, or move your call sign here with a board code." I tapped its "Leaderboard" button and the screen had 0 Join buttons (`settings-laterNone-844x390.png`). From the code, the panel also shows before the Daily is unlocked at 6 wins, because `SettingsScreen.tsx:336` has no such condition and `ProgressScreen.tsx:50` has.
+- Smallest fix: remove the "Leaderboard" button in every state, since the board's home is Progress. Change the line to "Have a call sign on another device? Move it here with a board code." This needs no condition.
+
+**2. FIX: the closed, empty board says "No runs yet today. Yours could be the first."**
+- Where: `src/i18n/ui.en.json:1185`, drawn at `LeaderboardScreen.tsx:322`.
+- Evidence: it stands beside "Leaderboard runs open at War Path Bronze 4 or 400 trophies." (`board-closed-empty-844x390.png`). An empty board is likely in the first days. The sentence is also untrue for a player under 13.
+- Smallest fix: cut the string to "No runs yet today."
+
+**3. FIX before opening (older than this package): the board opened from Home's card is cut off on phones.**
+- Where: `src/ui/screens/home/plate.tsx:841, 852`. `router.jump(..., 'progress')` makes the board a tab root (`ScreenHost.tsx:206`), so the tab bar stays under the footer.
+- Evidence (`see-the-board-667x375.png`, `join0-afterHomeJoin-667x375.png`):
+  - At 667x375 the left panel ends at y=231. The difficulty buttons run to 242, and the player's own "41st · 231 points" sits at 246-270, out of sight.
+  - At 844x390 that line is cut: 230-254 in a panel that ends at 246.
+  - This is what a player sees after tapping "See the board".
+- Smallest fix: `router.go({ id: 'leaderboard', difficulty: p.difficulty })`, as the Result screen does. I tried it in my own build. Everything fits at both sizes, Back returns to Home, and "Play the Daily" still lands on Home.
+
+**4. MINOR: the closed Season tab says "Your best 10 Daily days this month add up."**
+- Where: `LeaderboardScreen.tsx:150`.
+- Evidence: none of this player's days add up yet, and the opening line shows only on Today (`sheet-season-closed.png`).
+- Smallest fix: while closed, show the opening line there instead of the season rule.
+
+**5. MINOR, new in this package: the 48 px links on the Daily card look like eggs.**
+- Where: `src/ui/screens/home/hub.css:1339`.
+- Evidence: "See the board" is 91x48 with fully round ends and sits almost against the text above it (`sheet-home-667.png`).
+- Smallest fix: use the shared `<Button kind="secondary" size="s">`, as the Skirmish card's "Change" does, and delete the `.hub-board__link` rules. I tried it: it looks right and the card does not grow (`sheet-link-before-after.png`).
+
+**6. MINOR: the Retreat question in a counted run leaves out "No rewards".**
+- Where: `src/i18n/ui.en.json:1255`.
+- Evidence: the normal question says "Counts as a loss. No rewards." The Result after a counted retreat says "Retreat: no rewards". "Today's leaderboard run" is also loose, because there are three a day, one per difficulty.
+- Smallest fix: "Counts as a loss. No rewards, and your leaderboard run at this difficulty is used." The dialog has room for a second line.
+- The question otherwise looks right at all three sizes, and a practice Daily keeps the normal text.
+
+**7. MINOR, older: the Join sheet cuts its last promise at 667x375.**
+- Evidence: the content is 272 px in a 250 px body. The word "deleted." in "...everything it holds is deleted." is below the edge (`sheet-join-667.png`).
+- Smallest fix: shorten `join.leave` (`ui.en.json:1207`) to "Leave in Settings at any time. Everything is deleted." That should save one line; check it at 667x375.
+
+**8. NIT: two targets are still under 44 px in code.** The small Retry is 36 px high (`leaderboard.css:169`). The word arrows in the Join sheet are 40 px wide (`leaderboard.css:520`).
+
+**9. NIT: an under-13 player on the closed screen reads "Your places are worked out on this device only."** No places are worked out while closed. Show it only when `open` (`LeaderboardScreen.tsx:108`).
+
+#### What can go
+- **The closed Leaderboard as a whole (a decision for the orchestrator).**
+  - The simplest version hides the Progress card, and the Settings panel for a player who has not joined, until runs open.
+  - The closed screen has no action, and its footer holds only the info button. UI rule 7 says to show only what the player can use now.
+  - It would settle 1, 2, 4 and 9 for players who have not joined, and remove the opening line.
+  - It goes against the last ruling, that the board can be read while closed. A joined player with closed slots would still need the card.
+- **"No pause, even in another tab." on the Leaderboard screen at 1280x720.** No battle is in sight there, phones already hide it (`leaderboard.css:588`), and Home says it again one tap later. Hide it at every size.
+- **The closed branch in `JoinSheet.tsx:168`.** It can never run. The sheet opens in three places: the Join button (hidden while closed), rename (has its own text), and the age step before a board code (never reaches "done").
+- **One of the two "Join the leaderboard" taps.** Home's button opens a screen with the same button, which opens a sheet with the same title. Home could open the sheet directly. Not urgent.
+
+One main action holds on every screen I checked. No label is cut short with dots on any of them.
+
+#### Not checked
+- A real phone, touch, Danish text, WebKit, Firefox, 800x360 and 844x340.
+- A counted run played to a win, and the "Checking your run", "Not listed", "full" and "new version" states.
+- The Season tab and info sheet in every state by eye. I looked at Season closed at 844x390, and its text and sizes when open and placed.
+- Settings at 667x375 and 1280x720.
+- The server, the version guard, the tools and the tests. I ran no test suite.
+- Fixes 1, 2, 4 and 6 to 9 are proposals I did not build. Only 3 and 5 were tried.
+
+My worktrees, builds and servers are removed. Nothing was committed or pushed.
+
+## BOARD-SLOTS-3 (172911d6): FIX, the owner's steps; BOARD-SLOTS-4 (orchestrator, 2027-01-02)
+
+The screens and the code are ready. What is left is the text the owner follows alone, one CSS line, and two small jobs. Merge origin/main-ipy06f first.
+
+1. **docs/board-opening-steps.md: one action per numbered line** (one click, one copy or one paste), and after a step that changes the page, what the owner now sees ("Nu ser du …"). All the points of the review's section 5.
+2. **`ATTEMPT_KEY`:** one line for the owner, that the deploy makes the server's own key by itself and that nobody ever sees or types it. Build that into the deploy (item 5), so that it is true.
+3. **Part 3 on a second device:** the game's own backup carries the progress over (say exactly which buttons), or a device that is already that far.
+4. **The button names, checked by me on 2027-01-02 in search extracts of the official pages (neither of us can open them here):**
+   - Token: "My Profile" > "API Tokens" > "Create Token" > "Edit Cloudflare Workers" > "Use template" still stands in Cloudflare's docs. The last page may be called "Continue to summary" or only show a summary to review; write it so that both fit. Cloudflare's own GitHub Actions guide now uses the account's page instead ("Manage Account" > "API Tokens", "Permission policies" > "Custom" > "Edit Cloudflare Workers"). Keep the first route, and mention the second as what the page may look like.
+   - Account ID: "Workers & Pages", the section "Account Details". The dashboard's search also finds it: "Copy account ID".
+   - The address: "Workers & Pages", "Change" next to "Your subdomain". Cloudflare may have given the account a name already, so the step is "look at the name, and change it if it holds your own name".
+   - Variables: the Worker > "Settings" > "Variables and Secrets"; a change takes effect after "Deploy". **Wrangler overwrites dashboard values at the next deploy** unless `keep_vars` is set: make sure that an emergency "off" set by the owner in the dashboard survives our next deploy, or say in the text what has to happen first.
+   - GitHub: "Settings" > "Secrets and variables" > "Actions" > the tab "Secrets" > "New repository secret" > "Add secret".
+   Sources: developers.cloudflare.com/fundamentals/api/get-started/create-token, /workers/ci-cd/external-cicd/github-actions, /fundamentals/account/find-account-and-zone-ids, /workers/configuration/routing/workers-dev, /workers/configuration/environment-variables; docs.github.com "Using secrets in GitHub Actions".
+5. **The deploy workflow,** written and left unable to run until the secrets exist: manual start only, the mode as its input (off by default), the server's tests first, `ATTEMPT_KEY` made on the first deploy and never printed, the free plan's limits stated in a comment. It must not run on a push, and a fork must not be able to start it.
+6. **The server in CI:** its typecheck (both configs) and its 38 tests as a step of the `check` job, without slowing it by more than a minute.
+7. **Home's two board links are 44 px high at 568x320** (finding 2), and the card still fits.
+
+End with READY FOR REVIEW <commit>, push and stop. The review in full:
+
+### BOARD-SLOTS-3 (172911d6, head 3d3b5913): FIX
+
+Reviewer: REV-SHORT-PHONES (cloud), for the orchestrator. Branch `board-l0`, diffed against its merged main-ipy06f
+`b2219598`. It was checked against the ten rulings and the code points in the last section of
+`docs/feedback/board-l0.md`.
+
+#### Summary
+
+The screens and the code are ready. I found all ten rulings built and working in the real game against a local board
+server, at 568x320, 667x375, 844x390 and 1280x720. A closed board is not shown anywhere to a player who has not joined.
+The whole path works: Home's Join opens the sheet over Home, the finished join lands on the board, Back returns Home,
+and Settings Leave works. A hanging start gives up after 5 s and the Daily plays as practice. With the board off,
+Home, Progress, Settings, Pause and Result match main-ipy06f. Gates and tests are green.
+
+It is FIX only because of `docs/board-opening-steps.md`, which the owner will follow alone. Many steps hold two to
+four actions, against the brief's "one action per step". The file never says where the Worker's one secret,
+`ATTEMPT_KEY`, comes from. I could not check the button names against Cloudflare's or GitHub's documentation: both hosts
+are blocked in this container. There is also one small target on Home at 568x320. All of this is doc work plus one
+CSS line.
+
+#### How I checked
+
+- **The board:** I ran the branch's own in-process board (`server/test/board/world.ts`: `BoardApp` over `MemoryStore`,
+  the same routes as the Worker) behind a small Node HTTP wrapper on port 5099. It can make `/v1/run/start` hang on
+  demand.
+- **The game:** the Vite dev build with `?dev=1&game=1&boardUrl=http://127.0.0.1:5099`, because production refuses a
+  non-https board. Saves were set through `__agebornDev`: past onboarding, Field open, and Fort open or closed. I drove
+  it with Playwright and screenshots, and audited each screen for primary buttons, targets under 44 px, clipped text
+  and off-screen buttons.
+- **Board-off parity:** production builds of the head (board off) and of `b2219598`, with round 1's capture script
+  (Home with Daily selected, Progress, Settings, Pause, Result win, War Path and retreat, among others) and an
+  element-geometry diff at 667x375, 844x390 and 1280x720.
+
+#### 1. The rulings on screen
+
+| No. | Result |
+|---|---|
+| 1 | Closed, not joined, at all four sizes: the Daily card has no board line, Progress has no card, and Settings has no board panel and no About line. No request goes to the board. |
+| 2 | Settings for an open board, not joined: no Leaderboard button, and the line is "Have a call sign on another device? Move it here with a board code." It shows again after Leave. |
+| 3 | The empty board reads "No runs yet today." |
+| 4 | Home's Join and the finished join land on the board over Home. Back returns Home at every size. |
+| 5 | The card's links are the shared small secondary button, and `.hub-board__link` is gone. 44 px tall at 667x375 and up (see finding 2 for 568x320). |
+| 6 | The string is as ruled. I checked it by the unit test (counted run and practice), not live. |
+| 7 | The Join sheet's promise fits at 667x375. At 568x320 the body scrolls. "Everything is deleted" holds: `leave()` deletes the server account, and `forget()` drops `save.board` on the device. Server tests 38 of 38, Leave included. |
+| 8 | Home's "Join the leaderboard" opens the sheet directly: age, then call sign, then Done. One title. |
+| 9 | Retry and the word arrows are 44 px. No target under 44 px in the sheet at any size. |
+| 10 | "No pause, even in another tab." does not appear on the Leaderboard screen at any size. Home (joined, counts on) says it. The closed branch of the Join sheet is deleted. |
+
+#### 2. One main action, targets, cutting
+
+- Each screen has one primary button: Home has Battle, the sheet steps have Next, Join and Done, the board has "Play the
+  Daily", and the Season tab and Settings have none. At 568x320, 667x375, 844x390 and 1280x720 no text is cut and no
+  button is out of reach.
+- The one exception is finding 2. (The call sign chip at 1280x720 overflows by under a pixel, which cannot be seen.)
+
+#### 3. A start that hangs
+
+I joined with counts on and made `/v1/run/start` hang. After Battle, the request went at 283 ms and the toast
+"Starting your leaderboard run" showed. The VS screen came at 5,363 ms with "The leaderboard could not be reached.
+This run is practice." `START_TIMEOUT_MS = 5_000` is used only for the start. Ok.
+
+#### 4. Board off
+
+- The geometry diff against `b2219598` shows no layout change from the branch on Home (Daily selected), Progress,
+  Settings, Pause or Result.
+- The differences are random and timing: the random general's name, random quests and chest, lazily loaded art, Home's
+  flock, and the Result caught at another step of its reveal. That last one goes both ways between runs.
+- Every change is behind `services.board` or `boardShown` (`src/meta` gets only the comment). Ok.
+
+#### 5. `docs/board-opening-steps.md`
+
+The Danish is good: plain words, short sentences, and correct spelling. It asks for no secret in a chat or in the
+repository, and it says so three times. What it needs:
+
+- **One action per step (blocking: the brief asks for it, and the owner works alone).**
+  - These steps each hold two or more actions: 1.2 (type email, password, confirm the mail), 3.1 (person icon, "My
+    Profile", "API Tokens"), 3.2, 3.4, 3.6, 4.2 (three clicks), and all five steps of Part 3.
+  - In the closing part, steps 2 and 3 are the same.
+  - Split them so each numbered line is one click, one copy or one paste, and put what the owner should then see as its
+    own line ("Nu ser du …").
+- **`ATTEMPT_KEY` is not mentioned.**
+  - The Worker needs its one secret (`server/board/env.ts`: the HMAC key, at least 32 characters). Without it, runs fail
+    closed.
+  - The file should say in one line that Claude's deploy workflow creates it and puts it with `wrangler secret put`,
+    so no one ever sees or types it.
+  - No workflow exists yet (`.github/workflows` has ci, e2e-probe and pages). That belongs to the opening package, but
+    the owner's steps should not leave it to guesswork.
+- **Part 3 cannot be done on a fresh phone.** It needs Field and Fort open on both devices (Bronze 4 or 400 trophies),
+  which is hours of play. Add the game's own way to carry progress over (backup on the PC, restore on the phone), or
+  say to use a device that is already that far.
+- **Small things:**
+  - "Tjek at serveren svarer" (heading) and "Tjek …, at" in Part 3 use the start comma differently; pick one.
+  - "klik redigér" mixes Danish into a run of English button names, where the English label is expected.
+  - In "Hvis en nøgle er sluppet ud", GitHub's button reads "Update secret" and sits behind a pencil icon, as far as I
+    know; check it when the docs can be read.
+- **Not checked, said plainly:**
+  - None of the Cloudflare or GitHub button names could be checked. `developers.cloudflare.com`, `dash.cloudflare.com`
+    and `docs.github.com` are blocked by this container's network (DNS refused), so I compared nothing with the
+    current docs.
+  - Also open: whether Cloudflare still asks for a `workers.dev` name on the first visit to "Workers & Pages" (it may
+    assign one), where the Account ID sits today, and whether "Free" is a plan choice at sign-up.
+  - The file's own caveat ("Knapperne … kan hedde lidt andet") is honest. Still, the orchestrator or a session with
+    those hosts allowed should check the names once before the owner starts.
+
+#### 6. Gates
+
+- `tsc` on both root configs: 0. `eslint` on the 31 changed code files: 0 errors (3 server files are ignored by config).
+- Touched tests: `boardGate`, `boardRules`, `boardService`, `screens/test/board`, `tools/test/boardL0` and
+  `screens.test`: 313 of 313. Server `test/board` (node:test): 38 of 38.
+- Copy: the four changed strings are shorter, concrete and free of AI tells (`copy-guide.md`, `ai-tells.md` Part 8).
+  No removed key is still used.
+
+#### Findings
+
+1. **FIX, doc: `docs/board-opening-steps.md`.** Three things need doing: split every step into one action, add the
+   `ATTEMPT_KEY` line, and give Part 3 a way to open both slots on the second device. After that the button names must
+   be checked by someone who can reach Cloudflare's and GitHub's docs. I could not.
+2. **MINOR: Home's "Join the leaderboard" is 160x36 at 568x320** (`home-board-join`). The shared `size="s"` button
+   shrinks on the smallest phones. It is 44 px tall at 667x375 and up. Fix: keep the board's two links at a 44 px
+   minimum height in `hub.css` (`.hub-board .ui-btn { min-height: 44px; }`), and check that the card still fits at
+   568x320.
+3. **For the orchestrator, older and not this package's files: at 568x320 Home's mode switcher (`home-modes`) sits
+   under the tab bar.** The switcher is at y 264-320 and the bar at 268-320, so a tap there lands on the Customize tab.
+   It is the same on main-ipy06f `b2219598`. It stops a player from picking the Daily, and so from reaching the board,
+   on that size. My script had to click it from code.
+
+#### Not checked
+
+- WebKit and Firefox, a real phone and touch, and Danish text.
+- A counted run played to a result, and the counted Retreat dialog by eye (I relied on its unit test).
+- The "Checking your run", "Not listed", "full" and "new version" states.
+- The full vitest suite and a production build with the board on. Production refuses an http board, so I used the dev
+  build.
+
+My worktrees, servers and builds are removed. Nothing was committed on `board-l0`.

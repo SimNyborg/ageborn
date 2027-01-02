@@ -5,7 +5,6 @@
  * few cards by hand (`withDrop1`, `./drop1Content`), as CONTENT's overlay will.
  */
 import type { CompiledContent, SimEvent } from '@/contracts';
-import { content } from '@/content';
 import { mulberry32 } from '@/core';
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +15,10 @@ import { FORMATION_GLYPH_CODE, SIG_MAT_CODE, WAR_CRY_CODE } from '../signatureFe
 import type { ViewAction } from '../types';
 import { A13_SOUND_IDS } from './designIds';
 import { withDrop1 } from './drop1Content';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const LIVE = content;
 const DROP1 = withDrop1(content);

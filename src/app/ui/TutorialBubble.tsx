@@ -25,6 +25,7 @@ const TESTID: Partial<Record<PromptTarget, string>> = {
   power: 'hud-power',
   stance: 'hud-stance',
   stanceCharge: 'hud-stance-charge',
+  stanceHold: 'hud-stance-hold',
   lastStand: 'hud-laststand',
   minimap: 'hud-minimap-strip',
 };

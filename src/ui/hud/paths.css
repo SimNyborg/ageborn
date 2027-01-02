@@ -64,17 +64,63 @@
   z-index: 3;
   display: inline-flex;
   padding: 3px;
-  border-radius: 99px;
-  background: rgba(8, 10, 14, 0.72);
   pointer-events: none;
   transition: opacity var(--ui-dur-micro) var(--ui-ease-out);
 }
 
+/* No backing pill (phase 3 round 2 N2: on phone trays the dark pill crossed the portrait's face). Each pip carries its
+   own contrast instead: the ink rim and a soft shadow lift a filled pip off any art, and an empty place is an ink ring
+   with a light inner ring, see-through so the face shows through it. */
+.hud-card-pips .council-pip {
+  filter: drop-shadow(0 1px 1px rgba(8, 10, 14, 0.7));
+}
+
+/* Your own new rank stamps in on the card (review r2: your lines have no plate on the lane, so this is the moment the
+   battle shows it, with the "Research complete" banner): the pip lands from 2.2x with a flash of the team colour
+   round it, 420 ms. */
+.hud-card-pips .council-pip.is-on {
+  animation: council-pip-card-stamp 420ms var(--ui-ease-back) backwards;
+}
+
+@keyframes council-pip-card-stamp {
+  0% {
+    scale: 2.2;
+    opacity: 0.2;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--team, var(--hud-me)) 80%, #fff);
+  }
+
+  45% {
+    scale: 0.92;
+    opacity: 1;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--team, var(--hud-me)) 45%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.hud-card-pips .council-pip:not(.is-on) {
+  background: rgba(8, 10, 14, 0.28);
+  box-shadow: inset 0 0 0 1px #c9ced6;
+}
+
 /* Phones: the icon is 2-18 px down the right edge; the row sits under it, above a two-line name's first word. */
+/* A short column down the card's right edge under the icon, beside the portrait's face rather than on it (N2: a row
+   here crossed the eyes and read as a second face, on phones and desktop alike). */
+.hud-card-pips .council-pips {
+  flex-direction: column;
+}
+
 .hud.is-compact .hud-card-pips {
   top: 20px;
-  right: 2px;
-  padding: 2px;
+  right: 1px;
+  padding: 1px;
+}
+
+.hud.is-compact .hud-card-pips .council-pips {
+  --pip: 6px;
+  gap: 1px;
 }
 
 /* While a card counts its gold wait the player is planning the buy, so the pips stay readable but dim, and slip under
@@ -84,28 +130,102 @@
   opacity: 0.35;
 }
 
-/* Very narrow cards (the tightest phone trays): the icon drops under the price at the right edge, so the row sits
-   beside it, on its left, level with its middle (hud.css puts the 14 px icon 20 px down, 1 px from the edge). */
-@container hudcards (max-width: 380px) {
+/* Very narrow cards (the tightest phone trays): the icon drops under the price at the right edge (hud.css puts the
+   14 px icon 20 px down, 1 px from the edge), and a column under it would reach the name, so the pips are a row beside
+   the icon, on its left, level with its middle; without the pill they sit on the hair line, not across the eyes. */
+@container hudcards (max-width: 400px) {
   .hud .hud-card .hud-card-pips {
     top: 25px;
     right: 19px;
   }
 
   .hud .hud-card .hud-card-pips .council-pips {
+    flex-direction: row;
     --pip: 6px;
     gap: 1.5px;
+  }
+
+  /* The new battle frame (`data-frame="2"`) keeps the icon on the card's right edge beside the face, so the row goes
+     under the price pill instead, at the card's left edge (round 1 finding 4: beside the icon it crossed the eyes). */
+  .hud[data-frame='2'] .hud-card .hud-card-pips {
+    top: 19px;
+    right: auto;
+    left: 1px;
   }
 }
 
 /* Tiny cards (the 667 x 375 tray, 29 x 39): the icon is a gem on the top border and the tray shows no names, so the
    row sits at the foot, where a name would be. */
 @container hudcards (max-width: 350px) {
-  .hud .hud-card .hud-card-pips {
+  .hud .hud-card .hud-card-pips,
+  .hud[data-frame='2'] .hud-card .hud-card-pips {
     top: auto;
+    left: auto;
     bottom: 3px;
     right: 50%;
     translate: 50% 0;
+  }
+
+  .hud .hud-card .hud-card-pips .council-pips {
+    flex-direction: row;
+  }
+}
+
+/* The one-time enemy rank hint: a chip under the top bar, where the HUD's moments show, in the enemy's colour so it
+   points at the orange plates on the lane; it rises in and fades out on its own. */
+.hud-enemy-rank-hint {
+  position: absolute;
+  top: calc(var(--hud-top-h, 48px) + 64px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 6;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hud-foe, #f28a1e) 30%, rgba(8, 10, 14, 0.9));
+  box-shadow: 0 0 0 2px var(--hud-ink), 0 3px 0 rgba(8, 10, 14, 0.5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: enemy-rank-hint 4500ms var(--ui-ease-out) both;
+}
+
+@keyframes enemy-rank-hint {
+  0% {
+    opacity: 0;
+    translate: -50% 6px;
+  }
+
+  6%,
+  88% {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.hud.is-compact .hud-enemy-rank-hint {
+  top: calc(var(--hud-top-h, 44px) + 40px);
+  font-size: 12px;
+}
+
+.hud[data-reduce-motion="true"] .hud-enemy-rank-hint {
+  animation-name: enemy-rank-hint-fade;
+}
+
+@keyframes enemy-rank-hint-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  88% {
+    opacity: 1;
   }
 }
 
@@ -296,7 +416,8 @@
   }
 }
 
-.hud[data-reduce-motion="true"] .council-pip.is-on {
+.hud[data-reduce-motion="true"] .council-pip.is-on,
+.hud[data-reduce-motion="true"] .hud-card-pips .council-pip.is-on {
   animation: council-pip-fade 150ms ease-out backwards;
 }
 
@@ -311,7 +432,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .council-pip.is-on {
+  .council-pip.is-on,
+  .hud-card-pips .council-pip.is-on {
     animation: council-pip-fade 150ms ease-out backwards;
   }
 

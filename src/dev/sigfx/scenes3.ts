@@ -250,10 +250,8 @@ export function stressScene3(): Scene {
 }
 
 /**
- * The drop-3 Modern tells on the real sim (K3a, K3b and C3a are merged): the real drop-3 content
- * (`contentFor({ signatures: 3 })`), troops placed by the sim's debug spawn, so the charge, the dive and the sandbag
- * are seen as the sim really plays them. The Future's (the hardlight, the EMP switch, the Clock Titan's glint) wait
- * for C3b and item 15's `ArtAge` work.
+ * The drop-3 tells on the real sim: the real drop-3 content (`contentFor({ signatures: 3 })`, the merged Future
+ * included), troops placed by the sim's debug spawn, so each tell is seen as the sim really plays it.
  */
 export const REAL_SCENES_3: Record<string, RealScene> = {
   'r.fuse': {
@@ -274,9 +272,87 @@ export const REAL_SCENES_3: Record<string, RealScene> = {
     placements: [[0, 0, 'sandbag_carrier', 880], [0, 0, 'mortar_team', 820], [0, 1, 'rifleman', 820], [0, 1, 'smg_squad', 790]],
     ticks: 500,
   },
+  'r.hardlight': {
+    title: 'Real (drop 3): Barrier Troopers stop the lasers; the EMP Saboteur switches their screens off; they boot back up',
+    format: 'w1.future',
+    placements: [[0, 0, 'photon_knight', 900], [0, 0, 'pulse_trooper', 800], [0, 0, 'pulse_trooper', 770], [60, 0, 'emp_saboteur', 800], [0, 1, 'barrier_trooper', 900], [0, 1, 'barrier_trooper', 868], [0, 1, 'pulse_trooper', 830]],
+    ticks: 500,
+  },
+  'r.strafe': {
+    title: 'Real (drop 3): a Strafer waits primed, marks the strip under a held clump, strafes it, and waits again',
+    format: 'w1.future',
+    placements: [[0, 0, 'star_fighter', 760], [0, 0, 'photon_knight', 900], [0, 1, 'photon_knight', 900], [0, 1, 'barrier_trooper', 880], [0, 1, 'asteroid_golem', 850], [0, 1, 'crystal_guard', 830]],
+    ticks: 700,
+  },
+  'r.titan': {
+    title: 'Real (drop 3): a Clock Titan walks up primed, stops time at the first enemies near it, and is spent for 20 s',
+    format: 'w1.future',
+    placements: [[0, 0, 'chrono_titan', 760], [0, 1, 'photon_knight', 960], [0, 1, 'android_pair', 930], [0, 1, 'pulse_trooper', 880]],
+    ticks: 600,
+  },
+  'r.repair': {
+    title: 'Real (drop 3): a Repair Drone repairs the mechs and passes the Moon Rock by',
+    format: 'w1.future',
+    placements: [[0, 0, 'walker_mech', 900], [0, 0, 'asteroid_golem', 880], [0, 0, 'crab_mech', 850], [0, 0, 'repair_drone', 800], [0, 1, 'photon_knight', 900], [0, 1, 'pulse_trooper', 820], [0, 1, 'nova_thrower', 800]],
+    ticks: 500,
+  },
+  'r.mend': {
+    title: 'Real (drop 3): a Tendril Nurse mends the living and passes the Walker Mech by',
+    format: 'w1.future',
+    placements: [[0, 0, 'walker_mech', 900], [0, 0, 'asteroid_golem', 880], [0, 0, 'photon_knight', 860], [0, 0, 'bio_weaver', 800], [0, 1, 'photon_knight', 900], [0, 1, 'pulse_trooper', 820], [0, 1, 'nova_thrower', 800]],
+    ticks: 500,
+  },
+  'r.board': {
+    title: 'Real (drop 3): a Board Bandit rides over small troops and kicks each; the other side’s Board Bandit stops him',
+    format: 'w1.future',
+    placements: [[0, 0, 'void_skimmer', 820], [0, 1, 'pulse_trooper', 1000], [0, 1, 'photon_knight', 950], [0, 1, 'barrier_trooper', 900], [0, 1, 'void_skimmer', 560]],
+    ticks: 500,
+  },
+  'r.dozer': {
+    title: 'Real (drop 3): a Bulldozer drives over small and medium troops with its blade',
+    format: 'w1.modern',
+    placements: [[0, 0, 'bulldozer', 840], [0, 1, 'rifleman', 1000], [0, 1, 'mortar_team', 960], [0, 1, 'rifle_grenadier', 900]],
+    ticks: 500,
+  },
+  'r.geode': {
+    title: 'Real (drop 3): Crystal Guards crack as they are hit; each bursts on the enemies around it when it falls',
+    format: 'w1.future',
+    placements: [[0, 0, 'crystal_guard', 900], [0, 0, 'pulse_trooper', 800], [0, 1, 'photon_knight', 900], [0, 1, 'asteroid_golem', 870], [0, 1, 'android_pair', 880], [0, 1, 'pulse_trooper', 820]],
+    ticks: 700,
+  },
+  'r.pulse': {
+    title: 'Real (drop 3): a Sky Hermit sighs; the enemies around it take more damage for 4 s',
+    format: 'w1.future',
+    placements: [[0, 0, 'asteroid_golem', 930], [0, 0, 'gravity_sage', 890], [0, 0, 'pulse_trooper', 800], [0, 1, 'photon_knight', 960], [0, 1, 'barrier_trooper', 940], [0, 1, 'crystal_guard', 920], [0, 1, 'pulse_trooper', 820]],
+    ticks: 600,
+  },
+  'r.ring': {
+    title: 'Real (drop 3): a Can Opener pulls the first enemy of the fight in',
+    format: 'w1.future',
+    placements: [[0, 0, 'graviton_halberdier', 800], [0, 0, 'pulse_trooper', 760], [0, 1, 'photon_knight', 950], [0, 1, 'pulse_trooper', 850]],
+    ticks: 400,
+  },
+  'r.shell': {
+    title: 'Real (drop 3): an Assault Gun; every third shell is high explosive and staggers the troop it lands on',
+    format: 'w1.modern',
+    placements: [[0, 0, 'assault_gun', 860], [0, 0, 'rifleman', 800], [0, 1, 'sandbag_carrier', 900], [0, 1, 'bulldog_sergeant', 860], [0, 1, 'trench_raider', 820]],
+    ticks: 600,
+  },
+  'r.deck': {
+    title: 'Real (drop 3): a Drone Carrier\u2019s two deck drones shoot ground and air; when it falls they fly on',
+    format: 'w1.future',
+    placements: [[0, 0, 'drone_carrier', 860], [0, 1, 'photon_knight', 900], [0, 1, 'jetpack_trooper', 860], [0, 1, 'antimatter_rifler', 820], [40, 1, 'antimatter_rifler', 800], [60, 1, 'plasma_lancer', 820]],
+    ticks: 900,
+  },
+  'r.stars': {
+    title: 'Real (drop 3): a Star Mortar lobs three stars in a row, on the target and behind it',
+    format: 'w1.future',
+    placements: [[0, 0, 'star_mortar', 620], [0, 0, 'photon_knight', 900], [0, 0, 'barrier_trooper', 880], [0, 1, 'photon_knight', 900], [0, 1, 'asteroid_golem', 870], [0, 1, 'pulse_trooper', 830], [0, 1, 'pulse_trooper', 800]],
+    ticks: 600,
+  },
 };
 
 /** The drop-3 events worth a look in a real scene's log (`window.__sigfx.log()`), to find its beats. */
 export function sig3LogEntry(ev: SimEvent): Record<string, unknown> | null {
-  return ev.e === 'fuse' || ev.e === 'dive' || ev.e === 'hardlight' || ev.e === 'primed' ? { ...ev } : null;
+  return ev.e === 'fuse' || ev.e === 'dive' || ev.e === 'hardlight' || ev.e === 'primed' || ev.e === 'trampled' || ev.e === 'died' || ev.e === 'healed' ? { ...ev } : null;
 }

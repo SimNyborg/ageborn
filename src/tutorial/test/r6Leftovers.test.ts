@@ -14,28 +14,78 @@ function turretLosses(h: Harness) {
   return [h.died('bonker', 'turret', 'rock_tosser'), h.died('bonker', 'turret', 'rock_tosser'), h.died('tuskback', 'turret', 'rock_tosser')];
 }
 
-describe('item 8: the turret hint names a role and points at a ranged card in the tray (R7 flows review, finding 3)', () => {
-  it('says "ranged troops", not a card the tray may not hold', () => {
-    const line = i18n.t('tutorial.hint.turretShredsMelee');
-    expect(line).toMatch(/ranged troops/);
-    expect(line).not.toMatch(/Pebbler/);
+describe('item 8: the turret hint names a ranged troop that outranges the turret (orchestrator, 2027-01-01)', () => {
+  it('names its card ("Send {card}.") instead of a fixed one', () => {
+    expect(i18n.t('tutorial.hint.turretShredsMelee', { card: 'Atlatl Throwers' })).toBe('Their turret shreds melee. Send Atlatl Throwers.');
   });
 
-  it("points at the first ranged card of this age's tray, wherever it sits", () => {
+  it('points at and names the outranging card, wherever it sits in the tray', () => {
     const cfg = config();
-    const ranged = Object.keys(content.units).find((c) => content.units[c]!.tags.includes('ranged') && content.units[c]!.age === 'stone')!;
-    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'tuskback', 'bonker', ranged, null] };
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', 'atlatl_thrower', null] };
     const h = new Harness(cfg);
     h.advance();
-    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toMatchObject({ id: 'turretShredsMelee', target: 'card3' });
+    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toMatchObject({
+      id: 'turretShredsMelee',
+      target: 'card3',
+      varKeys: { card: content.units['atlatl_thrower']!.nameKey },
+    });
   });
 
-  it('stays quiet when this age has no ranged card to point at', () => {
+  it('with no troop that outranges it, says how to attack a one-target turret instead, pointing at Hold', () => {
     const cfg = config();
-    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'tuskback', null, null, null] };
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
     const h = new Harness(cfg);
     h.advance();
-    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toBeNull();
+    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toMatchObject({ id: 'turretShredsMelee', textKey: 'tutorial.hint.turretHold', target: 'stanceHold' });
+    expect(i18n.t('tutorial.hint.turretHold')).toBe('Their turret shreds melee. Hold, then push together.');
+  });
+
+  it('gives no Hold advice against a turret that hits several (a push does worse there), nor while Hold is not on the screen', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
+    const h = new Harness(cfg);
+    h.advance();
+    // the Log Roller rolls down a line of troops
+    const byRoller = [h.died('bonker', 'turret', 'log_roller'), h.died('bonker', 'turret', 'log_roller'), h.died('tuskback', 'turret', 'log_roller')];
+    expect(new AdaptiveHints().update(h.input(byRoller))).toBeNull();
+    const locked = config();
+    locked.sides[0].loadouts.stone = { ...locked.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
+    locked.training = { ...(locked.training ?? {}), stanceEnabled: [false, true] };
+    const h2 = new Harness(locked);
+    h2.advance();
+    expect(new AdaptiveHints().update(h2.input(turretLosses(h2)))).toBeNull();
+  });
+
+  it('names the troop with the longest reach, never a support: a Friar in slot 1 and a Longbowman in slot 2 against a Pitch Cauldron', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.medieval = { ...cfg.sides[0].loadouts.stone!, units: ['footman', 'friar', 'longbowman', null, null] };
+    const h = new Harness(cfg);
+    h.state.sides[0].ageIndex = cfg.content.formats[cfg.format]!.ages.indexOf('medieval');
+    h.advance();
+    const byCauldron = [h.died('footman', 'turret', 'pitch_cauldron'), h.died('footman', 'turret', 'pitch_cauldron'), h.died('footman', 'turret', 'pitch_cauldron')];
+    expect(content.units['friar']!.group).toBe('support');
+    expect(new AdaptiveHints().update(h.input(byCauldron))).toMatchObject({ target: 'card2', varKeys: { card: content.units['longbowman']!.nameKey } });
+  });
+
+  it('measures against the turret that did it: the Atlatl Thrower (400) outranges a Log Roller (300), not a Grumpy Toad (420)', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'tuskback', 'atlatl_thrower', null, null] };
+    const by = (h: Harness, t: string) => [h.died('bonker', 'turret', t), h.died('bonker', 'turret', t), h.died('tuskback', 'turret', t)];
+    const h = new Harness(cfg);
+    h.advance();
+    expect(new AdaptiveHints().update(h.input(by(h, 'grumpy_toad')))?.varKeys).toBeUndefined();
+    const h2 = new Harness(cfg);
+    h2.advance();
+    expect(new AdaptiveHints().update(h2.input(by(h2, 'log_roller')))).toMatchObject({ target: 'card2', varKeys: { card: content.units['atlatl_thrower']!.nameKey } });
+  });
+
+  it('never sends a support: a Friar (150) outranges the Pitch Cauldron (130), the Longbowman behind it is named', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'friar', 'longbowman', null, null] };
+    const h = new Harness(cfg);
+    h.advance();
+    const losses = [h.died('bonker', 'turret', 'pitch_cauldron'), h.died('bonker', 'turret', 'pitch_cauldron'), h.died('bonker', 'turret', 'pitch_cauldron')];
+    expect(new AdaptiveHints().update(h.input(losses))).toMatchObject({ target: 'card2', varKeys: { card: content.units['longbowman']!.nameKey } });
   });
 });
 

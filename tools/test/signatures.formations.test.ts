@@ -9,12 +9,14 @@ import { BALANCED_GENERAL, jobContent, type MatchJob } from '../lib/jobs';
 import { runJobs } from '../lib/runner';
 import { STRATEGIES } from '../proxies';
 import { setSignatureDrop, SIGNATURES_ENV } from '../lib/signatures';
-import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
 import { activeFormations, breakerCut, breakerPasses, breakerScenario, exercised, forcedJobs, FORCED_FRONT, FORCED_GROUP, forceKindsFor, formationJobs, formationsDefaults, formationValue, formedPer, memberOf, memberTests, offVariant, type BreakerResult } from '../signatures/formations';
 import { contentVariant, LINK_FORMATIONS } from '../signatures/variants';
+
+/** The game before the signature drops (drop 0: the live game until drop 1 ships, then measurable by name). */
+const live = contentFor({ signatures: 0 });
 
 const drop1 = contentFor({ signatures: 1 });
 

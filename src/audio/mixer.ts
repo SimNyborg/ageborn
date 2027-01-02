@@ -11,9 +11,10 @@
  * - Bus volumes come from Settings (0..1) on a square-law taper, times a fixed mix trim per bus.
  * - The limiter is a fast, hard-knee compressor; the safety clipper after it is a soft-knee wave shaper
  *   whose output can never reach full scale, so 40 simultaneous hits cannot clip (C2/WP6 DoD).
- * - Ducking lowers the music bus (A13: 6 dB during powers, evolves and walkouts, and while the narrator
+ * - Ducking lowers the music bus (A13: 6 dB during powers, evolves and walkouts, and while a voice
  *   speaks), merging overlapping requests into the deepest and longest one.
- * - The voice bus carries the narrator (queue item 39, `narrator.ts`); it is never ducked itself.
+ * - The voice bus carries the narrator (queue item 39, `narrator.ts`) and the announcer (P7, `announcer.ts`); it is
+ *   never ducked itself.
  *
  * Works on any BaseAudioContext, so the dev soundboard can render it offline to measure peaks.
  */

@@ -2,7 +2,6 @@
  * The pure view models behind the screens: numbers must match DESIGN (A3, A6.3, A6.5, A6.6,
  * A6.10) and the fixture states.
  */
-import { content } from '@/content';
 import type { Loadout, ReplayDoc } from '@/contracts';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { i18n } from '@/i18n';
@@ -30,6 +29,10 @@ import { collectionMilestones, historyRows, profileView } from '../model/profile
 import { chargesView, conquestView, dailyCapsuleView, questViews, roadNodes, roadProgress, trayCapsules, unlocks, warChestView } from '../model/progress';
 import { earnedCapsule, resultKind, stagedRewards } from '../model/result';
 import { needsBackup } from '../settings/SettingsScreen';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const t = (k: string, p?: Record<string, string | number>) => i18n.t(k, p);
 const HOUR = 3600 * 1000;

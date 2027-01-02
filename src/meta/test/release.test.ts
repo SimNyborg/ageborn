@@ -202,8 +202,9 @@ describe('release gate: loading a save that holds a held-back card', () => {
   }
 
   // Needs a gated wave: the save below holds W8 Cosmic wave cards, which shipped 2026-10-04; a later wave swaps in
-  // its own ids while it is gated (tests/fixtures/pausedWave.ts).
-  it.skipIf(PAUSED_WAVE_IDS.size === 0)('drops every held-back card from the collection, owned lists, skins and War Plans; refills troop and turret slots', () => {
+  // its own ids while it is gated (tests/fixtures/pausedWave.ts). A held-back drop card alone (the Legion once drop 1
+  // is live) does not arm it: the save names none.
+  it.skipIf(!gated('moonlings'))('drops every held-back card from the collection, owned lists, skins and War Plans; refills troop and turret slots', () => {
     const s = withoutUnreleased(tainted(), C);
     expect(Object.keys(s.collection).filter(gated)).toEqual([]);
     expect([...s.powersOwned, ...s.fortsOwned, ...s.skins.owned].filter(gated)).toEqual([]);

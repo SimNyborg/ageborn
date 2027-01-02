@@ -37,6 +37,8 @@ export interface PauseCardProps {
   onSettings?: () => void;
   /** Retreat (after its confirmation) or Leave battle (after its confirmation). */
   onLeave: () => void;
+  /** The Retreat confirmation's line when it differs (a counted leaderboard run says what it costs). */
+  retreatBody?: string;
   /** Extra content under the card (tests, the gallery). */
   children?: ComponentChildren;
 }
@@ -129,7 +131,7 @@ export function PauseCard(p: PauseCardProps) {
               </>
             }
           >
-            <p>{training ? t('ui.pause.leaveTrainingBody') : t('ui.pause.retreatBody')}</p>
+            <p>{training ? t('ui.pause.leaveTrainingBody') : (p.retreatBody ?? t('ui.pause.retreatBody'))}</p>
           </Modal>
         ) : null}
     </>

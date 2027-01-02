@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { ReplayDoc, SaveDoc } from '@/contracts';
 import { content } from '@/content';
 import { FixedClock } from '@/contracts/fakes/clock';
-import { createMeta } from '@/meta';
+import { createMeta, META_FLAGS } from '@/meta';
 import { BoardClient, type FetchLike } from '../board/client';
 import { boardUrl } from '../board/config';
 import { CODE_ALPHABET, CODE_LENGTH, formatCode, newSecret, parseCode, rowId } from '../board/identity';
@@ -80,7 +80,9 @@ function makeStore(): { getItem(k: string): string | null; setItem(k: string, v:
 
 function setup(o: { save?: SaveDoc; server?: FakeServer; store?: ReturnType<typeof makeStore>; now?: { t: number } } = {}) {
   const meta = createMeta(content);
-  const save = signal<SaveDoc | null>(o.save ?? meta.newSave(content, new FixedClock(), 42));
+  // leaderboard runs need the Field and Fort slots open (BOARD-SLOTS); the slots' own cases set their flags
+  const fresh = meta.newSave(content, new FixedClock(), 42);
+  const save = signal<SaveDoc | null>(o.save ?? { ...fresh, flags: { ...fresh.flags, [META_FLAGS.powerField]: true, [META_FLAGS.fortSlot]: true } });
   const server = o.server ?? new FakeServer();
   const timers: { fn: () => void; ms: number }[] = [];
   const now = o.now ?? { t: 5_000_000 };
@@ -243,6 +245,32 @@ describe('the board service', () => {
     svc.load({ kind: 'season', month: '2027-03' });
     await settle();
     expect(svc.views.value['season:2027-03']!.status).toBe('error');
+  });
+
+  it('a failed start does not turn later Dailies into practice: the next Play asks again (BOARD-SLOTS-2)', async () => {
+    const { svc, server } = await joined();
+    server.offline = true;
+    expect((await svc.startRun('veteran')).ok).toBe(false);
+    server.offline = false;
+    expect(svc.chance('veteran')).toEqual({ kind: 'counts', oneMore: false });
+    expect((await svc.startRun('veteran')).ok).toBe(true);
+  });
+
+  it('a stale copy keeps its time and loads again (no "Updated 500,000 h ago" after joining)', async () => {
+    const { svc, server, now } = await joined();
+    svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    await settle();
+    const id = `day:${DATE}:veteran`;
+    const t = svc.views.value[id]!.fetchedAt;
+    expect(t).toBe(now.t);
+    (svc as unknown as { invalidateViews(): void }).invalidateViews();
+    expect(svc.views.value[id]!.fetchedAt).toBe(t);
+    expect(svc.views.value[id]!.stale).toBe(true);
+    const calls = server.calls.length;
+    svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    await settle();
+    expect(server.calls.length).toBe(calls + 1);
+    expect(svc.views.value[id]!.stale).toBeUndefined();
   });
 
   it('a practice Daily notes its points on the device for the "not listed" row', async () => {

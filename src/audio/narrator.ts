@@ -139,7 +139,7 @@ function defaultFetch(src: string): Promise<ArrayBuffer> {
 }
 
 export class Narrator {
-  /** Settings › Narrator; off stops the line playing and every later `say` is skipped. */
+  /** Settings › Voices (`settings.narrator`); off stops the line playing and every later `say` is skipped. */
   private on = true;
   private playing: Playing | null = null;
   /** The latest `say` still waiting for its file (a newer `say` or `stop` replaces it). */

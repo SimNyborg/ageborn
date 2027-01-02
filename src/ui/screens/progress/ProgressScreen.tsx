@@ -38,7 +38,8 @@ function BoardRow(p: { board: BoardUi }) {
   const best = p.board.runs.value
     .filter((r) => r.date === today && r.status === 'listed' && r.place)
     .reduce<number | null>((m, r) => (m === null || r.place! < m ? r.place! : m), null);
-  const value = !st.joined ? t('ui.board.cardJoin') : best !== null ? t('ui.board.cardPlaced', { place: ordinal(best, t, locale) }) : undefined;
+  // no Join before the Field and Fort slots open: there is nothing to join for yet
+  const value = !st.joined ? (p.board.runsOpen() ? t('ui.board.cardJoin') : undefined) : best !== null ? t('ui.board.cardPlaced', { place: ordinal(best, t, locale) }) : undefined;
   return <Row testid="progress-board" icon={<CrownIcon size={26} />} title={t('ui.board.card')} {...(value ? { value } : {})} onClick={() => router.go({ id: 'leaderboard' })} />;
 }
 
