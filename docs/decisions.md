@@ -8608,3 +8608,16 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - `BoardService.runsOpen()` is the one answer (meta's `boardRunsOpen`); `chance()` says `slots` first. Before both slots are open the Daily card is today's card, and only the Leaderboard screen says "Leaderboard runs open at War Path Bronze 4 or 400 trophies."; no Join, no Today's army, no local placing.
 - The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
 - A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+- **DROP2-TELLS.** The Focus bit and its reset sit on the Driller's own weapon tip (`contact.tip`, a new optional field on the `fx` action): along the lane the measured reach, at the height of the art's muzzle anchor, following the attacker. The reset's pip starts from the live heat's last drawn pip. The War Cry's team rim plays in Lite too. A Shield Wall of plate shields lays a riveted steel band (the same BandFx with its own parts), wider than the line and in front of its feet, above its Cover zone, because the old band hid under the boots and under the zone.
+- **DROP2-TELLS round 2.** The plate Shield Wall's tell moved from the ground to the shields: one lit steel edge with a rivet at each end across the rear and front shields' faces (vfx layer, placed every frame from the bearers' drawn bodies, tilting with them), sweeping in over 150 ms and splitting with a spark over 200 ms. It is only for shields the feel config names as plate (the Iron Mantlet), so age-default metal, hardlight and sand walls keep their band. The Focus pip stands at the weapon tip, 13 lu up, and the view lowers it to keep 8 lu under either troop's HP bar (`pipY`).
+- **DROP2-TELLS round 3.** The plate Shield Wall's tell is its second shield: a plate of the Mantlet's own kind (drawn after its sheet, with the team-tinted steel body) locked on top of the front shield while the wall stands, rising onto it with a small clank and tipping off it as the wall breaks. A line between two men read as a weapon, and only one shield is ever in view.

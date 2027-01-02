@@ -715,7 +715,18 @@ interface Shown {
   hi: number;
   front: number;
   on: boolean;
+  /** DROP2-TELLS: a plate Shield Wall, whose tell is its second shield locked on the front one (over the bodies). */
+  plate?: boolean;
 }
+
+/**
+ * DROP2-TELLS round 3: where the Iron Mantlet's shield is on its bearer (lu from the feet, facing +x, from its sheet's
+ * idle frame): the middle of the plate ahead of the body, and the top of the plate; the second plate sits on it with
+ * its bottom edge overlapping this much, like a roof tile.
+ */
+const MANTLET_SHIELD_MID_LU = 15;
+const MANTLET_SHIELD_TOP_LU = -30.5;
+const MANTLET_PLATE_OVERLAP_LU = 4;
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
 const BASE_AIM_Y = -44;
@@ -1433,7 +1444,8 @@ export class SignatureOverlay {
       s.endedAt ??= this.clockMs;
       const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
       // (a shell's glyph goes with its break: no linger)
-      if (s.kind !== 'testudo' && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+      // (a plate wall's second shield falls at once: its fall is the tell)
+      if (s.kind !== 'testudo' && !s.plate && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
         this.placeFormation(s, members, s.kind, gameDt);
         continue;
       }
@@ -1469,15 +1481,39 @@ export class SignatureOverlay {
   private showFormation(f: SigFormation): Shown {
     const reduce = this.host.motion().reduce;
     const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-    const band = this.host.art.createEffect('fx.formation_band', o);
+    // DROP2-TELLS (drop-2 play review S3-3): a Shield Wall whose shields are all plate (the Iron Mantlet's) shows its
+    // second shield locked on top of the front one in place of the ground band (a player sees only the front shield of
+    // two Mantlets one behind the other), so the shield stands twice as high; over the bodies
+    // (named plate in the feel config's shield table, as the Iron Mantlet is; an age's default metal or a hardlight or sand
+    // Cover keeps the band and glyph every other wall has)
+    const plate = f.kind === 'shieldWall' && f.ids.length > 0 && f.ids.every((id) => { const d = this.host.unit(id)?.def; return d !== undefined && this.tuning.shieldMats[d.id] === 'metal' && glanceMatOf(d, this.tuning) === SIG_MAT_CODE.metal; });
+    const band = this.host.art.createEffect('fx.formation_band', plate ? { ...o, plate: 1 } : o);
     const glyph = this.host.art.createEffect('fx.formation_glyph', o);
-    this.host.layers.ground.addChildAt(band.root, 0);
+    if (plate) this.host.layers.vfx.addChild(band.root);
+    else this.host.layers.ground.addChildAt(band.root, 0);
     this.host.layers.bars.addChild(glyph.root);
     band.playAt({ x: 0, y: 0 }, o);
     glyph.playAt({ x: 0, y: 0 }, o);
-    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false };
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false, ...(plate ? { plate: true } : {}) };
     this.shown.set(f.key, s);
     return s;
+  }
+
+  /**
+   * DROP2-TELLS round 3: a plate Shield Wall's second shield on the frontmost bearer's shield, facing with it and
+   * following its drawn body (walk bob, hops, hit shoves). With one bearer left it keeps its last place.
+   */
+  private placePlate(s: Shown, members: readonly SigUnit[]): void {
+    if (members.length < 2) return;
+    const dir = facingOf(s.side);
+    let lead = members[0] as SigUnit;
+    for (const m of members) if ((m.drawX - lead.drawX) * dir > 0) lead = m;
+    const r = lead.view.root;
+    const sx = Math.abs(r.scale.x || 1);
+    const sy = Math.abs(r.scale.y || 1);
+    s.band.root.position.set(r.x + dir * MANTLET_SHIELD_MID_LU * sx, r.y + (MANTLET_SHIELD_TOP_LU + MANTLET_PLATE_OVERLAP_LU) * sy);
+    s.band.root.rotation = 0;
+    s.band.root.scale.set(dir * sx, sy);
   }
 
   /** One band under the members and one glyph over the front member (a shell's over its middle), at a constant size. */
@@ -1502,7 +1538,8 @@ export class SignatureOverlay {
     if (!on) return;
     // the band lies on the ground under the members' rows (its sprite is 100 lu long)
     s.band.root.position.set(mid, ySum / members.length + 1.5);
-    s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    if (s.plate) this.placePlate(s, members);
+    else s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
     s.band.update(gameDt);
     const front = members[0] as SigUnit;
     s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
