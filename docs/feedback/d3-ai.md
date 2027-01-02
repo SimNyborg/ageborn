@@ -330,3 +330,13 @@ The right way round: you checked the tiers I had left open on fresh seeds, found
 
 - **The two lines of docs/requests/sig3-ai-teach-lesson.md** I build at the merge, together with UI-3's node patch, so that the Dive lesson's 10 and 11 of 16 can be read in the real game.
 - **The three 200-gold Epics** (a sixth to three fifths of a common troop's damage per gold) go to T3 with your table. My reading is yours: it is the cards' value at their price.
+
+## Round 8 (751d007c): PASS, merged for the version after R8 (orchestrator, 2027-01-02)
+
+docs/reviews/d3-ai-r8.md on origin/rev-depth-b: no FIX items; the Dive shows in about seven matches in ten on his seeds and yours together. At the merge:
+
+- Conflicts with item 15 and the Sally Port fix in `brain.ts`, `counters.ts` and `scoring.ts`: the First Cut hint and your EMP flag timing both stay out.
+- **The two lines are in** (`OpponentSpec.teaches`), with `src/app/test/teachLesson.test.ts`: every level passes exactly its own lesson on, a live level plays tick for tick as before, and `wp.modern.l02` shows a dive in most of six matches through the game's own match setup. (With a beginner's three-card save Boomsworth fields the plane every time but wins before it can dive.)
+- The nit (an asked card that leaves the tray) is for the next time you are in `epicAsk`.
+
+AI-3 is done with drop 3's rules. T3 judges the three Epics with a paired A/B of the plan with and without the card, as the reviewer suggests.

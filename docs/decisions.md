@@ -9034,6 +9034,37 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   play. The lead points at the Gunpowder age after a Samurai opening (what the ball carries over, or the bot's
   Gunpowder plan after Samurai): question 1 of push 53.
 
+### Item 15: the cover ball's control, and the first War Path reading (MERGE15, push 54, 2027-01-02)
+
+- **The control** (the ruling on push 53's question): the same cover ball against tier VII in Short with Medieval,
+  Gunpowder and Industrial, on the merged drop 2 without the Samurai Age (`short.medieval` there), two blocks of 400:
+  **66.0% [61.2, 70.5] and 61.9% [57.0, 66.5]**, higher than short.shogun's 55-56%. At the age-ups (ball / bot, means
+  of the cover ball's jobs): first at 100 s, army 116 / 293, XP 218 / 185; second at 262 s, **army 783 / 922 (85%)**,
+  XP 468 / 306 (short.shogun: 73%). By the ruling's rule the ball's gain belongs to Gunpowder as a second age and was
+  there before the Samurai Age: **the row is accepted as reported** and goes to the general AI list. No further step.
+- **The War Path, first reading** (`sigrows`, 40 seeds a side, the new player's win rate with GATES' stand-in / with
+  the starter deck; drop = the Samurai build, live = the merged drop without the age, in the reference's own window):
+
+  | Level (window, General, tier) | Drop | Live | Drop − live |
+  |---|---|---|---|
+  | Gunpowder L2 (w2.shogun, Ledger III) | 68.1 / 68.8% | 63.1 / 63.8% | +5.0 / +5.0 |
+  | **Gunpowder L3** (w2.shogun, Kettle III) | 52.5 / 51.3% | 13.8 / 15.0% | **+38.8 / +36.3** |
+  | Gunpowder L4 (w2.shogun, Moss III) | 1.3 / 2.5% | 7.5 / 6.3% | −6.3 / −3.8 |
+  | Gunpowder L5 (short.medieval, Twins IV) | 51.3 / 55.0% | 45.0 / 60.0% | +6.3 / −5.0 |
+  | Gunpowder L7 (w2.shogun, Ledger III) | 68.1 / 68.8% | 63.1 / 63.8% | +5.0 / +5.0 |
+  | Gunpowder L8 (w2.shogun, Twins IV) | 57.5 / 63.8% | 57.5 / 55.0% | 0.0 / +8.8 |
+  | **Gunpowder L9** (w2.shogun, Kettle IV) | 48.8 / 44.4% | 5.0 / 10.0% | **+43.8 / +34.4** |
+  | **Gunpowder L10** (w4.bronze, Boomsworth V) | 18.8 / 16.3% | 11.3 / 3.8% | +7.5 / **+12.5** |
+  | Industrial L5 (short.shogun, Rook V) | 10.0 / 3.8% | 1.3 / 5.0% | +8.8 / −1.3 |
+  | Industrial L10 (w4.medieval, Twins VI) | 15.0 / 10.0% | 8.8 / 8.8% | +6.3 / +1.3 |
+  | Modern L10 (w4.shogun, Rook VII) | 2.5 / 7.5% | 6.3 / 1.3% | −3.8 / +6.3 |
+  | **Lady Angler, Samurai L10** (w4.stone, tier V, level 4) | **11.9 / 16.9%** | (no such level) | (band 25-40%) |
+
+  Over the 10-point margin the War Path check allows: **Gunpowder L3 and L9 (both Captain Kettle) are 34-44 points
+  easier** with the age, and Gunpowder L10 with the starter deck 12.5 points easier; **Lady Angler's L10 is under the
+  Boss band** by 8-13 points. The side nodes Gunpowder s1 and s2 produced no row in this run (the tool's level filter
+  reads L1-L10 only); they are not read yet. Nothing is changed: question 1 of push 54.
+
 ## DROP2-BOTS, 2027-01-02: the near-tie rule and the tunneler's worth in the AI (drop 2 only)
 
 - **Near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, band `NEAR_TIE_BP` = 400): when a same-group card scores within 400 bp of the best train candidate and was trained less recently, it takes the train. Deterministic, integer, no random draw; only with drop 2's overlay in the content (`sig2Active`), so live and drop 1 bots are unchanged (100 live and 50 drop 1 matches hash for hash). 400, not 300: only 400 fields the Steam Tractor beside the Steam Golem in most matches (110 of 120, a spoiled swing in 63) while the Golem keeps 63% of the Heavy trains. Against the same bot without the rule: 47.4-53.5% at tiers III-IX on `w1.industrial` and in Standard War.

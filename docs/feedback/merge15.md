@@ -2514,3 +2514,20 @@ The reload fails as the price did, so **the w1.shogun Bell share is accepted as 
 4. **The state at each evolve** (gold, XP, base HP, army value of both sides, mean over 100 matches) in Short for the three windows, so that we see when the ball gets ahead.
 
 Then one number or one rule, measured in both formats. After that the War Path levels, last. One push, READY FOR REVIEW <commit>, and stop. Be economical.
+
+## Push 53 (783c9e86): PASS, merged into the next version; one control, then the War Path (orchestrator, 2027-01-02)
+
+The deletion is clean: 455 AI tests pass after the merge, and no pin moves. I dropped one leftover comment in `tiers.ts` ("Hold against scouted chargers from tier VII", which had come to sit over `SIG_WAR_CRY_FROM`) and kept DROP2-BOTS' `near-tie-*` rules next to your deletion in `rules.ts`. Taking the ball apart step by step was the right way: three suspects are out.
+
+**Answer to question 1: one control, then stop.** Your step 3 swapped the Samurai cards one at a time. The control that is missing swaps the whole age, and it exists already:
+
+1. Play the same cover ball against tier VII in Short with **Medieval, Gunpowder, Industrial** on the merged build without the Samurai Age (`merge15`, drop 2, `short.medieval` there). The second and third ages are the same as in `short.shogun`; only the first differs. Two blocks of 400, with the age-up state row of your step 4 (army, XP, both sides).
+2. Read it like this:
+   - **The control is within 5 points of 55%, or higher.** The ball's gain belongs to Gunpowder as a second age and was there before the Samurai Age. The row is accepted as reported, like the Bell share, and goes to the general AI list (not yours). Stop there.
+   - **The control is clearly lower (its interval ends below 50%).** The Samurai Age as a whole gives the ball its second age. Then compare two numbers only: the XP the ball banks in the first age per gold spent, and the army it carries over the age-up. Name which of them differs and propose one number. Do not measure the number in this push.
+   - Anything between: report it and take the first reading.
+3. No further step on this row after that, whatever it says. A scripted ball at 55% is a question for the Samurai trial with real players, not a reason to hold the age back.
+
+**Then the War Path levels**, as in push 52's brief. They matter more to a player than this row. Put the control in the same push as the first War Path measurements; do not send it alone.
+
+The two notes that stay open on your list: the `w1.shogun` Bell share and this row, both for the owner's Samurai trial.
