@@ -90,8 +90,8 @@ export interface Personality {
   /**
    * Lady Angler's three rules (the Samurai Age's build, item15-samurai-age.md 7.1; `brain.ts` `ambushStance`,
    * `ambushBank` and the drop check in `powerChoice`). `lure`: when a foe Heavy, charger or Legendary comes near her
-   * front she falls back for a moment, then holds again. `ambushDrop`: her drop power waits for the foe's front to pass
-   * mid-lane with shooters behind it, then goes at once. `evolvePush`: she banks while the foe is about to evolve and
+   * front she falls back for a moment, then holds again. `ambushDrop`: her drop or rally power (Reed Beds) waits for the foe's
+   * front to pass mid-lane with shooters behind it, then goes at once (a rally only with a front troop in contact). `evolvePush`: she banks while the foe is about to evolve and
    * pushes right after it does. False everywhere else, so no live General plays them.
    */
   lure: boolean;

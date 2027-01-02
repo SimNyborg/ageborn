@@ -12,7 +12,6 @@ import { BP, chanceBp, seedSfc32, type Sfc32State } from '@/core';
 import { describeAction, toCommand, type BotAction } from './actions';
 import { cardBook, type CardBook } from './book';
 import { Brain, type BrainConfig, type DecisionTrace } from './brain';
-import type { CutBaitTally } from './firstCut';
 import { EmotePolicy } from './emotes';
 import { LeadDriver } from './lead';
 import { Ledger } from './ledger';
@@ -119,11 +118,6 @@ export class UtilityController implements AiBotController {
   /** `trace` rule: the threatened-gate decisions so far (empty without the rule). */
   get homeTrace(): readonly HomeTraceEntry[] {
     return this.brain.homeTrace;
-  }
-
-  /** Item 15 4.8: the bait episodes and their endings (the firing rows, `first-cut-bait`); all 0 with the rule off. */
-  get cutTally(): Readonly<CutBaitTally> {
-    return this.brain.cutTally;
   }
 
   get foeGoldEstimate(): number {

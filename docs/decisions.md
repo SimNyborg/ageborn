@@ -8649,3 +8649,215 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
   courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
   enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.
+
+## Item 15: the rulings on push 39 part 2 (MERGE15, push 40, 2026-12-28)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first, with A2.7 (SIM_VERSION 10.1.0).
+
+- **Question numbers (finding 1).** Push 39 part 2's decisions entry numbered its questions 1-3 (the Bearer pair, the
+  Rice Steward, the Field slot); the report numbered them 1-4 with the Teppo Gunner first. Decisions 1-3 are report
+  2-4. From here on the report's 1-4 are used: 1 the Teppo, 2 the Bearer pair, 3 the Steward, 4 the Field slot.
+- **The sample label (finding 2).** Push 39 part 2 wrote that the Rice Steward's `front` row against the Pot Lobber
+  reads 30.4% at 20 seeds. At 20 seeds it reads 30.5% (3,054 bp); 30.4% is the gate's 5-seed reading. The report is
+  corrected; the row failed either way.
+- **The Teppo Gunner's breakpoint (finding 3, ruling 1).** 250 HP stands. It passes the lane gate by one HP, as the
+  review measured: four Stirrup Spear hits at L7 deal 32,240 centi-HP (248 × 1.30), so 248 HP fails (41.3% [35.2,
+  47.6]) and 249 passes like 250. A Spear one card level up, or under War Cry, kills in four hits again; the
+  equal-level gate cannot see that. After A2.7 a lane row with the Heavy side one card level up is added; if its
+  Anti-heavy row drops below 70%, the Teppo goes to 262 HP (five hits against a Spear one level up at every level).
+  Item15 1.2 now restates the template as the line of starter ranged Anti-heavies (the Harpoon Gunner, the Bazooka
+  Trooper and the Grenadier at P 1.57: about 212-232 HP and 26-34 damage per second; the Wall Gunner is not the
+  reference), with the breakpoint.
+- **The Rice Steward's named counters (ruling 3):** the War Kite, the Far Shot and the Banner Taker. The Pot Lobber is
+  dropped: it loses the lane behind a front (30.5%), and the number fixes that would make it pass the matrix (push 39
+  part 2) promise players something the lane does not hold. The "weak" string names the three cards only. Item15 4.1,
+  4.6, 4.7's table and the no-dominant-plan line ("mono summons to fire and long arcs") follow.
+- **Pins.** A card's `signature`, named counters included, is presentation (`src/content/util.ts`
+  `PRESENTATION_KEYS`): the content hash does not cover it, so sh2 and sh3 keep the merge's 7c714c7a and dcb51c1a; a
+  test pins the new list and the unchanged hash. The AI reads named counters (`src/ai/balls.ts`, `src/ai/signatures.ts`)
+  only from the content it plays, so the non-Samurai builds see no change: the parity batch is identical.
+- **Rulings 2 and 4 wait for A2.7's order** (the matrix with the re-duel proof, the lane rows with the level-up row,
+  the G7 diagnostics and the Reed Beds decision, the Bearer for G4, G2 and G3, the cut-bait rows, the Home snares).
+
+## Item 15: push 40's FIX, and A2.7's list items 1-6 (MERGE15, push 41, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first (a7cbcc1e). Question numbers are the report's 1-4 (push 40's entry).
+
+- **The Rice Steward's Weak line (finding 1):** "Fire pots and long bows over the porters, and a sweep they only make
+  wider: the War Kite, the Far Shot and the Banner Taker." Ruling 3's "the copy names the cards only" meant these three
+  cards and no Powder Pots or back-banner flavour, not a line without a reason; push 40's entry read it the second way.
+- **Push 40's entry names the wrong table (finding 3):** "4.7's table" there is the A18.17.18 roster in "DESIGN text to
+  add"; 4.7 (the counter web against the neighbours) has no Steward row and did not change.
+- **Doc nits (findings 2, 4, 6):** 4.6's Summon row pairs each counter with its reason; 4.1's Steward note gives the
+  numbers and the reason for the third name; the report's "What remains" bullet is current. The sh2 pin is kept once
+  (finding 5).
+- **War Cry (finding 7):** 262 HP restores five hits only against a Spear one card level up; four War-Cried
+  equal-level hits fell a Teppo up to 285 HP, so covering it would take 286. No War Cry lane row (the review's ruling).
+- **A2.7 item 1, the matrices.** `counters.m15.sig2.json` (m15-sig2-58dcc875) and `counters.shogun.sig2.json`
+  regenerated on SIM_VERSION 10.1.0. `tools/retargetReduel.ts <old-dir> --item15` re-duels every moved pair with
+  `battle.reachRetarget` on and off: merged 180 of 180 both ways (unchanged sample 132 of 132), Samurai 206 of 206
+  (166 of 166). The merged matrix moves 4 of the parity batch's 100 matches (Full War with Warp Strike, merged drops 2
+  and 3, behind `MERGE15_LIVE`): the bot's counter picks read the new cells. With main's matrix copied in, 100 of 100
+  are identical, so nothing else moved.
+- **Item 2, the lane rows (240 matches a row), and the level-up row.** `exploits --lane-level-up` (off by default, so
+  A2.6's gate is unchanged) adds mono Anti-heavy against a mono Heavy one card level up. w1.shogun: mono Heavy vs tier
+  VII 26.3% [21.1, 32.2], mono Anti-heavy 83.3% [78.1, 87.5], one level up 92.5% [88.5, 95.2]. The Teppo stays at 250
+  HP: the 262 HP rule does not fire. Reported, outside item 15: the level-up row fails in w1.gunpowder (13.8% [10.0,
+  18.7]; equal level 75.4%); every other age passes it (73.8-100%).
+- **Item 3, the G7 diagnostics** (w1.shogun unless named, tier V Balanced, L7, 2,000 matches; the empty-slot rows ran
+  with a scratch change to `tools/lib/plans.ts` that empties the slot in the test plan, not committed):
+  - War Fan vs Reed Beds **+30.3 [28.7, 32.0]**; with `draw.off` **+34.3 [32.7, 35.8]**, so its value is not the Draw.
+  - An empty Field slot vs Reed Beds **+0.2 [-0.8, 1.1]**: after A2.7 Reed Beds still reads as an empty slot.
+  - For scale, an empty slot against a working starter: Knights' Charge (w1.medieval) **-24.1 [-25.9, -22.3]**,
+    Paratroopers (w1.modern) **-29.0 [-30.7, -27.3]**.
+  - **The Reed Beds decision, as ruled (first the cast rule, then the landing point): neither fixes it.** The bot casts
+    Reed Beds 1,831 times in 2,000 matches against 7,021 for Paratroopers, because its value (one Foot Samurai, 50
+    gold, ×1.5 for the ready cut) is under half its 150 gold and tier V's bar is 1.2. Forcing every cast makes it worse:
+    the empty slot then beats it by +14.3 [12.4, 16.3]. Landing points, with the bot's rule and forced: beyondFront 0
+    +1.6 and +12.3; 300 +1.4 and +19.9 (150 today: +0.2 and +14.3). The levers left are price and count, and each
+    breaks the lane gate again under A2.7 (mono Heavy vs VII / mono Anti-heavy / one level up): two samurai at 150:
+    Reed Beds worth +14.2 [12.3, 16.0] over an empty slot, lane 78.8% / 11.3% / 0.0%; one at 75: +5.8, lane 83.1% /
+    47.9% / 52.9%; one at 100: -0.2, lane 77.3% / 60.0% / 48.8% (the price and count rows ran on the Bearer of before
+    item 5). Nothing is changed; question 1 of push 41's report brings it back.
+- **Item 4:** nothing in item 3 changed content, so the lane rows stand as item 2 read them.
+- **Item 5, the Bamboo Bearer (ruling 2): 360 HP and 16 per 1.0 s** (was 265 and 22; cost 50 and reach 18 kept).
+  G4 Foot Samurai × Bamboo Bearer 0.944 → **0.762**; no Samurai pair is above 0.92 (the highest: Whistle Archer ×
+  Province Breaker 0.850). Sweep (G4 r): 300/19 0.952, 330/18 0.924, 340/16 pass, 345/17 0.861, 360/16 0.762, 380/15,
+  400/14 and 450/13 pass; 360/16 is the closest to today's HP × damage (5,760 against 5,830) inside the passing
+  range. Its rows (200 matches, against today's Bearer): cover_ball vs VII 10.8% (4.3%; ≤ 45%), at the Final Bell
+  15% (6%; ≤ 19%); formation_ball 25.3% (25.5%); draw_hold vs VII 5.8% (2.5%; ≤ 8.0% against the flag ball);
+  mono_draw 29.5% (29.5%); the bait check passes (100% unspoiled in the bait arm), its gain +12.5 with the cut
+  against +8.3 without (today +8.5 and +5.0); lane rows unchanged. sh2 7c714c7a → 7dd9021b, sh3 dcb51c1a → cf133821.
+- **Item 6, G2 and G3 with scenarios, on the final matrix:** G2 58 of 59 (the Rice Steward's rows pass, and the Bearer's
+  three, judged by G6's breaker cut; Castle Lord ← Gate Mallet is the one left), G3 19 of 20 (the Pike Pair).
+- Items 7 (the cut-bait gain bar, firing and strength rows) and 8 (the Home snares) come next.
+
+## Item 15: A2.7's list items 7 and 8 (MERGE15, push 42, 2027-01-01)
+
+Measured on push 41's tip (the Bamboo Bearer at 360/16); nothing is changed.
+
+- **Item 7, the bait train's firing rows** (`cutbait`, 200 matches a cell, deck 7, w1.shogun). The bar (with the rule
+  on, the proxy wins no more than off + 2 points in every cell, and no more than off against `mono_draw` at tier V)
+  **fails in three of eight cells:** mono_draw at V 40.0% → 82.5% (+42.5; 6.8 episodes a match), random_spam at V
+  18.5% → 27.0% (+8.5), random_spam at VII 18.0% → 24.5% (+6.5). It holds for draw_hold (−1.0, −0.8), balanced
+  (−1.5, +2.0) and mono_draw at VII (−6.0). A2.7 did not close it: the bait train spends troops on baits that the
+  proxies punish. The rule stays off.
+- **Item 7, the strength rows** (smoke, 40 matches a cell, w1.shogun), with the First Cut hints and with
+  `--ai-rules first-cut-off`: mean AI win rate by tier 2/4/6/8/10: 35/56/82/91/89% with the hints, 35/57/86/91/92%
+  without. With the hints the "rises with every tier" row fails (tier 10 under 8) and tier 10 reads 3 points lower;
+  the adjacent-tier pairs fail in both (8 vs 6: 42.5% and 53.8%; 10 vs 8: 53.8% and 47.5%). Inside 40-match noise, in
+  the same direction as push 38's reading. Reported.
+- **Item 8, the snare family in the Home slot** (tier V, 2,000 matches, against the slot's starter): Flooded Paddies
+  (w1.shogun, against the Powder Pots) **+10.7 [8.6, 12.7]**; Caltrops (w1.medieval, live, against the Arrow Storm)
+  **+7.9 [5.9, 9.9]**. Both fail G7's ±3; both are 75-gold snares whose casts kill little (value per gold 0.37 and
+  0.35, 75-77% of casts kill nothing), so their worth is the slow. The live Caltrops fails the same way, so this is a
+  family question, not a Samurai one: question 2 of push 42.
+
+## Item 15: the rulings on push 42 (MERGE15, push 43, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; main-ipy06f merged first.
+
+- **The bait train is deleted for good (ruling 1, commit 01934d93).** Its firing rows failed before A2.7 (mono_draw
+  at tier V +36.5 points; push 38) and after it (push 42: mono_draw at V 40.0% → 82.5%, random_spam +8.5 at V and
+  +6.5 at VII; draw_hold −1.0 and −0.8, balanced −1.5 and +2.0, mono_draw at VII −6.0). A rule limited to mixed
+  armies cannot pass (random_spam is mixed), and a wait of zero still lost (76.5% and 29.0% at V, the orchestrator's
+  reading). Deleted: the bait pick and episode (`firstCut.ts`), the brain's train, rest and tally, `controller.ts`'s
+  tally, the tier flag and `CUT_BAIT_FROM`, the `first-cut-bait` rule, `UnitCard.common`, the `cutbait` command, its
+  rows, tests and README row, and the bait tally in `jobs.ts` and `metrics.ts`. Kept: the hints, the VII+ Hold,
+  `first-cut-off` and the scripted bait check. Item15 4.8 says "tried, measured, dropped"; the merge design's AI line
+  follows. The proof: 100 non-Samurai matches and 24 Samurai matches (w1.shogun and short.shogun, 12 with deck-7
+  plans that carry the Bamboo Bearer) are identical before and after; the nine content pins do not move.
+- **The bait check's gain bar is judged** (`gainVerdict` pass or fail): push 41's reading on today's Bearer, +12.5
+  [+11.8, +13.3] with the cut against +8.3 without (paired difference +4.2 [+3.6, +4.7]), passes.
+- **Flooded Paddies: not changed; the stop rule fired (ruling 2).** An empty Home slot against the Powder Pots reads
+  **+10.7 [8.7, 12.6]** (w1.shogun, 2,000 matches), far above the −5 stop line: to the bot the Powder Pots are worth
+  less than nothing, as Reed Beds is worth nothing in the Field slot. Flooded Paddies' +10.7 against the Powder Pots
+  (push 42) is the same size, so it is about an empty slot's worth. The run at 100 gold was already queued and read
+  **+3.3 [1.3, 5.3]**; by the ruling's stop rule the price stays at 75 and this comes back (question 1 of push 43).
+- **The hint's double count, reported only** (400 matches a row, the proxy's win rate against the bot, w1.shogun):
+  with `READY_DRAW_CUT_BP` at 1.5 (today) against 1.0 (no extra weight): mono_draw at V 42.0% → 13.8%, at VII 30.6% →
+  7.3%; random_spam at V 19.4% → 6.5%, at VII 17.4% → 9.5%; draw_hold at V 3.0% → 3.1%, at VII 4.9% → 5.4%. The ×1.5
+  helps the player a lot; nothing is changed without a ruling (question 2).
+- The proposed loss tip is filed for the switch-on's UI list (not built).
+
+## Item 15: push 41's verdict (MERGE15, push 44, 2027-01-01)
+
+- **Reed Beds' levers.** Push 41's "the levers left are price and count, and each breaks the lane gate again" holds
+  only for the rows it ran: ready Foot Samurai at a 60 s reload. The card, the landing state and the reload were not
+  tried. Three Horo Riders at 150 gold and 75 s pass the lane rows (23.5% / 98.3% / 100%) and are worth +7.3
+  [4.0, 10.5] over an empty slot.
+- **G4's highest Samurai pair is Stirrup Spear × Lineage Reciter, 0.917,** not Whistle Archer × Province Breaker
+  (0.850, the seventh). The gate passes by 0.003. The 16 Wall Miners pairs read NaN (a flat matrix row) and are not
+  judged.
+- **The bot's value of Reed Beds** is 50 × 2.0 = 100, then ×1.2 with soft targets or ×0.6 without: a return of 0.8 or
+  0.4 on 150 gold, under tier V's 1.2. Push 41 wrote ×1.5.
+- **The merged matches that moved** did so through the bot's counter picks in Gunpowder and Industrial, not through
+  Warp Strike.
+
+## Item 15: the rulings on push 41's question 1 and push 43's question 2 (MERGE15, push 45, 2027-01-01)
+
+Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pots and Flooded Paddies are untouched.
+
+- **The drop-3 field list** carries `crab_mech: ['attacks.0.cleave']` (D3-CONTENT's C3b).
+- **The First Cut hint at ×1.0** (push 43's question 2). `READY_DRAW_CUT_BP`, `drawCell` and the counter sample's
+  `ready` flag are removed with the two `first-cut-off` strips that read them: the matrix is measured with the cut
+  live, so the ×1.5 counted it twice. Proxy win rate against the bot, w1.shogun, 400 matches a row (the same rows as
+  push 43's scratch measurement, which this build reproduces exactly):
+
+  | Proxy | Tier V: ×1.5 → ×1.0 | Tier VII: ×1.5 → ×1.0 |
+  |---|---|---|
+  | mono_draw | 42.0% → 13.8% | 30.6% → 7.3% |
+  | random_spam | 19.4% → 6.5% | 17.4% → 9.5% |
+  | draw_hold | 3.0% → 3.1% | 4.9% → 5.4% |
+
+  Re-read once: the VII+ Hold's row (mono_momentum against tier VII) 22.9%, against V 13.0% (≤ 35%); the scripted bait
+  check passes, and its gain bar (a script, no bot) is unchanged: +12.5 against +8.3, pass.
+- **Reed Beds as a rally, the War Fan at 125 gold, First Arrows at 80** (push 41's question 1). Reed Beds: reach
+  `army`, family `rally`, 75 gold, 30 s, telegraph 0.5 s, `buffAll` on the 8 frontmost units, +35% damage, +20% pace,
+  +25% attack speed, 15 s each; card text "Your 8 frontmost units burst from the reeds: they deal 35% more damage,
+  attack 25% faster and move 20% faster for 15 s." Its look: `fx.reed_burst` (green reed blades burst up around each
+  troop, a sage ring; Royal Decree's is a gold glow with sparkles) and `fx.reed_mark` (reed blades drift about each
+  buffed troop for the 15 s), wired as `power.fx.reed_beds.first`. Seen in the effects gallery at 844x390 and
+  1280x720 beside `fx.decree_glow`; not yet in a captured battle. The AI's rule valuing a Draw troop's drop at its
+  cut is deleted (`PowerInfo.plainDropValue`, `PowerContext.plainDrops`), and with it the `cutHints` tier flag, which
+  nothing read any more; `first-cut-off` now turns off the VII+ Hold only. Lady Angler's ambush rule takes a rally as
+  well as a drop and casts a rally only with one of her front troops in contact. sh2 7dd9021b → 76d09d63, sh3
+  cf133821 → 17cec779. First Arrows at 80 is 32% of the Infantry, over the lane volley's 30% cap; the ruling set it.
+- **Its bars, on the built content** (w1.shogun, L7, tier V; lane rows 240 a block):
+
+  | Row | Result | Bar |
+  |---|---|---|
+  | mono Heavy vs tier VII, seeds 1-120 / 9001-9120 | 2.5% / 2.9% | ≤ 35% |
+  | mono Anti-heavy vs mono Heavy | 85.0% / 89.2% | ≥ 70% |
+  | the same, Heavy one level up | 81.7% / 78.3% | ≥ 70% |
+  | Reed Beds over an empty slot (2,000) | +18.3 [16.3, 20.3] | ≥ +15 |
+  | War Fan vs Reed Beds (2,000) | −1.6 [−3.6, +0.5] | ±3, CI within ±6 |
+  | First Arrows vs Reed Beds (2,000) | −0.5 [−2.7, +1.6] | ±3, CI within ±6 |
+  | G5, 400 a row | cover 1.3%, formation 18.8%, draw_hold 0.5%, mono_draw 4.5%, mono_momentum 2.0%, raider_rush 0.3% | all pass |
+
+  The three Field options sit within 1.6 points of each other. The bait check passes.
+- **Lady Angler's L10 fell** (`wp.shogun.l10`, 40 seeds a side): the new player wins 13.1% [7.4, 22.2] with GATES'
+  stand-in and 9.4% [4.7, 17.7] with the starter deck (push 36: 20.0% and 23.1%), under the Boss band (25-40%) and its
+  10-point margin. The bot is stronger everywhere in the age (the hint, the rally, her contact check). Not tuned: the
+  War Path levels are read last, on the final content (the verdict's next step 6).
+- **Parity:** 100 non-Samurai matches identical against push 44's tip.
+
+### Item 15: the verdict on pushes 42 and 43 (MERGE15, push 46, 2027-01-02)
+
+- **Tests restored.** Push 43 deleted three tests that had nothing to do with the bait train, with the file they stood
+  in: the strength command's AI rules, and the War Path rows' reference window (2). They are back in
+  `tools/test/shogunRows.test.ts`.
+- **The loss tip** was not filed in push 43, as its entry says. It is now: `docs/requests/shogun-bait-loss-tip.md`.
+- **The hint table of push 43** ran with the bot on the deck-5 plan, first seed 1, 400 matches a row. `balanced`, which
+  the table lacks, does not move (the review, deck 7): 7.8% to 7.3% at tier V, 4.4% to 5.1% at tier VII.
+- **The bait check's gain bar is judged, not reported,** since push 43.
+- **The merge keeps the drops' teaching nodes** (UI-3's finding). `applyMerge15` rebuilt the War Path from its rows,
+  so on every merged build drop 1's run-up on Stone L2 went back to the live `stance`, and drop 2's Firing Line and
+  Square on Gunpowder L2 and L8 taught nothing. `mergedWarPath` now keeps the base's lesson wherever the merge leaves a
+  level's lesson as the live tables have it; the Samurai build goes through it too. A test compares drops 1 and 2 with
+  their merged builds, node by node.
+- **The merge of main-ipy06f** (drop 2's Grenadier at 262 HP, drop 3's Future half): the merged matrix is main's
+  (`--check` current), the Samurai matrix is regenerated (shogun-sig2-d70dee81), main's pins with the two Samurai
+  builds re-pinned (sh2 3ce5751f, sh3 d8fbb6ad). G4's top six on it: Stirrup Spear × Lineage Reciter 0.917, Gate
+  Mallet × Lineage Reciter 0.913, Stirrup Spear × Banner Taker 0.912, Lineage Reciter × Banner Taker 0.907, Stirrup
+  Spear × Gate Mallet 0.901, Gate Mallet × Banner Taker 0.857.

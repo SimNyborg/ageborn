@@ -324,6 +324,7 @@
     "power.fx.pebble_hail.hit": { "particles": [{ "effectId": "fx.pebble_hail", "count": 1, "priority": 4 }] },
     "power.tele.pebble_hail": { "particles": [] },
     "power.fx.hunt_cry.first": { "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.hunt_cry", "count": 1, "priority": 3 }] },
+    "power.fx.reed_beds.first": { "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.reed_burst", "count": 1, "priority": 3 }, { "effectId": "fx.reed_mark", "count": 1, "priority": 2 }] },
     "power.fx.hunters_spear": { "particles": [{ "effectId": "fx.spear_throw", "count": 1, "priority": 5 }] },
     "power.fx.caltrops.first": { "particles": [{ "effectId": "fx.field_zone", "count": 1, "priority": 4 }, { "effectId": "fx.caltrops", "count": 1, "priority": 4 }] },
     "power.fx.boiling_oil.first": { "particles": [{ "effectId": "fx.boiling_oil", "count": 1, "priority": 5 }] },

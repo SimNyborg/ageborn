@@ -5,6 +5,7 @@
  * must give their cell both ways.
  *
  *   npx tsx tools/retargetReduel.ts <old-dir>   (the old counters.json, counters.sig1.json, counters.sig2.json)
+ *   npx tsx tools/retargetReduel.ts <old-dir> --item15   (item 15's counters.m15.sig2.json and counters.shogun.sig2.json)
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,14 +17,22 @@ const oldDir = process.argv[2];
 if (!oldDir) throw new Error('usage: npx tsx tools/retargetReduel.ts <old-dir>');
 const GEN = path.resolve(import.meta.dirname, '..', 'src', 'content', 'generated');
 
-for (const [drop, name] of [
-  [0, 'counters.json'],
-  [1, 'counters.sig1.json'],
-  [2, 'counters.sig2.json'],
-] as const) {
+type Build = readonly [Parameters<typeof contentFor>[0], number, string];
+const BUILDS: readonly Build[] = process.argv.includes('--item15')
+  ? [
+      [{ signatures: 2, merge15: true }, 2, 'counters.m15.sig2.json'],
+      [{ signatures: 2, merge15: true, shogun: true }, 2, 'counters.shogun.sig2.json'],
+    ]
+  : [
+      [{ signatures: 0 }, 0, 'counters.json'],
+      [{ signatures: 1 }, 1, 'counters.sig1.json'],
+      [{ signatures: 2 }, 2, 'counters.sig2.json'],
+    ];
+
+for (const [opts, drop, name] of BUILDS) {
   const before = parseCounterFile(JSON.parse(readFileSync(path.join(oldDir, name), 'utf8')));
   const after = parseCounterFile(JSON.parse(readFileSync(path.join(GEN, name), 'utf8')));
-  const c = contentFor({ signatures: drop });
+  const c = contentFor(opts);
   const off: typeof c = { ...c, battle: { ...c.battle, reachRetarget: 0 } };
   const duelOn = counterDuelFor(c, drop);
   const duelOff = counterDuelFor(off, drop);

@@ -111,7 +111,7 @@ describe('rule 4: bank, then push', () => {
 });
 
 describe('rule 3: the ambush drop', () => {
-  const field = { home: null, field: { card: 'reed_beds', ppm: 1000000, cost: 150, reloadMs: 60000, rateBp: 10000 } };
+  const field = { home: null, field: { card: 'reed_beds', ppm: 1000000, cost: 75, reloadMs: 30000, rateBp: 10000 } };
   const mine = [unit(1, 'pike_pair', 300), unit(1, 'teppo_gunner', 250)];
 
   it('waits while the foe\'s front is in its own half or has fewer than two shooters behind it', () => {
@@ -121,10 +121,14 @@ describe('rule 3: the ambush drop', () => {
     expect(run(alone, 300).filter((c) => c.t === 'power')).toEqual([]);
   });
 
-  it('drops as soon as the foe\'s front passes mid-lane with two shooters behind it', () => {
-    const ready = (tick: number) => shogunObs(tick, { gold: 300000, powers: field, units: [...mine, unit(0, 'footman', 800), unit(0, 'longbowman', 900), unit(0, 'longbowman', 950)] });
+  it('rallies as soon as the foe\'s front passes mid-lane with two shooters behind it and a front troop of hers in contact', () => {
+    const foes = [unit(0, 'footman', 800), unit(0, 'longbowman', 900), unit(0, 'longbowman', 950)];
+    const ready = (tick: number) => shogunObs(tick, { gold: 300000, powers: field, units: [...mine, unit(1, 'foot_samurai', 820), ...foes] });
     const casts = run(ready, 300).filter((c) => c.t === 'power');
     expect(casts.length).toBeGreaterThan(0);
     expect(casts[0]).toMatchObject({ slot: 'field' });
+    // the same ambush with nobody of hers in contact: a rally would buff nobody who fights (mutation: the contact check dropped)
+    const apart = (tick: number) => shogunObs(tick, { gold: 300000, powers: field, units: [...mine, ...foes] });
+    expect(run(apart, 300).filter((c) => c.t === 'power')).toEqual([]);
   });
 });

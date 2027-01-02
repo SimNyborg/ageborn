@@ -66,7 +66,10 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // the drop 3 and merged drop 3 builds, and the builds with the age (push 36's review, ruling 4), re-pinned at the
     // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the two builds with the age
     // moved again with merge15 push 39 part 2's Teppo Gunner and Banner Taker numbers (on its own branch, before
-    // A2.7: e6f8a39a, e7b8abba; with both: 7c714c7a, dcb51c1a); the content hash
+    // A2.7: e6f8a39a, e7b8abba; with both: 7c714c7a, dcb51c1a), and again with the Bamboo Bearer's 360 HP and 16
+    // damage (ruling 2 on push 39 part 2, after A2.7: 7dd9021b, cf133821), and with Reed Beds' rally, the War Fan at 125
+    // and First Arrows at 80 (the ruling on push 41's question 1: 76d09d63, 17cec779); push 40's Steward counters left them:
+    // `signature` is presentation; the content hash
     // does not cover War Path meta, so Lady Angler's L10 level is pinned below, not here
     // drop 3 re-pinned with its Future half (C3b; before: b3a996a0 unmerged, 3801d534 merged, dcb51c1a with the age);
     // drop 3 implies the merge, so the two builds are one. All of them moved again with DROP2-NUMBERS (2027-01-01: drop
@@ -74,8 +77,9 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // merged drop 2 pins above with it (before: 401860da, 5bda8648)
     expect(contentFor({ signatures: 3 }).hash).toBe('760f5fa6');
     expect(contentFor({ signatures: 3, merge15: true })).toBe(contentFor({ signatures: 3 }));
-    expect(s2.hash).toBe('60691516');
-    expect(s3.hash).toBe('7e2f5720');
+    // with this branch's Samurai numbers (the rally, the Bearer, the Teppo, the Banner Taker) on top: merge15 push 46
+    expect(s2.hash).toBe('3ce5751f');
+    expect(s3.hash).toBe('d8fbb6ad');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 
@@ -213,8 +217,22 @@ describe('the roster (3.1-3.5)', () => {
     expect(s2.units['pike_pair']?.signature?.counters).toEqual(['pot_lobber', 'far_shot', 'castle_lord']);
   });
 
-  it('Reed Beds drops one Foot Samurai (3.3 drafted three; two after phase 4e\'s first pass, one after its second)', () => {
-    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'paradrop', card: 'foot_samurai', count: 1 });
+  it('names the Rice Steward\'s counters as ruling 3 on push 39 part 2 chose: no Pot Lobber, the Banner Taker third', () => {
+    expect(s2.units['rice_steward']?.signature?.counters).toEqual(['war_kite', 'far_shot', 'banner_taker']);
+    // named counters are presentation: the content hash does not cover them (pinned once, in the block above)
+  });
+
+  it('the Bamboo Bearer has more HP and less damage than at push 39 part 2, cost and reach kept (G4 against the Foot Samurai)', () => {
+    const b = s2.units['taketaba_bearer'];
+    expect(b).toMatchObject({ cost: 50, hp: 360 });
+    expect(b?.attacks[0]).toMatchObject({ damage: 16, intervalMs: 1000, range: 18 });
+  });
+
+  it('Reed Beds is a rally, the War Fan costs 125 and First Arrows deal 80 (ruling on push 41\'s question 1)', () => {
+    expect(s2.powers['reed_beds']).toMatchObject({ family: 'rally', reach: 'army', cost: 75, reloadMs: 30000, maxTargets: 8, source: 'starter' });
+    expect(s2.powers['reed_beds']?.effect).toMatchObject({ kind: 'buffAll', maxTargets: 8 });
+    expect(s2.powers['war_fan']?.cost).toBe(125);
+    expect(s2.powers['first_arrows']?.effect).toMatchObject({ damagePerPulse: 80 });
   });
 });
 

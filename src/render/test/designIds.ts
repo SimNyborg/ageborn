@@ -34,7 +34,7 @@ export const A14_EFFECT_IDS = new Set([
   'fx.tidal_wave', 'fx.aegis_glow', 'fx.iron_horse', 'fx.zeppelin', 'fx.star_shard_rain', 'fx.warp_portal',
   // The power rework (A5.7): per-power effects, the shared cues and their parts (telegraph decorations,
   // sub-effects).
-  'fx.rockslide', 'fx.sticky_tar', 'fx.hunt_cry', 'fx.spear_throw', 'fx.lightning_bolt', 'fx.medusa_gaze',
+  'fx.rockslide', 'fx.sticky_tar', 'fx.hunt_cry', 'fx.reed_burst', 'fx.reed_mark', 'fx.spear_throw', 'fx.lightning_bolt', 'fx.medusa_gaze',
   'fx.chariot_rush', 'fx.golden_arrow', 'fx.caltrops', 'fx.boiling_oil', 'fx.knights_charge', 'fx.undermine',
   'fx.volley_fire', 'fx.boarding_nets', 'fx.horse_artillery', 'fx.sharpshot', 'fx.gun_line', 'fx.barbed_wire',
   'fx.railway_shell', 'fx.field_hospital', 'fx.strafing_run', 'fx.flak_burst', 'fx.tank_rush', 'fx.sniper_trace',

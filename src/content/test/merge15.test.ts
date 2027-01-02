@@ -524,3 +524,17 @@ describe('the Album\'s crew headings (3.2, 5.8)', () => {
     expect(validateContent(missing).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
   });
 });
+
+describe('the merge keeps the signature drops\' teaching nodes (UI-3\'s finding, push 46)', () => {
+  it('teaches on every War Path level what drop 2 teaches there, node by node (mutation: the keep rule in mergedWarPath dropped)', () => {
+    for (const drop of [1, 2] as const) {
+      const plain = contentFor({ signatures: drop }).warPath.levels;
+      const merged = contentFor({ signatures: drop, merge15: true }).warPath.levels;
+      for (const [id, l] of Object.entries(plain)) {
+        if (merged[id]) expect(merged[id]?.teaches, `drop ${drop} ${id}`).toBe(l.teaches);
+      }
+    }
+    const d2 = contentFor({ signatures: 2, merge15: true }).warPath.levels;
+    expect([d2['wp.stone.l02']?.teaches, d2['wp.gunpowder.l02']?.teaches, d2['wp.gunpowder.l08']?.teaches]).toEqual(['runUp', 'firingLine', 'square']);
+  });
+});

@@ -88,10 +88,12 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     signature: sig('stirrup_spear', 'momentum', ['naginata_sweeper', 'teppo_gunner', 'pike_pair']),
   }),
   unit({
-    // Cover (bamboo): 60 lu, 25%, stops bullets and straight arrows; Blunt
+    // Cover (bamboo): 60 lu, 25%, stops bullets and straight arrows; Blunt. 360 HP and 16 per 1.0 s (ruling 2 on push 39
+    // part 2: more HP, less damage, cost and reach kept) part its matrix profile from the Foot Samurai's (G4 0.944 →
+    // 0.762); at 265 HP and 22 it read as a second Foot Samurai, and 300-330 HP still failed (0.952, 0.924)
     id: 'taketaba_bearer', rarity: 'common', role: 'infantry', group: 'infantry',
-    cost: 50, trainMs: 1500, pop: 2, hp: 265, speed: 60, size: 'small', tags: [...LIGHT_MELEE],
-    attacks: [melee(22, 1000, 18, 'pierce', 'swing_whoosh', { mods: damageMods.blunt })],
+    cost: 50, trainMs: 1500, pop: 2, hp: 360, speed: 60, size: 'small', tags: [...LIGHT_MELEE],
+    attacks: [melee(16, 1000, 18, 'pierce', 'swing_whoosh', { mods: damageMods.blunt })],
     abilities: [{ ...BAMBOO, stops: [...BAMBOO.stops] }],
     formation: 'cover',
     signature: sig('taketaba_bearer', 'cover', ['pot_lobber', 'gate_mallet', 'far_shot']),
@@ -184,7 +186,9 @@ export const SHOGUN_UNITS: readonly UnitDef[] = [
     cost: 110, trainMs: 3000, pop: 4, hp: 210, speed: 65, size: 'small', tags: ['light', 'bio', 'support', 'melee', 'ground'],
     attacks: [melee(13, 1200, 40, 'blunt', 'scoop_swing')],
     abilities: [{ kind: 'summon', card: 'rice_porter', firstMs: 2000, everyMs: 8000, maxAlive: 2 }, FOLLOW],
-    signature: sig('rice_steward', 'summon', ['pot_lobber', 'war_kite', 'far_shot']),
+    // Named counters (ruling 3 on push 39 part 2): the Pot Lobber is dropped (it loses the lane behind a front, 30.5%)
+    // and the Banner Taker, whose Rampage feeds on chaff, is the third.
+    signature: sig('rice_steward', 'summon', ['war_kite', 'far_shot', 'banner_taker']),
   }),
   unit({
     // Long range: high arcs from far behind, splash r35, min 90, half to bases
@@ -343,20 +347,21 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     sfx: 'pw_bell',
   }),
   power({
-    // Starter. One ready Foot Samurai at your Foot Samurai level rises from the reeds 150 lu beyond the enemy's
-    // frontmost ground unit (p 1,000 without one); summoned, no pop, no bounty. 3.3 drafted three; phase 4e's first
-    // pass made it two (melee bodies dropped behind a line of shooters decided the age's lane gate, G8), and with the
-    // First Cut live two ready samurai behind the Teppo line broke G8 again (mono Heavy 91.3%, mono Anti-heavy 30.0%;
-    // with one: 12.5% and 100%, 40 matches a row), so phase 4e's second pass makes it one. At 150 gold the AI never cast it (0 in 4,200
-    // matches); since push 36 the AI values a ready Draw troop's drop at its cut (`book.ts`, ruling 3 on push 35's
-    // review) and casts it. It stays at 150 gold by the orchestrator's ruling 5 on push 36's review: every cheaper price
-    // fails the lane gate, since a cheap drop serves the player too (w1.shogun lane rows, 40 a row: mono Heavy 12.5% at
-    // 150, 60.0% at 112, 55.0% at 75; mono Anti-heavy vs mono Heavy 100%, 95.0%, 52.5%). Rerun the w1.shogun lane rows
-    // after any change to its price, the Stirrup Spear's cost or the Foot Samurai's stats (3.3)
-    id: 'reed_beds', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'common',
-    source: 'starter', cost: 150, reloadMs: 60000, telegraphMs: 1000,
-    effect: { kind: 'paradrop', card: 'foot_samurai', count: 1, beyondFront: 150, fallbackP: 1000 },
-    sfx: 'pw_paratroop',
+    // Starter, a rally (ruling on push 41's question 1): the 8 frontmost troops burst from the reeds for 15 s, +35%
+    // damage, +25% attack speed, +20% pace. As a drop (one ready Foot Samurai, 150 gold) it was worth nothing over an
+    // empty slot to the bot, and every drop worth more broke the lane gate; the review measured the rally at +19.1 over
+    // an empty slot, with the lane rows passing. Its numbers are Royal Decree's, one age earlier; its look is its own.
+    id: 'reed_beds', slot: 'field', reach: 'army', family: 'rally', rarity: 'common',
+    source: 'starter', cost: 75, reloadMs: 30000, telegraphMs: 500, maxTargets: 8, aiValueBp: 7000,
+    effect: {
+      kind: 'buffAll', maxTargets: 8,
+      statuses: [
+        { kind: 'damageBuff', magnitudeBp: 3500, durationMs: 15000 },
+        { kind: 'speedBuff', magnitudeBp: 2000, durationMs: 15000 },
+        { kind: 'attackSpeedBuff', magnitudeBp: 2500, durationMs: 15000 },
+      ],
+    },
+    sfx: 'pw_decree',
   }),
   power({
     // Trophy Road 300, the kit's assault (A5.7; orchestrator's ruling on push 28's question 1: 3.3 had a rally here).
@@ -364,7 +369,7 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     // knockback; max 2 hits; ground only. Per unit ≤ 200: 83% of the Foot Samurai, 22% of the Stirrup Spear
     // (Knights' Charge: 90, 83% / 24%)
     id: 'war_fan', slot: 'field', reach: 'front', family: 'charge', rarity: 'rare',
-    source: 'road', road: 300, cost: 100, reloadMs: 40000, telegraphMs: 1000, maxTargets: 5,
+    source: 'road', road: 300, cost: 125, reloadMs: 40000, telegraphMs: 1000, maxTargets: 5,
     effect: { kind: 'stampede', runners: 3, spacingMs: 500, distance: 450, speed: 420, damage: 100, knockback: 40, maxHitsPerEnemy: 2 },
     sfx: 'pw_knights',
   }),
@@ -372,7 +377,7 @@ export const SHOGUN_POWERS: readonly PowerDef[] = [
     // War Path L3, the lane volley: 72 to the 8 hittable enemies nearest your gate, ground and air (29% of the Infantry)
     id: 'first_arrows', slot: 'field', reach: 'lane', family: 'volley', rarity: 'rare',
     source: 'warPath', warPathLevel: 3, road: 3600, cost: 50, reloadMs: 25000, telegraphMs: 1000, maxTargets: 8,
-    effect: { kind: 'field', zone: 2000, durationMs: 0, hitsAir: true, damagePerPulse: 72 },
+    effect: { kind: 'field', zone: 2000, durationMs: 0, hitsAir: true, damagePerPulse: 80 },
     sfx: 'pw_longbow',
   }),
   power({
