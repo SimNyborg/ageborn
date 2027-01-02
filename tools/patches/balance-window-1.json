@@ -1,7 +1,18 @@
 {
   "units": {
     "sabertooth": {
-      "hp": 340
+      "attacks": [
+        {
+          "damage": 32,
+          "intervalMs": 800,
+          "windupPct": 40,
+          "range": 12,
+          "hitsGround": true,
+          "hitsAir": false,
+          "dmgType": "slash",
+          "sfx": "swing_whoosh"
+        }
+      ]
     },
     "atlatl_thrower": {
       "hp": 70
@@ -80,34 +91,32 @@
       "hp": 290
     },
     "coehorn_crew": {
-      "hp": 260
-    },
-    "blunderbuss": {
-      "hp": 205,
       "attacks": [
         {
-          "damage": 63,
-          "intervalMs": 2600,
+          "damage": 90,
+          "intervalMs": 3000,
           "windupPct": 50,
-          "range": 120,
+          "range": 440,
+          "minRange": 90,
           "hitsGround": true,
-          "hitsAir": true,
+          "hitsAir": false,
           "projectile": {
-            "instant": true,
-            "effectId": "fx.blunderbuss_spray"
+            "speed": 300,
+            "arc": true,
+            "visualId": "proj.mortar_shell"
           },
-          "dmgType": "bullet",
-          "sfx": "shot_blunderbuss",
-          "followBehind": 60,
-          "maxTargets": 3
+          "dmgType": "blast",
+          "sfx": "shot_coehorn",
+          "splashRadius": 35,
+          "vsBaseDamage": 31
         }
       ]
     },
+    "blunderbuss": {
+      "hp": 205
+    },
     "land_dreadnought": {
       "hp": 1350
-    },
-    "steam_tractor": {
-      "hp": 1080
     },
     "dispatch_rider": {
       "hp": 335
@@ -121,32 +130,11 @@
     "trench_mortar": {
       "hp": 280
     },
-    "bomb_bowler": {
-      "hp": 145,
-      "attacks": [
-        {
-          "damage": 16,
-          "intervalMs": 1500,
-          "windupPct": 50,
-          "range": 220,
-          "hitsGround": true,
-          "hitsAir": false,
-          "projectile": {
-            "speed": 450,
-            "arc": true,
-            "visualId": "proj.bowl_bomb"
-          },
-          "dmgType": "blast",
-          "sfx": "shot_bowl",
-          "splashRadius": 30
-        }
-      ]
-    },
     "armoured_train": {
       "hp": 1640
     },
     "armoured_car": {
-      "hp": 1050,
+      "hp": 1100,
       "attacks": [
         {
           "damage": 16,
@@ -230,8 +218,8 @@
       "hp": 950,
       "attacks": [
         {
-          "damage": 61,
-          "vsBaseDamage": 130,
+          "damage": 63,
+          "vsBaseDamage": 110,
           "intervalMs": 1600,
           "windupPct": 50,
           "range": 40,
@@ -266,7 +254,7 @@
       "hp": 1500,
       "attacks": [
         {
-          "damage": 50,
+          "damage": 60,
           "intervalMs": 2000,
           "windupPct": 40,
           "range": 20,
@@ -274,16 +262,26 @@
           "hitsAir": false,
           "dmgType": "slash",
           "sfx": "swing_whoosh",
-          "cleave": {
-            "count": 2,
-            "reach": 40
-          },
           "mods": [
             {
               "vs": "structure",
               "bp": 20000
             }
-          ]
+          ],
+          "cleave": {
+            "count": 2,
+            "reach": 40
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "kind": "timeStop",
+          "frozen": false,
+          "everyMs": 30000,
+          "radius": 110,
+          "freezeMs": 400,
+          "legendaryFreezeMs": 200
         }
       ]
     },
@@ -314,7 +312,7 @@
             },
             {
               "vs": "armored",
-              "bp": 27500
+              "bp": 26000
             },
             {
               "vs": "mech",
