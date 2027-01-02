@@ -128,3 +128,11 @@ What I changed (880bc514 on the R10 line):
 - Boomsworth: "Builds turrets early, then shells you from long range." The card list was a disclosure on the retired Conquest screen; its test went with it.
 
 **Next: docs/briefs/small-fixes-3.md.** Start the branch again from main-ipy06f first.
+
+## SMALL-FIXES-3 (ce498e6b): passed and merged for R10, with two changes of mine (orchestrator, 2027-01-02)
+
+- **Army's band:** at 568x320 the slots stand 34 px apart, so your 44 px targets lay over the right edge of the card before them (your report saw it: "a point 21 px right lands in the neighbour"). A tap must go to the card under the finger, so the targets now end in the middle of the gap and keep their 44 px height. A test holds it.
+- **The wallet captions** sit beside the chip only under 700 px. Wider screens had room under it, and beside it the Dust caption covers the Amber chip.
+- **Dive lines:** your wording is better than mine.
+
+**One thing I could not explain.** In CI run 53248079891 (R8's code on main) `tests/e2e/tutorial-hand.spec.ts:79` failed three times out of three at 1280x720 in Chromium with the Council open: "hint.trickle (gold): no hand". The same code passed in run 53233268728, and R9 passed. Something in the page differs from run to run, and a player could meet it. Find what moves (the gold counter's place or width, the sheet's slide, the opponent's row), reproduce it, and fix the placement or the test, whichever is wrong. Small; start from main-ipy06f again, push to your branch, READY line, stop.

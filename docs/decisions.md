@@ -9292,3 +9292,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 - **Army band:** the touch targets are 44 px tall and reach the middle of the gap on each side, not 44 px wide. At 568x320 the slots stand 34 px apart, so 44 px wide targets lay over the card before them and a tap on its right edge opened the neighbour.
 - **Wallet captions** sit beside their chip only under 700 px. Wider screens have room under it, and beside it the Dust caption would cover the Amber chip.
+
+## MUSTER-P0, 2027-01-02: item 58 change 9 is dropped as a rule
+
+- **No Legendary muster.** Pushing while the foe's Legendary is locked for 30 s is worth +2.8 to +9.1 points over five sets (about +4 typically; target +5 on two sets), and the Ursa Paladin (+24.1 to +22.9) and the Elk Chieftain (+8.4 to +7.2) barely move (docs/reports/cloud-muster-p0.md). A new lock on a card needs to give more than that. The code stays on `depth-b-recheck` (871c4869).
+- **The outliers are fixed by numbers:** BALANCE-WINDOW-1 prepares one pass for both drops' lists and design 58 change 4, to merge right after drop 2's switch-on.

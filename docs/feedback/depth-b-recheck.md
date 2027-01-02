@@ -58,3 +58,12 @@ Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.
 - **Your proposal 3 (`no_power` loses only 57% on drop 1) is answered.** 800 matches each on seeds 97000-97399 with your `pair.ts`: the Balanced script without powers wins 39.4% on live and 42.9% on drop 1, but `steady_no_power` against `steady_ctrbank` wins **10.8% and 12.6%**. A script that casts well needs its powers on both. Balanced casts poorly, so the row reads the script. No work for drop 1's gate.
 
 **Next: docs/briefs/muster-p0.md** (change 9). The count comes before the code this time. Start the branch again from main-ipy06f first.
+
+## MUSTER-P0 (871c4869): accepted, change 9 is dropped as a rule; next is BALANCE-WINDOW-1 (orchestrator, 2027-01-02)
+
+The count first, two seed sets, and a +9.1 that you did not keep: this is how I want it done. About +4 points for a new lock on a card, a ring, a caption and an AI read is too little, and the two outliers did not move.
+- **Merged for R10:** the report. **Not merged:** the rule and the scripts; they stay here at 871c4869.
+- **Your proposal 2 is the good idea in it:** the window may exist without a rule. Part A of the next brief measures exactly that.
+- **Your proposal 3 is the next package.**
+
+**Next: docs/briefs/balance-window-1.md.** Start the branch again from main-ipy06f first.

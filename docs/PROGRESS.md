@@ -21,7 +21,7 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 **Next version (R10, on the development line):** War Path walls lowered (four levels one tier down, Pip opens the Gunpowder Age), one base turret at tiers VIII to X, the level sheet says how the General plays, a loss tip that names a siege troop the player owns, the loss tip readable on the smallest phones, and drop 2's switch-on written as steps.
 
-**In work:** MUSTER-P0 (does a fallen Legendary open a window? count first), SMALL-FIXES-3 (eight small review findings). Item 58 change 8 (powers hit harder on committed troops) was measured and dropped (`docs/reports/cloud-caught-p0.md`).
+**In work:** BALANCE-WINDOW-1 (the numbers pass for after drops 1 and 2, the Ursa Paladin first), MERGE15-SWITCH-PREP (the day Future and Cosmic become one age, rehearsed, with real R9 saves). Item 58 changes 8 (powers hit harder on committed troops) and 9 (a fallen Legendary locks the next for 30 s) were measured and dropped: neither made play more tactical (`docs/reports/cloud-caught-p0.md`, `cloud-muster-p0.md`).
 
 **The owner must do:** nothing for R9. Open decisions: the unique troops of drop 1 (the critical path), drop 2's formations, level marks, the stance buttons in battle 2 (PR #24), the desktop view, the Samurai art sample, the Samurai music, and the lead-a-troop trial on a phone.
 

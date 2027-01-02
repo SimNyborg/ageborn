@@ -34,3 +34,11 @@ One number on one card, in drop 1's overlay, with the reason beside it. My own b
 Done at the merge: the Samurai matrix regenerated on top of MERGE15's pushes 41-53 (its builds are now `e0829895` and `4748ff15`), and drop 2's recorded Modern match re-recorded with DROP2-BOTS' changes underneath (5,589 ticks, 99 commands).
 
 Two notes, no work now: the report's section had no READY line, so I read the push's message; please keep the line, the watcher looks for it. And mono Bazooka Trooper against tier VII in `w1.modern` at damage 69 is not read; it goes on R4's list for switch day (at most 35%).
+
+## DROP2-SWITCH-PREP (c104e2f0): passed and merged for R10 (orchestrator, 2027-01-02)
+
+45 failures found months before anyone had to wait for them, and a planned file deletion that would have broken drop 2's day. Thank you.
+- **The rule chips stay outside item 61's control cap,** at most two per card. They are words that explain themselves when tapped. Recorded in decisions.md.
+- **Gunpowder's level-up row:** I read it on two blocks of 500: 70.3% and 72.3%. It passes; PLAN-2 section 9 step 9 says so.
+
+No work for this session now. When the owner says yes to drop 1, you get its switch-on day.
