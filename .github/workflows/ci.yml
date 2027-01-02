@@ -14,6 +14,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          # both lockfiles: the game's and the leaderboard server's (item 41)
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
       - name: Skip until the project is scaffolded
         id: guard
         run: |
@@ -31,6 +36,12 @@ jobs:
       - if: steps.guard.outputs.ready == 'true'
         name: Bundle size gate
         run: npm run size --if-present
+      # The leaderboard server (item 41): both typecheck configs, its node:test suite and the free-plan check. It needs
+      # no Cloudflare account; the deploy is a separate, manual workflow (deploy-board.yml).
+      - if: steps.guard.outputs.ready == 'true'
+        name: Leaderboard server (typecheck, tests, free plan only)
+        working-directory: server
+        run: npm ci --no-audit --no-fund && npm run typecheck && npm test && npm run check:free
 
   # DESIGN B13 / C4.1: the e2e specs against the production build, in Chromium and WebKit
   # (docs/requests/wp12-ci.md; the balance jobs follow in Phase 3).

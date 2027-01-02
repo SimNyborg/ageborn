@@ -1,0 +1,128 @@
+# Deploys the Daily leaderboard's server (the Worker "ageborn-board", item 41) to the owner's free Cloudflare account.
+#
+# - Started by hand only (Actions > "Deploy the leaderboard" > "Run workflow"), never by a push. Only people with write
+#   access to this repository can start it, and the job refuses to run anywhere but SimNyborg/ageborn on main, so a
+#   fork can never deploy.
+# - It does nothing until the two repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID exist
+#   (docs/board-opening-steps.md, part 1).
+# - The mode is chosen at every start and is "off" by default: off (everything stops), readonly (the boards can be
+#   read, no run counts) or open. A deploy always sets the mode it was started with, so a mode the owner set in
+#   Cloudflare's dashboard lasts until the next deploy, and the next deploy is "off" unless someone picks otherwise.
+# - The server's typecheck, tests and the free-plan check run first; a failure stops the deploy.
+# - The Worker's one secret, ATTEMPT_KEY (the key that signs run tokens), is made here on the first deploy with
+#   `openssl rand`, piped straight into `wrangler secret put` and never printed. Nobody ever sees or types it.
+#
+# Free plan (Workers Free, no card on the account): 100,000 requests a day, 10 ms CPU per request for plain Workers,
+# Durable Objects on SQLite storage within the free quotas (requests, rows read and written, GB-seconds; the numbers
+# the server plans for are in server/board.wrangler.toml). Past a limit Cloudflare stops the Worker until 00:00 UTC; it
+# never bills. `npm run check:free` refuses any paid product in the config.
+name: Deploy the leaderboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Leaderboard mode after this deploy (off stops everything)'
+        type: choice
+        options: [off, readonly, open]
+        default: 'off'
+      previous:
+        description: 'Optional: the git ref of the previous release, kept checkable for runs started before this deploy'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-board
+  cancel-in-progress: false # never stop a deploy half way
+
+jobs:
+  deploy:
+    if: github.repository == 'SimNyborg/ageborn' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Gate (the leaderboard secrets exist)
+        id: gate
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_ACCOUNT" != "true" ]; then
+            echo "The leaderboard secrets are not set: nothing to deploy."; exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: steps.gate.outputs.run == 'true'
+        run: npm ci && npm ci --prefix server
+      - if: steps.gate.outputs.run == 'true'
+        name: Server checks (typecheck, tests, free plan only)
+        working-directory: server
+        run: npm run typecheck && npm test && npm run check:free
+      - if: steps.gate.outputs.run == 'true' && inputs.previous != ''
+        name: The previous release's engine
+        id: prev
+        working-directory: server
+        env:
+          PREVIOUS: ${{ inputs.previous }}
+        run: |
+          node scripts/prev-engine.mjs --ref "$PREVIOUS"
+          echo "alias=--alias ageborn-prev-engine:./test/results/prev/engine.mjs" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.run == 'true'
+        name: Deploy
+        id: deploy
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          MODE: ${{ inputs.mode }}
+          PREV_ALIAS: ${{ steps.prev.outputs.alias }}
+        run: |
+          case "$MODE" in off|readonly|open) ;; *) echo "Unknown mode: $MODE"; exit 1 ;; esac
+          # shellcheck disable=SC2086 # PREV_ALIAS is empty or two words on purpose
+          npx wrangler deploy -c board.wrangler.toml --var "BOARD_MODE:$MODE" $PREV_ALIAS | tee deploy.log
+          url=$(grep -oE 'https://ageborn-board\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          if [ -z "$url" ]; then echo "No workers.dev address in the deploy output"; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      # the run-token key, made once, never printed: wrangler reads it from the pipe
+      - if: steps.gate.outputs.run == 'true'
+        name: The run-token key (first deploy only)
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if npx wrangler secret list -c board.wrangler.toml | grep -q '"ATTEMPT_KEY"'; then
+            echo "ATTEMPT_KEY exists."
+          else
+            openssl rand -hex 32 | npx wrangler secret put ATTEMPT_KEY -c board.wrangler.toml > /dev/null
+            echo "ATTEMPT_KEY created."
+          fi
+      - if: steps.gate.outputs.run == 'true'
+        name: Smoke check (the live Worker runs this version, in the chosen mode)
+        working-directory: server
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          want=$(npx esbuild shared/engine.ts --bundle --format=esm --platform=node --tsconfig=tsconfig.json --log-level=warning --outfile=test/results/engine.mjs \
+            && node -e "import('./test/results/engine.mjs').then(m => console.log(m.version.id))")
+          got=''
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS "$URL/v1/status" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.versions.map(v=>v.id).join(',')+' '+j.budget.mode)})") && break
+            sleep 10
+          done
+          echo "live: $got; want: $want $MODE"
+          case ",${got% *}," in *",$want,"*) ;; *) echo "The live Worker does not run this version"; exit 1 ;; esac
+          [ "${got##* }" = "$MODE" ] || { echo "The live Worker is not in mode $MODE"; exit 1; }
+          echo "Smoke check ok: $URL"

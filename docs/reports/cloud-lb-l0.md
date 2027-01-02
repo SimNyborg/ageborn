@@ -509,3 +509,46 @@ Checked in the real dev build with a fake board at 844x390, 1280x720 and 667x375
 Root typecheck and lint clean; the whole suite 12,308 passed, 3 skipped; the production build passes. The server is untouched in this round.
 
 READY FOR REVIEW 172911d6 (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-4 (round 5): the owner's steps, the deploy workflow, the server in CI
+
+Items 1-7 of the BOARD-SLOTS-3 verdict, on `board-l0` with main-ipy06f merged in first. Nothing a player sees changes
+while the board is off (only one CSS rule inside `.hub-board`, which exists only with the switch on).
+
+1. **`docs/board-opening-steps.md`** is rewritten with one action per numbered line and a "Nu ser du …" line after
+   each step that changes the page, with the button names the orchestrator looked up (token route and the account-page
+   alternative, "Account Details" and "Copy account ID", "Your subdomain" with "Change", "Variables and Secrets" with
+   "Deploy", GitHub's "Secrets" tab). The closing part no longer repeats a step; the comma after "Tjek" is the same
+   everywhere; button names are kept in English as the pages show them.
+2. **`ATTEMPT_KEY`:** one line in "Det vigtigste først": the deploy makes the server's own key on the first deploy and
+   puts it straight into Cloudflare; nobody sees or types it. The workflow does exactly that (below).
+3. **The second device:** trin 10 moves the progress with the game's own backup (Settings, "Save", "Copy save code",
+   "Copy"; on the phone "Import save", paste, "Import save"), before joining, so the two devices get separate call
+   signs; or skip it if both devices are far enough.
+4. **Emergency off survives the next deploy:** Wrangler deletes dashboard values at a deploy unless `keep_vars` is set.
+   Instead of `keep_vars`, every deploy sets `BOARD_MODE` explicitly from its own input, which is `off` by default.
+   So an owner's dashboard "off" can only be undone by someone deliberately starting a deploy with `open`; the text
+   says so.
+5. **`.github/workflows/deploy-board.yml`:** `workflow_dispatch` only (no push trigger), job limited to
+   `SimNyborg/ageborn` on `main` (and dispatch needs write access, so a fork cannot start it), a gate that does
+   nothing until both secrets exist, then `npm ci`, the server's typecheck, tests and `check:free`, an optional
+   previous-release engine (`previous` input), `wrangler deploy --var BOARD_MODE:<mode>`, `ATTEMPT_KEY` made once
+   with `openssl rand -hex 32` piped into `wrangler secret put` and never printed, and a smoke check of the live
+   version id and mode. The free plan's limits are in its header comment. Checked: the YAML parses, and the
+   installed Wrangler has `--var` and the `--keep-vars` behaviour described. It cannot run here (no secrets).
+6. **The server in CI:** a step at the end of the `check` job in `ci.yml`: `npm ci` in `server/`, both typecheck
+   configs, the 38 tests and `check:free`; `setup-node` caches both lockfiles. Locally the whole step took 18 s.
+7. **Home's board links at 568x320:** the short-screen rule took the plate's small buttons to a 36 px hit; inside
+   `.hub-board` the hit stays 44 px (the face stays small). Measured in the real game at 568x320: the Join button
+   44 px, the plate 60-258 with no overflow (`slots4-openNew-home-568.jpg`).
+
+**For the orchestrator (not this package's files):** at 568x320 Home's mode switcher sits under the tab bar (the
+review's finding 3); visible in the same picture.
+
+## Checks
+
+Root typecheck and lint clean; the whole suite 12,400 passed, 3 skipped; the production build passes; the server step (typecheck, 38 tests, check:free) passes locally.
+
+READY FOR REVIEW <commit>

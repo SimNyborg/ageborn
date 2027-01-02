@@ -1,119 +1,247 @@
 # Sådan åbner du leaderboardet
 
-Leaderboardet til Daily Challenge er bygget og testet, men det er slået fra. Det kører på en gratis Cloudflare-konto,
-som du selv opretter. Her står alt, hvad du skal gøre, trin for trin. Resten klarer Claude.
+Leaderboardet til Daily Challenge er bygget og testet, men slået fra. Det kører på en gratis Cloudflare-konto, som du
+selv opretter. Her står alt, hvad du skal gøre. Hver linje er én handling: ét klik, én kopiering eller én indsætning.
+Resten klarer Claude.
 
 **Det vigtigste først**
 
-- Det koster ingenting. Cloudflares gratis plan kræver intet betalingskort og sender aldrig en regning. Bliver
-  grænsen nået, lukker leaderboardet bare til næste dag.
-- Giv aldrig en nøgle (et "token") til nogen, heller ikke til Claude i en chat. Du sætter den kun ind ét sted:
-  GitHubs hemmelige felter (trin 4). Den må aldrig stå i en fil, en besked eller en mail.
+- Det koster ingenting. Cloudflares gratis plan kræver intet betalingskort og sender aldrig en regning. Bliver en
+  grænse nået, lukker leaderboardet bare til næste dag.
+- Du laver én nøgle (et "token") i del 1. Den må kun sættes ind ét sted: GitHubs hemmelige felter. Giv den aldrig til
+  nogen, heller ikke til Claude i en chat, og skriv den aldrig i en fil, en besked eller en mail.
+- Serveren har også sin egen hemmelige nøgle. Den laver Claudes udrulning selv første gang, og den lægges direkte ind
+  hos Cloudflare. Ingen ser den, og ingen skal skrive den.
 - Spillet virker altid, også hvis leaderboardet er lukket eller Cloudflare er nede.
 
-Knapperne hos Cloudflare og GitHub kan hedde lidt andet end her, hvis siderne er blevet ændret. Står du fast, så skriv
-til Claude, hvad du ser på skærmen, men aldrig selve nøglen.
+Knapnavnene her er slået op i Cloudflares og GitHubs egne vejledninger 2. januar 2027. Siderne kan ændre sig. Står du
+fast, så skriv til Claude, hvad du ser på skærmen, men aldrig selve nøglen.
 
 ## Del 1: Cloudflare-kontoen (cirka 15 minutter)
 
-**Trin 1. Opret kontoen**
+### Trin 1. Opret kontoen
+
 1. Gå til https://dash.cloudflare.com/sign-up.
-2. Skriv din e-mail og en adgangskode, og bekræft mailen, du får.
-3. Vælg den gratis plan (Free). Tilføj ikke et betalingskort. Beder en side om et kort, så stop og skriv til Claude.
+2. Skriv din e-mail i feltet til e-mail.
+3. Skriv en ny adgangskode i feltet til adgangskode.
+4. Klik på knappen, der opretter kontoen ("Sign up").
+5. Åbn mailen fra Cloudflare i din indbakke.
+6. Klik på linket i mailen for at bekræfte adressen.
+7. Bliver du spurgt om en plan, så vælg "Free". Tilføj ikke et betalingskort. Beder en side om et kort, så stop og skriv
+   til Claude.
 
-**Trin 2. Vælg en adresse**
-1. Gå til "Workers & Pages" i menuen til venstre.
-2. Cloudflare beder dig vælge et navn til din `workers.dev`-adresse. Vælg et neutralt navn, fx `ageborn`. Spillernes
-   browsere kalder den adresse, så brug ikke dit eget navn.
-3. Skriv navnet ned. Du skal bruge det i trin 5.
+Nu ser du Cloudflares forside for din konto (kaldet "dashboard").
 
-**Trin 3. Lav en nøgle og find dit konto-id**
-1. Klik på personikonet øverst til højre og vælg "My Profile", derefter "API Tokens".
-2. Klik "Create Token". Find skabelonen "Edit Cloudflare Workers" og klik "Use template".
-3. Under "Account Resources" vælger du din egen konto. Lad resten stå.
-4. Klik "Continue to summary" og derefter "Create Token".
-5. Nu ser du nøglen én gang. Klik "Copy". Luk ikke siden, før trin 4 er gjort.
-6. Åbn et nyt faneblad, gå til "Workers & Pages", og find "Account ID" i højre side. Kopiér den også. Konto-id'et er
-   ikke hemmeligt, men det hører til samme sted.
+### Trin 2. Tjek adressen
 
-**Trin 4. Læg nøglen og id'et i GitHub**
-1. Gå til https://github.com/SimNyborg/ageborn og log ind.
-2. Klik "Settings" (øverst på repo-siden), derefter "Secrets and variables" og "Actions".
-3. Klik "New repository secret".
-   - Name: `CLOUDFLARE_API_TOKEN`
-   - Secret: indsæt nøglen fra trin 3.5
-   - Klik "Add secret".
-4. Klik "New repository secret" igen.
-   - Name: `CLOUDFLARE_ACCOUNT_ID`
-   - Secret: indsæt konto-id'et fra trin 3.6
-   - Klik "Add secret".
-5. Nu kan du lukke Cloudflare-siden med nøglen. GitHub viser den aldrig igen, og det er meningen.
+1. Klik på "Workers & Pages" i menuen til venstre.
+2. Find "Your subdomain". Der står et navn, som ender på `.workers.dev`.
+3. Står der dit eget navn i det, så klik på "Change" ved siden af.
+4. Skriv et neutralt navn, fx `ageborn`.
+5. Klik på knappen, der gemmer navnet.
+6. Skriv navnet ned (uden `.workers.dev`). Du skal bruge det i trin 5.
 
-**Trin 5. Sig til Claude**
+Står der allerede et neutralt navn, så spring punkt 3-5 over og skriv bare navnet ned.
 
-Skriv til Claude: "Cloudflare er klar. Adressen hedder `<navnet fra trin 2>`." Skriv ikke nøglen.
+### Trin 3. Lav nøglen
 
-Claude sætter så serveren op, lægger den ud med leaderboardet slået fra og kontrollerer, at den svarer. Det kræver
-intet af dig.
+1. Klik på personikonet øverst til højre.
+2. Klik på "My Profile".
+3. Klik på "API Tokens".
+4. Klik på "Create Token".
+5. Find skabelonen "Edit Cloudflare Workers" og klik på "Use template" ud for den.
+6. Under "Account Resources": vælg din egen konto i listen.
+7. Lad alt andet stå, som det er.
+8. Klik på knappen nederst, der går videre til oversigten ("Continue to summary"). Viser siden allerede en oversigt, så
+   spring dette punkt over.
+9. Klik på "Create Token".
+
+   Nu ser du nøglen. Den vises kun denne ene gang.
+10. Klik på "Copy" ved nøglen.
+11. Luk ikke siden endnu. Gå videre til trin 4 i et nyt faneblad.
+
+Ser siden anderledes ud, kan Cloudflare have flyttet nøglerne til kontoens egen side: "Manage Account", "API Tokens",
+og under "Permission policies" vælger man "Custom" og "Edit Cloudflare Workers". Skriv til Claude, hvis du er i tvivl.
+
+### Trin 4. Læg nøglen i GitHub
+
+1. Åbn et nyt faneblad og gå til https://github.com/SimNyborg/ageborn.
+2. Klik på "Settings" øverst på siden.
+3. Klik på "Secrets and variables" i menuen til venstre.
+4. Klik på "Actions" lige under.
+5. Tjek, at fanen "Secrets" er valgt.
+6. Klik på "New repository secret".
+7. Skriv `CLOUDFLARE_API_TOKEN` i feltet "Name".
+8. Klik i feltet "Secret".
+9. Sæt nøglen ind (Ctrl+V, eller Cmd+V på Mac).
+10. Klik på "Add secret".
+
+    Nu ser du `CLOUDFLARE_API_TOKEN` i listen. Selve nøglen vises aldrig igen, og det er meningen.
+11. Gå tilbage til fanebladet med Cloudflare og luk det.
+
+### Trin 5. Find dit konto-id og læg det i GitHub
+
+1. Gå til https://dash.cloudflare.com.
+2. Klik på "Workers & Pages" i menuen til venstre.
+3. Find afsnittet "Account Details".
+4. Klik på kopier-ikonet ved "Account ID". (Du kan også skrive "Copy account ID" i søgefeltet øverst og vælge det.)
+5. Gå til fanebladet med GitHub.
+6. Klik på "New repository secret".
+7. Skriv `CLOUDFLARE_ACCOUNT_ID` i feltet "Name".
+8. Klik i feltet "Secret".
+9. Sæt id'et ind.
+10. Klik på "Add secret".
+
+    Nu ser du to hemmeligheder i listen: `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID`.
+
+### Trin 6. Sig til Claude
+
+1. Skriv til Claude: "Cloudflare er klar. Adressen hedder" og navnet fra trin 2. Skriv ikke nøglen.
+
+Claude udruller så serveren med leaderboardet slået fra og tjekker, at den svarer. Det kræver intet af dig.
 
 ## Del 2: Inden leaderboardet åbner for spillerne
 
-**Trin 6. En mailadresse til spillet**
+### Trin 7. En mailadresse til spillet
 
-Lav en ny, gratis mailadresse kun til spillet (fx hos Gmail eller Outlook), og skriv adressen til Claude. Den står i
-privatlivsteksten som kontakt for spørgsmål og sletning, så din egen adresse forbliver privat. En mailadresse er ikke
-en nøgle, så den må gerne skrives i chatten.
+1. Lav en ny, gratis mailadresse kun til spillet, fx hos Gmail eller Outlook.
+2. Skriv adressen til Claude.
 
-**Trin 7. Tjek at serveren svarer**
+Den står i privatlivsteksten som kontakt for spørgsmål og sletning, så din egen adresse forbliver privat. En
+mailadresse er ikke en nøgle, så den må gerne stå i chatten.
 
-Når Claude siger, at serveren er ude, så åbn denne adresse i din browser (sæt dit navn fra trin 2 ind):
+### Trin 8. Tjek, at serveren svarer
 
-`https://ageborn-board.<navnet fra trin 2>.workers.dev/v1/status`
+Gør dette, når Claude har sagt, at serveren er ude.
 
-Du skal se en kort tekst med `"ok":true`. Der står også `"mode":"off"`, indtil leaderboardet åbner.
+1. Åbn et nyt faneblad.
+2. Skriv adressen `https://ageborn-board.NAVN.workers.dev/v1/status`, hvor NAVN er navnet fra trin 2.
+3. Tryk Enter.
 
-**Trin 8. Giv lov til at åbne**
+Nu ser du en kort tekst, der begynder med `{"ok":true`. Et sted i teksten står `"mode":"off"`, så længe leaderboardet
+er lukket.
 
-Skriv til Claude: "Åbn leaderboardet." Claude tænder det i spillet og på serveren. Næste version af spillet viser det.
+### Trin 9. Giv lov til at åbne
+
+1. Skriv til Claude: "Åbn leaderboardet."
+
+Claude udruller serveren med leaderboardet åbent og tænder det i spillet. Næste version af spillet viser det.
 
 ## Del 3: Prøv det selv (cirka 20 minutter)
 
-Brug en pc og en telefon.
+Du skal bruge en pc og en telefon. Leaderboardet viser sig først, når både Field- og Fort-pladsen er åbne (War Path
+Bronze 4 eller 400 trofæer). Har kun pc'en så langt et spil, så flyt det til telefonen først, som her.
 
-1. Åbn spillet på begge. Du skal have Field- og Fort-pladsen åbne (War Path Bronze 4 eller 400 trofæer). Før det viser
-   spillet ikke leaderboardet, og det er meningen.
-2. Gå til Progress og åbn Leaderboard. Tryk "Join the leaderboard", og vælg et kaldenavn på hver enhed.
-3. Spil én Daily på hver enhed, og find din plads på boardet bagefter.
-4. Gå til Settings på den ene enhed og tryk "Leave the leaderboard". Tjek på den anden enhed, at kaldenavnet er væk
-   fra boardet.
-5. Skriv til Claude, hvad du så, også hvis noget så mærkeligt ud.
+### Trin 10. Flyt dit spil til telefonen (spring over, hvis begge allerede er så langt)
+
+Gør dette, før du tilmelder dig leaderboardet. Det erstatter telefonens eget spil med pc'ens.
+
+1. Åbn spillet på pc'en.
+2. Klik på tandhjulet øverst til højre.
+3. Find afsnittet "Save".
+4. Klik på "Copy save code".
+5. Klik på "Copy".
+6. Send koden til dig selv, fx i en mail eller en note, du kan åbne på telefonen.
+7. Åbn koden på telefonen.
+8. Kopiér koden på telefonen.
+9. Åbn spillet på telefonen.
+10. Tryk på tandhjulet øverst til højre.
+11. Tryk på "Import save".
+12. Sæt koden ind i feltet.
+13. Tryk på "Import save".
+
+    Nu ser du "Save imported", og telefonen har samme fremskridt som pc'en.
+
+### Trin 11. Tilmeld dig på pc'en
+
+1. Åbn spillet på pc'en.
+2. Klik på "Progress" i bunden.
+3. Klik på kortet "Leaderboard".
+4. Klik på "Join the leaderboard".
+5. Vælg dit fødselsår med knapperne.
+6. Klik på "Next".
+7. Klik på "Join".
+
+   Nu ser du dit kaldenavn. Klik på "Done".
+
+### Trin 12. Tilmeld dig på telefonen
+
+1. Gør det samme som i trin 11 på telefonen. Vælg gerne et andet kaldenavn med pilene, før du trykker "Join".
+
+### Trin 13. Spil og find din plads
+
+1. Gå til Battle på pc'en.
+2. Vælg "Daily".
+3. Klik på "Battle" og spil kampen færdig.
+4. Klik på "Progress" og derefter "Leaderboard".
+
+   Nu ser du din plads på dagens board.
+5. Gør det samme på telefonen.
+
+### Trin 14. Prøv at forlade leaderboardet
+
+1. Klik på tandhjulet på pc'en.
+2. Find afsnittet "Leaderboard".
+3. Klik på "Leave the leaderboard".
+4. Klik på "Leave" for at bekræfte.
+5. Åbn "Progress" og "Leaderboard" på telefonen.
+
+   Nu er pc'ens kaldenavn væk fra boardet.
+6. Skriv til Claude, hvad du så, også hvis noget så mærkeligt ud.
 
 ## Sådan lukker du leaderboardet igen
 
 Spillet kører videre uden leaderboardet. Det er altid sikkert at lukke det.
 
-**Den nemme måde:** Skriv til Claude: "Luk leaderboardet." Claude sætter det til `off` (alt stopper) eller `readonly`
-(boardene kan læses, men ingen nye løb tæller).
+### Den nemme måde
 
-**Selv, hvis det haster:**
-1. Log ind på https://dash.cloudflare.com og gå til "Workers & Pages".
-2. Klik på `ageborn-board`, derefter "Settings" og "Variables and Secrets".
-3. Find `BOARD_MODE`, klik redigér, og skriv `off` (alt stopper) eller `readonly` (kun læsning).
-4. Klik "Deploy" eller "Save". Det virker med det samme.
-5. Tjek adressen fra trin 7: nu står der `"mode":"off"` eller `"mode":"readonly"`.
-6. Skriv til Claude, at du har lukket det, så næste version af spillet ikke åbner det igen ved en fejl.
+1. Skriv til Claude: "Luk leaderboardet."
 
-**Hvis en nøgle er sluppet ud** (fx hvis du kom til at sende den i en besked): gå til Cloudflare, "My Profile", "API
-Tokens", find nøglen og klik "Revoke" (ophæv). Lav en ny som i trin 3, og læg den i GitHub som i trin 4 (vælg den
-gamle `CLOUDFLARE_API_TOKEN` og klik "Update"). Sig til Claude, når det er gjort.
+Claude udruller med `off` (alt stopper) eller `readonly` (boardene kan læses, men ingen nye løb tæller).
+
+### Selv, hvis det haster
+
+1. Gå til https://dash.cloudflare.com.
+2. Klik på "Workers & Pages".
+3. Klik på `ageborn-board`.
+4. Klik på "Settings".
+5. Klik på "Variables and Secrets".
+6. Find `BOARD_MODE` og klik på redigér-knappen ved den.
+7. Skriv `off` (alt stopper) eller `readonly` (kun læsning).
+8. Klik på "Deploy".
+
+   Nu virker det med det samme.
+9. Åbn adressen fra trin 8. Nu står der `"mode":"off"` eller `"mode":"readonly"`.
+10. Skriv til Claude, at du har lukket det.
+
+Næste gang Claude udruller, sætter udrulningen selv den tilstand, den blev startet med, og standarden er `off`. Dit
+nødstop bliver altså ikke slået fra ved en fejl: leaderboardet åbner kun igen, når nogen med vilje vælger `open`.
+
+### Hvis nøglen er sluppet ud
+
+Fx hvis du kom til at sende den i en besked.
+
+1. Gå til https://dash.cloudflare.com.
+2. Klik på personikonet øverst til højre.
+3. Klik på "My Profile".
+4. Klik på "API Tokens".
+5. Find nøglen i listen og klik på menuen ved den.
+6. Vælg den handling, der sletter eller ophæver nøglen ("Delete" eller "Roll"), og bekræft.
+7. Lav en ny nøgle som i trin 3.
+8. Gå til GitHub som i trin 4, punkt 1-5.
+9. Klik på blyanten ved `CLOUDFLARE_API_TOKEN`.
+10. Sæt den nye nøgle ind.
+11. Klik på knappen, der gemmer ("Update secret").
+12. Sig til Claude, at det er gjort.
 
 ## Hvem gør hvad
 
 | Du | Claude |
 |---|---|
-| Opretter Cloudflare-kontoen (trin 1-3) | Sætter serveren op og lægger den ud, slået fra |
-| Lægger nøglen og id'et i GitHub (trin 4) | Kontrollerer, at serveren svarer og holder sig på den gratis plan |
-| Laver spillets mailadresse (trin 6) | Skriver adressen ind i privatlivsteksten |
-| Giver lov til at åbne (trin 8) | Tænder leaderboardet i spillet og på serveren |
-| Prøver det på pc og telefon (del 3) | Retter det, du finder |
+| Opretter Cloudflare-kontoen og nøglen (trin 1-3) | Udruller serveren med leaderboardet slået fra |
+| Lægger nøglen og konto-id'et i GitHub (trin 4-5) | Laver serverens egen nøgle, uden at nogen ser den |
+| Laver spillets mailadresse (trin 7) | Skriver adressen ind i privatlivsteksten |
+| Tjekker, at serveren svarer (trin 8) | Holder serveren på den gratis plan |
+| Giver lov til at åbne (trin 9) | Tænder leaderboardet i spillet og på serveren |
+| Prøver det på pc og telefon (trin 10-14) | Retter det, du finder |
 | Kan lukke det selv, hvis det haster | Lukker det, når du beder om det |

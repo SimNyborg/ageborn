@@ -1336,6 +1336,11 @@
   flex-basis: auto;
   color: var(--ui-text-2);
 }
+/* the board's two links keep a 44 px target on the shortest phones, where the plate takes its buttons a size down
+   (the face stays small; only the hit area grows) */
+.hub .hub-plate .hub-board {
+  --ui-btn-s-hit: 44px;
+}
 .hub-board__army {
   display: inline-flex;
   align-items: center;

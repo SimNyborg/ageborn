@@ -8656,3 +8656,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - The Daily card's links are the shared small button; Home's Join opens the sheet over Home and a finished join lands on the board; the board opens with `router.go`.
 - A run's start waits at most 5 s; a view made stale during its own load stays stale; `BoardState.online` is gone.
 - `docs/board-opening-steps.md`: the owner's steps in Danish, with no key or token ever in the repository or a chat.
+
+## BOARD-SLOTS-4, 2027-01-02: the manual deploy and the owner's steps (item 41)
+
+- `.github/workflows/deploy-board.yml` deploys only by hand, only from SimNyborg/ageborn main, only once both Cloudflare secrets exist; each deploy sets `BOARD_MODE` from its input (default `off`) instead of `keep_vars`, so an emergency off in the dashboard is never undone by accident. `ATTEMPT_KEY` is made on the first deploy and never printed.
+- The server's typecheck, tests and free-plan check run in CI's `check` job.
+- `docs/board-opening-steps.md`: one action per line, with the checked button names.
