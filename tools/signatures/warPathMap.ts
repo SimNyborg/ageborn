@@ -11,6 +11,8 @@
  * `--patch file.json` (the env `AGEBORN_PATCH`, `tools/lib/patch.ts`) deep-merges a content patch over the played
  * content of the `drop1` arm, or of the `live` arm when it is the only one (the bot's brain and the War Plans the jobs
  * play both come from it).
+ * `--players standin,starter,tiered` picks the player sides; `--tiered-at region` plays the tier-matched player at the
+ * region's Normal base tier instead of the level's.
  * `--skirmish <general> [--tiers 3,5,7] [--formats short] [--level 7]`: the General's Skirmish against the stand-in
  * instead of the map (live content, with `--patch`).
  * `--plan <general>`: the bot plays that General's War Plan instead of its own; `--brain <general>`: the bot seat is
@@ -29,11 +31,40 @@ import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import type { AgeId, CompiledContent, FormatId } from '../../src/contracts';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { playedResults, type JobResult, type MatchJob } from '../lib/jobs';
+import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from '../lib/jobs';
 import { baselinePlan, type Plan } from '../lib/plans';
 import { progressPrinter, runJobs } from '../lib/runner';
 import { setSignatureDrop } from '../lib/signatures';
-import { generalPlan, liveBotLevel, newPlayerPlan, starterDeckPlan, WP_DECKS, type WpDeck } from './rows';
+import { generalPlan, liveBotLevel, newPlayerPlan, starterDeckPlan } from './rows';
+
+/**
+ * The player's side: GATES' stand-in and the starter deck (the Balanced script, `rows.ts`), or the tier-matched
+ * player bot of A18.7.2 (`tiered`): the Balanced General at the level's own Normal tier with the baseline plan, its
+ * cards at the level's bot level (part 2 of the brief).
+ */
+export const WP_PLAYERS = ['standin', 'starter', 'tiered'] as const;
+export type WpDeck = (typeof WP_PLAYERS)[number];
+
+/** A18.7.2's target win rate per role for the tier-matched player bot on Normal (percent); side nodes have none. */
+export const ROLE_BANDS: Readonly<Record<string, readonly [number, number]>> = {
+  intro: [85, 95],
+  practice: [65, 80],
+  mix: [65, 80],
+  feature: [60, 75],
+  lieutenant: [40, 55],
+  relief: [80, 90],
+  ramp: [60, 75],
+  puzzle: [50, 65],
+  spike: [35, 50],
+  boss: [25, 40],
+};
+
+/** A18.7.2's check: more than `by` points under its band is a wall, more than `by` over it too easy; null inside. */
+export function bandMiss(role: string, pct: number, by = 10): 'under' | 'over' | null {
+  const band = ROLE_BANDS[role];
+  if (!band || Number.isNaN(pct)) return null;
+  return pct < band[0] - by ? 'under' : pct > band[1] + by ? 'over' : null;
+}
 
 export type WpArm = 'live' | 'drop1';
 
@@ -46,6 +77,8 @@ export interface MapLevel {
   general: string;
   tierOffset: number;
   tier: number;
+  /** The region's Normal base tier (before the role's offset), clamped like the level's tier. */
+  regionTier: number;
   botLevel: number;
   playerLevel: number;
   /** Why the stand-in cannot play it, or null. */
@@ -86,7 +119,8 @@ export function mapLevels(content: CompiledContent): MapLevel[] {
     const base = wp.regions.find((r) => r.age === l.region)?.baseTier ?? 0;
     const tier = Math.max(0, Math.min(wp.difficulty.legendaryTier, base + l.tierOffset + (wp.difficulty.tierOffset['normal'] ?? 0)));
     const unreadable = l.onboarding ? 'onboarding (a scripted start)' : l.boss ? 'boss base (+50% base HP, an extra turret)' : l.modifiers.length > 0 ? `modifier ${l.modifiers.join(', ')}` : null;
-    return { id, region: l.region, index: l.index, role: l.role, format: l.format, general: l.general, tierOffset: l.tierOffset, tier, botLevel: l.botLevel, playerLevel: liveBotLevel(id, l.botLevel), unreadable };
+    const regionTier = Math.max(0, Math.min(wp.difficulty.legendaryTier, base + (wp.difficulty.tierOffset['normal'] ?? 0)));
+    return { id, region: l.region, index: l.index, role: l.role, format: l.format, general: l.general, tierOffset: l.tierOffset, tier, regionTier, botLevel: l.botLevel, playerLevel: liveBotLevel(id, l.botLevel), unreadable };
   });
 }
 
@@ -102,6 +136,13 @@ export interface MapOptions {
   plan?: string;
   /** The bot seat is this General with the level's own plan. */
   brain?: string;
+  /** The player sides to play (default all three). */
+  players?: readonly WpDeck[];
+  /**
+   * The tier-matched player's tier: the level's own (default: the role's offset moves both sides) or the region's
+   * Normal base tier (the offset moves the level's General alone).
+   */
+  tieredAt?: 'level' | 'region';
 }
 
 export const mapTag = (arm: WpArm, deck: WpDeck, id: string): string => `${arm}.${deck}.${id}`;
@@ -125,8 +166,18 @@ export function mapJobs(o: MapOptions, played: CompiledContent = o.arms.includes
       const plan = generalPlan(played, o.plan ?? l.general) ?? baselinePlan(played);
       const seat: MatchJob['seats'][number] = { kind: 'bot', generalId: o.brain ?? l.general, tier: l.tier };
       const stand: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced' };
-      for (const deck of WP_DECKS) {
+      for (const deck of o.players ?? WP_PLAYERS) {
         const tag = mapTag(arm, deck, l.id);
+        if (deck === 'tiered') {
+          // the tier-matched player bot: both sides' cards at the level's bot level
+          const me: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: o.tieredAt === 'region' ? l.regionTier : l.tier };
+          const base = baselinePlan(played);
+          for (let k = 0; k < o.seeds; k += 1) {
+            jobs.push({ id: jobs.length, tag, seed: o.seed + k, format: l.format, level: l.botLevel, plans: [base, plan], seats: [me, seat], subject: 0, ...variant });
+            jobs.push({ id: jobs.length, tag, seed: o.seed + k, format: l.format, level: l.botLevel, plans: [plan, base], seats: [seat, me], subject: 1, ...variant });
+          }
+          continue;
+        }
         for (let k = 0; k < o.seeds; k += 1) {
           const lv = (subject: 0 | 1): Pick<MatchJob, 'levels'> => (l.playerLevel !== l.botLevel ? { levels: subject === 0 ? [l.playerLevel, l.botLevel] : [l.botLevel, l.playerLevel] } : {});
           jobs.push({ id: jobs.length, tag, seed: o.seed + k, format: l.format, level: l.playerLevel, plans: [decks[deck], plan], seats: [stand, seat], subject: 0, ...variant, ...lv(0) });
@@ -239,6 +290,8 @@ async function main(): Promise<void> {
     ...(process.argv.includes('--all') ? { all: true } : {}),
     ...(arg('--plan') ? { plan: arg('--plan') as string } : {}),
     ...(arg('--brain') ? { brain: arg('--brain') as string } : {}),
+    ...(list('--players') ? { players: list('--players') as WpDeck[] } : {}),
+    ...(arg('--tiered-at') === 'region' ? { tieredAt: 'region' as const } : {}),
   };
   // the played content with the patch, so a patched War Plan reaches the job's plan as well as the bot's brain
   const jobs = mapJobs(o, patchedGameContent());
@@ -251,20 +304,31 @@ async function main(): Promise<void> {
     for (const l of mapLevels(arm === 'live' && arms.includes('drop1') ? liveContent : played1)) {
       if (o.ids && !o.ids.includes(l.id)) continue;
       if (o.regions && !o.regions.includes(l.region)) continue;
-      const win = Object.fromEntries(WP_DECKS.map((d) => [d, winPct(played.filter((r) => r.tag === mapTag(arm, d, l.id)))])) as MapRow['win'];
+      const win = Object.fromEntries(WP_PLAYERS.map((d) => [d, winPct(played.filter((r) => r.tag === mapTag(arm, d, l.id)))])) as MapRow['win'];
       rows.push({ ...l, arm, win });
     }
   }
-  const walls = arms.flatMap((a) => WP_DECKS.flatMap((d) => findWalls(rows, a, d)));
+  const walls = arms.flatMap((a) => (['standin', 'starter'] as const).flatMap((d) => findWalls(rows, a, d)));
   const out: string[] = [`# War Path map, ${o.seeds} seeds a side (${jobs.length} matches, ${crashed} crashed; bots: ${run.botSource})`, ''];
   if (o.plan || o.brain || patch) out.push(`Take-one-away: ${[o.plan ? `plan of ${o.plan}` : '', o.brain ? `brain of ${o.brain}` : '', patch ? `patch ${patch}` : ''].filter(Boolean).join(', ')}`, '');
-  out.push('| level | role | format | General (tier) | bot (player) | live stand-in | live starter | drop 1 stand-in | drop 1 starter | note |', '|---|---|---|---|---|---|---|---|---|---|');
+  out.push('| level | role | band | format | General (tier) | bot (player) | live stand-in | live starter | live tiered | drop 1 stand-in | drop 1 starter | drop 1 tiered | note |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const l of mapLevels(played1)) {
     if (o.ids && !o.ids.includes(l.id)) continue;
     if (o.regions && !o.regions.includes(l.region)) continue;
     const at = (arm: WpArm): MapRow | undefined => rows.find((r) => r.arm === arm && r.id === l.id);
     const cell = (arm: WpArm, d: WpDeck): string => f1(at(arm)?.win[d].pct ?? Number.NaN);
-    out.push(`| ${l.id.replace('wp.', '')} | ${l.role} | ${l.format} | ${l.general} (${l.tier}) | ${l.botLevel} (${l.playerLevel}) | ${cell('live', 'standin')} | ${cell('live', 'starter')} | ${cell('drop1', 'standin')} | ${cell('drop1', 'starter')} | ${l.unreadable ? `not readable: ${l.unreadable}` : ''} |`);
+    const band = ROLE_BANDS[l.role];
+    const tiered = (arm: WpArm): string => {
+      const pct = at(arm)?.win.tiered.pct ?? Number.NaN;
+      const miss = bandMiss(l.role, pct);
+      return `${f1(pct)}${miss === 'under' ? ' **under**' : miss === 'over' ? ' **over**' : ''}`;
+    };
+    out.push(`| ${l.id.replace('wp.', '')} | ${l.role} | ${band ? `${band[0]}-${band[1]}` : '-'} | ${l.format} | ${l.general} (${l.tier}) | ${l.botLevel} (${l.playerLevel}) | ${cell('live', 'standin')} | ${cell('live', 'starter')} | ${tiered('live')} | ${cell('drop1', 'standin')} | ${cell('drop1', 'starter')} | ${tiered('drop1')} | ${l.unreadable ? `not readable: ${l.unreadable}` : ''} |`);
+  }
+  out.push('', '## The tier-matched player against the role bands (A18.7.2: more than 10 points off)', '', '| arm | level | role | band | tiered % | miss |', '|---|---|---|---|---|---|');
+  for (const r of rows) {
+    const miss = r.unreadable === null ? bandMiss(r.role, r.win.tiered.pct) : null;
+    if (miss) out.push(`| ${r.arm} | ${r.id.replace('wp.', '')} | ${r.role} | ${(ROLE_BANDS[r.role] ?? []).join('-')} | ${f1(r.win.tiered.pct)} | ${miss} |`);
   }
   out.push('', '## Walls and easy levels', '', '| arm | deck | level | win % | neighbours | their mean | kind |', '|---|---|---|---|---|---|---|');
   for (const w of walls) out.push(`| ${w.arm} | ${w.deck} | ${w.id.replace('wp.', '')} | ${f1(w.pct)} | ${w.neighbours.map((n) => n.replace('wp.', '')).join(', ')} | ${f1(w.neighbourMean)} | ${w.kind} |`);

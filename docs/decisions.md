@@ -9218,4 +9218,10 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Proposals are a content patch, off** (`tools/signatures/patches/war-path-walls.json`): Kettle's Medieval plan
   Squire Pair → Flailman; Gunpowder L4 and Industrial L3 Moss → Ledger; Gunpowder L1 Moss → Pip; Medieval L3 and
   drop 1's Bronze L7 one bot level down. Moss's turtle personality, the cause of eight walls, is left to the lead.
+- **Part 2, the tier-matched player** (`--players tiered`): the Balanced General at the level's own Normal tier with
+  the baseline plan, both sides at the level's bot level; `--tiered-at region` reads it at the region's base tier too.
+  A wall is more than 10 points under A18.7.2's role band (`ROLE_BANDS`, `bandMiss`); side nodes have no band.
+- **Part 2's patch replaces part 1's:** Kettle's Medieval plan is left alone (Gunpowder L3 moves a tier down instead;
+  L9 is in band with the tier-matched bot), Bronze L3 and L7 move a tier down, and no General swap is proposed where it
+  would make a level the same match as its region's L2.
 

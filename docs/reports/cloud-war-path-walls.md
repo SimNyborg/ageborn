@@ -1,9 +1,176 @@
 # WAR-PATH-WALLS: levels that stop a new player on today's map
 
-**Status:** measured and proposed; nothing live changes. Branch `d3-gates` (the orchestrator's correction to the
+**Status:** part 1 passed (50233fdd); part 2 below reads the map with the tier-matched player bot and proposes again. Nothing live changes. Branch `d3-gates` (the orchestrator's correction to the
 brief), started from `main-ipy06f` 8dd2c20c. New files only: the map tool `tools/signatures/warPathMap.ts`, its test
 `tools/test/warPathMap.test.ts` and the proposals `tools/signatures/patches/war-path-walls.json` (off: read only by the
 tool's `--patch`).
+
+## Part 2 (orchestrator, 2027-01-02): the map with the tier-matched player bot
+
+**The instrument.** A18.7.2's player: the Balanced General (`echo`) at the level's own Normal tier with the baseline
+plan, both sides' cards at the level's bot level (`--players tiered`), live and drop 1, 40 seeds a side on the same
+seeds: 11,520 matches, 0 crashed. A wall is more than 10 points under the role's band, too easy more than 10 over it
+(`bandMiss`). Side nodes have no band in A18.7.2 and are shown without a verdict.
+
+**What the instrument can and cannot show, first.** With both sides at the same tier the role's `tierOffset` moves
+the player with the General, so only the plans and the personalities decide. On a near mirror the bands above about
+55% cannot be met by construction: the intros read 26-85% (band 85-95) and only Industrial L1 reaches its band; Pip's Stone L3 (mix) reads 44-49% and his Bronze L1 intro 43-49%. At
+tiers 0-2 the Balanced General is a weaker player than the stand-in (Bronze L1: 48.8% against the stand-in's 97.5%);
+from tier 4 up it is a stronger one. So I also played it at the **region's** base tier, where the offset moves the
+General alone (`--tiered-at region`, 11,520 more matches). By the reading at the level's tier, 57 of the 112 banded level
+reads (both arms) miss their band by more than 10 points (49 under, 8 over); at the region's tier 64 miss (59 under, 5 over).
+Either way most of the map misses, so a band miss with this player is not yet specific to a level. I report both
+readings and judge by the one the brief names (the level's tier).
+
+In the table, **u** marks a level more than 10 points under its band and **o** more than 10 points over it:
+
+| level | role | band | General (tier; region) | live: tiered at level / at region | drop 1: tiered at level / at region | stand-in / starter, live | stand-in / starter, drop 1 |
+|---|---|---|---|---|---|---|---|
+| stone.l03 | mix | 65-80 | pip (0; 0) | 43.8 **u** / 43.8 **u** | 48.8 **u** / 48.8 **u** | 95.0 / 100.0 | 98.8 / 98.8 |
+| stone.l04 | feature | 60-75 | kettle (0; 0) | 24.4 **u** / 24.4 **u** | 40.0 **u** / 40.0 **u** | 41.2 / 51.2 | 53.8 / 75.0 |
+| stone.l05 | lieutenant | 40-55 | kettle (1; 0) | 18.8 **u** / 5.0 **u** | 36.9 / 11.2 **u** | 15.0 / 17.5 | 26.2 / 28.8 |
+| stone.l07 | ramp | 60-75 | moss (0; 0) | 18.1 **u** / 18.1 **u** | 20.0 **u** / 20.0 **u** | 38.8 / 45.0 | 44.4 / 28.8 |
+| stone.l08 | puzzle | 50-65 | kettle (1; 0) | 18.8 **u** / 5.0 **u** | 36.9 **u** / 11.2 **u** | 15.0 / 17.5 | 26.2 / 28.8 |
+| stone.l09 | spike | 35-50 | moss (1; 0) | 9.4 **u** / 5.0 **u** | 6.2 **u** / 3.8 **u** | 17.5 / 15.6 | 10.6 / 15.0 |
+| stone.s1 | side | - | kettle (0; 0) | 24.4 / 24.4 | 40.0 / 40.0 | 41.2 / 51.2 | 53.8 / 75.0 |
+| stone.s2 | side | - | moss (1; 0) | 9.4 / 5.0 | 6.2 / 3.8 | 17.5 / 15.6 | 10.6 / 15.0 |
+| bronze.l01 | intro | 85-95 | pip (0; 1) | 48.8 **u** / 70.0 **u** | 42.5 **u** / 67.5 **u** | 97.5 / 97.5 | 99.4 / 96.2 |
+| bronze.l02 | practice | 65-80 | kettle (1; 1) | 58.8 / 58.8 | 61.2 / 61.2 | 63.8 / 77.5 | 63.8 / 78.8 |
+| bronze.l03 | mix | 65-80 | moss (1; 1) | 23.8 **u** / 23.8 **u** | 20.0 **u** / 20.0 **u** | 58.1 / 53.8 | 59.4 / 53.8 |
+| bronze.l04 | feature | 60-75 | pip (1; 1) | 57.5 / 57.5 | 48.1 **u** / 48.1 **u** | 93.8 / 91.2 | 97.5 / 93.8 |
+| bronze.l05 | lieutenant | 40-55 | ledger (2; 1) | 20.0 **u** / 18.8 **u** | 31.2 / 21.2 **u** | 79.4 / 80.0 | 85.0 / 88.8 |
+| bronze.l07 | ramp | 60-75 | moss (1; 1) | 23.8 **u** / 23.8 **u** | 17.5 **u** / 17.5 **u** | 58.1 / 53.8 | 42.5 / 33.1 |
+| bronze.l08 | puzzle | 50-65 | ledger (2; 1) | 20.0 **u** / 18.8 **u** | 25.0 **u** / 28.8 **u** | 79.4 / 80.0 | 63.8 / 68.1 |
+| bronze.l09 | spike | 35-50 | kettle (2; 1) | 33.8 / 36.9 | 37.5 / 38.1 | 58.8 / 70.6 | 47.5 / 63.8 |
+| bronze.s1 | side | - | tempest (1; 1) | 26.9 / 26.9 | 27.5 / 27.5 | 93.8 / 93.8 | 96.2 / 97.5 |
+| bronze.s2 | side | - | moss (2; 1) | 26.2 / 17.5 | 13.8 / 7.5 | 38.8 / 38.1 | 28.8 / 26.9 |
+| medieval.l01 | intro | 85-95 | kettle (1; 2) | 61.2 **u** / 52.5 **u** | 56.2 **u** / 37.5 **u** | 40.0 / 58.8 | 46.2 / 53.8 |
+| medieval.l02 | practice | 65-80 | ledger (2; 2) | 36.2 **u** / 36.2 **u** | 23.1 **u** / 23.1 **u** | 80.0 / 83.8 | 92.5 / 83.8 |
+| medieval.l03 | mix | 65-80 | moss (2; 2) | 76.2 / 76.2 | 70.0 / 70.0 | 57.5 / 38.8 | 45.6 / 47.5 |
+| medieval.l04 | feature | 60-75 | kettle (2; 2) | 45.0 **u** / 45.0 **u** | 52.5 / 52.5 | 93.8 / 93.8 | 95.0 / 95.0 |
+| medieval.l05 | lieutenant | 40-55 | boomsworth (3; 2) | 46.2 / 7.5 **u** | 46.2 / 10.0 **u** | 36.2 / 31.2 | 28.8 / 33.8 |
+| medieval.l08 | puzzle | 50-65 | boomsworth (3; 2) | 61.2 / 15.0 **u** | 73.8 / 28.8 **u** | 45.0 / 44.4 | 47.5 / 53.8 |
+| medieval.l09 | spike | 35-50 | kettle (3; 2) | 40.0 / 20.0 **u** | 48.8 / 20.0 **u** | 81.2 / 71.2 | 71.2 / 73.1 |
+| medieval.s1 | side | - | tempest (2; 2) | 27.5 / 27.5 | 38.8 / 38.8 | 92.5 / 98.8 | 95.0 / 97.5 |
+| medieval.s2 | side | - | ledger (3; 2) | 83.8 / 13.8 | 45.0 / 15.0 | 58.8 / 56.2 | 35.0 / 28.1 |
+| gunpowder.l01 | intro | 85-95 | moss (2; 3) | 36.2 **u** / 45.6 **u** | 36.2 **u** / 38.8 **u** | 8.1 / 5.6 | 5.0 / 3.8 |
+| gunpowder.l02 | practice | 65-80 | ledger (3; 3) | 68.8 / 68.8 | 66.2 / 66.2 | 58.8 / 58.8 | 48.1 / 58.8 |
+| gunpowder.l03 | mix | 65-80 | kettle (3; 3) | 43.8 **u** / 43.8 **u** | 36.2 **u** / 36.2 **u** | 3.8 / 6.2 | 15.0 / 12.5 |
+| gunpowder.l04 | feature | 60-75 | moss (3; 3) | 31.9 **u** / 31.9 **u** | 36.2 **u** / 36.2 **u** | 6.2 / 7.5 | 3.8 / 2.5 |
+| gunpowder.l05 | lieutenant | 40-55 | twins (4; 3) | 71.2 **o** / 55.6 | 53.8 / 47.5 | 51.2 / 48.8 | 45.0 / 48.8 |
+| gunpowder.l08 | puzzle | 50-65 | twins (4; 3) | 59.4 / 48.8 | 46.9 / 57.5 | 52.5 / 54.4 | 57.5 / 43.8 |
+| gunpowder.l09 | spike | 35-50 | kettle (4; 3) | 48.8 / 37.5 | 41.2 / 53.8 | 7.5 / 3.8 | 6.2 / 15.0 |
+| gunpowder.s1 | side | - | tempest (3; 3) | 33.1 / 33.1 | 25.0 / 25.0 | 28.8 / 23.8 | 21.9 / 20.0 |
+| gunpowder.s2 | side | - | moss (4; 3) | 38.8 / 27.5 | 50.0 / 28.8 | 18.8 / 17.5 | 11.2 / 10.0 |
+| industrial.l01 | intro | 85-95 | boomsworth (3; 4) | 84.4 / 91.9 | 85.0 / 90.6 | 40.0 / 36.2 | 27.5 / 33.8 |
+| industrial.l02 | practice | 65-80 | ledger (4; 4) | 38.8 **u** / 38.8 **u** | 56.9 / 56.9 | 76.2 / 72.5 | 38.8 / 39.4 |
+| industrial.l03 | mix | 65-80 | moss (4; 4) | 34.4 **u** / 34.4 **u** | 51.2 **u** / 51.2 **u** | 10.0 / 8.1 | 13.8 / 8.8 |
+| industrial.l04 | feature | 60-75 | kettle (4; 4) | 24.4 **u** / 24.4 **u** | 20.0 **u** / 20.0 **u** | 41.2 / 48.1 | 41.2 / 35.0 |
+| industrial.l05 | lieutenant | 40-55 | rook (5; 4) | 37.5 / 27.5 **u** | 42.5 / 31.2 | 6.2 / 10.0 | 5.0 / 6.9 |
+| industrial.l08 | puzzle | 50-65 | rook (5; 4) | 48.8 / 33.1 **u** | 44.4 / 33.8 **u** | 6.2 / 1.2 | 5.6 / 2.5 |
+| industrial.l09 | spike | 35-50 | ledger (5; 4) | 67.5 **o** / 29.4 | 67.5 **o** / 47.5 | 39.4 / 41.9 | 14.4 / 11.2 |
+| industrial.s1 | side | - | tempest (4; 4) | 49.4 / 49.4 | 65.6 / 65.6 | 36.2 / 35.0 | 33.1 / 36.2 |
+| industrial.s2 | side | - | moss (5; 4) | 69.4 / 31.2 | 74.4 / 60.0 | 8.8 / 6.2 | 17.5 / 8.8 |
+| modern.l01 | intro | 85-95 | twins (4; 5) | 66.9 **u** / 63.8 **u** | 66.9 **u** / 67.5 **u** | 33.8 / 42.5 | 45.0 / 42.5 |
+| modern.l02 | practice | 65-80 | boomsworth (5; 5) | 83.1 / 83.1 | 83.1 / 83.1 | 5.6 / 10.0 | 5.0 / 10.0 |
+| modern.l03 | mix | 65-80 | ledger (5; 5) | 70.6 / 70.6 | 82.5 / 82.5 | 12.5 / 18.8 | 10.0 / 6.2 |
+| modern.l04 | feature | 60-75 | moss (5; 5) | 58.1 / 58.1 | 60.6 / 60.6 | 13.8 / 13.8 | 10.6 / 9.4 |
+| modern.l05 | lieutenant | 40-55 | tempest (6; 5) | 33.8 / 45.0 | 31.9 / 47.5 | 3.8 / 2.5 | 3.8 / 2.5 |
+| modern.l08 | puzzle | 50-65 | tempest (6; 5) | 43.8 / 58.1 | 37.5 **u** / 57.5 | 1.2 / 5.0 | 12.5 / 3.8 |
+| modern.l09 | spike | 35-50 | boomsworth (6; 5) | 63.8 **o** / 86.2 **o** | 55.6 / 78.8 **o** | 11.2 / 13.8 | 12.5 / 7.5 |
+| modern.s1 | side | - | tempest (5; 5) | 65.0 / 65.0 | 63.1 / 63.1 | 7.5 / 6.2 | 6.9 / 13.8 |
+| modern.s2 | side | - | ledger (6; 5) | 63.8 / 66.9 | 60.6 / 62.5 | 13.8 / 13.8 | 1.2 / 10.0 |
+| future.l01 | intro | 85-95 | rook (5; 6) | 30.6 **u** / 43.8 **u** | 26.2 **u** / 50.0 **u** | 2.5 / 0.0 | 2.5 / 0.0 |
+| future.l02 | practice | 65-80 | twins (6; 6) | 55.6 / 55.6 | 69.4 / 69.4 | 3.8 / 0.0 | 1.2 / 2.5 |
+| future.l03 | mix | 65-80 | boomsworth (6; 6) | 40.6 **u** / 40.6 **u** | 51.2 **u** / 51.2 **u** | 0.0 / 2.5 | 1.2 / 0.0 |
+| future.l04 | feature | 60-75 | ledger (6; 6) | 62.5 / 62.5 | 60.0 / 60.0 | 24.4 / 35.6 | 18.1 / 16.2 |
+| future.l05 | lieutenant | 40-55 | rook (7; 6) | 60.0 / 53.8 | 71.2 **o** / 52.5 | 11.2 / 6.2 | 11.2 / 11.2 |
+| future.l08 | puzzle | 50-65 | rook (7; 6) | 54.4 / 43.8 | 51.2 / 41.9 | 2.5 / 6.2 | 3.8 / 5.0 |
+| future.l09 | spike | 35-50 | boomsworth (7; 6) | 47.5 / 45.6 | 47.5 / 43.8 | 1.2 / 1.2 | 0.0 / 1.2 |
+| future.s1 | side | - | tempest (6; 6) | 70.0 / 70.0 | 58.1 / 58.1 | 5.0 / 0.0 | 6.9 / 1.2 |
+| future.s2 | side | - | rook (7; 6) | 54.4 / 43.8 | 51.2 / 41.9 | 2.5 / 6.2 | 3.8 / 5.0 |
+| cosmic.l01 | intro | 85-95 | tempest (6; 7) | 66.9 **u** / 80.6 | 78.1 / 69.4 **u** | 1.2 / 1.2 | 6.2 / 1.2 |
+| cosmic.l02 | practice | 65-80 | rook (7; 7) | 46.2 **u** / 46.2 **u** | 38.8 **u** / 38.8 **u** | 0.0 / 1.2 | 1.2 / 1.2 |
+| cosmic.l03 | mix | 65-80 | twins (7; 7) | 47.5 **u** / 47.5 **u** | 46.9 **u** / 46.9 **u** | 2.5 / 0.0 | 0.0 / 0.0 |
+| cosmic.l04 | feature | 60-75 | boomsworth (7; 7) | 75.6 / 75.6 | 74.4 / 74.4 | 5.0 / 0.0 | 0.0 / 1.2 |
+| cosmic.l05 | lieutenant | 40-55 | tempest (8; 7) | 53.8 / 61.2 | 71.2 **o** / 75.0 **o** | 2.5 / 2.5 | 0.0 / 1.2 |
+| cosmic.l08 | puzzle | 50-65 | twins (8; 7) | 54.4 / 68.8 | 45.6 / 61.9 | 3.1 / 2.5 | 2.5 / 3.8 |
+| cosmic.l09 | spike | 35-50 | tempest (8; 7) | 63.1 **o** / 74.4 **o** | 67.5 **o** / 80.0 **o** | 0.0 / 0.0 | 0.0 / 1.2 |
+| cosmic.s1 | side | - | tempest (7; 7) | 72.5 / 72.5 | 58.8 / 58.8 | 1.2 / 2.5 | 0.0 / 0.0 |
+| cosmic.s2 | side | - | moss (8; 7) | 63.8 / 78.8 | 68.8 / 82.5 | 3.8 / 3.8 | 0.0 / 1.2 |
+
+### The Moss and Kettle levels in both readings
+
+I wrote "eight Moss walls" in part 1, but its table listed seven. Gunpowder S2 is the eighth here.
+
+| Level | Band | Stand-in / starter, live; drop 1 | Tier-matched, live / drop 1 | Verdict |
+|---|---|---|---|---|
+| Bronze L3 (Moss, mix) | 65-80 | 58.1 / 53.8; 59.4 / 53.8 | 23.8 / 20.0 | low with both: a wall |
+| Bronze L7 (Moss, ramp) | 60-75 | 58.1 / 53.8; 42.5 / 33.1 | 23.8 / 17.5 | low with both: a wall |
+| Bronze S2 (Moss, side) | none | 38.8 / 38.1; 28.8 / 26.9 | 26.2 / 13.8 | low with both (no band) |
+| Medieval L3 (Moss, mix) | 65-80 | 57.5 / 38.8; 45.6 / 47.5 | **76.2 / 70.0**, in band | low with the stand-in only: it asks for a move |
+| Gunpowder L1 (Moss, intro) | 85-95 | 8.1 / 5.6; 5.0 / 3.8 | 36.2 / 36.2 | low with both: a wall |
+| Gunpowder L4 (Moss, feature) | 60-75 | 6.2 / 7.5; 3.8 / 2.5 | 31.9 / 36.2 | low with both: a wall |
+| Gunpowder S2 (Moss, side) | none | 18.8 / 17.5; 11.2 / 10.0 | 38.8 / 50.0 | low with the stand-in, middling with the bot (no band) |
+| Industrial L3 (Moss, mix) | 65-80 | 10.0 / 8.1; 13.8 / 8.8 | 34.4 / 51.2 | low with both: a wall |
+| Gunpowder L3 (Kettle, mix) | 65-80 | 3.8 / 6.2; 15.0 / 12.5 | 43.8 / 36.2 | low with both: a wall |
+| Gunpowder L9 (Kettle, spike) | 35-50 | 7.5 / 3.8; 6.2 / 15.0 | **48.8 / 41.2**, in band | low with the stand-in only: it asks for a move |
+
+**What the tips say today on these levels.** The level sheet shows Moss's or Kettle's name, portrait and tier, "plays
+by the same rules as you", the goals and the reward. Its tip row appears only when a level `teaches` something: of
+these ten, only Bronze L3 has one ("Troops research now has rank II."), and the two side nodes show "Optional. It
+never blocks your path." No line on any of them says how to beat a held line or a Medieval infantry rush. Moss's
+signature text ("Early turrets, holds the line, pushes in Overdrive.") is in the strings, but the level sheet does not
+show it. The Result's loss tip (`trickle.ts lossTip`) has four causes: the Siege rope, their Last Stand, the wave tip
+and the missing Anti-heavy. None names a held line or Charge. So on Medieval L3 and Gunpowder L9 the game does not
+teach the move the level asks for.
+
+### Proposals again (the lead's rulings: Moss's turtle is the design; leave Kettle's plan alone)
+
+Kettle's Medieval plan change is withdrawn: Gunpowder L3 is a wall with both players, so the level moves instead,
+and Gunpowder L9 is in band with the tier-matched bot. Level changes only, 40 seeds a side, in the patch (off):
+
+| Wall | Change | Stand-in / starter | Tier-matched | Note |
+|---|---|---|---|---|
+| Gunpowder L3 (Kettle) | tier offset 0 → -1 (Kettle at tier II) | live 3.8 / 6.2 → 47.5 / 53.8; drop 1 15.0 / 12.5 → 58.8 / 58.8 | live 43.8 → 51.3; drop 1 36.2 → 40.0 (still under 55) | his plan untouched. His bot level -1 does less (drop 1: 15.0 / 21.3, tier-matched 41.3) |
+| Bronze L3 (Moss) | tier offset 0 → -1 (Moss at tier 0) | live 58.1 / 53.8 → 76.3 / 75.6; drop 1 → 76.9 / 75.0 | live 23.8 → 33.1; drop 1 20.0 → 25.6 (still under) | the stand-in lands in band; the tier 0-1 bot does not (it reads 48% on Pip's intro too) |
+| Bronze L7 (Moss) | tier offset 0 → -1 | live 58.1 / 53.8 → 76.3 / 75.6; drop 1 42.5 / 33.1 → 76.9 / 63.8 | live 23.8 → 33.1; drop 1 17.5 → 28.8 (still under) | as Bronze L3 |
+
+**No level-only change I tried closes the other Moss walls** (drop 1, stand-in / starter, tier-matched):
+
+- Gunpowder L4, bot level -1: 13.8 / 13.1, 32.5. Tier -1: 11.3 / 15.0, 32.5.
+- Industrial L3, bot level -1: 22.5 / 38.1, 54.4.
+- Gunpowder L1, bot level -1: 12.5 / 16.3, 37.5.
+
+Moss holds her line at any tier. Only another General closes these walls. Ledger on Gunpowder L3 or L4 reads 48.1 / 58.8 and 66.3 on drop 1, and Ledger on Industrial L3 reads 38.8 / 39.4 and 56.9. But each of those is the same match as the region's L2 to the decimal: the same General, window, tier and bot level. So I do not propose them. Pip on Gunpowder L1 reads 42.5 / 38.8 and 40.0, which is still under an intro's band.
+
+Since the lead rules that Charge with a siege troop is the answer to Moss, I read these four as levels that ask for a move neither player makes:
+
+- Gunpowder L1
+- Gunpowder L4
+- Industrial L3
+- Medieval L3
+
+The change they need is a line that teaches the move: the level's tip (`teaches`) and a Result tip for a lost push
+into a held line. That is content and UI copy outside my paths, so it is proposed, not written.
+
+**Part 1's other proposals are withdrawn** with Kettle's plan change: Ledger on Gunpowder L4 and Industrial L3 (each
+a copy of L2), Pip on Gunpowder L1 (still under band), and the bot-level moves on Medieval L3 (in band with the
+tier-matched bot already) and Bronze L7 (the tier move above replaces it).
+
+**Questions for the lead (part 2):**
+
+1. **The instrument against the bands.** The tier-matched player misses 57 of 112 banded reads at the level's tier
+   and 64 at the region's tier. No intro but Industrial L1 reaches 85-95%, because the player matches the General's
+   tier. Should A18.7.2's bands be re-based on this player, or should the player be read at a fixed tier (for example
+   the region's base tier plus one)? Until that is settled, a band miss says little about one level.
+2. **The teaching line for the four Moss move levels and Gunpowder L9:** who writes the level tip (`teaches`) and a
+   Result tip for a lost push into a held line? It is content and UI copy, outside this brief.
+
+**Checks:** typecheck clean; eslint clean on my files; `tools/test/warPathMap.test.ts` (7 tests) passes; the whole
+suite (652 files passed and 1 skipped; 12,469 tests passed and 3 skipped) and `npm run build` pass.
+
+## Part 1: the stand-in map
 
 ## How it was read
 
@@ -180,7 +347,7 @@ General of the level before (numbers are stand-in / starter):
   line with turrets behind it, and the Balanced script has no "break the hold" move. A person may, so this is the
   stand-in's weakness as much as Moss's. It is still what the map shows a new player.
 
-## Proposals (one per wall), in `tools/signatures/patches/war-path-walls.json`, off
+## Proposals (one per wall), part 1 (superseded by part 2; the patch file now holds part 2's)
 
 The brief allows the level or the General's plan for that age, never a card and never the AI's rules. Moss's
 personality is an AI rule in practice, so his walls get level changes.
@@ -220,7 +387,7 @@ personality is an AI rule in practice, so his walls get level changes.
   (which of the turtle's moves).
 - No release-size run.
 
-## Questions for the lead
+## Questions for the lead (part 1; ruled in part 2's brief: Moss is the design, Kettle's plan stays, the band is absolute)
 
 1. **Moss:** his turtle personality is the wall on eight levels from Bronze to Industrial, and the stand-in cannot
    break a hold. Is that the design (Moss teaches holding lines and the new player is expected to learn Charge), or
@@ -234,5 +401,3 @@ personality is an AI rule in practice, so his walls get level changes.
 
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
-
-READY FOR REVIEW 32fb85fc
