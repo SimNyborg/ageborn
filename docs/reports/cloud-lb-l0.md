@@ -508,4 +508,4 @@ Checked in the real dev build with a fake board at 844x390, 1280x720 and 667x375
 
 Root typecheck and lint clean; the whole suite 12,308 passed, 3 skipped; the production build passes. The server is untouched in this round.
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW 172911d6 (the report's own last edit follows it)
