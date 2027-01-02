@@ -112,8 +112,8 @@ describe('leaderboard rules (BOARD-SLOTS)', () => {
   });
 
   it('names the game version with the board rules', () => {
-    expect(BOARD_RULES_VERSION).toBe(3);
-    expect(boardVersionId('ae96420f', '10.0.0')).toBe('ae96420f.10.0.0.b3');
+    expect(BOARD_RULES_VERSION).toBe(4);
+    expect(boardVersionId('ae96420f', '10.0.0')).toBe('ae96420f.10.0.0.b4');
   });
 
   it('pins every setup of a year, six played runs and the points table, keyed by the game version', () => {
@@ -137,6 +137,19 @@ describe('leaderboard rules (BOARD-SLOTS)', () => {
 
 /** Pins by game version id (`<content hash>.<SIM_VERSION>.b<BOARD_RULES_VERSION>`): the setup digest and the six runs. */
 const PINS: Record<string, { digest: number; runs: { hash: number; tick: number; points: number }[] }> = {
+  // MERGE15 push 57 ruling 4 (2027-01-02): the bots' lane powers count only enemies over a quarter of their HP and wait
+  // while an own harmful cast still acts; runs 2 and 4 move (the setups do not).
+  'ae96420f.10.1.0.b4': {
+    digest: 2747521743,
+    runs: [
+      { hash: 3673243944, tick: 5762, points: 262 },
+      { hash: 2981976428, tick: 5027, points: 266 },
+      { hash: 2512543533, tick: 7850, points: 0 },
+      { hash: 2011284457, tick: 13960, points: 1 },
+      { hash: 4013112938, tick: 10640, points: 429 },
+      { hash: 2630831278, tick: 13800, points: 0 },
+    ],
+  },
   // TOP-TIERS 2a (2027-01-02): tiers VIII-X build one base turret on spare gold; the two runs against a tier VIII-X
   // opponent move (the setups do not).
   'ae96420f.10.1.0.b3': {
