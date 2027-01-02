@@ -685,22 +685,19 @@ are wall-clock on 4 cores.
 1. **Drops 1 and 2 first** (PLAN 9 R4, PLAN-2 9): `LIVE_SIGNATURE_DROP = 2`, `LIVE_OVERLAYS = [drop1, drop2]`, SIM
    `11.1.0`. The live hash reads `effad0e1`, as on drop 2's rehearsal, so their steps hold as written (2 min). Their
    matrices are regenerated once, in step 4, not twice.
-2. **The merge's switch** (5 min of edits):
-   - `MERGE15_LIVE = true` (`src/content/raw/merge15/index.ts`);
-   - `src/content/index.ts`: the live tables are `applyMerge15` of the overlaid tables when `MERGE15_LIVE`;
-   - `src/content/drops.ts` `buildTables`: apply the merge whenever `isMerged(opts)` (drop `&& !MERGE15_LIVE`), since
-     `raw` stays the unmerged table set; without this, drop 0 and drop 1 builds would have eight ages.
-3. **The save** (10 min):
-   - `src/meta/rules.ts`: `SAVE_VERSION = 19`. Meta keeps its own copy (layering); if it is missed, every new save is
-     written as v18 and never stored, so a new player's progress is lost on reload (the rehearsal's 37 e2e failures).
+2. **The merge's switch** (one line; push 57 landed the rest inert): `MERGE15_LIVE = true`
+   (`src/content/raw/merge15/index.ts`). `src/content/index.ts` already merges the live tables when the switch is on,
+   and `buildTables` already merges every merged build.
+3. **The save** (five lines and a fixture):
+   - `src/meta/rules.ts` and `src/contracts/fakes/saveStore.ts`: the save version moves to the new number (both keep a
+     copy, for layering; if meta's is missed every new save is written at the old version and never stored, the
+     rehearsal's 37 e2e failures).
    - `src/save/migrations/index.ts`: append `merge15Step(n)`, n the chain's length plus one (push 57, ruling 1: a
      step's number is its place; `migrations/planned.ts` holds the expected order and nothing spells a number).
-   - `src/save/schema.ts` `WarPlanSchema`: `cosmic: v.optional(LoadoutSchema)` and `legacyCosmic:
-     v.optional(LoadoutSchema)`;
-   - `src/contracts/save.ts`: `loadouts: Record<Exclude<AgeId, 'cosmic'>, Loadout> & { cosmic?: Loadout }; legacyCosmic?:
-     Loadout` (a contracts change), and `src/contracts/fakes/saveStore.ts` types its loadouts from the save. The UI
-     guards this needs (`Decks.tsx`, `WarPlanScreen.tsx`) are already on the tree.
-   - Add the v19 frozen fixture (the migration test asks for one per version): `post-merge.json` is the model.
+   - `src/save/schema.ts` `WarPlanSchema`: `cosmic: v.optional(LoadoutSchema)` (`legacyCosmic` and the contract's
+     optional Cosmic loadout are in since push 57).
+   - Freeze `src/save/test/fixtures/v<n>.json`: the v18 fixture migrated through the new chain (`currentFixture()` reads
+     the fixture of the live version).
    - `AgeId` keeps `cosmic`. Removing it (with a `RetiredAgeId`) was tried: 371 type errors in about 60 files, most in
      the raw Cosmic tables, which stay the merge's input, and in the art and sound tables, which keep the Moon's looks
      under the old key. The live content simply has no `cosmic` age; nothing else needs the type change.
@@ -709,9 +706,12 @@ are wall-clock on 4 cores.
    2 matrix; `counters.sig0.json` and `counters.sig1.json` are drops 0 and 1 merged (every build is merged once the
    switch is on). No build reads `counters.m15.sig2.json` or `counters.sig2.json` any more; keep both (drop 3 reads the
    live file). `tools/counters.ts --signatures 3` asks for a `counters.sig3.json` that nothing registers: ignore it.
-5. **The pins and tests** (the rehearsal's table in the report): typecheck 0 after steps 2-3; vitest 348 failures in 93
-   files (8 min). Move the pins of kind (a); the tests of kind (b) need the edits the report lists; the faults of kind
-   (c) are decided before the day.
+5. **The pins** (push 57: every test of kind (b) now holds with the switch off and on). On the switched tree the only
+   failures left are pins that move with the live content: the content hashes (compile's drop-0 snapshot stays, it is
+   read on eight ages by name), the live match recordings (`signatures.live`, `signatures3.identity`, `signatures3.hash`,
+   `ui3Inert`, `signatures3b`), the board pin (a new `BOARD_RULES_VERSION` id), the founder season digest (it holds the
+   save version) and drop 2's own pins (`signatures.test`, `upgradePaths`, `levelStep`, `shogun`, the merge15 hash
+   test). Move them; nothing else should fail.
 6. **Checks:** `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run build`, the Chromium e2e suite (about 45
    min), then the rows: the Future lane rows, mono Heavy against tier VII, the Long War's length and stays, the nine
    twin pairs.
