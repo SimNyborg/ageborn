@@ -717,8 +717,11 @@ are wall-clock on 4 cores.
    twin pairs.
 7. **In the browser** (844 x 390 and 1280 x 720): saves from the last release boot into Home and start a battle; the
    Army, the War Path's Moon chapter and its boss, the capsule odds and Customize show the merged age.
-8. **Rollback:** a fix-forward build (the save step kept, `MERGE15_LIVE` back to false, a v20 step that rebuilds
-   `loadouts.cosmic` from `legacyCosmic` or the starter cards), not a revert. Why: the report, "The way back".
+8. **Rollback:** a fix-forward build, never a revert (ruled on push 56): `MERGE15_LIVE` back to false, the merge's step
+   kept, and `unmerge15Step(n)` (`src/save/merge15/unstep.ts`, prepared in push 57) appended after it, with meta's
+   `SAVE_VERSION` moved along. The step gives each Future loadout its Cosmic cards back, brings the Cosmic loadout
+   back from `legacyCosmic` or from those cards and the owned starters, and moves Cosmic equips back. Why: the
+   switch-prep report, "The way back".
 
 ### 6.4 Phase 2: drop 3 on the merged roster (its planned 18-24, plus 1.5-2.5)
 
