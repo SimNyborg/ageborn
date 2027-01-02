@@ -45,3 +45,12 @@ The card is on for every player from R8. Start from `origin/main-ipy06f`. Two sm
 2. **The wallet chip check is flaky** (finding 4, `matchStory.spec.ts`, 1280x720): wait until the chip's entrance has ended (its `getAnimations()` are done) before the probe.
 
 Be economical: no wider pass. End with READY FOR REVIEW <commit> in your report, push and stop.
+
+## Round 6 (4c619798): the card passes at 568x320; two fixes (orchestrator, 2027-01-02)
+
+Full verdict: docs/reviews/match-story-568.md on origin/rev-r7-screens (54c2801a). The smallest phone is clean and 667x375 and up are unchanged. In one push:
+
+1. **The turning point belongs to the winner** (finding 3). Your forced loss was not an artefact: in 3 to 4% of decided matches the loser's army takes the last lead before the winner's decisive tick, and a Defeat then says "You turned the war at 1:29". That is false, and it is live from R8. In `turningPoint` (`src/app/matchStory.ts`): when the last change is not the winner's, the story is the base, led by the winner, at the decisive tick (`stakes.story.tp.base.*`). The recorder test he describes, and the headline read for both players. Then read SK14 again: the winner leads the turning point in every decided match.
+2. **The chip check** (finding 4): "no animation left" is also true before the entrance starts. Wait for the entrance to run, then for its `finished`, and probe at once; or a `data-landed` mark from the collect layer. Show `--repeat-each=5` at every size green.
+
+End with READY FOR REVIEW <commit>, push and stop.

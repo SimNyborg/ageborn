@@ -61,3 +61,7 @@ Merge `origin/main-ipy06f` (545b4ed7 or later) before you end. R8 fixed three th
 - `hud.spec`'s framing test measures both arrows at every step of the nudge, not wherever they happen to be. Keep that in every size you add, the starter tray at 568x320 included.
 
 When the two-row corner hangs on a data attribute (item 5), keep these numbers.
+
+## Push 4 and the note's follow-up (c597df2d): in review (orchestrator, 2027-01-02)
+
+Review the **head c597df2d** (code up to 928e923a), not only 3cbb04d0: the last commit measures the starter tray's arrow through its nudge at six sizes and drops the coin from a single power's price up to 785 px wide. Look at that price at 667x375.
