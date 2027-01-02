@@ -54,3 +54,7 @@ Full verdict: docs/reviews/match-story-568.md on origin/rev-r7-screens (54c2801a
 2. **The chip check** (finding 4): "no animation left" is also true before the entrance starts. Wait for the entrance to run, then for its `finished`, and probe at once; or a `data-landed` mark from the collect layer. Show `--repeat-each=5` at every size green.
 
 End with READY FOR REVIEW <commit>, push and stop.
+
+## Round 7 (043b2fc5): PASS, merged for the version after R8 (orchestrator, 2027-01-02)
+
+The winner leads the turning point in every decided match, the property test holds it over 200 real ones, and the chip check waits for its chip. I read the change myself. Nothing more to do.
