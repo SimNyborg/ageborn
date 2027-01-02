@@ -95,3 +95,23 @@ recorder is now live, and it runs in the battle's tick loop with no guard around
    covers the meta flow.
 
 Image: `r8-code/quick-hud-phone.webp`, the R8 battle HUD at 844x390 with frame v2.
+
+### Addendum (after CI): two WebKit e2e failures that R8 carries
+
+The `e2e` run on PR #24's head 23f08427 reached its end (1,444 passed, 3 failed, all WebKit). That tree is
+`main-ipy06f` 86d38206 plus `STANCE_FROM_MATCH = 2`. The failing tests force a profile past onboarding, so the flip
+plays no part, and 7f458d2e has the same HUD and tests. Expect the same three on `main-ipy06f`'s own e2e run.
+
+4. **fix soon (decide before shipping): the army counter covers a power button at 568x320 in WebKit.**
+   - What: `hud.spec.ts:463`, "the new framing at 568 x 320", reports `hud-power: the army counter covers it` once
+     both powers are charged.
+   - Who sees it: frame v2 is live on phones, so this is what Safari shows on the smallest iPhone landscape size
+     (iPhone SE 1st gen). Chromium passes at the same size, so the margin is a font or layout difference of a few
+     pixels.
+   - Fix: give the army badge the same clearance from `.hud-power` at the smallest frame-v2 size (or hide it below
+     that width, as the tray's names are hidden). Then rerun `hud.spec.ts` in WebKit.
+   - If the owner keeps R8, it ships with this on a rare device.
+5. **fix soon (test only): `overlap.spec.ts:207`'s notch sizes call `ctx.newCDPSession` in WebKit** (line 213,
+   added in b043fa35), which only Chromium has. This fails "the battle HUD, live/frame2, 844x390n".
+   - Fix: apply the safe-area override only when `browserName === 'chromium'`, or skip those sizes elsewhere.
+   - It does not change what players get, but it leaves CI red.
