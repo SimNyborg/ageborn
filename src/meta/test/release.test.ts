@@ -209,7 +209,7 @@ describe('release gate: loading a save that holds a held-back card', () => {
     expect(Object.keys(s.collection).filter(gated)).toEqual([]);
     expect([...s.powersOwned, ...s.fortsOwned, ...s.skins.owned].filter(gated)).toEqual([]);
     expect(Object.entries(s.skins.equipped).filter(([k, v]) => gated(k) || gated(v))).toEqual([]);
-    const cosmic = s.warPlans[0]!.loadouts.cosmic;
+    const cosmic = s.warPlans[0]!.loadouts.cosmic!;
     expect(planIds({ cosmic }).filter(gated)).toEqual([]);
     expect(cosmic.units.every((x) => x !== null)).toBe(true);
     expect(cosmic.turrets.every((x) => x !== null)).toBe(true);

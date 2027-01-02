@@ -353,7 +353,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     ...(s.warPlans[s.activePlan] ?? emptyPlan(content, DECK_NAMES[preset]!)),
     name: DECK_NAMES[preset]!,
   };
-  const loadout = normalizeLoadout(plan.loadouts[age] ?? emptyPlan(content, '').loadouts[age]);
+  const loadout = normalizeLoadout(plan.loadouts[age] ?? emptyPlan(content, '').loadouts[age] ?? { units: [null, null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null } });
   // 2.6: the average level, the advisor and Auto-fill arrive with level 3; a new player's first
   // armies are small on purpose and need no warnings.
   const seasoned = beatenCount(s) >= 3 || !!s.warPath?.legacy;
