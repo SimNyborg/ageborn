@@ -173,3 +173,5 @@ Checks: typecheck, lint, the whole vitest suite (12,304 passed) and `npm run bui
    the side panels under the top bar, where the hint shows.
 
 Checks: typecheck, lint and the touched tests (`src/ui/hud/test`, `src/i18n`, `tests/integrity`: 428 passed).
+
+READY FOR REVIEW c53156b
