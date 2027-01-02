@@ -8,6 +8,7 @@
  */
 import type { AgeId, CardId, CompiledContent, FormatDef, FormatId, Loadout, MatchConfig, Side, SideConfig, SideLook, Sim } from '@/contracts';
 import { content as realContent } from '@/content';
+import { contentFor } from '@/content/drops';
 import { createSim } from '@/sim';
 import { devClearLane, devSetXp } from '@/sim/debug';
 
@@ -68,6 +69,11 @@ export interface CaptureOptions {
   scene: readonly [string | null, string | null];
   /** A sky (backdrop skin id without the `backdrop.` prefix) for both halves. */
   sky: string | null;
+  /**
+   * `shogun=1`: the Samurai Age's build (drop 2 with the age, item 15; behind `SHOGUN_LIVE`), so its looks can be
+   * captured before the switch. Pair it with a format that holds the age (`format=w1.shogun` or `short.shogun`).
+   */
+  shogun: boolean;
 }
 
 export const DEFAULT_OPTIONS: CaptureOptions = {
@@ -80,16 +86,24 @@ export const DEFAULT_OPTIONS: CaptureOptions = {
   scenes: 'best',
   scene: [null, null],
   sky: null,
+  shogun: false,
 };
 
 function isAge(v: string | null): v is AgeId {
-  return v !== null && (AGES as readonly string[]).includes(v);
+  return v !== null && ([...AGES, 'shogun'] as readonly string[]).includes(v);
+}
+
+/** The content a capture plays: the real game's, or the Samurai build with `shogun=1`. */
+export function captureBase(shogun: boolean): CompiledContent {
+  return shogun ? contentFor({ signatures: 2, merge15: true, shogun: true }) : realContent;
 }
 
 /** Reads the capture options from a URL query (`?left=stone&right=cosmic&bots=2&seed=4 ...`). */
-export function optionsFromQuery(search: string, c: CompiledContent = realContent): CaptureOptions {
+export function optionsFromQuery(search: string, real: CompiledContent = realContent): CaptureOptions {
   const q = new URLSearchParams(search);
   const o: CaptureOptions = { ...DEFAULT_OPTIONS };
+  o.shogun = q.get('shogun') === '1';
+  const c = o.shogun ? captureBase(true) : real;
   const format = q.get('format');
   if (format && (format === CAPTURE_FORMAT || c.formats[format])) o.format = format;
   const seed = Number(q.get('seed'));
@@ -140,7 +154,7 @@ export function captureContent(base: CompiledContent = realContent): CompiledCon
 /** A side's loadouts: the showcase plan per age, with the deck's cards moved into their own ages first. */
 export function loadoutsFor(c: CompiledContent, deck: readonly CardId[] | null): Partial<Record<AgeId, Loadout>> {
   const out: Partial<Record<AgeId, Loadout>> = {};
-  for (const age of AGES) out[age] = defaultLoadout(c, age);
+  for (const age of Object.keys(c.ages) as AgeId[]) out[age] = defaultLoadout(c, age);
   if (!deck) return out;
   const units: Partial<Record<AgeId, CardId[]>> = {};
   for (const id of deck) {
@@ -187,7 +201,7 @@ function sideConfig(o: CaptureOptions, side: Side, c: CompiledContent): SideConf
 }
 
 export function captureMatchConfig(o: CaptureOptions): MatchConfig {
-  const c = captureContent();
+  const c = captureContent(captureBase(o.shogun));
   return { seed: o.seed, format: o.format, content: c, sides: [sideConfig(o, 0, c), sideConfig(o, 1, c)] };
 }
 

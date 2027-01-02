@@ -362,8 +362,12 @@ Roster shape row: `shogun: after({ wall: 2, tower: 1, camp: 1, trap: 2 })`.
 
 Named counters are same-age cards (`signature.counters`) that should score ≥ 60 against the card (G2), with the
 raider judged by its raider scenario only (A18.17.14's readings) and the Epics and Legendaries named by cards that win
-at equal gold. Each card also has two answers at different costs, one no dearer than it (G3). Where a row can, it names
-three, so one may fail on the measured matrix without a rename.
+at equal gold. Each card also has two answers at different costs, one no dearer than it (G3); a card at the age's lowest price has
+nothing cheaper to choose from, so there G3 reads "within one price step" (an answer at most 25 gold dearer; the ruling
+on push 48's question 4, so the Pike Pair passes on the Far Shot and the Pot Lobber at 75). Where a row can, it names
+three, so one may fail on the measured matrix without a rename. A named counter may win by its family's scenario
+instead of the duel (the Gate Mallet's `overrun` against the Castle Lord, the Far Shot's `front` against the Rice
+Steward); then the card's Weak line says how it wins, not that the counter beats it in a fight.
 
 | Card | Family and numbers | Strong vs | Weak vs (named counters) | Card text (`card.<id>.sig.desc`, draft) | Formation |
 |---|---|---|---|---|---|
@@ -724,7 +728,7 @@ judged bar, not a reported one.
 |---|---|
 | G1 per-card rows | all 20 troops and 6 turrets in `w1.shogun` (tier V Balanced, L7), against 0 (they are new); `w2.medieval` and `w2.shogun` reported |
 | G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (a reported tell, not a counter row since the orchestrator's ruling of 2026-12-27: the age's starter shooter against Foot Samurai behind a screen, the `front` kind, where the cut is wasted on the screen); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai at equal gold trained one every 400 ms into Hold at 450, a held line, and the Stirrup Spears released at full run-up once the line stands; every charge swing is spoiled in ≥ 95% of runs, and the Heavy's score with the cut is within 10 points of its score without it, printed with both absolute scores; ruled 2026-12-27 and on push 34's review); **`cut_bait`** (the bait check's tell, below: with the cut, the charge swing lands unspoiled in ≥ 95% of bait-arm runs and is spoiled in ≥ 95% of plain-arm runs); **`cut_brace`** (Naginata Sweepers against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppo Gunner's pierce against a Wedge |
-| G3 two answers | every card, from 4.1 and 4.6 |
+| G3 two answers | every card, from 4.1 and 4.6; one no dearer than it, or within 25 gold for a card at the age's lowest price |
 | G4 distinctness | no same-age fighting pair ≥ 0.92; watch the Stirrup Spear and the Gate Mallet, the Teppo Gunner and the Naginata Sweeper, the Foot Samurai and the Bamboo Bearer, the Castle Lord and the Banner Taker (one hits once and walks through, one cleaves and snowballs: apart on purpose); across the evolve, the Stone Drop against the Pitch Cauldron in `w2.medieval` |
 | G5 exploit proxies | `mono_draw` ≤ 35% against tier VII; **`draw_hold`** (ready Foot Samurai behind Bamboo Bearers at the flag, Teppo Gunners behind) within `flag_ball` + 2 and in the turtle band; `raider_rush` ≤ 25% (Short from Medieval, and Medium); `tunnel_rush` ≤ 25%; `mono_momentum` ≤ 35%; `cover_ball` ≤ 45% with its Bell share ≤ the baseline + 2; `formation_ball` ≤ 50%; `siege_turtle` (the Province Breaker behind Bamboo Bearers) in the turtle band; a new **`spot_ball`** (Whistle Archers, Far Shots and Province Breakers held at the flag) in the turtle band and within +2 of the live `longrange_ball` row (G5's reading) |
 | G6 formations | the Shield Wall, the Phalanx and the Wedge each +2 to +8 to their cards, with their breakers (arcs and Shatter for the wall, a cleave or pierce through the pike file, the First Cut for the Wedge's riders, one cut each) |
