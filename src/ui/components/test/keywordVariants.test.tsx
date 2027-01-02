@@ -72,6 +72,15 @@ describe('variant chips (A18.17.18)', () => {
     expect('variant' in (unitKeywords(d3, d3.units.dive_bomber) ?? {})).toBe(false);
   });
 
+  it('match the table the UI was built on, on the real drop-3 cards (CONTENT-3, C3b)', () => {
+    for (const [id, s] of Object.entries(DROP3_UI_SIGNATURES)) {
+      const sig = d3.units[id]?.signature;
+      expect([sig?.family, sig?.variant, sig?.primed], id).toEqual([s.family, s.variant, s.primed]);
+    }
+    // every variant or primed card on drop 3 is in the table
+    for (const [id, u] of Object.entries(d3.units)) if (u.signature?.variant || u.signature?.primed) expect(DROP3_UI_SIGNATURES[id], id).toBeDefined();
+  });
+
   it('round-trip the filter key', () => {
     expect(parseKeywordKey('heal.repair')).toEqual({ family: 'heal', variant: 'repair' });
     expect(parseKeywordKey('fuse')).toEqual({ family: 'fuse', variant: null });

@@ -351,7 +351,7 @@ describe('the Future\'s strings (A18.17.9, A18.17.18)', () => {
     expect(d('emp_saboteur')).toContain(`off for ${secs(emp.hardlightOffMs ?? 0)}`);
     expect(d('barrier_trooper')).toContain(`off for ${secs(emp.hardlightOffMs ?? 0)}`);
     const stop = ability('chrono_titan', 'timeStop');
-    expect(d('chrono_titan')).toContain(`every ${secs(stop.everyMs)} after: nearby enemies freeze for ${secs(stop.freezeMs)}`);
+    expect(d('chrono_titan')).toContain(`every ${secs(stop.everyMs)} after: nearby enemies are dazed for ${secs(stop.freezeMs)}`);
     expect(stop.legendaryFreezeMs * 2).toBe(stop.freezeMs);
     expect(d('chrono_titan')).toContain(`swings hit ${WORD[a0('chrono_titan').cleave?.count ?? 0]} enemies`);
     expect(d('hover_bike')).toContain(a0('hover_bike').vsBaseDamage === 2 * a0('hover_bike').damage ? 'deals double' : '(base hit changed)');
@@ -392,7 +392,11 @@ describe('the Future\'s strings (A18.17.9, A18.17.18)', () => {
     const sigh = ability('gravity_sage', 'timeStop');
     expect(d('gravity_sage')).toContain(`Every ${secs(sigh.everyMs)}`);
     expect(d('gravity_sage')).toContain(`${pct(sigh.statuses?.[0]?.magnitudeBp ?? 0)} more damage for ${secs(sigh.statuses?.[0]?.durationMs ?? 0)}`);
-    expect(c.economy.spotting?.marks, '"can be shelled from further away"').toContain('mark');
+    // who gains from the mark: Spotting's mortars and cannon (round 5, rule 3)
+    expect(c.economy.spotting?.marks, '"mortars and cannon ... reach them from further away"').toContain('mark');
+    expect(d('gravity_sage')).toContain('the mortars and cannon behind him reach them from further away');
+    // one word per effect: the Clock Titan's stop is its chip's Daze (round 5, rule 2)
+    expect(d('chrono_titan')).toContain('are dazed for');
   });
 
   it('spells out the multipliers, reaches and counts in the Strong and Weak lines', () => {

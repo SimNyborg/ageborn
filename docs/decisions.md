@@ -8633,17 +8633,6 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
 - A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.
 
-## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
-
-- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
-  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
-- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
-  line at 667x375).
-- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
-  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
-- **Push 4.** The Card Album keeps its place (tab, section and offset, filters) per router entry, so Back from a Card detail finds it as left. The turret hint says "Send {card}." and names the first ranged card in this age's tray that outranges the killing turret; without one it stays quiet; one voice line per card it can name. A carried first-seen caption waits for its family's event or the match's first clash (drop 1 only).
-- **Push 5.** The turret hint names the longest-reach ranged troop (no supports, by group or role) that outranges the killing turret. Without one, it says "Their turret shreds melee. Hold, then push together." with the arrow on Hold, but only against turrets that hit one troop a shot and only where Hold is on screen. In the sim, one push beat or matched a trickle against 18 of 19 such turrets and lost against 10 of the 29 that hit several. Voice lines follow the same filter; Coehorn, Cretan and Fusilier got respellings. The battle HUD is one isolated layer, so nothing of it can lie over the Pause panel or any screen drawn after it.
-
 ## PATHS-ART round 4 (2027-01-01): follow-ups
 
 - With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
@@ -9063,15 +9052,6 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   (the sim's `holdMinFor`); off the snap grid the aim takes the next step up, as `clampHoldP` does. The EMP back-off
   reads the same near end. Without Sally Port the values are the economy's, so live play is unchanged. The fuzz also
   runs on the upgrade paths overlay (0 rejected of 60 matches; 11 `sameStance` before).
-
-## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
-
-- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
-  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
-- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
-  line at 667x375).
-- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
-  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
 
 ## Signatures drop 3 (AI-3): round 7, the Future on the real sim (2027-01-02)
 

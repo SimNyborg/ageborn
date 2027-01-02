@@ -140,8 +140,11 @@ describe('drop 3 holds the Modern roster (A18.17.18)', () => {
     expect(a0('rifle_levy')?.onHit?.length).toBeGreaterThan(0);
   });
 
-  it('changes no meta table, economy, album or flavour: no plan swap is needed, every Modern card stays collectable', () => {
-    expect([drop3Modern.meta, drop3Modern.economy, drop3Modern.album, drop3Modern.ageFlavourKeys]).toEqual([undefined, undefined, undefined, undefined]);
+  it('changes no meta table but the Dive node, no economy, album or flavour: no plan swap is needed, every Modern card stays collectable', () => {
+    // the one meta patch is PLAN-3 6.8's teaching node: Modern L2 teaches the Dive (the D3 lead's ruling)
+    expect(drop3Modern.meta).toEqual({ warPathLevels: { 'wp.modern.l02': { teaches: 'dive' } } });
+    expect(drop3.meta?.warPathLevels?.['wp.modern.l02']).toEqual({ teaches: 'dive' });
+    expect([drop3Modern.economy, drop3Modern.album, drop3Modern.ageFlavourKeys]).toEqual([undefined, undefined, undefined]);
     // The Generals' Modern plans keep the cards the drop reshapes (Kettle's Commando and Tankette, Moss's Sandbag
     // Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber): each is still in the age's collectable roster
     const plans = JSON.stringify(c.generals);
