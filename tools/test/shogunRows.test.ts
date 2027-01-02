@@ -64,7 +64,7 @@ describe('G3 at the age\'s lowest price (the ruling on push 48\'s question 4)', 
   it('lets a card at the lowest price be answered within one price step (mutation: the step removed)', async () => {
     const { g3Rows, G3_PRICE_STEP } = await import('../signatures/static');
     expect(G3_PRICE_STEP).toBe(25);
-    const row = g3Rows(sh, ['shogun'] as AgeId[], { scenarios: false }).find((r) => r.card === 'pike_pair');
+    const row = g3Rows(sh, ['shogun'] as unknown as AgeId[], { scenarios: false }).find((r) => r.card === 'pike_pair');
     expect(row?.verdict).toBe('pass');
     expect(row?.answers.some((a) => a.cost <= 50 + G3_PRICE_STEP)).toBe(true);
     expect(row?.answers.some((a) => a.cost <= 50)).toBe(false);
