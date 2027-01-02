@@ -256,3 +256,126 @@ tests in 55 files move in the switch-on commit.
 2. Should PLAN 9 R4's checklist name what the dry run found (`LIVE_OVERLAYS`, the double application in `drops.ts`,
    the Legion's manifest entry, the tools' live drop, `counters.sig1.json`)? I filed it as
    `docs/requests/drop1-recheck-r4-checklist.md`.
+
+## R4-PREP (push 2, 2027-01-01)
+
+The orchestrator's package after push 1 (`docs/feedback/drop1-recheck.md`): make drop 1's switch-on a small, safe
+commit, with everything else done now behind the switch and the live game byte-identical.
+
+**What changed on the branch** (no content data, no `tools/sim-cli.ts`; in `src/render` and `src/ui/hud` tests only):
+- **Nothing is applied twice.** `contentFor` and `buildTables` already built from the tables before any drop; the faults
+  were callers that passed the live meta tables (`metaTables`) as the base: `tools/signatures/report.ts` (the gate
+  table's static gates) and six content tests. They pass `baseMetaTables` now.
+- **The held-back Legion** joins `tests/fixtures/pausedWave.ts`'s gated list automatically: the list is now the
+  paused wave plus every held-back new unit of the live overlays (empty at drop 0). So every art, id, sound and release
+  check that already skipped a gated wave skips the Legion while `released: false`, says why in the fixture, and fails
+  again the day it is released without its art. `tests/fixtures/allReleased.ts` opens the live tables (drops applied),
+  and gives the A5 tables their drop-0 twin (`contentAllReleasedBeforeDrops`). `src/meta/test/release.test.ts`'s
+  Cosmic-save test now waits for the Cosmic wave to be gated, not for any gated card. `levelMarksAges.test.ts` counts
+  released troops.
+- **The tools' "live" follows `LIVE_SIGNATURE_DROP`** (it already did in `tools/lib/signatures.ts`), and the reference of
+  drop n is now drop n − 1 by name in every case (`referenceContent`): drop 1 is measured against drop 0 after the
+  switch-on, not against itself. `src/content/drops.ts`'s `counterFileFor` reads a registered file for a drop below the
+  live one (drop 0 after the switch-on, optional: PLAN R4 step 4). `mintContentFor()` builds on the live drop by
+  default, not always on drop 0.
+- **Kind 3, the tests:** every test that read the live content as "the game before the drops" now builds drop 0 by name
+  (`contentFor({ signatures: 0 })`, the same object while drop 0 is live): in all 42 test and fixture files changed, in content, sim, render, UI, tutorial,
+  app and tools. Where a test only makes sense while drop 1 is above the live drop (the drop-1 gate tools' settings, the
+  `?dev=1&sig=1` preview, drop 1's own matrix file, the summons duel "until the switch-on"), it runs only then
+  (`it.runIf(LIVE_SIGNATURE_DROP < 1)`), with the reason next to it: 13 tests in 6 files. No assertion was weakened.
+
+**Proof that nothing moved at 0** (this branch against `main-ipy06f` efbdff7b, the same commands on both trees):
+- Content hashes: live `ae96420f`, drop 0 `ae96420f`, drop 1 `d4973043`, drop 2 `401860da`, Mint `31be2c6f`, on both;
+  `SIM_VERSION` 10.1.0, `LIVE_SIGNATURE_DROP` 0.
+- The batch (`sim-cli balance --signatures 1` with live rows, two G1 rows at 60 matches; a live Bonker mirror, 40 matches;
+  three B12 proxies, 20 matches each; the War Path's Stone and Bronze levels 1-3, 10 seeds): the report files are
+  identical field for field except `avgMatchMs`, a timing.
+- The whole vitest suite passes at 0 (below), goldens included.
+
+**Kind 4, what changes for a player with drop 1 on:**
+- **The tutorial, match 1** (`retime.test.ts`; nothing changed in the tutorial): the player still wins, reaches the
+  Future and Grogg stays in the Stone Age. The beats land in the A8 order. The match is about 12 s longer: first kill
+  0:19.0 (pinned 0:18.3), evolve ready 0:55.6 (0:52.4, +3.2 s, 0.2 s past the 3 s tolerance), Medieval 0:59.6 (0:56.6),
+  Arrow Storm ready 1:04.0 (same), Gunpowder 1:32.6 (1:23.6), Modern 1:53.6 (1:43.1), Future 2:17.6 (2:05.6), Grogg
+  falls 2:22.1 (2:10.0). The early beats hold; the middle ages stretch, as drop 1 makes Stone to Medieval fights last
+  longer. The lead either accepts the new times (`MATCH1_TIMING`) or tunes match 1.
+- **Matches 1 and 2 in the browser:** `tests/e2e/onboarding.spec.ts` (Battle, match 1, capsule 1, the hub, match 2,
+  capsule 2, the forced upgrade, the Ladder hub) passes on the switched build in Chromium, and its Leave-battle test too.
+- **`src/ai/test/paths.test.ts`:** item 12's "calm" bot option ranks 11 turrets against the default's 12 or more over
+  three seeds on drop 1. The upgrade paths are behind their own switch (off): no player sees it; item 12's owner reads
+  it on drop 1 before that switch-on.
+- **`tools/test/lead.test.ts`:** the lead prototype (behind its switch, off) sends a lead command that is rejected for a
+  reason the test does not explain on drop 1. No player effect; the prototype's owner re-reads it.
+- **`src/app/test/modesReplay.test.ts`:** a Standard War on those seeds runs past the test's 12-minute fast-forward. A
+  test budget, not a game limit: raise it at R4.
+
+**The checklist** is PLAN 9 R4, rewritten as ten steps with the commands. Followed in a throwaway worktree (this branch
+plus the switch patch: the constants, `LIVE_OVERLAYS`, `SIM_VERSION` 11.0.0 and `counters.json` regenerated): tsc passes
+and the vitest suite runs 12,121 tests with 30 failures in 14 files, all of them step 5's pins (26, in 10 files) or
+step 6's four readings. Found while writing it: `counters.sig2.json`, `counters.m15.sig2.json` and
+`counters.shogun.sig2.json` also go stale at 11.0.0 (their tests only report it), so step 4 regenerates them.
+
+**Checks at 0 on 505a136b** (`LIVE_SIGNATURE_DROP` 0): `npm run typecheck`, `npm run lint`, the whole vitest suite (631
+files passed, 1 skipped; 12,118 tests passed, 3 skipped) and `npm run build` are green.
+
+READY FOR REVIEW 505a136b0
+
+## R4-PREP round 2 (push 3, 2027-01-01)
+
+The review (`docs/reviews/r4-prep-r1.md` on `rev-r4-prep`, FIX 505a136b) and the orchestrator's rulings, each taken:
+
+1. **Drop 0 keeps its own matrix.** `src/content/generated/counters.sig0.json` (today's `counters.json` under the hash
+   `sig0-339bf5f5`, a test holds the two equal while drop 0 is live) is registered as `0:` in `SIGNATURE_COUNTERS`;
+   `counterFileFor` throws for a drop below the live one without a file, naming `npx tsx tools/counters.ts --signatures
+   <n>`. PLAN R4 step 4 regenerates and checks `--signatures 0` with the others; the 10 drop-0 matches and the identity
+   row left step 5 (they stay on their old pins in the rehearsal).
+2. **Assertions that hold at 0 and at 1:** "compiles the live content from the live tables" compares the live tables by
+   value and compiles from them; "contentFor the live drop" lost its drop-0 line; merge15's eight-ages test uses
+   `LIVE_SIGNATURE_DROP`; the fuzz case plays drop 0 by name (`fuzzCase(i, live)`; its random plans now draw from that
+   content too); `signatures.drop3.test.ts` compares `PINS[0]` with drop 0.
+3. **Steps 6 and 7:** `paths.test.ts` and `lead.test.ts` read drop 0 by name, each with one line that drop 1 is still to
+   be read before its switch goes on; `modesReplay.test.ts` fast-forwards 20 minutes.
+4. **Five files run for drop 0 and the live drop** (`describe.each`, one entry while they are the same): `realSim`,
+   `matchSetup`, `forts`, `realContent`, `eventMapper`. On the switched tree 7 of their 212 tests needed drop 0 and now
+   name it (`it.runIf(drop === 0)`, with the reason): A16.14.4's L1 fort numbers, the trap budget's exact percentages
+   (its 60-120 band now runs on both drops), the local sim shim, the Roar's ring, item 58 phase B's Ladder seed.
+   `fx.stagger_daze`, `fx.swing_fizzle` and `fx.cover_zone` joined `designIds.ts`'s effect list (realSim stopped at each
+   in turn). **Follow-up after R4:** the other 26 files keep a file-level drop 0: `cards`, `compile`, `strings`,
+   `signatures.drop1`, `signatures.drop2`, `signatures.schema`, `signatures.warPath`, `signatures.counters` (content);
+   `signatures.testudo`, `merge15` (sim); `showcaseScript`,
+   `showcaseStage`, `signatures`, `signaturesView`, `showcase/signature` (render); `keywordChip`, `trayKeywords`,
+   `army`, `model`, `cardDetail/signatures` (UI); `sigCaptions` (tutorial); `signatures.formations`, `signatures.proxies`,
+   `signatures.static`, `signatures.report`, `signatures2` (tools).
+5. **The tests of the drop above live** use `ABOVE = LIVE_SIGNATURE_DROP + 1` (drop 2 once drop 1 is live, with the
+   Steam Tractor in Industrial where drop 1 names the Woolly Rhino and the Minotaur; the Legion's lines only for drop 1):
+   the seven in `signatures.switch.test.ts`, the `?sig=` preview and the Mint switch. Green at 0 and on the switched
+   tree. The `counters.sig1.json` tests, the summons duel and the drop-1 War Path bot-level test stay pinned.
+6. **`matrixFreshness`** leaves out the `sig<n>-` prefix at the live drop, with a test at the live drop.
+7. **The merged builds' matrices:** not regenerated here (DROP2-NUMBERS did it on `main-ipy06f`); step 1 now requires a
+   clean `--check` for all five files before the switch, and step 4 regenerates all five at 11.0.0.
+8. **The checklist's smaller points:** the smoke table's first half moved into step 1; its expected differences are
+   complete; the Crossbowman became the Woolly Rhino (a Stone card in `w1.stone`); step 4 says about 15 minutes for the
+   five matrices in parallel; step 7 names the three e2e specs (the full suite is CI's).
+9. **The tutorial:** match 1's measured drop-1 times are `MATCH1_TIMING_DROP1` (`src/tutorial/scripts.ts`), and the
+   retiming test reads the live drop's table; no number of match 1 changed. The reviewer's "what to watch" is in
+   `docs/PROGRESS.md`.
+10. **The two lines on screen** are not small changes (a caption rule; a hint text with a recorded voice line), so they
+    are a request: `docs/requests/drop1-recheck-two-tutorial-lines.md`.
+
+**The rehearsal** (throwaway worktree of this branch, PLAN 9 R4 steps 1-7 as written, the switch itself stays off).
+What was not as written:
+- **Step 1's `--check`:** `counters.m15.sig2.json` and `counters.shogun.sig2.json` are stale on this branch at 10.1.0.
+  Expected: DROP2-NUMBERS regenerated them on `main-ipy06f`, which this branch did not merge (no conflict). The check
+  works as the step says.
+- **Step 7's lint** found one unused import I had left in `signatures.drop3.test.ts` (fixed).
+- **Step 5:** the fuzz case still moved, because its random plans drew from the live content; fixed (item 2).
+  `signatures.drop3.test.ts` no longer moves, so it left the list. Everything else failed exactly as step 5 lists it:
+  10 tests in 6 files, all of them the live hash or a recorded live match.
+- Steps 2-4 as written: tsc passes, the five matrices regenerate in 10 minutes in parallel, and every `--check` is
+  clean after them. Steps 8-10 were not rehearsed again (round 1 did them).
+
+
+**Checks at 0 on a44fab31** (`LIVE_SIGNATURE_DROP` 0): typecheck, lint, the whole vitest suite (631 files passed, 1
+skipped; 12,120 tests passed, 3 skipped) and the build are green.
+
+READY FOR REVIEW a44fab31d

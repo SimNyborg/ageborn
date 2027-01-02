@@ -207,7 +207,7 @@ export class NarrationDirector {
       now: this.now,
     });
     this.unsubscribe = this.narrator.subscribe((e) => this.onEvent(e));
-    // Settings › Narrator applies at once: off stops the line playing (the volume is the voice bus's).
+    // Settings › Voices applies at once: off stops the line playing (the volume is the voice bus's).
     this.stopSettings = effect(() => {
       this.narrator.enabled = o.controller.save.value?.settings.narrator !== false;
     });

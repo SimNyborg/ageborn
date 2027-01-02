@@ -17,7 +17,6 @@ import {
   DUST,
   easeOut,
   easeOutBack,
-  EMBER_HOT,
   flag,
   GLASS_MAX_PARTS,
   GLASS_MAX_POINTS,
@@ -642,10 +641,17 @@ export function diveBombRecipe(k: FxKit, half: number, lite: boolean, reduce: bo
   return { id: `fx.dive_bomb/${half}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 1200, sprites, particles };
 }
 
+/** Where the strafing plane's guns are at the strike (lu from the locked point, run +x): it is over the point then. */
+const GUN_X_LU = 16;
+const GUN_Y_LU = -114;
+/** The bolts strike at the boots of the middle rows, so each crosses the body standing there. */
+const BOLT_Y_LU = -4;
+
 /**
- * `fx.strafe_stitch` `{ halfLu, dir }` at the locked point: the stitch of hits runs the strip's length along the run
- * (`STRIP_Y_LU`, where the strip lay), one end to the other over `runMs` (REVIEW-D3V 2): each hit a tracer slanting in
- * from behind the run, a pale flash, a spurt of dirt and a scorch dot that stays a beat, so the stitched line reads.
+ * `fx.strafe_stitch` `{ halfLu, dir }` at the locked point: the plane's guns rake the strip, from its near end to its far
+ * one along the run, over `runMs`. Each shot is a laser bolt in the strip's signal magenta round a white core, slanting
+ * down from the guns through the troops to the ground, where it flashes and leaves a small burn. The bolts carry the
+ * tell (the eye is on the bodies); what lies on the ground is only their trace. Reduce motion: the bolts stand and fade.
  */
 class StrafeStitchFx implements CustomFx {
   private t = 0;
@@ -655,8 +661,7 @@ class StrafeStitchFx implements CustomFx {
   private readonly dir: 1 | -1;
   private readonly lite: boolean;
   private readonly reduce: boolean;
-  /** The run takes this long from one end of the strip to the other. */
-  private readonly runMs = 420;
+  private readonly runMs = 260;
   done = false;
 
   constructor(private readonly ctx: CustomFxContext) {
@@ -665,8 +670,8 @@ class StrafeStitchFx implements CustomFx {
     this.dir = dirOf(o);
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
-    const step = this.lite ? 20 : 12;
-    for (let x = -half; x <= half + 0.01; x += step) this.hits.push(x * this.dir);
+    const n = this.lite ? 4 : 6;
+    for (let i = 0; i < n; i++) this.hits.push((-half * 0.92 + (i / (n - 1)) * half * 1.84) * this.dir);
     this.motes = new Motes(ctx);
     this.update(0);
   }
@@ -686,18 +691,22 @@ class StrafeStitchFx implements CustomFx {
   private hit(x: number): void {
     const r = this.ctx.rng;
     const m = this.motes;
-    const y = STRIP_Y_LU;
-    m.add('fx.p.scorch', { x, y: y + 0.5, life: 1100, s0: 0.7, s1: 0.7, sy: 0.45, a0: 0.85, a1: 0, inShare: 0 });
-    // the burn still glows a beat in its scorch (it reads on Modern's dark asphalt, where the dark dot alone does not:
-    // REVIEW-D3V round 3 N2)
-    m.add('fx.p.ember', { x, y: y + 0.5, life: 520, s0: 1.5, s1: 0.8, sy: 0.5, a0: 0.95, a1: 0 }, EMBER_HOT, true);
-    if (!this.reduce) m.add('fx.p.streak', { x, y, life: 70, s0: 0.4, s1: 0.4, sy: 0.32, a0: 0.9, a1: 0.3, rot: -this.dir * 0.55 }, LASER_HIT, true);
-    m.add('fx.p.flash', { x, y: y - 2, life: 120, s0: 0.5, s1: 1.05, a0: 1, a1: 0 }, LASER_HIT, true);
+    const y = BOLT_Y_LU;
+    const gx = GUN_X_LU * this.dir;
+    const [dx, dy] = [x - gx, y - GUN_Y_LU];
+    const len = Math.hypot(dx, dy) / 10;
+    const rot = Math.atan2(dy, dx);
+    const bolt = { x: gx, y: GUN_Y_LU, rot, s0: len, s1: len, a0: 1, a1: 0 };
+    m.add('fx.sig.p.zap', { ...bolt, life: 190, sy: 4.6 / len }, SIGNAL_INK);
+    m.add('fx.sig.p.zap', { ...bolt, life: 190, sy: 3.4 / len }, SIGNAL);
+    m.add('fx.sig.p.zap', { ...bolt, life: 120, sy: 1.3 / len }, WHITE);
+    m.add('fx.p.scorch', { x, y, life: 700, s0: 0.5, s1: 0.5, sy: 0.45, a0: 0.7, a1: 0 });
+    m.add('fx.p.flash', { x, y: y - 3, life: 130, s0: 0.55, s1: 1.15, a0: 1, a1: 0 }, LASER_HIT, true);
     if (!this.lite) {
-      for (let i = 0; i < (this.reduce ? 1 : 3); i++) {
+      for (let i = 0; i < (this.reduce ? 1 : 2); i++) {
         const a = -Math.PI / 2 + (r.next() - 0.5) * 1.4;
         const v = (this.reduce ? 40 : 80) + r.next() * 60;
-        m.add('fx.p.dust', { x, y: y - 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 280, drag: 2, life: 320 + r.next() * 180, s0: 0.42, s1: 0.75, a0: 0.8, a1: 0 }, DUST);
+        m.add('fx.p.dust', { x, y: y - 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 280, drag: 2, life: 300 + r.next() * 140, s0: 0.42, s1: 0.75, a0: 0.8, a1: 0 }, DUST);
       }
     }
   }
@@ -1429,6 +1438,70 @@ class PrimedFx implements CustomFx {
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// The machine Overruns (the Bulldozer's blade, the Board Bandit's board) and the tagged heals (Repair, Mend)
+
+/** The Overrun rigs of drop 3, by their code: a blade shoves the troop over, a board clips it in passing. */
+export const OVERRUN_RIGS = ['blade', 'board'] as const;
+
+/**
+ * `fx.overrun_kick` `{ rig, dir, size }` at the troop run over, on its body (the eye is there, not on its boots): the
+ * blow's star where the rig meets it, then the board's hover wash streaming back under the rider, or the earth the
+ * blade throws ahead. No print: neither rig has a foot.
+ */
+export function overrunKickRecipe(k: FxKit, rig: number, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const board = rig === 1;
+  const y = -(SIZE_H[size] ?? 96) * 0.42;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.star', life: 260, keys: [{ t: 0, y, sx: 0.9 * s, sy: 0.9 * s, a: 1 }, { t: 0.3, y, sx: 2 * s, sy: 2 * s, a: 1, r: reduce ? 0 : 20 }, { t: 1, y, sx: 2.3 * s, sy: 2.3 * s, a: 0, r: reduce ? 0 : 30 }] },
+  ];
+  if (board) {
+    // the wash: three short streaks of the board's own light, left behind at the height it passed
+    for (let i = 0; i < (lite ? 2 : 3); i++) {
+      const x = -8 - i * 11;
+      const yy = y + 4 + i * 4;
+      sprites.push({ sprite: 'fx.sig.p.dash', life: 300, delay: i * 30, keys: [{ t: 0, x, y: yy, sx: 1.6, sy: 1.6, a: 0 }, { t: 0.2, x, y: yy, sx: 4.4 - i, sy: 1.9, a: 1 }, { t: 1, x: x - (reduce ? 0 : 16), y: yy, sx: 1.4, sy: 0.9, a: 0 }], tint: HARDLIGHT });
+    }
+  }
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ ...k.dust(board ? 3 : 6, 0.9 * s), angle: board ? [-175, -120] : [-70, -5], speed: [50 * v, 120 * v], drag: 2.4, gravity: -8, box: [6, 2], life: [300, 460] });
+    if (!board && !reduce) particles.push({ sprite: 'fx.p.clod', count: 5, life: [320, 460], speed: [120, 210], angle: [-75, -25], gravity: 700, scale: [1.3, 0.9], alpha: [1, 0.3], spin: [-500, 500] });
+  }
+  return { id: `fx.overrun_kick/${OVERRUN_RIGS[rig] ?? 'blade'}/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+}
+
+/**
+ * `fx.mend` `{ bio }` on the healed body: what kind of healer works on it. Repair: a spanner takes two turns and throws
+ * weld sparks. Mend: a tendril sprouts, opens its leaves and sways. Two silhouettes, so they never read as each other.
+ */
+export function mendRecipe(k: FxKit, bio: boolean, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [];
+  const particles: ParticleSpec[] = [];
+  if (bio) {
+    sprites.push({
+      sprite: 'fx.sig.p.sprout',
+      life: 740,
+      keys: reduce
+        ? [{ t: 0, y: 12, sx: 1.1, sy: 1.1, a: 0 }, { t: 0.15, y: 12, a: 1 }, { t: 0.75, y: 12, a: 1 }, { t: 1, y: 12, sx: 1.1, sy: 1.1, a: 0 }]
+        : [{ t: 0, y: 12, sx: 0.5, sy: 0.1, a: 1, r: -14 }, { t: 0.22, y: 12, sx: 1.05, sy: 1.3, a: 1, r: 8 }, { t: 0.4, y: 12, sx: 1.15, sy: 1.1, a: 1, r: -6 }, { t: 0.75, y: 12, sx: 1.1, sy: 1.1, a: 1, r: 4 }, { t: 1, y: 6, sx: 1, sy: 1.1, a: 0, r: 0 }],
+    });
+    if (!lite && !reduce) particles.push({ sprite: 'fx.p.plus', count: 3, life: [420, 600], speed: [24, 46], angle: [-130, -50], box: [14, 8], delay: [140, 260], scale: [0.7, 0.4], alpha: [1, 0] });
+  } else {
+    sprites.push({
+      sprite: 'fx.sig.p.spanner',
+      life: 740,
+      keys: reduce
+        ? [{ t: 0, sx: 1, sy: 1, a: 0, r: 35 }, { t: 0.15, a: 1, r: 35 }, { t: 0.75, a: 1, r: 35 }, { t: 1, sx: 1, sy: 1, a: 0, r: 35 }]
+        : [{ t: 0, sx: 0.5, sy: 0.5, a: 0, r: -10 }, { t: 0.12, sx: 1.15, sy: 1.15, a: 1, r: -10 }, { t: 0.3, sx: 1, sy: 1, a: 1, r: 70 }, { t: 0.42, a: 1, r: -5 }, { t: 0.62, a: 1, r: 70 }, { t: 0.8, sx: 1, sy: 1, a: 1, r: 70 }, { t: 1, sx: 0.8, sy: 0.8, a: 0, r: 70 }],
+    });
+    if (!lite) particles.push({ ...k.sparks(reduce ? 3 : 7, reduce ? [40, 80] : [90, 190], 'fx.p.spark', [-160, -20]), tint: FUSE_SPARK, gravity: 460, life: [180, 340], delay: [80, 420] });
+  }
+  return { id: `fx.mend/${bio ? 'mend' : 'repair'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 760, sprites, particles };
+}
+
 /** Every concrete drop-3 variant recipe (the colour-rule test runs over them). */
 export function signatureVariantRecipes3(k: FxKit): FxRecipe[] {
   const out: FxRecipe[] = [];
@@ -1439,6 +1512,8 @@ export function signatureVariantRecipes3(k: FxKit): FxRecipe[] {
       for (const r of [30, 40, 60]) out.push(fuseGroundRecipe(k, r, lite, reduce));
       for (const half of [50, 60]) out.push(diveBombRecipe(k, half, lite, reduce), diveSpoiledRecipe(k, half, lite, reduce));
       for (const h of [70, 110]) out.push(hardlightOffRecipe(h, lite, reduce), hardlightOnRecipe(k, h, lite, reduce));
+      for (const rig of [0, 1]) for (const size of [0, 1]) out.push(overrunKickRecipe(k, rig, size, lite, reduce));
+      for (const bio of [false, true]) out.push(mendRecipe(k, bio, lite, reduce));
       out.push(hardlightOffScreenRecipe(16, 42, lite, reduce), hardlightOnScreenRecipe(k, 16, 42, lite, reduce));
     }
   }
@@ -1534,6 +1609,14 @@ function fxRecipes3(k: FxKit, cached: (key: string, make: () => FxRecipe) => FxR
     }),
     { id: 'fx.emp_switch', durationMs: 300, maxInstances: 1, custom: (ctx) => new EmpSwitchFx(ctx) },
     { id: 'fx.primed', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new PrimedFx(ctx) },
+    one('fx.overrun_kick', 480, (o, lite, reduce) => {
+      const [rig, size] = [code(o, 'rig', OVERRUN_RIGS.length), code(o, 'size', SIG_SIZES.length)];
+      return [`kick|${rig}|${size}|${lite}|${reduce}`, () => overrunKickRecipe(k, rig, size, lite, reduce)];
+    }),
+    one('fx.mend', 760, (o, lite, reduce) => {
+      const bio = flag(o, 'bio');
+      return [`mend|${bio}|${lite}|${reduce}`, () => mendRecipe(k, bio, lite, reduce)];
+    }),
   ];
 }
 

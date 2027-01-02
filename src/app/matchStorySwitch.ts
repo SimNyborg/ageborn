@@ -1,15 +1,14 @@
 /**
  * The match-story switch (queue item 58, change 6, "The match story"; `docs/design-history/item58-strategic-depth.md`
  * 3.3): the battle records the war ledger (army lead, base HP gap, the turning point, idle gold, what each economy pick
- * returned) for the Result. Off for players until the owner turns it on (`MATCH_STORY_RELEASED`); `?dev=1&story=1`
- * turns it on to try it, in a dev build and on the Pages build alike (like `?dev=1&stakes=1`).
+ * returned) for the Result. On for every player since 2027-01-02 (`MATCH_STORY_RELEASED`); `?dev=1&story=0` turns it off
+ * and `?dev=1&story=1` on, in a dev build and on the Pages build alike (like `?dev=1&stakes=1`).
  *
- * Part a (this switch's first use) only records: nothing shows yet, and the Result card follows in part b. It is a
- * reading of the public state and the events: no sim, contract or save change, so it never touches balance.
+ * It is a reading of the public state and the events: no sim, contract or save change, so it never touches balance.
  */
 
 /** The release switch: true records the match story and shows the war's ledger on the Result for every player. */
-export const MATCH_STORY_RELEASED = false;
+export const MATCH_STORY_RELEASED = true;
 
 /** The URL flag (with `dev=1`). */
 export const MATCH_STORY_PARAM = 'story';

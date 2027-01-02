@@ -1,5 +1,8 @@
 # Request: let the announcer speak at the countdown, the result and a Legendary (AUDIO, P7, 2026-12-25)
 
+**Status: done, and on for every player since 2027-01-01** (`ANNOUNCER_LIVE`, `src/audio/announcer.ts`; the owner asked
+for it). Settings › Voices switches the announcer and the narrator together. What follows is the request as it was made.
+
 From: Track AUDIO (branch `p7-audio`, item 55 audit 2 P7, the owner's listening-page answers E1).
 
 To the owners of:

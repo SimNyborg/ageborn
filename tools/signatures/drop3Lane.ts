@@ -15,13 +15,15 @@
  *
  * The other, `castAt`, gives one side a power in its slot (for every age of its plan) and casts it, as a command,
  * aimed at the source of each charge stuck (`fuse`) or dive locked (`dive`) by the other side, on the next tick (the
- * `fuse_dud` and `dive_aa` power rows: K3a judges the catch at the cast). Gold and the reload are topped up before
+ * `fuse_dud` and `dive_aa` power rows: K3a judges the catch at the cast). With `late`, the cast waits until `late`
+ * ticks before the charge's blast or the dive's impact instead (the player's timing: anti-air meets the diver at the
+ * point inside the telegraph, A18.17.18). Gold and the reload are topped up before
  * each cast and the lockout cleared, so the row reads the rule, not the economy; rejections are counted by reason.
  */
 import type { CardId, CompiledContent, Side, Tag, TimedCommand } from '../../src/contracts';
 import { BP, MILLI, PPM } from '../../src/core';
 import { createSim } from '../../src/sim';
-import { applyStatus } from '../../src/sim/damage';
+import { applyStatus, isMarked } from '../../src/sim/damage';
 import { devSetGold, devSetPower, devSpawn, simCtx } from '../../src/sim/debug';
 import { pOf } from '../../src/sim/geometry';
 import { baselinePlan, sideConfig } from '../lib/plans';
@@ -52,9 +54,11 @@ export interface Lane3 {
   /** Stun each planter this long after each charge it sticks (`fuse_dud`). */
   stunPlanters?: { afterTicks: number; ticks: number };
   /** One side casts `power` at each enemy planter (`fuse`) or diver (`dive`) as its charge sticks or its dive locks. */
-  castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive' };
+  castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive'; late?: number };
   /** Stop when either side's counted units are all dead (default), or play the whole time. */
   until?: 'wiped' | 'time';
+  /** Record the damage enemy troops deal to these groups of `side` (the troops behind a wall), by tick. */
+  watch?: { side: Side; groups: readonly number[] };
 }
 
 export interface Lane3Run {
@@ -78,11 +82,18 @@ export interface Lane3Run {
   shells: Record<CardId, number>;
   /** Deaths per card. */
   deaths: Record<CardId, number>;
-  /** Hits that landed with a mark's raise (`modBp` above 10,000) per side hit. */
+  /**
+   * Hits on a marked troop per side hit (the mark raises the hit's damage after `modBp`, so `modBp` never shows it;
+   * the target is read after the step, so a hit on a mark's last tick can be missed).
+   */
   raisedHits: [number, number];
   /** `castAt`: casts accepted, and rejections by reason. */
   casts: number;
   castRejected: Record<string, number>;
+  /** `watch`: damage taken by the watched groups from enemy troops, as [tick, damage] (HP × 100). */
+  watchedDamage: [number, number][];
+  /** Hardlight walls switched off, as [from tick, until tick] (the EMP switch's windows). */
+  switchWindows: [number, number][];
 }
 
 /** Plays one drop-3 lane (see the module doc). */
@@ -106,6 +117,7 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
   const ctx = simCtx(sim);
   const tally = new Drop3Tally(content, s.decoys ?? []);
   const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
+  const watched = new Set<number>();
   const start: [number, number] = [0, 0];
   for (const side of [0, 1] as const) {
     const st = ctx.s.sides[side];
@@ -126,6 +138,7 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
           const m = rt ? ctx.rules.unitList[rt.ci]?.sig?.momentum : undefined;
           if (rt && m && rt.runUp !== undefined) rt.runUp = m.runUp;
         }
+        if (s.watch?.side === side && s.watch.groups.includes(gi)) watched.add(u.id);
         if (want === null || want.includes(gi)) {
           counted[side].add(u.id);
           start[side] += u.maxHp;
@@ -150,9 +163,15 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
     raisedHits: [0, 0],
     casts: 0,
     castRejected: {},
+    watchedDamage: [],
+    switchWindows: [],
   };
-  /** `castAt`: the enemy sources to aim at on the next tick. */
-  let aims: number[] = [];
+  /** `castAt`: the enemy sources to aim at, by the tick of the cast. */
+  const aimAt = new Map<number, number[]>();
+  const aimFor = (id: number, due: number): void => {
+    const at = cast?.late === undefined ? sim.state.tick + 1 : Math.max(sim.state.tick + 1, due - cast.late);
+    aimAt.set(at, [...(aimAt.get(at) ?? []), id]);
+  };
   let seq = 0;
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
@@ -171,8 +190,9 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
       stuns.delete(sim.state.tick);
     }
     const commands: TimedCommand[] = [];
+    const aims = aimAt.get(sim.state.tick + 1) ?? [];
+    aimAt.delete(sim.state.tick + 1);
     const target = aims.map((id) => ctx.s.units.find((x) => x.id === id)).find((u) => u !== undefined && u.hp > 0);
-    aims = [];
     if (cast && slot && target) {
       devSetGold(sim, cast.side, 100_000);
       devSetPower(sim, cast.side, PPM, slot);
@@ -201,14 +221,17 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
           if (cast && e.side === cast.side && e.t === 'power') run.castRejected[e.reason] = (run.castRejected[e.reason] ?? 0) + 1;
           break;
         case 'dive':
-          if (e.phase === 'telegraph' && cast?.on === 'dive' && sideOf.get(e.id) !== cast.side) aims.push(e.id);
+          if (e.phase === 'telegraph' && cast?.on === 'dive' && sideOf.get(e.id) !== cast.side) aimFor(e.id, e.impactTick);
           break;
         case 'fuse':
-          if (e.phase === 'stuck' && cast?.on === 'fuse' && sideOf.get(e.by) !== cast.side) aims.push(e.by);
+          if (e.phase === 'stuck' && cast?.on === 'fuse' && sideOf.get(e.by) !== cast.side) aimFor(e.by, e.blastTick);
           if (e.phase === 'stuck' && s.stunPlanters) {
             const at = e.tick + s.stunPlanters.afterTicks;
             stuns.set(at, [...(stuns.get(at) ?? []), e.by]);
           }
+          break;
+        case 'hardlight':
+          if (!e.on && e.untilTick !== undefined) run.switchWindows.push([e.tick, e.untilTick]);
           break;
         case 'glanced':
           run.glanced += 1;
@@ -229,7 +252,11 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
         }
         case 'hit': {
           const side = sideOf.get(e.targetId);
-          if (side !== undefined && e.modBp > BP) run.raisedHits[side] += 1;
+          if (side !== undefined) {
+            const target = ctx.s.units.find((x) => x.id === e.targetId);
+            if (target && target.hp > 0 && isMarked(target) > 0) run.raisedHits[side] += 1;
+          }
+          if (watched.has(e.targetId) && e.sourceKind === 'unit' && sideOf.get(e.sourceId) !== side) run.watchedDamage.push([e.tick, e.damage]);
           break;
         }
         case 'died':

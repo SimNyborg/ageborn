@@ -4,7 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CardId, FormatId, Loadout, UnitDef } from '../../src/contracts';
-import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
+import { contentFor as contentOfDrop } from '../../src/content/drops';
+
+/** The game before the signature drops (drop 0: the live game until drop 1 ships, then measurable by name). */
+const liveContent = contentOfDrop({ signatures: 0 });
 import { contentFor } from '../../src/content/drops';
 import { balanceDefaults, balanceJobs, todaySelfTest } from '../balance';
 import { DROP_FORMATS, exploitDefaults, heldControlCheck, proxyChecks, withControls } from '../exploits';
@@ -28,8 +31,7 @@ const d2 = drop2Fixture();
 const unit = (id: string): UnitDef => d2.units[id] as UnitDef;
 
 describe('the reference content (drop n − 1)', () => {
-  it('is the live content for drop 1 and drop 1 for drop 2', () => {
-    expect(LIVE_SIGNATURE_DROP).toBe(0);
+  it('is drop 0 (the game before the drops) for drop 1 and drop 1 for drop 2', () => {
     expect(referenceDrop(1)).toBe(0);
     expect(referenceDrop(2)).toBe(1);
     expect(referenceContent(1)).toBe(liveContent);

@@ -51,7 +51,7 @@ function play(save: SaveDoc, req: Exclude<MatchRequest, { mode: 'tutorial' }>): 
     ],
   });
   s.start();
-  s.fastForward(20 * 60 * 12);
+  s.fastForward(20 * 60 * 20); // 20 minutes: a Standard War on these seeds runs past 12 on drop 1
   const r = s.result;
   if (!r) throw new Error('match did not end');
   const lv = (i: 0 | 1): number[] => [...new Set(Object.values(setup.config.sides[i].levels))];

@@ -34,6 +34,7 @@ import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from
 import { powerSourceText } from '../model/powerText';
 import { browserEnv, sectionTop, startJump } from './albumJump';
 import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
+import type { AlbumPlace } from './albumPlace';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
@@ -67,12 +68,19 @@ function useSourceLine() {
  * `age`: open scrolled to that age (Army's age tab); `own`: open with that Have / Missing choice
  * (Army's Locked row opens on Missing).
  */
-export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined } = {}) {
+export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined; place?: AlbumPlace } = {}) {
   const { save, content, t, router, sound, locale } = useUi();
   const s = save.value;
-  const [f, setF] = useState<DexFilter>(() => ({ ...DEX_FILTER, own: p.own ?? 'all' }));
+  // an album left for a Card detail comes back with its filters (`place`, R6 battle review finding 1)
+  const place = p.place;
+  const [f, setF] = useState<DexFilter>(() => place?.filter ?? { ...DEX_FILTER, own: p.own ?? 'all' });
   // A18.17.9: the keyword filter, only for content whose cards carry signatures (drop-1 content until the switch-on)
-  const [kw, setKw] = useState<KeywordPick>('all');
+  const [kw, setKw] = useState<KeywordPick>(place?.kw ?? 'all');
+  useEffect(() => {
+    if (!place) return;
+    place.filter = f;
+    place.kw = kw;
+  }, [f, kw]);
   const families = keywordChips(content, CLASSES.map((c) => ({ cls: c, name: t(CLASS_NAME_KEY[c]) })), t, locale);
   const [sheet, setSheet] = useState(false);
   /** The age list (the picker's sheet) is open. */
@@ -107,6 +115,8 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
 
   // The running age-chip jump, if any: its stop function (see `jump`).
   const cancelJump = useRef<(() => void) | null>(null);
+  /** The place was restored (or there was none): from then on scrolling records it. */
+  const restored = useRef(false);
 
   // The age picker names the section at the top while scrolling (rAF-throttled, passive). While a jump runs, it keeps
   // the chosen age: the jump's instant pre-jump lands in the age before the target and its glide crosses into the
@@ -121,10 +131,19 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
       if (cancelJump.current) return;
       const top = (bar.current?.getBoundingClientRect().bottom ?? 0) + 8;
       let cur: AgeId | null = null;
+      let curSec: HTMLElement | null = null;
       for (const sec of Array.from(box.querySelectorAll<HTMLElement>('[data-dex-age]'))) {
-        if (sec.getBoundingClientRect().top <= top + 4) cur = sec.dataset['dexAge'] as AgeId;
+        if (sec.getBoundingClientRect().top <= top + 4) {
+          cur = sec.dataset['dexAge'] as AgeId;
+          curSec = sec;
+        }
       }
       if (cur) setInView(cur);
+      // remember the place for a return from a Card detail: the section at the top and how far into it
+      if (place && restored.current) {
+        if (cur && curSec) place.at = { age: cur, offset: Math.round(scroller.scrollTop - sectionTop(scroller, curSec)) };
+        else delete place.at;
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);
@@ -166,7 +185,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     jump(age);
   }, [ages]);
 
-  function jump(age: AgeId, instant = false) {
+  function jump(age: AgeId, instant = false, offset = 0) {
     const box = root.current;
     const sec = box?.querySelector?.(`[data-dex-age="${age}"]`) as HTMLElement | null;
     const scroller = box?.closest?.('.ui-screen__body') as HTMLElement | null;
@@ -188,7 +207,7 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
     let kept = false;
     const stop = startJump({
       scroller,
-      target: () => sectionTop(scroller, sec),
+      target: () => sectionTop(scroller, sec) + offset,
       smooth,
       wait: measure,
       measured: () => {
@@ -214,7 +233,14 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
 
   // Opened for an age (from Army): start at that age's section, instantly (the jump measures the lazy sections
   // above it and corrects once their real heights are in).
+  // Back from a Card detail: the album's own place instead, the section and the distance into it (the same jump).
   useLayoutEffect(() => {
+    const at = place?.at;
+    restored.current = true;
+    if (at) {
+      jump(at.age, true, at.offset);
+      return;
+    }
     const age = p.age;
     if (!age || age === content.order.ages[0]) return;
     jump(age, true);

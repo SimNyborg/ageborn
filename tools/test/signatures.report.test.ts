@@ -8,7 +8,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Loadout, Observation } from '../../src/contracts';
-import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { buildReplay, createSim } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
@@ -22,9 +21,21 @@ import { contentVariant } from '../signatures/variants';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
-import { G1_PROBES, gateOf, heldBallReading, liveReading, readReports, runGates } from '../signatures/report';
+import { G1_PROBES, gateOf, heldBallReading, liveReading, matrixFreshness, readReports, runGates } from '../signatures/report';
 import { earlyLevels, generalPlan, heavyShare, liveBotLevel, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, starterDeckPlan, warPathLevels, wpLevelsOf } from '../signatures/rows';
 import { starterLoadout } from '../../src/meta/warplan';
+import { LIVE_SIGNATURE_DROP } from '../../src/content';
+
+/**
+ * Tests of drop 1 as a drop above the live game (the release gate's tools and settings). They run while the live game
+ * plays drop 0; once drop 1 is live (R4) drop 1 is the live drop and drop 2's tests cover the same tools
+ * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ */
+const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+
+
+/** The game before the signature drops (drop 0: the live game until drop 1 ships, then measurable by name). */
+const live = contentFor({ signatures: 0 });
 
 const drop1 = contentFor({ signatures: 1 });
 const tmp = mkdtempSync(path.join(tmpdir(), 'ageborn-gates-'));
@@ -118,7 +129,7 @@ describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
     expect((starterDeckPlan(drop1).bronze as Loadout).units).toEqual(starterLoadout(drop1 as never, 'bronze').units);
   });
 
-  it('move one level\'s bot level alone (the wpbot variant, R2F\'s lever): the player keeps the live game\'s', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('move one level\'s bot level alone (the wpbot variant, R2F\'s lever): the player keeps the live game\'s', () => {
     const o = { ...rowsDefaults('smoke'), shortSeeds: 0, levelSeeds: 0, mirrorMatches: 0, wpSeeds: 1, workers: 0 };
     const id = 'wp.bronze.l03';
     const was = liveBotLevel(id, 0);
@@ -467,4 +478,13 @@ describe('the bench (G9)', () => {
       else process.env[SIGNATURES_ENV] = before;
     }
   }, 120_000);
+});
+
+describe('the gate table\'s matrix freshness (R4-PREP, review round 1 finding 6)', () => {
+  it('reads the live drop\'s counters.json without a drop prefix, and a drop above it by its own', () => {
+    const live = matrixFreshness(LIVE_SIGNATURE_DROP);
+    expect(live.expected).not.toMatch(/^sig/);
+    expect(live.stale).toBe(false);
+    expect(matrixFreshness(LIVE_SIGNATURE_DROP + 1).expected).toMatch(new RegExp(`^sig${LIVE_SIGNATURE_DROP + 1}-`));
+  });
 });

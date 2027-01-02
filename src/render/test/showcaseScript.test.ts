@@ -2,8 +2,8 @@
  * The card detail showcase's script (owner request 2026-10-07): what each kind of card shows, in what
  * order, and when, read straight from the compiled content. Pure data: no Pixi, no sim.
  */
+import { contentFor } from '@/content/drops';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
 import type { ShowcaseMove } from '@/contracts';
 import {
   ALLY,
@@ -29,6 +29,9 @@ import {
   type HeroArt,
   type ShowcasePlan,
 } from '../showcase/script';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const plan = (card: string, art?: HeroArt): ShowcasePlan => {
   const p = showcasePlan(content, card, art);

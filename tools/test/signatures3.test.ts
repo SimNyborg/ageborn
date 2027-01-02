@@ -207,7 +207,7 @@ describe('drop 3\'s event counts', () => {
     expect([c.fuseStuck, c.diveLock.bomb, c.diveLock.strafe, c.hardlightOff, c.pulseMarks, c.primedOn, c.splashStaggers]).toEqual([0, 0, 0, 0, 0, 0, 0]);
   }, 60_000);
 
-  it('reads a dev-spawned battle of drop 3\'s kind cards in their own ages; per sim track, once one kind fires, all of that track\'s must', () => {
+  it('reads a dev-spawned battle of drop 3\'s kind cards in their own ages; every kind of K3a and K3b fires', () => {
     const cards = ['sticky_bomber', 'dive_bomber', 'star_fighter', 'barrier_trooper', 'emp_saboteur', 'gravity_sage', 'assault_gun', 'tankette', 'walker_mech', 'pulse_trooper'];
     const r = runLane3(fx, {
       groups: [cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 })), cards.map((card, i) => ({ card, count: 4, p: 700 - i * 15 }))],
@@ -222,15 +222,12 @@ describe('drop 3\'s event counts', () => {
     expect(Object.values(r.shells).reduce((a, n) => a + n, 0)).toBeGreaterThan(0);
     expect(Object.values(r.deaths).reduce((a, n) => a + n, 0)).toBeGreaterThan(0);
     expect(c.empPulses).toBeGreaterThan(0);
-    // K3a (SIM-A3) and K3b (SIM-B3) merge apart: each track's kinds are all 0 before it merges and all fire after
-    const tracks: Record<string, Record<string, number>> = {
-      K3a: { fuse: c.fuseStuck, 'dive bomb': c.diveLock.bomb, 'dive strafe': c.diveLock.strafe },
-      K3b: { 'EMP switch': c.hardlightOff, pulse: c.pulseMarks, primed: c.primedOn, 'splash stagger': c.splashStaggers },
+    // K3a (SIM-A3) and K3b (SIM-B3) are both in: every kind of both tracks fires in this battle
+    const kinds: Record<string, number> = {
+      fuse: c.fuseStuck, 'dive bomb': c.diveLock.bomb, 'dive strafe': c.diveLock.strafe,
+      'EMP switch': c.hardlightOff, pulse: c.pulseMarks, primed: c.primedOn, 'splash stagger': c.splashStaggers,
     };
-    for (const [track, kinds] of Object.entries(tracks)) {
-      const fired = Object.keys(kinds).filter((k) => (kinds[k] ?? 0) > 0);
-      if (fired.length > 0) expect(Object.keys(kinds).filter((k) => !fired.includes(k)), track).toEqual([]);
-    }
+    expect(Object.keys(kinds).filter((k) => (kinds[k] ?? 0) === 0)).toEqual([]);
   }, 60_000);
 });
 
