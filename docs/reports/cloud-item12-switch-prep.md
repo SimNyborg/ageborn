@@ -211,3 +211,6 @@ fix the same test gives 11 rejected of 12,703 (checked by stashing the brain cha
   `goldenFixtures.test.ts`), `src/sim/test/signatures3a.war.test.ts` (6), `signatures3b.inert.test.ts` (24),
   `src/tutorial/test/ui3Inert.test.ts` (4) and the four tier-order files.
 - `npm run typecheck`, `npm run lint`, `npm run build`: clean.
+
+
+READY FOR REVIEW bdbffb46
