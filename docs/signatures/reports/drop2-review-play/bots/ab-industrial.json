@@ -1,0 +1,35 @@
+{
+ "content": "a6c6e5b2",
+ "format": "w1.industrial",
+ "rule": "near-tie-off",
+ "rows": {
+  "t3": {
+   "matches": 400,
+   "pct": 46.4,
+   "lo": 41.5,
+   "hi": 51.3,
+   "crashed": 0
+  },
+  "t5": {
+   "matches": 400,
+   "pct": 51.9,
+   "lo": 47,
+   "hi": 56.8,
+   "crashed": 0
+  },
+  "t7": {
+   "matches": 400,
+   "pct": 50,
+   "lo": 45.1,
+   "hi": 54.9,
+   "crashed": 0
+  },
+  "t9": {
+   "matches": 400,
+   "pct": 51.1,
+   "lo": 46.2,
+   "hi": 56,
+   "crashed": 0
+  }
+ }
+}

@@ -8861,3 +8861,10 @@ Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pot
   builds re-pinned (sh2 3ce5751f, sh3 d8fbb6ad). G4's top six on it: Stirrup Spear × Lineage Reciter 0.917, Gate
   Mallet × Lineage Reciter 0.913, Stirrup Spear × Banner Taker 0.912, Lineage Reciter × Banner Taker 0.907, Stirrup
   Spear × Gate Mallet 0.901, Gate Mallet × Banner Taker 0.857.
+
+## DROP2-BOTS, 2027-01-02: the near-tie rule and the tunneler's worth in the AI (drop 2 only)
+
+- **Near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, band `NEAR_TIE_BP` = 400): when a same-group card scores within 400 bp of the best train candidate and was trained less recently, it takes the train. Deterministic, integer, no random draw; only with drop 2's overlay in the content (`sig2Active`), so live and drop 1 bots are unchanged (100 live and 50 drop 1 matches hash for hash). 400, not 300: only 400 fields the Steam Tractor beside the Steam Golem in most matches (110 of 120, a spoiled swing in 63) while the Golem keeps 63% of the Heavy trains. Against the same bot without the rule: 47.4-53.5% at tiers III-IX on `w1.industrial` and in Standard War.
+- **"Less recently", not "trained last":** between two same-group trains the bot trains other groups, so the rival is rarely the very last train; comparing the two cards' own last trains is the rule the review describes, applied to the pair.
+- **Tunneler's worth** (`tunnelWorth`): 1,500 per built enemy turret and 2,000 for an enemy Hold or a built fort, every tier on drop 2; the off-Charge penalty stays. The Sapper goes from 8 of 60 to 39 of 120 matches; more worth adds little because the limit is its 200-gold price and the save-up rule (reported, not built).
+- **Not reached:** the Steam Driller (56 of 120). Against Heavies its matrix cell is far below the Harpoon Gunner's (6649 against 7590 on the Steam Golem), so it is not a near tie; the lead decides whether it should be.

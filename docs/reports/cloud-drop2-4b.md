@@ -313,3 +313,139 @@ staggers in 119-120 of 120.
 `npm run typecheck` pass, `npm run lint` pass, `npm run build` pass. The whole vitest suite: 12,117 passed, 3 skipped, 1 failed (the four shogun.test.ts pins of the builds on top of drop 2, then re-pinned); after the re-pin `shogun.test.ts`, `merge15.test.ts` and `signatures.drop3.test.ts` pass (105 tests), and `src/content`, `src/ai`, `src/i18n` and `tests/integrity` passed in the run before (the identity rows re-recorded). No goldens, SIM_VERSION, live hash or save version moved.
 
 READY FOR REVIEW add88e5
+
+# DROP2-BOTS (2027-01-02)
+
+Brief: `docs/briefs/drop2-bots.md` on `main-ipy06f` dd0318d4; review of DROP2-NUMBERS: `docs/reviews/drop2-numbers-r1.md`
+(section 6 and the nits). Same branch, `main-ipy06f` merged first. Everything acts only on content with drop 2's
+overlay in it (`CardBook.sig2Active`): live and drop 1 bots, goldens, hashes and decisions do not move.
+
+**Nit 1 of the review, in the DROP2-NUMBERS section above:** Gunpowder L2 and L7 are one job in the stand-in (same
+General, tier, level and format; the stand-in plays no modifiers), so L7's row repeats L2's and is not a second
+reading. **Nit 3:** DROP2-NUMBERS' ready line named the merge add88e5; the reviewed commit was 88cd85b4.
+
+## What changed
+
+1. **The two tips** (nit 2): `warPath.teach.firingLine` "Send two line troops together: side by side they kneel into a
+   Firing Line and fire harder." and `warPath.teach.square` "When their cavalry charges, keep two line troops
+   together: they close into a Square." Both Level previews checked at 667 × 375, 844 × 390 and 1280 × 720: two lines
+   at most, nothing clipped (`numbers/teach-gunpowder.l0{2,8}-{667,844,1280}.webp`).
+2. **The near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, one call in `brain.ts` after the train scores):
+   when another card of the best train candidate's group scores within `NEAR_TIE_BP` of it and was trained less
+   recently (or never), that card takes the train. Deterministic and integer, no random draw; the brain keeps each
+   card's last train number (`trainedAt`). Off unless `book.sig2Active`. Rules `near-tie-off`, `near-tie-250` and
+   `near-tie-300` (tools only, as every AI rule) switch it off or set the band for the A/B reads.
+   - **Why "less recently", not "the card trained last":** the first build gave the tie away only when the best was
+     the very last train, and the Driller went from 15 to 22 of 120 only: between two Anti-heavy trains the bot
+     trains other groups, so the same-group rival is rarely the last train. Comparing the two cards' own last trains
+     is the same idea on the pair it is about.
+3. **The Sapper's worth** (`tunnelWorth`, one small function, added to the drop-2 train bonus at every tier): 1,500
+   per built enemy turret, 2,000 for an enemy Hold or a built fort, as `tunnelOpen` sees them. The off-Charge penalty
+   stays.
+
+## The band
+
+Card beside its rival (the Industrial baseline tray plus the card), tiers III, V and VII against tier V, 20 seeds × 2
+sides = 120 matches a row (the bar's "40 of 60" is 80 of 120). Share = the card's trains among its group's two cards.
+
+| Band | Driller trained | Focus 4 | Share vs the Harpoon Gunner | Tractor trained | A spoiled swing | Share vs the Steam Golem |
+|---|---|---|---|---|---|---|
+| off | 15 | 6 | 2% | 34 | 16 | 6% |
+| 250 | 55 | 29 | 9% | 87 | 40 | 19% |
+| 300 | 55 | 29 | 9% | 91 | 43 | 22% |
+| **400 (chosen)** | 56 | 30 | 9% | **110** | **63** | 37% |
+
+**400 bp is set** (`NEAR_TIE_BP`): only there does the Tractor pass both bars (110 of 120 trained, its tell in 63 of
+120); the Golem keeps 63% of the Heavy trains, the Harpoon Gunner 91% of the Anti-heavy ones, so no card falls under a
+third of its group.
+
+**The Driller does not reach the bar at any band** (56 of 120, its tell in 30). The 46 bp of the step 4 report was its
+gap against the whole Industrial army. Where the bot makes its Anti-heavy choice, against Heavies, its matrix cell is
+far below the Harpoon Gunner's (against the Steam Golem 6649 against 7590, `numbers/trainDiag.txt`), so it is not a near
+tie and the rule rightly leaves it. Fielding it more needs a number (its cell against Heavies) or an answer of its own
+in the hint; both are outside this package (content numbers are not mine, and a Focus hint is more than one small
+function). Filed as a question below, not a request, because the lead decides whether the Driller should beat the
+Harpoon Gunner against Heavies at all.
+
+## The Sapper
+
+| Version | Sapper trained (of 120) | A surfacing |
+|---|---|---|
+| before (no worth; the step 4 scan, 10 seeds) | 8 of 60 | 5 of 60 |
+| worth 1,500 / 2,000 (set) | 39 | 31 |
+| worth 3,000 / 3,000 | 43 | 35 |
+
+**Below the bar (50 of 120).** Doubling the worth adds only 4, and the rate is the same at tier III (no off-Charge
+penalty) as at V and VII (13-16 of 40 each at the higher worth), so the limit is neither the worth nor the penalty: it
+is the price. At 200 gold the Sapper is rarely affordable when the bot decides, and the bot saves for a card only for
+a Legendary or a counter edge of 1,500 bp over the best affordable card (`COUNTER_GOAL_EDGE_BP`, whose f_counter is
+the neutral matrix cell for a tunneler). **What it would need** (not built, as the brief asks): count the tunnel's
+worth in the counter goal too, so that a tunneler whose worth beats the best affordable card by the edge becomes the
+saving goal. That is a second change in `brain.ts`'s goal code, with its own A/B. The smaller set worth stays: it
+lifts the Sapper from 8 of 60 to 39 of 120 without touching the penalty.
+
+## Bars
+
+- **The bots do not get worse** (`tools/abRun.ts`: each General's War Plan on both sides, one side `near-tie-off`, 400
+  matches a tier, the seven Generals in turn; the A/B switches the near-tie rule only, the worth is on both sides):
+
+| Tier | `w1.industrial` | Standard War |
+|---|---|---|
+| III | 46.4% [41.5, 51.3]; second block (seeds 1001-1200) 48.3% [43.4, 53.1]; pooled 47.4% | 48.5% [43.6, 53.4] |
+| V | 51.9% [47.0, 56.8] | 49.5% [44.6, 54.4] |
+| VII | 50.0% [45.1, 54.9] | 53.5% [48.6, 58.4] |
+| IX | 51.1% [46.2, 56.0] | 48.5% [43.6, 53.4] |
+
+  Every tier is within ±3 of 50%, tier III on `w1.industrial` only pooled over two blocks (47.4%). (The first
+  `w1.industrial` block ran while the worth was briefly at 3,000 / 3,000; it is on both sides, so the A/B still reads
+  the near-tie rule alone.)
+- **Live and drop 1 identity:** 100 live matches (drop 0, `ae96420f`) and 50 drop 1 matches (`d4973043`), Generals in
+  turn, tiers III-IX, Short, Standard and the one-age Gunpowder and Industrial windows: 100 of 100 and 50 of 50 with the
+  same final hash, ticks and command count before and after (`tools/hashRun.ts`). The goldens and
+  `signatures.live.test.ts` pass in the `src/ai` and `src/sim` runs.
+- **The two Gunpowder lane rows:** identical to DROP2-NUMBERS' (the same JSON, both blocks).
+- **G1** (`balance --mode full`, 2,000 matches a drop row; the live rows do not move, the rule acts on drop 2 only):
+  every drop row is within about 1.4 points of release run 2's (d2rel2) drop value: Matriarch 45.3 (44.9), Hydra
+  −3.6 (−3.9), Lindworm +3.2 (+2.0), Bronze Cannon −12.3 (−12.6), Highlander +2.5 (+1.9), Voltigeurs −2.5 (−2.3),
+  Dragoon −0.8 (0.0), Wall Gunner +11.3 (+12.1), Grand Marshal −3.3 (−3.4), Sapper −2.4 (−1.0), Iron Mantlet +1.1
+  (+0.5), Steam Tractor +4.6 (+3.7), Steam Driller −0.8 (−2.1), Armoured Car +7.8 (+7.5). The Wall Gunner, nearest its
+  edge against d2rel2's live row, was read with its live row on today's tree: drop − live −1.4 [−4.2, 1.5], passing.
+- **Think time** (`hashRun.ts`, 60 drop 2 `w1.industrial` matches, each run alone): 11.3 and 10.7 µs a decision before,
+  10.1 and 9.0 after. The two runs of one build differ by 6%, so the honest reading is "not slower"; the rule is one
+  pass over the scored list.
+- **The War Path** (eventScan, 30 seeds × 2 sides × 2 decks = 120 matches a level; before = DROP2-PLAY-REVIEW's scan,
+  on the content before DROP2-NUMBERS):
+
+| Level | General | Focus 4 | A spoiled swing | A surfacing | Trained: Driller / Tractor / Sapper |
+|---|---|---|---|---|---|
+| Industrial L2 | Ledger | 0 → 0 | 0 → 91 | 4 → 66 | 0 → 0 / 0 → 110 / 8 → 71 |
+| Industrial L9 | Ledger | 0 → 0 | 8 → 87 | 90 → 89 | 0 → 0 / 18 → 118 / 100 → 95 |
+| Industrial L5 | Rook | 1 → 1 | 120 → 120 | 0 | 1 → 7 / 120 / 0 |
+| Industrial L8 | Rook | 0 → 5 | 119 → 120 | 0 | 1 → 17 / 120 / 0 |
+| Industrial L10 | Twins | 1 → 4 | 56 → 58 | 74 → 84 | 3 → 12 / 0 / 88 → 96 |
+
+  Ledger now fields his Steam Tractor and his Sapper; Rook and the Twins show a Focus now and then. The level rows,
+  200 seeds × 2 sides, both decks (`runs/wp-bots`, 14,400 matches, none crashed), drop 2 − drop 1: Gunpowder L2 +5.5 /
+  +4.4, L5 +3.0 / −1.6, L8 +4.1 / +8.8; Industrial L2 +0.8 / +1.6, L5 −0.1 / −0.4, **L7 −2.9 / −6.8** (read first: it
+  was −3.9 / −7.2), L8 −0.5 / +0.8, L9 −0.6 / +2.1, L10 +5.6 / +5.0. **All within ±10.**
+- **Pins:** two drop 2 rows of `src/ai/test/signatures3.identity.test.ts` re-recorded with the reason on each row
+  (`w1.industrial` Rook VII vs Moss VIII and `w1.modern` Kettle VII vs Rook IX: same winners and lengths). No content
+  hash moves (the rule is AI only).
+
+## Bars not met
+
+- The Driller: 56 of 120 trained (bar 80), its tell in 30 (bar 60). Reason and options above.
+- The Sapper: 39 of 120 (bar 50). Reason and the change it would need above.
+
+## Questions for the orchestrator
+
+1. The Driller against Heavies: should it beat the Harpoon Gunner there (a content number for the lead, or a Focus
+   answer in the hint), or is a Driller in about half the matches enough?
+2. The Sapper's saving goal (count the tunnel's worth in the counter goal): build it as its own small package?
+
+## Checks before push (DROP2-BOTS)
+
+`npm run typecheck` pass, `npm run lint` pass, `npm run build` pass. `src/ai`: 473 tests, 471 passed and 2 failed before the two identity rows were re-recorded, then the identity file 7 of 7; `src/content`, `src/sim`, `tools/test` and `tests/integrity`: 188 files, 2,773 passed, 1 skipped. Then merged `main-ipy06f` b2219598 (420 files; in drop 2's play only an Overrun rule for two Overrun troops meeting, and `BURN` exported; all three drop 2 matrices still `--check` clean) and ran the checks again on the merge: typecheck, lint and build pass; `src/ai`, `src/content`, `src/sim`, `tools/test` and `tests/integrity` 228 files, 3,287 passed, 1 skipped.
+
+READY FOR REVIEW 186045b0
+
