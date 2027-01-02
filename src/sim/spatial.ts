@@ -25,17 +25,49 @@ export function createSpatial(): SpatialIndex {
 
 const byX = (a: UnitRt, b: UnitRt): number => a.x - b.x || a.id - b.id;
 
+/** Shifts per item after which a file counts as unsorted and `Array.prototype.sort` finishes it. */
+const MAX_SHIFTS_PER_ITEM = 4;
+
+/**
+ * Sorts in place by insertion (SIM-PERF). For the per-tick files, which arrive almost in order (units move a few mlu a
+ * tick), this beats `Array.prototype.sort` and allocates nothing. `cmp` must be a total order (ties broken by id), so
+ * the result is the one any correct sort gives; that is also why a file far from sorted, where insertion gets
+ * quadratic, can be handed to the built-in sort half way.
+ */
+export function sortNearlySorted<T>(list: T[], cmp: (a: T, b: T) => number): void {
+  let shifts = MAX_SHIFTS_PER_ITEM * list.length;
+  for (let i = 1; i < list.length; i += 1) {
+    const v = list[i] as T;
+    let j = i - 1;
+    while (j >= 0 && cmp(list[j] as T, v) > 0) {
+      list[j + 1] = list[j] as T;
+      j -= 1;
+      shifts -= 1;
+    }
+    list[j + 1] = v;
+    if (shifts < 0) {
+      list.sort(cmp);
+      return;
+    }
+  }
+}
+
 export function buildSpatial(ctx: Ctx): void {
   const [a, b] = ctx.spatial.bySide;
   a.length = 0;
   b.length = 0;
-  for (const u of ctx.s.units) {
+  // The units list runs oldest first, and the oldest troops are the furthest forward: side 1 walks toward x 0, so its
+  // troops arrive in x order already, while side 0's arrive reversed. Collecting side 0 from the end hands both sorts
+  // a nearly sorted file.
+  const units = ctx.s.units;
+  for (let i = units.length - 1; i >= 0; i -= 1) {
+    const u = units[i] as UnitRt;
     // A tunneler underground (A18.17.17) is outside every range query and the formation file.
-    if (!alive(u) || isUnder(u)) continue;
-    (u.side === 0 ? a : b).push(u);
+    if (u.side === 0 && alive(u) && !isUnder(u)) a.push(u);
   }
-  a.sort(byX);
-  b.sort(byX);
+  for (const u of units) if (u.side === 1 && alive(u) && !isUnder(u)) b.push(u);
+  sortNearlySorted(a, byX);
+  sortNearlySorted(b, byX);
 }
 
 /** First index in a list sorted by x whose x ≥ lo. */
