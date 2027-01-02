@@ -47,14 +47,10 @@ describe('item 58 AI experiment rules (rules.ts)', () => {
     expect(tierWithSwitchesOff(tierParams(8), ['ab-no-turret2']).baseTurrets).toBe(1);
   });
 
-  it('step-4a drops only tier VIII\'s second base turret, behind its switch (the lead\'s decision 4)', () => {
+  it('step-4a changes nothing since TOP-TIERS 2a: every tier already builds one base turret (the lead\'s decision 4)', () => {
     expect(parseRules(['step-4a']).tierOff).toEqual(['step-4a']);
-    expect(tierParams(8).baseTurrets).toBe(2);
-    expect(tierWithSwitchesOff(tierParams(8), ['step-4a']).baseTurrets).toBe(1);
-    expect(tierWithSwitchesOff(tierParams(8.5), ['step-4a']).baseTurrets).toBe(1);
-    for (const t of [6, 7, 9, 10]) expect(tierWithSwitchesOff(tierParams(t), ['step-4a'])).toEqual(tierParams(t));
-    const off = tierWithSwitchesOff(tierParams(8), ['step-4a']);
-    expect({ ...off, baseTurrets: 2 }).toEqual(tierParams(8));
+    expect(tierParams(8).baseTurrets).toBe(1);
+    for (const t of [6, 7, 8, 8.5, 9, 10]) expect(tierWithSwitchesOff(tierParams(t), ['step-4a'])).toEqual(tierParams(t));
   });
 
   it('is the live bot without rules, and with only the trace (live-neutral)', () => {

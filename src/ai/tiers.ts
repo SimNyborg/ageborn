@@ -78,7 +78,9 @@ export interface TierParams {
    * - `waveCommit`: a wave that passed the push gate keeps charging until it has lost half its value
    *   or is worth less than the defence it faces, and a held army goes again only with a 15% margin
    *   over the gate (no charge/hold flapping).
-   * - `baseTurrets`: turrets built on spare gold from Bronze on without waiting for pressure.
+   * - `baseTurrets`: turrets built on spare gold from Bronze on without waiting for pressure. One at every craft tier
+   *   (VI-X): tier VIII-X built two until TOP-TIERS 2a, and the second cost tier VIII 19 points against tier VII
+   *   (`docs/reports/cloud-top-tiers.md`).
    */
   econPlan: boolean;
   waveCommit: boolean;
@@ -326,7 +328,7 @@ export function tierParams(tier: number): TierParams {
     turretRankTiming: t >= 700,
     econPlan: t >= CRAFT_FROM * 100,
     waveCommit: t >= CRAFT_FROM * 100,
-    baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,
+    baseTurrets: t >= CRAFT_FROM * 100 ? 1 : 0,
     readsHeldLine: t >= CRAFT_FROM * 100,
     answersBall: t >= HOLD_FROM * 100,
     // A18.5.8 tier columns: first research after 1:30 (0-I), 1:00 (II-IV), 0:45 (V-VI), 0:30 (VII-X)
@@ -357,7 +359,8 @@ export function tierParams(tier: number): TierParams {
 /**
  * Item 58 change 3 step 4a (phase B), the lead's decision 4 (docs/design-history/item58-board-decisions.md): tier VIII
  * builds one base turret, not two (its second measured −6.6 points against itself without it). Off in the game: only the
- * `step-4a` experiment rule (`rules.ts`) applies it, until step 4a ships. Tiers IX and X keep their second turret.
+ * `step-4a` experiment rule (`rules.ts`) applies it, until step 4a ships. Since TOP-TIERS 2a every tier builds at most one
+ * base turret on spare gold, so this part of step 4a already holds in the game and the rule changes nothing here.
  */
 export function step4aTier(base: TierParams): TierParams {
   const t: TierParams = { ...base };

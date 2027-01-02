@@ -41,8 +41,8 @@ describe('item 58 phase B: step 4a tiers, the phase-in floor and the switch', ()
   });
 
   it('depthBTier: tier VIII builds one base turret, the counter depth starts at the span\'s low end, nothing else moves', () => {
-    expect(depthBTier(tierParams(8)).baseTurrets).toBe(1);
-    for (const t of [9, 10]) expect(depthBTier(tierParams(t)).baseTurrets).toBe(2);
+    // Since TOP-TIERS 2a every tier builds one base turret, so step 4a's turret part is already the live row.
+    for (const t of [8, 9, 10]) expect(depthBTier(tierParams(t)).baseTurrets).toBe(1);
     for (let t = 0; t <= 10; t += 1) {
       const base = tierParams(t);
       const b = depthBTier(base);
