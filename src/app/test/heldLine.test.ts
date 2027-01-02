@@ -82,6 +82,23 @@ describe('the held-line detector (HELD-LINE-TIP)', () => {
     expect(none.tip()).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
   });
 
+  it('does not tell a player who gathered on Hold to gather; the siege card still gets its tip', () => {
+    const play = (cfg: MatchConfig, holdOf: number): HeldLineDetector => {
+      const d = new HeldLineDetector(cfg, 0);
+      for (let k = 0; k < 120; k += 1) {
+        const st = state(k * 20, 0.6);
+        if (k % 10 < holdOf) (st.sides[0] as { stance: string }).stance = 'hold';
+        d.update(k < 8 ? [died(0.7)] : [], st);
+      }
+      return d;
+    };
+    expect(play(config(), 3).tip()).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
+    expect(play(config(), 4).tip()).toBeNull();
+    expect(play(config(), 7).tip()).toBeNull();
+    const siege = siegeCardsOf(content, 'medieval')[0]!;
+    expect(play(config({ plan: ['footman', siege, null, null, null] }), 7).tip()).toEqual({ key: HELD_LINE_TIP_KEY, card: siege });
+  });
+
   it('in a war of the Stone Age alone, which has no siege troop, still gives the advice (Moss on War Path Stone L7)', () => {
     expect(siegeCardsOf(content, 'stone')).toEqual([]);
     const cfg = { ...config({ owned: ['footman', 'wooden_horse'] }), format: 'w1.stone' } as MatchConfig;

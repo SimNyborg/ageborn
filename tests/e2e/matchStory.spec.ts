@@ -280,11 +280,17 @@ for (const [width, height] of [
 }
 
 // A War Path battle puts the level's badge above the recap, the shortest card there is: the short line lay over the ink
-// and the chart ran out of the card at every phone size but the smallest (R10 screens review, finding 2).
-for (const [width, height] of [[568, 320], [640, 360], [667, 375], [844, 340], [800, 360], [844, 390], [932, 430], [1280, 720]] as const) {
-  for (const variant of ['result-warPathLossStory', 'result-warPathStory']) {
-    test(`${variant} at ${width}x${height}: the card's parts fit under the level and do not overlap`, async ({ page }) => {
+// and the chart ran out of the card at every phone size but the smallest (R10 screens review, finding 2), and under 340 px
+// of height the action bar cut the card (R11 delta review). The four pages are a loss, a win, a win without a reason line
+// and one with a long reason line and a long level name.
+const NOTCH = { left: 47, right: 47, top: 0, bottom: 21 };
+const UNDER_LEVEL = ['result-warPathLossStory', 'result-warPathStory', 'result-warPathShortStory', 'result-warPathCrumbleStory'];
+for (const [width, height, notch] of [[568, 320], [667, 331], [740, 330], [640, 360], [667, 375], [844, 340], [844, 340, true], [800, 360], [844, 390], [932, 430], [1280, 720]] as const) {
+  for (const variant of UNDER_LEVEL) {
+    test(`${variant} at ${width}x${height}${notch ? ' with a notch' : ''}: the card's parts fit under the level and do not overlap`, async ({ page, browserName }) => {
+      test.skip(notch === true && browserName !== 'chromium', 'the safe-area override is a DevTools command');
       await page.setViewportSize({ width, height });
+      if (notch) await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: NOTCH });
       await page.goto(`./?dev=1&hold=1#screens/${variant}/mid/fill`);
       await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
       const card = page.getByTestId('story-card');
@@ -292,7 +298,11 @@ for (const [width, height] of [[568, 320], [640, 360], [667, 375], [844, 340], [
       await expect(page.getByTestId('result-moment')).toHaveCount(0, { timeout: 10_000 });
       await page.waitForTimeout(1_200);
       const c = (await card.boundingBox())!;
-      expect(inside(c, (await page.getByTestId('result-recap').boundingBox())!), 'the card stays inside the recap box').toBe(true);
+      const recap = (await page.getByTestId('result-recap').boundingBox())!;
+      expect(inside(c, recap), 'the card stays inside the recap box').toBe(true);
+      // a box scrolled out of its column still has its size, so the column's edge is measured too
+      const column = (await page.locator('.result__left').boundingBox())!;
+      expect(recap.y + recap.height, 'the whole recap shows in its column, above the action bar').toBeLessThanOrEqual(column.y + column.height + 1);
       const box = async (sel: string): Promise<Box | null> => {
         const el = card.locator(sel);
         return (await el.count()) > 0 && (await el.first().isVisible()) ? el.first().boundingBox() : null;

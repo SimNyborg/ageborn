@@ -9308,3 +9308,12 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 ## Owner decision, 2027-01-02: the stance buttons come in battle 2
 
 - **Back, Hold and Charge first appear in a new player's second battle** ("Ja, først i kamp 2"). `STANCE_FROM_MATCH` is 2: battle 1 is a pure Charge war with three buttons fewer, battle 2 introduces them with battle 1's voiced line and the ring. This replaces the owner's feedback of 2026-09-28 ("the stance is there from match 1").
+
+## R11 delta review, 2027-01-02 (orchestrator): what three reviewers found in the line after R10, and the rulings
+
+- **Battle 2's stall guard waits its turn and lets go after 8 s** (`m2.charge`). With the stance from battle 2, the guard written for battle 1 ("Tap Charge to attack their base.", jumps the queue, never ends) hid every later lesson from a player who stood on Hold, the Last Stand line included (armed for 6 to 19 s unseen in 15 of 15 replayed battles), and cut the stance lesson after 2 of its 6 s. Battle 2 has a clock and Hold is right when the base is low. Battle 1's guard is unchanged (it only runs if the stance starts there).
+- **The "gather" loss tip is not for a player who gathered.** With the army on Hold for 40% of the match or more (`GATHERED_BP`) it stays away: a stand-in that gathers and then charges got it in 25 of 36 losses and is on Hold for 54 to 80% of them; the one that never gathers, 0%. The tips that name a siege card are unchanged.
+- **It names the button:** "Their line held. Tap Hold, gather your army, then Charge together." The flag is drawn only on Hold, so a player who stayed on Charge had seen none.
+- **The match story under a War Path level fits every phone from 568 x 320.** Up to 350 px of height the badge's stars stand beside the level's name; on narrow, low phones the crest steps aside (it also pushed VICTORY under the General's portrait at 568 x 320). `matchStory.spec` now checks the column's edge, eleven sizes (one with a notch) and four pages (a loss, a win, no reason line, a long reason line with a long level name).
+- **Two pennants never fly into each other:** the one beside a left-flying pennant flies left too when they stand within two cloths (`flip` in the story's model).
+- **Refuted, no change:** the Warden's "eight in all" is true of his War Plan (one Legendary in each of eight ages); the tutorial-hand spec's skip swallows no prompt of the shipped game.

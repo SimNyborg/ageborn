@@ -257,7 +257,7 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
 };
 
 /**
- * The match the stance control first appears in (item 61 P1; the owner chose 2 on 2027-01-01): 1 keeps today's match 1 with
+ * The match the stance control first appears in (item 61 P1; the owner chose 2 on 2027-01-02): 1 keeps today's match 1 with
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
  * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
  *
@@ -357,7 +357,9 @@ const MATCH2_STANCE_BEATS: readonly Beat[] = [
   // says match 1's line, so the narrator reuses that line's voice files and nothing needs rendering for the flip
   // (docs/feedback/item61-p1.md round 2), as the stall guard reuses `tutorial.m1.charge`.
   { id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
-  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
+  // Unlike match 1's guard it waits its turn and lets go after 8 s (R11 delta review): a Short War has a clock, Hold is
+  // right when the base is low, and a guard that jumped the queue and never ended hid every later lesson, Last Stand's too.
+  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, timeoutTicks: sec(8), rearm: true },
 ];
 
 /** Match 2's beats, with the stance beats when the stance first appears in match 2. */
@@ -395,7 +397,7 @@ export const STAGES = {
    */
   warPlanAfterMatch: 1,
   skirmishAfterMatch: 1,
-  /** The stance control's first match (`STANCE_FROM_MATCH`: 1 today, with one hint; was match 4). */
+  /** The stance control's first match (`STANCE_FROM_MATCH`: 2 since the owner's choice of 2027-01-02, with one hint; was match 1, before that match 4). */
   stanceFromMatch: STANCE_FROM_MATCH,
   /** The manual Last Stand button appears in match 2 (was match 5); before that it is automatic only (A2.11). */
   lastStandFromMatch: 2,

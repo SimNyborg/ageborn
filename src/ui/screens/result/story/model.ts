@@ -89,6 +89,8 @@ export interface LedgerPennant {
   atMs: number;
   /** Where it stands along the match (0..100), after nudging apart pennants that would overlap. */
   xPct: number;
+  /** Its cloth flies to the left of its pole (see {@link flip}). */
+  left: boolean;
 }
 
 export interface LedgerCoin {
@@ -239,6 +241,23 @@ export function spread<T extends { xPct: number }>(items: T[], gap: number): T[]
   return out;
 }
 
+/** Past this share of the match a pennant flies to the left of its pole, or it would lie over their base's cap. */
+export const PENNANT_FLIP = 92;
+
+/**
+ * Which way each pennant of one rail (in order, {@link spread} apart) flies: left past {@link PENNANT_FLIP}, and left too
+ * when its neighbour to the right flies left and stands within two cloths (`gap` is a cloth and some air), or the two
+ * would fly into each other.
+ */
+export function flip<T extends { xPct: number; left: boolean }>(rail: T[], gap: number): T[] {
+  const out = rail.map((x) => ({ ...x }));
+  for (let i = out.length - 1; i >= 0; i--) {
+    const next = out[i + 1];
+    out[i]!.left = out[i]!.xPct > PENNANT_FLIP || (next !== undefined && next.left && next.xPct - out[i]!.xPct < 2 * gap);
+  }
+  return out;
+}
+
 /** The i18n key of an economy pick's name: a War Council research pick, or the Mint. */
 export function economyNameKey(id: string): string {
   return id === 'mint' ? 'fort.kind.mint' : `research.${id}.name`;
@@ -357,10 +376,10 @@ export function ledgerView(story: LedgerStory, o: LedgerOptions = {}): LedgerVie
   const raw: LedgerPennant[] = [];
   let siegeMs: number | null = null;
   for (const m of story.markers) {
-    if ((m.kind === 'evolve' || m.kind === 'lastStand') && m.side !== null) raw.push({ kind: m.kind, who: whoOf(me, m.side), atMs: m.atMs, xPct: pct(m.atMs) });
+    if ((m.kind === 'evolve' || m.kind === 'lastStand') && m.side !== null) raw.push({ kind: m.kind, who: whoOf(me, m.side), atMs: m.atMs, xPct: pct(m.atMs), left: false });
     else if (m.kind === 'siege' && siegeMs === null) siegeMs = m.atMs;
   }
-  const pennants = [...spread(raw.filter((p) => p.who === 'me'), gap), ...spread(raw.filter((p) => p.who === 'foe'), gap)];
+  const pennants = (['me', 'foe'] as const).flatMap((who) => flip(spread(raw.filter((p) => p.who === who), gap), gap));
 
   const crumble: LedgerView['crumble'] = [];
   story.rope.forEach((r, s) => {

@@ -223,7 +223,7 @@ describe('TutorialDirector: Evolve jumps the queue', () => {
 });
 
 // The stall guard rides in the stance's first match: match 1 (`m1.charge`, today) or match 2 (`m2.charge`), with the
-// same line and target either way.
+// same line and target either way. Match 1 has no clock, so its guard never times out; match 2's lets go after 8 s.
 describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
   const guards = [
     { id: 'm1.charge', scriptId: 'match1' as const, guard: match1Script(1).beats.find((b) => b.id === 'm1.charge')! },
@@ -244,8 +244,8 @@ describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
     h.advance(1);
     d.update(h.input());
     expect(d.prompt).toMatchObject({ id, textKey: 'tutorial.m1.charge', target: 'stanceCharge' });
-    // It never times out: the match has no clock.
-    h.advance(sec(120));
+    // still there just before match 2's 8 s are over; in match 1, which has no clock, for as long as it takes
+    h.advance(id === 'm1.charge' ? sec(120) : sec(8) - 1);
     d.update(h.input());
     expect(d.prompt?.id).toBe(id);
     h.state.sides[0].stance = 'charge';
@@ -276,6 +276,55 @@ describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
     h.advance(sec(6));
     d.update(h.input());
     expect(d.prompt).toBeNull();
+  });
+});
+
+describe('match 2: the stall guard waits its turn and lets go (R11 delta review)', () => {
+  const beats = (...ids: string[]) => match2Script(2).beats.filter((b) => ids.includes(b.id));
+  const onHold = (h: Harness, d: TutorialDirector): void => {
+    h.state.sides[0].stance = 'hold';
+    h.advance();
+    d.update(h.input());
+  };
+
+  it('never cuts the lesson on screen: a player who tried Hold early still gets the stance line for its 6 s', () => {
+    const h = new Harness();
+    const d = new TutorialDirector({ id: 'match2', sequential: false, beats: beats('m2.stance', 'm2.charge') }, { adaptive: false });
+    h.state.tick = MATCH2_STANCE_TICK - sec(8);
+    onHold(h, d);
+    h.state.tick = MATCH2_STANCE_TICK;
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.stance');
+    // the guard's 10 s are up now: it waits
+    for (let k = 0; k < sec(6) - 1; k += 1) {
+      h.advance();
+      d.update(h.input());
+      expect(d.prompt?.id).toBe('m2.stance');
+    }
+    h.advance(2);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.charge');
+  });
+
+  it('is gone after 8 s on Hold, does not come back, and leaves the screen to Last Stand', () => {
+    const h = new Harness();
+    const log: DirectorLogEntry[] = [];
+    const d = new TutorialDirector({ id: 'match2', sequential: false, beats: beats('m2.lastStand', 'm2.charge') }, { adaptive: false, onLog: (e) => log.push(e) });
+    onHold(h, d);
+    h.advance(MATCH1_STALL_TICKS);
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.charge');
+    h.advance(sec(8));
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    h.advance(sec(60));
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    h.state.sides[0].lastStand = 'armed';
+    h.advance();
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.lastStand');
+    expect(log.filter((e) => e.id === 'm2.charge').map((e) => e.kind)).toEqual(['beatShown', 'beatTimeout']);
   });
 });
 

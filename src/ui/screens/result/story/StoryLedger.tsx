@@ -33,8 +33,6 @@ const K = 'stakes.story';
 /** The sheet's axis: the turning point's time keeps this far (% of the width) from the ends, and hides an end label within `AXIS_CLEAR`. */
 const AXIS_EDGE = 4;
 const AXIS_CLEAR = 10;
-/** Past this share of the match a pennant flies to the left of its pole, or it would lie over their base's cap. */
-const PENNANT_FLIP = 92;
 /** The Siege tag sits left of its line in the last part of the match, so it is never cut at the right edge. */
 const SIEGE_FLIP = 80;
 
@@ -138,7 +136,7 @@ export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: '
           {v.pennants.map((m, i) => (
             <span
               key={`${m.who}-${m.kind}-${m.atMs}`}
-              class={`ledger-pennant ledger-pennant--${m.who}${m.xPct > PENNANT_FLIP ? ' is-left' : ''}`}
+              class={`ledger-pennant ledger-pennant--${m.who}${m.left ? ' is-left' : ''}`}
               data-testid="ledger-pennant"
               data-kind={m.kind}
               data-who={m.who}

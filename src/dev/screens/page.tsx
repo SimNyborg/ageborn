@@ -568,6 +568,23 @@ const VARIANTS: Variant[] = [
       route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, r), story: fixtureStory(r === 'warPath') } }],
     }),
   ),
+  // ... and the two ends of its banner: no reason line (the one-age windows have no crumble) and the longest (R11 delta review)
+  ...(
+    [
+      ['warPathShort', 'w1.stone', 6620, 'wp.stone.l09', 'without a reason line'],
+      ['warPathCrumble', 'short.medieval', 10000, 'wp.medieval.l05', 'ended by the crumble, with a long name'],
+    ] as const
+  ).map(
+    ([id, format, tick, level, label]): Variant => ({
+      id: `result-${id}Story`,
+      label: `Result: a War Path level with the match story, ${label}`,
+      route: () => {
+        const r = fixtureResult(content, 'warPath');
+        const input = { ...r.input, warPath: { level, difficulty: 'normal' as const }, outcome: { ...r.input.outcome, tick }, opponent: { ...r.input.opponent, format } };
+        return [{ id: 'home' }, { id: 'result', info: { ...r, input, story: fixtureStory(true) } }];
+      },
+    }),
+  ),
   result('retreat'),
   // Item 61 P3b (finding 6): a loss with a capsule, and the stopping cards, on the simplified Result.
   {

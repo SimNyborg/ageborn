@@ -9,8 +9,8 @@ import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
 import { MATCH1, MATCH1_SEED, MATCH1_TRAYS, MATCH2, STANCE_FROM_MATCH } from '@/tutorial';
 
 /**
- * The first match's training flags beyond the manual Last Stand: the stance is off in match 1 only when the owner
- * moves it to match 2 (`STANCE_FROM_MATCH`, 1 today), so these cases hold for both values.
+ * The first match's training flags beyond the manual Last Stand: the stance is off in match 1 while it starts in
+ * match 2 (`STANCE_FROM_MATCH`, the owner's choice of 2027-01-02); these cases hold for both values.
  */
 const FIRST_MATCH_STANCE = STANCE_FROM_MATCH <= 1 ? {} : { stanceEnabled: [false, true] };
 import { createBot, liveBot, runHeadless } from '@/ai';

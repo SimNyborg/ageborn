@@ -1,7 +1,7 @@
 /**
  * Item 61 P1 (fewer buttons in battle): the HUD's chrome per stage, capped at 844 x 390 and 1280 x 720, counted with
- * the same counter as the audit (`controls.ts`; tray cards are tiles). Match 1 (stance from match 1, as shipped): 6
- * before the Age Power (pause, speed, Evolve, 3 stance). Match 2: 11 (the clock's schedule button, pause, speed,
+ * the same counter as the audit (`controls.ts`; tray cards are tiles). Match 1 (no stance, as shipped): 3
+ * before the Age Power (pause, speed, Evolve). Match 2: 11 (the clock's schedule button, pause, speed,
  * Evolve, Council, power, base, follow, 3 stance). An offline match 3 on: the gold is a readout and the foe block
  * replaces the Scouted chip. Every pause card holds three actions. The emote wheel holds at most 11 options, none
  * under 44 px, and fits at 844 x 390, 800 x 360 and 667 x 375.
@@ -38,7 +38,7 @@ for (const size of SIZES) {
   test.describe(`the staged battle HUD at ${size.width}x${size.height} (item 61)`, () => {
     test.use({ viewport: size });
 
-    test('match 1: pause, speed, Evolve and the stance; the pause card has three actions', async ({ page }) => {
+    test('match 1: pause, speed and Evolve (and the stance, if it starts there); the pause card has three actions', async ({ page }) => {
       test.setTimeout(180_000);
       const problems = watchPage(page);
       await page.goto('./?dev=1&game=1');

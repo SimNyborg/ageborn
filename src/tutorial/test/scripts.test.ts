@@ -92,8 +92,7 @@ describe('match 1 script (A8)', () => {
 });
 
 describe('staged unlocks (A3, A2.11)', () => {
-  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 1 today): these cases hold for both values,
-  // so the owner's answer is a one-line flip.
+  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 2 since 2027-01-02): these cases hold for both values.
   it('manual Last Stand from match 2; the stance from STANCE_FROM_MATCH (owner feedback 2026-09-28)', () => {
     const m1Stance = STANCE_FROM_MATCH <= 1;
     expect(STAGES.stanceFromMatch).toBe(STANCE_FROM_MATCH);

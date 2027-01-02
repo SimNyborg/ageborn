@@ -31,7 +31,7 @@ describe('first-session flow (A8, A9)', () => {
     expect(afterOnboardingMatch('match2', false)).toBe('capsule2');
   });
 
-  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 1 today); this case holds for both values.
+  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 2 since 2027-01-02); this case holds for both values.
   it('unlocks War Plan and Skirmish after match 1, the stance from STANCE_FROM_MATCH, Last Stand in match 2 (owner feedback 2026-09-28)', () => {
     expect(unlocks(null)).toEqual({ warPlan: false, skirmish: false, stance: STANCE_FROM_MATCH <= 1, lastStandButton: false });
     expect(unlocks(fakeSaveDoc({ matchesPlayed: 1 }))).toEqual({ warPlan: true, skirmish: true, stance: true, lastStandButton: true });

@@ -90,7 +90,7 @@ async function main(): Promise<void> {
     const cell = (xs: Row[]): string => {
       const c = new Map<string, number>();
       for (const r of xs) c.set(name(pick(r)), (c.get(name(pick(r))) ?? 0) + 1);
-      return ['heldLine', 'heldLineAdd', 'trickle', 'heavyGap', 'none'].map((k) => `${c.get(k) ?? 0}`).join(' | ');
+      return ['heldLine', 'heldLineAdd', 'heldLineGather', 'trickle', 'heavyGap', 'none'].map((k) => `${c.get(k) ?? 0}`).join(' | ');
     };
     const sets: [string, Row[]][] = [
       ['War Path, Moss', rows.filter((r) => r.tag === 'warPath' && r.general === 'moss')],
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
       ['Ladder, others', rows.filter((r) => r.tag === 'ladder' && r.general !== 'moss')],
       ['All', rows],
     ];
-    return ['| Losses | n | held line (in plan) | held line (add) | wave | heavy gap | none |', '|---|---|---|---|---|---|---|', ...sets.map(([k, xs]) => `| ${k} | ${xs.length} | ${cell(xs)} |`)];
+    return ['| Losses | n | held line (in plan) | held line (add) | held line (gather) | wave | heavy gap | none |', '|---|---|---|---|---|---|---|---|', ...sets.map(([k, xs]) => `| ${k} | ${xs.length} | ${cell(xs)} |`)];
   };
   console.log(`played ${played}, losses ${rows.length}`);
   console.log('A. owns only its plan\n' + table((r) => r.tip).join('\n'));

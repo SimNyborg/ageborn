@@ -6,7 +6,8 @@
  * names the siege card ("{card} breaks a held line. ..."). Where the player has none (the Stone Age has no siege troop, and
  * early on few own one), it gives the other half of the advice, which works alone: over the War Path the stand-in that
  * gathers and then charges wins 26.1% of the losses where this shows, 12.8% when it plays the same way again (and no more
- * than before in the losses where it does not show).
+ * than before in the losses where it does not show). A player whose army stood on Hold for a good part of the match did
+ * gather already, so that half of the advice stays away (`GATHERED_BP`, R11 delta review).
  *
  * "A held line" as the sim shows it: the enemy army stayed in its own half for at least 45% of the match (sampled once a
  * second while it had troops on the lane), at least 6 of the player's troops died past 55% of the lane, and no siege
@@ -23,6 +24,12 @@ export const HELD_MIN_DEATHS = 6;
 export const HELD_DEEP_BP = 5500;
 /** ... while the enemy army stayed in its own half at least this share of the match (bp). */
 export const HELD_HOME_BP = 4500;
+
+/**
+ * On Hold for this share of the match (bp, sampled once a second), the player gathered already: no "gather" tip. The
+ * stand-in that gathers to 10 population and charges is on Hold for 54-80% of its losses, the one that never does 0%.
+ */
+export const GATHERED_BP = 4000;
 
 /** The tip's i18n keys: the card is in the plan for that age; or it is owned and the tip says which age to add it to. */
 export const HELD_LINE_TIP_KEY = 'app.tip.heldLine';
@@ -69,12 +76,17 @@ export class HeldLineDetector {
   /** Samples (once a second) with enemy troops on the lane, and those where all of them stood in their own half. */
   private samples = 0;
   private home = 0;
+  /** Every sample of the match, and those with the player's army on Hold. */
+  private seconds = 0;
+  private onHold = 0;
 
   update(events: readonly SimEvent[], state: Readonly<SimState>): void {
     const content = this.config.content;
     const me = this.side;
     const foe = me === 0 ? 1 : 0;
     if (state.tick % 20 === 0) {
+      this.seconds += 1;
+      if (state.sides[me].stance === 'hold') this.onHold += 1;
       let front = Infinity;
       for (const u of state.units) {
         if (u.side !== foe || u.hp <= 0) continue;
@@ -106,7 +118,7 @@ export class HeldLineDetector {
     return !this.siegeSent && this.held >= HELD_MIN_DEATHS && this.home * 10000 >= HELD_HOME_BP * Math.max(1, this.samples);
   }
 
-  /** The tip for the Result after a loss, or null: a siege card in the plan for the age, else one the player owns, else the advice without a card. */
+  /** The tip for the Result after a loss, or null: a siege card in the plan for the age, else one the player owns, else the advice without a card (null again for a player who did gather). */
   tip(): HeldLine | null {
     if (!this.seen) return null;
     const content = this.config.content;
@@ -126,6 +138,6 @@ export class HeldLineDetector {
       const owned = siegeCardsOf(content, a).find((c) => side.levels[c] !== undefined);
       if (owned) return { key: HELD_LINE_ADD_TIP_KEY, card: owned, age: a };
     }
-    return { key: HELD_LINE_GATHER_TIP_KEY };
+    return this.onHold * 10000 >= GATHERED_BP * Math.max(1, this.seconds) ? null : { key: HELD_LINE_GATHER_TIP_KEY };
   }
 }

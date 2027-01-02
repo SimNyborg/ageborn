@@ -1,6 +1,6 @@
 /**
  * Item 61 (finding 2): the first matches grow the HUD one piece at a time. The stance from match 1 or 2 is an owner
- * decision behind `STANCE_FROM_MATCH` (default 1, today); both values are tested here. The camera buttons come in
+ * decision behind `STANCE_FROM_MATCH` (2 since 2027-01-02); both values are tested here. The camera buttons come in
  * match 2, the emote button, "Enemy cards seen" and the foe's unseen power rings in match 3. The gold readout is
  * never a button.
  */
