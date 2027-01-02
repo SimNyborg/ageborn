@@ -58,7 +58,7 @@ Neither order needs a counter regeneration for the paths (§3 step 3).
 ## 3. The switch-on, as exact steps
 
 One commit (the item 12 owner's), after drop 1's R4 commit. Precondition: **`docs/requests/item12-switch-ai-sally-flag.md`
-is fixed and merged.** With the paths live the bots send Hold commands the sim refuses (`sameStance`, 11 of 12,703 in
+is fixed and merged** (built on this branch, §8). With the paths live the bots send Hold commands the sim refuses (`sameStance`, 11 of 12,703 in
 the fuzz), which fails `src/ai/test/fuzz.test.ts`, the three `tierOrder.*` tests, `src/ai/test/lead.test.ts` and
 `signatures.matches.test.ts` (drop 1's fuzz). Those six tests are not pins and may not be moved.
 
@@ -182,4 +182,32 @@ then on rehearsal A's tree (switch on, content `59f260e1`) it read that storage:
    first?
 
 
-READY FOR REVIEW 3931202e
+## 8. Round 2: the Sally Port fix in the bots (orchestrator's ruling, 2027-01-02)
+
+**Traced first**, on fuzz case 25 on the overlay (Mama Moss, tier X, side 0): at tick 6217 the side holds with its flag
+at 380 (Sally Port owned: the flag's near end moves from 320 to 380); the bot sends a flag move to 320
+(`{ t: 'stance', mode: 'hold', holdP: 320 }`, the `flag` action of `src/ai/brain.ts` line 1211's branch); the sim
+clamps 320 to 380, the flag the side already has, and refuses it as `sameStance`. The bot sees 380 ≠ 320 and asks
+again 1.5 s later. Case 44 (Moss, tier VIII, side 1) is the same. The cause is `flagSpot`: it clamps its aim to the
+economy's near end (`econ.flagMin`, 320), not the side's.
+
+**Built** (`src/ai/brain.ts`, the stance and flag lines only, away from AI-3's goal and train-score code):
+`flagNear(v)` is the side's near end (the economy's, or an owned `sallyPort` effect's `holdMinLu`), and `flagSpot`
+clamps to it; when it lies off the snap grid the aim takes the next step up, as `clampHoldP` does. The EMP back-off
+(`empBallSpot`, drop 3) gets the same near end through `flagEcon(v)`, which is the book's own `econ` object when the
+side has no Sally Port. Without Sally Port every value is as before, so live play does not move.
+
+**The fuzz on the overlay** (`src/ai/test/fuzz.test.ts`, a second case; `fuzzMatches` in `src/ai/test/runs.ts` takes
+the content): the same 60 matches on `withUpgradePaths(content)`, **0 rejected of 12,604 bot commands**. Without the
+fix the same test gives 11 rejected of 12,703 (checked by stashing the brain change). The live case is unchanged:
+60 matches, 11,058 commands, 0 rejected.
+
+**The live game stays:** see §9's checks (`signatures.live.test.ts`, the goldens, the identity rows).
+
+## 9. Round 2 checks
+
+- The whole suite: 12396 passed, 0 failed, 3 skipped, with the new overlay fuzz. Among them, unchanged and green: `src/ai/test/signatures.live.test.ts`
+  (13, the live recordings), `signatures3.identity.test.ts` (7), the goldens (`src/sim/test/golden.test.ts` 27,
+  `goldenFixtures.test.ts`), `src/sim/test/signatures3a.war.test.ts` (6), `signatures3b.inert.test.ts` (24),
+  `src/tutorial/test/ui3Inert.test.ts` (4) and the four tier-order files.
+- `npm run typecheck`, `npm run lint`, `npm run build`: clean.

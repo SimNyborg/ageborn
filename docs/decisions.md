@@ -8659,3 +8659,10 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - Tools: `--upgrades 1` plays the default step; `--upgrades-pace none` (env `AGEBORN_UPGRADES_PACE=none`) plays the
   pre-ruling overlay. Report params always carry `upgradesPace` (`none` for none); titles name it only when it is not
   the default.
+
+## ITEM12-SWITCH-PREP round 2 (2027-01-02): the bots aim the Hold flag at their own near end
+
+- `Brain.flagSpot` clamps to `flagNear(v)`: the economy's near end, or Sally Port's `holdMinLu` when the side owns it
+  (the sim's `holdMinFor`); off the snap grid the aim takes the next step up, as `clampHoldP` does. The EMP back-off
+  reads the same near end. Without Sally Port the values are the economy's, so live play is unchanged. The fuzz also
+  runs on the upgrade paths overlay (0 rejected of 60 matches; 11 `sameStance` before).
