@@ -1,6 +1,7 @@
 /**
- * The bots' drop-3 rules (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5) on a fake drop-3 content
- * (`sig3Helpers.ts`) with synthetic observations: the book's drop-3 facts, the tier columns, every rule on and with
+ * The bots' drop-3 rules (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5) on CONTENT-3's drop 3 (C3a's
+ * Modern and C3b's Future, `contentFor({ signatures: 3 })`; the fake content of the inert half is gone since A3 round 7)
+ * with synthetic observations: the book's drop-3 facts, the tier columns, every rule on and with
  * its column (or its content) off. Live, drop-1 and drop-2 content carry none of the facts (`sig3Active` false), so
  * their play is unchanged (`signatures3.identity.test.ts`, the earlier drops' AI tests).
  */
@@ -13,37 +14,41 @@ import { counterScore, sampleOfUnits } from '../counters';
 import { BotMemory } from '../memory';
 import { powerOption, type PowerContext } from '../scoring';
 import {
+  EPIC_ASK_BP,
+  EPIC_ASK_EVERY_TICKS,
+  EPIC_ASK_TICKS,
   FUSE_ALONE_PENALTY,
   HEAL_TAGS_PENALTY,
   Sig3Track,
-  baitableCycle,
   cycleReady,
   diveThreatExtra,
   diverOverhead,
+  drop3Epic,
+  epicAskBonus,
   fuseTrainBonus,
-  hardlightFlagLimit,
   healTagsBonus,
   holdBreakImpact,
   holdBreakWanted,
   livingFirstWanted,
-  overrunThreat,
   planterIds,
   sig3Cell,
   splitWanted,
   sweeperCards,
   walkTicks,
-  wallOffInReach,
 } from '../sig3';
 import { tierParams } from '../tiers';
 import { baselineLoadout } from './helpers';
 import { fake2, sig2Content } from './sig2Helpers';
-import { fake3, fake3Book, sig3Unit } from './sig3Helpers';
+import { contentFor } from '@/content/drops';
+import { sig3Unit } from './sig3Helpers';
 import { playFixed, type FixedCase } from './sigRuns';
 import { liveBook, observation, sigBook, sigBrain, sigDecide, viewOf } from './sigHelpers';
 
 const ME = 1 as const;
 const FOE = 0 as const;
-const book = fake3Book;
+/** CONTENT-3's drop 3 (C3a's Modern and C3b's Future), the content the rules play on. */
+const real = contentFor({ signatures: 3 });
+const book = cardBook(real);
 const drop2Book = cardBook(sig2Content ?? fake2);
 type Trace = ReturnType<typeof sigDecide>;
 type Over = NonNullable<Parameters<typeof sigBrain>[0]>['tierOverride'];
@@ -80,7 +85,7 @@ function modern(units: Observation['units'], o: At = {}): Observation {
     treasury: 3,
     mountsOwned: 2,
     tray: MODERN_TRAY,
-    turretCards: [...baselineLoadout(fake3, 'modern').turrets],
+    turretCards: [...baselineLoadout(real, 'modern').turrets],
     queue: o.queue ?? [],
     ...(o.stance ? { stance: o.stance } : {}),
     ...(o.holdP !== undefined ? { holdP: o.holdP } : {}),
@@ -97,7 +102,7 @@ function future(units: Observation['units'], o: At = {}): Observation {
     treasury: 3,
     mountsOwned: 2,
     tray: FUTURE_TRAY,
-    turretCards: [...baselineLoadout(fake3, 'future').turrets],
+    turretCards: [...baselineLoadout(real, 'future').turrets],
     queue: o.queue ?? [],
     ...(o.stance ? { stance: o.stance } : {}),
     ...(o.holdP !== undefined ? { holdP: o.holdP } : {}),
@@ -107,7 +112,7 @@ function future(units: Observation['units'], o: At = {}): Observation {
 }
 
 describe('the book reads the drop-3 facts from the content fields', () => {
-  it('reads every kind on the fake drop-3 cards', () => {
+  it('reads every kind on the drop-3 cards', () => {
     const u = book.units;
     expect(u.sticky_bomber?.sig?.fuse).toBe(true);
     expect(u.dive_bomber?.sig?.dive).toEqual({ shape: 'bomb', half: 50 * MILLI, search: 300 * MILLI, telegraphTicks: 40 });
@@ -189,6 +194,27 @@ describe('Fuse (III+: the Sticky Bomber trains with or after a front; V+: the pl
     const slot = v.powerSlots.find((x) => x.info.harmful);
     if (!slot) throw new Error('no harmful power');
     expect(powerOption(v, slot.slot, slot.info, ctxOf(5)).value).toBeGreaterThan(powerOption(v, slot.slot, slot.info, ctxOf(4)).value);
+  });
+
+  it('ranks a planter with a pending charge ×1.5 among the strike targets (V+ only; the lead, question 2)', () => {
+    const planter = sig3Unit(FOE, 'sticky_bomber', 300, { id: 77 });
+    const other = sig3Unit(FOE, 'rifleman', 320, { id: 78 });
+    const hull = sig3Unit(ME, 'tankette', 290, { fuse: { tick: 2430, by: 77 } });
+    const v = viewOf(modern([planter, other, hull]), book);
+    const ctxOf = (tier: number, b = book) => (sigBrain({ tier, book: b }).brain as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v);
+    const w = ctxOf(5).sig3StrikeBp;
+    expect(w?.(v.foes.find((u) => u.id === 77) as never)).toBe(15000);
+    expect(w?.(v.foes.find((u) => u.id === 78) as never)).toBe(10000);
+    expect(ctxOf(4).sig3StrikeBp).toBeUndefined();
+    expect(ctxOf(5, drop2Book).sig3StrikeBp).toBeUndefined();
+    // A strike aims at the planter with the weight, and at a Radio Operator beside it without.
+    const strike = Object.values(real.powers).find((p) => p.effect.kind === 'strike');
+    if (!strike) throw new Error('no strike power');
+    const info = { ...v.powerSlots[0]!.info, def: strike, harmful: true, perUnit: 1 };
+    const vr = viewOf(modern([planter, sig3Unit(FOE, 'radio_operator', 320, { id: 79 }), hull]), book);
+    const aimR = (c: PowerContext) => powerOption(vr, vr.powerSlots[0]!.slot, info as never, { ...c, strikeK: 1 }).p;
+    expect(aimR(ctxOf(5))).toBe(300 * MILLI);
+    expect(aimR({ ...ctxOf(5), sig3StrikeBp: undefined } as never)).toBe(320 * MILLI);
   });
 
   it('reads the planters of pending charges on own units', () => {
@@ -281,7 +307,7 @@ describe('Dive', () => {
       };
       // Outnumbered with two turrets up, so the plain stance read wants Hold (the tap only interrupts it).
       const big = [1400, 1420, 1440, 1460].map((p) => sig3Unit(FOE, 'tankette', p));
-      const tur = baselineLoadout(fake3, 'modern').turrets[0] ?? null;
+      const tur = baselineLoadout(real, 'modern').turrets[0] ?? null;
       const turrets: Observation['me']['turrets'] = [tur ? { card: tur, age: 'modern' } : null, tur ? { card: tur, age: 'modern' } : null, null, null];
       const at = (units: Observation['units'], stance: 'hold' | 'charge', tick: number) => ({ ...modern([...units, ...big], { stance, holdP: 300, tick }), me: { ...modern([], { stance, holdP: 300, tick }).me, turrets } });
       expect(step(at([diver(330, 300), ...held], 'hold', 2400)).sig3?.tap).toBe('dive');
@@ -295,53 +321,8 @@ describe('Dive', () => {
   });
 });
 
-describe('hardlight Cover and the EMP switch', () => {
+describe('the EMP switch (V+: living troops ahead of mechs; the rest removed in A3 round 7)', () => {
   const wallOff = (p: number) => sig3Unit(FOE, 'barrier_trooper', p, { coverOff: true });
-
-  it('scores the EMP switch ×1.25 against a hardlight wall (III+)', () => {
-    const v = viewOf(future([sig3Unit(FOE, 'barrier_trooper', 700)]), book);
-    const sample = sampleOfUnits(v.foes);
-    expect(sample[0]?.hardlight).toBe(true);
-    const plain = counterScore(book, 'emp_saboteur', sample);
-    expect(Math.trunc((plain * 12500) / BP)).toBeLessThan(BP);
-    expect(counterScore(book, 'emp_saboteur', sample, false, true)).toBe(Math.trunc((plain * 12500) / BP));
-    expect(counterScore(book, 'rail_gunner', sample, false, true)).toBe(counterScore(book, 'rail_gunner', sample));
-    // Uncapped like the anti-air cell (A3 round 4).
-    expect(sig3Cell(book, 'emp_saboteur', { card: 'barrier_trooper', weight: 1, hardlight: true }, BP)).toBe(12500);
-  });
-
-  it('charges into a switched-off wall while own shooters reach it (V+)', () => {
-    const obs = future([wallOff(450), sig3Unit(ME, 'pulse_trooper', 300), sig3Unit(ME, 'photon_knight', 320)], { stance: 'hold', holdP: 320 });
-    expect(wallOffInReach(viewOf(obs, book))).toBe(true);
-    const t = decide(obs, 5);
-    expect(t.sig3?.tap).toBe('emp');
-    expect(stanceTo(t, 'charge')).toBe(true);
-    expect(decide(obs, 4).sig3?.tap).toBeUndefined();
-    expect(decide(obs, 5, {}, drop2Book).sig3).toBeUndefined();
-    // Out of reach, or the wall on: no tap.
-    const far = future([wallOff(900), sig3Unit(ME, 'pulse_trooper', 300)], { stance: 'hold', holdP: 320 });
-    expect(wallOffInReach(viewOf(far, book))).toBe(false);
-    const on = future([sig3Unit(FOE, 'barrier_trooper', 450), sig3Unit(ME, 'pulse_trooper', 300)], { stance: 'hold', holdP: 320 });
-    expect(wallOffInReach(viewOf(on, book))).toBe(false);
-  });
-
-  it('goes back to Hold within 4 s of an EMP tap, even while the wall stays off', () => {
-    const { brain } = sigBrain({ tier: 5, book });
-    const mem = new BotMemory(book);
-    const units = [wallOff(450), sig3Unit(ME, 'pulse_trooper', 300), sig3Unit(ME, 'photon_knight', 320)];
-    const step = (stance: 'hold' | 'charge', tick: number) => {
-      const o = future(units, { stance, holdP: 320, tick });
-      mem.observe(o);
-      return brain.decide(viewOf(o, book), mem, seedSfc32('emp'));
-    };
-    // Chosen at view tick 2406; the command lands at 2407; A18.17.18: at most 4 s (80 ticks).
-    const first = step('hold', 2400);
-    expect(first.action).toEqual({ kind: 'stance', stance: 'charge' });
-    expect(stanceTo(step('charge', 2470), 'hold')).toBe(false);
-    const back = step('charge', 2481);
-    expect(back.sig3?.tap).toBe('back');
-    expect(back.action).toEqual({ kind: 'stance', stance: 'hold', holdP: 320 });
-  });
 
   it('sends living troops ahead of mechs into a scouted EMP (V+)', () => {
     const emp = sig3Unit(FOE, 'emp_saboteur', 800);
@@ -353,21 +334,15 @@ describe('hardlight Cover and the EMP switch', () => {
     expect(livingFirstWanted(viewOf(future([], { foe: { scouted: ['emp_saboteur'] } }), book), book)).toBe(true);
   });
 
-  it('keeps a held ball behind own hardlight out of an EMP Saboteur reach (VII+)', () => {
-    const v = viewOf(future([sig3Unit(ME, 'barrier_trooper', 500), sig3Unit(FOE, 'emp_saboteur', 700)]), book);
-    // A18.17.18: no ball within 300 lu of the Saboteur (plus the 20 lu margin).
-    expect(hardlightFlagLimit(v, 500 * MILLI, 120 * MILLI)).toBe((700 - 300 - 20) * MILLI);
-    const far = viewOf(future([sig3Unit(ME, 'barrier_trooper', 300), sig3Unit(FOE, 'emp_saboteur', 900)]), book);
-    expect(hardlightFlagLimit(far, 300 * MILLI, 120 * MILLI)).toBeNull();
-    const noWall = viewOf(future([sig3Unit(ME, 'photon_knight', 500), sig3Unit(FOE, 'emp_saboteur', 700)]), book);
-    expect(hardlightFlagLimit(noWall, 500 * MILLI, 120 * MILLI)).toBeNull();
-    // A forward ball at 800 with a Saboteur at 1,050: the flag backs off to 1,050 - 300 - 20, snapped (VII+ only).
+  it('has no hardlight rule left: no ×1.25 for the EMP, no tap into a switched-off wall, no flag limit', () => {
+    const v = viewOf(future([sig3Unit(FOE, 'barrier_trooper', 700)]), book);
+    const sample = sampleOfUnits(v.foes);
+    expect(counterScore(book, 'emp_saboteur', sample, false, true)).toBe(counterScore(book, 'emp_saboteur', sample));
+    expect(sig3Cell(book, 'emp_saboteur', { card: 'barrier_trooper', weight: 1 }, BP)).toBe(BP);
+    const obs = future([wallOff(450), sig3Unit(ME, 'pulse_trooper', 300), sig3Unit(ME, 'photon_knight', 320)], { stance: 'hold', holdP: 320 });
+    expect(decide(obs, 7).sig3?.tap).toBeUndefined();
     const ball = future([sig3Unit(ME, 'barrier_trooper', 800), sig3Unit(ME, 'pulse_trooper', 790), sig3Unit(FOE, 'emp_saboteur', 1050)], { stance: 'hold', holdP: 800 });
-    const t = decide(ball, 7);
-    expect(t.sig3?.empBall).toBe(true);
-    const flag = t.candidates.find((c) => c.action.kind === 'flag')?.action;
-    expect(flag && flag.kind === 'flag' ? flag.holdP : null).toBeLessThanOrEqual(730);
-    expect(decide(ball, 6).sig3?.empBall).toBeUndefined();
+    expect(decide(ball, 7).candidates.map((c) => c.action)).toEqual(decide(ball, 7, { sig3Plans: false, sig3Timing: false }).candidates.map((c) => c.action));
   });
 });
 
@@ -384,21 +359,46 @@ describe('heal tags (III+: a healer matches its army)', () => {
   });
 });
 
-describe('the overrunners (III+: an unblocked overrunner is a base threat)', () => {
-  it('reads an unblocked Bulldozer and Board Bandit, not a blocked one', () => {
+describe('the overrunners (the base-threat read removed in A3 round 7)', () => {
+  it('reads no unblocked Bulldozer or Board Bandit as a base threat any more', () => {
     const dozer = sig3Unit(FOE, 'bulldozer', 700);
-    const v = viewOf(modern([dozer]), book);
-    expect(overrunThreat(v, 480 * MILLI, 1000 * MILLI)).toBe(v.foes[0]?.value);
-    expect(overrunThreat(viewOf(modern([dozer, sig3Unit(ME, 'tankette', 600)]), book), 480 * MILLI, 1000 * MILLI)).toBe(0);
-    expect(overrunThreat(viewOf(modern([dozer, sig3Unit(ME, 'rifleman', 600)]), book), 480 * MILLI, 1000 * MILLI)).toBe(v.foes[0]?.value);
-    expect(overrunThreat(viewOf(modern([dozer, sig3Unit(ME, 'sticky_bomber', 600)]), book), 480 * MILLI, 1000 * MILLI)).toBe(0);
+    expect(decide(modern([dozer]), 3).turretPressureBp).toBe(decide(modern([dozer]), 3, { sig3Answers: false }).turretPressureBp);
     const bandit = sig3Unit(FOE, 'void_skimmer', 700);
-    const vb = viewOf(future([bandit, sig3Unit(ME, 'photon_knight', 600)]), book);
-    expect(overrunThreat(vb, 480 * MILLI, 1000 * MILLI)).toBe(vb.foes[0]?.value);
-    expect(overrunThreat(viewOf(future([bandit, sig3Unit(ME, 'rail_gunner', 600)]), book), 480 * MILLI, 1000 * MILLI)).toBe(0);
-    const on = decide(modern([dozer]), 3);
-    const off = decide(modern([dozer]), 3, { sig3Answers: false });
-    expect(on.turretPressureBp).toBeGreaterThan(off.turretPressureBp);
+    expect(decide(future([bandit]), 3).turretPressureBp).toBe(decide(future([bandit]), 3, { sig3Answers: false }).turretPressureBp);
+  });
+});
+
+describe('the Epic ask (III+: a drop-3 Epic of the age is fielded once; A3 round 7)', () => {
+  it('asks for the Dive Bomber until it is out, once an age', () => {
+    expect(['dive_bomber', 'emp_saboteur', 'gravity_sage', 'star_fighter'].every((id) => drop3Epic(book.units[id]))).toBe(true);
+    expect(['bulldozer', 'chrono_titan', 'sticky_bomber', 'particle_cannon'].some((id) => drop3Epic(book.units[id]))).toBe(false);
+    const tr = new Sig3Track();
+    const at = (tick: number, units: Observation['units'] = [], o: At = {}) => viewOf(modern(units, { tick, ...o }), book);
+    const cost = book.units.dive_bomber?.cost ?? 0;
+    const v0 = at(100);
+    expect(tr.epicAsk(v0, book)).toEqual({ card: 'dive_bomber', amount: cost, until: v0.now + EPIC_ASK_TICKS });
+    expect(tr.asked).toBe('dive_bomber');
+    expect(epicAskBonus(book.units.dive_bomber!, tr)).toBe(EPIC_ASK_BP);
+    expect(epicAskBonus(book.units.rifleman!, tr)).toBe(0);
+    // Lapsed, it is renewed (at most every EPIC_ASK_EVERY_TICKS from its start).
+    const v1 = at(100 + EPIC_ASK_EVERY_TICKS);
+    expect(tr.epicAsk(v1, book)).toEqual({ card: 'dive_bomber', amount: cost, until: v1.now + EPIC_ASK_TICKS });
+    // Queued or on the lane: fielded for the age, and no more asks.
+    expect(tr.epicAsk(at(2000, [], { queue: ['dive_bomber'] }), book)).toBeNull();
+    expect(tr.epicAsk(at(9000), book)).toBeNull();
+    // A new age reads afresh.
+    const fut = viewOf(future([], { tick: 9100 }), book);
+    expect(tr.epicAsk(fut, book)?.card).toBe('emp_saboteur');
+    expect(tr.epicAsk(viewOf(future([sig3Unit(ME, 'emp_saboteur', 100)], { tick: 9200 }), book), book)).toBeNull();
+  });
+
+  it('saves for the Epic in the brain (III+, drop 3 only), and trains it once it is affordable', () => {
+    const poor = modern([], { gold: 60 * MILLI });
+    expect(decide(poor, 3).goal).toMatchObject({ kind: 'counter', card: 'dive_bomber' });
+    expect((decide(poor, 2).goal as { card?: string } | null)?.card).not.toBe('dive_bomber');
+    const rich = modern([], { gold: 400 * MILLI });
+    expect(decide(rich, 5).action).toMatchObject({ kind: 'train', card: 'dive_bomber' });
+    expect(decide(rich, 5, { sig3Answers: false }).action).not.toMatchObject({ card: 'dive_bomber' });
   });
 });
 
@@ -420,11 +420,9 @@ describe('the primed cycles', () => {
     expect(splitWanted(viewOf(future([sig3Unit(FOE, 'chrono_titan', 800)]), book), book)).toBe(false);
   });
 
-  it('baits a lit Time Stop, EMP or pulse, never a diver', () => {
-    expect(baitableCycle(viewOf(future([sig3Unit(FOE, 'emp_saboteur', 800, { primed: true })]), book))).toBe(true);
-    expect(baitableCycle(viewOf(future([sig3Unit(FOE, 'emp_saboteur', 800)]), book))).toBe(false);
-    expect(baitableCycle(viewOf(future([sig3Unit(FOE, 'gravity_sage', 800, { primed: true })]), book))).toBe(true);
-    expect(baitableCycle(viewOf(modern([sig3Unit(FOE, 'dive_bomber', 800, { air: true, primed: true })]), book))).toBe(false);
+  it('baits no primed cycle any more (removed in A3 round 7)', () => {
+    const lit = future([sig3Unit(FOE, 'emp_saboteur', 800, { primed: true })]);
+    expect(decide(lit, 7).sig3).toBeUndefined();
   });
 
   it('splits a wave into two halves at least 3 s apart', () => {
@@ -448,34 +446,19 @@ describe('the primed cycles', () => {
     expect(s.splitGate(700, 400 * MILLI, true, true).force).toBe(true);
   });
 
-  it('weighs the enemies its own Sky Hermit pulsed ×1.5 in the brain power value (V+)', () => {
+  it('weighs no Sky Hermit mark in the power value any more (removed in A3 round 7)', () => {
     const { brain } = sigBrain({ tier: 5, book });
     const mem = new BotMemory(book);
     const hermit = (lit: boolean) => sig3Unit(ME, 'gravity_sage', 400, { id: 5, primed: lit });
     const foe = sig3Unit(FOE, 'photon_knight', 480, { id: 9 });
-    const far = sig3Unit(FOE, 'photon_knight', 700, { id: 10 });
     for (const [lit, tick] of [[true, 1000], [false, 1006]] as const) {
-      const o = future([hermit(lit), foe, far], { tick });
+      const o = future([hermit(lit), foe], { tick });
       mem.observe(o);
       brain.decide(viewOf(o, book), mem, seedSfc32('mark'));
     }
-    const v = viewOf(future([hermit(false), foe, far], { tick: 1012 }), book);
+    const v = viewOf(future([hermit(false), foe], { tick: 1012 }), book);
     const w = (brain as unknown as { powerCtx(rng: null, v: unknown): PowerContext }).powerCtx(null, v).sig3Bp;
-    expect(w?.(v.foes.find((u) => u.id === 9) as never)).toBe(15000);
-    expect(w?.(v.foes.find((u) => u.id === 10) as never)).toBe(10000);
-  });
-
-  it('marks the enemies its own Sky Hermit pulsed', () => {
-    const s = new Sig3Track();
-    const hermit = (lit: boolean) => sig3Unit(ME, 'gravity_sage', 400, { id: 5, primed: lit });
-    const foe = sig3Unit(FOE, 'photon_knight', 480, { id: 9 });
-    const farFoe = sig3Unit(FOE, 'photon_knight', 700, { id: 10 });
-    s.observe(viewOf(future([hermit(true), foe, farFoe], { tick: 1000 }), book), 6);
-    expect(s.marked(9, 1000)).toBe(false);
-    s.observe(viewOf(future([hermit(false), foe, farFoe], { tick: 1006 }), book), 6);
-    expect(s.marked(9, 1010)).toBe(true);
-    expect(s.marked(10, 1010)).toBe(false);
-    expect(s.marked(9, 1006 + 80 - 6)).toBe(false);
+    expect(w?.(v.foes.find((u) => u.id === 9) as never)).toBe(10000);
   });
 });
 
@@ -496,10 +479,10 @@ describe('the rules in whole matches on the fake drop-3 content (the sim has onl
   const k = (format: string, seed: number): FixedCase => ({ name: format, format, seed, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' });
   for (const [format, seed] of [['w1.modern', 401], ['w1.future', 402]] as const) {
     it(`${format}: the match ends and replays to the same hash`, () => {
-      const a = playFixed(fake3, k(format, seed));
+      const a = playFixed(real, k(format, seed));
       expect(a.ticks).toBeGreaterThan(0);
       expect(a.commands).toBeGreaterThan(20);
-      expect(playFixed(fake3, k(format, seed))).toEqual(a);
+      expect(playFixed(real, k(format, seed))).toEqual(a);
     }, 180000);
   }
 });

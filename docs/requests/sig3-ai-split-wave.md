@@ -59,3 +59,8 @@ cycle reads ready. Those two cannot be measured before C3b. AI-3's own A/B after
   before the SK run, because its row decides whether the decision claims go back to the lead.
 
 Owner of any change: AI-3 (`src/ai/sig3.ts` `splitWanted` and its test in `signatures3.rules.test.ts`).
+
+## Closed (2027-01-01)
+
+The lead confirmed it (the orchestrator, item 4 of the brief of 2027-01-01): the diver trigger leaves the tier table,
+and the split keeps half the gold. Nothing left to do.

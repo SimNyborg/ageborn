@@ -169,15 +169,17 @@ export interface TierParams {
    * facts (`CardBook.sig3Active`, the cards' drop-3 fields and the sim's drop-3 reports), so live, drop-1 and drop-2
    * play are unchanged.
    *
-   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver and
-   *   the EMP Saboteur ×1.25 against an observed hardlight wall in counter scoring; a tagged healer only for an army
-   *   it can treat; an unblocked overrunner is a base threat for the turrets.
-   * - `sig3Plans` (V+): a planter ×1.5 in a power's value; no Hold to form up under an enemy diver without own
-   *   anti-air; Charge for at most 4 s into a switched-off wall; living troops ahead of mechs into a scouted EMP; a
-   *   banked wave split in two against a primed diver or Clock Titan or a Moon Whale; a power on enemies its own Sky
-   *   Hermit's pulse marked.
-   * - `sig3Timing` (VII+): break the hold under a locked bomb; no held ball behind its own hardlight near a scouted EMP
-   *   Saboteur; bait a primed Time Stop, EMP or pulse with the cheapest card before the wave.
+   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver in
+   *   counter scoring; a tagged healer only for an army it can treat; once an age the bot saves for a drop-3 Epic of
+   *   its tray and trains it (the Epic ask).
+   * - `sig3Plans` (V+): a planter ×1.5 in a power's value and in the strike ranking; no Hold to form up under an enemy
+   *   diver without own anti-air; living troops ahead of mechs into a scouted EMP; a banked wave split in two against
+   *   a ready Clock Titan or a Moon Whale.
+   * - `sig3Timing` (VII+): break the hold under a locked bomb.
+   *
+   * A3 round 7 removed the rules that moved no outcome on C3b's Future: the EMP's ×1.25 against hardlight, the Charge
+   * into a switched-off wall, the flag limit behind own hardlight, the overrun base-threat read, the cycle bait and the
+   * Sky Hermit's marks in a power's value (docs/signatures/reports/d3-ai.md, "The Future on the real sim").
    */
   sig3Answers: boolean;
   sig3Plans: boolean;

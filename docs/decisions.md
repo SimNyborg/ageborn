@@ -8516,3 +8516,19 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+## Signatures drop 3 (AI-3): round 7, the Future on the real sim (2027-01-02)
+
+`docs/signatures/reports/d3-ai.md` ("The Future on the real sim") holds the numbers.
+- **The Epic ask (III+, drop 3 only).** Once an age the bot saves for the first drop-3 signature Epic of its tray (it
+  dives, switches hardlight off or pulses) and trains it: A16.3's counter goal for 30 s at a time and +30,000 on that
+  train while the ask runs; not while all-in, urgent or with an enemy within 300 lu of the gate. The duel matrix
+  cannot measure a dive, an EMP or a pulse, and at 200 gold these Epics lost every train by 9,000 to 13,000 bp, far
+  outside DROP2-BOTS' 400 bp near-tie band. It leaves the same-group choice alone and costs no wins (pooled 17
+  against 20 flips on the Future, 3 against 2 on Modern).
+- **A planter with a pending charge counts ×1.5 in the strike ranking too** (V+; the lead's answer to question 2).
+- **Six rules are removed** for moving no outcome on C3b's Future: the EMP ×1.25 against hardlight, the Charge tap
+  into a switched-off wall, the hardlight flag limit, the cycle bait, the Sky Hermit's marks in a power's value and
+  the overrun base-threat read. Kept: living troops ahead of mechs, heal tags, the split against the Clock Titan and
+  the Moon Whale (the lead's ruling), and the Modern rules reviewed in rounds 4 to 6.
+- **The rules tests run on `contentFor({ signatures: 3 })`;** the fake drop-3 content is gone.

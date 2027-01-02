@@ -129,19 +129,18 @@ import {
   tunnelTurretValue,
 } from './signatures2';
 import {
-  baitableCycle,
   commitTap,
   diverOverhead,
   diveThreatExtra,
-  empBallSpot,
+  epicAskBonus,
   fuseTrainBonus,
   healTagsBonus,
   livingFirstOrder,
   livingFirstWanted,
-  overrunThreat,
   Sig3Track,
   sig3On,
   sig3PowerWeight,
+  sig3StrikeWeight,
   sig3Taps,
   splitWanted,
   TAP_LAST_STAND_SCORE,
@@ -226,7 +225,7 @@ export interface DecisionTrace {
   sig2?: { guard?: true; square?: true; marker?: true; burn?: true };
   /**
    * Drop 3 (`sig3.ts`): the drop-3 reads of this decision that moved a score or a command (a split wave's phase, a
-   * Charge tap from Hold for the EMP window or a locked bomb, a primed cycle baited); absent when none did.
+   * Charge tap from Hold under a locked bomb, living troops first, no form-up); absent when none did.
    */
   sig3?: Sig3Read;
 }
@@ -652,7 +651,7 @@ export class Brain {
    * Bait, then wave (A2.9.9): when the bait started, the observation tick it was decided on (an enemy
    * telegraph seen after it is the cast the bait drew) and the gold (milli) spent on it; null when not baiting.
    */
-  private bait: { start: number; seenAt: number; spent: number; cycle?: true } | null = null;
+  private bait: { start: number; seenAt: number; spent: number } | null = null;
   private baitCooldownUntil = 0;
   /** The age a camp was last placed in (A16.14.7: once per age stay), or null. */
   private campAge: number | null = null;
@@ -738,7 +737,6 @@ export class Brain {
     // Drop 3 (`sig3.ts`): every drop-3 rule sleeps unless the content carries drop-3 facts (live, drops 1 and 2: never).
     const s3 = sig3On(book);
     this.sig3Read = {};
-    if (s3 && t.sig3Plans) this.sig3.observe(v, t.decisionTicks);
 
     // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
     // unblocked raider in the bot's half is a base threat wherever it stands, for the base's own defence (turrets and
@@ -748,9 +746,8 @@ export class Brain {
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
     // Drop 2 (III+, `signatures2.ts`): an enemy tunneler on its way is a base threat for the same defence.
-    // Drop 3 (III+, `sig3.ts`): an unblocked overrunner is a base threat for the same defence, as a raider is.
     const turretPressure = fPressure(
-      pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane) + (t.sig2Answers ? tunnelThreat(v) : 0) + (s3 && t.sig3Answers ? overrunThreat(v, PRESSURE_RADIUS, e.midLane) : 0),
+      pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane) + (t.sig2Answers ? tunnelThreat(v) : 0),
     );
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
     const foeGold = Math.trunc(mem.estimator.gold / MILLI);
@@ -885,13 +882,9 @@ export class Brain {
     // The bait also goes into a full ring whose card is not scouted yet (in a new age the enemy's power
     // is unknown until its first cast; waiting for the scout left the bait unused in 11 of 12 matches).
     const foeHomeLoaded = foeHomeReady || (foeHome !== null && foeHome.card === null && foeHome.ppm >= PPM);
-    // Drop 3 (VII+, `sig3.ts`): a primed Time Stop, EMP or pulse is baited with the cheapest card the same way, and
-    // released once its glint goes out (the cycle is spent).
-    const cycleBaitOn = s3 && t.sig3Timing && !lrHeld;
     if (this.bait) {
       const b = this.bait;
-      const drawn = b.cycle ? !baitableCycle(v) : mem.foeCastTick.home > b.seenAt;
-      if (drawn || v.now - b.start >= BAIT_RELEASE_TICKS || urgent || foeOnMyHalf || siege) {
+      if (mem.foeCastTick.home > b.seenAt || v.now - b.start >= BAIT_RELEASE_TICKS || urgent || foeOnMyHalf || siege) {
         this.bait = null;
         this.baitCooldownUntil = v.now + BAIT_COOLDOWN_TICKS;
         wave = true;
@@ -899,8 +892,6 @@ export class Brain {
       }
     } else if (baitOn && v.now >= this.baitCooldownUntil && foeHomeLoaded && (pushOk || wave) && v.gold >= BAIT_BANK && !foeOnMyHalf && !urgent && !siege && !allIn) {
       this.bait = { start: v.now, seenAt: obs.tick, spent: 0 };
-    } else if (cycleBaitOn && v.now >= this.baitCooldownUntil && baitableCycle(v) && (pushOk || wave) && v.gold >= BAIT_BANK && !foeOnMyHalf && !urgent && !siege && !allIn) {
-      this.bait = { start: v.now, seenAt: obs.tick, spent: 0, cycle: true };
     }
     // The bank comes first (A2.9.9: a 40 s Home reload is shorter than banking a wave, so the bait only
     // works with the gold already saved): while the enemy's Home area power is ready, a wave the gate
@@ -911,9 +902,8 @@ export class Brain {
       baitHold = true;
     }
     const baiting = this.bait !== null;
-    if (this.bait?.cycle) this.sig3Read.cycleBait = true;
-    // Drop 3 (V+, `sig3.ts`): a banked wave against a primed diver or Clock Titan, or a Moon Whale, goes in two halves at
-    // least 3 s apart: the first half, a wait, then the rest, each spent as a wave.
+    // Drop 3 (V+, `sig3.ts`): a banked wave against a ready Clock Titan or a Moon Whale goes in two halves at least 3 s
+    // apart: the first half, a wait, then the rest, each spent as a wave.
     const split = s3 && t.sig3Plans && !baiting && !allIn && !urgent && !siege ? this.sig3.splitGate(v.now, v.gold, wave && splitWanted(v, book), this.spending || wave) : null;
     if (split?.force) wave = true;
     const splitPhase = s3 ? this.sig3.splitPhase : null;
@@ -939,6 +929,11 @@ export class Brain {
     const cg = this.counterGoal;
     if (cg && (v.now >= cg.until || allIn || (!heavyAnswer && v.foes.some((u) => u.p <= COUNTER_GOAL_LAPSE)) || !v.tray.some((s) => s.card.id === cg.card))) this.counterGoal = null;
     if (this.counterGoal && v.gold >= this.counterGoal.amount) this.counterGoal = null;
+    // Drop 3 (III+, `sig3.ts` `epicAsk`): once an age the bot saves for a drop-3 Epic of its tray and trains it.
+    if (s3 && t.sig3Answers && !this.counterGoal && !allIn && !urgent && !v.foes.some((u) => u.p <= COUNTER_GOAL_LAPSE)) {
+      const ask = this.sig3.epicAsk(v, book);
+      if (ask) this.counterGoal = { card: ask.card, amount: ask.amount, until: ask.until };
+    }
     this.goal = null;
     // A7.2 "Answer Heavy with Anti-heavy" (c): Heavies camp near the gate and no turret is up: bank for
     // the first turret on a free mount (it shoots every Heavy at the gate; units trickle into them).
@@ -1191,9 +1186,7 @@ export class Brain {
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now)) : null;
-        // Drop 3 (VII+, `empBallSpot`): no Hold whose ball stands behind own hardlight in an EMP's reach (null: none).
-        const lim = spot !== null && s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
-        if (spot === null || lim !== null) add(lim !== null && lim * MILLI !== v.holdP && !this.flagReverses(v, lim) ? { kind: 'stance', stance: want, holdP: lim } : { kind: 'stance', stance: want }, SCORE.stance);
+        add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
         // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
@@ -1204,11 +1197,7 @@ export class Brain {
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege && taps?.busy !== true) {
       const spot = this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now));
-      // Drop 3 (VII+, `empBallSpot`): the flag backs off from an EMP; where it cannot, the bot charges instead.
-      const lim = s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
-      if (lim === null) {
-        if (v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
-      } else if (Math.abs(lim * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, lim)) add({ kind: 'flag', holdP: lim }, SCORE.flag);
+      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
     }
 
     // Forts (A16.14.7, forts.ts): inside the gold ledger, safe pads only, never in front of Heavies.
@@ -1766,7 +1755,7 @@ export class Brain {
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
         (answersCover?.(c) ?? 0) +
         sig2(c) +
-        (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) : 0),
+        (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) + epicAskBonus(c, this.sig3) : 0),
       order: (scored) => {
         if (livingFirst) livingFirstOrder(scored, book, this.sig3Read);
         if (!coverFirst) return;
@@ -1911,7 +1900,7 @@ export class Brain {
       if (pool) next = sampleOfAge(pool);
     }
     // A18.17.11 "Answering" (V+): formation breakers score ×1.25 against enemies seen in a formation.
-    // Drop 3 (III+, A18.17.18): anti-air ×1.25 against a scouted diver, the EMP switch ×1.25 against a hardlight wall.
+    // Drop 3 (III+, A18.17.18): anti-air ×1.25 against a scouted diver.
     return { book, now, next, breakFormations: t.sigFormations, sig3: sig3On(book) && t.sig3Answers };
   }
 
@@ -2194,9 +2183,9 @@ export class Brain {
     const { book, tier: t } = this.cfg;
     const e = book.econ;
     // Drop 3 (V+, `sig3PowerWeight`): a planter with a pending charge and an enemy the own pulse marked ×1.5.
-    const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v, this.sig3) : null;
+    const sig3Bp = sig3On(book) && t.sig3Plans ? sig3PowerWeight(v) : null;
     return {
-      ...(sig3Bp ? { sig3Bp } : {}),
+      ...(sig3Bp ? { sig3Bp, sig3StrikeBp: sig3StrikeWeight(v) } : {}),
       ...(t.cutHints === false ? { plainDrops: true as const } : {}),
       reach: e.powerReach,
       turretCover: e.turretCover,
