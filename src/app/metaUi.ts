@@ -417,6 +417,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       const modifier = input.mode === 'daily' ? meta.dailyModifier(services.content, services.clock) : null;
       const modName = modifier ? services.i18n.t(`modifier.${modifier}.name`) : '';
       router.reset({ id: 'home' });
+      const story = r.result.battle?.story?.finish(input.outcome) ?? null;
       router.go({
         id: 'result',
         info: {
@@ -437,8 +438,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
                 }
               : null,
           board: boardTicket ? { attempt: boardTicket.attempt } : null,
-          // Queue item 58 change 6: the war ledger, only while the match-story switch recorded it (null otherwise).
-          ...(r.result.battle?.story ? { story: r.result.battle.story.finish(input.outcome) } : {}),
+          // Queue item 58 change 6: the war ledger, when the battle has a story (off, or dropped by a fault: none).
+          ...(story ? { story } : {}),
         },
       });
     } else if (r.id === 'title') {
