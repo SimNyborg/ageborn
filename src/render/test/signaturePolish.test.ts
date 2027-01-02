@@ -5,7 +5,6 @@
  * test (3). View only, and nothing here fires on live content (no Focus, no Tunnel, no formations).
  */
 import type { SimEvent, SimState } from '@/contracts';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { mulberry32 } from '@/core';
 import { createArtProvider } from '@/visuals/provider';
@@ -242,8 +241,8 @@ describe('the HUD\'s Tunnel warning (drop2fix-hud-tells 1-2)', () => {
     expect(tunnelWarningOf(st([{ side: 1, hp: 1000, mode: 'walk' }]), 0)).toBe(false);
   });
 
-  it('live content has no tunneler, so the model never carries the field', () => {
-    for (const d of Object.values(content.units)) expect(d.abilities?.some((a) => a.kind === 'tunnel') ?? false, d.id).toBe(false);
+  it('drop 0 has no tunneler, so the model never carries the field', () => {
+    for (const d of Object.values(contentFor({ signatures: 0 }).units)) expect(d.abilities?.some((a) => a.kind === 'tunnel') ?? false, d.id).toBe(false);
     expect(Object.values(D2.units).some((d) => d.abilities?.some((a) => a.kind === 'tunnel'))).toBe(true);
   });
 });
@@ -361,8 +360,9 @@ describe('DROP2-TELLS (signature-polish review round 2)', () => {
     for (const x of [e, out, lite, red, redIn, plain]) x.destroy();
   });
 
-  it('live content forms nothing, so none of these tells can draw on drop 0', () => {
-    for (const d of Object.values(content.units)) expect(d.formation, d.id).toBeUndefined();
+  it('drop 0 forms nothing, so none of these tells can draw on it', () => {
+    // drop 0 by name (the live game until drop 1 ships; R4-PREP's rule for tests of the game before the drops)
+    for (const d of Object.values(contentFor({ signatures: 0 }).units)) expect(d.formation, d.id).toBeUndefined();
     expect(D2.units['iron_mantlet']?.formation).toBeDefined();
   });
 });
