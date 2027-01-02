@@ -9369,3 +9369,11 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Two more from the sweep:** Home's ranked search tip at 568 x 320 showed half of its second line under the first (a one-line clamp in a 24 px box); a friend duel's "Create room" made the play row wider than its column, which grew over the tab bar so the mode button covered Customize: at 620 px and under, Play keeps its 120 px and its label is 18 px ("Battle" too, there).
 - **The wave tip skips units sent on Hold** (`TrickleDetector`, item 6): they gather at the flag, which is the wave the tip asks for. Fall back still counts (the brief: Hold only). `tools/heldLineTips.ts` gives the same table before and after (its stand-in never holds); a stand-in that holds 15 s and charges 5 s got the wave tip after 139 of 346 losses before and after none.
 - **CI's overlap test also runs the gallery at 568 x 320 and 844 x 340,** with the War Path loss's match story, Customize › General and the VS added (91 gallery tests, about 40 s more on two workers); the battle keeps its four sizes. Accepted there, with reasons in `ALLOW`: your name and trophies on your banner's cloth (VS, Customize), the 44 px header controls that reach 2 px past the top in a 40 px header row under 341 px (Army, Leaderboard), the profile's opponent names at 568 px (as at 667) and the "not listed" row's note at 568 px.
+
+## R12, 2027-01-02 (orchestrator): two marks on the Result, and the merges
+
+- **A star still to win on the level badge is a dark well with a light rim** (`result.css`), on the badge only: the map's and the level sheet's stars stand on art with their own dark edge. At 15 to 18 px the old slate star on slate could not be counted at a glance.
+- **A scrolling left column keeps 3 px on each side** (Result under 340 px high): `overflow-y: auto` cut the gold ring of the rival's portrait on the right. The boxes inside keep their width.
+- **Battle framing push 7 is in with its `battleView` patch:** each base tells the camera its own height, so the tall ones show whole on phones.
+- **Merge prep (MERGE15 push 57) is in and off.** Its open questions: the bot's power fix ships in R12 on its own; the Conquest fold's save step stays after the Samurai Age in the planned order.
+

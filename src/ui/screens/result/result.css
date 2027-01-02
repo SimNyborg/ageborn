@@ -637,6 +637,12 @@
   display: flex;
   filter: drop-shadow(0 1px 0 #0b0d12);
 }
+/* A star still to win: a dark well with a light rim, so the places left to fill read at a glance at 15 to 18 px. */
+.result-level__star:not(.is-on) path {
+  fill: #10141c;
+  stroke: #8490a8;
+  stroke-width: 1.7;
+}
 .result-level__star.is-new {
   animation: result-star-stamp 220ms var(--ui-ease-back) both;
 }
@@ -1248,6 +1254,9 @@
    bar, out of sight and out of reach. Below 340 px the left column scrolls instead, the banner at its top. */
 @container ui-root (max-height: 339px) {
   .result__left {
+    /* room for the rings that stand outside their boxes: a column that scrolls cut the portrait's frame on the right */
+    margin-inline: -3px;
+    padding-inline: 3px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
