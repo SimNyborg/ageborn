@@ -233,6 +233,14 @@ export class BattleInput {
     this.downs.delete(e.pointerId);
     const wasPinch = this.pinch !== null;
     if (this.downs.size < 2) this.pinch = null;
+    if (wasPinch && this.downs.size === 1) {
+      // The finger that stays goes on from where it is: a drag from its old press threw the view across the lane.
+      for (const r of this.downs.values()) {
+        r.x = r.cx ?? r.x;
+        r.y = r.cy ?? r.y;
+        r.samples = [{ x: r.x, t: e.timeStamp }];
+      }
+    }
     if (d.dragging) {
       this.host.camera.dragEnd(cancelled ? 0 : releaseVelocity(d.samples, e.timeStamp));
       return;

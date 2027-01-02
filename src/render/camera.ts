@@ -85,8 +85,13 @@ export const BASE_EASE_LU = 300;
  * way is too short for that, the ease gets a longer one.
  */
 export const BASE_DRAG_MOST = 4;
-/** But one side's ease takes at most this share of the lane; a screen too low for both gives up some of a tall base's top. */
+/**
+ * But one side's ease takes at most this share of the lane the view can travel, so it never reaches the other end (a wide,
+ * low window showed past the world there); a screen too low for both gives up some of a tall base's top.
+ */
 export const BASE_EASE_LANE = 0.5;
+/** Zoomed out by the player, a base's own scale follows by this share of the zoom: a pinch over a base is always answered. */
+export const BASE_ZOOM_SHARE = 0.5;
 /** A base that changes height (an evolve, a skin's sheet that lands) takes this long (ms) to change the view. */
 export const BASE_TOP_MS = 700;
 
@@ -323,7 +328,8 @@ export class Camera {
 
   /**
    * A side's ease: how much scale the view gives up over its base (`less`), and the way (lu) over which it comes back.
-   * A base needs the scale that shows its top and no less, so a view the player zoomed out gives up what is missing only.
+   * A base needs the scale that shows its top and little less, so a view the player zoomed out gives up what is missing and
+   * a share of the zoom (all of it shrank a base twice; none of it left a pinch at the home base without an answer).
    */
   private easeAt(side: 0 | 1): { readonly less: number; readonly way: number } {
     const L = this.layout;
@@ -332,17 +338,18 @@ export class Camera {
     if (e.L === L && e.zoom === this.zoom && e.top === top) return e;
     const on = L.device === 'desktop' ? this.desktop2 : this.frame2;
     const full = L.scale * this.zoom;
-    const less = on ? Math.max(0, full - baseScaleFor(L, top) * Math.max(1, this.zoom)) : 0;
+    const own = baseScaleFor(L, top) * (this.zoom < 1 ? 1 - BASE_ZOOM_SHARE * (1 - this.zoom) : this.zoom);
+    const need = on ? Math.max(0, full - own) : 0;
     // At the steepest part of the ease the scale is about `full - MID × less`, and a pointer at the screen's edge moves the
     // view 1 / (1 - 0.75 × width × less / (way × scale²)) times as fast as itself: the way that keeps that at the most.
     const MID = 0.6;
     const k = (0.75 * L.width) / (1 - 1 / BASE_DRAG_MOST);
     const wayFor = (d: number): number => (k * d) / (full - MID * d) ** 2;
-    const most = Math.max(BASE_EASE_LU, (WORLD_WIDTH_LU - L.width / full) * BASE_EASE_LANE);
+    const most = Math.max(1, (WORLD_WIDTH_LU - L.width / full) * BASE_EASE_LANE);
     // the largest `less` whose way is not over `most`: wayFor(d) = most, solved for d
     const b = MID * full + k / (2 * most);
-    const fits = (b - Math.sqrt(b * b - (MID * full) ** 2)) / MID ** 2;
-    Object.assign(e, { L, zoom: this.zoom, top, less: Math.min(less, fits), way: Math.max(BASE_EASE_LU, wayFor(Math.min(less, fits))) });
+    const less = Math.min(need, (b - Math.sqrt(b * b - (MID * full) ** 2)) / MID ** 2);
+    Object.assign(e, { L, zoom: this.zoom, top, less, way: Math.min(most, Math.max(BASE_EASE_LU, wayFor(less))) });
     return e;
   }
 

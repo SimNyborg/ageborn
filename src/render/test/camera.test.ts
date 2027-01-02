@@ -1,7 +1,7 @@
 /** The scrolling battle camera (DESIGN A17.4): follow, yielding to the player, manual input, clamps. */
 import { describe, expect, it } from 'vitest';
 import { CAMERA, Camera, springOmega, springStep } from '../camera';
-import { edgeSpeed, releaseVelocity } from '../input';
+import { BattleInput, edgeSpeed, releaseVelocity } from '../input';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU } from '../layout';
 import { cameraFronts, followFocus, framingCenter, spectatorFocus } from '../seam';
 
@@ -284,5 +284,32 @@ describe('the clash lean-in (queue item 38 A6)', () => {
     expect(c.transform().scale).toBeLessThan(leaned);
     run(c, 300);
     expect(c.transform().scale).toBeCloseTo(c.scale, 5);
+  });
+});
+
+describe('two fingers, then one (A17.4)', () => {
+  it('the finger that stays after a pinch drags from where it is, not from where it first came down', () => {
+    const on = new Map<string, (e: unknown) => void>();
+    const el = {
+      style: {},
+      addEventListener: (t: string, f: (e: unknown) => void) => on.set(t, f),
+      removeEventListener: () => undefined,
+      getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    } as unknown as HTMLElement;
+    const camera = phone();
+    camera.scrubTo(1000);
+    const input = new BattleInput(el, { camera, tap: () => false });
+    let t = 0;
+    const send = (type: string, pointerId: number, x: number): void => on.get(type)?.({ pointerId, pointerType: 'touch', button: 0, clientX: x, clientY: 200, timeStamp: (t += 16) });
+    send('pointerdown', 1, 300);
+    send('pointerdown', 2, 500);
+    for (let i = 1; i <= 10; i++) send('pointermove', 1, 300 - i * 10); // finger 1 spreads the pinch to 200
+    send('pointerup', 2, 500);
+    const before = camera.centerX;
+    send('pointermove', 1, 198);
+    expect(Math.abs(camera.centerX - before) * camera.scale).toBeLessThan(3);
+    send('pointermove', 1, 180);
+    expect((camera.centerX - before) * camera.scale).toBeCloseTo(20, 0);
+    input.destroy();
   });
 });

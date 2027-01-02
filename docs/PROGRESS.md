@@ -4,23 +4,21 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 ## 2027-01-02: R12 is live (whole bases on every screen, small phones, a steadier drag)
 
-**Released.** `main` was fast-forwarded from `5583ddaa` (R11) to `872fa394` at @@TIME@@ UTC; Pages run @@RUN@@ deployed the live game and the owner preview. Seven local reviewers and three skeptics read it: six said SHIP, one FIX for two unsteady tests, both fixed before the push; an eighth read the camera's last change.
+**Released.** `main` was fast-forwarded from `5583ddaa` (R11) to `@@SHA@@` at @@TIME@@ UTC; Pages run @@RUN@@ deployed the live game and the owner preview. Seven local reviewers and three skeptics read it: six said SHIP, one FIX for two unsteady tests, both fixed before the push; an eighth read the camera's last change.
 
 **What players get:**
 - **Bases show whole.** On phones each base gets the room its own height needs (Medieval, Industrial and seven skins stood up to 34 lu behind the corner panels); low bases are as before. On computers an evolve's close-up keeps the base's top in view.
-- **A steadier drag.** Dragging away from a base never moves the view more than about 4 times as fast as the finger (up to 12 times on a low phone in the version before the last review, 5.5 in R11). Zoomed out, a base is no longer shrunk twice.
+- **A steadier drag.** Dragging away from a base never moves the view more than about 4 times as fast as the finger (up to 12 times on a low phone in the version before the last review, 5.5 in R11). Zoomed out, a base is no longer shrunk twice. After a pinch the finger that stays no longer throws the view.
 - **Small phones:** the name in Customize, the price and the Fort's trophies in Army, the rarity in card detail, the epithet on VS, the ring and the recap on the Result, the ranked search's tip at Home.
 - **The stars still to win** are dark wells with a light rim, on the Result, the map, the level sheet and in Conquest.
-- **The wave tip** ("units sent one by one") stays away from a player who gathers on Hold. It went too far for a player always on Hold; R13 gives that player the tip back.
+- **The wave tip** ("units sent one by one") stays away from a player who gathers an army on Hold; one whose troops stand at the flag alone still gets it.
 - **Tempest** no longer fires a lane power at a target that is about to fall, nor on top of its own cast. It plays differently in about two of three matches and is at most about 2 points weaker.
 
-**Off behind switches (no change for players):** drop 1, drop 2, drop 3, the merged Future (its switch-on day is now short: one switch, the save step, the matrices, the pins), the Samurai Age, the leaderboard, level marks, the upgrade paths.
+**Off behind switches (no change for players):** drop 1, drop 2, drop 3, the merged Future (MERGE15 pushes 57 and 58: its switch-on day is now short, one switch, the save step, the matrices, the pins), the Samurai Age, the leaderboard, level marks, the upgrade paths.
 
-**CI.** Run 53314568978 on `872fa394`, eighteen machines, 25 minutes: 1,732 passed, 0 failed, 2 flaky (`memory.spec` in WebKit, known), 215 skipped.
+**CI.** @@CI@@ The candidate before the camera's last fixes (`872fa394`, run 53314568978) was green too: 1,732 passed, 0 failed, 2 flaky.
 
 **A crash that was not ours.** CI's WebKit lost the page in "reload keeps state". 0 of 40 on R11 against 3 of 40 on R12 looked like a fault of R12; 120 more tries each gave 6 and 6, every one with the same assertion in the WPE build's GL loader (`docs/decisions.md`). The test survives it now and still asks for the save.
-
-**In the R13 line already:** the wave tip for a player always on Hold; MERGE15 push 58 (the save step tied to the switch, the meta rules tested on the live game, a broken note never costs a profile).
 
 **In work:** SMALL-FIXES-5 (nine items, three new phone sizes in the sweep), BALANCE-WINDOW-1 (33 cards, in confirmation).
 

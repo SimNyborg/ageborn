@@ -4,7 +4,7 @@
  * the tray, and the tallest unit plus its pips fits under the top band and minimap.
  */
 import { describe, expect, it } from 'vitest';
-import { BASE_DRAG_MOST, Camera } from '../camera';
+import { BASE_DRAG_MOST, BASE_ZOOM_SHARE, Camera } from '../camera';
 import * as HUD from '@/ui/hud/frameSwitch';
 import { FRAME_V2_DESKTOP_LIVE, FRAME_V2_LIVE, frameV2DesktopEnabled, frameV2Enabled } from '../frameSwitch';
 import { BASE_TOP_LU, CORNER_PHONE_PX, CORNER_PX, GROUND_ABOVE_TRAY_PX, TALLEST_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseScaleFor, screenLayout } from '../layout';
@@ -223,7 +223,7 @@ describe('the new framing (item 38)', () => {
 
   it('a drag over the ease moves the view at most about 4 times as fast as the finger, and never backwards', () => {
     // the lowest phones in Safari with its bar too, the room a home bar takes (21 px), and low windows on a computer
-    const low: [number, number][] = [...PHONES, [667, 331], [740, 330], [812, 325], [1280, 550], [1280, 600], [1366, 600], [1366, 650]];
+    const low: [number, number][] = [...PHONES, [667, 331], [740, 330], [812, 325], [1280, 550], [1280, 600], [1366, 600], [1366, 650], [1920, 550], [2560, 700]];
     for (const [w, h] of low)
       for (const bottom of h < 500 ? [94, 115] : [DESKTOP.bottom])
         for (const zoom of [0.8, 0.9, 1, 1.25])
@@ -271,15 +271,35 @@ describe('the new framing (item 38)', () => {
       }
   });
 
-  it("zoomed out by the player, a base takes only the room that is missing; its top still clears the panel", () => {
+  it("zoomed out by the player, a base's top still clears the panel, and the view answers a pinch over it all the way", () => {
     for (const [w, h] of PHONES)
       for (const top of [335, 369]) {
-        const cam = framed(w, h, top, top, 0.8);
-        const L = cam.layout;
-        const own = scaleAt(cam, -500);
-        expect(own, `${w} x ${h}`).toBeCloseTo(Math.min(L.scale * 0.8, baseScaleFor(L, top)), 9);
-        expect(L.groundY - top * own).toBeGreaterThanOrEqual(CORNER_PHONE_PX - 1e-6);
+        let last = Infinity;
+        for (let z = 1; z > 0.799; z -= 0.02) {
+          const cam = framed(w, h, top, top, z);
+          const own = scaleAt(cam, -500);
+          const at = `${w} x ${h}, ${top} lu, zoom ${z.toFixed(2)}`;
+          expect(cam.layout.groundY - top * own, at).toBeGreaterThanOrEqual(CORNER_PHONE_PX - 1e-6);
+          expect(own, at).toBeLessThan(last * 0.995);
+          last = own;
+        }
+        const L = framed(w, h, top, top).layout;
+        expect(last, `${w} x ${h}`).toBeCloseTo(Math.min(L.scale * 0.8, baseScaleFor(L, top) * (1 - BASE_ZOOM_SHARE * 0.2)), 6);
       }
+  });
+
+  it("wide, low windows never show past the lane's end, also with a tall base at the far one (R12's last review)", () => {
+    for (const [w, h] of [[1920, 550], [2560, 700], [3440, 900], [3840, 970], [3840, 1000], [5120, 1280], [5120, 1300]] as const)
+      for (let zoom = 0.8; zoom <= 1.25; zoom += 0.03)
+        for (const [left, right] of [[288, 364], [364, 288], [369, 369], [331, 343]] as const) {
+          const cam = framed(w, h, left, right, zoom);
+          const at = `${w} x ${h}, zoom ${zoom.toFixed(2)}, bases ${left} and ${right}`;
+          if (w / cam.layout.scale / zoom >= WORLD_RIGHT_LU - WORLD_LEFT_LU) continue; // the whole lane fits
+          cam.scrubTo(-5000);
+          expect(cam.viewRange().left, at).toBeGreaterThanOrEqual(WORLD_LEFT_LU - 0.5);
+          cam.scrubTo(5000);
+          expect(cam.viewRange().right, at).toBeLessThanOrEqual(WORLD_RIGHT_LU + 0.5);
+        }
   });
 
   it('a base that grows while a finger rests on the lane keeps the grabbed spot under it, and the next move does not jump', () => {
@@ -356,7 +376,7 @@ describe('the new framing (item 38)', () => {
       cam.setHome(0);
       const L = cam.layout;
       expect(L.baseScale).toBeLessThan(L.scale);
-      expect(cam.scale).toBeCloseTo(zoom < 1 ? Math.min(L.scale * zoom, L.baseScale) : L.baseScale * zoom, 9);
+      expect(cam.scale).toBeCloseTo(zoom < 1 ? Math.min(L.scale * zoom, L.baseScale * (1 - BASE_ZOOM_SHARE * (1 - zoom))) : L.baseScale * zoom, 9);
       expect(cam.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
       const { lo, hi } = cam.bounds();
       let last = cam.scale;

@@ -25,7 +25,7 @@ export const TRICKLE_MIN_GAP_TICKS = 2 * 20;
 export const TRICKLE_RATIO_BP = 15000;
 /**
  * On Hold, a unit that finds at least this many of its own on the lane joins a gathering army; with one or none it stands
- * there alone. Of a stand-in's losses always on Hold 16 of 29 show the tip (R12: none), on Charge 91 of 91 as before.
+ * there alone. Of a stand-in's losses always on Hold 16 of 29 show the tip (none when Hold alone was enough), on Charge 91 of 91 as before.
  */
 export const TRICKLE_GATHERED = 2;
 
