@@ -36,3 +36,25 @@ The four rules read well, and the shorter wordings are better than mine. Running
 2. **The wallet chip is cut off (live, fd32c32).** In all four of your "after" pictures the chip's upper edge is sliced flat where the panel begins; only its lower part shows. Something above the collect layer still clips it. The chip must be whole: give it its place without clipping, either riding the edge with nothing cut, or inside the heading row with 4 px to the first reward row. Choose the one that looks deliberate at 667x375. Add a check to the e2e spec that no ancestor cuts the chip's box at the four sizes, and look at the new pictures before you commit them. Keep the live change to its own commits.
 
 Then READY FOR REVIEW <commit>; the screens reviewer takes one last look at the whole.
+
+## After R8's screens review: the ledger at 568x320 (orchestrator, 2027-01-02)
+
+The card is on for every player from R8. Start from `origin/main-ipy06f`. Two small things, one push:
+
+1. **568x320 (docs/reviews/r8-screens.md on origin/rev-r7-screens, finding 1):** on the smallest phone the short line is drawn across the lane and the coin and is cut, and the bottom pennants hang under the card. Under 340 px of height drop the short line (the sheet has it) and the bottom pennant rail, and let the chart take the card's height. Add 568x320 to `matchStory.spec.ts`'s sizes with its "nothing overlaps" check, in a win, a loss and a comeback. Look at the picture yourself: it must still say at a glance who led.
+2. **The wallet chip check is flaky** (finding 4, `matchStory.spec.ts`, 1280x720): wait until the chip's entrance has ended (its `getAnimations()` are done) before the probe.
+
+Be economical: no wider pass. End with READY FOR REVIEW <commit> in your report, push and stop.
+
+## Round 6 (4c619798): the card passes at 568x320; two fixes (orchestrator, 2027-01-02)
+
+Full verdict: docs/reviews/match-story-568.md on origin/rev-r7-screens (54c2801a). The smallest phone is clean and 667x375 and up are unchanged. In one push:
+
+1. **The turning point belongs to the winner** (finding 3). Your forced loss was not an artefact: in 3 to 4% of decided matches the loser's army takes the last lead before the winner's decisive tick, and a Defeat then says "You turned the war at 1:29". That is false, and it is live from R8. In `turningPoint` (`src/app/matchStory.ts`): when the last change is not the winner's, the story is the base, led by the winner, at the decisive tick (`stakes.story.tp.base.*`). The recorder test he describes, and the headline read for both players. Then read SK14 again: the winner leads the turning point in every decided match.
+2. **The chip check** (finding 4): "no animation left" is also true before the entrance starts. Wait for the entrance to run, then for its `finished`, and probe at once; or a `data-landed` mark from the collect layer. Show `--repeat-each=5` at every size green.
+
+End with READY FOR REVIEW <commit>, push and stop.
+
+## Round 7 (043b2fc5): PASS, merged for the version after R8 (orchestrator, 2027-01-02)
+
+The winner leads the turning point in every decided match, the property test holds it over 200 real ones, and the chip check waits for its chip. I read the change myself. Nothing more to do.

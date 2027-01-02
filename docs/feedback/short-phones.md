@@ -33,3 +33,13 @@ Add a decisions entry for the exception. Verify: lint, `npm run typecheck` (both
 - only the three names pinned in `short-phones.spec.ts` (Mammoth Matriarch, Overclock Engineer, Warhammer Sergeant). A fourth is a new decision.
 
 **For the reviewer (REV-SHORT-PHONES):** this ruling adds to your wake message, which was sent before it: the clip exception does not count as "something else loosened". Judge whether the code is that narrow, not whether the exception should exist. Three mutations should each fail a test: a fourth name ending in an ellipsis, a name cut from top to bottom, and a card whose accessible label lacks the full name.
+
+## A live fault on the smallest phone: push 4 (orchestrator, 2027-01-02)
+
+Found in another review, live today: **at 568x320 Home's mode switcher (`home-modes`, y 264 to 320) lies under the tab bar (268 to 320),** so a tap on Daily, Ladder or War Path lands on a tab. On that phone a player cannot choose what to play. Merge origin/main-ipy06f first, then:
+
+1. Every control on Home can be reached at 568x320, 44 px high, with nothing over it, also with a notch and with the browser's own bars showing (about 568x260 of free height): decide what gives way there, in the order the player needs it least, and say why.
+2. Walk the other main screens at 568x320 (Army, Capsules, Progress with its tabs, Customize, Settings, VS, Result) with the same question: does anything lie over a control, or out of reach. Fix what does.
+3. 568x320 joins the sizes in `overlap.spec.ts` or `short-phones.spec.ts` for these screens, so that it cannot come back.
+
+No new look, no new component: the same screens with less air. End with READY FOR REVIEW <commit>, push and stop. Be economical with the weekly limit.

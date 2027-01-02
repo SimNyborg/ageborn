@@ -2455,3 +2455,95 @@ The fast fall is required. At 75 gold with the 2.5 s fall, every variant tried f
   2. The strength rows, with enough matches to tell tier 10 from tier 8, with and without the VII+ Hold.
   3. The 13 shifted War Path levels and Lady Angler's L10 (13.1% and 9.4% after push 45), last, on the final content.
 - `SHOGUN_LIVE` stays false until all of these pass.
+## Pushes 47 and 48: your four questions ruled (orchestrator, 2027-01-02)
+
+Pushes 45 and 46 are in review; push 47 goes to the same reviewer after them. Your questions:
+
+1. **The cover ball's Final Bell share (16% against 4% + 2).** Do not change the bar, and do not take the lane fallback yet: it costs the starter its +5. Find the cause first. Run this one row (400 a block, two blocks) with each of the four Home cards put back to push 46's numbers in turn, and once with all four back. Then look at what a Bell match of the row looks like: who holds, and what the bot spends on in the last two minutes. Bring me the table with a proposal. If the cause is that cheap Pots let the bot sit behind them instead of pushing, the AI value or the cast rule is the place to fix it, not the card.
+2. **The capture page gets a `shogun` option now.** It is small, and two looks wait for it: the rally's reeds and the faster, wider pot rain. Put the captures at 844x390 and 1280x720 in the report.
+3. **The Castle Lord's third name: (b).** The Gate Mallet stays, judged by its `overrun` scenario, as `front` judges the Far Shot. A named counter may win by its family's rule instead of by the duel, but then the card must say which: his Weak line says that he cannot ride through the Gate Mallet, not that it beats him. Check the same for every other name in 4.1 that is judged by a scenario.
+4. **The Pike Pair's G3: (a), written as a rule and not as an exception.** For a card at the age's lowest price, "no dearer than it" has nothing to choose from, so G3 reads "within one price step (25 gold)" there. The Far Shot (75, 88.9) and the Pot Lobber (75, 62.7) pass it. Put the rule in 4.1 and 4.10 and in the gate's code, and check that it changes no other card's reading in any age.
+
+Then go on with the verdict's item 2 (the strength rows) and item 3 (the 13 shifted War Path levels and Lady Angler's L10), last, on the final content. One push each, READY FOR REVIEW <commit>. Be economical with the weekly limit.
+
+## Push 49: your two questions ruled (orchestrator, 2027-01-02)
+
+Clear work: one cause, found by changing one thing at a time. Pushes 47 and 49 are with the same reviewer.
+
+1. **The cover ball's Bell share: the price first, the bot rule only if the price fails.** A bot that learns to answer a held ball hides the problem from our tools, but a player who holds would still get a 75-gold volley on every wave. Measure the Pots at **100 gold, cap 4, 1.5 s, 95 damage**, and if that misses by a little, at 90. Rows, two blocks each: over an empty slot (bar +5, interval above 0), the three lane rows, the cover ball's Bell share (baseline + 2), Flooded Paddies and Pikes Down against it (±3). Take the cheapest price that passes all of them. If none does, bring back the table with the one bar you would give up, and we decide about the counter-timing rule then: it would be a rule for every age, so it needs its own package.
+2. **G3's price step stays for every age.** The reason is the same everywhere: nothing can be cheaper than the cheapest card. Write one line in drop 1's report (docs/reports/cloud-drop1-recheck.md is not yours: file it as docs/requests/drop1-g3-price-step.md) that the Torch Runner and the Thracian Raider now pass, and by which answer and at what price.
+
+Then the strength rows and the War Path levels, as before.
+
+## Push 47's verdict: PASS; the cover ball in Short joins your list (orchestrator, 2027-01-02)
+
+docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, texts and tables are as ruled, and the reviewer's seeds agree with yours. One new row for the work you are on:
+
+- **The cover ball beats tier VII in `short.shogun`:** 59.3% [54.4, 64.0] and 55.0% [50.1, 59.8] on two seed blocks at push 47, and 54.8% [49.9, 59.6] at push 46; the bar is 45%. w1.shogun passes (10.3%). Say in which formats your G5 reading was made, and read `exploits` in both formats from now on.
+- It has the same cause as the Final Bell share: a held ball that lives off its cheap Home power. So read it at each Powder Pots price you try (100 and 90 gold). If 100 gold fixes the Bell share but not Short, trace two Short matches before you touch another number, and tell me what the ball spends its gold on in the first 90 seconds.
+- His finding 2 (Modern's level-up lane row, 66.3% against 70%, drop 2 content) is not yours. I keep it with drop 2's lane rows.
+
+## Push 49's FIX and push 50's question (orchestrator, 2027-01-02)
+
+**Push 49: one line.** `tools/test/shogunRows.test.ts:67` breaks the typecheck (TS2352); docs/reviews/merge15-p47.md has the exact fix. I make it at the merge. Your report says both configs were clean, so run `npm run typecheck` last, after the final edit, and read its exit code.
+
+**Push 50: try the reload before you give up a bar.** Your table shows what the price does: it decides whether the Pots are there for the **first** clash, which is what the Anti-heavy lane row needs, and the row breaks 15 gold up. The held ball lives off the **third, fourth and fifth** volley. So the lever that separates the two is the reload, not the price.
+
+1. Trace first: the two Short matches of the last section (the cover ball against tier VII in `short.shogun`, 55 to 59%). How many volleys does the ball get, what else does it buy in the first 90 seconds, and what does tier VII do about it? Reed Beds and the War Fan changed in push 45, and the row failed before the Pots moved, so the Pots may not be the cause there.
+2. Then the Pots at 75 gold, cap 4, 95 damage with a reload of **50 s** and **60 s** (40 now). All rows of your table, and the cover ball against tier VII in both formats (bar 45%). Take the shortest reload that passes them all.
+3. If Short has another cause, name it with a measured fix of one number.
+4. Only if no reload passes: accept the row as reported for the Samurai Age. No counter-timing package for every age on account of one card.
+
+Then the strength rows and the War Path levels, as before.
+
+## Push 51's question: the VII+ Hold goes (orchestrator, 2027-01-02)
+
+Clean rows, and a clear answer. A bot rule stays when it wins matches or teaches the player something he can see; the Hold does neither, and the bait train went for the same reason. Delete it in your next push: `cutHold`, `first-cut-off`, its tests and its line in 4.8. Report the identity of every live and drop pin, and the Samurai pins that move.
+
+The top tiers that barely beat each other are live Medieval's too, so they are not yours. They go to a package of their own (docs/briefs/top-tiers.md).
+
+## Push 52 (de71cca3): accepted; the cover ball in Short (orchestrator, 2027-01-02)
+
+The reload fails as the price did, so **the w1.shogun Bell share is accepted as reported** and the Pots stay at 75 gold and 40 s. Good trace: one volley in 90 seconds settles it.
+
+**Your question: neither a bisection through old pushes nor more matches by eye.** Take today's build and take things away. Your trace has a lead: in the first 90 seconds the bot "switches Hold and Charge 5 to 7 times" against a ball that stands still. That is a bot that cannot decide, and it gives the ball its first age for free. So, in this order, two blocks of 400 each, and stop at the first cause:
+
+1. **The bot's VII+ Hold off** (`first-cut-off`). You delete it anyway (my ruling on push 51); read Short with it gone first. If the row passes, that is the answer and the deletion is the fix.
+2. **The stance switches themselves:** count them in the first age in short.shogun, short.medieval and short.gunpowder, same bot, same ball. If Samurai has more, name the rule that flips (the chosen action and its score at each switch, one match).
+3. **The ball's side, one card at a time:** its Samurai troops, turret and powers replaced by the neighbour age's card of the same role at the same price. The card that brings the row under 50% is the cause.
+4. **The state at each evolve** (gold, XP, base HP, army value of both sides, mean over 100 matches) in Short for the three windows, so that we see when the ball gets ahead.
+
+Then one number or one rule, measured in both formats. After that the War Path levels, last. One push, READY FOR REVIEW <commit>, and stop. Be economical.
+
+## Push 53 (783c9e86): PASS, merged into the next version; one control, then the War Path (orchestrator, 2027-01-02)
+
+The deletion is clean: 455 AI tests pass after the merge, and no pin moves. I dropped one leftover comment in `tiers.ts` ("Hold against scouted chargers from tier VII", which had come to sit over `SIG_WAR_CRY_FROM`) and kept DROP2-BOTS' `near-tie-*` rules next to your deletion in `rules.ts`. Taking the ball apart step by step was the right way: three suspects are out.
+
+**Answer to question 1: one control, then stop.** Your step 3 swapped the Samurai cards one at a time. The control that is missing swaps the whole age, and it exists already:
+
+1. Play the same cover ball against tier VII in Short with **Medieval, Gunpowder, Industrial** on the merged build without the Samurai Age (`merge15`, drop 2, `short.medieval` there). The second and third ages are the same as in `short.shogun`; only the first differs. Two blocks of 400, with the age-up state row of your step 4 (army, XP, both sides).
+2. Read it like this:
+   - **The control is within 5 points of 55%, or higher.** The ball's gain belongs to Gunpowder as a second age and was there before the Samurai Age. The row is accepted as reported, like the Bell share, and goes to the general AI list (not yours). Stop there.
+   - **The control is clearly lower (its interval ends below 50%).** The Samurai Age as a whole gives the ball its second age. Then compare two numbers only: the XP the ball banks in the first age per gold spent, and the army it carries over the age-up. Name which of them differs and propose one number. Do not measure the number in this push.
+   - Anything between: report it and take the first reading.
+3. No further step on this row after that, whatever it says. A scripted ball at 55% is a question for the Samurai trial with real players, not a reason to hold the age back.
+
+**Then the War Path levels**, as in push 52's brief. They matter more to a player than this row. Put the control in the same push as the first War Path measurements; do not send it alone.
+
+The two notes that stay open on your list: the `w1.shogun` Bell share and this row, both for the owner's Samurai trial.
+
+## Push 54 (dbd48d96): PASS; nothing to tune on the War Path (orchestrator, 2027-01-02)
+
+**The cover ball:** the control settles it (66 / 62% without the age against 55-56% with it). The row is accepted, and the finding goes to the general AI list: a held ball that reaches Gunpowder as its second age beats tier VII in Short.
+
+**Question 1, the War Path: no level is tuned.** Two readings in the entry need correcting:
+
+1. **The bands of A18.7.2 are for the tier-matched player bot, not for this stand-in.** The stand-in is a new player with starter cards, without level modifiers and boss bases. With it every boss reads far under 25-40%: on live Gunpowder L10 11.3 / 3.8%, Industrial L10 8.8%, Modern L10 6.3 / 1.3% (your table). Lady Angler at 11.9 / 16.9% is at the easy end of the bosses for this player, not under a band.
+2. **Captain Kettle is not too easy with the age; he is out of line without it.** Put the region in order (stand-in, with the age): L2 68, L3 52, L5 51, L7 68, L8 57, L9 49. L9 is the spike and is harder than L8, as designed. Without the age L3 reads 13.8% between an L2 of 63% and an L5 of 45%, and L9 5% next to an L8 of 57%. The 34-44 points are an old wall going away. The same goes for Gunpowder L10 with the starter deck.
+
+**Do, in one small push:**
+1. Correct the two sentences in the decisions entry and the report (bands, Kettle), with the reasons above.
+2. Read Gunpowder s1 and s2 once: let `sigrows` take side nodes by `--wp-ids` (the smallest change that works), same seeds. Only a finding if a node falls more than 30 points under the levels beside it.
+3. READY FOR REVIEW <commit>, and stop.
+
+**What comes after:** a rehearsal of the merge's switch-on, as DROP1-RECHECK did for drop 1 (which tests, pins and screens break the day it goes live, fixed while it is off). The brief comes once the next version is on main-ipy06f. The art round waits for the owner.
