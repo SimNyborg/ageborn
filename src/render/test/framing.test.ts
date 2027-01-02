@@ -222,14 +222,14 @@ describe('the new framing (item 38)', () => {
   });
 
   it('a drag over the ease moves the view at most about 4 times as fast as the finger, and never backwards', () => {
-    // the lowest phones in Safari with its bar too, and the room a home bar takes (21 px)
-    const low: [number, number][] = [...PHONES, [667, 331], [740, 330], [812, 325]];
+    // the lowest phones in Safari with its bar too, the room a home bar takes (21 px), and low windows on a computer
+    const low: [number, number][] = [...PHONES, [667, 331], [740, 330], [812, 325], [1280, 550], [1280, 600], [1366, 600], [1366, 650]];
     for (const [w, h] of low)
-      for (const bottom of [94, 115])
+      for (const bottom of h < 500 ? [94, 115] : [DESKTOP.bottom])
         for (const zoom of [0.8, 0.9, 1, 1.25])
           for (const [left, right] of [[335, 335], [369, 369], [354, 288], [420, 420]] as const) {
             const cam = framed(w, h, left, right, zoom);
-            cam.setInsets({ top: 70, bottom });
+            cam.setInsets({ top: h < 500 ? PHONE.top : DESKTOP.top, bottom });
             const { lo, hi } = cam.bounds();
             const at = `${w} x ${h}, bottom ${bottom}, zoom ${zoom}, bases ${left} and ${right}`;
             let fastest = 0;
@@ -249,6 +249,26 @@ describe('the new framing (item 38)', () => {
             cam.scrubTo(2500);
             expect(cam.viewRange().right, at).toBeCloseTo(WORLD_RIGHT_LU, 6);
           }
+  });
+
+  it('a slow release over the ease lets the view coast on, never throws it', () => {
+    // the speed of the release goes through the same factor as the drag (R12 camera skeptic: 403 lu from 150 px/s)
+    for (const [w, h] of [[844, 340], [844, 390], [568, 320]] as const)
+      for (const from of [0.7, 0.85, 0.97]) {
+        const cam = framed(w, h, 369, 369);
+        cam.setInsets({ top: 70, bottom: 115 });
+        cam.scrubTo(-500);
+        cam.dragStart(w * from);
+        let most = 0;
+        for (let i = 0; i < 12; i++) cam.dragBy(-w * 0.02);
+        const x = cam.centerX;
+        cam.dragEnd(-150);
+        for (let t = 0; t < 1500; t += 1000 / 60) {
+          cam.update(1000 / 60);
+          most = Math.max(most, Math.abs(cam.centerX - x));
+        }
+        expect(most, `${w} x ${h} from ${from}`).toBeLessThan(260);
+      }
   });
 
   it("zoomed out by the player, a base takes only the room that is missing; its top still clears the panel", () => {
