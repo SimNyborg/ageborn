@@ -4,7 +4,7 @@
  * troop's tip shows its keyword and, for a formation role, its "Forms: ...", as inline labels on the class line.
  */
 import type { Loadout, MatchConfig } from '@/contracts';
-import { content, type Content } from '@/content';
+import { type Content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { fakeMatchConfig } from '@/contracts/fakes/sim';
 import { i18n } from '@/i18n';
@@ -17,6 +17,9 @@ import { CLASS_NAME_KEY } from '../../components/ClassIcon';
 import { counterClasses, detailCounterClasses } from '../../screens/model/cards';
 import { sampleHudModel } from '../samples';
 import { Tray } from '../Tray';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const STONE: Loadout = { units: ['tuskback', 'hide_shield', 'bonker', 'torch_runner', null, null, null], turrets: [null, null], powers: { home: null, field: null } };
 

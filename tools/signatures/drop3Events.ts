@@ -47,9 +47,10 @@ export interface Drop3Counts {
   /** Primed flips: cycles that became ready and that were spent. */
   primedOn: number;
   primedOff: number;
-  /** Cycles (EMP, Time Stop or pulse, dive) and how many of them touched decoys only. */
+  /** Cycles (EMP, Time Stop or pulse, dive), how many of them touched decoys only, and how many touched any decoy. */
   cycles: number;
   cyclesOnDecoys: number;
+  cyclesTouchingDecoys: number;
 }
 
 export const emptyDrop3Counts = (): Drop3Counts => ({
@@ -71,6 +72,7 @@ export const emptyDrop3Counts = (): Drop3Counts => ({
   primedOff: 0,
   cycles: 0,
   cyclesOnDecoys: 0,
+  cyclesTouchingDecoys: 0,
 });
 
 /** A cycle waiting for its touches: an EMP or a pulse (this tick) or a dive (its landing tick). */
@@ -132,6 +134,7 @@ export class Drop3Tally {
   private close(c: OpenCycle): void {
     this.counts.cycles += 1;
     if (c.touched > 0 && c.decoys === c.touched) this.counts.cyclesOnDecoys += 1;
+    if (c.decoys > 0) this.counts.cyclesTouchingDecoys += 1;
   }
 
   private touch(c: OpenCycle, id: number): void {
@@ -257,6 +260,7 @@ export function sumDrop3Counts(all: readonly Drop3Counts[]): Drop3Counts {
     s.primedOff += c.primedOff;
     s.cycles += c.cycles;
     s.cyclesOnDecoys += c.cyclesOnDecoys;
+    s.cyclesTouchingDecoys += c.cyclesTouchingDecoys;
   }
   return s;
 }

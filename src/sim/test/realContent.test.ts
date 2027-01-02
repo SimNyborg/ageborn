@@ -1,17 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
+import { LIVE_SIGNATURE_DROP } from '@/content';
 import { raw } from '@/content/raw';
 import { createSim } from '../createSim';
 import { rulesFor } from '../rules';
 import { compileForSim } from '../shim';
 import { STRATEGIES, matchConfig, ofKind, runMatch, scriptedPlayer, sideConfig, Stamper } from './helpers';
+import { contentFor } from '@/content/drops';
+
+/**
+ * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
+ * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
+ */
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+
+describe.each(DROPS)('%s', (_label, drop, content) => {
+void drop;
 
 /**
  * Integration with WP1's compiler (`@/content`): the sim reads the same numbers from the real
  * compiled content as from its local shim, and whole matches run on it.
  */
 describe('real content (WP1 compiler)', () => {
-  it('compiles to the same sim rules as the local shim', () => {
+  // the local shim is drop 0's rules
+  it.runIf(drop === 0)('compiles to the same sim rules as the local shim', () => {
     const real = rulesFor(content);
     const shim = rulesFor(compileForSim(raw));
     expect(real.econ).toEqual(shim.econ);
@@ -49,4 +60,5 @@ describe('real content (WP1 compiler)', () => {
     const res = runMatch(cfg, [scriptedPlayer(content, 0, 1, STRATEGIES.balanced!), scriptedPlayer(content, 1, 2, STRATEGIES.heavy!)]);
     expect(res.sim.state.outcome).not.toBeNull();
   });
+});
 });

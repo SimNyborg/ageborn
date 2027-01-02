@@ -251,7 +251,7 @@ interface RuleTarget {
   /** Pitches for the rule's sounds by their placeholder (`$dieSound`: a heavy body's deeper grunt). */
   pitchBp?: Readonly<Record<string, number>>;
   /** The blow's contact (A5): the rule's particles at the anchor unit play where the blow lands on it. */
-  contact?: { from?: number; dir?: 1 | -1 };
+  contact?: { from?: number; dir?: 1 | -1; tip?: true };
   /**
    * The rule's particles and sounds start this much later (ms): a formation's lock dust and clack wait for the slam of
    * the lock-in pose, which opens with a dip (ART-3, REV-MOTION nit 1). Particles read it as the `delayMs` option.
@@ -1564,7 +1564,9 @@ export class EventMapper {
       const r = feelRule(this.feel, 'sig.focus');
       this.rule('sig.focus', {
         at: { k: 'unit', id: ev.targetId, part: 'hit' },
-        contact: { from: ev.id },
+        // DROP2-TELLS: on the Driller's own drill (its weapon tip), not where the target's body is: against a low or a
+        // tall target the bit sat at the ground line or in the air beside the drill (drop-2 review round 1, finding 4)
+        contact: { from: ev.id, tip: true },
         follow: true,
         opts: { step, dir: dirOf(u.side), durationMs: Math.max(150, ev.windupTicks * 50) },
         x: u.x,
@@ -1878,7 +1880,7 @@ export class EventMapper {
     const r = feelRule(this.feel, 'sig.focus');
     const p = r.particles?.[0];
     if (!p) return;
-    out.push({ a: 'fx', effectId: p.effectId, at: { k: 'unit', id: targetId, part: 'hit' }, count: 1, priority: p.priority, opts: { step: 0, reset: 1, last: Math.min(FOCUS_MAX_STEP, last), dir: dirOf(u.side) }, follow: true, contact: { from: id } });
+    out.push({ a: 'fx', effectId: p.effectId, at: { k: 'unit', id: targetId, part: 'hit' }, count: 1, priority: p.priority, opts: { step: 0, reset: 1, last: Math.min(FOCUS_MAX_STEP, last), dir: dirOf(u.side) }, follow: true, contact: { from: id, tip: true } });
   }
 
   /** A War Cry (A18.17.3): the ring by its boons, the shout, and the crier's horn, tune or fanfare by its age. */

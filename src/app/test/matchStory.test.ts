@@ -52,10 +52,10 @@ describe('the match-story switch', () => {
     expect(matchStoryOn('?story=1', false)).toBe(false);
   });
 
-  it('is off for players while unreleased, and the dev flag turns it on or off', () => {
-    expect(MATCH_STORY_RELEASED).toBe(false);
-    expect(matchStoryOn('')).toBe(false);
-    expect(matchStoryOn('?story=1')).toBe(false);
+  it('is on for every player, and only the dev flag turns it off', () => {
+    expect(MATCH_STORY_RELEASED).toBe(true);
+    expect(matchStoryOn('')).toBe(true);
+    expect(matchStoryOn('?story=0')).toBe(true);
     expect(matchStoryOn('?dev=1&story=1')).toBe(true);
     expect(matchStoryOn('?dev=1&story=0')).toBe(false);
   });
@@ -427,13 +427,13 @@ describe('the Result headline against the ink (real AI matches)', () => {
 });
 
 describe('the battle hook', () => {
-  it('records the story only when asked (off by default), and closes it with the outcome', async () => {
+  it('records the story by default, not when told off, and closes it with the outcome', async () => {
     const services = await buildServices({ choice: DEFAULT_CHOICE, clock: new FixedClock(), storage: new MemoryKeyValueStore() });
     const setup = quickBattle(null, services.content, { generalId: 'kettle', displayName: 'AI', format: 'short', seed: 5 });
-    const off = createBattle(services, setup, { save: null, autopilot: true, hints: false });
+    const off = createBattle(services, setup, { save: null, autopilot: true, hints: false, story: false });
     expect(off.story).toBeNull();
     off.dispose();
-    const on = createBattle(services, setup, { save: null, autopilot: true, hints: false, story: true });
+    const on = createBattle(services, setup, { save: null, autopilot: true, hints: false });
     expect(on.story).not.toBeNull();
     on.session.start();
     on.session.fastForward(30_000);

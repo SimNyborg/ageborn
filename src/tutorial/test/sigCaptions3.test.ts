@@ -292,8 +292,10 @@ describe('drop-3 captions: the hardlight wall and the glint wait for a calm scre
     const next = new SignatureCaptions({ carried: c.waiting() });
     const empty = new Harness(config({ content: D3 }));
     expect(next.update(empty.input(), FREE).show).toBeNull();
-    empty.addUnit(1, 'barrier_trooper', 5000);
-    expect(next.update(empty.input(), FREE).show?.family).toBe('coverHardlight');
+    const wall = empty.addUnit(1, 'barrier_trooper', 5000);
+    // a carried caption waits for its family's event or the first clash too (drop1-recheck item 1)
+    expect(next.update(empty.input(), FREE).show).toBeNull();
+    expect(next.update(empty.input([{ e: 'attackStarted', id: wall.id, targetId: 999, windupTicks: 6, attackIndex: 0 }]), FREE).show?.family).toBe('coverHardlight');
     expect(SIG_CAPTION.showTicks).toBe(100);
   });
 });

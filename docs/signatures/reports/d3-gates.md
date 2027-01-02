@@ -3,10 +3,140 @@
 **Status:** the "now" half of PLAN-3 6.10 is built and pushed on `d3-gates`: G3a (merged), the drop-3 fixture, the
 kinds and their off variants, the event counts, "AI off", G2's scenarios, G5's proxies, the SK rows with the SK3
 lever drivers, G4, G1's reported rows, G6's breakers, WP, the smoke event table, the shard table and a CLI. What waits
-is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 6e08463 (SIM-A3, SIM-B3 and C3a in).
+is listed below with what it waits for. Branch `d3-gates`, merged up to `main-ipy06f` 86d38206 (SIM-A3, SIM-B3, C3a, C3b
+and item 15's merge overlay in).
 
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
+
+## Round 6 (REVIEW-DEPTH-B, checked at 4a060bc9): FIX S2-1 answered
+
+**S2-1, the EMP switch row.** My round-5 reading booked it to T3 as the card's. That was wrong: the row could not see
+the switch, because the end score only moves when the switch flips who is left. Three changes in `tools/signatures`:
+
+1. **The switch is judged on what it does.** `runLane3` records the switch's windows (`hardlight` off events, from and
+   until) and, with `watch`, the damage enemy troops deal to chosen groups. The row compares the damage the attackers
+   deal to the held side inside the windows with the same ticks of the same seed with the switch off. I watch the
+   whole held side, not only the shooters behind the walls: the attackers fight the front, and in a column of three
+   walls they cover each other, so the troops behind took 0 damage on and off. Bar: at least 5% more (the existing
+   `SWITCH_GAIN_MIN_BP`). The end score is still shown in the note.
+2. **The Saboteur starts behind its shooters** (p 440 against 480). It still pulses once a run. I tried starts from
+   440 back to 0: it is faster than its shooters (85 against 65), so it always reaches the walls first, pulses at
+   its 120 lu trigger and dies before its 8 s cycle comes round (700 HP under three walls and three shooters). A second
+   pulse needs a change to the card or to the row's army, so I left it at one and say so.
+3. **"No signal" in `judged`:** a row whose kind fired and whose value equals its off value is reported (`pass: null`)
+   with the note "no signal: ... (a tool read, not the card)", never failed. Tested.
+
+Now it reads: **+28.4% damage to the held side in the 15 windows** (136,000 against 105,900, HP × 100), 5 pulses,
+glances 360 against 390, end score 41.1% either way. It passes. T3 judges the card on that number.
+
+**Other rows the mark catches, and what they read** (`--signatures 3`, every row rerun; only these three changed):
+
+| Row | Reads now | What it means |
+|---|---|---|
+| `splash_stagger` into a charge | no signal: 23 staggers, 0 spoiled on and off, the Tankette dies either way | a tool read: the two Assault Guns kill the charger before a stagger can cost it a swing. The C3a smoke rows listed it as a fail; it is the set-up's, not the card's |
+| `pulse_window` | 35.2% against 32.3% with the pulse off, 25 marks, **65 hits on marked troops** | a real signal. The "0 raised hits" in the C3b section was a bug in my counter: it read `modBp`, and the mark raises the damage after it. It now counts hits on a troop that is marked. The power inside and outside the pulse still waits |
+| `decoy_bait` (the Stand-Ins), reported rows with no off run | EMP 0 of 5 on decoys alone and 0 touched one; Time Stop 0 of 5 alone, 5 of 5 touched one; dive 0 of 13 alone, 13 of 13 touched one; pulse 10 of 10 | the mark does not apply (no off value). The decoys spawn and die (3-4 a run) and every Time Stop and dive catches one, but always beside a real troop, so "decoys alone" stays 0. The Saboteur's EMP never touches one. The note now gives both counts |
+
+**Nits.** 1: `dive_bait` strafe is marked in the C3b table as a 10-cycle read on the line. 2: G4's profile runs over
+every visible card of the group, supports included, as in `static.ts`; over fighters only the reviewer gets 16 pairs at
+or above 0.92 instead of 13 (pulse_trooper / ion_ranger 0.910 instead of 0.949). X3's G4 list depends on that choice.
+
+**Notes from the orchestrator taken:** the Sky Hermit and Bug Nanny are read again after DROP2-BOTS lands; the 13 G4
+pairs and the failing card rows are T3's list; drop 3's matrix is committed only when T3 asks.
+
+**Checks:** typecheck clean, eslint clean on my paths, `tools/test/signatures3*` and `tests/integrity` pass (32
+files, 273 tests); the whole suite (646 files passed and 1 skipped; 12,292 tests passed and 3 skipped) and `npm run
+build` pass.
+
+## C3b is in (orchestrator, 2027-01-01): the smoke rows on the real Future
+
+Merged `main-ipy06f` 86d38206 (C3b and item 15's overlay). Everything below is a smoke read on `--signatures 3`, drop 3
+with the merged Future as one age of 40 cards; no release-size run. Live, drop 1 and drop 2 are not touched: the only
+code change is in `tools/signatures/`.
+
+**1. The strafe rows lock.** The diver's side is on Charge in the five strafe rows (`diverHold`, bomb rows unchanged
+at 900). Every one now fires: `dive_ball` strafe 5 locks, 5 strikes; `dive_aa` Pulse Trooper 5, Rail Gunner 3, the
+power 5; `dive_bait` 10. A new test asks all five to lock on drop 3. Readings, bars unchanged, for T3:
+
+| Row | Reads | Bar | Pass |
+|---|---|---|---|
+| `dive_ball` strafe (the held ball) | 3.0 points taken (5 locks, 5 strikes, 0 spoiled) | 5 | no |
+| `dive_aa` strafe, `pulse_trooper` ×4 | 34.4% | 60% | no |
+| `dive_aa` strafe, `rail_gunner` ×3 | 38.7% | 60% | no |
+| `dive_aa` strafe, a power on the diver | 100% spoiled, every one of 11 powers at once and late | 90% | yes |
+| `dive_bait` strafe, `photon_knight` ×2 at the flag | 5 of 10 cycles on the bait, 50.0% (a 10-cycle read on the line) | 50% | yes |
+
+**2. The Future's scenarios and events on the real content.**
+
+| Scenario (Future) | Reads | Pass | Cause and owner |
+|---|---|---|---|
+| `hardlight_wall` arcs (`arc_lobber`) | 100% | yes | |
+| `hardlight_wall` Shatter (`needle_gunner`) | 45.1% | no | card, T3 (finding 3's G2 table: the Needle Gunner loses to the Barrier Trooper) |
+| `hardlight_wall` the EMP switch | 41.1%, the same with the switch off; 5 pulses | no | **wrong, corrected in round 6:** a tool read, not the card (below) |
+| `heal_tags` mech and bio | each heals its own tag only | yes | |
+| `death_blast` melee squads, both named counters, mirror | 67.0%, 63.4%, 61.0%, 15 chain kills | yes | |
+| `death_blast` shooters, `pulse_trooper` | 15.0% | no | card, T3 |
+| `death_blast` shooters, `needle_gunner` | 7.6%, no guard dies (0 fired) | no | card: the counter is too weak (review finding 2) |
+| `overrun` small, the Walker Mech behind a White Knight | 32.1%, 15 tramples | no | T3 |
+| `volley_row` a held column (the Night Light) | -10.7 points against one point | no | **T3 by name**: it contradicts its Strong line |
+| `volley_row` a Hardened front | -23.1 points | reported | |
+| `pulse_window` shooters | 35.2% against 32.3% off; 0 raised hits (**a tool bug, 65 in round 6**) | yes | the power inside and outside the pulse still waits (below) |
+| `charge` Hover Tank: slow, chaff, Brace | 17.6%, 8.3%, 73.3% | slow and chaff no | T3 |
+| `decoy_bait` the Stand-Ins | EMP 0 of 5, Time Stop 0 of 5, dive 0 of 13, pulse 10 of 10 | reported | the claim is weak; the scenario is fair |
+
+Events in real matches (the ten proxies against tier VII, 4 matches each, `w1.future`): strafe 11 locks, 9 strikes,
+1 spoiled; primed 63. Silent: EMP pulses and the hardlight switch, the pulse status, decoy cycles, and the Modern
+kinds (no Modern card plays in `w1.future`). None of these is a scenario fault; each works when placed (the rows
+above). My reading of the owners, from the review's table: the bots never train the Sky Hermit or the Bug Nanny
+(0 on drop 2 merged too), which is the bots' training picks, **DROP2-BOTS**; the Saboteur's pulse on a hardlight wall
+and a power on pulse-marked enemies are A18.17.18's tier rules, **AI-3**. No scenario was changed for them.
+
+`overrun_rush` with the Board Bandit (`vsBaseDamage` 35, half its 70): 2.5% over 40 matches in `w1.future` and 12.5%
+over 40 in `full`, under the bar of 25%.
+
+**3. `--merge15` and G4.** `tools/signatures/drop3.ts` takes `--merge15`: implied by `--signatures 3` (drop 3 always
+carries the merge) and refused with `--fixture`, whose Future and Cosmic predate it. The reference is drop 2 merged.
+The merged Future is one G4 group without a code change (`drop3AgeGroups` reads the ages from the content). G4 on drop
+3's own matrix (`tools/counters.ts --signatures 3`, 12,880 pairs, measured here, not committed; X3 commits it):
+511 fighting pairs, **13** at or above 0.92, **11 in the Future** and 2 in Modern.
+
+| Future pair | r | Future pair | r |
+|---|---|---|---|
+| walker_mech / hover_tank | 0.985 | crab_mech / asteroid_golem | 0.957 |
+| photon_knight / star_legionnaire | 0.979 | walker_mech / crab_mech | 0.957 |
+| walker_mech / asteroid_golem | 0.975 | crab_mech / hover_tank | 0.952 |
+| android_pair / star_legionnaire | 0.965 | pulse_trooper / ion_ranger | 0.949 |
+| hover_tank / asteroid_golem | 0.959 | plasma_lancer / graviton_halberdier | 0.944 |
+| crystal_guard / void_skimmer | 0.940 | | |
+
+Modern: trench_raider / bulldog_sergeant 0.966, sandbag_carrier / bulldog_sergeant 0.950. This is the reviewer's
+list less chrono_titan / asteroid_golem, which reads 0.918 here against their 0.921. G1 reported: the Rifleman, the
+SMG Squad and the Ion Ranger.
+
+**4. The shard table on the real content:** 113 batches, about 310,100 matches at release size (the fixture had 104
+and 274,000). Load in thousands of units: shard 1 128, shards 2-5 107, 107, 106 and 107. Time, measured here on one
+thread while the matrix ran beside it: 0.16 s a `w1.future` match, 0.22 s `w2.modern`, 0.54 s `full`, so about
+0.09-0.16 s a load unit. That is 14-25 CPU hours for the whole run, or about 1-1.5 hours a shard on a four-core
+runner (shard 1 the longest), plus `bench`. Tune it on the first cloud round. No release-size run was made.
+
+**5. The lead's answers.** Question 2 (the vanguard skip): closed, the content rule stays. Question 3 (one loop): it
+would need an `onEvents` hook on `runLane` in `tools/signatures/scenarios.ts`, F2's file, so it is not a small change
+from here; `runLane3` stays separate until drop 3 ships. Question 5: answered by item 1.
+
+**Checks:** typecheck and eslint on my paths clean; the whole suite after merging 86d38206 (646 files passed and 1
+skipped; 12,290 tests passed and 3 skipped) and `npm run build` pass.
+
+## Round 5 (REVIEW-D3S, checked at ba6ec51): PASS, merged; the two nits taken
+
+- **`aa_screen`'s 0% was timing, not reach:** the catch is judged at the cast's start (ruling 14.1.1), and a cast on
+  the lock tick finds the diver still over its own half. `castAt` now has `late`: the cast waits until
+  `LATE_CAST_TICKS` (10 ticks, 0.5 s) before the blast or the impact, the player's timing inside the telegraph.
+  Every power is tried at once and late, the best try judges the row, and the note names both. On `--signatures 3`:
+  AA Screen late 100% spoiled (at once 0%); the Sniper Team on the planter 75% late (50% at once); every other try
+  100%.
+- **The battle test now asks every kind to fire:** with K3a and K3b both on main, the per-track clause is replaced by
+  "every kind of both tracks fires" (fuse 19, bomb 6, strafe 9, switch 32, marks 14, primed 48, staggers 22).
 
 ## FIX round 4 (REVIEW-D3S, checked at 807145b): answered
 
@@ -27,7 +157,8 @@ Merged `main-ipy06f` f2ba3e4: SIM-A3 (6e54b9c), SIM-B3 (8c06af0) and C3a (e5f3f2
      Barrage, Concussion Shells, Tank Rush and the Carpet Bomber each 100%; the Sniper Team 50% (its strike locks the
      unit it picks, not always the planter).
    - `dive_aa`, a power on the Dive Bomber: 100% spoiled against 0% without (pass): Creeping Barrage and the Sniper
-     Team 100%; AA Screen 0%, a true read (a `home` power cannot reach a ball held in the enemy half).
+     Team 100%. AA Screen read 0% here, and I called it out of reach; round 5 showed that was a timing artefact (see
+     FIX round 5).
 3. **The chip-key check (nit 2)** calls CONTENT-3's `kwChipKeys` and checks both the name and the rule key of every
    variant chip (a variant that reads its family's chip, Flying, is the family's check). Tested on hand-made rows
    (a missing `.rule` is named) and on every drop.
@@ -272,8 +403,8 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 
 | Waits | For |
 |---|---|
-| Smoke rows on the Future's drop-3 content (the six Future-only scenarios, the strafe, EMP, pulse and decoy events), and G4 on drop 3's own matrix | C3b; X3 for the matrix (CONTENT-3) |
-| `--merge15` in every tool | item 15's `merge15` overlay (none exists yet); the merged Future is read as the Future plus Cosmic meanwhile |
+| Committing drop 3's matrix and G4 as a gate on it | X3 (CONTENT-3); read at smoke size above |
+| The rows that fail on the real Future (the table in the C3b section) | T3 |
 | The hooks (jobs.ts "AI off", variants, proxies registry, `runLane`'s event hook, sim-cli, the skill board, `run.sh`/`lists.ts`) | F2 closing (`docs/requests/sig3-gates-hooks.md`) |
 | Agreeing the AI-off fact names | AI-3's report (`drop3OffBook` clears any `sig3*` field and the named facts; the twin test does not rest on names) |
 | X3, T3 and the release runs (go files, the README's shard table on the measured commit) | the lead's batch lists after C3a/C3b and the orchestrator's go |
@@ -302,3 +433,5 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 
 - `docs/requests/sig3-gates-hooks.md` (to F2-GATES, then GATES-3): the five shared places that should call drop 3's
   tools.
+
+READY FOR REVIEW 6428e236

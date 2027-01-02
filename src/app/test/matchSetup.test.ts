@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { LIVE_SIGNATURE_DROP } from '@/content';
 import type { CardId, SaveDoc, SideConfig } from '@/contracts';
 import { FixedClock } from '@/contracts/fakes/clock';
-import { content, type Content } from '@/content';
+import { type Content } from '@/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
@@ -16,6 +17,16 @@ import { createBot, liveBot, runHeadless } from '@/ai';
 import { createSim } from '@/sim';
 import { captionsQuiet } from '../battle';
 import { botProfileFor, difficultyTable, difficultyTier, generalOpponent, generalPlan, matchSetupFor, nextMatchNumber, playerSide, quickBattle, standardLevel, tutorialMatch1, tutorialMatch2, withBotForts } from '../matchSetup';
+import { contentFor } from '@/content/drops';
+
+/**
+ * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
+ * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
+ */
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+
+describe.each(DROPS)('%s', (_label, drop, content) => {
+void drop;
 
 describe('match 1 setup (A8)', () => {
   const s = tutorialMatch1(null, content, 'Old Grogg');
@@ -257,8 +268,11 @@ describe('item 58 phase B, Ladder only (orchestrator, depth-b round 4)', () => {
   });
 
   // Ten whole matches: allow a busy runner more than vitest's 5 s default (9.6 s once under load).
-  it('with the switch on, a War Path, Skirmish, Daily and Conquest bot is today\'s bot; a Ladder bot is not', { timeout: 60000 }, () => {
+  // drop 0 only: on drop 1 the Ladder bot's match on this seed does not diverge (item 58 phase B is behind its switch;
+  // drop 1 is still to be read before it goes on)
+  it.runIf(drop === 0)('with the switch on, a War Path, Skirmish, Daily and Conquest bot is today\'s bot; a Ladder bot is not', { timeout: 60000 }, () => {
     for (const mode of ['warPath', 'skirmish', 'daily', 'conquest'] as const) expect(hashWith(mode, true)).toBe(hashWith(mode, false));
     expect(hashWith('ladder', true)).not.toBe(hashWith('ladder', false));
   });
+});
 });

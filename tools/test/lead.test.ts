@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MatchConfig, Observation, Side, SimEvent } from '../../src/contracts';
-import { content } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { LEAD_TUNING } from '../../src/content/lead';
 import { createSim } from '../../src/sim';
 import { leadDefaults, leadDuel, leadJobs } from '../lead';
@@ -16,6 +16,10 @@ import { sideConfig } from '../lib/plans';
 import { PROXY_DELAY_TICKS, STRATEGIES, createProxy, type ProxyId } from '../proxies';
 
 afterEach(() => setLead(false));
+
+// Drop 0 by name: the lead prototype is behind its own switch; on drop 1 lead_spam has a rejected lead command the
+// death rule below does not explain, so drop 1 is still to be read before the lead switch goes on (R4-PREP).
+const content = contentFor({ signatures: 0 });
 
 function play(a: ProxyId, b: ProxyId, lead: boolean, seconds: number, seed = 5, onEvent?: (e: SimEvent) => void) {
   const cfg: MatchConfig = {

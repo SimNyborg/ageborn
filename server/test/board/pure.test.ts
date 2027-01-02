@@ -66,6 +66,11 @@ test('commands: a strict whitelist, side forced to 0, the opponent ignored, tick
   for (const c of [{ t: 'lead', side: 0, id: 3 }, { t: 'leadMove', side: 0, dir: 1 }, { t: 'leadStrike', side: 0 }, { t: 'leadEnd', side: 0 }]) {
     assert.equal(sanitizeCommand(c), null);
   }
+  // item 12's turret rank is accepted with its fields (the sim decides whether the content allows it)
+  assert.deepEqual(sanitizeCommand({ t: 'turretRank', side: 1, mount: 2, branch: 1 }), { t: 'turretRank', side: 0, mount: 2, branch: 1 });
+  assert.deepEqual(sanitizeCommand({ t: 'turretRank', side: 0, mount: 0 }), { t: 'turretRank', side: 0, mount: 0 });
+  assert.equal(sanitizeCommand({ t: 'turretRank', side: 0, mount: 4 }), null);
+  assert.equal(sanitizeCommand({ t: 'turretRank', side: 0, mount: 1, branch: 2 }), null);
   assert.equal(sanitizeCommand(null), null);
   assert.equal(sanitizeCommand('train'), null);
   const ok = readCommands(

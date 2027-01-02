@@ -1,12 +1,16 @@
 /**
- * The HUD's copy of the battle framing's release switch (item 38): `ui` may not import `render` (DESIGN B2), so this
+ * The HUD's copy of the battle framing's two release switches (item 38): `ui` may not import `render` (DESIGN B2), so this
  * mirrors `src/render/frameSwitch.ts`, and `src/render/test/framing.test.ts` holds the two together. Flip both.
  *
- * On, the tray marks the HUD root with `data-frame="2"`; every rule of the new framing in the HUD stylesheet hangs on it.
+ * On, the tray marks the HUD root with `data-frame="2"`; every rule of the new framing in the HUD stylesheet hangs on it
+ * (from 1,280 px on `data-frame-desktop="2"`).
  */
 
-/** The release switch: false until the owner passes the framing. */
-export const FRAME_V2_LIVE = false;
+/** Phones and windows under 1,280 px, and the Twins' face everywhere: live since 2027-01-01 (orchestrator; 15 px cards were a fault). */
+export const FRAME_V2_LIVE = true;
+
+/** The desktop part, from 1,280 px (1,200 lu instead of 1,400): false until the owner answers. */
+export const FRAME_V2_DESKTOP_LIVE = false;
 
 /** The page's query (empty outside a browser). */
 function pageSearch(): string {
@@ -14,9 +18,19 @@ function pageSearch(): string {
   return typeof s === 'string' ? s : '';
 }
 
-/** Whether this page shows the new framing: released (`live`), or the dev override `?dev=1&frame=2`. */
-export function frameV2Enabled(search: string = pageSearch(), live: boolean = FRAME_V2_LIVE): boolean {
-  if (live) return true;
+/** The dev page's own choice (`?dev=1&frame=1` the framing before it, `&frame=2` all of the new one), or null. */
+function asked(search: string): boolean | null {
   const q = new URLSearchParams(search);
-  return q.get('dev') === '1' && q.get('frame') === '2';
+  const frame = q.get('dev') === '1' ? q.get('frame') : null;
+  return frame === '2' ? true : frame === '1' ? false : null;
+}
+
+/** Whether this page shows the new framing on phones and windows under 1,280 px: the release switch, or the dev page's choice. */
+export function frameV2Enabled(search: string = pageSearch(), live: boolean = FRAME_V2_LIVE): boolean {
+  return asked(search) ?? live;
+}
+
+/** Whether this page shows the new framing's desktop part. */
+export function frameV2DesktopEnabled(search: string = pageSearch(), live: boolean = FRAME_V2_DESKTOP_LIVE): boolean {
+  return asked(search) ?? live;
 }

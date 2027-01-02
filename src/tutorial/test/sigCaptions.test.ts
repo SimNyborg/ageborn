@@ -6,15 +6,19 @@
  * and Hardened fire only for drop-1 cards; live content's events and cards never fire one.
  */
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { createSim } from '@/sim';
 import { devSpawn } from '@/sim/debug';
 import { TutorialDirector } from '../director';
 import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SIG_PLUNDER_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
-import { MATCH1, MATCH1_PEBBLER_TICK, type MatchScript } from '../scripts';
+import { MATCH1, MATCH1_PEBBLER_TICK, sec, type MatchScript } from '../scripts';
 import { Harness, config } from './helpers';
+
+/** A troop's attack: the match's first clash. */
+const clash = (id: number) => ({ e: 'attackStarted' as const, id, targetId: 999, windupTicks: 6, attackIndex: 0 });
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const sig1 = contentFor({ signatures: 1 });
 const sig2 = contentFor({ signatures: 2 });
@@ -128,7 +132,7 @@ describe('first-seen signature captions', () => {
     const small = new SignatureCaptions();
     expect(small.update(drop1.input([hit(false)]), FREE).show?.textKey).toBe('hint.sig.hardened');
     // live content: the same blow at the live Woolly Rhino (no Hardened) teaches nothing
-    const live = new Harness();
+    const live = new Harness(config({ content }));
     const r = live.addUnit(1, 'woolly_rhino', 2000);
     const b = live.addUnit(0, 'bonker', 1900);
     const c = new SignatureCaptions();
@@ -178,20 +182,22 @@ describe('first-seen signature captions', () => {
     expect(m1.shown()).toEqual({});
     const carry = m1.waiting();
     expect(carry.map((w) => w.family)).toEqual(['cover', 'shove']);
-    // match 2: a carried caption shows at the first calm moment once its family is on the field
+    // match 2: a carried caption shows at the first calm moment once its family is on the field and the armies have
+    // met (drop1-recheck item 1: not 7 s in, before any fight)
     const m2h = new Harness(config({ content: sig1 }));
     const m2 = new SignatureCaptions({ carried: carry });
     m2h.advance(SIG_CAPTION.waitTicks * 4);
     expect(m2.update(m2h.input(), FREE).show).toBeNull();
-    m2h.addUnit(1, 'bonker', 2000);
-    expect(m2.update(m2h.input(), UNCALM).show).toBeNull();
+    const b = m2h.addUnit(1, 'bonker', 2000);
+    expect(m2.update(m2h.input(), FREE).show).toBeNull();
+    expect(m2.update(m2h.input([clash(b.id)]), UNCALM).show).toBeNull();
     expect(m2.update(m2h.input(), FREE).show?.family).toBe('shove');
     // and one still waiting at its end carries again
     expect(m2.waiting().map((w) => w.family)).toEqual(['cover']);
   });
 
   it('fire an aimed shot only for a card with an aimed attack (drop-1 content)', () => {
-    const live = new Harness();
+    const live = new Harness(config({ content }));
     const bowman = live.addUnit(0, 'belly_bowman', 1000);
     const c = new SignatureCaptions();
     expect(c.update(live.input([{ e: 'attackStarted', id: bowman.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), FREE).show).toBeNull();
@@ -286,8 +292,8 @@ describe('first-seen captions of drop 2 (PLAN-2 6.5)', () => {
     const m2 = new SignatureCaptions({ carried: carry });
     m2h.addUnit(1, 'hussar', 1_000_000);
     expect(m2.update(m2h.input(), FREE).show).toBeNull();
-    m2h.addUnit(1, 'carbineer', 1_200_000);
-    expect(m2.update(m2h.input(), FREE).show?.family).toBe('square');
+    const line = m2h.addUnit(1, 'carbineer', 1_200_000);
+    expect(m2.update(m2h.input([clash(line.id)]), FREE).show?.family).toBe('square');
   });
 
   it('never fire on live or drop-1 content (none of their cards has these kinds)', () => {
@@ -407,7 +413,23 @@ describe('first-seen captions and the camera (R2F, UI S3-6)', () => {
     h.advance(SIG_CAPTION.waitTicks * 3);
     expect(c.update(h.input(), view(seen)).show).toBeNull();
     seen.add(bonker.id);
-    expect(c.update(h.input(), view(seen)).show?.family).toBe('shove');
+    expect(c.update(h.input([clash(bonker.id)]), view(seen)).show?.family).toBe('shove');
+  });
+
+  it('let a carried caption wait for its family\'s event or the first clash, not a troop in view alone (drop1-recheck item 1)', () => {
+    // 7 s into match 2 a Bonker walks on screen: no fight yet, no Stagger line
+    const h = new Harness(config({ content: sig1 }));
+    const c = new SignatureCaptions({ carried: [{ family: 'shove', textKey: 'hint.sig.shove' }] });
+    const bonker = h.addUnit(1, 'bonker', 1_800_000);
+    h.advance(sec(7));
+    expect(c.update(h.input(), FREE).show).toBeNull();
+    h.advance(sec(20));
+    expect(c.update(h.input(), FREE).show).toBeNull();
+    // its family's own event arms it (a shove in view), without waiting for any other fight
+    const armed = new SignatureCaptions({ carried: [{ family: 'shove', textKey: 'hint.sig.shove' }] });
+    expect(armed.update(h.input([{ e: 'attackStarted', id: bonker.id, targetId: 999, windupTicks: 6, attackIndex: 0, shove: true }]), FREE).show?.family).toBe('shove');
+    // the first clash arms it too
+    expect(c.update(h.input([clash(bonker.id)]), FREE).show?.family).toBe('shove');
   });
 
   it('warn of an enemy Sapper wherever the camera is', () => {

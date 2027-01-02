@@ -54,6 +54,9 @@ const FIELDS: Record<Command['t'], Fields | null> = {
     holdP: { check: POINT, optional: true },
   },
   fort: { pad: { check: INT(0, 4) } },
+  // item 12's turret rank (the same fields as `src/save/replaySchema.ts`): the whitelist checks the shape, the sim
+  // decides the rule (content without turret paths refuses it), so a run that uses one is checked, never refused whole
+  turretRank: { mount: { check: INT(0, 3) }, branch: { check: INT(0, 1), optional: true } },
   lastStand: {},
   // a starter emote, a collected emote or a fixed quote (A18.9.4); the sim re-checks ids against the content
   emote: {

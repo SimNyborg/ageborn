@@ -3,7 +3,6 @@
  * troop shows its keyword chips, its one-line card text and its "Strong:" and "Weak:" lines above the class rows, and
  * the album shows each troop's keyword and a keyword filter. On live content nothing of it shows (A18.17.13).
  */
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { UNIT_CLASSES, unitClass } from '@/core/cardClass';
 import { i18n } from '@/i18n';
@@ -17,6 +16,9 @@ import { CLASS_NAME_KEY } from '../../../components/ClassIcon';
 import { text } from '../../test/dom';
 import { mount, rawKeyIn, type Mounted } from '../../test/harness';
 
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
+
 const sig1 = contentFor({ signatures: 1 });
 
 let m: Mounted | null = null;
@@ -25,7 +27,7 @@ afterEach(() => {
   m = null;
 });
 
-const detail = (card: string, live = false): Mounted => mount({ routes: [{ id: 'home' }, { id: 'cardDetail', card }], ...(live ? {} : { content: sig1 }) });
+const detail = (card: string, live = false): Mounted => mount({ routes: [{ id: 'home' }, { id: 'cardDetail', card }], content: live ? content : sig1 });
 
 describe('card detail: the signature block', () => {
   it('leads with the chips, the card text and the Strong: and Weak: lines above the class rows', () => {
@@ -200,7 +202,7 @@ describe('card detail: the class rows beside the named lines (F1)', () => {
 });
 
 describe('Card Album: keywords', () => {
-  const album = (live = false): Mounted => mount({ routes: [{ id: 'home' }, { id: 'collection' }], ...(live ? {} : { content: sig1 }) });
+  const album = (live = false): Mounted => mount({ routes: [{ id: 'home' }, { id: 'collection' }], content: live ? content : sig1 });
 
   it('shows each troop keyword under its tile and filters by keyword (drop 1)', () => {
     m = album();

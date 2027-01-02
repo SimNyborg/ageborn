@@ -9,9 +9,10 @@ import { CALL_SIGN_FIRST, CALL_SIGN_SECOND, type Content } from '@/content';
 import { boardKeyId, type BoardDay, type BoardKey, type BoardRowView, type BoardState, type BoardUi, type BoardViewState, type CallSign, type RunChance } from '../board/types';
 import { FIXTURE_NOW } from './saves';
 
-export type BoardFixture = 'new' | 'joined' | 'notListed' | 'empty' | 'offline' | 'loading' | 'error' | 'under13' | 'full' | 'checking' | 'held';
+/** `closed` and `closedJoined`: the Field and Fort slots are not both open yet (not joined, joined on another device). */
+export type BoardFixture = 'new' | 'joined' | 'notListed' | 'empty' | 'offline' | 'loading' | 'error' | 'under13' | 'full' | 'checking' | 'held' | 'closed' | 'closedJoined';
 
-export const BOARD_FIXTURES: readonly BoardFixture[] = ['new', 'joined', 'notListed', 'empty', 'offline', 'loading', 'error', 'under13', 'full', 'checking', 'held'];
+export const BOARD_FIXTURES: readonly BoardFixture[] = ['new', 'joined', 'notListed', 'empty', 'offline', 'loading', 'error', 'under13', 'full', 'checking', 'held', 'closed', 'closedJoined'];
 
 export const FIXTURE_DATE = '2027-03-14';
 const MONTH = FIXTURE_DATE.slice(0, 7);
@@ -78,7 +79,8 @@ function aroundWithMe(seed: number, at: number, points: number, season = false):
 }
 
 export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined'): BoardUi {
-  const joined = fixture === 'joined' || fixture === 'offline' || fixture === 'full' || fixture === 'checking' || fixture === 'held' || fixture === 'empty' || fixture === 'error' || fixture === 'loading';
+  const joined = fixture === 'joined' || fixture === 'offline' || fixture === 'full' || fixture === 'checking' || fixture === 'held' || fixture === 'empty' || fixture === 'error' || fixture === 'loading' || fixture === 'closedJoined';
+  const open = fixture !== 'closed' && fixture !== 'closedJoined';
   const draw = content.dailyModifiers;
   const generals = content.generals.order.filter((g) => !content.generals.list[g].scripted && !content.generals.list[g].mirror);
   // the gallery's Daily opponent is the fixture General (`fixtureOpponent('general')`, Captain Kettle), so the board's
@@ -127,6 +129,7 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
   const viewSig = signal<Record<string, BoardViewState>>(views);
 
   const chance = (difficulty: BoardDifficulty): RunChance => {
+    if (!open) return { kind: 'practice', why: 'slots' };
     const st = state.peek();
     if (!st.joined) return { kind: 'practice', why: st.ageOk === false ? 'under13' : 'notJoined' };
     if (fixture === 'offline') return { kind: 'practice', why: 'offline' };
@@ -137,6 +140,7 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
 
   let rolls = 0;
   return {
+    runsOpen: () => open,
     state: computed(() => state.value),
     runs: computed(() => runs.value),
     views: computed(() => viewSig.value),

@@ -208,6 +208,24 @@ part('fx.sig.p.band', [
   { d: ellipse(0, 0, 47, 5.6), zone: 'white', line: 0, alpha: 0.28, shade: false, light: false },
   { d: ellipse(0, 0, 43, 3.6), zone: 'white', line: 0, alpha: 0.22, shade: false, light: false },
 ]);
+/**
+ * DROP2-TELLS round 3 (drop-2 play review S3-3): a plate Shield Wall shows its second shield. The two Iron Mantlets
+ * stand one behind the other, so a player only ever sees the front shield; while the wall stands, a second plate of
+ * the same kind locks on top of it like a roof tile and the shield stands twice as high. Drawn after the Mantlet's own
+ * sheet (its idle frame: a dark steel plate with an inked rim, a pale panel with a cog, a row of vents and corner
+ * rivets), 19.5 x 26 lu, its origin at the middle of its bottom edge, facing +x. Body and face are drawn light and both
+ * tinted with the team's steel (the sheet's plate shows the team underlay through it), in the sheet's ink, no rim light;
+ * the vents are the shield's dark slits.
+ */
+part('fx.sig.p.mantletPlateBody', [{ d: rrect(-9.75, -26, 19.5, 26, 3), zone: 'white', line: 1.5, light: false }]);
+part('fx.sig.p.mantletPlate', [
+  { d: rrect(-7.95, -23.2, 15.9, 13.6, 1.6), zone: '#E6E6E2', line: 0.9, light: false },
+  { d: star(0, -16.4, 8, 3.3, 2.4), zone: '#8D9197', line: 0.6, shade: false, light: false },
+  { d: circle(0, -16.4, 1.3), zone: '#E6E6E2', line: 0, shade: false, light: false },
+  { d: join(...[-6, -2.4, 1.2, 4.8].map((x) => rrect(x + 0.6, -7.9, 1.4, 3.4, 0.5))), zone: '#1F2226', line: 0, shade: false, light: false },
+  { d: join(circle(-7.6, -24, 0.85), circle(7.6, -24, 0.85), circle(-7.6, -2.4, 0.85), circle(7.6, -2.4, 0.85)), zone: '#C6C9CE', line: 0.4, shade: false, light: false },
+]);
+
 /** The band's rim: a thin ellipse ring. */
 part('fx.sig.p.bandRim', [{ d: join(ellipse(0, 0, 50, 7.4), reversePath(ellipse(0, 0, 49, 6.5))), zone: 'white', line: 0, shade: false, light: false }]);
 
@@ -454,6 +472,8 @@ export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
 /** The parts the custom players draw themselves (the colour-rule test rasterises them). */
 export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.burst',
+  'fx.sig.p.mantletPlateBody',
+  'fx.sig.p.mantletPlate',
   'fx.sig.p.zone',
   'fx.sig.p.zoneRim',
   'fx.sig.p.zoneEdge',
@@ -1208,7 +1228,9 @@ export function warCryRingRecipe(k: FxKit, variant: number, radius: number, lite
     { sprite: 'fx.p.ringThick', life: 600, keys: [{ t: 0, sx: 0.12 * (r / 10), sy: 0.12 * (r / 10) * flat, a: 0.9 }, { t: 0.62, sx: 0.96 * (r / 10), sy: 0.96 * (r / 10) * flat, a: 0.55 }, { t: 1, sx: 1.04 * (r / 10), sy: 1.04 * (r / 10) * flat, a: 0 }], tint },
     k.flash(1.3, tint, 130),
   ];
-  if (!lite) sprites.push({ sprite: 'fx.p.ring', life: 520, delay: 70, keys: [{ t: 0, sx: 0.1 * (r / 10), sy: 0.1 * (r / 10) * flat, a: 0.75 }, { t: 1, sx: 0.9 * (r / 10), sy: 0.9 * (r / 10) * flat, a: 0 }], tint: 'team' });
+  // the team rim that edges the call: Lite keeps it too (drop-2 play review S3-2: without it only a pale, edgeless
+  // ellipse was left on the sand); one sprite
+  sprites.push({ sprite: 'fx.p.ring', life: 520, delay: 70, keys: [{ t: 0, sx: 0.1 * (r / 10), sy: 0.1 * (r / 10) * flat, a: 0.75 }, { t: 1, sx: 0.9 * (r / 10), sy: 0.9 * (r / 10) * flat, a: 0 }], tint: 'team' });
   const particles: ParticleSpec[] = [];
   if (!lite) {
     const name = SIG_WAR_CRIES[variant] ?? 'shield';
@@ -1332,12 +1354,14 @@ class BandFx implements CustomFx {
   private t = 0;
   private readonly band: Sprite;
   private readonly rim: Sprite;
+  /** DROP2-TELLS round 3: a plate Shield Wall's second shield on top of the front one (`plate: 1`), in place of the band. */
+  private readonly plate: { body: Sprite; sprite: Sprite; seam: Sprite; sparks: Motes | null } | null;
   private readonly dur: number;
   private readonly out: boolean;
   private readonly reduce: boolean;
   done = false;
 
-  constructor(ctx: CustomFxContext) {
+  constructor(private readonly ctx: CustomFxContext) {
     const o = ctx.o;
     this.dur = Math.max(1, o['durationMs'] ?? 600_000);
     this.out = flag(o, 'out');
@@ -1347,13 +1371,45 @@ class BandFx implements CustomFx {
     this.band.tint = team;
     this.rim = ctx.sprite('fx.sig.p.bandRim');
     this.rim.tint = mixRgb(team, WHITE, 0.45);
-    ctx.layer.addChild(this.band, this.rim);
+    if (flag(o, 'plate')) {
+      // the plate in the Mantlet's own colours: its steel body with the team under it, its panel, cog, vents and rivets;
+      // and a thin light at the seam for the clank
+      const body = ctx.sprite('fx.sig.p.mantletPlateBody');
+      // measured against the sheet's shield at 844x390 (review round 3): its team panel and its darker steel frame
+      const face = mixRgb(team, 0x5a5a5a, 0.35);
+      body.tint = 0x434247; // the sheet shield's own charcoal frame (review round 4, measured at 844x390)
+      const sprite = ctx.sprite('fx.sig.p.mantletPlate');
+      // review round 3: the face takes the team's steel too, so the whole plate lands at the shield's own value (it read
+      // as a pale sign); its ink, cog and vent slits stay dark
+      sprite.tint = face;
+      const seam = ctx.sprite('fx.p.flash');
+      seam.blendMode = 'add';
+      ctx.layer.addChild(body, sprite, seam);
+      // the break's spark at the seam: the default mode only (not Lite, not Reduce motion)
+      const sparks = this.out && !flag(o, 'lite') && !this.reduce ? new Motes(ctx) : null;
+      if (sparks) {
+        const r = ctx.rng;
+        for (let k = 0; k < 5; k++) {
+          const ang = (-165 + r.next() * 150) * (Math.PI / 180);
+          const v = 70 + r.next() * 70;
+          sparks.add('fx.p.spark', { x: (r.next() - 0.5) * 14, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 320, life: 130 + r.next() * 90, s0: 0.8, s1: 0.3, a0: 1, a1: 0, rot: ang }, 0xfff1d2, true);
+        }
+      }
+      this.plate = { body, sprite, seam, sparks };
+    } else {
+      ctx.layer.addChild(this.band, this.rim);
+      this.plate = null;
+    }
     this.update(0);
   }
 
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
+    if (this.plate) {
+      this.updatePlate(dtMs);
+      return;
+    }
     let a: number;
     let sx: number;
     if (this.out) {
@@ -1374,9 +1430,82 @@ class BandFx implements CustomFx {
     this.rim.alpha = 0.42 * a;
   }
 
+  /**
+   * The second shield: the view puts the root on the front Mantlet's shield top (the plate's bottom edge overlapping it
+   * a little) and flips it with the bearer's facing (`Shown.plate` in the overlay). Forming (150 ms): it comes up from
+   * behind the front shield, drops onto it with a small squash and a short light at the seam. Standing: still, no glow.
+   * Breaking (`out`, 200 ms): it tips forward off the top about its front foot and falls, with a spark at the seam in the
+   * default mode. Reduce motion: it fades in and out where it stands. Lite: no spark.
+   */
+  private updatePlate(dtMs: number): void {
+    const pl = this.plate;
+    if (!pl) return;
+    this.movePlate(pl, dtMs);
+    pl.body.position.copyFrom(pl.sprite.position);
+    pl.body.scale.copyFrom(pl.sprite.scale);
+    pl.body.rotation = pl.sprite.rotation;
+    pl.body.alpha = pl.sprite.alpha;
+    pl.body.visible = pl.sprite.visible;
+  }
+
+  private movePlate(pl: NonNullable<BandFx['plate']>, dtMs: number): void {
+    const { sprite, seam } = pl;
+    seam.scale.set(1.1, 0.18);
+    seam.position.set(0, 1);
+    if (this.out) {
+      const u = Math.min(1, this.t / 200);
+      if (this.reduce) {
+        sprite.position.set(0, 0);
+        sprite.rotation = 0;
+        sprite.alpha = 1 - u;
+      } else {
+        // about the plate's front foot (+x, bottom): it tips over the front and drops
+        const th = 1.1 * u * u;
+        const px = 9.75;
+        sprite.rotation = th;
+        sprite.position.set(px - px * Math.cos(th), 18 * u * u - px * Math.sin(th));
+        sprite.alpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+      }
+      seam.alpha = 0;
+      pl.sparks?.update(dtMs);
+      if (u >= 1 && (pl.sparks?.empty ?? true)) {
+        sprite.visible = false;
+        this.done = true;
+      }
+      return;
+    }
+    if (this.reduce) {
+      sprite.position.set(0, 0);
+      sprite.scale.set(1, 1);
+      sprite.alpha = Math.min(1, this.t / 150);
+      seam.alpha = 0;
+    } else {
+      const t = this.t;
+      // up from 9 lu down (behind the front shield's top) to 2 lu over its seat in 90 ms, then down onto it
+      let y: number;
+      let sy = 1;
+      if (t < 90) y = 9 - 11 * easeOut(t / 90);
+      else if (t < 120) y = -2 + 2 * ((t - 90) / 30);
+      else y = 0;
+      if (t >= 120 && t < 150) sy = 1 - 0.1 * Math.sin(((t - 120) / 30) * Math.PI);
+      sprite.position.set(0, y);
+      sprite.scale.set(1 + (1 - sy) * 0.5, sy);
+      sprite.alpha = Math.min(1, t / 50);
+      // the clank: a short light along the seam as it lands
+      seam.alpha = t >= 115 && t < 175 ? 0.8 * (1 - Math.abs(t - 130) / 45) : 0;
+    }
+    if (this.t >= this.dur) this.done = true;
+  }
+
   destroy(): void {
     this.band.destroy();
     this.rim.destroy();
+    if (this.plate) {
+      this.plate.body.destroy();
+      this.plate.sprite.destroy();
+      this.plate.seam.destroy();
+      this.plate.sparks?.destroy();
+    }
   }
 }
 
@@ -1797,6 +1926,8 @@ interface FocusLive {
   where(): { x: number; y: number } | null;
   /** A newer Focus effect at the same bite took over: the pip goes at once, the heat cools out. */
   supersede(): void;
+  /** Where its stack pip was last drawn, in its root's layer (a heat only), or null. */
+  pipPoint?(): { x: number; y: number } | null;
 }
 
 /**
@@ -1843,6 +1974,14 @@ function focusJoin(me: FocusLive, layer: Container, joined: Set<FocusLive> | nul
   return set;
 }
 
+/**
+ * The stack pip's place (lu from the weapon tip, where the bit's nose is). DROP2-TELLS round 2: straight over the tip
+ * and 13 lu up, so it stands between the two troops' chests and heads, well below both HP bar rows (at 40 or 34 lu up
+ * the target's bar covered half the numeral at 844x390).
+ */
+const FOCUS_PIP_X = 0;
+export const FOCUS_PIP_Y = -13;
+
 /** The colour of the heat in a bit's nose at a step (2 to 6): a dark cherry at the second hit, the ramp from the third. */
 const FOCUS_NOSE_CHERRY = 0x8e2a2c;
 
@@ -1856,6 +1995,7 @@ class FocusHeatFx implements CustomFx, FocusLive {
   private hazeAcc = 0;
   private readonly bit: Sprite;
   private readonly nose: Sprite;
+  private readonly pipY: number;
   private readonly glow: Sprite;
   private readonly disc: Sprite;
   private readonly core: Sprite;
@@ -1878,6 +2018,8 @@ class FocusHeatFx implements CustomFx, FocusLive {
     // 0 at the second hit, 1 at the cap (the sixth: x2)
     this.heat = (this.step - 2) / (HEAT_RAMP.length - 2);
     this.dur = Math.max(150, Math.min(2000, o['durationMs'] ?? 500));
+    // the view lowers the pip under the HP bars when they sit close (`pipY`, DROP2-TELLS round 2)
+    this.pipY = Math.max(-40, Math.min(0, o['pipY'] ?? FOCUS_PIP_Y));
     this.dir = dirOf(o);
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
@@ -1936,6 +2078,12 @@ class FocusHeatFx implements CustomFx, FocusLive {
     return r ? { x: r.x, y: r.y } : null;
   }
 
+  pipPoint(): { x: number; y: number } | null {
+    const r = this.ctx.layer.parent;
+    if (!r) return null;
+    return { x: r.x + this.pip.x * r.scale.x, y: r.y + this.pip.y * r.scale.y };
+  }
+
   supersede(): void {
     if (this.overT >= 0) return;
     this.overT = 0;
@@ -1982,11 +2130,11 @@ class FocusHeatFx implements CustomFx, FocusLive {
     // the pip pops in with the wind-up (no overshoot with Reduce motion) and stays while the bit is warm
     const pu = Math.min(1, this.t / 200);
     const pop = this.reduce ? 1 : pu < 0.6 ? 1.25 * easeOut(pu / 0.6) : 1.25 - 0.25 * easeOut((pu - 0.6) / 0.4);
-    const px = -this.dir * 11 * bk;
-    this.pip.position.set(px, -40);
+    const px = FOCUS_PIP_X;
+    this.pip.position.set(px, this.pipY);
     this.pip.scale.set(1.05 * pop);
     this.pip.alpha = show * Math.min(1, residual / 0.4);
-    this.pipDigit.position.set(px, -40);
+    this.pipDigit.position.set(px, this.pipY);
     this.pipDigit.scale.set(1.45 * pop);
     this.pipDigit.alpha = this.pip.alpha;
     this.glow.position.set(-this.dir * 6 * bk, 0);
@@ -2075,7 +2223,10 @@ class FocusResetFx implements CustomFx, FocusLive {
   private readonly pip: Sprite | null;
   private readonly pipDigit: Sprite | null;
   private readonly pipHot: number;
-  private readonly px: number;
+  private px: number;
+  private py = FOCUS_PIP_Y;
+  /** Whether the pip has taken the live heat's last drawn place (once, at the first placed frame). */
+  private placed = false;
   private readonly ringK: number;
   private readonly dir: 1 | -1;
   private readonly reduce: boolean;
@@ -2089,7 +2240,8 @@ class FocusResetFx implements CustomFx, FocusLive {
     const step = Math.max(2, Math.min(HEAT_RAMP.length, last || 2));
     const heat = (step - 2) / (HEAT_RAMP.length - 2);
     const bk = 1.45 + 0.4 * heat;
-    this.px = -this.dir * 11 * bk;
+    this.px = FOCUS_PIP_X;
+    this.py = Math.max(-40, Math.min(0, ctx.o['pipY'] ?? FOCUS_PIP_Y));
     // the bit is about 22 lu times its scale; the ring part is 20 lu across, so 1.5 bits across is this scale
     this.ringK = (1.5 * 22 * bk) / 20;
     this.pipHot = mixRgb(0xc8c4bc, HEAT_RAMP[step - 1] ?? WHITE, 0.35 + 0.65 * Math.min(1, heat * 1.4 + 0.3));
@@ -2125,9 +2277,40 @@ class FocusResetFx implements CustomFx, FocusLive {
 
   supersede(): void {}
 
+  /** The last drawn pip of the nearest live heat at this bite (in this root's layer), or null. */
+  private livePip(): { x: number; y: number } | null {
+    const set = focusSet({ layer: this.ctx.layer });
+    const at = this.where();
+    if (!set || !at) return null;
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (const f of set) {
+      const w = f.where();
+      const p = f.pipPoint?.() ?? null;
+      if (!w || !p) continue;
+      const d = Math.abs(w.x - at.x) + Math.abs(w.y - at.y);
+      if (d < SAME_BITE_PX * 2 && d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
+    // DROP2-TELLS (review round 2, finding 1): the broken pip starts where the live one was last drawn (the nearest heat
+    // at this bite, taken over or not), so it greys and drops from there instead of jumping to the bite
+    if (!this.placed && dtMs > 0 && this.ctx.layer.parent) {
+      this.placed = true;
+      const from = this.livePip();
+      const r = this.ctx.layer.parent;
+      if (from && r.scale.x !== 0 && r.scale.y !== 0) {
+        this.px = (from.x - r.x) / r.scale.x;
+        this.py = (from.y - r.y) / r.scale.y;
+      }
+    }
     this.live = focusJoin(this, this.ctx.layer, this.live);
     // above the contact dust: the root goes to the top of its layer while it plays
     const root = this.ctx.layer.parent;
@@ -2142,11 +2325,11 @@ class FocusResetFx implements CustomFx, FocusLive {
       const sc = 1 - 0.12 * pu;
       const a = 1 - pu * pu;
       this.pip.tint = mixRgb(this.pipHot, 0x9a9fa6, cold);
-      this.pip.position.set(this.px, -40 + drop);
+      this.pip.position.set(this.px, this.py + drop);
       this.pip.rotation = tilt;
       this.pip.scale.set(1.05 * sc);
       this.pip.alpha = a;
-      this.pipDigit.position.set(this.px, -40 + drop);
+      this.pipDigit.position.set(this.px, this.py + drop);
       this.pipDigit.rotation = tilt;
       this.pipDigit.scale.set(1.45 * sc);
       this.pipDigit.alpha = a;

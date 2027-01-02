@@ -55,12 +55,17 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
 
   const key: BoardKey = tab === 'today' ? { kind: 'day', date: day.date, difficulty: diff } : { kind: 'season', month };
   const id = boardKeyId(key);
-  useEffect(() => board.load(key), [id]);
   const v = board.views.value[id] ?? null;
+  // a copy made stale (you joined, a run landed) loads again while the screen is open
+  const stale = v?.stale === true;
+  useEffect(() => board.load(key), [id, stale]);
   const listed = !!v?.around?.some((r) => r.mine);
   // Around you needs a row of your own; without one the Top 100 is the view
   const shown: View = listed ? view : 'top';
 
+  // before the Field and Fort slots are both open the boards can be read, and the status line says when runs open;
+  // nothing invites a run or a Join yet, and Today's army is not shown (the player's Daily is still their own)
+  const open = board.runsOpen();
   const chance = tab === 'today' ? board.chance(diff) : null;
   const canPlay = !!st.joined && chance?.kind === 'counts';
   const lines = dayLines(day, content, t);
@@ -70,7 +75,7 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
     router.switchTab('battle', { id: 'home' });
   };
 
-  const primary = !st.joined && st.ageOk !== false ? (
+  const primary = !open ? null : !st.joined && st.ageOk !== false ? (
     <Button kind="primary" size="l" icon={<CrownIcon size={22} />} testid="board-join" onClick={() => setJoining(true)} pulse={!v || v.status !== 'loading'}>
       {t('ui.board.join')}
     </Button>
@@ -117,13 +122,15 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
                   <span class="lb-ai"><RobotIcon size={14} />{t('ui.ai.general')}</span>
                   <span class="lb-day__foe-name">{lines.opponent}</span>
                   {/* short screens: the army line joins the General block (the row below hides) */}
-                  <span class="lb-day__foe-army">{lines.army}</span>
+                  {open ? <span class="lb-day__foe-army">{lines.army}</span> : null}
                 </span>
               </div>
-              <div class="lb-day__army" data-testid="board-army">
-                {day.army ? <GeneralPortrait generalId={day.army} size={34} label={generalName(content, day.army, t)} /> : null}
-                <span>{lines.army}</span>
-              </div>
+              {open ? (
+                <div class="lb-day__army" data-testid="board-army">
+                  {day.army ? <GeneralPortrait generalId={day.army} size={34} label={generalName(content, day.army, t)} /> : null}
+                  <span>{lines.army}</span>
+                </div>
+              ) : null}
               <Segmented
                 label={t('ui.mode.daily.difficulty')}
                 value={diff}
@@ -221,7 +228,8 @@ function MyDay(p: { board: BoardUi; diff: DailyDifficulty; date: string }) {
 function ChanceNote(p: { board: BoardUi; diff: DailyDifficulty }) {
   const { t, locale } = useUi();
   const st = p.board.state.value;
-  if (!st.joined) return null;
+  // the opening line shows joined or not; every other line is for a player who joined
+  if (!st.joined && p.board.runsOpen()) return null;
   const line = chanceLine(p.board.chance(p.diff), boardCounts.value, t, { locale, ...(st.full ? { resetsAt: st.full.resetsAt } : {}) });
   if (!line) return null;
   return (

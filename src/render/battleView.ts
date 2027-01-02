@@ -60,7 +60,7 @@ import { SlowMotion } from './feel/hitstop';
 import { FloatingNumbers, warmNumberFont, type LabelFactory } from './feel/numbers';
 import { ParticlePool, type ParticleHandle } from './feel/particlePool';
 import { clashRules, cloneFeelConfig, combatTuning, defaultFeelConfig, signatureTuning, type RenderFeelConfig } from './feelConfig';
-import { HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
+import { BAR_HEIGHT_PX, HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
 import { HOLD_FLAG_FOOT_Y, HOLD_FLAG_TOP_Y, HoldFlagMarker } from './holdFlag';
 import { LeadMarks, type LeadDraw } from './leadMark';
 import { pickTroop, type PickBody } from './leadPick';
@@ -93,6 +93,10 @@ import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsF
 import { FORT_SOUNDS } from './fortFeel';
 import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
 import { StakesOverlay, type StakesHudSnapshot } from './stakesView';
+
+/** DROP2-TELLS round 2: the Focus pip's lift over the weapon tip (lu, up), and its least gap under an HP bar (lu). */
+const FOCUS_PIP_LIFT_LU = -13;
+const FOCUS_PIP_BAR_GAP_LU = 8;
 
 /** How near my Hold flag a formation's glyph steps the flag's pill back (lu; drop2fix-hud-tells 3). */
 const HOLD_FLAG_COVER_LU = 40;
@@ -715,7 +719,7 @@ export class BattleView {
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
     this.trapViews = new TrapViews(o.art, this.layers.ground, this.config.content, () => this.settings.teamPreset, (p, side) => (side === 0 ? p : LANE_LU * MILLI_LU - p));
-    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset);
+    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset, this.mySide);
 
     this.applySettings(this.settings);
     this.resize(1280, 720);
@@ -2587,6 +2591,40 @@ export class BattleView {
     return v ? this.contactPoint(v, c.from, c.dir) : this.anchor({ k: 'unit', id, part: 'hit' });
   }
 
+  /**
+   * DROP2-TELLS: a melee unit's own weapon tip now: along the lane its impact-frame reach less the lunge taken back, at
+   * the height its art holds the tool (the muzzle anchor); null for a unit with neither a reach nor a muzzle.
+   */
+  private weaponTip(id: number): Pt | null {
+    const att = this.units.get(id);
+    if (!att) return null;
+    const f = facingOf(att.side);
+    const m = att.view.anchors.muzzle;
+    const r = att.melee ? att.reach : null;
+    const muzzle = m.x !== 0 || m.y !== 0;
+    if (!r && !muzzle) return null;
+    // along the lane: the measured reach's tip (the impact frame's, less the lunge taken back); without one, the muzzle
+    // anchor's x, which the art places at the tool's far end
+    const x = r ? att.drawX + f * (r.tipLu - att.compSent * Math.max(0, r.lungeLu)) : att.drawX + f * m.x * 0.6;
+    // its height: the muzzle anchor, where the art holds the tool (the Steam Driller's drill at chest height; the
+    // impact frame's tip height sits low on a thrust, which drew the bit at the ground line), else the reach's
+    const y = muzzle ? att.y + m.y : att.y - (r?.tipYLu ?? -att.view.anchors.hitCenter.y);
+    return { x, y };
+  }
+
+  /**
+   * DROP2-TELLS round 2: the Focus pip's height over a weapon tip `tip` (lu, negative is up): 13 lu up, but never within
+   * 8 lu of the lower edge of the attacker's or the target's HP bar (at 844x390 the target's bar covered the numeral).
+   */
+  private focusPipY(tip: Pt, from: number, target: number): number {
+    const barBottom = (id: number): number => {
+      const e = this.units.get(id);
+      return e ? e.y + e.view.anchors.head.y - 12 - overheadLift(e.view) + BAR_HEIGHT_PX / Math.max(0.0001, this.camera.scale) : -Infinity;
+    };
+    const lowest = Math.max(barBottom(from), barBottom(target));
+    return Math.max(FOCUS_PIP_LIFT_LU, lowest + FOCUS_PIP_BAR_GAP_LU - tip.y);
+  }
+
   private contactPoint(v: UnitEntry, from: number | undefined, dir: 1 | -1 | undefined): Pt {
     const an = v.view.anchors;
     const fv = facingOf(v.side);
@@ -2824,7 +2862,8 @@ export class BattleView {
         return;
       case 'fx': {
         // A5: a blow's effects play where it lands on the victim's drawn body
-        const at = a.contact && a.at.k === 'unit' ? this.contactAt(a.at.id, a.contact) : this.anchor(a.at);
+        const tipOf = a.contact?.tip && a.contact.from !== undefined ? this.weaponTip(a.contact.from) : null;
+        const at = tipOf ?? (a.contact && a.at.k === 'unit' ? this.contactAt(a.at.id, a.contact) : this.anchor(a.at));
         // Off-screen particles are not emitted (A17.7); zones and strikes still show when they matter.
         if (!this.nearView(at.x) && a.at.k !== 'base' && a.opts?.['durationMs'] === undefined) return;
         const handles: ParticleHandle[] = [];
@@ -2833,14 +2872,17 @@ export class BattleView {
         const motion = this.fxMotion();
         const tall = a.effectId === 'fx.bits' && a.at.k === 'unit' ? this.units.get(a.at.id) : undefined;
         const height = tall ? { heightLu: Math.max(20, -tall.view.anchors.head.y) } : null;
-        const opts = a.opts || motion || height ? { ...(a.opts ?? {}), ...(motion ?? {}), ...(height ?? {}) } : undefined;
+        // DROP2-TELLS round 2: a Focus pip on the weapon tip keeps 8 lu under both troops' HP bars (`pipY`, lu from the tip)
+        const pip = tipOf && a.effectId === 'fx.focus_heat' && a.at.k === 'unit' && a.contact?.from !== undefined ? this.focusPipY(tipOf, a.contact.from, a.at.id) : null;
+        const opts = a.opts || motion || height || pip !== null ? { ...(a.opts ?? {}), ...(motion ?? {}), ...(height ?? {}), ...(pip !== null ? { pipY: pip } : {}) } : undefined;
         this.particles.emit(a.effectId, a.count, a.priority, at, {
           ...(a.spreadLu !== undefined ? { spreadLu: a.spreadLu } : {}),
           ...(opts ? { opts } : {}),
           out: handles,
         });
         // a contact point (A5: an arrow stuck where it hit) follows the body at its offset from the anchor
-        if (a.follow && a.at.k === 'unit') this.follow(handles, a.at.id, a.at.part ?? 'hit', a.contact ? this.anchor(a.at) : at);
+        if (a.follow && tipOf && a.contact?.from !== undefined) this.follow(handles, a.contact.from, 'hit', this.anchor({ k: 'unit', id: a.contact.from, part: 'hit' }));
+        else if (a.follow && a.at.k === 'unit') this.follow(handles, a.at.id, a.at.part ?? 'hit', a.contact ? this.anchor(a.at) : at);
         // F1: over the bars and the glyphs (the pool returns the view to its own layer on its next emit)
         if (a.over) for (const h of handles) this.layers.bars.addChild(h.view.root);
         return;
@@ -4194,6 +4236,8 @@ export class BattleView {
         b.glow = glow;
         b.view.lastStandGlow(glow);
       }
+      // War Council III wall courses (queue item 12; inert on live content)
+      this.councilMarks.base(b.view, b.side, s.research, b.age, gameDt, s.baseHp > 0 && !b.collapse);
       if (b.flashLeftMs > 0) {
         b.flashLeftMs -= this.paused ? 0 : Math.max(gameDt, 16);
         const f = this.flashFilter();

@@ -15,7 +15,6 @@ import type { MatchRequest } from '../../router';
 import { fixtureBoard } from '../fixtures/board';
 import { fixtureOpponent, fixtureResult } from '../fixtures/matches';
 import { dailyDifficultyFlags, homeModeFlags } from '../model/homeMode';
-import { FIELD_SLOT_FLAG, FORT_SLOT_FLAG } from '../model/plan';
 import { boardCounts, chanceLine, ordinal } from '../board/model';
 import type { BoardUi } from '../board/types';
 import { text } from './dom';
@@ -240,25 +239,54 @@ describe('Settings › Leaderboard', () => {
   });
 });
 
+describe('before the Field and Fort slots open', () => {
+  const opens = () => EN('ui.board.opensAt', { unlock: EN('army.fortSlot.locked') });
+  for (const f of ['closed', 'closedJoined'] as const) {
+    it(`the Leaderboard screen says when runs open and invites nothing (${f})`, () => {
+      m = mount({ routes: [{ id: 'leaderboard' }], ...withBoard(fixtureBoard(content, f)) });
+      expect(text(m.q('[data-testid="board-chance"]')!)).toBe(opens());
+      expect(m.q('[data-testid="board-join"]')).toBeNull();
+      expect(m.q('[data-testid="board-play"]')).toBeNull();
+      expect(m.q('[data-testid="board-army"]')).toBeNull();
+      expect(m.q('.lb-day__foe-army')).toBeNull();
+      expect(m.q('[data-testid="leaderboard"]')).not.toBeNull();
+      expect(rawKeyIn(m.container)).toBeNull();
+    });
+  }
+
+  it('the Progress card shows no Join', () => {
+    m = mount({ routes: [{ id: 'progress' }], ...withBoard(fixtureBoard(content, 'closed')) });
+    const row = m.q('[data-testid="progress-board"]');
+    expect(row).not.toBeNull();
+    expect(text(row!)).not.toContain(EN('ui.board.cardJoin'));
+  });
+
+  it('the opening line names the Fort slot unlock', () => {
+    expect(chanceLine({ kind: 'practice', why: 'slots' }, true, EN, { locale: 'en' })?.text).toBe('Leaderboard runs open at War Path Bronze 4 or 400 trophies.');
+  });
+});
+
 describe('around the battle', () => {
-  // leaderboard runs open with the Field and Fort slots (BOARD-SLOTS)
-  const dailySave = (slots = true) => {
+  const dailySave = () => {
     const s = saveFor('mid');
-    const flags = { ...s.flags, ...homeModeFlags('daily'), ...dailyDifficultyFlags('recruit'), [FIELD_SLOT_FLAG]: slots, [FORT_SLOT_FLAG]: slots };
+    const flags = { ...s.flags, ...homeModeFlags('daily'), ...dailyDifficultyFlags('recruit') };
     return { ...s, flags, settings: { ...s.settings, reduceMotion: true } };
   };
 
-  it('before the Field and Fort slots open, the Daily plays as without the leaderboard and one line says when runs open', async () => {
-    const board = fixtureBoard(content, 'joined');
+  it('before the Field and Fort slots open, the Daily card is the card without the leaderboard and Play asks no server', async () => {
+    m = mount({ save: dailySave(), routes: [{ id: 'home' }] });
+    const off = text(m.q('[data-testid="home-format-desc"]')!);
+    m.unmount();
+    const board = fixtureBoard(content, 'closedJoined');
     const asked: string[] = [];
     board.startRun = (d) => {
       asked.push(d);
       return Promise.reject(new Error('not asked'));
     };
-    m = mount({ save: dailySave(false), routes: [{ id: 'home' }], ...withBoard(board) });
-    expect(m.q('[data-testid="home-board-counts"]')).toBeNull();
+    m = mount({ save: dailySave(), routes: [{ id: 'home' }], ...withBoard(board) });
+    expect(m.q('[data-testid="home-board-line"]')).toBeNull();
     expect(m.q('[data-testid="home-board-army"]')).toBeNull();
-    expect(text(m.q('[data-testid="home-board-later"]')!)).toBe(EN('ui.board.opensWithSlots'));
+    expect(text(m.q('[data-testid="home-format-desc"]')!)).toBe(off);
     m.click('[data-testid="play"]');
     await settle();
     expect(asked).toEqual([]);

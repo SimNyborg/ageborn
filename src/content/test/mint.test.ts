@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FortDef } from '@/contracts/content';
 import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
-import { content } from '../index';
+import { LIVE_SIGNATURE_DROP, content } from '../index';
 import { LIVE_MINT, MINT_IDS, MINT_ROWS, mintContentFor } from '../mint';
 import { validateContent } from '../schema';
 import type { Content } from '../types';
@@ -35,8 +35,9 @@ describe('the Mint content', () => {
     }
   });
 
-  it('is compiled once per drop', () => {
-    expect(mintContentFor()).toBe(mintContentFor({ signatures: 0 }));
+  it('is compiled once per drop, on the live drop by default', () => {
+    expect(mintContentFor()).toBe(mintContentFor({ signatures: LIVE_SIGNATURE_DROP }));
+    expect(mintContentFor({ signatures: 0 })).toBe(mintContentFor({ signatures: 0 }));
   });
 
   it('every Mint has its strings', async () => {
