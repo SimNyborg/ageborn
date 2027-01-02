@@ -4,9 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { MatchConfig, SimState } from '@/contracts';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { antiHeavyOf, HeavyGapDetector } from '../heavyGap';
 import { lossTip, TRICKLE_TIP_KEY } from '../trickle';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 type Units = SimState['units'];
 const lane = (theirs: string[]): Units => theirs.map((card) => ({ side: 1, card, hp: 1000 })) as unknown as Units;

@@ -4,10 +4,14 @@
  * their source and Dust crafting, and the Collection's completion strip.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { content as realContent } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { fixtureSave } from '../fixtures/saves';
 import { text } from './dom';
 import { flush, mount, type Mounted } from './harness';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const realContent = unmergedContent();
 
 let m: Mounted | null = null;
 afterEach(() => {
@@ -23,7 +27,7 @@ function pickAge(mm: Mounted, picker: 'cust-age' | 'cust-bd-age', age: string): 
   mm.click(`[data-testid="${picker}-sheet"] [data-testid="age-tab-${age}"]`);
   flush();
 }
-const cust = (tab: string) => mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
+const cust = (tab: string) => mount({ content: realContent, state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
 describe('Customize: collections (A18.9.4)', () => {
   it('shows the four groups, the segments of each group, and the completion over skins and collections', () => {
@@ -67,7 +71,7 @@ describe('Customize: collections (A18.9.4)', () => {
   });
 
   it('troop skins: a tap on an owned skin equips it with an Undo toast; only the equipped one says so', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'collection', tab: 'skins' }] });
+    m = mount({ content: realContent, state: 'mid', routes: [{ id: 'home' }, { id: 'collection', tab: 'skins' }] });
     const owned = m.qa('.col-skin').filter((el) => (el.getAttribute('class') ?? '').includes('is-owned'));
     const off = owned.find((el) => !(el.getAttribute('class') ?? '').includes('is-on'))!;
     expect(off).toBeTruthy();
@@ -97,7 +101,7 @@ describe('Customize: collections (A18.9.4)', () => {
   });
 
   it("a save's first flag says it costs no Dust, never with the word the copy review bans", () => {
-    m = mount({ state: 'new', routes: [{ id: 'home' }, { id: 'customize', tab: 'flags' }] });
+    m = mount({ content: realContent, state: 'new', routes: [{ id: 'home' }, { id: 'customize', tab: 'flags' }] });
     expect(m.services.flagAtlasProgress().price).toBe(0);
     expect(text(m.q('[data-testid="open-flag-atlas-first"]')!)).toBe('Your first flag costs no Dust');
     expect(text(m.q('[data-testid="open-flag-atlas"]')!)).not.toMatch(/\bfree\b/i);
@@ -158,8 +162,7 @@ describe('Customize: collections (A18.9.4)', () => {
 
   it('bases: the tiles, the preview and a locked skin\'s info panel show each skin\'s own model (review 1)', async () => {
     const asked: { card: string; skin?: string }[] = [];
-    m = mount({
-      state: 'mid',
+    m = mount({ content: realContent, state: 'mid',
       routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }],
       portrait: (r) => {
         asked.push({ card: r.card, ...(r.skin ? { skin: r.skin } : {}) });
@@ -191,7 +194,7 @@ describe('Customize: collections (A18.9.4)', () => {
   });
 
   it('bases: Crystal Spire sits in the Future grid with the base skins, one skin per age across both systems (PLAN 2f interface 7)', () => {
-    m = mount({ state: 'maxed', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
+    m = mount({ content: realContent, state: 'maxed', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
     pickAge(m, 'cust-age', 'future');
     const grid = m.q('[data-testid="cust-base-skins"]')!;
     expect(grid.querySelector('[data-testid="item-baseSkin.crystal_spire"]')).not.toBeNull();
@@ -212,7 +215,7 @@ describe('Customize: collections (A18.9.4)', () => {
   });
 
   it('bases: the whole set counts Crystal Spire; a new player sees it locked, tried on with one tap', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
+    m = mount({ content: realContent, state: 'mid', routes: [{ id: 'home' }, { id: 'customize', tab: 'bases' }], portrait: () => Promise.resolve('data:image/png;base64,AA==') });
     pickAge(m, 'cust-age', 'future');
     expect(text(m.q('[data-testid="found-baseSkin"]')!)).toMatch(/^\d+\/\d+ found$/);
     const tile = '[data-testid="item-baseSkin.crystal_spire"]';
@@ -257,7 +260,7 @@ describe('Customize: collections (A18.9.4)', () => {
   });
 
   it('Collection: the skins tab shows the completion strip and opens Customize on Flags', () => {
-    m = mount({ state: 'mid', routes: [{ id: 'home' }, { id: 'collection', tab: 'skins' }] });
+    m = mount({ content: realContent, state: 'mid', routes: [{ id: 'home' }, { id: 'collection', tab: 'skins' }] });
     expect(text(m.q('[data-testid="found-emote"]')!)).toMatch(/Emotes.*\d+\/24 found/);
     m.click('[data-testid="open-customize"]');
     expect(m.router.current.value).toMatchObject({ id: 'customize', tab: 'flags' });
@@ -364,7 +367,7 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     const s = fixtureSave(realContent, 'mid');
     return { ...s, cosmetics: { ...s.cosmetics, fresh: keys } };
   };
-  const open = (tab: string, ...keys: string[]) => mount({ save: withFresh(...keys), routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
+  const open = (tab: string, ...keys: string[]) => mount({ content: realContent, save: withFresh(...keys), routes: [{ id: 'home' }, { id: 'customize', tab: tab as 'flags' }] });
 
   it('a NEW base skin opens the Bases tab on its age', () => {
     m = open('bases', 'baseSkin.rose_keep');
@@ -377,7 +380,7 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     // a player past both road nodes when R3b ships: the boot grants Siege of the Bronze City and Zeppelin Docks
     const save = withFresh('scene.bronze_city_siege', 'scene.zeppelin_docks');
     save.cosmetics.owned = [...save.cosmetics.owned, 'scene.bronze_city_siege', 'scene.zeppelin_docks'];
-    m = mount({ save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
+    m = mount({ content: realContent, save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
     expect(m.q('[data-testid="group-new-battlefield"]')).not.toBeNull();
     m.click('[data-testid="group-battlefield"]');
     expect(m.q('[data-testid="tab-new-backdrops"]')).not.toBeNull();
@@ -414,7 +417,7 @@ describe('Customize: NEW until seen (save v15 `cosmetics.fresh`)', () => {
     const sky = realContent.cosmetics.collections.items.find((x) => x.collection === 'backdrop' && x.released !== false)!;
     const save = withFresh(`backdrop.${sky.id}`);
     save.cosmetics.owned = [...save.cosmetics.owned, `backdrop.${sky.id}`];
-    m = mount({ save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
+    m = mount({ content: realContent, save, routes: [{ id: 'home' }, { id: 'customize', tab: 'troops' }] });
     // the Battlefield group opens on Backdrops, its one segment with NEW items
     m.click('[data-testid="group-battlefield"]');
     expect(calls('markCosmeticsSeen')).toEqual([[`backdrop.${sky.id}`]]);

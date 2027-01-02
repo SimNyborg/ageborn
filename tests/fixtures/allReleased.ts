@@ -35,8 +35,11 @@ export const rawAllReleased: RawContent = {
 /** The compiled content with the release gate open. */
 export const contentAllReleased: Content = compileContent({ raw: rawAllReleased, meta: metaTables, skins: skinList.map(open), counters: counterFile });
 
-/** The game before the signature drops (drop 0) with every card released: the A5 tables' own rows, whatever is live. */
-export const contentAllReleasedBeforeDrops: Content = (LIVE_SIGNATURE_DROP as number) === 0
+/**
+ * The game before the signature drops (drop 0) with every card released: the A5 tables' own rows, whatever is live
+ * (eight ages, also once item 15's merge is live).
+ */
+export const contentAllReleasedBeforeDrops: Content = (LIVE_SIGNATURE_DROP as number) === 0 && !MERGE15_LIVE
   ? contentAllReleased
   : compileContent({
     raw: { ...baseRaw, ages: baseRaw.ages.map((t) => ({ ...t, units: t.units.map(open), turrets: t.turrets.map(open), ...(t.forts ? { forts: t.forts.map(open) } : {}) })), powers: baseRaw.powers.map(open) },

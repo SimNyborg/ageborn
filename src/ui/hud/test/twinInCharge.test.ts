@@ -1,8 +1,12 @@
 /** Ada & Ivo's face in the foe's bubble follows the weight set the AI plays (item 55, D2-04). */
 import { describe, expect, it } from 'vitest';
 import type { HudModel, MatchConfig } from '@/contracts';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { ageIds, twinInCharge } from '../model';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const config = (format: string) => ({ content, format }) as unknown as MatchConfig;
 const at = (ageIndex: number) => ({ foe: { ageIndex } }) as unknown as HudModel;

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, CardId, FortKind, Loadout, Observation, ObservedFort, Side } from '@/contracts';
-import { content as liveContent } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { mintContentFor } from '@/content/mint';
 import { BP, MILLI, seedSfc32 } from '@/core';
 import { createSim } from '@/sim';
@@ -21,7 +21,11 @@ import { tierParams } from '../tiers';
 import { buildView, type SeenFort, type View } from '../view';
 import { AGES, baselineLoadout, matchConfig, observation, sideConfig, unit } from './helpers';
 
-const mintContent = mintContentFor();
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const liveContent = unmergedContent();
+
+const mintContent = mintContentFor({ unmerged: true });
 const book = cardBook(mintContent);
 const MINT = 'gold_sluice';
 const WALL = Object.values(mintContent.forts).find((f) => f.age === 'stone' && f.fortKind === 'wall')?.id as CardId;

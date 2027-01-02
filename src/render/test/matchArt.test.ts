@@ -8,7 +8,7 @@
  * conversions, paradrops and levies), then the current age's deck, then the next age's.
  */
 import type { AgeId, CardId, Loadout, MatchConfig, SideConfig } from '@/contracts';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
 import { createSim } from '@/sim';
@@ -19,6 +19,10 @@ import { SHEET_RANK } from '@/visuals/sheetBudget';
 import { BASE_SWAP_FADE_MS, BattleView, EVOLVE_QUIET_AFTER_MS, OPENING_BASE_BUILD_WAIT_MS, OPENING_BASE_WAIT_MS, OPENING_SCREEN_FRAMES } from '../battleView';
 import { ageOrder, xpThreshold } from '../hudModel';
 import { cardVisual, handingOver, heldVisuals, HOLD_RANK, keptAges, nearEvolve, PARADROP_SOON_PPM, sideAgeCards, type HeldVisual } from '../matchArt';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const units = Object.values(content.units);
 const summoner = units.find((u) => !u.hidden && u.abilities.some((a) => a.kind === 'summon'));

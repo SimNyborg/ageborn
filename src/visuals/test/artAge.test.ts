@@ -5,11 +5,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, CardId } from '@/contracts';
-import { content, type Content } from '@/content';
+import { type Content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { contentFor } from '@/content/drops';
 import { artAgeOf, artAgesFor } from '../artAge';
 import { BASE_ALIASES, MANIFEST } from '../manifest';
 import { drawnScene, isSpaceScene, sceneArtAge, sceneDir } from '../backdrops/scenes';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const merged = contentFor({ signatures: 0, merge15: true });
 const cards = (c: Content): { id: CardId; age: AgeId; visualId: string }[] => [...Object.values(c.units), ...Object.values(c.turrets), ...Object.values(c.forts)];

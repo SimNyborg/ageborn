@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, CardId, MatchConfig, SideConfig, SimEvent } from '@/contracts';
-import { content as liveContent } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { LIVE_MINT, MINT_IDS, mintContentFor } from '@/content/mint';
 import { LANE_MLU, MILLI } from '@/core';
 import { createSim } from '../createSim';
@@ -16,7 +16,11 @@ import { hashState } from '../hashState';
 import { buildReplay, verifyReplay } from '../replay';
 import { matchConfig, sideConfig, Stamper } from './helpers';
 
-const mintContent = mintContentFor();
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const liveContent = unmergedContent();
+
+const mintContent = mintContentFor({ unmerged: true });
 
 const READY = 400; // the Fort slot is first ready at 0:20
 const SCAFFOLD = 100; // 5 s

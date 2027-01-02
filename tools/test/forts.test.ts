@@ -3,11 +3,15 @@
  * a forced fort job really places forts, and the paired analysis reads Bell and score differences.
  */
 import { describe, expect, it } from 'vitest';
-import { content } from '../../src/content';
+import { unmergedContent } from '../../src/content/drops';
 import { analyzeForts, cardFormats, fortChecks, fortJobs, fortRows, fortsDefaults } from '../forts';
 import { contentFor } from '../../src/content/drops';
 import { fortCardOf, planWithForts, playFortJob, playFortJobSafe, type FortResult } from '../lib/fortMatch';
 import { baselinePlan, clonePlan, sideConfig } from '../lib/plans';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 describe('fort plans', () => {
   it('cloneLoadout and sideConfig keep the Fort slot', () => {

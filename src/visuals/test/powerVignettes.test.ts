@@ -3,11 +3,15 @@
  * one art family).
  */
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { troopLine, troopLit, troopShade } from '../iconLook';
 import { hexToRgb } from '../palette';
 import { POWER_VIGNETTES, powerVignette } from '../parts/powerVignettes';
 import { getPart } from '../parts/registry';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 function hsv(c: number): { h: number; s: number; v: number } {
   const [r, g, b] = hexToRgb(c).map((x) => x / 255) as [number, number, number];

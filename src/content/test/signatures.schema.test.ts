@@ -15,7 +15,8 @@ import type { Content } from '../types';
 import { cloneData } from '../util';
 
 /** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+// Drop 0's eight ages by name (MERGE15 push 57): the A17 bundle as DESIGN lists it, and its hash snapshot.
+const content = contentFor({ signatures: 0, unmerged: true });
 
 const LINKS: FormationLinkRules = {
   linkLu: 48,

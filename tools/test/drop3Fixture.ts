@@ -69,7 +69,8 @@ let cached: CompiledContent | null = null;
 /** Drop 2's content with drop 3's fields (see the module doc). */
 export function drop3Fixture(): CompiledContent {
   if (cached) return cached;
-  const base = contentFor({ signatures: 2 });
+  // drop 2's eight ages by name (MERGE15 push 57): the fixture keeps the Future and Cosmic as two ages
+  const base = contentFor({ signatures: 2, unmerged: true });
   const units: Record<CardId, UnitDef> = { ...base.units };
   for (const age of ['modern', 'future', 'cosmic'] as const) {
     const cards = Object.values(base.units).filter((u) => u.age === age && u.hidden !== true && u.group !== 'fort');

@@ -5,11 +5,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, FormatId, SimEvent } from '@/contracts';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { contentFor } from '@/content/drops';
 import { createSim } from '../createSim';
 import { devPlaceTurret, devSetGold, devSetPower, devSetXp, devSpawn, simCtx, stepN, unitById } from '../debug';
 import { agesOf, L, matchConfig, ofKind, pLu, sideConfig, Stamper, stun } from './helpers';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const live: CompiledContent = content;
 
@@ -194,7 +198,7 @@ describe('A17.15 first-time combinations of existing kinds', () => {
 
   it("Sapper: siegeOnly walks past to the base; its Short Fuse burst hits ground enemies and never the base (drop 0's Sapper)", () => {
     // drop 0 by name: drop 2's Sapper tunnels under the line instead of walking it (PLAN-2)
-    const sim = lane({ age: 'industrial', content: contentFor({ signatures: 0 }) });
+    const sim = lane({ age: 'industrial', content: contentFor({ signatures: 0, unmerged: true }) });
     const s = devSpawn(sim, 0, 'sapper', { p: L - 40 });
     const ev = stepN(sim, 60);
     const base = ofKind(ev, 'baseDamaged').filter((b) => b.side === 1);
