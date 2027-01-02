@@ -4,7 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveDoc } from '@/contracts';
 import { arenaIndexFor, claimableRoadNodes } from '../trophies';
-import { C, M, TestClock, fresh, matchInput, scripted } from './helpers';
+import { TestClock, matchInput, eightAges } from './helpers';
+
+// The A17 tables' numbers (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, the Long War's
+// Legendaries): read on the eight-age content by name (MERGE15 push 58); the other rule tests run on the live game.
+const { C, M, fresh, scripted } = eightAges;
 
 function at(s: SaveDoc, best: number): SaveDoc {
   return { ...s, trophies: { current: best, best, roadClaimed: [] }, arenaIndex: arenaIndexFor(C, best) };

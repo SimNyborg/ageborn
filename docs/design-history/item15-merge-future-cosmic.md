@@ -686,7 +686,8 @@ are wall-clock on 4 cores.
    `11.1.0`. The live hash reads `effad0e1`, as on drop 2's rehearsal, so their steps hold as written (2 min). Their
    matrices are regenerated once, in step 4, not twice.
 2. **The merge's switch** (one line; push 57 landed the rest inert): `MERGE15_LIVE = true`
-   (`src/content/raw/merge15/index.ts`). `src/content/index.ts` already merges the live tables when the switch is on,
+   (`src/content/raw/merge15/live.ts` since push 58). `tests/integrity/merge15Switch.test.ts` fails until step 3's
+   save step is registered with it. `src/content/index.ts` already merges the live tables when the switch is on,
    and `buildTables` already merges every merged build.
 3. **The save** (five lines and a fixture):
    - `src/meta/rules.ts` and `src/contracts/fakes/saveStore.ts`: the save version moves to the new number (both keep a

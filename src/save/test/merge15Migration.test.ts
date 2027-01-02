@@ -164,6 +164,22 @@ describe('the planned save step: the Future and Cosmic merge', () => {
     expect(strip(after)).toEqual(strip(was));
   });
 
+  it('never lets a broken note cost a profile: the schema drops it, the step replaces it (push 58, S1)', () => {
+    for (const bad of [null, { units: [] }, 'x', 7, { units: ['hover_tank'], turrets: 'no' }]) {
+      const d = before();
+      (d.warPlans[0] as Rec)['legacyCosmic'] = bad;
+      const r = validateSaveDoc(d, SAVE_VERSION);
+      expect(r.ok, JSON.stringify(bad)).toBe(true);
+      if (r.ok) expect(r.value.warPlans[0]!.legacyCosmic).toBeUndefined();
+      // the step writes its own note from the Cosmic loadout it folds (preset A's was built)
+      expect(up(d).warPlans[0]!.legacyCosmic).toEqual(before().warPlans[0]!.loadouts['cosmic']);
+    }
+    // a stale note on a preset whose Cosmic loadout needs none goes
+    const d = before();
+    (d.warPlans[1] as Rec)['legacyCosmic'] = { units: [] };
+    expect(up(d).warPlans[1]!.legacyCosmic).toBeUndefined();
+  });
+
   it('is idempotent, and a re-run never overwrites a note', () => {
     const once = up(before());
     expect(up(once)).toEqual(once);

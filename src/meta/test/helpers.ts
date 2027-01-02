@@ -3,18 +3,22 @@
  * chi-square check. Tests only (exempt from the determinism lint).
  */
 import type { AgeId, CardId, FormatId, MatchResultInput, MatchStats, OpponentSpec, PendingCapsule, SaveDoc, Side } from '@/contracts';
-import type { Content } from '@/content';
+import { content, type Content } from '@/content';
 import { unmergedContent } from '@/content/drops';
 import { createMeta, type MetaRules } from '../index';
 import type { LocalClock } from '../time';
 
 /**
- * The content the meta rules are tested on: the live content while item 15's merge is off, and the eight-age content
- * by name once it is on (MERGE15 push 57). The rules and their numbers are written for the A17 tables, the Cosmic
- * Age's included; the merged content has its own tests (`merge15.meta.test.ts`).
+ * The content the meta rules are tested on: the live game, eight ages while item 15's merge is off and seven once it
+ * is on, so a rule broken only in the game players play fails here (MERGE15 push 58, T2).
  */
-const content = unmergedContent();
 export const C: Content = content;
+/**
+ * The eight-age content by name (MERGE15 push 57): for the tests whose numbers are the A17 tables, the Cosmic Age's
+ * included. The same content as {@link C} while the merge is off.
+ */
+export const C8: Content = unmergedContent();
+export const M8: MetaRules = createMeta(C8);
 export const M: MetaRules = createMeta(C);
 
 /**
@@ -63,7 +67,21 @@ export function fresh(seed = 1, c: TestClock = clock()): SaveDoc {
 
 /** A save past the onboarding script, in arena `arenaIndex` (0-based) at that arena's gate. */
 export function scripted(seed = 1, arenaIndex = 0, c: TestClock = clock()): SaveDoc {
-  const s = fresh(seed, c);
+  return scriptedOn(C, fresh(seed, c), arenaIndex);
+}
+
+/**
+ * The helpers on the eight-age content by name (MERGE15 push 58): for the test files whose numbers are the A17 tables
+ * (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, one Legendary per age of the Long War).
+ */
+export const eightAges = {
+  C: C8,
+  M: M8,
+  fresh: (seed = 1, c: TestClock = clock()): SaveDoc => M8.newSave(C8, c, seed),
+  scripted: (seed = 1, arenaIndex = 0, c: TestClock = clock()): SaveDoc => scriptedOn(C8, M8.newSave(C8, c, seed), arenaIndex),
+};
+
+function scriptedOn(C: Content, s: SaveDoc, arenaIndex: number): SaveDoc {
   const arena = C.arenas.list[arenaIndex];
   return {
     ...s,

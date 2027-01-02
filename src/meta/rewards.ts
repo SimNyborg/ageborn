@@ -97,8 +97,9 @@ function recordStats(s: SaveDoc, t: Content, r: MatchResultInput, result: Ladder
   const tier = Math.max(0, Math.trunc(r.opponent.tier));
   const ages = t.formats[r.opponent.format]?.ages ?? [];
   // `futureReached` counts matches that reached the game's last age (Cosmic since A17.8; Future before).
-  // A Retreat does not count (it would unlock the last age's title, and a Retreat earns no title).
-  const reachedFuture = !isRetreat(r) && r.stats.reachedFinalAgeAtMs !== null && ages[ages.length - 1] === t.order.ages[t.order.ages.length - 1];
+  // A Retreat does not count (it would unlock the last age's title, and a Retreat earns no title), nor does the scripted
+  // tutorial: it ends in the Future, which is the last age once item 15's merge is live (MERGE15 push 58, T2).
+  const reachedFuture = !isRetreat(r) && r.mode !== 'tutorial' && r.stats.reachedFinalAgeAtMs !== null && ages[ages.length - 1] === t.order.ages[t.order.ages.length - 1];
   const win = result === 'win';
   // The profile's AI tiers ("Results by AI tier", "Highest AI tier beaten") count labelled AIs only: a
   // Ranked match's bot was shown as an online player (owner decision 2026-10-07, A7.1), so the profile

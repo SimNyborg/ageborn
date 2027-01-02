@@ -198,8 +198,9 @@ describe('other modes', () => {
     const fast = play(full, 'ladder', 'loss', clock(), { format: 'full', stats: { reachedFinalAgeAtMs: 599_000 } });
     expect(fast.rewards).toContainEqual({ kind: 'title', title: 'speedrunner' });
     expect(fast.rewards).toContainEqual({ kind: 'title', title: 'evolver' });
-    // `futureReached` counts the game's last age (Cosmic): a Stone-start Full War window now ends at Future
-    expect(fast.save.stats.futureReached).toBe(0);
+    // `futureReached` counts the game's last age: Cosmic with eight ages, so a Stone-start Full War window (ending at
+    // Future) does not count; the Future once item 15's merge is live, so it does (MERGE15 push 58)
+    expect(fast.save.stats.futureReached).toBe(C.formats.full!.ages.at(-1) === C.order.ages.at(-1) ? 1 : 0);
     const slow = play(full, 'ladder', 'loss', clock(), { format: 'full', stats: { reachedFinalAgeAtMs: 601_000 } });
     expect(slow.rewards).not.toContainEqual({ kind: 'title', title: 'speedrunner' });
     const vet = play({ ...s, stats: { ...s.stats, wins: 99 } }, 'ladder', 'win');

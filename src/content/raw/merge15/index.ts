@@ -43,11 +43,11 @@ import { rescaleFort, rescalePower, rescaleTurret, rescaleUnit } from './rescale
 export { MERGE15_P_FROM, MERGE15_P_TO, rescale, rescaleAttack, rescaleFort, rescalePower, rescaleTurret, rescaleUnit } from './rescale';
 
 /**
- * The release switch: false until the switch-on commit (item 15 6.3), then true. While it is false the live game plays
- * eight ages and `contentFor({ merge15: true })` is item 15's measuring build; once true the live content is merged
- * and the overlay is a no-op (the drops then read the live Future rows).
+ * The release switch, in its own small module (`live.ts`, push 58): false until the switch-on commit (item 15 6.3a step
+ * 2). Once true, the live content is merged in `src/content/index.ts` and every merged build still applies the merge in
+ * `buildTables`, since `raw` stays the unmerged table set (not a no-op, as this comment said before push 57).
  */
-export const MERGE15_LIVE = false;
+export { MERGE15_LIVE } from './live';
 
 /** The age that leaves, and the age it joins. */
 export const MERGE15_FROM: AgeId = 'cosmic';

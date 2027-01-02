@@ -24,7 +24,11 @@ import {
 import { validatePlan } from '../advisor';
 import { applyTrophies, claimRoad } from '../trophies';
 import { autoFill } from '../warplan';
-import { C, T0, fresh } from './helpers';
+import { T0, eightAges } from './helpers';
+
+// The A17 tables' numbers (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, the Long War's
+// Legendaries): read on the eight-age content by name (MERGE15 push 58); the other rule tests run on the live game.
+const { C, fresh } = eightAges;
 
 const WALLS = C.order.ages.map((a) => wallOf(C, a));
 const cleared = (s: SaveDoc, ids: string[]): SaveDoc => ({ ...s, warPath: { ...s.warPath, stars: { ...s.warPath.stars, ...Object.fromEntries(ids.map((id) => [id, 1])) } } });
