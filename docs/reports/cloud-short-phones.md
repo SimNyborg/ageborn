@@ -312,6 +312,8 @@ states with a notch (68 tests with the earlier ones, 16 notch cases skipped by d
 - `npm run lint`, `npm run typecheck`: clean. `npx vitest run src/ui src/app tests/integrity`: 191 files, 2138 tests
   passed (2 skipped). `npm run build`: clean.
 - Playwright, Chromium, `short-phones` + `overlap` + `ui-budget` in full: **478 passed, 0 failed** (16 notch cases skipped by design). I checked the whole log for failures.
+- After one merge of `origin/main-ipy06f` (3c8cbc9b; it touched `overlap.spec.ts` and `cardDetail.css` near my files):
+  rebuilt, typecheck clean, `short-phones` + `overlap` again: **138 passed, 0 failed**.
 - **WebKit: not run** (Chromium only in this container; `playwright install` is not allowed).
 
-READY FOR REVIEW COMMIT_PLACEHOLDER
+READY FOR REVIEW 9e25810f4 (push 4: the work and one merge of origin/main-ipy06f; this report line is the commit on top)
