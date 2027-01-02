@@ -54,16 +54,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: chromium-1, browsers: chromium, args: '--project=chromium --shard=1/4' }
-          - { part: chromium-2, browsers: chromium, args: '--project=chromium --shard=2/4' }
-          - { part: chromium-3, browsers: chromium, args: '--project=chromium --shard=3/4' }
-          - { part: chromium-4, browsers: chromium, args: '--project=chromium --shard=4/4' }
-          - { part: webkit-1, browsers: webkit, args: '--project=webkit --shard=1/6' }
-          - { part: webkit-2, browsers: webkit, args: '--project=webkit --shard=2/6' }
-          - { part: webkit-3, browsers: webkit, args: '--project=webkit --shard=3/6' }
-          - { part: webkit-4, browsers: webkit, args: '--project=webkit --shard=4/6' }
-          - { part: webkit-5, browsers: webkit, args: '--project=webkit --shard=5/6' }
-          - { part: webkit-6, browsers: webkit, args: '--project=webkit --shard=6/6' }
+          - { part: chromium-1, browsers: chromium, args: '--project=chromium --shard=1/6' }
+          - { part: chromium-2, browsers: chromium, args: '--project=chromium --shard=2/6' }
+          - { part: chromium-3, browsers: chromium, args: '--project=chromium --shard=3/6' }
+          - { part: chromium-4, browsers: chromium, args: '--project=chromium --shard=4/6' }
+          - { part: chromium-5, browsers: chromium, args: '--project=chromium --shard=5/6' }
+          - { part: chromium-6, browsers: chromium, args: '--project=chromium --shard=6/6' }
+          - { part: webkit-1, browsers: webkit, args: '--project=webkit --shard=1/10' }
+          - { part: webkit-2, browsers: webkit, args: '--project=webkit --shard=2/10' }
+          - { part: webkit-3, browsers: webkit, args: '--project=webkit --shard=3/10' }
+          - { part: webkit-4, browsers: webkit, args: '--project=webkit --shard=4/10' }
+          - { part: webkit-5, browsers: webkit, args: '--project=webkit --shard=5/10' }
+          - { part: webkit-6, browsers: webkit, args: '--project=webkit --shard=6/10' }
+          - { part: webkit-7, browsers: webkit, args: '--project=webkit --shard=7/10' }
+          - { part: webkit-8, browsers: webkit, args: '--project=webkit --shard=8/10' }
+          - { part: webkit-9, browsers: webkit, args: '--project=webkit --shard=9/10' }
+          - { part: webkit-10, browsers: webkit, args: '--project=webkit --shard=10/10' }
           - { part: phone-firefox, browsers: webkit firefox, args: '--project=webkit-phone --project=firefox' }
     name: e2e (${{ matrix.part }})
     # 2026-11-17: ubuntu-latest became Ubuntu 26.04, where Playwright 1.56.1 cannot install its browsers ("does not

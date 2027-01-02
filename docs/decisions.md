@@ -9320,8 +9320,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Two pennants never fly into each other:** the one beside a left-flying pennant flies left too when they stand within two cloths (`flip` in the story's model; the sheet keeps them 5% apart). True where a cloth is narrower than the gap, which the wider chart above sees to (112 recorded War Path battles: none).
 - **Refuted, no change:** the Warden's "eight in all" is true of his War Plan (one Legendary in each of eight ages); the tutorial-hand spec's skip swallows no prompt of the shipped game.
 
-## CI: the browser suite runs on eleven machines at once (2027-01-02, orchestrator)
+## CI: the browser suite runs on seventeen machines at once (2027-01-02, orchestrator)
 
-- **The e2e job is a matrix** (`.github/workflows/ci.yml`): Chromium in four shards, WebKit in six, the phone project with Firefox's two specs in one, none waiting for `check`. One job took 2 h 15 min to 3 h 45 min and held every release back; a public repo's runners are free and up to 20 run at once. The tests, their retries and their time limits are unchanged.
+- **The e2e job is a matrix** (`.github/workflows/ci.yml`): Chromium in six shards, WebKit in ten, the phone project with Firefox's two specs in one, none waiting for `check` (four and six on the first run: most parts took 10 minutes, but the one with the whole battles and the memory test over half an hour). One job took 2 h 15 min to 3 h 45 min and held every release back; a public repo's runners are free and up to 20 run at once. The tests, their retries and their time limits are unchanged.
 - **`tests/integrity/ciShards.test.ts` holds the matrix to `playwright.config.ts`:** every project runs, every shard once, each part installs its browser. A shard that fell out of the list would otherwise stop running without turning anything red.
-- **A release needs the whole run green:** `check` and all eleven parts. Each part prints its own "E2E summary"; the counts are added up for the release note.
+- **A release needs the whole run green:** `check` and every part. Each part prints its own "E2E summary"; the counts are added up for the release note.
