@@ -176,4 +176,35 @@ that touch the battle (`hud`, `simple-hud`, `overlap`, `controls`, `camera`, `sh
 `councilPips`, `power`, `live`): 184 of 184. The whole vitest suite: 12,291 passed, 3 skipped. Typecheck, lint and build clean.
 Not tried on a real phone, in WebKit or in Firefox.
 
-READY FOR REVIEW a6b3ef4
+## Push 4: the five points of review round 3
+
+1. **The starter tray at 568 x 320**: 45.7 px cards (36 before). One power is enough for the two-row corner under 640 px of
+   width. The stance keeps its three 44 px buttons (the first try squeezed them to 22 px; the new test caught it), and the army
+   counter sits beside the single power. `hud.spec.ts` holds the starter tray at 568 x 320, 667 x 375 and 844 x 390 to the
+   44 px budget. Two powers without a Fort at 568 x 320 looked right in a shot; no test holds that one.
+2. **Reduce motion**: a jump or a tap on Follow shows one scale change, on its first frame, and the centre moves in its 150 ms. The
+   follow camera zooms at most 3.5% a frame in every mode. At 60 fps and 1x it never reached that (1.4% at 568 x 320); on
+   50 ms frames it did, 4.8% at 667 x 375. A slow device now follows a little later instead.
+3. **`SLOW_JUMP_BELOW_PX` is gone.** With your eased jump and plain 350 ms, the largest zoom per 60 fps frame is 3.7% at
+   568 x 320, 4.5% at 667 x 375 and 4.2% at 844 x 390, so the smallest phone is already the calmest of the three.
+4. `simple-hud`'s wheel test waits until no finite animation runs in the wheel; `overlap.spec.ts` says `frame=1` is only for comparing.
+5. **`data-corner`** replaces all 33 uses of the long selector, set in `Tray.tsx` from the same conditions. Box comparison
+   against the merged tree before this push (d6415a34), full tray, at 1280 x 720, 1440 x 900, 1920 x 1080, 568 x 320, 667 x 375,
+   740 x 360, 844 x 340, 844 x 390, 720 x 600, 800 x 600 and 1024 x 600: no box, text size, colour or camera value differs,
+   apart from the minimap hammer's idle bob in some runs.
+
+My stricter check met the same two arrow faults that main has fixed meanwhile (the counter at 568 x 320, the nudge to the side). At the
+merge I kept main's fixes and its test, and dropped mine.
+
+**Checks**, on the tree merged with main-ipy06f: the battle's Chromium specs (the list in push 3) 201 of 201;
+the whole vitest suite 12,396 passed, 3 skipped; typecheck, lint and build clean. `card-mammoth_matriarch 844x390n` failed once
+before the merge and passed here. The whole Chromium suite was not run for this push. Not tried on a real phone, in WebKit
+or in Firefox.
+
+**After the READY line fdebe4a2** (the orchestrator's note on R8): R8's three numbers were already kept (the nudge straight up, the
+counter at 59 px, the check at every step). What was missing is now in: the starter tray's test measures the arrow at every step
+too, and runs at 568 x 320, 667 x 375, 740 x 360, 844 x 340, 844 x 390 and 800 x 600. It found one more fault, older than this push: at 667 x 375 a
+single power's price reached 4 px under its arrow. Up to 785 px that price now drops its coin, as the cards do. Run again on this:
+`hud`, `simple-hud`, `power`, `tutorial-hand` (68 of 68), `overlap`, `onboarding`, and the unit tests of `ui/hud`, `render` and `integrity`.
+
+READY FOR REVIEW 0ca034e6

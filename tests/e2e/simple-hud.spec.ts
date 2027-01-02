@@ -105,7 +105,10 @@ for (const size of SIZES) {
       expect(cut, 'the foe name fits').toBe(false);
       await page.getByTestId('hud-emote').click();
       await expect(page.getByTestId('hud-emote-picker')).toBeVisible();
-      await page.waitForTimeout(400);
+      // the opening animation has run to its end, however slow the machine (the wheel grows, so its buttons start small)
+      await expect
+        .poll(() => page.getByTestId('hud-emote-picker').evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity).length), { timeout: 10_000 })
+        .toBe(0);
       const w = await chrome(page, '[data-testid="hud-emote-picker"]');
       expect(w.chrome, w.chromeLabels.join(' / ')).toBeLessThanOrEqual(11);
       const small = await page.locator('[data-testid="hud-emote-picker"] button').evaluateAll((els) =>

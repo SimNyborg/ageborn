@@ -14,6 +14,7 @@
  *
  * The battle itself runs through the same scan (R15): a Quick Battle's HUD a moment in, paused so nothing moves, in the
  * live framing and, on desktops, in the one that waits for the owner (item 38, `?dev=1&frame=2`; on phones it is live).
+ * `?dev=1&frame=1`, the framing before item 38, is only for comparing: no player gets it and nothing here covers it.
  *
  * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
  * fits (R5 review R1), and a battle turned upright shows one cover and pauses.
