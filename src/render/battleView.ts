@@ -333,6 +333,11 @@ export function collapseSeed(matchSeed: number | string, side: Side, tick: numbe
   return xmur3(`collapse|${matchSeed}|${side}|${tick}`)();
 }
 
+/** How tall a base stands (lu, flags aside) when its view knows it (the atlas base's `topLu`, duck-typed), else null. */
+function baseTopLu(view: BaseView): number | null {
+  return (view as BaseView & { topLu?(): number | null }).topLu?.() ?? null;
+}
+
 /**
  * A side's base skin per age as art skin ids (save v14, PLAN 2c), the map `ArtProvider.createBase`
  * takes: the base's troop-system skin (`skins['base.<age>']`, Crystal Spire on the Future base) or else
@@ -2001,6 +2006,7 @@ export class BattleView {
     this.updateTracks(gameDt);
     this.input?.tick();
     this.updatePowerDragEdge();
+    this.camera.setBaseTops(baseTopLu(this.bases[0].view), baseTopLu(this.bases[1].view));
     this.camera.follow(this.followTarget());
     this.camera.update(realDt, this.paused ? 1 : this.speed);
     const t = this.camera.transform();
