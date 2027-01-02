@@ -482,6 +482,17 @@ export class UnitDamage {
     return this.out;
   }
 
+  /**
+   * Where a spot of the bundle sits on the frame on screen, in the body's own space (lu at `hk` screen lu per sheet lu, x
+   * along the facing, y down; its turn in radians), or null where this frame hides it. Undefined: no such data.
+   */
+  spotNow(id: string, hk: number): { x: number; y: number; r: number } | null | undefined {
+    const clip = this.entry?.clips?.[this.anim]?.[id];
+    if (!clip) return undefined;
+    const f = frameOf<SpotFrame>(clip, this.frame);
+    return f && f[4] >= 50 ? { x: f[0] * hk, y: -f[1] * hk, r: (-f[2] * Math.PI) / 180 } : null;
+  }
+
   /** Where the burst of a step plays (root space): the new mark's place on this frame, else the torso's middle. */
   private burstAt(step: DamageStep, b: DamageXform | null, hk: number): { x: number; y: number; spot: boolean } {
     const clips = this.entry?.clips?.[this.anim];

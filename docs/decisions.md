@@ -8969,3 +8969,18 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
 - **"Less recently", not "trained last":** between two same-group trains the bot trains other groups, so the rival is rarely the very last train; comparing the two cards' own last trains is the rule the review describes, applied to the pair.
 - **Tunneler's worth** (`tunnelWorth`): 1,500 per built enemy turret and 2,000 for an enemy Hold or a built fort, every tier on drop 2; the off-Charge penalty stays. The Sapper goes from 8 of 60 to 39 of 120 matches; more worth adds little because the limit is its 200-gold price and the save-up rule (reported, not built).
 - **Not reached:** the Steam Driller (56 of 120). Against Heavies its matrix cell is far below the Harpoon Gunner's (6649 against 7590 on the Steam Golem), so it is not a near tie; the lead decides whether it should be.
+
+## VIEW-3 round 8, 2027-01-02: the second batch of drop 3 tells
+
+- The pulse's ground tint also climbs behind the troop: on the ground alone the boots and the team ring cover it. Still no
+  glyph on the troop (A18.17.18).
+- The Crystal Guard's cracks are an overlay of their own on item 40's stages and spots: its damage marks are right for
+  wear, but too fine to warn of a burst at game scale.
+- The Star Mortar shows a star per landing in place of the single splash ring; a row is only a row when all three show.
+- The pull tab belongs to the Can Opener alone; the Corsair's and the Harpoon Gunner's hooks keep their look.
+
+## VIEW-3 round 9, 2027-01-02: the geode, drawn again
+
+- Cracks are thin dark violet lines cut to the crystal's own faces and never leave the body; a white zigzag in a thick rim is
+  the sign for electricity. Without a damage spot on the frame a crack is not drawn.
+- The battle view asks for damage spots and level marks by the age of the sheet that draws a unit, next to its content age.
