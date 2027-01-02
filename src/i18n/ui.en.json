@@ -698,8 +698,8 @@
         "ui": "Menus",
         "voice": "Voice"
       },
-      "narrator": "Narrator",
-      "narratorHint": "Reads tips and big moments aloud",
+      "narrator": "Voices",
+      "narratorHint": "Announces battles and reads tips aloud",
       "graphics": "Graphics",
       "preset": "Quality",
       "presetAuto": "Auto",
@@ -748,6 +748,7 @@
       "creditsGame": "Ageborn: design, code and art made for this game.",
       "creditsSound": "Sound effects made with ZzFX by Frank Force (MIT).",
       "creditsVoice": "Narrator voice made with the Kokoro speech model by hexgrad (Apache 2.0).",
+      "creditsAnnouncer": "Announcer voice made with ElevenLabs.",
       "creditsFlags": "Flag artwork: flag-icons by Panayiotis Lipiridis (MIT).",
       "creditsTech": "Built with PixiJS, Preact and Vite.",
       "breakReminder": "Break reminder",

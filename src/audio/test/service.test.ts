@@ -1,5 +1,5 @@
 import type { AudioService } from '@/contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SFX_SAMPLE_RATE } from '../bank';
 import { BATTLE_SFX_TRIM_DB, MIX_TRIM } from '../mixer';
 import { ELEVEN_ANNOUNCER, type AnnouncerFile } from '../eleven.gen';
@@ -8,7 +8,7 @@ import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBI
 import { balancePan, BURST_MAX, BURST_SOFT, BURST_STEP_DB, BURST_WINDOW_MS, STACK_JITTER_S, STACK_SPREAD } from '../voices';
 import { music as seqMusic, type MusicDef } from '../music';
 import { BOOT_GROUPS, SOUND_IDS, sounds, type SoundDef } from '../sounds';
-import { FakeBufferSource, FakeContext, type FakeGain, FakeOscillator, FakePanner } from './fakeContext';
+import { FakeBufferSource, FakeContext, FakeDocument, type FakeGain, FakeOscillator, FakePanner } from './fakeContext';
 
 function make(o: WebAudioServiceOptions = {}): { svc: WebAudioService; ctx: FakeContext; warns: string[] } {
   const ctx = new FakeContext();
@@ -321,6 +321,10 @@ describe('WebAudioService', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
   };
+  /** Whether a source plays on the voice bus, as an announcer line does (through its own gain, which can cut it). */
+  const onVoiceBus = (svc: WebAudioService, x: FakeBufferSource): boolean => (x.outputs[0] as FakeGain | undefined)?.outputs[0] === (svc.mixer!.input('voice') as unknown);
+  /** The announcer lines said so far. */
+  const linesSaid = (svc: WebAudioService, ctx: FakeContext): FakeBufferSource[] => ctx.of(FakeBufferSource).filter((x) => onVoiceBus(svc, x));
 
   it('ships the seven English lines with the hooks that say them (P7): every line is listed, in English', () => {
     expect(Object.keys(ELEVEN_ANNOUNCER).sort()).toEqual([...ANNOUNCER_LINES].sort());
@@ -329,10 +333,125 @@ describe('WebAudioService', () => {
     expect(ELEVEN_ANNOUNCER['defeat']?.text).toBe('Defeat.');
   });
 
-  it('says nothing and fetches nothing while the announcer is off (ANNOUNCER_LIVE false, the default)', async () => {
-    expect(ANNOUNCER_LIVE).toBe(false);
+  it('is on for every player (ANNOUNCER_LIVE): a service built with the defaults says the shipped lines in English', async () => {
+    expect(ANNOUNCER_LIVE).toBe(true);
     const fetched: string[] = [];
-    const { svc, ctx } = await unlocked({ fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    const { svc, ctx } = await unlocked({ locale: () => 'en', fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    svc.warmAnnouncer('en', BATTLE_LINES);
+    await settle();
+    expect(fetched.filter((f) => f.includes('announce_')).sort()).toEqual(BATTLE_LINES.map((l) => ELEVEN_ANNOUNCER[l]!.src).sort());
+    for (const line of ['three', 'two', 'one', 'fight']) expect(svc.announce(line)).toBe(true);
+    expect(linesSaid(svc, ctx)).toHaveLength(4);
+    svc.dispose();
+  });
+
+  it('says nothing and fetches nothing while the player has the voices off (Settings, `setAnnouncer`)', async () => {
+    const fetched: string[] = [];
+    const { svc, ctx } = make({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    // off from boot, before the first tap; a battle and a capsule show warm their lines
+    svc.setAnnouncer(false);
+    svc.warmAnnouncer('en', BATTLE_LINES);
+    await svc.unlock();
+    svc.music.setCue('music.capsule');
+    await settle();
+    for (const line of ANNOUNCER_LINES) {
+      expect(svc.announcerOn(line)).toBe(false);
+      expect(svc.announce(line)).toBe(false);
+      svc.play(`announce_${line}`);
+    }
+    ctx.advance(1);
+    svc.tick();
+    await settle();
+    expect(fetched.filter((f) => f.includes('announce_'))).toEqual([]);
+    expect(Object.keys(svc.decodedStats().bySource).filter((k) => k.startsWith('announce:'))).toEqual([]);
+    expect(linesSaid(svc, ctx)).toEqual([]);
+    svc.dispose();
+  });
+
+  it('the voices switched on in the middle of a battle: its lines load at once and the result is said', async () => {
+    const fetched: string[] = [];
+    const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
+    svc.setAnnouncer(false);
+    svc.warmAnnouncer('en', BATTLE_LINES);
+    await settle();
+    expect(svc.announce('three')).toBe(false);
+    expect(fetched).toEqual([]);
+    svc.setAnnouncer(true);
+    await settle();
+    expect(fetched.sort()).toEqual(BATTLE_LINES.map((l) => ANNOUNCER[l]!.src).sort());
+    expect(svc.announce('victory')).toBe(true);
+    expect(linesSaid(svc, ctx)).toHaveLength(1);
+    // a settings write that leaves the switch alone loads nothing again and cuts nothing
+    svc.setAnnouncer(true);
+    await settle();
+    expect(fetched).toHaveLength(BATTLE_LINES.length);
+    expect(linesSaid(svc, ctx)[0]!.stoppedAt).toBeNull();
+    svc.dispose();
+  });
+
+  it('the voices switched off in the middle of a battle: the line being said is cut, the rest is not said', async () => {
+    let now = 1000;
+    const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', now: () => now, fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+    svc.warmAnnouncer('en', BATTLE_LINES);
+    await settle();
+    expect(svc.announce('three')).toBe(true);
+    svc.setAnnouncer(false);
+    const three = linesSaid(svc, ctx)[0]!;
+    // faded out over a few ms, then stopped (no click)
+    expect((three.outputs[0] as FakeGain).gain.events.at(-1)).toMatchObject({ kind: 'target', value: 0 });
+    expect(three.stoppedAt).toBeCloseTo(ctx.currentTime + 0.03, 6);
+    expect(svc.announce('two')).toBe(false);
+    // a result line waiting for its stinger when the voices go off is not said, also not once they are on again
+    svc.setAnnouncer(true);
+    svc.play('announce_defeat');
+    svc.setAnnouncer(false);
+    svc.setAnnouncer(true);
+    now += RESULT_LINE_WAIT_MS;
+    svc.tick();
+    expect(linesSaid(svc, ctx)).toHaveLength(1);
+    expect(svc.announce('fight')).toBe(true);
+    svc.dispose();
+  });
+
+  it('a hidden page ends the line being said at once, with no tail left to play on its return', async () => {
+    const doc = new FakeDocument();
+    vi.stubGlobal('document', doc);
+    try {
+      const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+      svc.warmAnnouncer('en', BATTLE_LINES);
+      await settle();
+      expect(svc.announce('three')).toBe(true);
+      ctx.advance(0.2);
+      doc.set('hidden');
+      await settle();
+      const three = linesSaid(svc, ctx)[0]!;
+      expect(three.stoppedAt).toBeCloseTo(ctx.currentTime, 6);
+      expect((three.outputs[0] as FakeGain).gain.events.at(-1)).toEqual({ kind: 'set', value: 0, time: ctx.currentTime });
+      expect(svc.announce('two')).toBe(false);
+      // back again: the next word is said as usual
+      doc.set('visible');
+      await settle();
+      expect(svc.announce('one')).toBe(true);
+      expect(linesSaid(svc, ctx)).toHaveLength(2);
+      svc.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('says "Legendary!" and "Defeat." louder than their files, over the fanfare and the falling base; the rest as they are', async () => {
+    const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+    svc.warmAnnouncer('en');
+    await settle();
+    for (const line of ANNOUNCER_LINES) expect(svc.announce(line)).toBe(true);
+    const levels = linesSaid(svc, ctx).map((x) => 20 * Math.log10((x.outputs[0] as FakeGain).gain.value));
+    expect(levels.map((db) => Math.round(db * 10) / 10)).toEqual(ANNOUNCER_LINES.map((l) => (l === 'legendary' ? 6 : l === 'defeat' ? 3 : 0)));
+    svc.dispose();
+  });
+
+  it('says nothing and fetches nothing while the release switch is off', async () => {
+    const fetched: string[] = [];
+    const { svc, ctx } = await unlocked({ announcerLive: false, locale: () => 'en', fetchFile: (src) => (fetched.push(src), Promise.resolve(new ArrayBuffer(8))) });
     svc.warmAnnouncer('en');
     svc.music.setCue('music.capsule');
     for (const line of ANNOUNCER_LINES) expect(svc.announcerOn(line)).toBe(false);
@@ -365,7 +484,7 @@ describe('WebAudioService', () => {
     const src = ctx.of(FakeBufferSource).at(-1)!;
     expect(ctx.of(FakeBufferSource)).toHaveLength(before + 1);
     // the voice bus: the master mute and the voice volume of Settings act on it
-    expect(src.outputs[0] as unknown).toBe(svc.mixer!.input('voice') as unknown);
+    expect(onVoiceBus(svc, src)).toBe(true);
     // unknown lines say nothing
     expect(svc.announcerOn('hooray')).toBe(false);
     expect(svc.announce('hooray')).toBe(false);
@@ -499,7 +618,7 @@ describe('WebAudioService', () => {
     const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, announcerLive: true, locale: () => 'en', now: () => now, music: stingerFile, fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
     svc.warmAnnouncer('en');
     await settle();
-    const line = (): FakeBufferSource | undefined => ctx.of(FakeBufferSource).find((x) => x.outputs[0] === (svc.mixer!.input('voice') as unknown));
+    const line = (): FakeBufferSource | undefined => linesSaid(svc, ctx)[0];
     // the victory stinger is sequenced here: it starts as it is set, a little ahead, and the line with it
     ctx.advance(2);
     svc.music.setCue('stinger.victory', { fadeMs: 300 });
@@ -513,11 +632,11 @@ describe('WebAudioService', () => {
     const count = ctx.of(FakeBufferSource).length;
     svc.music.setCue('stinger.defeat', { fadeMs: 300 });
     svc.play('announce_defeat');
-    expect(ctx.of(FakeBufferSource).slice(count).filter((x) => x.outputs[0] === (svc.mixer!.input('voice') as unknown))).toHaveLength(0);
+    expect(ctx.of(FakeBufferSource).slice(count).filter((x) => onVoiceBus(svc, x))).toHaveLength(0);
     await settle();
     const fresh = ctx.of(FakeBufferSource).slice(count);
-    const stinger = fresh.find((x) => x.outputs[0] !== (svc.mixer!.input('voice') as unknown) && x.startedAt !== null);
-    const said = fresh.find((x) => x.outputs[0] === (svc.mixer!.input('voice') as unknown));
+    const stinger = fresh.find((x) => !onVoiceBus(svc, x) && x.startedAt !== null);
+    const said = fresh.find((x) => onVoiceBus(svc, x));
     expect(stinger).toBeDefined();
     expect(said).toBeDefined();
     expect(said!.startedAt).toBeCloseTo(stinger!.startedAt!, 6);
@@ -529,7 +648,7 @@ describe('WebAudioService', () => {
     const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, announcerLive: true, locale: () => 'en', now: () => now, fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
     svc.warmAnnouncer('en');
     await settle();
-    const voiced = (): number => ctx.of(FakeBufferSource).filter((x) => x.outputs[0] === (svc.mixer!.input('voice') as unknown)).length;
+    const voiced = (): number => linesSaid(svc, ctx).length;
     svc.play('announce_defeat');
     svc.tick();
     expect(voiced()).toBe(0);
@@ -557,7 +676,7 @@ describe('WebAudioService', () => {
     const before = ctx.of(FakeBufferSource).length;
     svc.play('announce_legendary');
     expect(ctx.of(FakeBufferSource)).toHaveLength(before + 1);
-    expect(ctx.of(FakeBufferSource).at(-1)!.outputs[0] as unknown).toBe(svc.mixer!.input('voice') as unknown);
+    expect(onVoiceBus(svc, ctx.of(FakeBufferSource).at(-1)!)).toBe(true);
     // an announce_ id that is no line is not an unknown effect either: it says nothing
     svc.play('announce_hooray');
     expect(ctx.of(FakeBufferSource)).toHaveLength(before + 1);
