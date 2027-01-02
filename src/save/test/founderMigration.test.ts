@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { FounderSave, SaveDoc } from '@/contracts';
 import { FOUNDER_KEEPSAKE_KEY, parseKeepsake, readKeepsake, repairFounder, writeKeepsake } from '../founder';
 import { migrate, SAVE_VERSION, SAVE_VERSIONS, type SaveVersion } from '../migrations';
-import { FOUNDER_SAVE_VERSION, founderVersion } from '../migrations/founder';
+import { nextStep, registeredStep } from '../migrations/planned';
 import { validateSaveDoc } from '../schema';
 import { MemoryStorage } from '../storage';
 import twoHandsJson from './fixtures/founder/founder-two-hands.json';
@@ -14,7 +14,10 @@ import brokenJson from './fixtures/founder/founder-broken.json';
 import { currentFixture, makeStore, SAVE_FIXTURES } from './helpers';
 
 /** The chain as it will be once the orchestrator registers the step. */
-const REGISTERED = SAVE_VERSIONS.some((x) => x.v === FOUNDER_SAVE_VERSION && x.up === founderVersion.up);
+/** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
+const founderVersion = nextStep('founder');
+const FOUNDER_SAVE_VERSION = founderVersion.v;
+const REGISTERED = registeredStep('founder') !== null;
 const CHAIN: readonly SaveVersion[] = REGISTERED ? SAVE_VERSIONS : [...SAVE_VERSIONS, founderVersion];
 const TOP = CHAIN[CHAIN.length - 1]!.v;
 

@@ -77,7 +77,9 @@ const RECORDED: Readonly<Record<string, FixedResult>> = {
   // F1-AI (2026-12-23); was { ticks: 8203, winner: 1, commands: 212, commandHash: 663706284, finalHash: 41765557 }
   // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7806, winner: 0, commands: 191, commandHash: 1960944714, finalHash: 3408994127 }
   // TOP-TIERS 2a (2027-01-02): one base turret on spare gold at tiers VIII-X; was { ticks: 7923, winner: 0, commands: 191, commandHash: 3285332572, finalHash: 531742095 }
-  'w2.stone tempest IX vs ledger VI': { ticks: 8100, winner: 1, commands: 191, commandHash: 2492832257, finalHash: 1795360783 },
+  // MERGE15 push 57 ruling 4 (2027-01-02): lane powers count only healthy enemies and wait for an own cast to end.
+  // Was { ticks: 8100, winner: 1, commands: 191, commandHash: 2492832257, finalHash: 1795360783 }
+  'w2.stone tempest IX vs ledger VI': { ticks: 8700, winner: 0, commands: 210, commandHash: 1429181505, finalHash: 620870902 },
   // F1-AI (2026-12-23); was { ticks: 6740, winner: 0, commands: 105, commandHash: 3335350479, finalHash: 2080293842 }
   // Item 55 design-4 (FIX55-OPPONENTS, 2026-12-25): Ada & Ivo's new plan; same winner, 3 s later.
   // Was { ticks: 6253, winner: 0, commands: 92, commandHash: 1979715732, finalHash: 662985067 }

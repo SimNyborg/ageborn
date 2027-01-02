@@ -55,7 +55,9 @@ const ROWS: readonly Row[] = [
     k: { name: 'w1.gunpowder ledger V vs tempest VII', format: 'w1.gunpowder', seed: 301, generals: ['ledger', 'tempest'], tiers: [5, 7], level: 7, plans: 'general' },
     // DROP2-NUMBERS (2027-01-01; drop 2 content a6c6e5b2: the Grenadier's HP 262, the matrices regenerated): the
     // window ends the other way. Was { ticks: 7200, winner: 0, commands: 156, commandHash: 1493272511, finalHash: 1024972029 }
-    at: { ticks: 7200, winner: 1, commands: 165, commandHash: 583586548, finalHash: 2927205244 },
+    // MERGE15 push 57 ruling 4 (2027-01-02): the bots' lane-power rules. Was { ticks: 7200, winner: 1, commands: 165,
+    // commandHash: 583586548, finalHash: 2927205244 }
+    at: { ticks: 7200, winner: 1, commands: 168, commandHash: 3883809592, finalHash: 1936037612 },
   },
   {
     drop: 2,

@@ -5,12 +5,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ClipName } from '@/contracts/art';
 import type { AttackDef } from '@/contracts/content';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { CLIP_LIBRARY, UNIT_CLIP_NAMES } from '../clips';
 import { buildManifest, MANIFEST, OVERRIDES, PROCEDURAL_MANIFEST } from '../manifest';
 import { puppetById } from '../library';
 import { mintSource } from '../forts';
 import { PAUSED_WAVE_IDS, PAUSED_WAVE_VISUALS } from '../../../tests/fixtures/pausedWave';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 /**
  * A14.1 with the A17.12 ids, spelled out here so the test checks the manifest against DESIGN rather than

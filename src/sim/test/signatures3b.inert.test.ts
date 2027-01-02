@@ -101,7 +101,8 @@ const MATCHES: [number, number, [number, number] | undefined][] = [
 ];
 
 describe('K3b is inert on live, drop-1 and drop-2 content (no K3b state; live hashes as before K3b)', () => {
-  const content = [0, 1, 2].map((sig) => contentFor({ signatures: sig }));
+  // drops 0-2 on eight ages by name (MERGE15 push 57): K3b's inertness is read on the content it was recorded on
+  const content = [0, 1, 2].map((sig) => contentFor({ signatures: sig, unmerged: true }));
 
   for (const [sig, ages, want] of WARS) {
     it(`a ${['live', 'drop-1', 'drop-2'][sig]} war of ${ages}`, () => {
@@ -127,7 +128,7 @@ describe('K3b is inert on live, drop-1 and drop-2 content (no K3b state; live ha
     ['modern', -1186723751],
     [MIX, -1729698247],
   ];
-  const live0 = contentFor({ signatures: 0 });
+  const live0 = contentFor({ signatures: 0, unmerged: true });
   const liveOff = { ...live0, battle: { ...live0.battle, reachRetarget: 0 } } as CompiledContent;
   for (const [ages, want] of REACH_OFF) {
     it(`a live war of ${ages} with the reach retarget off keeps its 10.0.0 digest`, () => {

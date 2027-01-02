@@ -10,6 +10,14 @@ import { v16, V16_VOICE_DEFAULT } from '../migrations/v16';
 import { validateSaveDoc } from '../schema';
 import { decodeSlot, encodeEnvelope } from '../slots';
 import { currentFixture, makeStore, SAVE_FIXTURES, v1Fixture } from './helpers';
+import { chainBefore } from '../migrations/planned';
+
+/**
+ * The eight-age chain: the live chain up to the Future and Cosmic merge's step (all of it until that step is live).
+ * This step's test reads eight-age saves (MERGE15 push 57), so it migrates through this chain.
+ */
+const EIGHT = chainBefore('merge15');
+
 
 type Doc = SaveDoc & Record<string, unknown>;
 const v15 = (): Doc => JSON.parse(JSON.stringify(SAVE_FIXTURES[15])) as Doc;
@@ -33,10 +41,10 @@ describe('save v16: the narrator voice', () => {
   });
 
   it('migrates the v15 fixture through the real chain and validates; the frozen v16 fixture is that result with the voice turned down', () => {
-    const m = migrate(v15());
-    expect(m).toMatchObject({ ok: true, from: 15, to: SAVE_VERSION });
+    const m = migrate(v15(), { versions: EIGHT });
+    expect(m).toMatchObject({ ok: true, from: 15, to: EIGHT.length });
     if (!m.ok) return;
-    const r = validateSaveDoc(m.doc);
+    const r = validateSaveDoc(m.doc, EIGHT.length);
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
     const doc = m.doc as SaveDoc;
     expect(doc.settings.volume.voice).toBe(1);

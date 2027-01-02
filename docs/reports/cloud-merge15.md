@@ -4,9 +4,9 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 7d62c0c0 (push 55: push 54's two War Path readings corrected (the bands are the tier-matched bot's; Captain Kettle's levels lose an old wall); sigrows takes side nodes by --wp-ids, with a test; Gunpowder s1 and s2 read once: 34-55 points under their neighbours, as without the age)
+READY FOR REVIEW: 5f4a6c1d (push 57: ruling 4 first, **it can happen on the eight-age live game** (fixed, three live pins move, BOARD_RULES_VERSION 4); rulings 1-3, the way-back step, the Long War read without the merge (not the merge's), and every (b) test now holds with the switch off and on: on the switched tree only pins fail)
 
-Earlier: 4ddf4ea2 (push 54: the control and the first War Path reading; PASS); aad56d56 (push 53: the Hold deleted; PASS, merged); de71cca3 (push 52: the Pots' reload; accepted); 154fde8d (push 51: the strength rows; in review); 8ba6c4bb (push 50: the Pots' price, no price passes; in review); d96c12aa (push 49: the rulings on pushes 47-48; ruled); 3be43659 (push 47, with push 48's reading; ruled); 9a559b9e (push 46: the verdict on pushes 42 and 43; in review); 54f0e97a (push 45: the hint at ×1.0 and Reed Beds as a rally; in review); 71267498 (push 44: push 41's verdict, text only; in review); 74c0b2b4 (push 43: the rulings on push 42; in review); bb988bc1 (push 42: A2.7's list items 7 and 8, measured; ruled); 78118ee3 (push 41: push 40's FIX and A2.7's list items 1-6; in review); b8e57df3 (push 40: ruling 3's counters and ruling 1's row; FIX on one copy item, answered in push 41); 08655c3a (push 39 part 2: 4e's second pass; PASS, merged with A2.7); 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
+Earlier: fb4ace9c (push 56: MERGE15-SWITCH-PREP; PASS, merges after R11); 7d62c0c0 (push 55: War Path readings corrected; Gunpowder s1 and s2); 4ddf4ea2 (push 54: the control and the first War Path reading; PASS); aad56d56 (push 53: the Hold deleted; PASS, merged); de71cca3 (push 52: the Pots' reload; accepted); 154fde8d (push 51: the strength rows; in review); 8ba6c4bb (push 50: the Pots' price, no price passes; in review); d96c12aa (push 49: the rulings on pushes 47-48; ruled); 3be43659 (push 47, with push 48's reading; ruled); 9a559b9e (push 46: the verdict on pushes 42 and 43; in review); 54f0e97a (push 45: the hint at ×1.0 and Reed Beds as a rally; in review); 71267498 (push 44: push 41's verdict, text only; in review); 74c0b2b4 (push 43: the rulings on push 42; in review); bb988bc1 (push 42: A2.7's list items 7 and 8, measured; ruled); 78118ee3 (push 41: push 40's FIX and A2.7's list items 1-6; in review); b8e57df3 (push 40: ruling 3's counters and ruling 1's row; FIX on one copy item, answered in push 41); 08655c3a (push 39 part 2: 4e's second pass; PASS, merged with A2.7); 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
 **Phase 3, as I read it** (item15-merge-future-cosmic.md 6.5 with item15-samurai-age.md 9.1): the Samurai Age's code
 side, behind its own switch, built the way the merge was: step 5's content overlay `contentFor({ shogun: true })`,
@@ -1876,6 +1876,136 @@ main-ipy06f merged first. Measured only.
 
 **Checks:** `npm run typecheck` exit 0; eslint on the changed file clean; vitest tools/test (650 tests).
 
+## Push 56 (MERGE15-SWITCH-PREP)
+
+Branch restarted from `origin/main-ipy06f` bdd2fad4. The rehearsal and its findings are in
+`docs/reports/cloud-merge15-switch-prep.md`; the steps are item15 section 6.3a. On the branch: `Decks.tsx` and
+`WarPlanScreen.tsx` read a deck without a Cosmic loadout, five tests index loadouts so they hold with the switch off and
+on, the decisions entry. Nothing goes live.
+
+## Push 57 (push 56's four rulings)
+
+**Ruling 4 concerns the live game.** The bot's power without a target can happen on the eight-age content: the cause
+is not the merge, and the second cause below was found on the live content itself. The fix goes into the next
+release, not the merge's. For a player the fault was invisible (the sim refuses the cast before the bot pays, and
+the bot loses only that moment), but it is a real fault in the bot.
+
+**Item 1, ruling 4: the power without a target** (918abfae).
+
+- *Fuzz case 52* (merged content, upgrade paths; Standard, Pip at tier IV). The bot cast Volley Fire (Home, a sweep) at
+  tick 8540. At 8577 the sweep killed both Corsairs on the lane in the same tick. Between those ticks the bot had chosen
+  Rocket Volley (a `lane` power) from its delayed view, where two Corsairs stood, so its two-enemy guard held; the
+  command landed at 8590 on an empty lane: `powerNoTarget` (`src/sim/systems/powers.ts:215`). The bot's choice is in
+  `src/ai/brain.ts` `powerChoice`; it did not know its own cast was still acting.
+- *Fuzz case 17* (the live eight-age content, found after the first fix moved the timing). Two Commandos at 19% of
+  their HP both fell to the bot's own troops during the delay, and a Creeping Barrage (Modern, `lane`) met
+  `powerNoTarget`. `src/ai/scoring.ts` counted every hittable enemy for a lane power; strikes already skip targets
+  under a quarter of their HP.
+- *The fix:* a lane power counts only enemies over a quarter of their HP toward its two (the strike's rule), and a lane
+  power or a strike waits while an own harmful cast is still acting: its telegraph and its effect plus 1 s, read from
+  the slot's reload (`sinceCastMs` in the power slot view). `src/ai/test/ownCast.test.ts` holds both on live content,
+  and each test fails without its half.
+- *Checked:* 260 fuzz cases on each of live, live with upgrade paths, merged, and merged with upgrade paths: 1,040
+  matches, 0 rejected (before the fix, case 52 on merged and case 17 on live). The AI, sim, content, meta, app,
+  render, tutorial and tools tests: three live pins move, moved with the old values kept in comments
+  (`signatures.live` w2.stone, `signatures3.identity` drop 2 w1.gunpowder) and the leaderboard: `BOARD_RULES_VERSION`
+  3 → 4 with a new pin (runs 2 and 4 move).
+
+**Item 2, ruling 1: save numbers** (3e431f26). The four planned steps (founder, merge, Samurai, Conquest fold) are
+now factories of their number (`founderVersion(v)`, `merge15Step(v)`, `shogunStep(v)`, `conquestFoldStep(v)`); no step
+or test spells 19 any more. `src/save/migrations/planned.ts` holds the expected order (founder, merge, Samurai, as
+ruled; the Conquest fold was not in the ruling's list and goes last until someone places it) and gives:
+`registeredStep` (the chain's entry, found by its summary), `nextStep` (the step at the chain's next place: what the
+migration tests use), `plannedStep`/`plannedVersion` (after the live chain and the unregistered steps before it in the
+order: what the Samurai preview uses) and `chainWithPlanned`. Registering is one line in `index.ts`; a change of order
+moves only `PLANNED_ORDER`. Meta's own `SAVE_VERSION` copy stays (layering) and `saveSchema.test.ts` still holds the
+two equal. The merge test's v18 fixture keeps its own `v` (a frozen file). Save, preview and dev tests: 33 files, 503
+tests green; typecheck 0. Section 6.3a step 3 now says "append `merge15Step(n)`".
+
+**Item 3, ruling 2: the note and the card** (59cd6da7).
+
+- *The note:* the merge's step freezes the Cosmic starter loadout (`COSMIC_STARTER_LOADOUT`: the four starter troops,
+  two turrets, Starfall and Comet Run, the Void Rampart). A Cosmic loadout holding nothing beyond those cards, each in
+  its own kind of slot and in any order, was never built by the player and leaves no `legacyCosmic`: that covers new
+  saves, untouched ones and the older three-troop starter. One card the player chose makes it theirs. A test holds the
+  frozen loadout equal to the content's starter. The frozen post-merge fixture loses its second note (that preset is
+  the starter).
+- *The card:* the Army's Future tab, in a merged build only, for the deck that carries a note. One card above the band:
+  a small fan of the Cosmic troops, "Your Cosmic deck" with the approved body text, **Use** (primary) and **Keep mine**.
+  Use swaps the note's cards in (meta `useLegacyCosmic`: each slot the note fills takes its card, the Future's own
+  fill the rest, never twice; cards not owned or not Future cards are skipped; the Fort only while the slot is open),
+  and they land with the auto-fill motion; Keep mine keeps the deck. Either clears the note, and Undo puts the deck and
+  the note back. No badge anywhere else. On short phones (height up to 400 px) the fan goes and the title runs into
+  the body over two lines. Screens: `docs/reports/merge15-p57/` (568 x 320, 844 x 390, after Use, 1280 x 720).
+- *The plumbing:* `legacyCosmic` is an optional field of the save schema and the `SaveDoc` contract now (additive, no
+  version change: the step writes it); `Meta.cosmicDeck` and the UI service of the same name carry the choice. The
+  merge preview (`?dev=1&merge=1`) writes the step's notes once on its first load, so the card can be tried there;
+  checked in the browser on R9's maxed save: the card shows at the three sizes, Use swaps all seven troops, Undo brings
+  the card back, Keep mine clears it for good (gone after a reload).
+- *Tests:* meta (Use, Keep mine, no note), the step (starter, older starter, a built loadout, another power). UI, app,
+  meta, save and integrity tests: 265 files green.
+
+**Item 4, ruling 3: Last Base Standing on seven ages** (4ed01459). The windows were already made from the age list
+(`untimedFormats`: a seven-age window only where it fits), so the merged content has `last` alone, with the same
+schedule, end time and the Long War's XP thresholds. What read wrong was the family: `formatKind('last.bronze')` fell
+back to `window` where the key is absent. It now reads any `last.*` key as `untimed` (so `rewardFormat` pays Last Base
+Standing's row even for an old setting or replay that names the Bronze window). No string names the Bronze window:
+Home and the Play menu read the window's length, and on the merged preview the plate says "Last Base Standing · 7 ages
+· no clock" with its +48 trophies. Both `lastBase` tests read the windows there are (the Bronze one only with eight
+ages) and each adds a merged-content case (one window from Stone, the schedule, the family of a Bronze key). Content
+and format tests: 38 files green.
+
+**Item 5: the way-back step, prepared** (765cb17b). `unmerge15Step(v)` in `src/save/merge15/unstep.ts`, not
+registered. A fix-forward build appends it after the merge's step (6.3a step 8 now says so). Per preset the Future
+loadout gives back every ex-Cosmic card the merge put into it; since the merge only filled empty slots, the Future is
+then exactly as before. The Cosmic loadout returns from the note where there is one, else it is rebuilt from the
+given-back cards, then the owned Cosmic starters (the Void Rampart where the Fort slot is open). The note goes. A
+Cosmic scene or base skin the merge moved onto the Future goes back; one the merge dropped stays owned. The Cosmic ids
+are frozen and a test holds them equal to the eight-age content.
+
+Checked on R9's seven saves (made by R9's own code, there and back through the merge): all valid at the eight-age
+schema, the collection, currencies, skins, owned cosmetics, War Path and pending capsules unchanged, every Future
+loadout exactly as before, every Cosmic loadout with the same cards as before except one: the "Future only" save's
+preset A had an empty Cosmic loadout and comes back with the owned starters (a playable deck). The Cosmic scene and
+base skin of the "Cosmic extras" save are back on the Cosmic Age. Tests: five (ids, the round trip on the frozen
+fixture, equips, a rebuild without a note, idempotence).
+
+**Item 6: the Long War without the merge.** The same row (balance mirror, 200 matches, seed 1, tier V, level 7) on a
+tree with drops 1 and 2 on and the merge off (`effad0e1`, its live matrix regenerated) and on the switched tree
+(`430d838f`), both with item 1's AI fix: **the two reports are identical** line for line but for the run time. Median
+length 14:04 (bar 15:00 ± 45 s), 56.5% between 12:00 and 17:00 (bar 80%), Final Bell 2.0%, stays 1:11, 1:54, 2:16,
+2:21, 2:21, 2:20, power share of gold 14.5%, of enemy value killed 17.3% (bar 5-12%). The reason: the Long War is
+Stone to Future in both builds, and the mirror's baseline decks play the Future's own cards, whose rows the merge
+leaves as they are. **So the length, the stays and the power share are not the merge's**: they go to BALANCE-WINDOW-1's
+list (they were already off at drop 2's switch-on, and push 56's pre-fix reading was the same). No number proposed.
+
+**Item 7: the (b) tests hold with the switch off and on** (fb669d02, ec5bafad, 63485b51, 4a1cc45e, cf69d761).
+Method: a switched tree made from the branch (drops 1 and 2 on, `MERGE15_LIVE`, the merge's step registered, meta's and
+the contract fake's save version, the schema's optional Cosmic loadout, a frozen v19 fixture, the regenerated matrices)
+and a drops-only tree to tell drop 2's own pins apart; each fix run in both trees.
+
+- *Landed inert now, so the day is shorter:* `content/index.ts` merges the live tables when the switch is on,
+  `buildTables` merges every merged build, the `SaveDoc` contract types the Cosmic loadout optional, and the
+  all-released fixture follows the live merge. All are no-ops while the switch is off (the full suite is green).
+- *The eight-age content by name:* `ContentBuild.unmerged` and `unmergedContent()` (the Mint content has an `unmerged`
+  option too), compiled with drop 2's unmerged matrix once the merge is live. Tests that need eight ages read it: the A5
+  and A17 tables (cards, forts, meta, ranks, scenes, base skins, the compile bundle), the meta rules (the helpers' `C`),
+  the visuals against the content, the UI screens that walk the ages, the Mint tests (the Mint package maps the Cosmic
+  Mint), the drop-3 fixture's base, the exploit, fort and proxy tools.
+- *State-aware where the test is about the switch itself:* merge15's "switch off" group, the drop order, the matrix
+  registry and names, the copy-lint pair the merge fixes, the fold notice and v1 load (the live version), three e2e
+  specs (the last age).
+- *The save tests:* `currentFixture()` reads the fixture of the live version; the tests of the v11-v18 steps and of the
+  planned steps migrate through `chainBefore('merge15')` (the live chain up to the merge's step).
+- *Counts:* switched tree 314 failures in 91 files before, **36 in 17 files after**, all pins: the content hashes, the
+  live match recordings, the board pin, the founder season digest (it holds the save version) and drop 2's own pins.
+  Switch off: full vitest 12,503 passed, 0 failed. The three e2e specs: 6 of 6 each way.
+- *A tools typecheck miss* (5f4a6c1d): `tools/economy.ts` indexed the now optional Cosmic loadout; `npm run
+  typecheck` and `npm run lint` are 0 at the end (the intermediate commits fb669d02 to cf69d761 fail the tools
+  typecheck on that one line).
+- *6.3a* now lists what is left for the day: the switch (one line), the save (five lines and a fixture), the matrices,
+  the pins.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1925,7 +2055,7 @@ with its breakpoint, and the review's findings 1-3.
 Push 41 takes push 40's copy FIX and A2.7's list items 1-6: the matrices, the lane rows with a level-up row, the G7
 diagnostics (Reed Beds brought back), the Bamboo Bearer for G4, G2 and G3.
 
-**Last commit:** 7d62c0c0 (push 55), plus this report.
+**Last commit:** 5f4a6c1d (push 57), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 100 non-Samurai matches with AI bots (Short, Standard, and Full War with the paradrop
@@ -1967,6 +2097,18 @@ powers) are identical to `origin/main-ipy06f` (push 41's tip against a7cbcc1e, 2
 - Danish strings (v1.1, as the rest).
 
 **Questions for the orchestrator and the owner:**
+Push 57:
+1. *The bot fix is live behaviour:* it moves three live pins and the board rules version. Ship it in the next release
+   on its own, as ruled, or hold it for the merge's?
+2. *The Conquest fold's place* in the planned order: after the Samurai Age for now. Where should it go?
+
+Push 56:
+1. *Three save steps planned as v19* (the merge, the founder keepsake, the Conquest fold): which goes first?
+2. *`legacyCosmic` is set for every player, new ones too:* build the "Your Cosmic deck" card before the day, or keep
+   the note only when the player changed the starter Cosmic loadout?
+3. *Last Base Standing's Bronze window* goes with the eighth age: drop it, or start it one age later?
+4. *The fix-forward v20 step:* build and test it before the day?
+
 Push 54:
 1. *The War Path after the age:* Gunpowder L3 and L9 (Captain Kettle, tiers III and IV, w2.shogun) lose 34-44 points
    of difficulty, and Lady Angler's L10 is under the Boss band. Tune the levels (Kettle's Samurai plan or the levels'
@@ -2057,4 +2199,4 @@ order (push 19: no tuning before the cut); push 28's three G2 claims and the cop
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
 
-READY FOR REVIEW: 7d62c0c0
+READY FOR REVIEW: 5f4a6c1d

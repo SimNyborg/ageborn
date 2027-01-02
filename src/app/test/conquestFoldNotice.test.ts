@@ -52,20 +52,21 @@ function slotDoc(storage: MemoryStorage): { v: number; doc: SaveDoc } | null {
 }
 
 describe('the Conquest fold notice on an R3 save (release review F5)', () => {
-  it('an R3 save loads, shows the notice once, and never again once closed; the save stays v18', async () => {
+  it('an R3 save loads, shows the notice once, and never again once closed; the save stays at the live version', async () => {
     const storage = new MemoryStorage();
     const doc = JSON.parse(JSON.stringify(r3)) as { v: number; conquest: SaveDoc['conquest'] };
     expect(doc.v).toBe(17);
     expect(Object.values(doc.conquest.stars).flat().filter(Boolean).length).toBeGreaterThan(0);
     storage.setItem(SLOT_KEYS.A, encodeEnvelope(JSON.stringify(doc), 17, NOW - 86_400_000));
 
-    // First boot of the new build: the tick decides the notice and the store writes it as v18
+    // First boot of the new build: the tick decides the notice and the store writes it at the live version (v18, then
+    // whatever the live chain reaches: MERGE15 push 57)
     const first = await bootOn(storage);
-    expect(SAVE_VERSION).toBe(18);
-    expect(first.save.v).toBe(18);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(18);
+    expect(first.save.v).toBe(SAVE_VERSION);
     expect(first.save.foldNotice).toMatchObject({ due: true, explain: true });
     const written = slotDoc(storage)!;
-    expect(written.v).toBe(18);
+    expect(written.v).toBe(SAVE_VERSION);
     expect(written.doc.foldNotice).toEqual(first.save.foldNotice);
     expect(validateSaveDoc(written.doc).ok).toBe(true);
 
@@ -96,7 +97,7 @@ describe('the Conquest fold notice on an R3 save (release review F5)', () => {
     // Every later boot keeps it closed: the explanation never comes back
     for (let i = 0; i < 2; i += 1) {
       const later = await bootOn(storage);
-      expect(later.save.v).toBe(18);
+      expect(later.save.v).toBe(SAVE_VERSION);
       expect(later.save.foldNotice).toEqual({ due: false, explain: false, chests: [], titles: [] });
     }
   });

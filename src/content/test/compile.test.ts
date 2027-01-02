@@ -11,11 +11,12 @@ import { raw } from '../raw';
 import { skinList } from '../skins';
 import type { Content } from '../types';
 import { cloneData } from '../util';
-import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import { contentAllReleasedBeforeDrops as full } from '../../../tests/fixtures/allReleased';
 import { contentFor } from '../drops';
 
 /** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+// Drop 0's eight ages by name (MERGE15 push 57): the A17 bundle as DESIGN lists it, and its hash snapshot.
+const content = contentFor({ signatures: 0, unmerged: true });
 
 function compileWith(mutate: (r: typeof raw) => void = () => {}): Content {
   const r = cloneData(raw);

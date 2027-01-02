@@ -142,7 +142,7 @@ describe('new troop slots (A18.9: the sixth from save v4, the seventh from save 
     const plans = [0, 1, 2].map((i) => {
       let p = { ...starterPlan(C), name: `Plan ${i + 1}` };
       for (const age of C.order.ages) {
-        const units = six[age] ?? [...p.loadouts[age].units.slice(0, 6), null];
+        const units = six[age] ?? [...p.loadouts[age]!.units.slice(0, 6), null];
         p = withLoadout(p, age, { units });
       }
       return p;
@@ -159,7 +159,7 @@ describe('new troop slots (A18.9: the sixth from save v4, the seventh from save 
     for (const plan of out.warPlans) {
       expect(plan.loadouts.stone.units).toEqual(['bonker', 'pebbler', 'tuskback', 'spear_hunter', 'drum_shaman', 'sabertooth', 'mammoth_matriarch']);
       for (const age of C.order.ages) {
-        const units = plan.loadouts[age].units;
+        const units = plan.loadouts[age]!.units;
         expect(units).toHaveLength(7);
         expect(new Set(units.filter(Boolean)).size).toBe(units.filter(Boolean).length);
         for (const id of units) if (id) expect(C.units[id]?.age).toBe(age);

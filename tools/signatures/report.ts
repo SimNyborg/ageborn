@@ -318,7 +318,8 @@ export function matrixFreshness(drop: number, opts: { merge15?: boolean; shogun?
   const build = { signatures: drop, ...opts };
   const shogun = hasShogun(build) && !SHOGUN_LIVE;
   const merged = shogun || (isMerged(build) && !MERGE15_LIVE);
-  const tables = merged ? buildTables(build) : applySignatures(raw, baseMetaTables, drop);
+  // the live merged build (once MERGE15_LIVE) reads its merged tables too: buildTables gives each build its own
+  const tables = merged || isMerged(build) ? buildTables(build) : applySignatures(raw, baseMetaTables, drop);
   const all = tables.raw.ages.flatMap((t) => t.units);
   const hash = counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION);
   // the live drop's file is counters.json, whose hash carries no drop prefix (as tools/counters.ts writes it); a merged

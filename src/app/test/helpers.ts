@@ -174,6 +174,7 @@ export function fakeMeta(content: CompiledContent, calls: FakeMetaCall[] = []): 
     craft: unsupported,
     validatePlan: unsupported,
     autoFill: unsupported,
+    cosmicDeck: unsupported,
     equipNow: unsupported,
     claimRoadNode: unsupported,
     tickTimers: (s) => s,

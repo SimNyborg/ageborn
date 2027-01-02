@@ -20,14 +20,18 @@ const bySignatures = new Map<number, Content>();
  * age. Compiled once per drop on first use, then frozen. Its hash differs from the live content's, so a report or a
  * replay of it never passes for the live game.
  */
-export function mintContentFor(opts: { signatures?: number } = {}): Content {
-  // the live drop by default: the Mint on top of the game players play (drop 0 until drop 1 ships)
+export function mintContentFor(opts: { signatures?: number; unmerged?: boolean } = {}): Content {
+  // the live drop by default: the Mint on top of the game players play (drop 0 until drop 1 ships); `unmerged` keeps the
+  // eight ages, also once item 15's merge is live (MERGE15 push 57: the Cosmic Mint is mapped by the Mint's own package)
   const drop = opts.signatures ?? LIVE_SIGNATURE_DROP;
-  const hit = bySignatures.get(drop);
+  const unmerged = opts.unmerged === true;
+  const key = unmerged ? -1 - drop : drop;
+  const hit = bySignatures.get(key);
   if (hit) return hit;
-  const tables = buildTables({ signatures: drop });
+  const build = { signatures: drop, ...(unmerged ? { unmerged: true } : {}) };
+  const tables = buildTables(build);
   const withMint = applyMint(tables.raw, tables.meta);
-  const c = compileContent({ raw: withMint.raw, meta: withMint.meta, skins: skinList, counters: counterFileFor(drop, isMerged({ signatures: drop })) });
-  bySignatures.set(drop, c);
+  const c = compileContent({ raw: withMint.raw, meta: withMint.meta, skins: skinList, counters: counterFileFor(drop, isMerged(build), false, unmerged) });
+  bySignatures.set(key, c);
   return c;
 }

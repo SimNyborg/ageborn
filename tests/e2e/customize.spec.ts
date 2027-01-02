@@ -17,6 +17,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { pastOnboarding, watchPage } from './helpers';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
@@ -380,7 +381,8 @@ test.describe('Customize round 3: scenes and skins on VS, decoration spots on th
     await patch(page, { add: ['baseSkin.rose_keep', 'baseSkin.nebula_ark'] });
     for (const [age, key, legendary] of [
       ['medieval', 'baseSkin.rose_keep', false],
-      ['cosmic', 'baseSkin.nebula_ark', true],
+      // the Star Ark's skin sits on the Future once item 15's merge is live (MERGE15 push 57)
+      [MERGE15_LIVE ? 'future' : 'cosmic', 'baseSkin.nebula_ark', true],
     ] as const) {
       await openCustomize(page, 'bases');
       await pickAge(page, 'cust-age', age);

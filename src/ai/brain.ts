@@ -24,7 +24,7 @@
  * dwell) is itself derived from earlier inputs. Rules the DESIGN leaves open are logged in
  * docs/decisions.md under WP3.
  */
-import type { CardId, FormationRole, Observation, ResearchClass, ResearchPickDef, RoleGroup } from '@/contracts';
+import type { CardId, FormationRole, Observation, PowerDef, ResearchClass, ResearchPickDef, RoleGroup } from '@/contracts';
 import {
   BP,
   LANE_MLU,
@@ -379,6 +379,19 @@ const LAST_STAND_MARGIN_BP = 150;
 /** Power: own base took damage in the last 3 s and value ≥ 100 gold casts whatever the bar (A2.9.9). */
 const POWER_HURT_TICKS = 3 * TICKS_PER_SECOND;
 const POWER_MIN_VALUE = 100 * MILLI;
+/**
+ * An own harmful cast still acting (its telegraph and its effect, plus this for the snapshot delay and the
+ * command's own delay) may kill the enemies a lane power or a strike counts on before that lands: fuzz case 52,
+ * where an own Volley Fire killed both Corsairs in one tick and the Rocket Volley behind it met `powerNoTarget`.
+ */
+const OWN_CAST_SLACK_MS = 1000;
+
+/** How long a power acts after its cast, ms: the telegraph and the effect's own span. */
+function actingMs(def: PowerDef): number {
+  const fx = def.effect;
+  const span = 'durationMs' in fx ? fx.durationMs : fx.kind === 'strike' ? (fx.shots - 1) * fx.intervalMs : 0;
+  return def.telegraphMs + span;
+}
 /** Personality shift of the ROI bar: (power patience − 50) × 40 bp = (m_patience − 1) × 0.4 (A2.9.9). */
 const PATIENCE_SHIFT_NUM = 2;
 const PATIENCE_SHIFT_DEN = 5;
@@ -2190,8 +2203,11 @@ export class Brain {
     const foeEvolved = P.powerForEvolveMoments && v.now - mem.foeEvolvedTick <= FOE_EVOLVE_WINDOW;
     let best: { opt: PowerOption; sv: PowerSlotView; net: number } | null = null;
     let onFew: BotAction | null = null;
+    // An own harmful cast still acting holds back the powers that need their targets alive when they land.
+    const ownActing = v.powerSlots.some((o) => o.info.harmful && !o.reloaded && o.sinceCastMs <= actingMs(o.info.def) + OWN_CAST_SLACK_MS);
     for (const sv of v.powerSlots) {
       if (!sv.reloaded || !sv.affordable || (sv.slot === 'field' && !t.fieldSlot)) continue;
+      if (ownActing && sv.info.harmful && (sv.info.def.reach === 'lane' || sv.info.def.effect.kind === 'strike')) continue;
       // Lady Angler's drop or rally (Reed Beds) waits for the ambush and then goes at once, whatever its value reads
       // (7.1 rule 3); a rally also needs one of her front troops in contact, or it buffs nobody who fights.
       const ambushKind = sv.info.def.effect.kind;

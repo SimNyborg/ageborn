@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import strings from '@/i18n/content.en.json';
 const uiStrings = import.meta.glob<unknown>('../../i18n/*.en.json', { eager: true, import: 'default' });
-import { content } from '@/content';
+import { unmergedContent } from '../drops';
 import { ranks } from '../raw/ranks';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 /**
  * The frozen copy of the rank table (design item9-item1 6.1 "Never lost"): a later edit may lower a threshold or

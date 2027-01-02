@@ -30,9 +30,10 @@ import { dayFromKey, dayKeyOf } from './time';
  * to what `boardRunSetup` builds or `dayResult` scores (`src/app/test/boardRules.test.ts` pins both).
  * 1: the first builder (Field and Fort slots empty). 2: both sides play Home, Field and Fort (the BOARD-SLOTS ruling).
  * 3: tiers VIII-X build one base turret on spare gold, not two (TOP-TIERS 2a): the veteran and warlord opponents play
- * differently.
+ * differently. 4: a bot's lane power counts only enemies over a quarter of their HP, and a lane power or a strike
+ * waits while the bot's own harmful cast is still acting (MERGE15 push 57, ruling 4): two runs move.
  */
-export const BOARD_RULES_VERSION = 3;
+export const BOARD_RULES_VERSION = 4;
 
 /** The game version a leaderboard run names: content numbers, sim rules and the board's own rules. */
 export function boardVersionId(contentHash: string, simVersion: string): string {

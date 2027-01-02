@@ -150,7 +150,7 @@ describe('everything unlocked', () => {
     for (const b of t.cosmetics.banners) expect(owned.has(b.id)).toBe(true);
     expect(save.flags['power.field']).toBe(true);
     expect(save.flags['fort.slot']).toBe(true);
-    for (const age of t.order.ages) expect(save.warPlans[0]!.loadouts[age].fort).not.toBeNull();
+    for (const age of t.order.ages) expect(save.warPlans[0]!.loadouts[age]?.fort).not.toBeNull();
     expect(save.warPlans.length).toBe(3);
   });
 

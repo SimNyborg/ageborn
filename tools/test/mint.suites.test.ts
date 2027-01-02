@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, CompiledContent, SimEvent } from '../../src/contracts';
-import { content } from '../../src/content';
+import { unmergedContent } from '../../src/content/drops';
 import { mintContentFor, MINT_IDS } from '../../src/content/mint';
 import { createSim } from '../../src/sim';
 import { balanceDefaults, balanceJobs, balanceMint, selectTests } from '../balance';
@@ -19,7 +19,11 @@ import { createProxy, MINT_EXPLOIT_PROXIES, MINT_SEAT_PAD0, MINT_SEAT_RUSH, Mint
 import { MINT_SEATS } from '../lib/fortMatch';
 import { proportion } from '../lib/stats';
 
-const minted = mintContentFor() as unknown as CompiledContent;
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
+
+const minted = mintContentFor({ unmerged: true }) as unknown as CompiledContent;
 
 const fortsOf = (j: MatchJob): (string | null | undefined)[] => j.plans.flatMap((p) => Object.values(p).map((l) => l?.fort));
 

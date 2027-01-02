@@ -11,7 +11,7 @@ import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { FakeBufferSource, FakeContext } from '@/audio/test/fakeContext';
 import { VOICE_LINES } from '@/audio/voice.gen';
 import { i18n } from '@/i18n';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { ADAPTIVE_HINTS, MATCH1, MATCH2, type MatchScript, type TutorialPrompt } from '@/tutorial';
 import type { BattleHandle } from '../battle';
 import type { RunnerState, ShowStep } from '@/capsule';
@@ -21,6 +21,10 @@ import { createNarration, mayNarrate } from '../narration';
 import * as directorModule from '../narration/director';
 import { AFTER_MATCH, captionPlace, FIRST_EVOLVE_DELAY_MS, FIRST_LEGENDARY_DELAY_MS, firstLegendaryEver, momentFlag, NarrationDirector, PROMPT_MAX_DELAY_MS, SEQUENCE_GAP_MS, type CaptionView, type DirectorOptions } from '../narration/director';
 import type { SessionStatus } from '../session';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 interface Rig {
   d: NarrationDirector;

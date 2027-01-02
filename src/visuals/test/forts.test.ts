@@ -6,8 +6,7 @@
  */
 import { Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
-const liveContent = content;
+import { unmergedContent } from '@/content/drops';
 import type { FortView } from '@/contracts/art';
 import { portraitStillBase } from '../adapters/atlasPortrait';
 import type { AtlasData } from '../adapters/atlas';
@@ -20,6 +19,11 @@ import { AGE_PUPPETS } from '../puppets';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
+const liveContent = content;
 
 interface FortJson {
   animations: Record<string, string[]>;

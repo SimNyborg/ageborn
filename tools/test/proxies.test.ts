@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
-import { content, LIVE_SIGNATURE_DROP } from '../../src/content';
+import { LIVE_SIGNATURE_DROP } from '../../src/content';
+import { unmergedContent } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
 import { MatchTally } from '../lib/metrics';
 import { agesOf, planIssues, sideConfig } from '../lib/plans';
 import { EXPLOIT_PROXIES, STRATEGIES, createProxy, hasShieldWall, inMonoGroup, isLongRange, isProxyId, type ProxyId } from '../proxies';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 /** Plays `id` on side 0 against the balanced proxy for `seconds` and returns the sim and tallies. */
 function play(id: ProxyId, seconds: number, seed = 3) {

@@ -3,10 +3,17 @@
  * chi-square check. Tests only (exempt from the determinism lint).
  */
 import type { AgeId, CardId, FormatId, MatchResultInput, MatchStats, OpponentSpec, PendingCapsule, SaveDoc, Side } from '@/contracts';
-import { content, type Content } from '@/content';
+import type { Content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { createMeta, type MetaRules } from '../index';
 import type { LocalClock } from '../time';
 
+/**
+ * The content the meta rules are tested on: the live content while item 15's merge is off, and the eight-age content
+ * by name once it is on (MERGE15 push 57). The rules and their numbers are written for the A17 tables, the Cosmic
+ * Age's included; the merged content has its own tests (`merge15.meta.test.ts`).
+ */
+const content = unmergedContent();
 export const C: Content = content;
 export const M: MetaRules = createMeta(C);
 

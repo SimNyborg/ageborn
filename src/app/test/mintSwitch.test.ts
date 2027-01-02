@@ -74,7 +74,10 @@ describe('the Mint dev switch (?dev=1&mint=1)', () => {
     expect(mint.content).toBe(mintContentFor());
     expect(mint.content.hash).not.toBe(content.hash);
     expect((mint.meta as { content?: unknown }).content).toBe(mint.content);
-    for (const id of MINT_IDS) expect(mint.content.forts[id]?.fortKind).toBe('mint');
+    // one Mint per age of the content (seven once item 15's merge is live; the Mint package maps the Cosmic one)
+    const mints = Object.values(mint.content.forts).filter((f) => f.fortKind === 'mint').map((f) => f.id);
+    expect(mints).toHaveLength(Object.keys(mint.content.ages).length);
+    for (const id of mints) expect(MINT_IDS).toContain(id);
     expect(Object.values(live.content.forts).some((f) => f.fortKind === 'mint')).toBe(false);
   }, 60_000);
 

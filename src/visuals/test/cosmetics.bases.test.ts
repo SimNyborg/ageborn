@@ -16,7 +16,7 @@ import { Container, Rectangle, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { BaseView, VisualDef } from '@/contracts/art';
 import type { AgeId } from '@/contracts/ids';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { PartBaker } from '../bake';
 import { baseFlagDesign, cosmeticImageUrl, cosmeticSvg, hasCosmeticArt } from '../cosmetics/art';
 import { baseSkinArt, baseSkinAuraSpot, baseSkinThumbUrl, BASE_SKINS, hasBaseSkinArt, hasBaseSkinModel } from '../cosmetics/baseSkins';
@@ -28,6 +28,10 @@ import { AtlasBaseView } from '../adapters/world/atlasBaseView';
 import { collapseProfile, collapseProfileFor } from '../adapters/world/collapse/profiles';
 import { isBaseSkinSource, isWorldSource, WORLD_RETRY_MS, WorldAtlas, worldSourceAge, type WorldMeta, type WorldSheet } from '../adapters/worldAtlas';
 import { basePortraitSpot, worldPortraitFrames } from '../adapters/worldPortrait';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const FROST = BASE_SKINS.frost_cave!.tint;
 const ROSE = BASE_SKINS.rose_keep!.tint;

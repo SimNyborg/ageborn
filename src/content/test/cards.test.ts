@@ -13,8 +13,11 @@ import strings from '@/i18n/content.en.json';
 import { contentAllReleasedBeforeDrops as full } from '../../../tests/fixtures/allReleased';
 import { contentFor } from '../drops';
 
-/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+/**
+ * The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name; eight ages
+ * by name too (MERGE15 push 57), since the A5 tables are the ages as DESIGN lists them, the Cosmic Age's included.
+ */
+const content = contentFor({ signatures: 0, unmerged: true });
 
 type Hits = 'G' | 'A' | 'GA' | '-';
 type Size = UnitDef['size'];

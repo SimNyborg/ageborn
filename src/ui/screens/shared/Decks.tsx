@@ -307,7 +307,8 @@ export function DeckSheet(p: { index: number; onCommit: (plan: WarPlan, record: 
 function structuredCloneLoadouts(w: WarPlan): WarPlan['loadouts'] {
   const out = {} as WarPlan['loadouts'];
   for (const [age, l] of Object.entries(w.loadouts) as [keyof WarPlan['loadouts'], WarPlan['loadouts'][keyof WarPlan['loadouts']]][]) {
-    out[age] = { ...l, units: [...l.units], turrets: [...l.turrets], powers: { ...l.powers } };
+    // item 15's merge leaves a deck without a Cosmic loadout (save v19)
+    if (l) out[age] = { ...l, units: [...l.units], turrets: [...l.turrets], powers: { ...l.powers } };
   }
   return out;
 }

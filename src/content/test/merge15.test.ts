@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
 import { i18n } from '@/i18n';
-import { ageFlavourKeyFor, ageMechanicKeyFor, buildTables, contentFor, merge15CounterDrop } from '../drops';
+import { ageFlavourKeyFor, ageMechanicKeyFor, buildTables, contentFor, merge15CounterDrop, unmergedContent } from '../drops';
 import { LIVE_SIGNATURE_DROP, baseMetaTables, content, metaTables } from '../index';
 import { raw } from '../raw';
 import {
@@ -40,7 +40,11 @@ import { cloneData } from '../util';
 
 const m = contentFor({ signatures: 0, merge15: true });
 const m2 = contentFor({ signatures: 2, merge15: true });
-const live = content;
+/**
+ * The unmerged content these tests compare the merged build against: the live content while the switch is off, and the
+ * eight-age content by name once it is on (MERGE15 push 57), so the comparisons keep their meaning on the day.
+ */
+const live = unmergedContent();
 const m15Sig2 = parseCounterFile(m15Sig2Json);
 
 function unit(id: string): UnitDef {
@@ -58,11 +62,14 @@ const COSMIC_TROOPS = raw.ages.find((t) => t.age === 'cosmic')?.units.filter((u)
 const FUTURE_TROOPS = raw.ages.find((t) => t.age === 'future')?.units.filter((u) => !u.hidden).map((u) => u.id) ?? [];
 
 describe('the switch is off, and nothing outside the merged build moves', () => {
-  it('keeps the live game on eight ages', () => {
-    expect(MERGE15_LIVE).toBe(false);
-    expect(live.order.ages).toEqual(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
-    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP })).toBe(live);
-    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP, merge15: false })).toBe(live);
+  it('keeps the live game on eight ages while the switch is off, and the eight ages readable by name after it', () => {
+    const eight = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
+    expect(live.order.ages).toEqual(eight);
+    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP })).toBe(content);
+    expect(contentFor({ signatures: LIVE_SIGNATURE_DROP, merge15: false })).toBe(content);
+    // The live game: eight ages until the switch-on, the merged seven after it.
+    expect(content.order.ages).toEqual(MERGE15_LIVE ? eight.slice(0, 7) : eight);
+    if (!MERGE15_LIVE) expect(live).toBe(content);
   });
 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {
@@ -435,8 +442,8 @@ describe('merge15 strings (5.11)', () => {
     expect(merged.units.ride_along?.nameKey).toBe('card.ride_along.name');
     expect(merged.forts.warp_barracks?.camp?.spawn).toBe('ride_along');
     expect(i18n.t('card.ride_along.name')).toBe('Ride-Along');
-    expect(content.units.star_recruit?.nameKey).toBe('card.star_recruit.name');
-    expect(content.turrets.ion_turret?.descKey).toBe('card.ion_turret.desc');
+    expect(live.units.star_recruit?.nameKey).toBe('card.star_recruit.name');
+    expect(live.turrets.ion_turret?.descKey).toBe('card.ion_turret.desc');
     expect(ageFlavourKeyFor('future', 0, true)).toBe('age.future.m15.flavour');
     expect(ageFlavourKeyFor('future', 0)).toBe('age.future.flavour');
     expect(ageMechanicKeyFor('future', true)).toBe('age.future.m15.mechanic');
@@ -480,8 +487,13 @@ describe('the merged counter matrix (generated/counters.m15.sig2.json)', () => {
     expect(merge15CounterDrop(2)).toBe(2);
     expect(merge15CounterDrop(0)).toBeNull();
     expect(m15Sig2.inputHash.startsWith('m15-sig2-')).toBe(true);
-    expect(m2.counters.hover_tank?.walker_mech).toBe((m15Sig2.matrixBp.hover_tank?.walker_mech ?? NaN) / 10000);
-    expect(m.counters.hover_tank?.walker_mech).toBe(live.counters.hover_tank?.walker_mech);
+    if (!MERGE15_LIVE) {
+      expect(m2.counters.hover_tank?.walker_mech).toBe((m15Sig2.matrixBp.hover_tank?.walker_mech ?? NaN) / 10000);
+      expect(m.counters.hover_tank?.walker_mech).toBe(live.counters.hover_tank?.walker_mech);
+    } else {
+      // Once the merge is live, every merged build reads its drop's own (merged) matrix; this file is no longer read.
+      expect(m2.counters).toEqual(contentFor({ signatures: 2 }).counters);
+    }
   });
 
   it('records the hash of the merged drop-2 duel inputs it was made from (stale only by a later content change)', () => {

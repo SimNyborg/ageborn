@@ -1,7 +1,7 @@
 /**
  * The save step of the Samurai Age (queue item 15 phase 3, `docs/design-history/item15-samurai-age.md` 3.5 and the B8
- * text), planned as the version after the merge's (`SHOGUN_SAVE_VERSION`, the one place the number lives; the
- * orchestrator assigns the real one at the switch-on). **Not registered**: it joins `migrations/index.ts` in the age's
+ * text), its number is its place in the chain (MERGE15 push 57,
+ * ruling 1): {@link shogunStep} builds the step for a number, and `migrations/planned.ts` gives the planned one. **Not registered**: it joins `migrations/index.ts` in the age's
  * switch-on commit, after the merge's step, together with `AGE_IDS` gaining `shogun`. Until then it is tested on the
  * merge's frozen fixture brought through the merge's step (`test/shogunMigration.test.ts`).
  *
@@ -24,12 +24,8 @@
  * `contentFor({ shogun: true })`. A doc already at this version passes through unchanged, so a second run neither
  * grants nor pays twice. Never edit this step once registered; a later change needs a new version.
  */
-import { MERGE15_SAVE_VERSION } from '../merge15/step';
 import { FORT_SLOT_FLAG } from '../migrations/v11';
 import type { SaveVersion } from '../migrations/types';
-
-/** The planned version number: the one after the merge's step. */
-export const SHOGUN_SAVE_VERSION = MERGE15_SAVE_VERSION + 1;
 
 /** The age's id in saves (`AGE_IDS` gains it in the same version). */
 export const SHOGUN_SAVE_AGE = 'shogun';
@@ -71,12 +67,17 @@ function starterLoadout(fortOpen: boolean): Rec {
   return { units: [...l.units], turrets: [...l.turrets], powers: { ...l.powers }, fort: fortOpen ? SHOGUN_STARTER_WALL : null };
 }
 
-export const shogunStep: SaveVersion = {
-  v: SHOGUN_SAVE_VERSION,
-  summary: 'The Samurai Age: the starter kit at L1, its starter loadout in every preset, and the new Road items on claimed nodes',
+/** The step's one line; `planned.ts` finds the registered step by it. */
+export const SHOGUN_SUMMARY = 'The Samurai Age: the starter kit at L1, its starter loadout in every preset, and the new Road items on claimed nodes';
+
+/** The Samurai Age's step at version `v` (its place in the chain). */
+export function shogunStep(v: number): SaveVersion {
+  return {
+  v,
+  summary: SHOGUN_SUMMARY,
   up: (input) => {
     const doc = input as Rec & { v: number };
-    if (typeof doc.v === 'number' && doc.v >= SHOGUN_SAVE_VERSION) return doc;
+    if (typeof doc.v === 'number' && doc.v >= v) return doc;
     const flags = isRecord(doc['flags']) ? doc['flags'] : {};
     const fortOpen = flags[FORT_SLOT_FLAG] === true;
 
@@ -120,7 +121,8 @@ export const shogunStep: SaveVersion = {
         return { ...plan, loadouts: { ...loadouts, [SHOGUN_SAVE_AGE]: starterLoadout(fortOpen) } };
       });
     }
-    doc.v = SHOGUN_SAVE_VERSION;
+    doc.v = v;
     return doc;
   },
-};
+  };
+}

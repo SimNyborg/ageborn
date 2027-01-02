@@ -9326,3 +9326,35 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **The e2e job is a matrix** (`.github/workflows/ci.yml`): Chromium in six shards, WebKit in ten, the phone project with Firefox's two specs in one, none waiting for `check` (four and six on the first run: most parts took 10 minutes, but the one with the whole battles and the memory test over half an hour). One job took 2 h 15 min to 3 h 45 min and held every release back; a public repo's runners are free and up to 20 run at once. The tests, their retries and their time limits are unchanged.
 - **`tests/integrity/ciShards.test.ts` holds the matrix to `playwright.config.ts`:** every project runs, every shard once, each part installs its browser. A shard that fell out of the list would otherwise stop running without turning anything red.
 - **A release needs the whole run green:** `check` and every part. Each part prints its own "E2E summary"; the counts are added up for the release note.
+
+## MERGE15-SWITCH-PREP, 2027-01-02: the merge's switch-on rehearsed
+
+- **`AgeId` keeps `cosmic` after the switch.** The raw Cosmic tables stay the merge's input and the art and sound
+  tables keep the Moon's looks under that key; removing it cost 371 type errors for no change a player sees. The live
+  content simply has no `cosmic` age. The save contract makes the Cosmic loadout optional instead.
+- **Meta's `SAVE_VERSION` moves with the save's.** Step 3 of the switch-on (item15 6.3a) bumps `src/meta/rules.ts`
+  too; missing it loses every new player's progress on reload.
+- **The way back is a fix-forward build,** never a revert of the save version: the v19 step stays, the content goes
+  back to eight ages, and a v20 step rebuilds the Cosmic loadout from `legacyCosmic` or the starter cards. A reverted
+  build reads the v19 save as too new and saves nothing.
+- **The UI reads a deck without a Cosmic loadout** (`Decks.tsx`, `WarPlanScreen.tsx`), on the branch now, so the
+  switch needs no UI edit there.
+
+## MERGE15 push 57, 2027-01-02: the rulings on the switch-prep
+
+- **The bot's lane powers and strikes** count only enemies over a quarter of their HP, and wait while the bot's own
+  harmful cast is still acting. It fixes a fault that the live game has too (the sim refused the cast before payment,
+  so no player saw it). `BOARD_RULES_VERSION` 4.
+- **A save step's number is its place in the chain.** Planned steps are factories of their number; `planned.ts`
+  holds the expected release order (founder, merge, Samurai, then the Conquest fold until it is placed). Tests read a
+  step's number and input from `nextStep` and `chainBefore`, never from a constant.
+- **The Cosmic note is for a deck the player built:** the merge's step freezes the Cosmic starter loadout, and the
+  Army's Future tab shows the "Your Cosmic deck" card (Use with Undo, Keep mine) to the others. `legacyCosmic` is an
+  optional save field now, without a version change.
+- **Last Base Standing reads as one seven-age war on seven ages;** a named format's later-start key reads as its family
+  even where the content lacks the window.
+- **The way back is `unmerge15Step`,** prepared and not registered, for a fix-forward build.
+- **"On the day only pins move":** `ContentBuild.unmerged` and `unmergedContent()` name the eight-age content, also once
+  the merge is live, and tests that need eight ages read it by name. The live merge in `content/index.ts`, the merge in
+  every merged build, and the optional Cosmic loadout in the contract are on the tree and inert while the switch is
+  off. What is left for the day: item 15 6.3a steps 2-5.

@@ -20,7 +20,7 @@ const measure: MeasureText = (text, px) => {
 
 describe("the Mint's names", () => {
   it('fit the tightest tray name box on two lines', () => {
-    const c = mintContentFor();
+    const c = mintContentFor({ unmerged: true });
     expect(MINT_IDS.length).toBe(8);
     const hidden = MINT_IDS.map((id) => i18n.t(c.forts[id]!.nameKey)).filter((name) => fitTrayName([name, null], measure, 39, 11).hidden);
     expect(hidden).toEqual([]);
@@ -31,7 +31,7 @@ describe('the Mint card texts (copy guide keyword template)', () => {
   const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   /** The template built from the content's numbers, so a balance change fails here until the words follow. */
   const template = (id: string): string => {
-    const c = mintContentFor();
+    const c = mintContentFor({ unmerged: true });
     const f = c.forts[id]!;
     const m = f.mint!;
     const bounty = fortBountyGold(c, f);
