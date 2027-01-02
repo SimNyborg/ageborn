@@ -1,7 +1,7 @@
 {
   "$comment": "The narrator's line list (queue item 39): i18n keys, read in English from src/i18n/*.en.json, so a changed string re-renders its line. `each` renders one line per value of a {placeholder}: `antiArmorNames` is every released, visible Anti-heavy unit's name key. `where` says where the line shows. Render with tools/audio/voice/render.py (tools/audio/README.md). `respell` changes only what Kokoro is given to say, word for word, for a name its en-gb reading gets wrong (render.py prints the phonemes it is fed); the subtitle and the manifest's text keep the real spelling.",
   "lang": "en",
-  "respell": { "Grenadier": "Grenadeer", "Phalangite": "Falanjite" },
+  "respell": { "Grenadier": "Grenadeer", "Phalangite": "Falanjite", "Coehorn": "Cohorn", "Cretan": "Creeten", "Fusilier": "Fewzileer" },
   "lines": [
     { "key": "tutorial.m1.sendBonker", "where": "match 1: the first beat" },
     { "key": "tutorial.m1.killsEarnGold", "where": "match 1: the first kill" },
@@ -19,7 +19,8 @@
     { "key": "tutorial.m2.secondMount", "where": "match 2: a second mount is affordable" },
     { "key": "tutorial.m2.lastStand", "where": "match 2: Last Stand is armed" },
     { "key": "tutorial.hint.crumbling", "where": "hint, matches 2-5" },
-    { "key": "tutorial.hint.turretShredsMelee", "each": { "card": "turretOutrangerNames" }, "where": "hint, matches 2-5: one line per ranged card that can outrange a turret of its age" },
+    { "key": "tutorial.hint.turretShredsMelee", "each": { "card": "turretOutrangerNames" }, "where": "hint, matches 2-5: one line per ranged troop (not a support) that can outrange a turret of its age" },
+    { "key": "tutorial.hint.turretHold", "where": "hint, matches 2-5: melee lost to a one-target turret and no troop in the tray outranges it" },
     { "key": "tutorial.hint.heaviesStopInfantry", "each": { "card": "antiArmorNames" }, "where": "hint, matches 2-5: one line per Anti-heavy card" },
     { "key": "tutorial.hint.powerReady", "where": "hint, matches 2-5" },
     { "key": "tutorial.hint.evolveFirst", "where": "hint, matches 2-5" },

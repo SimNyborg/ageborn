@@ -94,6 +94,8 @@ export class AdaptiveHints {
       // "Send {card}." names and points at a ranged card in this age's tray that outranges the turret that killed the
       // melee (R7 flows review, finding 3: it said Pebblers and pointed at card 2, whatever sat there)
       if (def.id === 'turretShredsMelee') {
+        // no troop outranges the turret: how to attack it instead, with the arrow on Hold (orchestrator, push 5)
+        if (this.outranger === null) return { ...def, textKey: TURRET_HOLD_KEY, target: 'stanceHold' };
         const slot = this.outranger;
         const card = slot === null ? null : trayCard(i, slot);
         const nameKey = card ? i.config.content.units[card]?.nameKey : undefined;
@@ -142,14 +144,20 @@ export class AdaptiveHints {
       case 'turretShredsMelee': {
         const shred = this.deaths.filter((d) => d.killerKind === 'turret' && units[d.card]?.tags.includes('melee'));
         if (shred.length < ADAPTIVE.deaths) return false;
-        // the right advice is a ranged troop that outranges the turret doing it (the longest reach among the killers);
-        // with none in this age's tray the hint stays quiet
+        // The right advice is a ranged troop (not a support) that outranges the turret doing it (the longest reach among
+        // the killers): the one with the longest reach in this age's tray.
         const turrets = i.config.content.turrets;
         let reach = 0;
         for (const d of shred) reach = Math.max(reach, d.killerCard ? (turrets[d.killerCard]?.attack.range ?? 0) : 0);
         const range = (c: CardId): number => Math.max(0, ...(units[c]?.attacks ?? []).map((a) => a.range));
-        this.outranger = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true && range(c) > reach);
-        return this.outranger !== null;
+        this.outranger = bestTraySlot(i, (c) => units[c]?.tags.includes('ranged') === true && units[c]?.group !== 'support' && units[c]?.role !== 'support' && range(c) > reach, range);
+        if (this.outranger !== null) return true;
+        // Else: hold at the line, then push together, where Hold is on the screen and every killer hits one troop a shot.
+        // Measured in the sim (docs/reports/cloud-r6-leftovers.md, push 5): against such a turret one push of 8 troops does
+        // as well as or better than the same 8 sent 3 s apart (18 of 19 turrets; the Anti-tank Gun 0.6% worse); against a
+        // turret that hits several (splash, pierce, chain, a line, a volley) the push often does worse.
+        const stanceOn = i.config.training?.stanceEnabled?.[i.side] ?? true;
+        return stanceOn && shred.every((d) => d.killerCard !== null && singleTarget(turrets[d.killerCard]?.attack));
       }
       case 'heaviesStopInfantry': {
         if (antiHeavySlot(i) === null) return false;
@@ -240,16 +248,49 @@ function antiHeavySlot(i: TickInput): number | null {
   return trayRoleSlot(i, (c) => i.config.content.units[c]?.group === 'antiArmor');
 }
 
+/** The turret hint's line when no troop outranges the turret (hold, then push together). */
+export const TURRET_HOLD_KEY = 'tutorial.hint.turretHold';
+
+/** The attack hits one troop a shot: no splash, pierce, chain, line, volley or extra targets. */
+function singleTarget(a: { splashRadius?: number; pierce?: unknown; chain?: unknown; line?: unknown; maxTargets?: number; volley?: number } | undefined): boolean {
+  return a !== undefined && !a.splashRadius && !a.pierce && !a.chain && !a.line && (a.maxTargets ?? 1) <= 1 && (a.volley ?? 1) <= 1;
+}
+
+/** The tray slot in the current age whose card passes `fits` with the highest `score` (the first on a tie), or null. */
+function bestTraySlot(i: TickInput, fits: (card: string) => boolean, score: (card: string) => number): number | null {
+  let best: number | null = null;
+  let top = -Infinity;
+  for (const slot of traySlots(i)) {
+    const c = trayUnit(i, slot);
+    if (!c || !fits(c)) continue;
+    const v = score(c);
+    if (v > top) {
+      top = v;
+      best = slot;
+    }
+  }
+  return best;
+}
+
+/** The card in a tray slot of the current age's loadout, or null. */
+function trayUnit(i: TickInput, slot: number): string | null {
+  const age = i.config.content.formats[i.config.format]?.ages[i.state.sides[i.side].ageIndex];
+  return i.config.sides[i.side].loadouts[age ?? 'stone']?.units[slot] ?? null;
+}
+
+/** The current age's tray slots the player can use (a scripted tray keeps some locked). */
+function traySlots(i: TickInput): number[] {
+  const age = i.config.content.formats[i.config.format]?.ages[i.state.sides[i.side].ageIndex];
+  const n = i.config.sides[i.side].loadouts[age ?? 'stone']?.units.length ?? 0;
+  const tray = age ? i.config.training?.trays?.[age] : undefined;
+  return Array.from({ length: n }, (_, k) => k).filter((k) => !tray || tray.includes(k));
+}
+
 /** The first tray slot in the current age whose card passes `fits`, or null; a slot a scripted tray keeps locked does not count. */
 function trayRoleSlot(i: TickInput, fits: (card: string) => boolean): number | null {
-  const age = i.config.content.formats[i.config.format]?.ages[i.state.sides[i.side].ageIndex];
-  const units = i.config.sides[i.side].loadouts[age ?? 'stone']?.units ?? [];
-  const tray = age ? i.config.training?.trays?.[age] : undefined;
-  for (let slot = 0; slot < units.length; slot += 1) {
-    const c = units[slot];
-    if (!c || !fits(c)) continue;
-    if (tray && !tray.includes(slot)) continue;
-    return slot;
+  for (const slot of traySlots(i)) {
+    const c = trayUnit(i, slot);
+    if (c && fits(c)) return slot;
   }
   return null;
 }

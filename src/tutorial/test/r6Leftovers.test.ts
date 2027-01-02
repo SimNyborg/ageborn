@@ -31,12 +31,40 @@ describe('item 8: the turret hint names a ranged troop that outranges the turret
     });
   });
 
-  it('stays quiet when no ranged card of this age outranges the turret (Pebblers reach 200, the Rock Tosser 360)', () => {
+  it('with no troop that outranges it, says how to attack a one-target turret instead, pointing at Hold', () => {
     const cfg = config();
     cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
     const h = new Harness(cfg);
     h.advance();
-    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toBeNull();
+    expect(new AdaptiveHints().update(h.input(turretLosses(h)))).toMatchObject({ id: 'turretShredsMelee', textKey: 'tutorial.hint.turretHold', target: 'stanceHold' });
+    expect(i18n.t('tutorial.hint.turretHold')).toBe('Their turret shreds melee. Hold, then push together.');
+  });
+
+  it('gives no Hold advice against a turret that hits several (a push does worse there), nor while Hold is not on the screen', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
+    const h = new Harness(cfg);
+    h.advance();
+    // the Log Roller rolls down a line of troops
+    const byRoller = [h.died('bonker', 'turret', 'log_roller'), h.died('bonker', 'turret', 'log_roller'), h.died('tuskback', 'turret', 'log_roller')];
+    expect(new AdaptiveHints().update(h.input(byRoller))).toBeNull();
+    const locked = config();
+    locked.sides[0].loadouts.stone = { ...locked.sides[0].loadouts.stone!, units: ['bonker', 'pebbler', 'tuskback', null, null] };
+    locked.training = { ...(locked.training ?? {}), stanceEnabled: [false, true] };
+    const h2 = new Harness(locked);
+    h2.advance();
+    expect(new AdaptiveHints().update(h2.input(turretLosses(h2)))).toBeNull();
+  });
+
+  it('names the troop with the longest reach, never a support: a Friar in slot 1 and a Longbowman in slot 2 against a Pitch Cauldron', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.medieval = { ...cfg.sides[0].loadouts.stone!, units: ['footman', 'friar', 'longbowman', null, null] };
+    const h = new Harness(cfg);
+    h.state.sides[0].ageIndex = cfg.content.formats[cfg.format]!.ages.indexOf('medieval');
+    h.advance();
+    const byCauldron = [h.died('footman', 'turret', 'pitch_cauldron'), h.died('footman', 'turret', 'pitch_cauldron'), h.died('footman', 'turret', 'pitch_cauldron')];
+    expect(content.units['friar']!.group).toBe('support');
+    expect(new AdaptiveHints().update(h.input(byCauldron))).toMatchObject({ target: 'card2', varKeys: { card: content.units['longbowman']!.nameKey } });
   });
 
   it('measures against the turret that did it: the Atlatl Thrower (400) outranges a Log Roller (300), not a Grumpy Toad (420)', () => {
@@ -45,7 +73,7 @@ describe('item 8: the turret hint names a ranged troop that outranges the turret
     const by = (h: Harness, t: string) => [h.died('bonker', 'turret', t), h.died('bonker', 'turret', t), h.died('tuskback', 'turret', t)];
     const h = new Harness(cfg);
     h.advance();
-    expect(new AdaptiveHints().update(h.input(by(h, 'grumpy_toad')))).toBeNull();
+    expect(new AdaptiveHints().update(h.input(by(h, 'grumpy_toad')))?.varKeys).toBeUndefined();
     const h2 = new Harness(cfg);
     h2.advance();
     expect(new AdaptiveHints().update(h2.input(by(h2, 'log_roller')))).toMatchObject({ target: 'card2', varKeys: { card: content.units['atlatl_thrower']!.nameKey } });

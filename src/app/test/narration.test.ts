@@ -145,6 +145,8 @@ describe('which lines are voiced', () => {
     const outrangers = Object.values(content.units).filter(
       (u) =>
         u.tags.includes('ranged') &&
+        u.group !== 'support' &&
+        u.role !== 'support' &&
         !u.hidden &&
         u.released !== false &&
         Object.values(content.turrets).some((t) => t.age === u.age && t.attack.range < Math.max(0, ...u.attacks.map((a) => a.range))),
