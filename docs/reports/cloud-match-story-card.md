@@ -267,3 +267,5 @@ så grafen får højden; testen af tegnebogs-chippen venter nu, til chippen er l
 
 Gates: typecheck and lint clean; e2e `matchStory` 15 passed, `simple-result` passed (Chromium, production build).
 
+
+READY FOR REVIEW 4c619798
