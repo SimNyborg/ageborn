@@ -149,6 +149,10 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     ['fx.hardlight_off', { heightLu: 70, dir: 1 }, 560],
     ['fx.hardlight_on', { heightLu: 70, dir: 1 }, 380],
     ['fx.emp_switch', { dx: 80, dy: -20 }, 340],
+    ['fx.overrun_kick', { rig: 0, size: 1, dir: 1 }, 540],
+    ['fx.overrun_kick', { rig: 1, size: 0, dir: -1 }, 540],
+    ['fx.mend', { bio: 0 }, 820],
+    ['fx.mend', { bio: 1 }, 820],
   ];
 
   it.each(ONE_SHOTS)('%s draws and ends', (id, o, max) => {
@@ -242,7 +246,7 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     expect((sprites(wide.root)[1] as Sprite).scale.x).toBeCloseTo(1.6, 1);
   });
 
-  it('the strafe strip lies in front of the front row (no body covers it) in bold signal dashes, the stitch on it', () => {
+  it('the strafe strip lies in front of the front row (no body covers it) in bold signal dashes', () => {
     const e = play('fx.strafe_line', { durationMs: 2000, totalMs: 2000, halfLu: 60, dir: -1 });
     e.update(400);
     const dashes = sprites(e.root);
@@ -251,11 +255,28 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     expect(STRIP_Y_LU).toBeGreaterThan(16);
     // each dash points along the run (side 1 runs toward -x)
     expect(dashes.some((d) => d.scale.x < 0)).toBe(true);
-    const st = play('fx.strafe_stitch', { halfLu: 60, dir: -1 });
-    st.update(500);
-    const hits = sprites(st.root);
-    expect(hits.length).toBeGreaterThan(5);
-    for (const h of hits) expect(Math.abs(h.y - STRIP_Y_LU)).toBeLessThan(12);
+  });
+
+  it("the strafe's bolts come down from the plane's guns through the bodies to the ground, one end to the other", () => {
+    for (const motion of [{}, { lite: 1 }, { reduce: 1 }] as Record<string, number>[]) {
+      const st = play('fx.strafe_stitch', { halfLu: 60, dir: -1, ...motion });
+      const ends: number[] = [];
+      for (let t = 0; t < 300; t += 20) {
+        for (const b of sprites(st.root).filter((p) => p.y < -90)) {
+          // a bolt is 10 lu long at scale 1: its far end is on the ground
+          const len = Math.abs((b as Sprite).scale.x) * 10;
+          expect(b.y + Math.sin(b.rotation) * len).toBeCloseTo(-4, 0);
+          const x = b.x + Math.cos(b.rotation) * len;
+          if (!ends.some((e) => Math.abs(e - x) < 1)) ends.push(x);
+        }
+        st.update(20);
+      }
+      // the run is side 1's, toward -x: the stitch starts at the near end and never turns back
+      expect(ends.length).toBe(motion['lite'] ? 4 : 6);
+      expect(ends[0]).toBeGreaterThan(50);
+      expect(ends[ends.length - 1]).toBeLessThan(-50);
+      for (let i = 1; i < ends.length; i++) expect(ends[i] as number).toBeLessThan(ends[i - 1] as number);
+    }
   });
 
   it('the dead glass is the face as drawn: it goes dark, its static stays on the face, and a new frame goes on where it was', () => {

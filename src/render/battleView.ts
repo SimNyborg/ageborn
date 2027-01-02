@@ -3757,7 +3757,8 @@ export class BattleView {
     // forts stand behind every unit row, so the troops at a wall read in front of it; a unit in melee contact
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so
     // the winner walking on passes in front of it instead of standing in it (review A, N7)
-    const zBias = e.dying ? -LYING_Z_LU : e.engaged ? ENGAGED_Z_LU : 0;
+    // a drop-3 Overrun rig passes in front of the troops it runs down
+    const zBias = e.dying ? -LYING_Z_LU : this.sigOverlay.ridesOver(e) ? RIDE_Z_LU : e.engaged ? ENGAGED_Z_LU : 0;
     // a crashed flyer's wreck sorts among the ground units (C11); a falling one stays in front of them
     e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air && !e.crashed, e.id);
   }
@@ -4548,6 +4549,8 @@ function readBody(view: UnitView): StageBody | null {
 const HEAD_LEAD_GAITS: ReadonlySet<string> = new Set(['quad', 'rider', 'wheeled']);
 /** Engaged units sort this much (lu of depth) in front of idle ones at the same row (A1). */
 const ENGAGED_Z_LU = 5;
+/** A troop running others down draws in front of every ground row (they span about 54 lu). */
+const RIDE_Z_LU = 60;
 /** A falling or lying body sorts this much (lu of depth) behind the living (review A, N7). */
 const LYING_Z_LU = 8;
 /**
