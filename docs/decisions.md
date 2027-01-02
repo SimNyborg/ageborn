@@ -8649,3 +8649,18 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
   courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
   enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.
+
+## WAR-PATH-WALLS (GATES-3's session, 2027-01-02)
+
+- **A map tool beside `sigrows`, not a change to it:** `tools/signatures/warPathMap.ts` plays `rows.ts`' War Path
+  set-up on every level, the side nodes included (`sigrows` reads only each region's first levels, and MERGE15's side
+  node `--wp-ids` is not on its branch yet). It takes `--patch`, `--plan <general>`, `--brain <general>` and
+  `--skirmish <general>` for the take-one-away reads.
+- **Not readable:** onboarding levels, levels with a modifier and boss levels are not played (a job has no
+  `modifiers` or `sideMods`); star goals are ignored.
+- **A role's hardness for the wall rule is its `tierOffset`** (intro and relief -1; practice, mix, feature, ramp and
+  side 0; lieutenant, puzzle and spike 1).
+- **Proposals are a content patch, off** (`tools/signatures/patches/war-path-walls.json`): Kettle's Medieval plan
+  Squire Pair → Flailman; Gunpowder L4 and Industrial L3 Moss → Ledger; Gunpowder L1 Moss → Pip; Medieval L3 and
+  drop 1's Bronze L7 one bot level down. Moss's turtle personality, the cause of eight walls, is left to the lead.
+

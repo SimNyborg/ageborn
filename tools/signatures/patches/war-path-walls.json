@@ -1,0 +1,48 @@
+{
+ "generals": {
+  "list": {
+   "kettle": {
+    "warPlan": {
+     "medieval": {
+      "units": [
+       "flailman",
+       "longbowman",
+       "destrier_knight",
+       "pikeman",
+       "battering_ram",
+       "brigand",
+       "footman"
+      ],
+      "turrets": [
+       "pitch_cauldron",
+       "crossbow_nest"
+      ],
+      "powers": {
+       "home": "arrow_storm",
+       "field": "royal_decree"
+      }
+     }
+    }
+   }
+  }
+ },
+ "warPath": {
+  "levels": {
+   "wp.medieval.l03": {
+    "botLevel": 2
+   },
+   "wp.gunpowder.l04": {
+    "general": "ledger"
+   },
+   "wp.industrial.l03": {
+    "general": "ledger"
+   },
+   "wp.bronze.l07": {
+    "botLevel": 1
+   },
+   "wp.gunpowder.l01": {
+    "general": "pip"
+   }
+  }
+ }
+}
