@@ -144,13 +144,23 @@
     --pip: 6px;
     gap: 1.5px;
   }
+
+  /* The new battle frame (`data-frame="2"`) keeps the icon on the card's right edge beside the face, so the row goes
+     under the price pill instead, at the card's left edge (round 1 finding 4: beside the icon it crossed the eyes). */
+  .hud[data-frame='2'] .hud-card .hud-card-pips {
+    top: 19px;
+    right: auto;
+    left: 1px;
+  }
 }
 
 /* Tiny cards (the 667 x 375 tray, 29 x 39): the icon is a gem on the top border and the tray shows no names, so the
    row sits at the foot, where a name would be. */
 @container hudcards (max-width: 350px) {
-  .hud .hud-card .hud-card-pips {
+  .hud .hud-card .hud-card-pips,
+  .hud[data-frame='2'] .hud-card .hud-card-pips {
     top: auto;
+    left: auto;
     bottom: 3px;
     right: 50%;
     translate: 50% 0;
@@ -158,6 +168,64 @@
 
   .hud .hud-card .hud-card-pips .council-pips {
     flex-direction: row;
+  }
+}
+
+/* The one-time enemy rank hint: a chip under the top bar, where the HUD's moments show, in the enemy's colour so it
+   points at the orange plates on the lane; it rises in and fades out on its own. */
+.hud-enemy-rank-hint {
+  position: absolute;
+  top: calc(var(--hud-top-h, 48px) + 64px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 6;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hud-foe, #f28a1e) 30%, rgba(8, 10, 14, 0.9));
+  box-shadow: 0 0 0 2px var(--hud-ink), 0 3px 0 rgba(8, 10, 14, 0.5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: enemy-rank-hint 4500ms var(--ui-ease-out) both;
+}
+
+@keyframes enemy-rank-hint {
+  0% {
+    opacity: 0;
+    translate: -50% 6px;
+  }
+
+  6%,
+  88% {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.hud.is-compact .hud-enemy-rank-hint {
+  top: calc(var(--hud-top-h, 44px) + 40px);
+  font-size: 12px;
+}
+
+.hud[data-reduce-motion="true"] .hud-enemy-rank-hint {
+  animation-name: enemy-rank-hint-fade;
+}
+
+@keyframes enemy-rank-hint-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  88% {
+    opacity: 1;
   }
 }
 

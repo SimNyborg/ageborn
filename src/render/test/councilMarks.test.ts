@@ -111,12 +111,12 @@ describe('Council marks sync', () => {
     // each sits left of its leader's HP bar (bar width 30-84 lu, centred), on the bar's row (12 lu over the head)
     const bonkerBar = barWidthLu(PATHS.economy.sizes[PATHS.units['bonker']!.size] ?? 24);
     const inf = shown.find((p) => p.x < 860)!;
-    expect(inf.x).toBeCloseTo(860 - bonkerBar / 2 - 14, 5);
+    expect(inf.x).toBeCloseTo(860 - bonkerBar / 2 - 17, 5);
     expect(inf.y).toBeCloseTo(10 - 50 - 12 + 2.6, 5);
     // the leader dies: the plate fades over to the next troop of its line
     b.play('die');
     for (let i = 20; i < 40; i++) sync.tick(i * 16);
-    expect(plates.filter((p) => p.alpha > 0.99).map((p) => Math.round(p.x + bonkerBar / 2 + 14))).toContain(900);
+    expect(plates.filter((p) => p.alpha > 0.99).map((p) => Math.round(p.x + bonkerBar / 2 + 17))).toContain(900);
   });
 
   it('keeps the plate on its carrier while two troops pass each other', () => {

@@ -1,3 +1,5 @@
+**Done (PATHS-ART round 4, 2027-01-01, on the orchestrator's go):** both lines are in `src/render/battleView.ts`.
+
 # Request (PATHS-ART): one line in battleView.syncBases for the wall courses
 
 From PATHS-ART (item 12 P3) to the owner of `src/render/battleView.ts` (signature-polish this wave). Inert on live
