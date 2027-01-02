@@ -8758,3 +8758,44 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
 - **Not done:** the battle capture of the faster pot rain and the wider flood. The capture page builds live content
   only (no Samurai build), so it needs a `shogun` option first; the mirrors' Final Bell and power shares (reported
   rows) were not run either.
+
+### Item 15: the rulings on pushes 47 and 48 (MERGE15, push 49, 2027-01-02)
+
+- **The cover ball's Final Bell share: the cause is the Powder Pots alone.** The row (cover_ball vs tier VII, 400 a
+  block) with each Home card put back to push 46's numbers in turn:
+
+  | Variant | Win rate, blocks 1 / 9001 | Final Bell share (bar: the Balanced script's + 2) |
+  |---|---|---|
+  | push 47 (today) | 8.5% / 10.5% | 16% / 15% (bar 4 + 2): fail |
+  | the Pots back (125 gold, cap 3, 2.5 s) | 1.3% / 0.5% | 1% / 1% (bar 1 + 2): pass |
+  | Flooded Paddies back | 8.5% / 10.5% | 16% / 15%: fail |
+  | Pikes Down back | 8.5% / 10.5% | 16% / 15%: fail |
+  | Big Drum back | 8.5% / 10.5% | 16% / 15%: fail |
+  | the Pots at cap 3 (75 gold, 1.5 s; the lane fallback) | 6.0% / 6.5% | 11% / 10% (bar 4-5 + 2): fail |
+
+  (The all-four-back run was not reached: the script stopped after the Big Drum's block; the Pots-back row already
+  equals push 46.) The three other cards sit in no plan this row plays, so they cannot move it. **A Bell match** (seed
+  1, the cover ball against the tier VII bot, lost at the Bell with 6.2% base left against 55%): the cover ball holds
+  at 800 all match and casts its Home Pots 5 times (2 in the last two minutes) on the bot's waves at its line; the bot
+  casts its own Home Pots **0 times** (a Home power reaches only its own half, and the ball sits in the ball's half),
+  holds 10 times and charges 5, and in the last two minutes spends on troops (28 trains) and Reed Beds (4). Over 800
+  matches the tier VII bot casts the Pots 286 times. So the cheap, fast Pots strengthen the turtle's defence, not the
+  bot's sitting: the bot cannot answer with its own, and each wave it sends into the ball eats a 75-gold volley.
+  **Proposal** (question 1 of push 49): a tier VII rule in the cast-free part of the bot, counter-timing against a held
+  ball (the foe's Home power is public once cast, with its reload): charge the ball in the window after its Home power
+  was cast, not while it is ready. Nothing is changed.
+- **The capture page takes `shogun=1`** (`captureBase`; loadouts follow the content's ages). Captures at 844x390 and
+  1280x720: `docs/reports/merge15-p49/cap_reed_*` (the reed burst and mark on the 8 front troops) and `cap_pots_*`
+  (the 1.5 s pot rain). The Samurai troops still draw as the stand-in capsules and the backdrop as the plain sky and
+  ground: the art round has not made them.
+- **The Castle Lord's third name stays the Gate Mallet, judged by its `overrun` scenario** (the ruling's (b)): G2
+  passes a named counter whose Overrun scenario it wins (≥ 60, Overrun within its bar), as `front` passes a shooter.
+  Across drop 1, drop 2 and the Samurai build only this row changes (the Mammoth Matriarch's two Stone rows stay
+  failing: 32.8 and 41.1). His Weak line: "A braced blade, a ball through his armor, and a Gate Mallet too big to ride
+  through: ...". The other names judged by a scenario already say how they win (the Bearer's arcs, the Horo Rider's
+  blockers, the Naginata's light troops, the Far Shot's outranging gun, the Wall Miners' gate guards, the Rice Steward's
+  long bows). G2 is 59 of 59.
+- **G3 at the age's lowest price** (the ruling's (a), as a rule): an answer may cost up to 25 gold more
+  (`G3_PRICE_STEP`), in 4.1, 4.10 and the gate. The Pike Pair passes (the Far Shot and the Pot Lobber at 75). **It also
+  changes two other readings:** drops 1 and 2's Torch Runner (Stone) and Thracian Raider (Bronze) go from fail to pass
+  (question 2); every other card's G3 is unchanged across drop 1, drop 2 and the Samurai build (283 rows).
