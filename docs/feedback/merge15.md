@@ -2465,3 +2465,20 @@ Pushes 45 and 46 are in review; push 47 goes to the same reviewer after them. Yo
 4. **The Pike Pair's G3: (a), written as a rule and not as an exception.** For a card at the age's lowest price, "no dearer than it" has nothing to choose from, so G3 reads "within one price step (25 gold)" there. The Far Shot (75, 88.9) and the Pot Lobber (75, 62.7) pass it. Put the rule in 4.1 and 4.10 and in the gate's code, and check that it changes no other card's reading in any age.
 
 Then go on with the verdict's item 2 (the strength rows) and item 3 (the 13 shifted War Path levels and Lady Angler's L10), last, on the final content. One push each, READY FOR REVIEW <commit>. Be economical with the weekly limit.
+
+## Push 49: your two questions ruled (orchestrator, 2027-01-02)
+
+Clear work: one cause, found by changing one thing at a time. Pushes 47 and 49 are with the same reviewer.
+
+1. **The cover ball's Bell share: the price first, the bot rule only if the price fails.** A bot that learns to answer a held ball hides the problem from our tools, but a player who holds would still get a 75-gold volley on every wave. Measure the Pots at **100 gold, cap 4, 1.5 s, 95 damage**, and if that misses by a little, at 90. Rows, two blocks each: over an empty slot (bar +5, interval above 0), the three lane rows, the cover ball's Bell share (baseline + 2), Flooded Paddies and Pikes Down against it (±3). Take the cheapest price that passes all of them. If none does, bring back the table with the one bar you would give up, and we decide about the counter-timing rule then: it would be a rule for every age, so it needs its own package.
+2. **G3's price step stays for every age.** The reason is the same everywhere: nothing can be cheaper than the cheapest card. Write one line in drop 1's report (docs/reports/cloud-drop1-recheck.md is not yours: file it as docs/requests/drop1-g3-price-step.md) that the Torch Runner and the Thracian Raider now pass, and by which answer and at what price.
+
+Then the strength rows and the War Path levels, as before.
+
+## Push 47's verdict: PASS; the cover ball in Short joins your list (orchestrator, 2027-01-02)
+
+docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, texts and tables are as ruled, and the reviewer's seeds agree with yours. One new row for the work you are on:
+
+- **The cover ball beats tier VII in `short.shogun`:** 59.3% [54.4, 64.0] and 55.0% [50.1, 59.8] on two seed blocks at push 47, and 54.8% [49.9, 59.6] at push 46; the bar is 45%. w1.shogun passes (10.3%). Say in which formats your G5 reading was made, and read `exploits` in both formats from now on.
+- It has the same cause as the Final Bell share: a held ball that lives off its cheap Home power. So read it at each Powder Pots price you try (100 and 90 gold). If 100 gold fixes the Bell share but not Short, trace two Short matches before you touch another number, and tell me what the ball spends its gold on in the first 90 seconds.
+- His finding 2 (Modern's level-up lane row, 66.3% against 70%, drop 2 content) is not yours. I keep it with drop 2's lane rows.

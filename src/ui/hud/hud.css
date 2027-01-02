@@ -3278,6 +3278,7 @@
   height: 22px;
 }
 
+/* straight up, the way the arrow points and the power is dragged: sideways it touched the next power's price */
 @keyframes hud-power-nudge {
   0%,
   55%,
@@ -3285,10 +3286,10 @@
     translate: 0 0;
   }
   25% {
-    translate: 3px -4px;
+    translate: 0 -4px;
   }
   40% {
-    translate: -1px 1px;
+    translate: 0 1px;
   }
 }
 
@@ -4864,25 +4865,6 @@
     left: 82%;
     top: -5px;
   }
-
-  .hud[data-frame='2'] .hud-tray .hud-power.is-pulse .hud-power-grab {
-    animation-name: hud-pop, hud-power-nudge-up;
-  }
-}
-
-/* straight up: 3 px to the side, it touched the next power's price */
-@keyframes hud-power-nudge-up {
-  0%,
-  55%,
-  100% {
-    translate: 0 0;
-  }
-  25% {
-    translate: 0 -4px;
-  }
-  40% {
-    translate: 0 1px;
-  }
 }
 
 .hud[data-frame-desktop='2'] .hud-tray .hud-fort-kind {
@@ -4892,10 +4874,6 @@
 .hud[data-frame-desktop='2'] .hud-tray .hud-pw .hud-power-grab {
   left: 82%;
   top: -5px;
-}
-
-.hud[data-frame-desktop='2'] .hud-tray .hud-power.is-pulse .hud-power-grab {
-  animation-name: hud-pop, hud-power-nudge-up;
 }
 
 /* The cards stand 2 px apart on these phones, so what hung over a 4-5 px gap moves with it: the class gem keeps off the
@@ -5111,9 +5089,9 @@
     justify-self: end;
   }
 
-  /* clear of the kind badge and of the "drag me" arrow, which nudges 4 px up */
+  /* clear of the kind badge and of a charged power's "drag me" arrow, with room for Safari's own rounding */
   .hud[data-frame='2'] .hud-tray[data-corner] .hud-army-count {
-    bottom: calc(100% + 58px);
+    bottom: calc(100% + 59px);
   }
 
   /* one power leaves the row's left free */

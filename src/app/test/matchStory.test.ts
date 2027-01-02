@@ -15,7 +15,7 @@ import { botSeed, createBattle } from '../battle';
 import { MemoryKeyValueStore } from '../eventLog';
 import { buildServices, DEFAULT_CHOICE } from '../services';
 import { quickBattle } from '../matchSetup';
-import { armyLeader, armyLeadOf, comebackTick, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
+import { armyLeader, armyLeadOf, comebackTick, decisiveTick, evolveGap, GuardedStory, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
 import { DefeatCauseTracker } from '../defeatCause';
 import { ledgerView } from '@/ui/screens/result/story/model';
@@ -426,6 +426,37 @@ describe('the Result headline against the ink (real AI matches)', () => {
   }, 600_000);
 });
 
+describe('a fault in the recorder (R8 code review, finding 1)', () => {
+  const outcome = { winner: 0, reason: 'base', tick: 100 } as unknown as MatchOutcome;
+  const source = (o: { update?: () => void; finish?: () => MatchStory }) => ({ update: o.update ?? (() => undefined), finish: o.finish ?? (() => ({ winner: 0 }) as MatchStory) });
+  const sim = {} as StorySimView;
+
+  it('while it records: the battle goes on, the story is gone, and the log hears of it once', () => {
+    const faults: string[] = [];
+    let calls = 0;
+    const g = new GuardedStory(source({ update: () => { calls++; if (calls === 3) throw new Error('boom'); } }), (m) => faults.push(m));
+    for (let i = 0; i < 10; i++) expect(() => g.update([], sim)).not.toThrow();
+    expect(calls).toBe(3);
+    expect(g.finish(outcome)).toBeNull();
+    expect(faults).toEqual(['boom']);
+  });
+
+  it('while it finishes: no story, and no second try', () => {
+    const faults: string[] = [];
+    const g = new GuardedStory(source({ finish: () => { throw new Error('late'); } }), (m) => faults.push(m));
+    g.update([], sim);
+    expect(g.finish(outcome)).toBeNull();
+    expect(g.finish(outcome)).toBeNull();
+    expect(faults).toEqual(['late']);
+  });
+
+  it('without a fault it is the recorder', () => {
+    const g = new GuardedStory(source({}), () => { throw new Error('no fault expected'); });
+    g.update([], sim);
+    expect(g.finish(outcome)).toEqual({ winner: 0 });
+  });
+});
+
 describe('the battle hook', () => {
   it('records the story by default, not when told off, and closes it with the outcome', async () => {
     const services = await buildServices({ choice: DEFAULT_CHOICE, clock: new FixedClock(), storage: new MemoryKeyValueStore() });
@@ -439,7 +470,7 @@ describe('the battle hook', () => {
     on.session.fastForward(30_000);
     expect(on.session.status.value).toBe('ended');
     const outcome = on.session.sim.state.outcome;
-    const story = on.story!.finish(null);
+    const story = on.story!.finish(null)!;
     // the session's end already closed it with the real outcome (finish is idempotent)
     expect(story.winner).toBe(outcome?.winner ?? null);
     expect(story.durationMs).toBe((outcome?.tick ?? 0) * 50);

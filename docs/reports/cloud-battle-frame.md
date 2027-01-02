@@ -193,14 +193,10 @@ Not tried on a real phone, in WebKit or in Firefox.
    740 x 360, 844 x 340, 844 x 390, 720 x 600, 800 x 600 and 1024 x 600: no box, text size, colour or camera value differs,
    apart from the minimap hammer's idle bob in some runs.
 
-One thing more at 568 x 320: the ready power's arrow nudges 4 px up and touched the army counter there for a moment (since
-push 2; the check met it only on some frames). The counter sits 4 px higher, and the test measures the arrow at its
-highest. That found a second one: at 844 x 390, 844 x 340, 900 x 600 and 1024 x 600 the arrow's 3 px to the side touched the next
-power's price, so in the new framing it now nudges straight up. These two are intended differences in the full tray, made after
-the comparison.
+My stricter check met the same two arrow faults that main has fixed meanwhile (the counter at 568 x 320, the nudge to the side). At the
+merge I kept main's fixes and its test, and dropped mine.
 
-**Checks:** Chromium e2e for the battle (the specs of push 3's last run): 195 of 197. One failure was the arrow above; the other is
-`card-mammoth_matriarch 844x390n`, flaky before this branch too (push 3, point 3). After the two arrow fixes, on the final build:
-`hud`, `simple-hud` and `power` 61 of 61; `overlap` and the rest were not run again after the last CSS line. The whole vitest suite
-12,393 passed, 3 skipped, before the arrow fixes; `src/render`, `src/ui/hud` and `tests/integrity` again after them, 1,717 passed.
-Typecheck, lint and build clean. The whole Chromium suite was not run for this push. Not tried on a real phone, in WebKit or Firefox.
+**Checks**, on the tree merged with main-ipy06f: the battle's Chromium specs (the list in push 3) 201 of 201;
+the whole vitest suite 12,396 passed, 3 skipped; typecheck, lint and build clean. `card-mammoth_matriarch 844x390n` failed once
+before the merge and passed here. The whole Chromium suite was not run for this push. Not tried on a real phone, in WebKit
+or in Firefox.
