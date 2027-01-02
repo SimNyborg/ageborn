@@ -8963,6 +8963,55 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
 - main-ipy06f merged first (decisions with main's block first); the Samurai build's hash and both matrices are
   unchanged by it.
 
+### Item 15: the strength rows, with and without the VII+ Hold (MERGE15, push 51, 2027-01-02)
+
+`strength --signatures 2 --shogun --formats w1.shogun --matches 160 --pairs 200`, and the same with `--ai-rules
+first-cut-off` (the VII+ Hold off), on push 50's content:
+
+| Row | With the Hold | Without it |
+|---|---|---|
+| mean AI win rate by tier 2 / 4 / 6 / 8 / 10 | 37 / 65 / 97 / 96 / 98% | 37 / 65 / 97 / 96 / 97% |
+| tier 4 vs tier 2 | 71.0% | 71.0% |
+| tier 6 vs tier 4 | 71.8% | 71.8% |
+| tier 8 vs tier 6 | **54.0% [47.1, 60.8]** | **51.3% [44.4, 58.1]** |
+| tier 10 vs tier 8 | **53.0% [46.1, 59.8]** | **55.5% [48.6, 62.2]** |
+
+- **Tier 10 is not weaker than tier 8** (98% against 96% on the mean; 53.0% head to head): push 42's 89 against 91%
+  at 40 a cell was noise. But the "rises with every tier" row fails on 6 → 8 (97 → 96%, both at the ceiling of the
+  proxies), and the two top adjacent pairs fail their 60% bar in both arms.
+- **The VII+ Hold shows no gain** (finding 7 of the pushes 42-43 verdict): every row is within its interval with and
+  without it. Reported for a ruling (question 1 of push 51).
+- **Not Samurai-specific:** live Medieval's one-age window on the same build reads the same shape (mean 33 / 64 / 92 /
+  90 / 91%; tier 8 vs 6 41.8%, tier 10 vs 8 56.0%, 200 pairs).
+
+### Item 15: the Powder Pots' reload and the cover ball in Short (MERGE15, push 52, 2027-01-02)
+
+- **Push 49's FIX:** `tools/test/shogunRows.test.ts` casts through `unknown`; `npm run typecheck` exits 0 (run last).
+- **My G5 readings before this push were made in w1.shogun only.** From now on `exploits` is read in w1.shogun and
+  short.shogun.
+- **The trace, the cover ball against tier VII in short.shogun** (the window runs Samurai, Gunpowder, Industrial).
+  Seeds 1 and 4 (ball wins at 7:23 and 8:01) and seed 2 (ball loses at 7:02): in the first 90 s the ball researches,
+  holds, builds a turret, casts Reed Beds twice (29 s, about 62 s) and its Home Pots **once** (39 s, 59 s), and evolves
+  at 88-99 s with the bot; the bot trains, switches Hold and Charge 5-7 times, casts at most one Field power and no
+  Home power before 90 s. The ball gets one volley in the Samurai Age, so **the Pots are not the cause in Short**.
+- **The row in both formats** (cover ball vs tier VII, 400 a block, blocks 1 / 9001; bar 45%, Bell share baseline + 2):
+
+  | Variant | w1.shogun win | w1.shogun Bell | short.shogun win | short.shogun Bell |
+  |---|---|---|---|---|
+  | today (the Pots 75 gold, 40 s) | 8.5 / 10.5% | **16 / 15%** (bar 6 / 6) | **55.0 / 56.1%** | 1 / 2% |
+  | the Pots at 50 s | 9.6 / 9.6% | **14 / 11%** (bar 7 / 6) | **59.5 / 58.3%** | 1 / 2% |
+  | the Pots at 60 s | 5.5 / 6.6% | **10 / 11%** (bar 6 / 4) | **56.6 / 55.5%** | 2 / 2% |
+  | Reed Beds at 45 s (Pots as today) | 10.1 / 9.9% | **19 / 14%** | **56.3 / 53.0%** | 2 / 1% |
+
+  **No reload passes the w1.shogun Bell share**, so by step 4 of the ruling the row is accepted as reported for the
+  Samurai Age and the Pots stay at 75 gold and 40 s; the other rows of push 50's table (the empty slot, the lane rows,
+  Flooded Paddies, Pikes Down) were not rerun for the reloads, since no reload passed the deciding row.
+- **Short has another cause, not yet named.** What it is not: the Pots (their reload and price), Reed Beds' reload,
+  the hint at ×1.0 and the rally (push 44's content reads **58.0 / 63.3%**, the same after the hint step), and the
+  Bamboo Bearer (back at 265 HP and 22, with its matrix cells: 61.0 / 65.9%). What it is tied to: the Samurai Age
+  opening the window (short.medieval, with Samurai second, reads 31.3%; short.gunpowder 32.3%, one block each). No
+  one-number fix is measured yet: question 1 of push 52.
+
 ## DROP2-BOTS, 2027-01-02: the near-tie rule and the tunneler's worth in the AI (drop 2 only)
 
 - **Near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, band `NEAR_TIE_BP` = 400): when a same-group card scores within 400 bp of the best train candidate and was trained less recently, it takes the train. Deterministic, integer, no random draw; only with drop 2's overlay in the content (`sig2Active`), so live and drop 1 bots are unchanged (100 live and 50 drop 1 matches hash for hash). 400, not 300: only 400 fields the Steam Tractor beside the Steam Golem in most matches (110 of 120, a spoiled swing in 63) while the Golem keeps 63% of the Heavy trains. Against the same bot without the rule: 47.4-53.5% at tiers III-IX on `w1.industrial` and in Standard War.
