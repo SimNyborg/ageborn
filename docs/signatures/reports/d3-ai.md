@@ -13,7 +13,7 @@ GATES-3 included). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The
   T3's per-gold table added. See "Round 8". Checks: tsc on both configs and lint clean; the full vitest
   649 files passed, 1 skipped, 12,392 tests passed, 3 skipped; `npm run build` OK.
 
-  **READY FOR REVIEW {COMMIT}**
+  **READY FOR REVIEW 751d007c**
 
 - 2027-01-02 ~00:55 UTC, **round 7: the Future on the real sim** (the orchestrator's brief of 2027-01-01 23:31):
   merged `main-ipy06f` 86d38206 (C3b, fast-forward). New: the Epic ask (III+, the bots field the Dive Bomber, the EMP
