@@ -207,9 +207,6 @@ describe('strings that spell out table numbers', () => {
     expect(s('general.grogg.disclosure')).toContain(pctOf(c.generals.list.grogg.baseStartBp));
     expect(s('general.warden.disclosure')).toContain(`level ${c.generals.list.warden.legendaryLevel}`);
     expect(s('general.warden.disclosure')).toMatch(word(c.generals.list.warden.signatureCards.length));
-    for (const card of c.generals.list.boomsworth.signatureCards) {
-      expect(s('general.boomsworth.signature')).toContain(s(`card.${card}.name`));
-    }
   });
 
   it('daily modifiers (A9.1)', () => {

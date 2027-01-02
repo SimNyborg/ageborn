@@ -41,6 +41,9 @@ const CASES: [string, string[], number][] = [
   ['result-loss', ['result-home', 'result-next'], 3],
   // the Anti-heavy tip adds its Open Army
   ['result-heavyGap', ['result-home', 'result-next'], 4],
+  // the held-line tip: with the card in the plan it only says how; with a card to add it opens that age's Army
+  ['result-heldLine', ['result-home', 'result-next'], 3],
+  ['result-heldLineAdd', ['result-home', 'result-next'], 4],
   // War Path win: Continue and the rewards toggle
   ['result-warPath', ['result-continue'], 2],
   // War Path loss with a capsule: Open capsule, Try again, Home
@@ -82,3 +85,19 @@ for (const size of SIZES) {
     });
   });
 }
+
+test.describe('the loss tip on the smallest phones (HELD-LINE-TIP)', () => {
+  for (const [width, height] of [[568, 320], [667, 375]] as const) {
+    for (const variant of ['result-heavyGap', 'result-heldLine', 'result-heldLineAdd']) {
+      test(`${variant} at ${width}x${height}: three lines of text at most, the button under it`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(`./?dev=1&hold=1#screens/${variant}/mid/fill`);
+        await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
+        const tip = page.getByTestId('result-tip');
+        await tip.waitFor({ state: 'visible', timeout: 30_000 });
+        const lines = await tip.locator('.result-tip__text').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+        expect(lines).toBeLessThanOrEqual(3);
+      });
+    }
+  }
+});

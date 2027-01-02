@@ -9240,3 +9240,23 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Level sheet.** It shows the General's signature in the place of "Plays by the same rules as you", which the VS screen still says before every War Path battle.
 - **Signatures.** The Twins' and the Warden's are rewritten as how they fight. Boomsworth's stays his card list, a disclosure that a test enforces.
 - **The held-line loss tip.** It shows after a loss in which the enemy army stayed in its own half for 45% or more of the match, 6 or more of the player's troops died past 55% of the lane, and no siege troop was sent. It names a siege troop (or the age's artillery) in the plan, or one the player owns and its age. Otherwise there is no tip. It comes after the heavy gap and before the wave tip.
+
+## WAR-PATH-WALLS closed, 2027-01-02: Pip opens the Gunpowder Age
+
+- **Gunpowder L1 is Pip's level at tier I, not Moss's at II.** GATES-3's part 4 read it and did not take it, because no General reached the 75-95% the orchestrator had asked for. That bar was wrong for a new-player stand-in; from 8.1 / 5.6% to 52.1 / 44.2% (fresh seeds 97001, 60 a side) is what an intro needs. Moss holds a line, and the Gunpowder Age alone has no siege troop to break it with; she comes back on L4, where there is one.
+- Gunpowder L4 and Industrial L3 keep Moss and their bot level. The answer to her (gather behind a siege troop, then Charge) works on them, and HELD-LINE-TIP teaches it.
+- On the same fresh seeds: Bronze L3 and L7 79.2 / 75.4%, Gunpowder L3 45.8 / 44.2%.
+
+## HELD-LINE-TIP merged, 2027-01-02: what the orchestrator changed
+
+- **The tip stays keyed on the pattern, not on Moss.** Replaying each stand-in loss where it would show with the gather-and-charge script (`siegeWave.ts`, 12 seeds a side on every readable War Path level): 45.9% against Moss (15.5% for the same player on a new seed) and 32.4% against the others (12.4%). The advice is right there too, so showing in a third of the other losses is no fault.
+- **It never names a card the player does not own.** They get the wave tip, which is the part of the advice they can follow.
+- **With the card in the plan there is no Open Army button:** nothing is left to do there.
+- **Boomsworth's signature says how he fights** ("Builds turrets early, then shells you from long range."). The list of his cards was a disclosure on the retired Conquest screen; on a level sheet it took two lines and told a player nothing. DESIGN's General table keeps the cards.
+- **On a column under 700 px the tip's button goes under its text.** Beside it, the text was one word wide and eight lines tall at 568x320; the Anti-heavy tip had the same fault on the live game.
+
+## CAUGHT-P0, 2027-01-02: item 58 change 8 is dropped
+
+- **No-go, by the design's own pass rule** (docs/reports/cloud-caught-p0.md): reading a commitment loses 3.3 points to the plain value habit (target +5 to +12), baiting loses 7.6, and the long-range ball gains 12.4 points. Only 6.4% of damaging casts meet a charging or aiming troop, and Gunpowder and Industrial show almost none.
+- **The rule's code is not merged;** it stays on `depth-b-recheck` (3dc0ae59). Only the report is.
+- **Powers already reward skill.** Never casting loses 89% between good scripts on live and 87% on drop 1 (800 matches each, seeds 97000-97399); only the Balanced script, which casts poorly, reads near even (61% and 57%). So its 57% is no fault of drop 1.

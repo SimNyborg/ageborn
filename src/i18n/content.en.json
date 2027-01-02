@@ -1339,7 +1339,7 @@
     "boomsworth": {
       "name": "Sgt. Boomsworth",
       "personality": "Brings the big guns",
-      "signature": "Trebuchet, Scorpion, Bronze Cannon, Boiler Mortar, Howitzer, Shard Launcher and Grenadier.",
+      "signature": "Builds turrets early, then shells you from long range.",
       "line": "Stand still, please."
     },
     "twins": {

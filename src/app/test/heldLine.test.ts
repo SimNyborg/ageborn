@@ -63,7 +63,8 @@ describe('the held-line detector (HELD-LINE-TIP)', () => {
     expect(siege.length).toBeGreaterThan(0);
     const d = new HeldLineDetector(config({ plan: ['footman', 'longbowman', siege[0]!, null, null] }), 0);
     run(d, { events: deaths(6, 0.7) });
-    expect(d.tip()).toEqual({ key: HELD_LINE_TIP_KEY, card: siege[0], age: 'medieval' });
+    // no age: the card is in the plan already, so the Result offers no way to the Army
+    expect(d.tip()).toEqual({ key: HELD_LINE_TIP_KEY, card: siege[0] });
   });
 
   it('with none in the plan, names one the player owns and the age it goes into; with none owned, says nothing', () => {
@@ -111,7 +112,7 @@ describe('the held-line detector (HELD-LINE-TIP)', () => {
 });
 
 describe('the held-line tip among the loss tips', () => {
-  const heldLine = { key: HELD_LINE_TIP_KEY, card: 'battering_ram', age: 'medieval' };
+  const heldLine = { key: HELD_LINE_TIP_KEY, card: 'battering_ram' };
   it('comes after the heavy gap and before the wave tip; never after a win', () => {
     expect(lossTip({ won: false, draw: false, trickled: true, heldLine })).toMatchObject({ key: HELD_LINE_TIP_KEY, card: 'battering_ram' });
     expect(lossTip({ won: false, draw: false, trickled: true, heldLine, heavyGap: { card: 'pikeman', age: 'medieval' } })?.key).toBe('app.tip.heavyGap');

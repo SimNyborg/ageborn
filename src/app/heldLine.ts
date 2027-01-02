@@ -44,8 +44,8 @@ export function siegeCardsOf(content: CompiledContent, age: AgeId): CardId[] {
 export interface HeldLine {
   key: typeof HELD_LINE_TIP_KEY | typeof HELD_LINE_ADD_TIP_KEY;
   card: CardId;
-  /** The age the card goes into (named only by the "add" tip). */
-  age: AgeId;
+  /** The age the card goes into: only on the "add" tip, which opens that age's Army tab (a card in the plan needs no visit). */
+  age?: AgeId;
 }
 
 export class HeldLineDetector {
@@ -112,7 +112,7 @@ export class HeldLineDetector {
     const plan = side.loadouts[age]?.units ?? [];
     const siege = siegeCardsOf(content, age);
     const inPlan = siege.find((c) => plan.includes(c));
-    if (inPlan) return { key: HELD_LINE_TIP_KEY, card: inPlan, age };
+    if (inPlan) return { key: HELD_LINE_TIP_KEY, card: inPlan };
     // one they own: this age's first, then the nearest age of the war
     const at = ages.indexOf(age);
     const order = [...ages].map((a, k) => ({ a, d: Math.abs(k - at), k })).sort((x, y) => x.d - y.d || x.k - y.k);

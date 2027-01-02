@@ -541,7 +541,7 @@ const VARIANTS: Variant[] = [
   {
     id: 'result-heldLine',
     label: 'Result: loss with the held-line tip (HELD-LINE-TIP)',
-    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLine', tipCard: 'battering_ram', tipAge: 'medieval' } }],
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLine', tipCard: 'battering_ram' } }],
   },
   {
     id: 'result-heldLineAdd',

@@ -92,13 +92,13 @@ export function lossTip(o: {
   draw: boolean;
   trickled: boolean;
   heavyGap?: { card: string; age: string } | null;
-  /** The held-line tip (HELD-LINE-TIP, `heldLine.ts`): the siege card that breaks it, and its age. */
-  heldLine?: { key: string; card: string; age: string } | null;
+  /** The held-line tip (HELD-LINE-TIP, `heldLine.ts`): the siege card that breaks it, and the age to add it to. */
+  heldLine?: { key: string; card: string; age?: string } | null;
   cause?: DefeatCause | null;
 }): { key: string; card?: string; age?: string; atMs?: number } | null {
   if (o.won || o.draw) return null;
   // the held line comes before the wave tip, the vaguer form of the same advice
-  const held = o.heldLine ? { key: o.heldLine.key, card: o.heldLine.card, age: o.heldLine.age } : null;
+  const held = o.heldLine ?? null;
   if (o.cause !== undefined) {
     if (o.cause) return { key: defeatCauseKey(o.cause), ...(o.cause.kind === 'lastStand' ? { atMs: o.cause.atMs } : {}) };
     if (held) return held;

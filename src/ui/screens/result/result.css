@@ -475,6 +475,20 @@
     font-size: 13px;
   }
 }
+/* A narrow Rewards column: the text takes the whole row and the Army button the next one (beside the button it was one
+   word wide and eight lines tall at 568x320). */
+@container ui-root (max-width: 699.98px) {
+  .result-tip {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .result-tip__text {
+    flex-basis: calc(100% - 40px);
+  }
+  .result-tip .ui-btn {
+    margin-left: auto;
+  }
+}
 
 /* ---- A6.3 Retreat line: a Retreat gives no rewards (2026-10-03) ---- */
 .result__retreat {
