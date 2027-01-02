@@ -53,12 +53,12 @@ export const EXPANSIONS: Readonly<Record<string, () => string[]>> = {
       .filter((u) => u.group === 'antiArmor' && !u.hidden && u.released !== false)
       .map((u) => u.nameKey),
   /**
-   * Every released, visible ranged unit that outranges at least one turret of its age: the turret hint ("Their turret
+   * Every released, visible ranged unit (not a support: no healer is sent at a turret) that outranges at least one turret of its age: the turret hint ("Their turret
    * shreds melee. Send {card}.") names the one in your tray that outranges the turret doing the killing.
    */
   turretOutrangerNames: () =>
     Object.values(content.units)
-      .filter((u) => u.tags.includes('ranged') && !u.hidden && u.released !== false)
+      .filter((u) => u.tags.includes('ranged') && u.group !== 'support' && u.role !== 'support' && !u.hidden && u.released !== false)
       .filter((u) => {
         const reach = Math.max(0, ...u.attacks.map((a) => a.range));
         return Object.values(content.turrets).some((t) => t.age === u.age && t.attack.range < reach);

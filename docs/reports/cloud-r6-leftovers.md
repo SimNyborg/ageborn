@@ -257,3 +257,73 @@ Checks for push 4:
   load; it passes alone on this branch and on the tip.
 
 READY FOR REVIEW 304c3dd2 (push 4)
+
+## Push 5 (review round 4; feedback 2027-01-02)
+
+Merged `origin/main-ipy06f` first (up to b2219598). Push 4 is not on it yet, so this push brings the orchestrator's
+`group !== 'support'` itself.
+
+**1. The turret hint for the players it is meant for** (`src/tutorial/hints.ts`).
+- It names the troop with the longest reach in this age's tray that is ranged, not a support (by group or role), and outranges the killing
+  turret (`bestTraySlot`). New test: a Friar in slot 1 and a Longbowman in slot 2 against a Pitch Cauldron names the
+  Longbowman (card 2).
+- With no such troop it now says "Their turret shreds melee. Hold, then push together." (`tutorial.hint.turretHold`,
+  the review's wording, which fits the copy guide) and points at the Hold button (new target `stanceHold`,
+  `hud-stance-hold`). It does not show while Hold is not on the screen (`training.stanceEnabled`, the same gate as the
+  "hold" hint; match 1 and 2 follow `STANCE_FROM_MATCH`).
+- **Checked in the sim first, and the advice is not true against every turret.** For each live turret I measured the
+  base damage dealt within 90 s with no foe troops, the age's starter infantry, 8 troops. A trickle (one every 3 s) was
+  set against one push (all 8 at once, which is what holding at the line and then charging gives):
+  - Push better in 23 turrets, equal in 15 (the base fell either way, or the troops never reached it), worse in 10.
+  - The 10 are all turrets that hit several troops at once: Log Roller (line), Springald and Chainshot Cannon (pierce),
+    Honk Ballista and Tesla Tower (chain), Grapeshot Gun (four targets), Congreve Rack, Flak Gun and Rocket Battery
+    (splash or volley). Among the 19 turrets that hit one troop a shot, the push was better in 14, equal in 4 and worse
+    in 1: the Anti-tank Gun, by 0.6% (798,700 against 793,800), within noise.
+  - So the fallback shows only when every turret that did the killing hits one troop a shot (`singleTarget`: no splash,
+    pierce, chain, line, volley or extra targets). Against the others the hint stays quiet, because "push together"
+    would be wrong advice there.
+  - Tests: Hold advice against a Rock Tosser with only Pebblers; nothing against a Log Roller; nothing with
+    `stanceEnabled` off.
+- Narrator line in the same voice: 3.85 s, -16.3 LUFS.
+
+**2. Voice lines.**
+- `turretOutrangerNames` now leaves supports out, by group and by role, because the Epic supports are in group `epic`
+  with role `support`. Six lines are dropped, files and manifest entries both: Friar, Herald, Flare Spotter, Alchemist,
+  Spark Scientist and Gravity Sage ("Sky Hermit"). 26 card lines remain. The hint itself uses the same filter.
+- The review's nit 3 does not hold. The six "drop" names (Night Light, Dish Crawler, Tank Popper, Sky Hermit, Lens
+  Ranger, Sunball Thrower) are live cards: Star Mortar, Particle Cannon, Antimatter Rifler, Gravity Sage, Ion Ranger and
+  Nova Thrower under their live names (`content.en.json`). They are released, not hidden, of the Future and Cosmic Ages,
+  and those ages are in the live formats (`full.bronze`, `standard.gunpowder` and others). So they stay, except the Gravity
+  Sage, which is a support.
+- `narration.test.ts` asserts the same filter (no supports) and that each such card has its line.
+
+**3. Respell**, checked with the phonemes Kokoro is fed (en-gb):
+- Changed:
+  - "Coehorn" read as koh-EH-horn; respelled "Cohorn" (kˈəʊhɔːn).
+  - "Cretan" read as KRET-an; respelled "Creeten" (kɹˈiːtən).
+  - "Fusilier" read as FYOO-slee-uh; respelled "Fewzileer" (fjˌuːzɪlˈiə).
+- Kept, since they come out right:
+  - Atlatl (ˈatlatəl: AT-lat-ul), Ghillie (ɡˈɪli: hard G).
+  - Mangonel (mˈaŋɡɒnəl), Dreadnought, Yeoman and Carbineer.
+- Those three lines were rendered again. I could not listen to them.
+
+**4. Nothing of the HUD over the Pause panel** (`src/app/ui/app.css`).
+- Every HUD part with a z-index sat in the same stacking level as the Pause screen drawn after it. The edge badges
+  (`hud-badges`, z-index 3) therefore painted over the panel: in the app's own battle the Pause section has no
+  z-index, and in the meta flow the Pause layer has none either.
+- `.ab-layer > .hud { isolation: isolate }` makes the HUD one layer, so any screen drawn after it lies above all of it,
+  at any size. Inside the HUD nothing changes. The tutorial ring, hand and bubble (z-index 39-45, beside the HUD) stay
+  above it as before.
+- New tests in `overlap.spec.ts`: "nothing of the battle HUD lies over the Pause panel", for the app's own battle (Quick
+  Battle) at 568x320, 844x390, 667x375 and 1280x720. Every 6 px of the panel must show the panel. They fail on the
+  `main-ipy06f` tip (the stand-in shows through) and pass here. A Ranked battle never pauses (the simulated online
+  match), so the meta flow's Pause (War Path, Daily) is covered by the same rule but was not driven. The badges appear only sometimes, so the test stands them in with a block over the whole
+  HUD at the HUD's own highest z-index.
+
+Checks for push 5:
+- typecheck and lint on the touched folders pass.
+- vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,105 passed, 2 skipped.
+- e2e Chromium: `overlap` (with the new Pause panel tests), `simple-hud`, `onboarding` and `tutorial-hand`, 83 passed.
+- The turret sim measurement was a throwaway vitest script in `src/sim/test`, removed afterwards; the numbers are above.
+
+READY FOR REVIEW bbfb279c (push 5)

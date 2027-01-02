@@ -34,6 +34,8 @@ export type PromptTarget =
   | 'stance'
   /** The Charge button of the stance control (MVP fix 2026-10-01: never the middle Hold button). */
   | 'stanceCharge'
+  /** The stance control's Hold button (the turret hint's "hold, then push together"). */
+  | 'stanceHold'
   /** The War Council button right of the gold; while its sheet is open, the Economy income pick. */
   | 'council'
   | 'lastStand'

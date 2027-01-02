@@ -235,6 +235,58 @@ test.describe('overlaps and cut text in the battle (R15)', () => {
   }
 });
 
+test.describe('nothing of the battle HUD lies over the Pause panel (R6 leftovers, push 5)', () => {
+  /**
+   * Every point of the panel must show the panel. A HUD part that is only there some of the time (the edge badges:
+   * base under attack, power incoming) is stood in for by a block over the whole HUD at the HUD's own highest z-index,
+   * so the check holds whatever the HUD shows at that moment.
+   */
+  async function overPanel(page: Page): Promise<string[]> {
+    return page.evaluate(() => {
+      const hud = document.querySelector<HTMLElement>('[data-testid="hud"]')!;
+      let top = 0;
+      for (const el of hud.querySelectorAll<HTMLElement>('*')) top = Math.max(top, parseInt(getComputedStyle(el).zIndex, 10) || 0);
+      const block = document.createElement('div');
+      block.dataset['testid'] = 'hud-stand-in';
+      block.style.cssText = `position:fixed;inset:0;z-index:${top};pointer-events:auto;background:transparent`;
+      hud.appendChild(block);
+      // the Pause screen lets taps through to the lane around its panel: for this check every part of it takes the point
+      const through = document.createElement('style');
+      through.textContent = '[data-testid="pause"], [data-testid="pause"] * { pointer-events: auto !important; }';
+      document.head.appendChild(through);
+      const panel = document.querySelector('[data-testid="pause"] .pause__panel')!.getBoundingClientRect();
+      const over = new Set<string>();
+      for (let x = panel.left + 2; x < panel.right - 1; x += 6) {
+        for (let y = panel.top + 2; y < panel.bottom - 1; y += 6) {
+          const el = document.elementFromPoint(x, y);
+          if (el && hud.contains(el)) over.add(el.closest<HTMLElement>('[data-testid]')?.dataset['testid'] ?? el.className);
+        }
+      }
+      block.remove();
+      through.remove();
+      return [...over];
+    });
+  }
+
+  for (const size of [{ name: '568x320', w: 568, h: 320 }, ...SIZES.filter((z) => !z.notch)]) {
+    test(`the app's own battle (Quick Battle) at ${size.name}`, async ({ browser }) => {
+      test.setTimeout(90_000);
+      const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await pastOnboarding(page);
+      await page.goto('./?dev=1&game=1&quick=short');
+      await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
+      expect(await fastForward(page, 200)).toBeGreaterThanOrEqual(0);
+      await page.keyboard.press('p');
+      await expect(page.locator('[data-testid="pause"] .pause__panel')).toBeVisible();
+      await settle(page);
+      const over = await overPanel(page);
+      await ctx.close();
+      expect(over).toEqual([]);
+    });
+  }
+});
+
 test.describe('the game held upright (item 60)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough for the layout of the splash');
 
