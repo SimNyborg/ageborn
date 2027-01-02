@@ -228,3 +228,5 @@ the next release that takes this branch.** `FRAME_V2_DESKTOP_LIVE` is true in bo
 **Checks:** the whole Chromium suite, 837 passed, 0 failed, 17 skipped. The whole vitest suite, 12,487 passed, 3 skipped, and one
 failure, the desktop line in `backdropFit.test.ts`; fixed and run again with `src/visuals`, `src/render` and `src/ui/hud`. Typecheck, lint
 and build clean. Not tried in WebKit, in Firefox or on a real computer's GPU; frame times were not measured again.
+
+READY FOR REVIEW d9adf565
