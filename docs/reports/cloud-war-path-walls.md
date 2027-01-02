@@ -234,3 +234,5 @@ personality is an AI rule in practice, so his walls get level changes.
 
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
+
+READY FOR REVIEW 32fb85fc
