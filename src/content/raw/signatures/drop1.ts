@@ -312,9 +312,20 @@ const legion: UnitDef = {
   released: false,
 };
 
+/**
+ * Modern (DROP1-MODERN-LANE, 2027-01-02): one number that comes and goes with drop 1's switch. Drop 1's seeded,
+ * two-pass de-phase (F1e) makes the Bazooka Trooper's race against a Tankette one card level up a coin toss at its
+ * 8-hit breakpoint (L7 rockets 249.6 against an L8 Tankette's 1,860.3 HP: seven hits fall 113 short), so the level-up
+ * lane row fell from 100% (live, the unseeded coin) to 62-66% (bar 70%). Damage 64 → 69 makes it seven hits
+ * (269.1 × 7 = 1,883.7). It is right only with the seeded coins, so it lives here, not in the live table.
+ */
+const modern: Record<CardId, UnitPatch> = {
+  bazooka_trooper: { attackPatches: { 0: { damage: 69 } } },
+};
+
 export const drop1: SignatureOverlay = {
   drop: 1,
-  units: { ...stone, ...bronze, ...medieval },
+  units: { ...stone, ...bronze, ...medieval, ...modern },
   newUnits: [legion],
   // A18.17.5 starting values; the Firing Line and the Square are built and switched on with drop 2
   economy: {
