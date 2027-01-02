@@ -240,12 +240,16 @@ for (const [width, height] of [
     if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
     const wallet = page.locator('.ui-collect__wallet');
     await wallet.waitFor({ state: 'attached', timeout: 10_000 });
-    // probe once the chip's entrance has ended (R8 screens review, finding 4: flaky at 1280x720)
-    await page.waitForFunction(() => {
-      const w = document.querySelector('.ui-collect__wallet');
-      return !!w && w.getAnimations().every((a) => a.playState !== 'running' && a.playState !== 'pending');
-    }, null, { timeout: 10_000 });
-    const r = await wallet.evaluate((we) => {
+    // probe the moment the chip has landed (R8 screens review, finding 4): wait for the chip to be in the wallet, let its
+    // own entrance animations finish, then measure at once, in the same task
+    const r = await wallet.evaluate(async (we) => {
+      const frame = () => new Promise<void>((res) => requestAnimationFrame(() => res()));
+      let chip: Element | null = null;
+      for (let i = 0; i < 600 && !chip; i++) {
+        chip = we.querySelector('.ui-collect__chip');
+        if (!chip) await frame();
+      }
+      if (chip) await Promise.all(chip.getAnimations().map((a) => a.finished.catch(() => undefined)));
       const w = we.getBoundingClientRect();
       const cut: string[] = [];
       for (let a = we.parentElement; a; a = a.parentElement) {

@@ -118,12 +118,12 @@ export type StoryMoment =
 
 export interface StoryTurningPoint {
   atMs: number;
-  /** The side that took the army lead there (the base leader when no army lead changed before the decisive lead; the winner in a comeback). */
+  /** The winner, always (the turning point belongs to the side that won). */
   leader: Side;
   /**
    * `comeback`: the winner was behind on the base (by at least `decisiveBaseLeadBp`) and its base lead turned for good in
    * the last third of the match (`atMs` is where it began: the last sample at the deepest deficit before the turn); `army`: otherwise the last army-lead change at or before the
-   * decisive base lead; `base`: no army lead changed before it.
+   * decisive base lead when it was the winner's; `base`: otherwise, the winner's base at the decisive tick.
    */
   by: 'army' | 'base' | 'comeback';
   /** A comeback's turn: when the winner's base drew level for good (`atMs` is where the comeback began, its deepest point). */
@@ -563,9 +563,10 @@ export class MatchStoryRecorder {
     if (back !== null) return { atMs: ms(back.from), levelMs: ms(back.level), lowBp: back.lowBp, leader: winner, by: 'comeback', decisiveMs: ms(decisive), moment: this.moment(back.level, winner) };
     let last: LeadChange | null = null;
     for (const c of changes) if (c.tick <= decisive) last = c;
-    const tick = last ? last.tick : decisive;
-    const leader = last ? last.side : winner;
-    return { atMs: ms(tick), leader, by: last ? 'army' : 'base', decisiveMs: ms(decisive), moment: this.moment(tick, leader) };
+    // the turning point belongs to the winner (R8 screens review, finding 3): when the last army change before the
+    // decisive base lead was the loser's, the story is the winner's base at the decisive tick
+    if (!last || last.side !== winner) return { atMs: ms(decisive), leader: winner, by: 'base', decisiveMs: ms(decisive), moment: this.moment(decisive, winner) };
+    return { atMs: ms(last.tick), leader: winner, by: 'army', decisiveMs: ms(decisive), moment: this.moment(last.tick, winner) };
   }
 
   /**

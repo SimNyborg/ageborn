@@ -267,5 +267,22 @@ så grafen får højden; testen af tegnebogs-chippen venter nu, til chippen er l
 
 Gates: typecheck and lint clean; e2e `matchStory` 15 passed, `simple-result` passed (Chromium, production build).
 
+## Round 7 (4c619798): the turning point belongs to the winner; the chip check
 
-READY FOR REVIEW 4c619798
+Dansk kort: vendepunktet tilhører nu altid vinderen, så et nederlag kan ikke længere sige "You turned the war". Chip-
+testen venter nu på, at chippen er landet, og er grøn fem gange i træk i alle fire størrelser.
+
+- **The winner's turning point (finding 3).** In `turningPoint` (part a): when the last army change before the
+  winner's decisive base lead was the loser's, the turning point is the winner's base at the decisive tick (`by:
+  'base'`, the winner as leader). `leader` is now the winner in every decided match. Recorder test: side 0 leads the
+  army, side 1 retakes it, side 0's base lead becomes decisive and side 0 wins: the turning point is side 0's at the
+  decisive tick, and the headline names side 0 from both seats (here "You turned the war at 0:25" / "They turned the war
+  at 0:25", because side 1's ink led longer; "Your base pulled clear" otherwise). The 200-match property test now also
+  checks that the turning point is the winner's: 200 of 200 from both seats. **SK14 part 1:** the turning-point leader
+  wins 100.0% of the 200 tier VII mirrors (was 97.0%) and 100.0% of the 200 decisive pairs (was 99.5%).
+- **The chip check (finding 4).** The probe waits for the chip to be in the wallet, awaits its own entrance
+  animations' `finished`, then measures in the same task. `--repeat-each=5` at the four sizes: 20 of 20 passed.
+
+Gates: typecheck and lint clean; vitest `src/app/test/matchStory.test.ts src/ui/screens/result tests/integrity` 295
+passed, 1 skipped; e2e `matchStory` and `simple-result` 37 passed (Chromium, production build).
+
