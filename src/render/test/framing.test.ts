@@ -4,10 +4,10 @@
  * the tray, and the tallest unit plus its pips fits under the top band and minimap.
  */
 import { describe, expect, it } from 'vitest';
-import { Camera } from '../camera';
+import { BASE_DRAG_MOST, Camera } from '../camera';
 import * as HUD from '@/ui/hud/frameSwitch';
 import { FRAME_V2_DESKTOP_LIVE, FRAME_V2_LIVE, frameV2DesktopEnabled, frameV2Enabled } from '../frameSwitch';
-import { BASE_TOP_LU, CORNER_PHONE_PX, CORNER_PX, GROUND_ABOVE_TRAY_PX, TALLEST_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, screenLayout } from '../layout';
+import { BASE_TOP_LU, CORNER_PHONE_PX, CORNER_PX, GROUND_ABOVE_TRAY_PX, TALLEST_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, baseScaleFor, screenLayout } from '../layout';
 
 /** The HUD's insets at the phone references: top band 44 + minimap row, the 94 px tray. */
 const PHONE = { top: 70, bottom: 94 };
@@ -213,26 +213,70 @@ describe('the new framing (item 38)', () => {
       expect(L.groundY - 369 * own, at).toBeGreaterThanOrEqual(corner - 1e-6);
       expect(own / scaleAt(plain, -500), at).toBeGreaterThan(0.907);
       expect(tall.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
-      for (let x = 1000; x <= hi; x += 7) expect(scaleAt(tall, x), at).toBeCloseTo(scaleAt(plain, x), 9);
+      // (on a phone as low as 844 x 340 the longer way of the ease ends just past the middle)
+      for (let x = 1000; x <= hi; x += 7) expect(scaleAt(tall, x) / scaleAt(plain, x), `${at}, x ${x}`).toBeGreaterThan(h === 340 ? 0.985 : 1 - 1e-9);
       // the mirror of it
       const right = framed(w, h, 316, 369);
       for (let x = lo; x <= hi; x += 7) expect(scaleAt(right, x), at).toBeCloseTo(scaleAt(tall, 2000 - x), 9);
     }
   });
 
-  it('a tall base zooms the view no faster along the lane, and a drag still follows the finger', () => {
-    for (const [w, h] of PHONES)
-      for (const zoom of [0.8, 1, 1.25]) {
-        const cam = framed(w, h, 369, 369, zoom);
-        const { lo, hi } = cam.bounds();
-        for (const px of [-w / 2, w / 2]) {
-          let last = -Infinity;
-          for (let x = lo; x <= hi; x += 1) {
-            const spot = x + px / scaleAt(cam, x);
-            expect(spot, `${w} x ${h}, zoom ${zoom}, pointer ${px}, x ${x}`).toBeGreaterThan(last);
-            last = spot;
+  it('a drag over the ease moves the view at most about 4 times as fast as the finger, and never backwards', () => {
+    // the lowest phones in Safari with its bar too, and the room a home bar takes (21 px)
+    const low: [number, number][] = [...PHONES, [667, 331], [740, 330], [812, 325]];
+    for (const [w, h] of low)
+      for (const bottom of [94, 115])
+        for (const zoom of [0.8, 0.9, 1, 1.25])
+          for (const [left, right] of [[335, 335], [369, 369], [354, 288], [420, 420]] as const) {
+            const cam = framed(w, h, left, right, zoom);
+            cam.setInsets({ top: 70, bottom });
+            const { lo, hi } = cam.bounds();
+            const at = `${w} x ${h}, bottom ${bottom}, zoom ${zoom}, bases ${left} and ${right}`;
+            let fastest = 0;
+            for (let x = Math.ceil(lo); x < hi; x += 4) {
+              const a = scaleAt(cam, x);
+              const b = scaleAt(cam, x + 1);
+              for (const px of [-(w / 2 - 10), w / 2 - 10]) {
+                const gain = 1 + px / b - px / a; // how far the grabbed spot would run for 1 lu of view
+                expect(gain, `${at}, x ${x}`).toBeGreaterThan(0);
+                fastest = Math.max(fastest, 1 / gain);
+              }
+            }
+            expect(fastest, at).toBeLessThan(BASE_DRAG_MOST * 1.02);
+            // each end shows the world's end, at that base's own scale
+            cam.scrubTo(-500);
+            expect(cam.viewRange().left, at).toBeCloseTo(WORLD_LEFT_LU, 6);
+            cam.scrubTo(2500);
+            expect(cam.viewRange().right, at).toBeCloseTo(WORLD_RIGHT_LU, 6);
           }
+  });
+
+  it("zoomed out by the player, a base takes only the room that is missing; its top still clears the panel", () => {
+    for (const [w, h] of PHONES)
+      for (const top of [335, 369]) {
+        const cam = framed(w, h, top, top, 0.8);
+        const L = cam.layout;
+        const own = scaleAt(cam, -500);
+        expect(own, `${w} x ${h}`).toBeCloseTo(Math.min(L.scale * 0.8, baseScaleFor(L, top)), 9);
+        expect(L.groundY - top * own).toBeGreaterThanOrEqual(CORNER_PHONE_PX - 1e-6);
+      }
+  });
+
+  it('a base that grows while a finger rests on the lane keeps the grabbed spot under it, and the next move does not jump', () => {
+    for (const [w, h] of PHONES)
+      for (const px of [w * 0.1, w * 0.5, w * 0.9]) {
+        const cam = framed(w, h, 288, 288);
+        cam.scrubTo(cam.bounds().lo + 150);
+        const spot = cam.screenToWorld(px, 200).x;
+        cam.dragStart(px);
+        cam.setBaseTops(369, 288);
+        for (let t = 0; t < 900; t += 1000 / 60) {
+          cam.update(1000 / 60);
+          if (cam.centerX === cam.clampX(cam.centerX)) expect(Math.abs(cam.worldToScreen(spot, 0).x - px), `${w} x ${h}, finger ${px}`).toBeLessThan(0.1);
         }
+        const before = cam.scale;
+        cam.dragBy(-2);
+        expect(Math.abs(cam.scale / before - 1), `${w} x ${h}, finger ${px}`).toBeLessThan(0.02);
       }
   });
 
@@ -292,7 +336,7 @@ describe('the new framing (item 38)', () => {
       cam.setHome(0);
       const L = cam.layout;
       expect(L.baseScale).toBeLessThan(L.scale);
-      expect(cam.scale).toBeCloseTo(L.baseScale * zoom, 9);
+      expect(cam.scale).toBeCloseTo(zoom < 1 ? Math.min(L.scale * zoom, L.baseScale) : L.baseScale * zoom, 9);
       expect(cam.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
       const { lo, hi } = cam.bounds();
       let last = cam.scale;

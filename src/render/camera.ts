@@ -26,7 +26,7 @@
  * - **Reduce motion:** no momentum, no rubber band, no lean-in, 150 ms eases and a 200 ms spring half-life.
  *
  * - **Room over the bases** (item 38, off: `frameSwitch.ts`): where a base stands in view the scale eases down to the
- *   layout's `baseScale` (lower for a base taller than `BASE_TOP_LU`), so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
+ *   layout's `baseScale` (lower for a base taller than `BASE_TOP_LU`), so its top shows under the HUD; `BASE_EASE_LU` along the lane (more for a tall base on a low screen) it is back at full size. It
  *   depends on the centre alone, so every pan, jump and follow passes through it smoothly and the clamps hold still.
  *
  * Zoom keeps the ground line where it is (an evolve's push-in on a desktop lowers it, `CameraPush.keepTop`), so units grow upward and stay in the lane band.
@@ -79,9 +79,14 @@ export const LEAN_RELEASE_MS = 300;
 
 /** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
 export const BASE_EASE_LU = 300;
-/** A tall base that takes more than this share of the size (and more than the layout's own `baseScale`) eases over a longer way;
- *  zoomed out, where a drag feels the ease more, from a smaller share on. */
-export const BASE_EASE_SHARE = 0.21;
+/**
+ * A drag over the ease moves the view at most about this many times as fast as the finger, wherever on the screen it
+ * grabbed (R12 review: a swipe out from a tall base on an 844 x 340 phone lurched 12 times as fast). Where the plain
+ * way is too short for that, the ease gets a longer one.
+ */
+export const BASE_DRAG_MOST = 4;
+/** But one side's ease takes at most this share of the lane; a screen too low for both gives up some of a tall base's top. */
+export const BASE_EASE_LANE = 0.5;
 /** A base that changes height (an evolve, a skin's sheet that lands) takes this long (ms) to change the view. */
 export const BASE_TOP_MS = 700;
 
@@ -304,43 +309,68 @@ export class Camera {
     for (const s of this.tops) s.t = Math.min(BASE_TOP_MS, s.t + dtMs);
     const now = this.bounds();
     const keep = (x: number): number => (x <= was.lo + 0.5 ? now.lo : x >= was.hi - 0.5 ? now.hi : Math.min(now.hi, Math.max(now.lo, x)));
-    // (a drag holds its own spot and may be past an end)
-    if (!this.dragging && this.ease?.kind !== 'rubber') this.centerX = keep(this.centerX);
+    // a drag keeps the spot it grabbed under the finger, also while that finger rests
+    if (this.dragging) {
+      if (this.zoomsAtBases) this.rawX = this.centreHolding(this.grabPx);
+      this.centerX = this.rubber(this.rawX);
+    } else if (this.ease?.kind !== 'rubber') this.centerX = keep(this.centerX);
     if (this.ease) this.ease.to = keep(this.ease.to);
     if (this.moment) this.moment.x = keep(this.moment.x);
   }
 
-  /** The scale over a side's base: the layout's `baseScale`, or less for a taller base. */
-  private baseScaleOf(side: 0 | 1): number {
+  /** The ease at each end of the lane, kept until the layout, the zoom or the base's height changes. */
+  private readonly eases = [0, 1].map(() => ({ L: null as ScreenLayout | null, zoom: 0, top: 0, less: 0, way: BASE_EASE_LU }));
+
+  /**
+   * A side's ease: how much scale the view gives up over its base (`less`), and the way (lu) over which it comes back.
+   * A base needs the scale that shows its top and no less, so a view the player zoomed out gives up what is missing only.
+   */
+  private easeAt(side: 0 | 1): { readonly less: number; readonly way: number } {
     const L = this.layout;
+    const e = this.eases[side]!;
+    const top = this.topOf(side);
+    if (e.L === L && e.zoom === this.zoom && e.top === top) return e;
     const on = L.device === 'desktop' ? this.desktop2 : this.frame2;
-    return on ? baseScaleFor(L, this.topOf(side)) : L.scale;
+    const full = L.scale * this.zoom;
+    const less = on ? Math.max(0, full - baseScaleFor(L, top) * Math.max(1, this.zoom)) : 0;
+    // At the steepest part of the ease the scale is about `full - MID × less`, and a pointer at the screen's edge moves the
+    // view 1 / (1 - 0.75 × width × less / (way × scale²)) times as fast as itself: the way that keeps that at the most.
+    const MID = 0.6;
+    const k = (0.75 * L.width) / (1 - 1 / BASE_DRAG_MOST);
+    const wayFor = (d: number): number => (k * d) / (full - MID * d) ** 2;
+    const most = Math.max(BASE_EASE_LU, (WORLD_WIDTH_LU - L.width / full) * BASE_EASE_LANE);
+    // the largest `less` whose way is not over `most`: wayFor(d) = most, solved for d
+    const b = MID * full + k / (2 * most);
+    const fits = (b - Math.sqrt(b * b - (MID * full) ** 2)) / MID ** 2;
+    Object.assign(e, { L, zoom: this.zoom, top, less: Math.min(less, fits), way: Math.max(BASE_EASE_LU, wayFor(Math.min(less, fits))) });
+    return e;
   }
 
-  /** The smaller of the two base scales; below the layout's scale the view zooms along the lane. */
-  private get leastBaseScale(): number {
-    return Math.min(this.baseScaleOf(0), this.baseScaleOf(1));
+  /** The smaller of the scales over the two bases; below the full scale the view zooms along the lane. */
+  private get leastScale(): number {
+    return this.layout.scale * this.zoom - Math.max(this.easeAt(0).less, this.easeAt(1).less);
   }
 
   private get zoomsAtBases(): boolean {
-    return this.leastBaseScale < this.layout.scale;
+    return this.easeAt(0).less > 0 || this.easeAt(1).less > 0;
   }
 
-  /** The scale with the centre at `x`: the layout's, easing to a base's own scale toward its end of the lane. */
+  /** The scale with the centre at `x`: the layout's with the player's zoom, easing to a base's own toward its end of the lane. */
   private scaleAt(x: number): number {
-    const S = this.layout.scale;
-    if (!this.zoomsAtBases) return S * this.zoom;
+    const full = this.layout.scale * this.zoom;
+    if (!this.zoomsAtBases) return full;
     const { lo, hi } = this.ends();
     const less = (side: 0 | 1, way: number): number => {
-      const d = S - this.baseScaleOf(side);
-      return d * (1 - easeInOut(way / (BASE_EASE_LU * Math.max(1, d / Math.max(S * BASE_EASE_SHARE * Math.min(1, this.zoom), S - this.layout.baseScale)))));
+      const e = this.easeAt(side);
+      return e.less * (1 - easeInOut(way / e.way));
     };
-    return (S - Math.max(less(0, x - lo), less(1, hi - x))) * this.zoom;
+    return full - Math.max(less(0, x - lo), less(1, hi - x));
   }
 
   /** The centres that show the world's ends, at the scale used there (past each other when the whole world fits). */
   private ends(): { lo: number; hi: number } {
-    const half = (side: 0 | 1): number => this.layout.width / (this.baseScaleOf(side) * this.zoom) / 2;
+    const full = this.layout.scale * this.zoom;
+    const half = (side: 0 | 1): number => this.layout.width / (full - this.easeAt(side).less) / 2;
     return { lo: WORLD_LEFT_LU + half(0), hi: WORLD_RIGHT_LU - half(1) };
   }
 
@@ -500,20 +530,19 @@ export class Camera {
   dragBy(dxPx: number): void {
     if (this.locked || !this.dragging) return;
     this.manual();
-    if (this.zoomsAtBases) {
-      this.grabPx += dxPx;
-      this.rawX = this.centreHolding(this.grabPx);
-    } else this.rawX -= dxPx / this.scale;
+    this.grabPx += dxPx;
+    if (this.zoomsAtBases) this.rawX = this.centreHolding(this.grabPx);
+    else this.rawX -= dxPx / this.scale;
     this.centerX = this.rubber(this.rawX);
   }
 
   /**
    * The centre that puts the grabbed spot `px` from the middle while the scale eases (new framing): it solves
-   * `x + px / scaleAt(x) = grabX`. The left side grows with x for every pointer on the screen (`BASE_EASE_SHARE` keeps the
-   * zoom that gentle), so there is one answer and it depends on the pointer's place alone: no drift, no jump.
+   * `x + px / scaleAt(x) = grabX`. The left side grows with x for every pointer on the screen (`BASE_DRAG_MOST` keeps the
+   * ease that gentle), so there is one answer and it depends on the pointer's place alone: no drift, no jump.
    */
   private centreHolding(px: number): number {
-    const a = this.grabX - px / (this.leastBaseScale * this.zoom);
+    const a = this.grabX - px / this.leastScale;
     const b = this.grabX - px / (this.layout.scale * this.zoom);
     let lo = Math.min(a, b);
     let hi = Math.max(a, b);
