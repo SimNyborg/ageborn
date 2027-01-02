@@ -8938,3 +8938,28 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
   reads 8.5% / 10.5% and 16% / 15% (unchanged, as written). All four back: 1.3% / 0.5% and 1% / 1% (bar 1 + 2), pass,
   the same as the Pots alone. The Pots at cap 3 repeat exactly: 6.0% / 6.5% and 11% / 10%, fail. The sentence "the
   all-four-back run was not reached" is wrong.
+
+### Item 15: the rulings on push 49 (MERGE15, push 50, 2027-01-02)
+
+- **The Powder Pots' price against all their bars: no price passes, so nothing is changed** (they stay at 75 gold, cap
+  4, 1.5 s, 95). Two seed blocks (1 / 9001), w1.shogun, tier V, L7; the Bell bar is the Balanced script's share + 2:
+
+  | Row | 75 gold (push 47) | 90 gold | 100 gold | Bar |
+  |---|---|---|---|---|
+  | the Pots over an empty slot (1,000 a block) | +10.9 / +9.4 | +5.2 [2.3, 8.2] / +6.5 [3.5, 9.4] | +0.8 / 0.0 | ≥ +5, interval above 0 |
+  | mono Heavy vs tier VII (240) | 0.0% / 0.8% | 0.0% / 0.4% | 1.3% / 3.1% | ≤ 35% |
+  | mono Anti-heavy vs mono Heavy | 82.5% / 82.5% | **63.3% / 69.2%** | **57.5% / 43.3%** | ≥ 70% |
+  | the same, Heavy one level up | 76.7% / 83.3% | 82.1% / 86.3% | 79.2% / 80.0% | ≥ 70% |
+  | cover ball's Final Bell share (400) | **16% / 15%** (bar 6 / 6) | **6% / 8%** (bar 5 / 6) | **6% / 6%** (bar 4 / 3) | baseline + 2 |
+  | Flooded Paddies vs the Pots (1,000) | −0.7 / −2.4 | not run | **+5.8 / +5.5** | ±3 |
+  | Pikes Down vs the Pots (1,000) | −1.0 / −1.9 | not run | +2.1 / **+5.2** | ±3 |
+
+  Dearer Pots shorten the ball's Bell matches but break the Anti-heavy lane row (the Pots are part of the Anti-heavy
+  side's defence against mono Heavy), and at 100 the Pots are worth nothing over an empty slot. **The one bar to give
+  up is the cover ball's Bell share at 75 gold**: every other row passes there. Question 1 of push 50 brings it back
+  for the counter-timing package.
+- **G3's price step stays for every age.** `docs/requests/drop1-g3-price-step.md` tells drop 1's report that the
+  Torch Runner (by the Atlatl Thrower at 75, 74.6) and the Thracian Raider (by the Cretan Archer, 80.1, and the
+  Javelineer, 68.4, both at 75) now pass.
+- main-ipy06f merged first (decisions with main's block first); the Samurai build's hash and both matrices are
+  unchanged by it.
