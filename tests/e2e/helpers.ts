@@ -51,14 +51,14 @@ export function isAbortedRequestNoise(text: string, host: string): boolean {
 }
 
 /**
- * True for WebKit's report of the 1 x 1 `data:` image Pixi's capability worker fetches to learn whether
- * workers can decode images (pixi.js `checkImageBitmap.worker`): "Fetch API cannot load
- * data:image/png;base64,… due to access control checks." (review 2: it made `hud.spec.ts` flaky in
- * WebKit). WebKit refuses a `data:` fetch from a blob-URL worker and words it as a CORS failure; Pixi then
- * decodes on the main thread. A `data:` image can never fail a real access control check, so only a base64
- * image `data:` URL with exactly this wording matches (also cut at its first ':', as Playwright's WebKit
- * turns it into a page error); any http(s) URL never does.
+ * True for WebKit's answer to a promise call (a `fetch`, say) that the old page still makes while it is being left:
+ * "Context is stopped". The document it comes from is gone, so no player can meet it; seen once in CI's WebKit probe
+ * (2027-01-02, the test profile's reload, while Home's art loads). Only counted as noise inside the navigation window.
  */
+export function isStoppedContextNoise(text: string): boolean {
+  return /^(?:InvalidStateError: )?Context is stopped\.?$/.test(text.trim());
+}
+
 /**
  * True for Vite's preload helper failing a same-origin stylesheet that the browser dropped because the page navigated
  * away while a lazy chunk was still loading: "Unable to preload CSS for http://localhost:4173/ageborn/assets/pack-….css"
@@ -69,6 +69,15 @@ export function isAbortedPreloadNoise(text: string, host: string): boolean {
   return host !== '' && /^(?:Error: )?Unable to preload CSS for /.test(text.trim()) && text.includes(host);
 }
 
+/**
+ * True for WebKit's report of the 1 x 1 `data:` image Pixi's capability worker fetches to learn whether
+ * workers can decode images (pixi.js `checkImageBitmap.worker`): "Fetch API cannot load
+ * data:image/png;base64,… due to access control checks." (review 2: it made `hud.spec.ts` flaky in
+ * WebKit). WebKit refuses a `data:` fetch from a blob-URL worker and words it as a CORS failure; Pixi then
+ * decodes on the main thread. A `data:` image can never fail a real access control check, so only a base64
+ * image `data:` URL with exactly this wording matches (also cut at its first ':', as Playwright's WebKit
+ * turns it into a page error); any http(s) URL never does.
+ */
 export function isWorkerDataUrlNoise(text: string): boolean {
   const t = text.trim();
   return !/https?:/.test(t) && /^(?:Fetch API cannot load )?(?:data:)?image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+ due to access control checks\.?$/.test(t);
@@ -78,9 +87,10 @@ export function isWorkerDataUrlNoise(text: string): boolean {
 export const NAVIGATION_GRACE_MS = 1000;
 
 /**
- * Collects console errors, page errors and failed same-origin requests from now on. It ignores only two
- * WebKit reports: a request on this page's host that a main-frame navigation aborted (a reload or `goto`
- * while art still loads; see {@link isAbortedRequestNoise}), only from the navigation's request until its
+ * Collects console errors, page errors and failed same-origin requests from now on. It ignores only these
+ * reports: a request on this page's host that a main-frame navigation aborted (a reload or `goto` while art
+ * still loads; see {@link isAbortedRequestNoise}), a stylesheet ({@link isAbortedPreloadNoise}) or a promise
+ * ({@link isStoppedContextNoise}) it cut off, only from the navigation's request until its
  * DOMContentLoaded plus {@link NAVIGATION_GRACE_MS}; and the `data:` image Pixi's capability worker fetches
  * ({@link isWorkerDataUrlNoise}), whenever Pixi first loads an asset. Any other console error, a
  * deliberate `console.error` included, still counts.
@@ -97,7 +107,7 @@ export function watchPage(page: Page): PageProblems {
   page.on('domcontentloaded', () => {
     navigatingUntil = Date.now() + NAVIGATION_GRACE_MS;
   });
-  const noise = (text: string): boolean => (Date.now() < navigatingUntil && (isAbortedRequestNoise(text, host()) || isAbortedPreloadNoise(text, host()))) || isWorkerDataUrlNoise(text);
+  const noise = (text: string): boolean => (Date.now() < navigatingUntil && (isAbortedRequestNoise(text, host()) || isAbortedPreloadNoise(text, host()) || isStoppedContextNoise(text))) || isWorkerDataUrlNoise(text);
   page.on('console', (m) => {
     if (m.type() === 'error' && !noise(m.text())) p.errors.push(`console: ${m.text()}`);
   });
