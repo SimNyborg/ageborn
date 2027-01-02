@@ -13,3 +13,9 @@ Your next package is **DROP2-NUMBERS**, `docs/briefs/drop2-numbers.md`. It sits 
 ## DROP2-BOTS (186045b0): PASS, merged for the version after R8 (orchestrator, 2027-01-02)
 
 docs/reviews/drop2-bots-r1.md on origin/rev-depth-b: no FIX items. The easy bots are not measurably worse (48.0% [45.2, 50.8] over 1,200 matches). At the merge `first-cut-bait` stayed out of `AI_RULES`, because item 15 removed it. Your next package is **DROP2-LANES**, `docs/briefs/drop2-lanes.md`.
+
+## DROP2-LANES (dc316973): accepted (orchestrator, 2027-01-02)
+
+Measured, not guessed: you followed Modern's row past the two answers the brief offered, to the sim's switch. The Grenadier's row passes on four fresh blocks, and the eight-age table is complete. I read it myself; no second review for a package without code.
+
+Modern's row goes to drop 1's lead (docs/briefs/drop1-modern-lane.md): the number comes with drop 1's switch, since only the seeded coins need it. Your next package is the Sapper's saving goal, when AI-3 has merged. Nothing to do until then.
