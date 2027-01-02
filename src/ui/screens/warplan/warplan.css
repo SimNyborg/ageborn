@@ -1688,7 +1688,9 @@
 }
 
 /* The band's slots are 30 px wide on the smallest phones (568x320): the card or empty button in each gets an invisible
-   touch target of at least 44 x 44 px around its picture, which stays the size it is (as `keywordChip.css` does). */
+   touch target around its picture, which stays the size it is: 44 px tall at least, and to the middle of the gap on
+   each side. (44 px wide, each slot's target lay over the right edge of the card before it, so a tap there opened the
+   neighbour; the row has no room for 44 px each.) */
 .army-slot > button.ui-card,
 .army-slot .army-slot__empty {
   position: relative;
@@ -1696,6 +1698,6 @@
 .army-slot > button.ui-card::after,
 .army-slot .army-slot__empty::after {
   position: absolute;
-  inset: min(0px, calc((100% - 44px) / 2));
+  inset: min(0px, calc((100% - 44px) / 2)) calc(var(--slot-gap) / -2);
   content: '';
 }

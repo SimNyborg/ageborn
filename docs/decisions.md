@@ -9287,3 +9287,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Session.** Its tick listeners are guarded one by one.
 - **Dive lines.** They keep the drop-3 template and fit two lines at 844x390: "Shoot the plane down, or pull back troops not yet fighting."
 - **Exploit rows.** They name the tier played.
+
+## SMALL-FIXES-3 merged, 2027-01-02: what the orchestrator changed
+
+- **Army band:** the touch targets are 44 px tall and reach the middle of the gap on each side, not 44 px wide. At 568x320 the slots stand 34 px apart, so 44 px wide targets lay over the card before them and a tap on its right edge opened the neighbour.
+- **Wallet captions** sit beside their chip only under 700 px. Wider screens have room under it, and beside it the Dust caption would cover the Amber chip.

@@ -1417,38 +1417,28 @@
   }
 }
 
-/* The wallet's first-visit captions ("Amber: upgrades your cards") sit beside their chip, in the top bar, not under it:
-   under it they lay on the opponent panel's "Opponent" label at 568x320 (r9 screens review, finding 3). Beside the chip
-   they are clear of every panel at every size; a narrow screen wraps them to three short lines, which hang over the
-   open map below the bar, clear of the profile chip. */
-.hub .wp-top__right > .wp-chip > .wp-caption {
-  top: 50%;
-  right: calc(100% + 10px);
-  translate: 0 -50%;
-  width: max-content;
-  max-width: 300px;
-  white-space: normal;
-  text-align: right;
-}
-.hub .wp-top__right > .wp-chip > .wp-caption::before {
-  top: 50%;
-  right: -6px;
-  margin-top: -6px;
-  border: 6px solid transparent;
-  border-right: 0;
-  border-left-color: var(--ui-surface-1);
-}
+/* On a narrow screen the wallet's first-visit captions ("Amber: upgrades your cards") sit beside their chip, in the top
+   bar, not under it: under it they lay on the opponent panel's "Opponent" label at 568x320 (r9 screens review, finding
+   3). Three short lines, their top at the chip's top (centred they would run off the screen). Wider screens keep them
+   under the chip: there is room above the panel, and beside it the Dust caption would lie on the Amber chip. */
 @container ui-root (max-width: 700px) {
   .hub .wp-top__right > .wp-chip > .wp-caption {
     top: 0;
-    translate: none;
+    right: calc(100% + 10px);
+    width: max-content;
     max-width: 96px;
     padding-block: 4px;
     font-size: var(--ui-fs-caption);
     line-height: var(--ui-lh-caption);
+    text-align: right;
+    white-space: normal;
   }
-  /* its top meets the chip's top (three lines would run off the top of the screen centred), the arrow at the chip */
   .hub .wp-top__right > .wp-chip > .wp-caption::before {
     top: 14px;
+    right: -6px;
+    margin-top: -6px;
+    border: 6px solid transparent;
+    border-right: 0;
+    border-left-color: var(--ui-surface-1);
   }
 }

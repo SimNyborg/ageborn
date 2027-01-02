@@ -152,3 +152,22 @@ test('the Army header in use: the stepper walks the ages, Undo comes with a chan
   await expect(page.getByTestId('army-legend-sheet')).toBeVisible();
   expect(problems.errors).toEqual([]);
 });
+
+test('the band on the smallest phone: a tap just above, below or on either edge of a slot opens that slot (SMALL-FIXES-3)', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('./?dev=1#screens/army/mid/fill');
+  await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
+  await expect(page.locator('.army-slot').first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(600);
+  // the troop, turret and power slots; the locked Field slot at the end lies under the Average level panel
+  const misses = await page.evaluate(() =>
+    [...document.querySelectorAll('.army-slot')].slice(0, 9).flatMap((e, i) => {
+      const r = e.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const spots: [string, number, number][] = [['centre', x, y], ['left edge', r.left + 1, y], ['right edge', r.right - 1, y], ['21 px above', x, y - 21], ['21 px below', x, y + 21]];
+      return spots.filter(([, px, py]) => !e.contains(document.elementFromPoint(px, py))).map(([name]) => `slot ${i + 1}: ${name}`);
+    }),
+  );
+  expect(misses).toEqual([]);
+});
