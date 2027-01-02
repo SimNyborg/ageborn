@@ -8412,6 +8412,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
 - **A drag holds the grabbed spot under the finger** while the view zooms (review 1, finding 2): the centre is solved from the pointer's place, so it neither slips nor drifts. Everything that is not a drag still zooms about the screen's middle. The price is that the view moves up to 1.9 times as fast as a finger near the far edge of the screen.
 - **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
+- **Push 3, two switches** (the orchestrator, after review 2): `FRAME_V2_LIVE` is true, because 15 px cards on small phones were a fault, not a taste; `FRAME_V2_DESKTOP_LIVE` (from 1,280 px wide and 500 px high) waits for the owner. `?dev=1&frame=2` shows both parts, `?dev=1&frame=1` neither. The Twins' face is live everywhere.
+- **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
 

@@ -32,7 +32,7 @@
  * Zoom keeps the ground line where it is, so units grow upward and stay in the lane band.
  */
 import type { Pt } from '@/contracts';
-import { frameV2Enabled } from './frameSwitch';
+import { frameV2DesktopEnabled, frameV2Enabled } from './frameSwitch';
 import { WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
 
 /** Camera numbers (A17.4). Times in ms, speeds in lu/s, distances in CSS px unless named lu. */
@@ -79,6 +79,9 @@ export const LEAN_RELEASE_MS = 300;
 
 /** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
 export const BASE_EASE_LU = 300;
+
+/** Screens narrower than this (CSS px) take longer over a jump that also zooms (`jumpMs`): the smallest phones. */
+export const SLOW_JUMP_BELOW_PX = 640;
 
 /** The lane's middle: where the camera sits when the whole world fits. */
 export const WORLD_MID_LU = WORLD_LEFT_LU + WORLD_WIDTH_LU / 2;
@@ -223,6 +226,7 @@ export class Camera {
     private maxZoom: number = CAMERA.zoomMax,
     /** The new framing (item 38): the layout's room over the bases and its desktop width. */
     private readonly frame2: boolean = frameV2Enabled(),
+    private readonly desktop2: boolean = frameV2DesktopEnabled(),
   ) {}
 
   /** Live tuning (dev feel page): the zoom cap. */
@@ -235,7 +239,7 @@ export class Camera {
   private insets: HudInsets | null = null;
 
   resize(width: number, height: number): void {
-    this.layout = screenLayout(width, height, this.insets, this.frame2);
+    this.layout = screenLayout(width, height, this.insets, this.frame2, this.desktop2);
     this.setZoom(this.zoom);
   }
 
@@ -502,7 +506,7 @@ export class Camera {
   }
 
   /** Eases to centre x (clamped) and stays Manual (base button, minimap tap, badge tap). */
-  jumpTo(x: number, ms: number = CAMERA.jumpMs): void {
+  jumpTo(x: number, ms: number = this.jumpMs(x)): void {
     if (this.locked) return;
     this.manual();
     this.fling = 0;
@@ -537,7 +541,7 @@ export class Camera {
       return;
     }
     this.manual();
-    this.startEase(this.followTarget(), CAMERA.jumpMs, 'manual', 'jump');
+    this.startEase(this.followTarget(), this.jumpMs(this.followTarget()), 'manual', 'jump');
   }
 
   /** Turns follow back on, easing into it (A17.4: 600 ms, or the 350 ms jump for a button). */
@@ -548,7 +552,7 @@ export class Camera {
     this.engaged = false;
     this.vel = 0;
     this.idleMs = 0;
-    const ms = fromButton ? CAMERA.jumpMs : CAMERA.resumeMs;
+    const ms = fromButton ? this.jumpMs(this.followTarget()) : CAMERA.resumeMs;
     this.mode = 'follow';
     this.ease = { from: this.centerX, to: this.followTarget(), t: 0, ms: this.easeMs(ms), then: 'follow', kind: 'resume' };
   }
@@ -569,6 +573,14 @@ export class Camera {
 
   private easeMs(ms: number): number {
     return this.reduceMotion ? Math.min(ms, CAMERA.reduceMotionEaseMs) : ms;
+  }
+
+  /** How long a jump to `x` takes: the smallest phones stretch it with the zoom it carries (item 38, review 2). */
+  private jumpMs(x: number): number {
+    if (this.layout.width >= SLOW_JUMP_BELOW_PX) return CAMERA.jumpMs;
+    const a = this.scale;
+    const b = this.scaleAt(this.clampX(x));
+    return CAMERA.jumpMs * (1 + 2 * (Math.max(a, b) / Math.min(a, b) - 1));
   }
 
   private startEase(to: number, ms: number, then: CameraMode, kind: Ease['kind']): void {

@@ -13,7 +13,7 @@
  * list.
  *
  * The battle itself runs through the same scan (R15): a Quick Battle's HUD a moment in, paused so nothing moves, in the
- * live framing and in the new one (item 38, `?dev=1&frame=2`).
+ * live framing and, on desktops, in the one that waits for the owner (item 38, `?dev=1&frame=2`; on phones it is live).
  *
  * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
  * fits (R5 review R1), and a battle turned upright shows one cover and pauses.
@@ -107,7 +107,6 @@ const ALLOW: Allow[] = [
 /** Accepted in the battle HUD, by the same rules as {@link ALLOW}; the power tab shows only while a power is ready, so neither has a `seen`. */
 const BATTLE_ALLOW: Allow[] = [
   { check: 'overlap', match: /hud-pw-cost.*hud-power-grab/, reason: "a ready power's small grab arrow is tucked behind its cost chip's corner", seen: null },
-  { variant: /^live$/, size: /^667/, check: 'overlap', match: /hud-card-counter.*hud-card-class/, reason: 'at 667 px the live tray squeezes cards to 29-35 px, so "Beats Heavy" reaches the next card\'s class gem; the new framing widens them', seen: null },
   { size: /n$/, check: 'notch', match: /hud-cbtn/, reason: "the tray's sides clear the display's corners, not the housing, which ends above Council (hud.css, `.hud-tray`; Track POLISH job 10)", seen: null },
 ];
 
@@ -203,7 +202,7 @@ test.describe('overlaps and cut text on key screens (item 59)', () => {
 
 test.describe('overlaps and cut text in the battle (R15)', () => {
   for (const frame of ['live', 'frame2'] as const) {
-    for (const size of SIZES) {
+    for (const size of SIZES.filter((z) => frame === 'live' || z.w >= 1280)) {
       test(`the battle HUD, ${frame}, ${size.name}`, async ({ browser }) => {
         test.setTimeout(120_000);
         const phone = size.w < 1000;
@@ -218,7 +217,8 @@ test.describe('overlaps and cut text in the battle (R15)', () => {
         await page.goto(`./?dev=1&game=1&quick=short${frame === 'frame2' ? '&frame=2' : ''}`);
         await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
         await expect(page.getByTestId('hud')).toHaveAttribute('data-phase', /.+/);
-        expect(await page.getByTestId('hud').getAttribute('data-frame')).toBe(frame === 'frame2' ? '2' : null);
+        await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
+        expect(await page.getByTestId('hud').getAttribute('data-frame-desktop')).toBe(frame === 'frame2' ? '2' : null);
         expect(await fastForward(page, 400)).toBeGreaterThanOrEqual(0);
         // the match stops, so neither a passing banner nor a wait that counts down changes the picture mid-scan
         await page.evaluate(() => {

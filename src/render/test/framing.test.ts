@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { Camera } from '../camera';
 import * as HUD from '@/ui/hud/frameSwitch';
-import { FRAME_V2_LIVE, frameV2Enabled } from '../frameSwitch';
+import { FRAME_V2_DESKTOP_LIVE, FRAME_V2_LIVE, frameV2DesktopEnabled, frameV2Enabled } from '../frameSwitch';
 import { BASE_TOP_LU, CORNER_PHONE_PX, CORNER_PX, GROUND_ABOVE_TRAY_PX, TALLEST_LU, WORLD_LEFT_LU, WORLD_RIGHT_LU, screenLayout } from '../layout';
 
 /** The HUD's insets at the phone references: top band 44 + minimap row, the 94 px tray. */
@@ -83,22 +83,33 @@ describe('world framing under the HUD (3.1)', () => {
 describe('the new framing (item 38, behind the frame switch)', () => {
   const DESKTOP = { top: 96, bottom: 128 };
 
-  it('is off by default, on with ?dev=1&frame=2 alone, and the HUD copy of the switch agrees', () => {
-    expect(FRAME_V2_LIVE).toBe(false);
-    expect(HUD.FRAME_V2_LIVE).toBe(FRAME_V2_LIVE);
-    for (const q of ['', '?dev=1', '?frame=2', '?dev=1&frame=1', '?dev=1&frame=2', '?dev=1&game=1&frame=2&quick=short'])
+  it('is live on phones and waits on desktops; the dev page picks either; the HUD copy of the switches agrees', () => {
+    expect([FRAME_V2_LIVE, FRAME_V2_DESKTOP_LIVE]).toEqual([true, false]);
+    expect([HUD.FRAME_V2_LIVE, HUD.FRAME_V2_DESKTOP_LIVE]).toEqual([FRAME_V2_LIVE, FRAME_V2_DESKTOP_LIVE]);
+    for (const [q, pick] of [['', null], ['?dev=1', null], ['?frame=2', null], ['?frame=1', null], ['?dev=1&frame=3', null], ['?dev=1&frame=1', false], ['?dev=1&frame=2', true], ['?dev=1&game=1&frame=2&quick=short', true]] as const)
       for (const live of [false, true]) {
-        expect(frameV2Enabled(q, live), q).toBe(live || (q.includes('dev=1') && q.includes('frame=2')));
+        expect(frameV2Enabled(q, live), q).toBe(pick ?? live);
+        expect(frameV2DesktopEnabled(q, live), q).toBe(pick ?? live);
         expect(HUD.frameV2Enabled(q, live), q).toBe(frameV2Enabled(q, live));
+        expect(HUD.frameV2DesktopEnabled(q, live), q).toBe(frameV2DesktopEnabled(q, live));
       }
+  });
+
+  it('as released, a desktop keeps the framing before item 38 and smaller screens have the new one', () => {
+    for (const [w, h] of [[1280, 720], [1280, 600], [1440, 900], [1920, 1080]] as const) {
+      expect(screenLayout(w, h, DESKTOP), `${w} x ${h}`).toEqual(screenLayout(w, h, DESKTOP, false, false));
+    }
+    for (const [w, h, i] of [[568, 320, PHONE], [844, 390, PHONE], [800, 600, DESKTOP]] as const) {
+      expect(screenLayout(w, h, i), `${w} x ${h}`).toEqual(screenLayout(w, h, i, true, false));
+    }
   });
 
   it('off, the layout and the camera have one scale everywhere', () => {
     for (const [w, h, i] of [[844, 390, PHONE], [1280, 720, DESKTOP], [800, 600, null]] as const) {
-      const L = screenLayout(w, h, i);
+      const L = screenLayout(w, h, i, false, false);
       expect(L.baseScale).toBe(L.scale);
     }
-    const cam = new Camera();
+    const cam = new Camera(undefined, false, false);
     cam.resize(844, 390);
     cam.setInsets(PHONE);
     cam.setHome(0);
@@ -119,7 +130,7 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     [1920, 1080, DESKTOP],
   ] as const) {
     it(`shows a base's top under the corner panels at ${w} x ${h}, and units keep their size mid-lane`, () => {
-      const L = screenLayout(w, h, i, true);
+      const L = screenLayout(w, h, i, true, true);
       const corner = h < 500 ? CORNER_PHONE_PX : CORNER_PX;
       expect(L.groundY - BASE_TOP_LU * L.baseScale).toBeGreaterThanOrEqual(corner - 1e-9);
       expect(L.groundY - TALLEST_LU * L.scale).toBeGreaterThanOrEqual(i.top - 1e-9);
@@ -130,7 +141,7 @@ describe('the new framing (item 38, behind the frame switch)', () => {
   }
 
   it('draws a desktop 17% larger', () => {
-    expect(screenLayout(1280, 720, DESKTOP, true).scale / screenLayout(1280, 720, DESKTOP, false).scale).toBeCloseTo(1400 / 1200, 6);
+    expect(screenLayout(1280, 720, DESKTOP, true, true).scale / screenLayout(1280, 720, DESKTOP, false, false).scale).toBeCloseTo(1400 / 1200, 6);
   });
 
   it('the camera eases between the two scales along the lane and never shows past the ends', () => {
@@ -227,6 +238,29 @@ describe('the new framing (item 38, behind the frame switch)', () => {
         cam.update(16);
         expect(cam.centerX).toBeCloseTo(last, 6);
       }
+    }
+  });
+
+  it('a jump that zooms takes longer on the smallest phone alone', () => {
+    const ms = (w: number, h: number): number => {
+      const cam = new Camera(1, true);
+      cam.resize(w, h);
+      cam.setInsets(PHONE);
+      cam.scrubTo(-180);
+      cam.jumpTo(1000);
+      let t = 0;
+      while (cam.centerX < 999.99 && t < 2000) {
+        cam.update(5);
+        t += 5;
+      }
+      return t;
+    };
+    expect(ms(568, 320)).toBeGreaterThan(440);
+    expect(ms(568, 320)).toBeLessThan(520);
+    // 350 ms; the last steps are under a hundredth of a unit
+    for (const [w, h] of [[667, 375], [844, 390]] as const) {
+      expect(ms(w, h)).toBeGreaterThan(330);
+      expect(ms(w, h)).toBeLessThanOrEqual(350);
     }
   });
 
