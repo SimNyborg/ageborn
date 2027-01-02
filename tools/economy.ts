@@ -855,6 +855,7 @@ function planCards(s: SaveDoc, ages = Number.POSITIVE_INFINITY): CardId[] {
   const out: CardId[] = [];
   for (const age of (Object.keys(plan.loadouts) as AgeId[]).slice(0, ages)) {
     const l = plan.loadouts[age];
+    if (!l) continue;
     for (const c of [...l.units, ...l.turrets]) if (c && !out.includes(c)) out.push(c);
   }
   return out;
