@@ -590,4 +590,4 @@ The text fixes of the BOARD-SLOTS-4 verdict (3728db0f), with main-ipy06f merged 
 
 The button names are still the orchestrator's lookup; this container cannot open Cloudflare's or GitHub's pages.
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW a663e268 (the report's own last edit follows it)
