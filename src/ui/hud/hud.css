@@ -4855,7 +4855,7 @@
 }
 
 /* the Fort's kind badge stays over its own button (5 px out, it met the price of the power beside it), and the "drag me"
-   arrow sits at the upper right rim, across from the price it used to touch; desktops wait for their own switch */
+   arrow sits at the upper right rim, across from the price it used to touch; desktops have their own switch */
 @container hud (max-width: 1279px) or (max-height: 499px) {
   .hud[data-frame='2'] .hud-tray .hud-fort-kind {
     right: 1px;

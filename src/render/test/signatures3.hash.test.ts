@@ -38,11 +38,13 @@ const DROP3_FX = new Set<string>(SIGNATURE_FX_IDS_3);
  * slam of its lock-in pose (`formedSlamMs`); with `formedSlamMs` 0 the old pin passes unchanged. live re-recorded by
  * the A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27), a sim change that moves the live match itself; with
  * `battle.reachRetarget` 0 the old live pin still passes (`liveReachOff`), so the view side is unchanged.
+ * All three view digests re-recorded when the 1,200 lu desktop view went live (item 38, the owner's answer, 2027-01-02):
+ * this runs at 1280 x 720. Sim and effects digests are unchanged, and with that switch off the old pins still pass.
  */
 const RECORDED: Record<string, { ticks: number; sim: number; view: number; effects: number }> = {
-  live: { ticks: 8020, sim: 2918203633, view: 2196693526, effects: 475216908 },
-  liveReachOff: { ticks: 6236, sim: 238959517, view: 1938366090, effects: 523907941 },
-  drop2: { ticks: 5877, sim: 2044053330, view: 1160974798, effects: 1684735177 },
+  live: { ticks: 8020, sim: 2918203633, view: 47383704, effects: 475216908 },
+  liveReachOff: { ticks: 6236, sim: 238959517, view: 1125409498, effects: 523907941 },
+  drop2: { ticks: 5877, sim: 2044053330, view: 501677205, effects: 1684735177 },
 };
 
 /** The whole match (a Short War ends well inside this). */

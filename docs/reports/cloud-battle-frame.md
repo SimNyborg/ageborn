@@ -1,6 +1,6 @@
 # BATTLE-FRAME: battle framing on phones and desktop (item 38)
 
-Branch `battle-frame`. Since push 3 the phone part is live and the desktop part is off; `?dev=1&frame=2` shows both
+Branch `battle-frame`. The phone part is live since push 3, the desktop part since push 5; `?dev=1&frame=2` shows both
 (also in the production build), `?dev=1&frame=1` neither. Sections before "Push 3" describe the state at their push.
 Before/after page for the owner, in Danish: [`battle-frame/README.md`](battle-frame/README.md).
 
@@ -60,7 +60,7 @@ tray, the chip's place, and the one allowed overlap finding (Council beside the 
 
 ## Questions
 
-1. **The desktop value** is ruled: 1,200 lu, the owner to confirm. It is one constant, `FRAME2_DESKTOP_VIEW_LU`.
+1. **The desktop value** is ruled: 1,200 lu, confirmed by the owner (push 5). It is one constant, `FRAME2_DESKTOP_VIEW_LU`.
 2. **A phone test by the owner** before the flip: does the zoom near a base feel calm in the hand?
 
 ## Early notes of 2027-01-01, answered
@@ -207,4 +207,18 @@ too, and runs at 568 x 320, 667 x 375, 740 x 360, 844 x 340, 844 x 390 and 800 x
 single power's price reached 4 px under its arrow. Up to 785 px that price now drops its coin, as the cards do. Run again on this:
 `hud`, `simple-hud`, `power`, `tutorial-hand` (68 of 68), `overlap`, `onboarding`, and the unit tests of `ui/hud`, `render` and `integrity`.
 
-READY FOR REVIEW 0ca034e6
+## Push 5: the desktop part is on (the owner's answer, 2027-01-02)
+
+The owner answered yes: troops 17% larger on a computer, for a warning about 1½ to 2 s shorter. **Players on desktops see this with
+the next release that takes this branch.** `FRAME_V2_DESKTOP_LIVE` is true in both `frameSwitch.ts` files; no rule or number moved.
+
+- **What changes**, by the box comparison with main-ipy06f (29d254e7), full tray, paused: at 1280 x 720, 1440 x 900 and 1920 x 1080 the
+  camera shows 1,200 lu instead of 1,400, and the Fort's kind badge moves 6 px in. At the eight phone and small window sizes: 0 boxes.
+- **Tests.** `framing.test.ts` expects both switches on. `hud.spec`'s framing test and `overlap.spec`'s battle scan run at
+  1280 x 720 as players get it, so the scan's second run with `frame=2` is gone.
+- **Two pinned tests moved with the view**, both at 1280 x 720. `geometry.test.ts` expects 1,200 lu. `signatures3.hash.test.ts` has new view
+  digests in its three cases; its sim and effects digests are unchanged, and with the desktop switch off the old pins still pass.
+- **Requests.** `battle-frame-switch-ready.md` is closed; `battle-frame-design.md` now says every row is live.
+- **For the orchestrator:** PROGRESS.md still lists the desktop view as an open decision and as off.
+
+**Checks:** still running; not ready for review.

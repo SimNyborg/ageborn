@@ -1,7 +1,7 @@
 /**
  * The battle framing's two release switches (item 38). The phone part (room over the bases, the narrow tray, the
- * research chip, the Twins' face) hangs on {@link FRAME_V2_LIVE}; the 1,200 lu desktop view waits for the owner behind
- * {@link FRAME_V2_DESKTOP_LIVE}. `?dev=1&frame=2` shows both parts and `?dev=1&frame=1` neither, to compare.
+ * research chip, the Twins' face) hangs on {@link FRAME_V2_LIVE}; the 1,200 lu desktop view on
+ * {@link FRAME_V2_DESKTOP_LIVE}. Both are live. `?dev=1&frame=2` shows both parts and `?dev=1&frame=1` neither, to compare.
  *
  * The HUD may not import this layer (DESIGN B2), so `ui/hud/frameSwitch.ts` keeps its own copy of both;
  * `test/framing.test.ts` holds the two together. Flip both.
@@ -10,8 +10,8 @@
 /** Phones and windows under 1,280 px, and the Twins' face everywhere: live since 2027-01-01 (orchestrator; 15 px cards were a fault). */
 export const FRAME_V2_LIVE = true;
 
-/** The desktop part, from 1,280 px (1,200 lu instead of 1,400): false until the owner answers. */
-export const FRAME_V2_DESKTOP_LIVE = false;
+/** The desktop part, from 1,280 px (1,200 lu instead of 1,400, troops 17% larger): live since 2027-01-02, the owner's answer. */
+export const FRAME_V2_DESKTOP_LIVE = true;
 
 /** The page's query (empty outside a browser). */
 function pageSearch(): string {
