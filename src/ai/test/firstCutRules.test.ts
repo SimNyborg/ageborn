@@ -32,8 +32,7 @@ const AGES = book.ageOrder as Observation['ages'];
 const SHOGUN_INDEX = AGES.indexOf(SHOGUN);
 const TRAY = ['taketaba_bearer', 'foot_samurai', 'stirrup_spear', 'teppo_gunner'];
 
-const slotsOf = (ids: readonly string[], b = book) => ids.map((id, slot) => ({ slot, card: b.units[id]! }));
-
+const slotsOf = (ids: readonly string[]) => ids.map((id) => ({ card: book.units[id]! }));
 
 function brainFor(tier: number, over: Partial<TierParams> = {}): Brain {
   return new Brain(

@@ -15,7 +15,7 @@
  * controls, {@link BAIT_SEEDS} seeds, paired by seed.
  * - The tell (`cut_bait`, judged): with the cut, the charge swing lands unspoiled in at least {@link BAIT_TELL_MIN_BP} of the
  *   bait-arm runs and is spoiled in at least that share of the plain-arm runs ({@link baitTellMet}).
- * - The gain bar (reported until the A2.7 sticky-target fix lands, ruling 5): the bait's gain with the cut (bait arm
+ * - The gain bar (judged since push 43): the bait's gain with the cut (bait arm
  *   minus plain arm) is above 0 and above its gain with the cut off ({@link baitGainMet}), printed with the paired 95% CI
  *   and the idle count (`LaneRun.idle`) beside it.
  * The Pike Pair stays the reach answer, not a bait.

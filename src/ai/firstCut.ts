@@ -36,13 +36,11 @@ export function readyDraw(u: Pick<SeenUnit, 'ready' | 'def'>): boolean {
   return u.ready === true && u.def?.sig?.draw === true;
 }
 
-
 /** Playing the First Cut (4.8, tier VII+): Hold while this many enemy chargers or leapers are scouted. */
 export const CUT_HOLD_CHARGERS = 2;
 
 /** A tray slot as the rules read it (`View.tray`). */
 export interface CutSlot {
-  slot: number;
   card: UnitCard;
 }
 
@@ -50,7 +48,6 @@ export interface CutSlot {
 export function chargerOrLeaper(c: UnitCard | undefined): boolean {
   return !!c && c.melee && !c.air && ((c.sig?.momentum ?? null) !== null || c.diver);
 }
-
 
 /** The enemy chargers and leapers scouted on the lane (4.8 "Playing the First Cut"). Pure. */
 export function scoutedChargers(foes: readonly Pick<SeenUnit, 'def' | 'summoned' | 'levy'>[]): number {
