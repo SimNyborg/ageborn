@@ -29,11 +29,11 @@
  *   layout's `baseScale`, so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
  *   depends on the centre alone, so every pan, jump and follow passes through it smoothly and the clamps hold still.
  *
- * Zoom keeps the ground line where it is, so units grow upward and stay in the lane band.
+ * Zoom keeps the ground line where it is (an evolve's push-in on a desktop lowers it, `CameraPush.keepTop`), so units grow upward and stay in the lane band.
  */
 import type { Pt } from '@/contracts';
 import { frameV2DesktopEnabled, frameV2Enabled } from './frameSwitch';
-import { WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
+import { BASE_FLAG_TOP_LU, CORNER_PX, GROUND_ABOVE_TRAY_PX, WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
 
 /** Camera numbers (A17.4). Times in ms, speeds in lu/s, distances in CSS px unless named lu. */
 export const CAMERA = {
@@ -105,6 +105,8 @@ export interface CameraPush {
   holdMs: number;
   /** 0 = stay pushed until `release()` (the end of a match). */
   outMs: number;
+  /** The ground slides down toward the tray as the view grows, so the push hides no base top the resting view shows. */
+  keepTop?: boolean;
 }
 
 export type CameraMode = 'follow' | 'manual';
@@ -406,7 +408,7 @@ export class Camera {
     this.fling = 0;
     this.vel = 0;
     if (Math.abs(cx - this.centerX) > 1) this.startEase(cx, CAMERA.momentPanMs, this.mode, 'jump');
-    this.pushTo({ ...push, holdMs: Math.max(0, ms - push.inMs) });
+    this.pushTo({ ...push, holdMs: Math.max(0, ms - push.inMs), keepTop: this.desktop2 && this.layout.device === 'desktop' });
     return true;
   }
 
@@ -828,7 +830,7 @@ export class Camera {
     const lo = L.width - WORLD_RIGHT_LU * scale;
     const hi = -WORLD_LEFT_LU * scale;
     if (lo <= hi) x = Math.min(hi, Math.max(lo, x));
-    return { scale, x, y: Math.min(sy - fy * scale, L.groundY) };
+    return { scale, x, y: Math.min(sy - fy * scale, Math.max(L.groundY, t.y)) };
   }
 
   private pushedTransform(): CameraTransform {
@@ -860,7 +862,12 @@ export class Camera {
     const hi = -WORLD_LEFT_LU * scale;
     if (lo <= hi) x = Math.min(hi, Math.max(lo, x));
     // The push never lowers the ground line under the tray (unit feet stay above HUD chrome, 3.1).
-    return { scale, x, y: Math.min(qy - p.y * scale, L.groundY) };
+    const y = Math.min(qy - p.y * scale, L.groundY);
+    if (!p.keepTop) return { scale, x, y };
+    // An evolve on a desktop has free ground over the tray: it takes the room, and the base's top stays under the panels.
+    const keep = Math.min(BASE_FLAG_TOP_LU, (base.y - CORNER_PX) / base.scale);
+    const floor = Math.max(L.groundY, L.trayY - GROUND_ABOVE_TRAY_PX);
+    return { scale, x, y: Math.min(floor, Math.max(y, CORNER_PX + keep * scale)) };
   }
 
   private baseTransform(): CameraTransform {

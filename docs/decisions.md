@@ -8416,6 +8416,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
 - **Push 4** (after review 3): that longer jump is gone again. Jumps now ease in and out where a base zooms the view, and then the smallest phone zooms at most 3.7% a frame in the plain 350 ms, less than the larger ones. The follow camera zooms at most 3.5% a frame, however slow the frame; under Reduce motion a jump changes the scale once.
 - **The desktop part is live** (push 5, 2027-01-02): the owner said yes to troops 17% larger on a computer for a warning about 1½ to 2 s shorter. From 1,280 px the view is 1,200 lu instead of 1,400 (`FRAME_V2_DESKTOP_LIVE`, both copies). `?dev=1&frame=1` still shows the old framing to compare.
+- **An evolve's push-in keeps the base's top in view on desktops** (push 6): the 1.3x push hid the roof, not the resting view. The ground now slides down toward the tray during the push (`CameraPush.keepTop`), so the push stays as close as before and hides no base top that the resting view shows. Phones have no free ground over the tray and keep their push.
 - **The two-row corner hangs on `data-corner`**, which `Tray.tsx` sets: a Fort or two powers, or any power under 640 px of width. The CSS no longer derives it with `:has()`.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)

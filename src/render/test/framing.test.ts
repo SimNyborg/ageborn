@@ -144,6 +144,59 @@ describe('the new framing (item 38)', () => {
     expect(screenLayout(1280, 720, DESKTOP, true, true).scale / screenLayout(1280, 720, DESKTOP, false, false).scale).toBeCloseTo(1400 / 1200, 6);
   });
 
+  // Every base and base skin measured in the real art (push 6), above the ground line, flags aside: at most 369 lu
+  // (Industrial, Clocktower Works); with its flag the tallest is 394.
+  const TALLEST_BODY_LU = 369;
+  const DESKTOPS = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]] as const;
+  for (const [w, h] of DESKTOPS) {
+    it(`a desktop of ${w} x ${h} shows every base whole at rest and through an evolve's push-in, on both sides`, () => {
+      for (const side of [0, 1] as const) {
+        const cam = new Camera(1.25, true, true);
+        cam.resize(w, h);
+        cam.setInsets(DESKTOP);
+        cam.setHome(side);
+        const L = cam.layout;
+        expect(L.scale).toBeCloseTo(w / 1200, 9);
+        const top = (lu: number): number => cam.worldToScreen(0, -lu).y;
+        const rest = cam.transform();
+        expect(top(TALLEST_BODY_LU)).toBeGreaterThanOrEqual(CORNER_PX);
+        const flagAtRest = Math.min(CORNER_PX, top(394));
+        const x = side === 0 ? -70 : 2070;
+        expect(cam.frameMoment(x, { x, y: -120, zoom: 1.3, inMs: 450, holdMs: 1800, outMs: 800 })).toBe(true);
+        let last = cam.transform();
+        let closest = 0;
+        for (let t = 0; t < 4000; t += 1000 / 60) {
+          cam.update(1000 / 60);
+          // (a moment that is over follows the fight; here the view stays home, so only the push moves it)
+          const now = cam.transform();
+          expect(top(TALLEST_BODY_LU), `${t.toFixed(0)} ms`).toBeGreaterThanOrEqual(CORNER_PX - 1e-6);
+          expect(top(394), `flag at ${t.toFixed(0)} ms`).toBeGreaterThanOrEqual(flagAtRest - 394 * (now.scale - rest.scale));
+          expect(now.y).toBeLessThanOrEqual(L.trayY - GROUND_ABOVE_TRAY_PX + 1e-6);
+          expect(Math.abs(now.y - last.y), `ground step at ${t.toFixed(0)} ms`).toBeLessThan(0.012 * h);
+          expect(Math.abs(now.scale / last.scale - 1)).toBeLessThan(0.02);
+          closest = Math.max(closest, now.scale / rest.scale);
+          last = now;
+        }
+        expect(closest).toBeCloseTo(1.3, 6);
+        expect(last.y).toBeCloseTo(rest.y, 6);
+      }
+    });
+  }
+
+  it("the old desktop view and phones keep their own push-in, with the ground never below its line", () => {
+    for (const [w, h, i, d2] of [[1280, 720, DESKTOP, false], [844, 390, PHONE, true]] as const) {
+      const cam = new Camera(1.25, true, d2);
+      cam.resize(w, h);
+      cam.setInsets(i);
+      cam.setHome(0);
+      cam.frameMoment(-70, { x: -70, y: -120, zoom: 1.3, inMs: 450, holdMs: 1800, outMs: 800 });
+      for (let t = 0; t < 3200; t += 50) {
+        cam.update(50);
+        expect(cam.transform().y).toBeLessThanOrEqual(cam.layout.groundY + 1e-6);
+      }
+    }
+  });
+
   it('the camera eases between the two scales along the lane and never shows past the ends', () => {
     for (const zoom of [0.8, 1, 1.25]) {
       const cam = new Camera(1.25, true);
