@@ -180,3 +180,6 @@ then on rehearsal A's tree (switch on, content `59f260e1`) it read that storage:
    the paths (`contentBeforePaths` as the tools' base under `--upgrades 0`)?
 3. Step 4 touches `src/i18n` and `src/visuals/manifest.ts`: in the switch commit with the owners' nod, or as requests
    first?
+
+
+READY FOR REVIEW 3931202e
