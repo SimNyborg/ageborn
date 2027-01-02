@@ -318,32 +318,37 @@ function power(p: Omit<PowerDef, 'kind' | 'age' | 'visualId' | 'nameKey' | 'desc
  */
 export const SHOGUN_POWERS: readonly PowerDef[] = [
   power({
-    // Starter. 16 clay pots over 2.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 3: per unit
-    // about 228, 91% of the template Infantry and 26% of the Heavy. (The hōroku of the Inland Sea captains, 1576.)
+    // Starter. 16 clay pots over 1.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 4: per unit
+    // about 236, 94% of the template Infantry and 27% of the Heavy. 75 gold, cap 4 and the 1.5 s fall (was 125, 3 and
+    // 2.5 s) by the Home starter ruling on pushes 42-43: at 125 an empty Home slot beat it by 7-11 points in w1.shogun.
+    // (The hōroku of the Inland Sea captains, 1576.)
     id: 'powder_pots', slot: 'home', reach: 'home', family: 'bombard', rarity: 'common',
-    source: 'starter', cost: 125, reloadMs: 40000, telegraphMs: 1000, maxTargets: 3,
-    effect: { kind: 'barrage', count: 16, durationMs: 2500, zone: 450, damage: 95, radius: 35, jitter: 20, hitsAir: false, pattern: 'even' },
+    source: 'starter', cost: 75, reloadMs: 40000, telegraphMs: 1000, maxTargets: 4,
+    effect: { kind: 'barrage', count: 16, durationMs: 1500, zone: 450, damage: 95, radius: 35, jitter: 20, hitsAir: false, pattern: 'even' },
     sfx: 'pw_arrows',
   }),
   power({
-    // War Path L5. A 300 lu zone floods for 8 s (16 pulses), ground only: 6 a pulse and snare 40% for 1.0 s; cap 6
+    // War Path L5. A 350 lu zone floods for 12 s (24 pulses), ground only: 4 a pulse and snare 50% for 1.0 s; cap 6;
+    // 25 s reload (was 300 lu, 8 s, 6 a pulse, snare 40%, 30 s: the Home starter ruling on pushes 42-43)
     id: 'flooded_paddies', slot: 'home', reach: 'home', family: 'snare', rarity: 'rare',
-    source: 'warPath', warPathLevel: 5, road: 1100, cost: 75, reloadMs: 30000, telegraphMs: 1000, maxTargets: 6, aiValueBp: 4500,
-    effect: { kind: 'field', zone: 300, durationMs: 8000, hitsAir: false, damagePerPulse: 6, statuses: [{ kind: 'snare', magnitudeBp: 4000, durationMs: 1000 }] },
+    source: 'warPath', warPathLevel: 5, road: 1100, cost: 75, reloadMs: 25000, telegraphMs: 1000, maxTargets: 6, aiValueBp: 5500,
+    effect: { kind: 'field', zone: 350, durationMs: 12000, hitsAir: false, damagePerPulse: 4, statuses: [{ kind: 'snare', magnitudeBp: 5000, durationMs: 1000 }] },
     sfx: 'pw_caltrops',
   }),
   power({
-    // War Path L9. A hidden line of pikes rises and beats down across 250 lu over 1.0 s: 233 once, ground only, cap 2
+    // War Path L9. A hidden line of pikes rises and beats down across 250 lu over 1.0 s: 233 once, ground only, cap 3;
+    // 75 gold (was 125 and cap 2: the Home starter ruling on pushes 42-43)
     id: 'pikes_down', slot: 'home', reach: 'home', family: 'sweep', rarity: 'epic',
-    source: 'warPath', warPathLevel: 9, road: 1200, cost: 125, reloadMs: 40000, telegraphMs: 1000, maxTargets: 2,
+    source: 'warPath', warPathLevel: 9, road: 1200, cost: 75, reloadMs: 40000, telegraphMs: 1000, maxTargets: 3,
     effect: { kind: 'sweep', zone: 250, durationMs: 1000, damage: 233, width: 40, hitsAir: false },
     sfx: 'pw_oil',
   }),
   power({
-    // War Path s1. One boom over a 350 lu zone, ground only: 60 and a 2.0 s stun with the dizzy look; cap 5
+    // War Path s1. One boom over a 350 lu zone, ground only: 108 and a 2.0 s stun with the dizzy look; cap 6 (was 60 and
+    // cap 5: the Home starter ruling on pushes 42-43; it stays an open G7 row, −4.9 against the new Pots)
     id: 'big_drum', slot: 'home', reach: 'home', family: 'stun', rarity: 'epic',
-    source: 'warPath', warPathSide: 1, road: 4350, cost: 75, reloadMs: 35000, telegraphMs: 1000, maxTargets: 5, aiValueBp: 5000,
-    effect: { kind: 'field', zone: 350, durationMs: 0, hitsAir: false, damagePerPulse: 60, statuses: [stun(2000)] },
+    source: 'warPath', warPathSide: 1, road: 4350, cost: 75, reloadMs: 35000, telegraphMs: 1000, maxTargets: 6, aiValueBp: 5000,
+    effect: { kind: 'field', zone: 350, durationMs: 0, hitsAir: false, damagePerPulse: 108, statuses: [stun(2000)] },
     sfx: 'pw_bell',
   }),
   power({

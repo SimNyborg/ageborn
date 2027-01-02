@@ -78,8 +78,9 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     expect(contentFor({ signatures: 3 }).hash).toBe('760f5fa6');
     expect(contentFor({ signatures: 3, merge15: true })).toBe(contentFor({ signatures: 3 }));
     // with this branch's Samurai numbers (the rally, the Bearer, the Teppo, the Banner Taker) on top: merge15 push 46
-    expect(s2.hash).toBe('3ce5751f');
-    expect(s3.hash).toBe('d8fbb6ad');
+    // (3ce5751f, d8fbb6ad); then the four Home powers (the Home starter ruling, push 47)
+    expect(s2.hash).toBe('68ce873c');
+    expect(s3.hash).toBe('389d370a');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 
@@ -226,6 +227,16 @@ describe('the roster (3.1-3.5)', () => {
     const b = s2.units['taketaba_bearer'];
     expect(b).toMatchObject({ cost: 50, hp: 360 });
     expect(b?.attacks[0]).toMatchObject({ damage: 16, intervalMs: 1000, range: 18 });
+  });
+
+  it('pins the four Home powers as the Home starter ruling on pushes 42-43 set them', () => {
+    expect(s2.powers['powder_pots']).toMatchObject({ cost: 75, maxTargets: 4 });
+    expect(s2.powers['powder_pots']?.effect).toMatchObject({ kind: 'barrage', durationMs: 1500, damage: 95 });
+    expect(s2.powers['flooded_paddies']).toMatchObject({ cost: 75, reloadMs: 25000, maxTargets: 6, aiValueBp: 5500 });
+    expect(s2.powers['flooded_paddies']?.effect).toMatchObject({ zone: 350, durationMs: 12000, damagePerPulse: 4, statuses: [{ kind: 'snare', magnitudeBp: 5000 }] });
+    expect(s2.powers['pikes_down']).toMatchObject({ cost: 75, maxTargets: 3 });
+    expect(s2.powers['big_drum']).toMatchObject({ cost: 75, reloadMs: 35000, maxTargets: 6 });
+    expect(s2.powers['big_drum']?.effect).toMatchObject({ damagePerPulse: 108 });
   });
 
   it('Reed Beds is a rally, the War Fan costs 125 and First Arrows deal 80 (ruling on push 41\'s question 1)', () => {
