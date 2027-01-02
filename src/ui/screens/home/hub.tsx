@@ -308,6 +308,8 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
   const [host, setHost] = useState<DOMRect | null>(null);
   const [lift, setLift] = useState(0);
   const [wall, setWall] = useState<number | null>(null);
+  // the tab bar's top: a line placed below its target must end above it (568 x 320, short-phones push 4)
+  const [floor, setFloor] = useState<number | null>(null);
   const [top, setTop] = useState<HTMLElement | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -324,6 +326,8 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
       // the nearest wall to the right of the target, in its row (the plate beside the War Path card)
       const walls = [...root.querySelectorAll<HTMLElement>('[data-unlock-wall]')].map((w) => w.getBoundingClientRect()).filter((w) => w.left >= r.right && w.top < r.bottom && w.bottom > r.top);
       setWall(walls.length ? Math.min(...walls.map((w) => w.left)) : null);
+      const bar = root.querySelector<HTMLElement>('.ui-shell__bar')?.getBoundingClientRect();
+      setFloor(bar && bar.height > 0 ? bar.top : null);
     };
     // Read the boxes once the target has rested for a few frames and nothing that moves it is still running (the tab
     // bar's entrance), at most `SETTLE_MAX_MS`; again after a resize.
@@ -375,7 +379,9 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
   // screen's edge; a tab or tile, or a card with no room beside it, above or below.
   const besideRoom = box && host ? (wall !== null ? wall - host.left - 8 : host.width - 12) - (box.left + box.width + 14) : 0;
   const beside = !!box && !!host && box.height > 90 && besideRoom >= 176;
-  const above = !beside && !!box && !!host && box.top > host.height / 2;
+  // Below its target the line (about 60 px with its gap) must end over the tab bar's top, or it would lie on the tabs.
+  const below = !!box && !!host && box.top + box.height + 72 <= (floor !== null ? floor - host.top : host.height);
+  const above = !beside && !!box && !!host && (box.top > host.height / 2 || !below);
   // Keep the line off the marked elements (the trophy bar): measured after it lands, then lifted.
   useLayoutEffect(() => {
     const line = lineRef.current;
@@ -397,7 +403,17 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
       }
       if (!moved) break;
     }
-    if (up > 0) setLift((x) => x + up);
+    // ...but never up onto the top bar's buttons (568 x 260: above the Campaign card it reached the profile chip):
+    // there it comes down to 4 px under them, over the top of its own target, whose Open it carries.
+    const ceil = Math.max(
+      0,
+      ...[...root.querySelectorAll<HTMLElement>('.hub-top button')].map((b) => b.getBoundingClientRect()).filter((b) => b.left < lr.right && b.right > lr.left).map((b) => b.bottom),
+    );
+    // (its resting top, from its place and height: the entrance slide would misread it)
+    const h = line.offsetHeight;
+    const rest = host ? host.top + (beside ? box.top + box.height / 2 - h / 2 : above ? box.top - 12 - h : box.top + box.height + 12) - lift : lr.top;
+    if (ceil > 0 && rest - up < ceil + 4) up = rest - (ceil + 4);
+    if (up !== 0) setLift((x) => x + up);
   }, [rect?.top, rect?.left, host?.width, host?.height]);
   const place = (b: { left: number; top: number; width: number; height: number }) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
   const dim = (b: { left: number; top: number; width: number; height: number }, k: string) => <span key={`d${k}`} class="wp-unlock__dim" style={place(b)} aria-hidden="true" />;
@@ -413,6 +429,7 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
   );
   // the line keeps clear of a notch's side bands (`--ui-safe-l`, `--ui-safe-r`)
   const lineLeft = box ? Math.min((host?.width ?? 800) - 352, box.left + box.width / 2 - 150) : 0;
+  const lineLeftCss = `max(calc(12px + var(--ui-safe-l, 0px)), min(${lineLeft}px, calc(${(host?.width ?? 800) - 352}px - var(--ui-safe-r, 0px))))`;
   const over = box ? (
     <div class="wp-unlock wp-unlock--over" data-testid={`unlock-${p.feature}`} data-feature={p.feature}>
       {ring(box, 'a')}
@@ -423,8 +440,11 @@ export function UnlockPointer(p: { feature: HomeUnlock; onOpen(): void; onDone()
           beside
             ? { left: `${box.left + box.width + 14}px`, top: `${box.top + box.height / 2 - lift}px`, maxWidth: `${Math.min(340, besideRoom)}px`, minWidth: `${Math.min(260, besideRoom)}px` }
             : {
-                left: `max(calc(12px + var(--ui-safe-l, 0px)), min(${lineLeft}px, calc(${(host?.width ?? 800) - 352}px - var(--ui-safe-r, 0px))))`,
+                left: lineLeftCss,
                 top: above ? `${box.top - 12 - lift}px` : `${box.top + box.height + 12 - lift}px`,
+                // a wall in the target's row (the plate) stops the line 8 px short of it (568 px: it ran over the
+                // plate's length chip)
+                ...(wall !== null && host ? { maxWidth: `min(340px, calc(${wall - host.left - 8}px - ${lineLeftCss}))`, minWidth: `min(260px, calc(${wall - host.left - 8}px - ${lineLeftCss}))` } : {}),
               }
         }
         role="status"

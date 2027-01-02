@@ -1167,10 +1167,24 @@
     display: none;
   }
 }
+
 /* The smallest phones (568 x 320): the ledger's own headline says what the recap is, so the recap's heading steps
    aside and the chart gets its height (R8 screens review, finding 1). */
 @container ui-root (max-height: 339px) {
   .result__recap:has(.story-card) > .result__h {
     display: none;
+  }
+}
+
+/* Short phones (short-phones push 4): at 568 x 260 the recap (the MVP and the stats) ran 60 px on under the action
+   bar, out of sight and out of reach. Below 340 px the left column scrolls instead, the banner at its top. */
+@container ui-root (max-height: 339px) {
+  .result__left {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .result__left > * {
+    flex-shrink: 0;
   }
 }

@@ -9084,3 +9084,21 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **T3's per-gold finding:** per 100 gold the EMP Saboteur does about a quarter of a common Future troop's damage, the
   Sky Hermit about three fifths, the Dive Bomber about a sixth of a Modern troop's; read as the cards' value at 200
   gold, not the bot.
+
+## SHORT-PHONES push 4 (2027-01-02): the smallest phone, 568 x 320
+
+- Under 640 px wide, Home's bottom row fits the tabs, the mode switcher and Battle: Battle drops its swords (120 px,
+  the word and gold stay), the tabs take what the row leaves (62 px at 568 px, labels intact; icons alone under 58 px,
+  never under 44 px). The switcher keeps its tag: it is the "vs AI" disclosure for AI modes.
+- Under 640 px wide and 340 px tall, Home's plate controls are 44 px again; the plate makes room by dropping the line
+  under the choice (and the "New: 3 decks" hint drawn in its place) from 316 px down and closing its gaps below 280 px.
+  The hint also goes wherever that line goes below 270 px, since it would otherwise lie over the length chip.
+- Under 640 px wide the Home stage shows the arena number and the trophy count and bar; name, cup and next reward live
+  on the Trophy Road.
+- The unlock line never goes below its target onto the tab bar, stops 8 px short of a wall in the target's row, wraps
+  Open under its words when narrow, and never lifts onto the top bar's buttons. At 568 x 260 it rests over its own
+  target's art; the reach test allows only that case (the highlighted target, a line holding Open).
+- Army's head under 640 px wide: no age chip, More without its caret, 6 px gaps. Capsules under 640 px wide: a 256 px
+  stage, Odds without its icon. Album: the age header stops sticking below 341 px, the bar below 301 px. Result: the
+  left column scrolls below 340 px.
+- The notch is checked at 568 px on Home only: no phone is both 568 px wide and notched.

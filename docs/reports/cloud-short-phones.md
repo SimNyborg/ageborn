@@ -236,4 +236,84 @@ pool shows a card fewer (5 instead of 6 at 800 x 360). The guard also covers `ar
 - **WebKit: not run.** This container has Chromium only, and `playwright install` is not allowed. The CI WebKit run is
   the only WebKit evidence; the tightest Chromium margin is 7 px (`army/mid` and `army-first/new` at 844 x 390).
 
-READY FOR REVIEW 4140abca (round 3: the work, one merge of origin/main-ipy06f and the verification; this report line is the commit on top)
+(Round 3 was merged; its READY line was 4140abca.)
+
+## Push 4: the smallest phone, 568 x 320 (2027-01-02)
+
+Branch `short-phones` started again from `origin/main-ipy06f` (36ea3bc8). The fault: at 568 x 320 Home's mode
+switcher (y 264 to 320) lay under the tab bar (268 to 320), so a tap on it changed tab.
+
+**How I looked.** A new test in `short-phones.spec.ts` asks, for every control on a screen, whether a player can reach
+it: it lies inside the safe area, and five points across it (the centre and four inner points) land on the control
+itself, after a control in a scrolling box has been scrolled as far towards the middle as the box allows. On Home
+every control must also be 44 px high. It runs on 20 main-screen states (Home in four states, Mode select, Army in two,
+Capsules, Progress, the leaderboard, Trophy Road, the Card Album, Customize in three groups, Settings, VS, two Results)
+at 568 x 320 and 568 x 260 (the browser's bars showing), and Home also with a notch (44 px bands, 21 px below). I also
+ran `overlap.spec.ts` at the 568 sizes once, to see cut text and overlaps there; that list was long, and I fixed what
+lay over a control or out of reach, not every ellipsis.
+
+**What the survey found,** before the fixes (568 x 320 unless named):
+
+| Screen | Finding |
+|---|---|
+| Home | The mode switcher under the Progress and Customize tabs; with a notch Battle too. The plate's rows 34 px (30 px at 260), the length chip 38 px. The stage between the columns 88 px wide: the arena name and the trophy bar's reward under the plate, the reward over the count. |
+| Home, War Path just unlocked | The unlock line below the Campaign card, over all five tabs (its six seconds); at 568 px wide it also ran over the plate. |
+| Army | With a notch, More 70 px in the right band. |
+| Card Album | A stuck bar and a stuck age header left an 85 px window for 151 px cards: the top of every card stayed under the header. |
+| Result, 568 x 260 | The recap ran 60 px on under the action bar, out of sight and reach. |
+| Capsules, Mode select, Settings, Trophy Road, Progress, Customize, VS | Nothing over a control at 568 x 320 or 568 x 260. (VS's "Tap to start now" is a visually hidden button for screen readers; a tap anywhere skips.) |
+
+**What gives way, and why** (each under 640 px of width unless named; 667 x 375 and up are as before):
+
+1. **Home's bottom row** (`home/lobby.css`). 72 px tabs, the 88 px switcher and a 152 px Battle need 648 px. In the
+   order a player needs it least: Battle's crossed swords go (it keeps its gold, its size class and the word BATTLE,
+   120 px wide), then the tabs take what the row leaves: 62 px at 568 px, where every label still fits ("Customize" is
+   54 px), never under 44 px. A tab too narrow for its label (only with a notch at this width) shows its icon; its
+   name stays in its accessible label. The switcher keeps its name and its tag, since the tag says "vs AI" for an AI
+   mode.
+2. **Home's plate** (`home/hub.css`). Its rows, the length or difficulty chip and the deck buttons are 44 px again. The
+   340 px packing took them to 34 px so the plate would end under the top bar at 762 x 277; a narrow phone has the
+   room, since its plate is no taller. At 568 x 260 that needs 22 px: from 316 px down the line under the choice goes
+   (it already goes below 270 px everywhere, and VS says the same), with the "New: 3 decks" hint drawn in its place,
+   which would otherwise lie over the length chip (the same below 270 px everywhere); below 280 px the plate's gaps
+   close to 2 px, its top padding to 3 px and the opponent's row to 28 px. The plate ends 5 px under the top bar's
+   chips.
+3. **Home's stage** (`home/hub.css`). The arena keeps its number and the trophy bar its count and bar; the arena's
+   name, the cup and the next reward are one tap away on the Trophy Road (and in the bar's label for screen readers).
+4. **The unlock line** (`home/hub.tsx`, `warPath/warPath.css`). Below its target only when it ends above the tab bar,
+   else above; a wall in the target's row (the plate) stops it 8 px short, and Open then drops under the words; lifted,
+   it never goes up onto the top bar's buttons. At 568 x 320 it now rests above the Campaign card. At 568 x 260 there
+   is no free 300 x 90 px on Home, so it rests over the top of its own target, the card's art, with the card's title
+   and stars free below; the line carries the card's own Open. The reach test allows exactly that: a control covered
+   only by the unlock line, when the control is the line's highlighted target and the line holds Open. I would rather
+   say this than hide it: it is the one case where something lies over a control, for six seconds, once.
+5. **Army's head** (`warplan/warplan.css`). The age chip beside the age's name goes (the name says it), More drops
+   its caret (its word stays) and 2 px of each gap; the name keeps 100 px, the width of "Gunpowder Age".
+6. **Capsules** (`capsules/capsules.css`). Not a reach fault at 568 x 320, but the five shelf tiles were 36 px wide
+   and their names touched. The stage gives 44 px (Odds drops its icon, the two buttons share the row, Open the
+   wider), so the tiles are 46 px. With a notch at 568 px the shelf is still too narrow; see below.
+7. **Card Album** (`collection/collection.css`). Below 341 px the age header scrolls with its cards (the bar's age
+   chip names the age); below 301 px the bar scrolls away too.
+8. **Result** (`result/result.css`). Below 340 px the left column scrolls, the banner at its top.
+
+**Not done, and why.** The notch is checked on Home only. No phone is both 568 px wide and notched (notched phones
+start at 812 px, and 844 x 390 with a notch is in `overlap.spec.ts`); at 568 px with 44 px bands Capsules' shelf and
+Mode select's General grid are too narrow to use, and fixing them would mean a new layout for a device that does not
+exist. The battle HUD at 568 sizes is not in this push (`src/ui/hud` is not mine); the quick battle at 568 x 320 was
+already in `overlap.spec.ts`. The cut text that `overlap.spec.ts` lists at 568 px on Profile, the leaderboard and the
+card detail (ellipses, a flag count over a pill) is not a reach fault and is left as it is.
+
+**Guard.** `short-phones.spec.ts`, "the smallest phone": 20 states at 568 x 320 and 568 x 260, and the four Home
+states with a notch (68 tests with the earlier ones, 16 notch cases skipped by design). I took Home's row fix out once:
+8 Home tests failed with the switcher covered by the tab bar's icons, and passed again with it back.
+
+**Verification (push 4):**
+
+- `npm run lint`, `npm run typecheck`: clean. `npx vitest run src/ui src/app tests/integrity`: 191 files, 2138 tests
+  passed (2 skipped). `npm run build`: clean.
+- Playwright, Chromium, `short-phones` + `overlap` + `ui-budget` in full: **478 passed, 0 failed** (16 notch cases skipped by design). I checked the whole log for failures.
+- After one merge of `origin/main-ipy06f` (3c8cbc9b; it touched `overlap.spec.ts` and `cardDetail.css` near my files):
+  rebuilt, typecheck clean, `short-phones` + `overlap` again: **138 passed, 0 failed**.
+- **WebKit: not run** (Chromium only in this container; `playwright install` is not allowed).
+
+READY FOR REVIEW 9e25810f4 (push 4: the work and one merge of origin/main-ipy06f; this report line is the commit on top)

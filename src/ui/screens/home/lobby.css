@@ -754,6 +754,37 @@
   }
 }
 
+/* The smallest phones (under 640 px wide, such as 568 x 320; short-phones push 4): 72 px tabs, the 88 px
+   switcher and a 152 px Battle need 648 px, so the switcher lay under the Customize and Progress tabs and a tap
+   on it changed tab. What gives way, in the order a player needs it least: Battle's crossed swords (it keeps
+   its gold, its size class and the word BATTLE, 120 px wide), then the tabs' width: they take what the row
+   leaves (62 px at 568 px, where every label still fits: "Customize" is 54 px), never under 44 px. A tab too
+   narrow for its label (a notch on a phone this small) shows its icon alone; its name stays in its accessible
+   label. The switcher keeps its name and its tag, which says "vs AI" for an AI mode. */
+@container ui-root (max-width: 639.98px) {
+  .ui-btn.hub-battle {
+    --minw: 120px;
+  }
+  .ui-btn.hub-battle .ui-btn__icon {
+    display: none;
+  }
+  .ui-root:has(.hub-dock) .ui-tabbar {
+    --tab-w: clamp(
+      44px,
+      calc((100cqw - 2 * var(--ui-margin) - var(--ui-safe-l) - var(--ui-safe-r) - 88px - 8px - 120px - 8px) / var(--tab-count)),
+      var(--ui-tab-w)
+    );
+  }
+  .ui-root:has(.hub-dock) .ui-tabbar__tab {
+    container-type: inline-size;
+  }
+  @container (max-width: 57.98px) {
+    .ui-tabbar__label {
+      display: none;
+    }
+  }
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 /* The Modes chooser                                                                               */
 /* ---------------------------------------------------------------------------------------------- */
