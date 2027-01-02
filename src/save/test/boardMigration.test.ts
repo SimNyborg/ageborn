@@ -9,6 +9,14 @@ import { v18 } from '../migrations/v18';
 import { validateSaveDoc } from '../schema';
 import { encodeSaveCode, importSaveCode } from '../exportImport';
 import { currentFixture, SAVE_FIXTURES } from './helpers';
+import { chainBefore } from '../migrations/planned';
+
+/**
+ * The eight-age chain: the live chain up to the Future and Cosmic merge's step (all of it until that step is live).
+ * v18's test reads eight-age saves (MERGE15 push 57), so it migrates through this chain.
+ */
+const EIGHT = chainBefore('merge15');
+
 
 type Doc = SaveDoc & Record<string, unknown>;
 const up = (d: unknown): Doc => v18.up!(JSON.parse(JSON.stringify(d))) as Doc;
@@ -37,9 +45,10 @@ const BOARD: BoardSave = {
 };
 
 describe('save v18: the Daily leaderboard', () => {
-  it('is the version this build writes', () => {
-    expect(SAVE_VERSION).toBe(18);
-    expect(SAVE_VERSIONS.map((s) => s.v).slice(-2)).toEqual([17, 18]);
+  it('is in the live chain, the last version before the merge\'s step', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(18);
+    expect(SAVE_VERSIONS[17]).toBe(v18);
+    expect(EIGHT.at(-1)).toBe(v18);
   });
 
   it('adds nothing to an older doc and changes no other field', () => {
@@ -52,10 +61,10 @@ describe('save v18: the Daily leaderboard', () => {
 
   it('applies on top of any lower version: from v1 to v17 through the whole chain, the result validates', () => {
     for (const from of [1, 10, 16, 17]) {
-      const m = migrate(SAVE_FIXTURES[from]);
+      const m = migrate(SAVE_FIXTURES[from], { versions: EIGHT });
       expect(m).toMatchObject({ ok: true, to: 18 });
       if (!m.ok) continue;
-      const r = validateSaveDoc(m.doc);
+      const r = validateSaveDoc(m.doc, 18);
       expect(r.ok ? 'ok' : r.issues).toBe('ok');
     }
   });

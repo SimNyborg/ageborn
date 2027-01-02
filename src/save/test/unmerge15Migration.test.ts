@@ -3,11 +3,11 @@
  * and appends `unmerge15Step` after it, so a merged save comes back to eight ages and keeps saving.
  */
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { sceneItems } from '@/content/raw/scenes';
 import { baseSkinItems } from '@/content/raw/baseSkins';
-import { migrate, SAVE_VERSIONS } from '../migrations';
-import { nextStep } from '../migrations/planned';
+import { migrate } from '../migrations';
+import { chainBefore, nextStep } from '../migrations/planned';
 import { validateSaveDoc } from '../schema';
 import { COSMIC_EQUIPS, COSMIC_FORTS, COSMIC_POWERS, COSMIC_TROOPS, COSMIC_TURRETS, unmerge15Step } from '../merge15/unstep';
 import pre from '../merge15/fixtures/pre-merge.v18.json';
@@ -18,9 +18,10 @@ type Doc = Rec & { v: number; warPlans: { name: string; loadouts: Record<string,
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const merge = nextStep('merge15');
 const back = unmerge15Step(merge.v + 1);
-const chain = [...SAVE_VERSIONS, merge, back];
+const base = chainBefore('merge15');
+const chain = [...base, merge, back];
 const live = (): Doc => {
-  const r = migrate(clone(pre));
+  const r = migrate(clone(pre), { versions: base });
   if (!r.ok) throw new Error('the frozen v18 fixture no longer migrates');
   return r.doc as Doc;
 };
@@ -31,6 +32,9 @@ const roundTrip = (): Doc => {
   return r.doc as Doc;
 };
 const cards = (l: Rec): string[] => [...(l['units'] as (string | null)[]), ...(l['turrets'] as (string | null)[]), ...Object.values(l['powers'] as Rec), l['fort']].filter((x): x is string => typeof x === 'string').sort();
+
+/** The eight-age content by name: the Cosmic ids are read there. */
+const content = unmergedContent();
 
 describe('the way back from the merge (prepared, not registered)', () => {
   it('freezes the eight-age content’s Cosmic ids', () => {

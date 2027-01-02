@@ -49,6 +49,16 @@ export function nextStep(name: PlannedStep, chain: readonly SaveVersion[] = SAVE
   return registeredStep(name, chain) ?? STEPS[name].make(chain.length + 1);
 }
 
+/**
+ * The chain a planned step applies on: the live chain up to the step where it is registered, else the whole live
+ * chain. Tests migrate their frozen fixtures through it, so they read the step's input the same way before and after
+ * the step goes live (MERGE15 push 57).
+ */
+export function chainBefore(name: PlannedStep, chain: readonly SaveVersion[] = SAVE_VERSIONS): readonly SaveVersion[] {
+  const live = registeredStep(name, chain);
+  return live ? chain.slice(0, live.v - 1) : chain;
+}
+
 /** A planned step's number (see {@link plannedStep}). */
 export function plannedVersion(name: PlannedStep, chain: readonly SaveVersion[] = SAVE_VERSIONS): number {
   return plannedStep(name, chain).v;

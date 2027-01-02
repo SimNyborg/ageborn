@@ -9,9 +9,9 @@ import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { SHOGUN } from '@/content/raw/shogun';
 import { starterLoadout } from '@/meta/warplan';
-import { migrate, SAVE_VERSION, SAVE_VERSIONS } from '../migrations';
+import { migrate, SAVE_VERSION } from '../migrations';
 import { FORT_SLOT_FLAG } from '../migrations/v11';
-import { nextStep } from '../migrations/planned';
+import { chainBefore, nextStep } from '../migrations/planned';
 import {
   SHOGUN_ROAD_CATCH_UP,
   SHOGUN_SAVE_AGE,
@@ -25,7 +25,7 @@ import pre from '../merge15/fixtures/pre-merge.v18.json';
 /** The merge's step and the Samurai step after it, each at its place (MERGE15 push 57, ruling 1). */
 const merge15Step = nextStep('merge15');
 const MERGE15_SAVE_VERSION = merge15Step.v;
-const shogunStep = nextStep('shogun', [...SAVE_VERSIONS, merge15Step]);
+const shogunStep = nextStep('shogun', [...chainBefore('merge15'), merge15Step]);
 const SHOGUN_SAVE_VERSION = shogunStep.v;
 
 type Rec = Record<string, unknown>;
@@ -45,7 +45,7 @@ const s2 = contentFor({ signatures: 2, shogun: true });
 
 /** The frozen v18 save through the live chain and the merge's step: what the Samurai step meets. */
 function merged(): Doc {
-  const r = migrate(clone(pre));
+  const r = migrate(clone(pre), { versions: chainBefore('merge15') });
   if (!r.ok) throw new Error(`the frozen v18 fixture no longer migrates: ${r.reason}`);
   return merge15Step.up!(clone(r.doc)) as Doc;
 }

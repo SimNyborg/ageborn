@@ -5,10 +5,18 @@
  * grant their forts (a card from both sources pays 60 Amber once). Additive and idempotent.
  */
 import { describe, expect, it } from 'vitest';
-import { migrate, SAVE_VERSION } from '../migrations';
+import { migrate } from '../migrations';
 import { FORT_SLOT_FLAG, v11 } from '../migrations/v11';
 import { validateSaveDoc } from '../schema';
 import { SAVE_FIXTURES } from './helpers';
+import { chainBefore } from '../migrations/planned';
+
+/**
+ * The eight-age chain: the live chain up to the Future and Cosmic merge's step (all of it until that step is live).
+ * The Fort slot's test reads eight-age saves (MERGE15 push 57), so it migrates through this chain.
+ */
+const EIGHT = chainBefore('merge15');
+
 
 type Loadout = { units: unknown[]; turrets: unknown[]; powers: unknown; fort?: string | null };
 type Doc = Record<string, unknown> & {
@@ -49,9 +57,9 @@ function v10(o: { best?: number; stars?: Record<string, number>; claimed?: numbe
 }
 
 function run(d: Doc): Doc {
-  const m = migrate(d);
+  const m = migrate(d, { versions: EIGHT });
   if (!m.ok) throw new Error(`migration failed: ${m.reason} ${m.detail ?? ''}`);
-  const valid = validateSaveDoc(m.doc);
+  const valid = validateSaveDoc(m.doc, EIGHT.length);
   expect(valid.ok ? 'ok' : valid.issues).toBe('ok');
   return m.doc as Doc;
 }
@@ -79,7 +87,7 @@ describe('v10 → v11: the Fort slot', () => {
   it('fresh save: no flag, no forts, every Fort slot empty', () => {
     const before = v10({ best: 0 });
     const after = run(before);
-    expect(after.v).toBe(SAVE_VERSION);
+    expect(after.v).toBe(EIGHT.length);
     expect(after.flags[FORT_SLOT_FLAG]).toBeUndefined();
     expect(after.fortsOwned).toEqual([]);
     expect(slots(after).every((s) => s === null)).toBe(true);

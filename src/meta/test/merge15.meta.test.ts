@@ -144,7 +144,7 @@ describe('the merged Future: two chapters in one region', () => {
     expect(l.turrets).toEqual(['pulse_laser', 'arc_coil']);
     expect(l.powers).toEqual({ home: 'orbital_lance', field: 'drone_swarm' });
     // Live is unchanged.
-    expect(starterLoadout(C, 'future')).toEqual(starterLoadout(contentFor({ signatures: 0 }), 'future'));
+    expect(starterLoadout(C, 'future')).toEqual(starterLoadout(contentFor({ signatures: 0, unmerged: true }), 'future'));
   });
 });
 

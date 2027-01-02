@@ -11,7 +11,7 @@ import type { SaveDoc } from '@/contracts';
 import { SAVE_VERSION, SAVE_VERSIONS, migrate } from '../migrations';
 import { validateSaveDoc } from '../schema';
 import { CONQUEROR_LEVEL_OF } from '../conquestFold/step';
-import { nextStep, registeredStep } from '../migrations/planned';
+import { chainBefore, nextStep, registeredStep } from '../migrations/planned';
 
 /** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
 const conquestFoldStep = nextStep('conquestFold');
@@ -26,6 +26,12 @@ type Doc = Rec & { v: number; conquest: Rec; warPath: Rec & { stars: Record<stri
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const before = (): Doc => clone(pre) as unknown as Doc;
 const chain = registeredStep('conquestFold') ? SAVE_VERSIONS : [...SAVE_VERSIONS, conquestFoldStep];
+/** The frozen save brought through the chain before the step: what the step reads, before and after other steps go live. */
+const atStep = (): Doc => {
+  const r = migrate(clone(pre), { versions: chainBefore('conquestFold') });
+  if (!r.ok) throw new Error(`migrate failed: ${r.reason}`);
+  return r.doc as Doc;
+};
 
 function viaChain(doc: unknown): Doc {
   const r = migrate(clone(doc), { versions: chain });
@@ -38,8 +44,9 @@ describe('the planned save step: Conquest folds into the War Path', () => {
     expect(CONQUEST_FOLD_SAVE_VERSION).toBe(SAVE_VERSION + 1);
     expect(conquestFoldStep.v).toBe(CONQUEST_FOLD_SAVE_VERSION);
     expect(registeredStep('conquestFold')).toBeNull();
-    expect(before().v).toBe(SAVE_VERSION);
-    expect(validateSaveDoc(before()).ok).toBe(true);
+    expect(before().v).toBeLessThanOrEqual(SAVE_VERSION);
+    expect(atStep().v).toBe(SAVE_VERSION);
+    expect(validateSaveDoc(atStep()).ok).toBe(true);
   });
 
   it('the frozen General-to-level table is the content’s, with and without the Future and Cosmic merge', () => {
@@ -53,7 +60,9 @@ describe('the planned save step: Conquest folds into the War Path', () => {
 
   it('carries each General’s Conquest stars to their node, through the live chain, and matches the frozen result', () => {
     const after = viaChain(before());
-    expect(after).toEqual(post);
+    // Frozen on v18: compared whole while the step follows v18, else on what the step writes (MERGE15 push 57).
+    if (atStep().v === before().v) expect(after).toEqual(post);
+    else expect(after.warPath).toEqual((post as unknown as Doc).warPath);
     expect(after.v).toBe(CONQUEST_FOLD_SAVE_VERSION);
     // Baroness Ledger is no boss: her stars go to her first Lieutenant node. A General with no star carries nothing.
     expect(after.warPath.carried).toEqual({ 'wp.stone.l10': 3, 'wp.bronze.l10': 2, 'wp.bronze.l05': 2, 'wp.medieval.l10': 1, 'wp.cosmic.l10': 3 });
@@ -61,7 +70,7 @@ describe('the planned save step: Conquest folds into the War Path', () => {
   });
 
   it('is no clear: the War Path stars, crowns and the Conquest record stay as they were', () => {
-    const was = before();
+    const was = atStep();
     const after = viaChain(was);
     expect(after.warPath.stars).toEqual(was.warPath.stars);
     expect(after.warPath['crowns']).toEqual(was.warPath['crowns']);
@@ -73,7 +82,7 @@ describe('the planned save step: Conquest folds into the War Path', () => {
 
   it('writes what the content rules read before the step has run', () => {
     const c = contentFor({ signatures: 0 });
-    const was = validateSaveDoc(before());
+    const was = validateSaveDoc(atStep());
     if (!was.ok) throw new Error('fixture invalid');
     const after = validateSaveDoc(viaChain(before()), CONQUEST_FOLD_SAVE_VERSION);
     if (!after.ok) throw new Error('step output invalid');
