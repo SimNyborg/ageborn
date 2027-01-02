@@ -286,3 +286,5 @@ testen venter nu på, at chippen er landet, og er grøn fem gange i træk i alle
 Gates: typecheck and lint clean; vitest `src/app/test/matchStory.test.ts src/ui/screens/result tests/integrity` 295
 passed, 1 skipped; e2e `matchStory` and `simple-result` 37 passed (Chromium, production build).
 
+
+READY FOR REVIEW 043b2fc5
