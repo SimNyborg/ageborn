@@ -20,6 +20,8 @@ export const DOUBLE_TAP_MS = 300;
 export const DOUBLE_TAP_PX = 40;
 /** Line-mode wheel deltas are this many px per line (A17.4). */
 export const WHEEL_LINE_PX = 40;
+/** A finger that lifts this soon after the other ended a pinch lifts with it. */
+const PINCH_LIFT_MS = 120;
 /** A release counts as a swipe only when the pointer moved within this long before it. */
 const FLING_FRESH_MS = 60;
 
@@ -103,6 +105,7 @@ export class BattleInput {
   private readonly downs = new Map<number, Down>();
   private readonly taps = new TapTracker();
   private pinch: { dist: number; zoom: number } | null = null;
+  private pinchEnd = Number.NEGATIVE_INFINITY;
   private readonly off: (() => void)[] = [];
   private readonly finePointer: boolean;
   private hover: Pt | null = null;
@@ -239,10 +242,14 @@ export class BattleInput {
         r.x = r.cx ?? r.x;
         r.y = r.cy ?? r.y;
         r.samples = [{ x: r.x, t: e.timeStamp }];
+        r.moved = Number.POSITIVE_INFINITY; // a third finger took part too: no tap
       }
+      this.pinchEnd = e.timeStamp;
     }
     if (d.dragging) {
-      this.host.camera.dragEnd(cancelled ? 0 : releaseVelocity(d.samples, e.timeStamp));
+      // two fingers seldom lift at once: what the second one drags on its way up is no swipe
+      const lifting = e.timeStamp - this.pinchEnd < PINCH_LIFT_MS;
+      this.host.camera.dragEnd(cancelled || lifting ? 0 : releaseVelocity(d.samples, e.timeStamp));
       return;
     }
     if (cancelled || wasPinch) return;

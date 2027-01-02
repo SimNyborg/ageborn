@@ -310,10 +310,9 @@ export class Camera {
   /** Steps the heights; a view that stood at an end of the lane stays at that end as the end moves. */
   private moveTops(dtMs: number): void {
     if (this.tops.every((s) => s.t >= BASE_TOP_MS)) return;
-    const was = this.bounds();
-    for (const s of this.tops) s.t = Math.min(BASE_TOP_MS, s.t + dtMs);
-    const now = this.bounds();
-    const keep = (x: number): number => (x <= was.lo + 0.5 ? now.lo : x >= was.hi - 0.5 ? now.hi : Math.min(now.hi, Math.max(now.lo, x)));
+    const keep = this.keepingEnds(() => {
+      for (const s of this.tops) s.t = Math.min(BASE_TOP_MS, s.t + dtMs);
+    });
     // a drag keeps the spot it grabbed under the finger, also while that finger rests
     if (this.dragging) {
       if (this.zoomsAtBases) this.rawX = this.centreHolding(this.grabPx);
@@ -321,6 +320,14 @@ export class Camera {
     } else if (this.ease?.kind !== 'rubber') this.centerX = keep(this.centerX);
     if (this.ease) this.ease.to = keep(this.ease.to);
     if (this.moment) this.moment.x = keep(this.moment.x);
+  }
+
+  /** Makes a change that moves the lane's ends and gives back where a centre belongs after it: at an end it stays there. */
+  private keepingEnds(change: () => void): (x: number) => number {
+    const was = this.bounds();
+    change();
+    const now = this.bounds();
+    return (x) => (x <= was.lo + 0.5 ? now.lo : x >= was.hi - 0.5 ? now.hi : Math.min(now.hi, Math.max(now.lo, x)));
   }
 
   /** The ease at each end of the lane, kept until the layout, the zoom or the base's height changes. */
@@ -429,8 +436,11 @@ export class Camera {
 
   setZoom(z: number): void {
     const max = Math.max(1, Math.min(CAMERA.zoomMax, this.maxZoom));
-    this.zoom = Math.min(max, Math.max(CAMERA.zoomMin, z));
-    this.centerX = this.clampX(this.centerX);
+    // A view that stood at an end stays there: zoomed out and in again, the home base slid 60 px off the screen.
+    const keep = this.keepingEnds(() => {
+      this.zoom = Math.min(max, Math.max(CAMERA.zoomMin, z));
+    });
+    this.centerX = keep(this.centerX);
   }
 
   /** Double tap: zoom back to 1 and follow at once (A17.4). */
