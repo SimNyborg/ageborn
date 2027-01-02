@@ -200,6 +200,42 @@ test.describe('overlaps and cut text on key screens (item 59)', () => {
   }
 });
 
+test.describe("the card stage's still portrait (shown until the live art has loaded)", () => {
+  for (const [w, h] of [
+    [844, 390],
+    [667, 375],
+    [568, 320],
+    [1280, 720],
+  ] as const) {
+    test(`keeps clear of the level and copies row at ${w}x${h}`, async ({ browser }) => {
+      test.setTimeout(90_000);
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await page.goto('./?dev=1#screens/card-mammoth_matriarch/mid/fill');
+      await page.waitForSelector('.cd-stage.is-live .cd-stage__figure img', { timeout: 60_000, state: 'attached' });
+      // back to the still, then through its whole strike loop
+      const gap = await page.evaluate(async () => {
+        document.querySelector('.cd-stage')!.classList.remove('is-live');
+        const label = document.querySelector('.cd-copies__label')!;
+        const img = document.querySelector('.cd-stage__figure img')!;
+        const figure = document.querySelector('.cd-stage__figure')!;
+        let min = Infinity;
+        const [loop] = figure.getAnimations();
+        const ms = Number(loop?.effect?.getComputedTiming().duration ?? 0);
+        loop?.pause();
+        for (let i = 0; i <= 40; i++) {
+          if (loop) loop.currentTime = (ms * i) / 40;
+          min = Math.min(min, label.getBoundingClientRect().top - img.getBoundingClientRect().bottom);
+        }
+        return { min, looped: ms > 0 };
+      });
+      await ctx.close();
+      expect(gap.looped, 'the still plays its strike loop').toBe(true);
+      expect(gap.min, 'px between the still and the copies label').toBeGreaterThanOrEqual(0);
+    });
+  }
+});
+
 test.describe('overlaps and cut text in the battle (R15)', () => {
   for (const frame of ['live', 'frame2'] as const) {
     for (const size of SIZES.filter((z) => frame === 'live' || z.w >= 1280)) {
