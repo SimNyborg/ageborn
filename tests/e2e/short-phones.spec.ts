@@ -271,6 +271,9 @@ function unreachable(page: Page, o: { inset: { l: number; r: number; b: number }
     for (const c of controls) {
       c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => r(null)));
+      // A control that leaves by itself (the Result's "Tap to skip" when the rewards have landed, VS's skip) may be gone by
+      // now on a slow machine: its box is then 0 x 0 at the corner, and whatever lies there read as covering it (R12's CI).
+      if (!c.isConnected) continue;
       const r = c.getBoundingClientRect();
       const x0 = inset.l;
       const x1 = innerWidth - inset.r;
