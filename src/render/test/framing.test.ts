@@ -264,6 +264,25 @@ describe('the new framing (item 38, behind the frame switch)', () => {
     }
   });
 
+  it('a jump out of a base spreads its zoom over the jump, never in its first frames (review round 3, finding 1)', () => {
+    for (const [w, h] of [[568, 320], [667, 375], [844, 390]] as const) {
+      const cam = new Camera(1, true);
+      cam.resize(w, h);
+      cam.setInsets(PHONE);
+      cam.scrubTo(-180);
+      cam.jumpTo(1000);
+      let worst = 0;
+      let last = cam.scale;
+      for (let t = 0; t < 600; t += 1000 / 60) {
+        cam.update(1000 / 60);
+        worst = Math.max(worst, cam.scale / last - 1);
+        last = cam.scale;
+      }
+      expect(worst, `${w}x${h}`).toBeGreaterThan(0);
+      expect(worst, `${w}x${h}`).toBeLessThan(0.06);
+    }
+  });
+
   it('a tap lands on what is drawn at every point of the ease', () => {
     const cam = new Camera(1, true);
     cam.resize(844, 390);

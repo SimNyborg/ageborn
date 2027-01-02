@@ -720,7 +720,9 @@ export class Camera {
       // A resume eases toward the live target, so it lands exactly where follow continues.
       if (e.kind === 'resume') e.to = this.followTarget();
       const k = e.t / Math.max(1, e.ms);
-      this.centerX = e.from + (e.to - e.from) * (e.kind === 'resume' ? easeInOut(k) : easeOutCubic(k));
+      // Where a base zooms the view out (phones), a fast start would pass the whole zoom in 4-5 frames (review round 3).
+      const soft = e.kind === 'resume' || (e.kind !== 'rubber' && this.layout.baseScale < this.layout.scale);
+      this.centerX = e.from + (e.to - e.from) * (soft ? easeInOut(k) : easeOutCubic(k));
       if (k >= 1) {
         this.centerX = e.to;
         this.ease = null;
