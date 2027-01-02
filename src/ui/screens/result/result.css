@@ -1167,3 +1167,10 @@
     display: none;
   }
 }
+/* The smallest phones (568 x 320): the ledger's own headline says what the recap is, so the recap's heading steps
+   aside and the chart gets its height (R8 screens review, finding 1). */
+@container ui-root (max-height: 339px) {
+  .result__recap:has(.story-card) > .result__h {
+    display: none;
+  }
+}
