@@ -59,9 +59,11 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0: `battle.reachRetarget`; before: 7261ed9b, d20a3fe7,
     // 30643b66, 49d39cb0, e5483d3d)
     expect(content.hash).toBe('ae96420f');
-    expect(contentFor({ signatures: 1 }).hash).toBe('d4973043');
-    expect(contentFor({ signatures: 2 }).hash).toBe('a6c6e5b2');
-    expect(merged2.hash).toBe('3a3149a0');
+    // DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69, inherited by every later build; before:
+    // d4973043, a6c6e5b2, 3a3149a0, 760f5fa6, 60691516, 7e2f5720)
+    expect(contentFor({ signatures: 1 }).hash).toBe('b8bd265c');
+    expect(contentFor({ signatures: 2 }).hash).toBe('effad0e1');
+    expect(merged2.hash).toBe('430d838f');
     expect(contentFor({ signatures: 0, merge15: true }).hash).toBe('05fd3905');
     // the drop 3 and merged drop 3 builds, and the builds with the age (push 36's review, ruling 4), re-pinned at the
     // A2.7 merge for the same reason (before: 5cd5e2f4, 0157082c, 070ecbec, e0d234fc); the two builds with the age
@@ -72,10 +74,10 @@ describe('the switch is off, and nothing outside a build with the age moves', ()
     // drop 3 implies the merge, so the two builds are one. All of them moved again with DROP2-NUMBERS (2027-01-01: drop
     // 2's Grenadier at HP 262 and its regenerated matrices; before: 95c1688e, 7c714c7a, 45432cb8), and the drop 2 and
     // merged drop 2 pins above with it (before: 401860da, 5bda8648)
-    expect(contentFor({ signatures: 3 }).hash).toBe('760f5fa6');
+    expect(contentFor({ signatures: 3 }).hash).toBe('5a3b559b');
     expect(contentFor({ signatures: 3, merge15: true })).toBe(contentFor({ signatures: 3 }));
-    expect(s2.hash).toBe('60691516');
-    expect(s3.hash).toBe('7e2f5720');
+    expect(s2.hash).toBe('3855656f');
+    expect(s3.hash).toBe('9dcd7843');
     expect(Object.keys(content.ages)).not.toContain(SHOGUN);
   });
 

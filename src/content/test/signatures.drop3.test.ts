@@ -343,7 +343,8 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
   // Re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66).
-  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: 'a6c6e5b2' };
+  // DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69; before: d4973043, a6c6e5b2)
+  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'b8bd265c', 2: 'effad0e1' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(contentFor({ signatures: 0 }).hash).toBe(PINS[0]);

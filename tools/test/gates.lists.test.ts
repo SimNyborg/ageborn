@@ -46,7 +46,8 @@ describe('the gate run lists', () => {
 
   it('measures a drop against the drop before it: own ages, the changed ages, extra G5 formats', () => {
     // drop 1 against the live game: its ages are all its own, and every one has changed cards
-    expect(gateList(['changedages', '1'])).toEqual(['stone', 'bronze', 'medieval']);
+    // drop 1 changes one Modern number too (DROP1-MODERN-LANE: the Bazooka Trooper's damage), so Modern is a changed age
+    expect(gateList(['changedages', '1'])).toEqual(['stone', 'bronze', 'medieval', 'modern']);
     expect(gateList(['g5formats', '1'])).toEqual([]);
     expect(gateList(['g5formats', '2'])).toEqual(['short.medieval']);
     // the live content against itself changes nothing
