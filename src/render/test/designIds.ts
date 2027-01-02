@@ -70,7 +70,7 @@ export const A14_EFFECT_IDS = new Set([
   // and the EMP switch, the Sandbag's glance and the primed glint
   'fx.fuse_charge', 'fx.fuse_blast', 'fx.fuse_dud', 'fx.fuse_hand', 'fx.dive_shadow', 'fx.strafe_line', 'fx.dive_bomb',
   'fx.strafe_stitch', 'fx.dive_spoiled', 'fx.hardlight_glance', 'fx.sand_glance', 'fx.hardlight_panel', 'fx.hardlight_off',
-  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed', 'fx.overrun_kick', 'fx.mend',
+  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed', 'fx.overrun_kick', 'fx.mend', 'fx.geode_burst', 'fx.geode_cracks', 'fx.pulse_ring', 'fx.pulse_tint', 'fx.ring_pull', 'fx.stagger_splash', 'fx.star_land',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];

@@ -13,6 +13,7 @@ import type { CustomFx, CustomFxContext, FxRecipe, ParticleSpec, SpriteSpec } fr
 import {
   code,
   CREAM,
+  DelayedFx,
   dirOf,
   DUST,
   easeOut,
@@ -648,8 +649,8 @@ const GUN_Y_LU = -114;
 const BOLT_Y_LU = -4;
 
 /**
- * `fx.strafe_stitch` `{ halfLu, dir }` at the locked point: the plane's guns rake the strip, from its near end to its far
- * one along the run, over `runMs`. Each shot is a laser bolt in the strip's signal magenta round a white core, slanting
+ * `fx.strafe_stitch` `{ halfLu, dir, fromLu? }` at the locked point: the plane's guns rake the strip along the run over
+ * `runMs`, from the first enemy on it (`fromLu`, along the run from the point; absent: its near end) to its far end. Each shot is a laser bolt in the strip's signal magenta round a white core, slanting
  * down from the guns through the troops to the ground, where it flashes and leaves a small burn. The bolts carry the
  * tell (the eye is on the bodies); what lies on the ground is only their trace. Reduce motion: the bolts stand and fade.
  */
@@ -671,7 +672,9 @@ class StrafeStitchFx implements CustomFx {
     this.lite = flag(o, 'lite');
     this.reduce = flag(o, 'reduce');
     const n = this.lite ? 4 : 6;
-    for (let i = 0; i < n; i++) this.hits.push((-half * 0.92 + (i / (n - 1)) * half * 1.84) * this.dir);
+    const far = half * 0.92;
+    const near = Math.max(-far, Math.min(far, o['fromLu'] ?? -far));
+    for (let i = 0; i < n; i++) this.hits.push((near + (i / (n - 1)) * (far - near)) * this.dir);
     this.motes = new Motes(ctx);
     this.update(0);
   }
@@ -1476,17 +1479,19 @@ export function overrunKickRecipe(k: FxKit, rig: number, size: number, lite: boo
 /**
  * `fx.mend` `{ bio }` on the healed body: what kind of healer works on it. Repair: a spanner takes two turns and throws
  * weld sparks. Mend: a tendril sprouts, opens its leaves and sways. Two silhouettes, so they never read as each other.
+ * `crowd`: more than two sprouts are up, so each is drawn at 0.8 and they stay apart.
  */
-export function mendRecipe(k: FxKit, bio: boolean, lite: boolean, reduce: boolean): FxRecipe {
+export function mendRecipe(k: FxKit, bio: boolean, lite: boolean, reduce: boolean, crowd = false): FxRecipe {
   const sprites: SpriteSpec[] = [];
   const particles: ParticleSpec[] = [];
   if (bio) {
+    const c = crowd ? 0.8 : 1;
     sprites.push({
       sprite: 'fx.sig.p.sprout',
       life: 740,
       keys: reduce
-        ? [{ t: 0, y: 12, sx: 1.1, sy: 1.1, a: 0 }, { t: 0.15, y: 12, a: 1 }, { t: 0.75, y: 12, a: 1 }, { t: 1, y: 12, sx: 1.1, sy: 1.1, a: 0 }]
-        : [{ t: 0, y: 12, sx: 0.5, sy: 0.1, a: 1, r: -14 }, { t: 0.22, y: 12, sx: 1.05, sy: 1.3, a: 1, r: 8 }, { t: 0.4, y: 12, sx: 1.15, sy: 1.1, a: 1, r: -6 }, { t: 0.75, y: 12, sx: 1.1, sy: 1.1, a: 1, r: 4 }, { t: 1, y: 6, sx: 1, sy: 1.1, a: 0, r: 0 }],
+        ? [{ t: 0, y: 12, sx: 1.1 * c, sy: 1.1 * c, a: 0 }, { t: 0.15, y: 12, a: 1 }, { t: 0.75, y: 12, a: 1 }, { t: 1, y: 12, sx: 1.1 * c, sy: 1.1 * c, a: 0 }]
+        : [{ t: 0, y: 12, sx: 0.5 * c, sy: 0.1 * c, a: 1, r: -14 }, { t: 0.22, y: 12, sx: 1.05 * c, sy: 1.3 * c, a: 1, r: 8 }, { t: 0.4, y: 12, sx: 1.15 * c, sy: 1.1 * c, a: 1, r: -6 }, { t: 0.75, y: 12, sx: 1.1 * c, sy: 1.1 * c, a: 1, r: 4 }, { t: 1, y: 6, sx: 1 * c, sy: 1.1 * c, a: 0, r: 0 }],
     });
     if (!lite && !reduce) particles.push({ sprite: 'fx.p.plus', count: 3, life: [420, 600], speed: [24, 46], angle: [-130, -50], box: [14, 8], delay: [140, 260], scale: [0.7, 0.4], alpha: [1, 0] });
   } else {
@@ -1499,7 +1504,261 @@ export function mendRecipe(k: FxKit, bio: boolean, lite: boolean, reduce: boolea
     });
     if (!lite) particles.push({ ...k.sparks(reduce ? 3 : 7, reduce ? [40, 80] : [90, 190], 'fx.p.spark', [-160, -20]), tint: FUSE_SPARK, gravity: 460, life: [180, 340], delay: [80, 420] });
   }
-  return { id: `fx.mend/${bio ? 'mend' : 'repair'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 760, sprites, particles };
+  return { id: `fx.mend/${bio ? 'mend' : 'repair'}${crowd ? '/crowd' : ''}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 760, sprites, particles };
+}
+
+/** The Crystal Guard's pale light; the Sky Hermit's halo and its ink. */
+const GEODE_LIGHT = 0xefe6ff;
+const HALO = 0xe9defc;
+const HALO_INK = 0x4a3a6c;
+
+/** The geode's splinters: angle (deg, 0 = along the facing), size, and how far of the blast's reach each flies. */
+const SPLINTERS: readonly (readonly [a: number, s: number, far: number])[] = [
+  [-94, 1.5, 0.95], [-12, 1.35, 1], [-166, 1.3, 1], [-52, 1.05, 0.9], [-131, 1.15, 0.85], [8, 0.9, 0.95], [-190, 0.95, 0.9], [-74, 0.75, 0.7], [-34, 0.7, 0.75], [-112, 0.7, 1], [-150, 0.65, 0.7], [22, 0.65, 0.8],
+];
+
+/**
+ * `fx.geode_burst` `{ radius }` at the fallen guard's middle: the slab bursts like a split geode. Uneven crystal
+ * splinters, pale inside a dark rim, fly out of one core to the blast's edge (60 lu), turning as they go; they leave at
+ * once and never stand as a crown (a still ring of points reads as a flower). No fire, no smoke.
+ */
+export function geodeBurstRecipe(k: FxKit, radius: number, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [];
+  SPLINTERS.slice(0, lite ? 7 : SPLINTERS.length).forEach(([a, s, far], i) => {
+    const [cx, cy] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+    // the splinter's tip ends on the blast's edge
+    const end = Math.max(12, radius * far - 20 * s);
+    const at = (d: number): { x: number; y: number } => ({ x: cx * d, y: cy * d });
+    const turn = (i % 2 ? 1 : -1) * (35 + 12 * (i % 4));
+    sprites.push({
+      sprite: 'fx.sig.p.crystal',
+      life: reduce ? 420 : 420 + 30 * (i % 4),
+      keys: reduce
+        ? [{ t: 0, ...at(end * 0.6), sx: s, sy: s, r: a, a: 1 }, { t: 0.5, ...at(end * 0.6), a: 1 }, { t: 1, ...at(end * 0.6), sx: s, sy: s, r: a, a: 0 }]
+        : [{ t: 0, ...at(2), sx: s * 0.6, sy: s, r: a, a: 1 }, { t: 0.18, ...at(end * 0.5), sx: s * 1.15, sy: s, r: a, a: 1 }, { t: 0.5, ...at(end * 0.86), sx: s, sy: s, r: a + turn * 0.4, a: 1 }, { t: 1, ...at(end), sx: s * 0.75, sy: s * 0.75, r: a + turn, a: 0 }],
+    });
+  });
+  sprites.push({ ...k.flash(2.2, GEODE_LIGHT, 140) });
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ sprite: 'fx.p.glint', count: 5, life: [260, 480], speed: [60, 150], angle: [-170, -10], gravity: 260, scale: [0.9, 0.4], alpha: [1, 0], tint: GEODE_LIGHT, delay: [60, 140] });
+  return { id: `fx.geode_burst/${radius}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 760, sprites, particles };
+}
+
+/** The three cracks' turn (deg) and size: down the slab, across the head, across the slab. */
+const CRACKS: readonly (readonly [r: number, s: number])[] = [[10, 0.8], [-28, 0.72], [70, 0.72]];
+
+/**
+ * `fx.geode_cracks` `{ crack, last }` (loop): one of a Crystal Guard's lit cracks (0 to 2), one more at each damage stage. It
+ * snaps open; at the last stage (`last`) the light in the cracks beats: the slab is about to burst. The view keeps it
+ * on the spot of the slab or the head it runs across.
+ */
+class GeodeCracksFx implements CustomFx {
+  private t = 0;
+  private readonly s: Sprite;
+  private readonly k: number;
+  private readonly beat: boolean;
+  private readonly snap: boolean;
+  private readonly life: number;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const [r, k] = CRACKS[code(ctx.o, 'crack', CRACKS.length)] as readonly [number, number];
+    this.k = k;
+    this.snap = !flag(ctx.o, 'reduce');
+    this.beat = flag(ctx.o, 'last') && this.snap && !flag(ctx.o, 'lite');
+    this.life = ctx.o['durationMs'] ?? 0;
+    this.s = ctx.sprite('fx.sig.p.slabCrack');
+    this.s.rotation = (r * Math.PI) / 180;
+    ctx.layer.addChild(this.s);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    if (this.life > 0 && this.t >= this.life) {
+      this.s.visible = false;
+      this.done = true;
+      return;
+    }
+    const open = this.snap && this.t < 160 ? 1 + 0.9 * (1 - this.t / 160) : 1;
+    this.s.scale.set(this.k * open * (this.beat ? 1 + 0.12 * Math.max(0, Math.sin((this.t / 420) * Math.PI * 2)) : 1));
+  }
+
+  destroy(): void {
+    this.s.destroy();
+  }
+}
+
+/**
+ * `fx.pulse_ring` `{ radius }` at the Sky Hermit's middle: its halo, the ring with three beads over its head, drops,
+ * opens out to the pulse's reach at knee height and is gone. Reduce motion: it stands at its full width and fades.
+ */
+class PulseRingFx implements CustomFx {
+  private t = 0;
+  private readonly rings: Sprite[] = [];
+  private readonly beads: Sprite[] = [];
+  private readonly r: number;
+  private readonly reduce: boolean;
+  private readonly ms = 620;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    this.r = Math.max(40, Math.min(240, ctx.o['radius'] ?? 120));
+    this.reduce = flag(ctx.o, 'reduce');
+    for (const tint of [HALO_INK, HALO]) {
+      const s = ctx.sprite('fx.p.ring');
+      s.tint = tint;
+      ctx.layer.addChild(s);
+      this.rings.push(s);
+    }
+    for (let i = 0; i < 6; i++) {
+      const s = ctx.sprite('fx.p.disc');
+      s.tint = i % 2 ? WHITE : HALO_INK;
+      ctx.layer.addChild(s);
+      this.beads.push(s);
+    }
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const v = Math.min(1, this.t / this.ms);
+    const k = this.reduce ? 1 : easeOut(v);
+    const rx = 16 + (this.r - 16) * k;
+    const ry = rx * 0.2;
+    const y = this.reduce ? 8 : -44 + 52 * k;
+    const a = v < 0.65 ? 1 : (1 - v) / 0.35;
+    this.rings.forEach((s, i) => {
+      s.position.set(0, y + (i === 0 ? 1.4 : 0));
+      s.scale.set(rx / 10, ry / 10);
+      s.alpha = a;
+    });
+    this.beads.forEach((s, i) => {
+      const th = Math.floor(i / 2) * ((Math.PI * 2) / 3) + 0.5 + (this.reduce ? 0 : v * 1.6);
+      s.position.set(Math.cos(th) * rx * 0.94, y + Math.sin(th) * ry * 0.94);
+      s.scale.set((i % 2 ? 0.42 : 0.62) * (1 + 0.5 * k));
+      s.alpha = a;
+    });
+    if (v >= 1) this.done = true;
+  }
+
+  destroy(): void {
+    for (const s of [...this.rings, ...this.beads]) s.destroy();
+  }
+}
+
+/**
+ * `fx.pulse_tint` `{ durationMs, radius }` (loop) at a marked troop's feet, behind it: the ground it stands on glows in
+ * the Hermit's violet for as long as it takes more damage, and the glow climbs behind it to its shoulders, so the troop
+ * stands dark against it. No glyph on the troop.
+ */
+class PulseTintFx implements CustomFx {
+  private t = 0;
+  private readonly pool: Sprite;
+  private readonly light: Sprite;
+  private readonly w: number;
+  private readonly life: number;
+  private readonly still: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    this.w = Math.max(12, Math.min(60, ctx.o['radius'] ?? 20)) * 2.2;
+    this.life = ctx.o['durationMs'] ?? 4000;
+    this.still = flag(ctx.o, 'reduce') || flag(ctx.o, 'lite');
+    this.pool = ctx.sprite('fx.sig.p.shadeSoft');
+    this.light = ctx.sprite('fx.p.glow');
+    this.pool.tint = 0x9a74ea;
+    this.light.tint = 0xa585f2;
+    ctx.layer.addChild(this.pool, this.light);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const left = this.life - this.t;
+    if (left <= 0) {
+      this.pool.visible = this.light.visible = false;
+      this.done = true;
+      return;
+    }
+    const a = Math.min(1, this.t / 160, left / 400) * (this.still ? 1 : 0.88 + 0.12 * Math.sin((this.t / 700) * Math.PI * 2));
+    this.pool.scale.set(this.w / 50, (this.w / 50) * 1.15);
+    this.pool.alpha = a;
+    this.light.position.set(0, -this.w * 0.62);
+    this.light.scale.set((this.w / 10) * 0.9, (this.w / 10) * 1.15);
+    this.light.alpha = a;
+  }
+
+  destroy(): void {
+    this.pool.destroy();
+    this.light.destroy();
+  }
+}
+
+/**
+ * `fx.ring_pull` `{ dir }` on the pulled troop's middle; `dir` is the way it is pulled (+x here). The hooked halberd
+ * has caught it like the tab on a can: the tab snaps up on its chest, is yanked toward the Can Opener, tears off and
+ * tumbles away. Short rush lines trail behind the troop.
+ */
+export function ringPullRecipe(lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    {
+      sprite: 'fx.sig.p.canTab',
+      life: 540,
+      keys: reduce
+        ? [{ t: 0, x: 14, y: -4, sx: 1.05, sy: 1.05, a: 1, r: -12 }, { t: 0.7, x: 14, y: -4, a: 1, r: -12 }, { t: 1, x: 14, y: -4, sx: 1.05, sy: 1.05, a: 0, r: -12 }]
+        : [{ t: 0, x: 4, y: -2, sx: 0.7, sy: 0.3, a: 1, r: 0 }, { t: 0.16, x: 12, y: -4, sx: 1.3, sy: 1.05, a: 1, r: -16 }, { t: 0.42, x: 26, y: -10, sx: 1.1, sy: 1.1, a: 1, r: -30 }, { t: 0.72, x: 40, y: -34, sx: 1, sy: 1, a: 1, r: -200 }, { t: 1, x: 50, y: -22, sx: 0.9, sy: 0.9, a: 0, r: -330 }],
+    },
+  ];
+  for (let i = 0; i < (lite ? 2 : 3); i++) {
+    const y = -18 + i * 15;
+    sprites.push({ sprite: 'fx.p.beam', life: 260, tint: CREAM, keys: [{ t: 0, x: -44, y, sx: 0.6, sy: 0.8, a: 0.95 }, { t: 0.4, x: -46, y, sx: 2.6, sy: 0.8, a: 0.9 }, { t: 1, x: -28, y, sx: 0.5, sy: 0.4, a: 0 }] });
+  }
+  return { id: `fx.ring_pull${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 560, sprites };
+}
+
+/**
+ * `fx.stagger_splash` `{ dir }` on the troop the Assault Gun's high explosive shell lands on, `dir` the way the shell
+ * flew (+x here): the blast goes through it and out of its back in one ragged fan, with clods thrown along. The first
+ * two shells are a round hit on its front, so the third is told apart by where it goes.
+ */
+export function staggerSplashRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    {
+      sprite: 'fx.sig.p.blastFan',
+      life: 340,
+      keys: reduce
+        ? [{ t: 0, x: 8, y: 2, sx: 1.1, sy: 1.1, a: 1 }, { t: 0.55, x: 8, y: 2, a: 1 }, { t: 1, x: 8, y: 2, sx: 1.1, sy: 1.1, a: 0 }]
+        : [{ t: 0, x: 2, y: 2, sx: 0.4, sy: 0.6, a: 1 }, { t: 0.2, x: 8, y: 2, sx: 1.35, sy: 1.15, a: 1 }, { t: 0.55, x: 14, y: 2, sx: 1.2, sy: 1.1, a: 1 }, { t: 1, x: 34, y: 2, sx: 0.8, sy: 0.7, a: 0 }],
+    },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ sprite: 'fx.p.clod', count: 5, life: [300, 460], speed: [150, 260], angle: [-45, 5], gravity: 700, scale: [1.1, 0.8], alpha: [1, 0.3], spin: reduce ? [0, 0] : [-500, 500], box: [8, 12] });
+    particles.push({ ...k.dust(4, 1), angle: [-20, 10], speed: [90, 170], drag: 3, life: [260, 420], box: [6, 12] });
+  }
+  return { id: `fx.stagger_splash${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
+}
+
+/**
+ * One star of the Star Mortar's row as it lands, its points in the ground at the origin: it slams down whole, stands a
+ * moment and sinks out. All three stand at once, 40 lu apart, so the row is seen as a row.
+ */
+export function starLandRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    {
+      sprite: 'fx.sig.p.fallenStar',
+      life: 520,
+      keys: reduce
+        ? [{ t: 0, y: -12, sx: 1, sy: 1, a: 1 }, { t: 0.7, y: -12, a: 1 }, { t: 1, y: -12, sx: 1, sy: 1, a: 0 }]
+        : [{ t: 0, y: -26, sx: 0.8, sy: 1.25, a: 1, r: -24 }, { t: 0.1, y: -9, sx: 1.4, sy: 0.75, a: 1, r: 0 }, { t: 0.24, y: -15, sx: 1, sy: 1.15, a: 1, r: 0 }, { t: 0.36, y: -12, sx: 1.05, sy: 1, a: 1 }, { t: 0.72, y: -12, sx: 1, sy: 1, a: 1 }, { t: 1, y: -2, sx: 0.9, sy: 0.3, a: 0 }],
+    },
+  ];
+  const particles: ParticleSpec[] = lite ? [] : [{ ...k.dust(4, 0.9), angle: [-170, -10], speed: [50, 110], drag: 3, life: [240, 400], box: [10, 2], delay: [40, 60] }];
+  return { id: `fx.star_land${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 560, sprites, particles };
 }
 
 /** Every concrete drop-3 variant recipe (the colour-rule test runs over them). */
@@ -1514,6 +1773,8 @@ export function signatureVariantRecipes3(k: FxKit): FxRecipe[] {
       for (const h of [70, 110]) out.push(hardlightOffRecipe(h, lite, reduce), hardlightOnRecipe(k, h, lite, reduce));
       for (const rig of [0, 1]) for (const size of [0, 1]) out.push(overrunKickRecipe(k, rig, size, lite, reduce));
       for (const bio of [false, true]) out.push(mendRecipe(k, bio, lite, reduce));
+      out.push(mendRecipe(k, true, lite, reduce, true));
+      out.push(geodeBurstRecipe(k, 60, lite, reduce), ringPullRecipe(lite, reduce), staggerSplashRecipe(k, lite, reduce), starLandRecipe(k, lite, reduce));
       out.push(hardlightOffScreenRecipe(16, 42, lite, reduce), hardlightOnScreenRecipe(k, 16, 42, lite, reduce));
     }
   }
@@ -1615,8 +1876,28 @@ function fxRecipes3(k: FxKit, cached: (key: string, make: () => FxRecipe) => FxR
     }),
     one('fx.mend', 760, (o, lite, reduce) => {
       const bio = flag(o, 'bio');
-      return [`mend|${bio}|${lite}|${reduce}`, () => mendRecipe(k, bio, lite, reduce)];
+      const crowd = flag(o, 'crowd');
+      return [`mend|${bio}|${crowd}|${lite}|${reduce}`, () => mendRecipe(k, bio, lite, reduce, crowd)];
     }),
+    one('fx.geode_burst', 760, (o, lite, reduce) => {
+      const r = radiusStep(o['radius'], 30, 120, 60);
+      return [`geode|${r}|${lite}|${reduce}`, () => geodeBurstRecipe(k, r, lite, reduce)];
+    }),
+    { id: 'fx.geode_cracks', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new GeodeCracksFx(ctx) },
+    { id: 'fx.pulse_ring', durationMs: 760, maxInstances: 1, custom: (ctx) => new PulseRingFx(ctx) },
+    { id: 'fx.pulse_tint', durationMs: 4000, maxInstances: 1, loops: true, custom: (ctx) => new PulseTintFx(ctx) },
+    one('fx.ring_pull', 560, (_o, lite, reduce) => [`ringPull|${lite}|${reduce}`, () => ringPullRecipe(lite, reduce)]),
+    one('fx.stagger_splash', 420, (_o, lite, reduce) => [`staggerSplash|${lite}|${reduce}`, () => staggerSplashRecipe(k, lite, reduce)]),
+    {
+      id: 'fx.star_land',
+      durationMs: 3000,
+      maxInstances: 1,
+      // asked for when the star is fired: it lands `delayMs` later, when the sim's does
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        return new DelayedFx(ctx, cached(`starLand|${lite}|${reduce}`, () => starLandRecipe(k, lite, reduce)), Math.max(0, ctx.o['delayMs'] ?? 0));
+      },
+    },
   ];
 }
 

@@ -3062,6 +3062,7 @@ export class BattleView {
       alpha: () => this.frameAlpha,
       barTop: (u) => u.y + u.view.anchors.head.y - 12 - overheadLift(u.view),
       barWidth: (u) => barWidthLu(u.sizeLu),
+      extra: (visualId, side) => this.art.createUnit({ visualId, side, teamPreset: this.settings.teamPreset }),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const e = this.units.get(unitId);
         if (!e || e.dying) return;
@@ -4018,6 +4019,9 @@ export class BattleView {
         const f = facingOf(e.side);
         return { from: { x: to.x - f * STRIKE_FROM_DX_LU, y: STRIKE_FROM_Y_LU }, path: { launchDeg: STRIKE_LAUNCH_DEG, path: 'ballistic' } };
       }
+      // drop 3: a deck drone's shot leaves the drone
+      const drone = index > 0 ? this.sigOverlay.deckMuzzle(e.id) : null;
+      if (drone) return { from: drone, path: null };
       const now = (e.view as AimView).aimNow?.(index);
       if (now) {
         const from = { x: e.view.root.x + now.x, y: e.view.root.y + now.y };

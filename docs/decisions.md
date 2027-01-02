@@ -8516,3 +8516,12 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+## VIEW-3 round 8, 2027-01-02: the second batch of drop 3 tells
+
+- The pulse's ground tint also climbs behind the troop: on the ground alone the boots and the team ring cover it. Still no
+  glyph on the troop (A18.17.18).
+- The Crystal Guard's cracks are an overlay of their own on item 40's stages and spots: its damage marks are right for
+  wear, but too fine to warn of a burst at game scale.
+- The Star Mortar shows a star per landing in place of the single splash ring; a row is only a row when all three show.
+- The pull tab belongs to the Can Opener alone; the Corsair's and the Harpoon Gunner's hooks keep their look.

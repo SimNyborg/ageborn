@@ -2240,6 +2240,11 @@ class AtlasUnitView implements UnitView {
     return this.dmg.emitters(this.bodyXform(), this.hk);
   }
 
+  /** Drop 3 (duck-typed, the Crystal Guard's cracks): a damage spot on the frame on screen, in the body's space (`spotNow`). */
+  damageSpot(id: string): { x: number; y: number; r: number } | null | undefined {
+    return this.dmg.spotNow(id, this.hk);
+  }
+
   /** Contact steps of a big unit since the last call (the battle view adds a little trauma for Legendaries). */
   drainFootfalls(): number {
     const n = this.footfalls;

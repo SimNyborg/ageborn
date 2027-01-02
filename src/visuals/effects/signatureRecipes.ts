@@ -1282,7 +1282,7 @@ export function tortoiseBreakRecipe(k: FxKit, lite: boolean, reduce: boolean): F
 }
 
 /** Plays a nested recipe after `delayMs` (the lock's ripple along the shell, 0-120 ms). */
-class DelayedFx implements CustomFx {
+export class DelayedFx implements CustomFx {
   private t = 0;
   private started = false;
   done = false;
@@ -2774,7 +2774,38 @@ part('fx.sig.p.sprout', [
   { d: blob([0, -4, -5, -10, -13, -10, -12, -4, -6, -0.5], 0.8), zone: '#CDEFD2', line: 1.8, shade: false },
 ]);
 
-export const SIGNATURE_PARTS_3: readonly string[] = ['fx.sig.p.charge', 'fx.sig.p.panel', 'fx.sig.p.zap', 'fx.sig.p.dash', 'fx.sig.p.strip', 'fx.sig.p.shade', 'fx.sig.p.shadeSoft', 'fx.sig.p.primed', 'fx.sig.p.glass', 'fx.sig.p.spanner', 'fx.sig.p.sprout'];
+/** The Crystal Guard (Geode): a six-sided crystal point, 24 lu long, its base at the origin, lit along one face. */
+part('fx.sig.p.crystal', [
+  { d: poly([0, -3, 17, -3.6, 25, 1.4, 20, 3, 3, 2.4]), zone: '#33274A', line: 4.2, shade: false, light: false },
+  { d: poly([0, -3, 17, -3.6, 25, 1.4, 20, 3, 3, 2.4]), zone: '#C9BBE2', line: 0, shade: false, light: false },
+  { d: poly([0, -3, 17, -3.6, 25, 1.4, 2, 0]), zone: '#FBF8FF', line: 0, shade: false, light: false },
+]);
+/** A crack in its slab, 30 lu tall about the origin: a dark jagged split, pale light in it. */
+part('fx.sig.p.slabCrack', [
+  { d: poly([-1, -16, 4.6, -7, 1.4, -4.4, 6.4, 3, 2.2, 5.4, 3, 15, -3, 4.8, 0.6, 2.4, -4.6, -4.6, -0.6, -7]), zone: '#2A1E40', line: 2.6, shade: false, light: false },
+  { d: poly([-0.4, -12, 2.6, -7, -0.8, -4.6, 3.8, 2.6, 0, 4.8, 1.6, 10, -1.6, 4.6, 2, 2.4, -2.6, -4.4, 0.8, -6.8]), zone: '#FFFFFF', line: 0, shade: false, light: false },
+]);
+/** The Can Opener (Ring Pull): a can's pull tab, 30 lu long, its ring at +x and its rivet at -x. */
+part('fx.sig.p.canTab', [
+  { d: join(arcBand(5, 0, 5.6, 11.4, 0, 360), poly([-4, -7, -14, -4.6, -19, -2, -19, 2, -14, 4.6, -4, 7])), zone: '#26282E', line: 4.6, shade: false, light: false },
+  { d: join(arcBand(5, 0, 5.8, 11.2, 0, 360), poly([-4, -7, -14, -4.6, -19, -2, -19, 2, -14, 4.6, -4, 7])), zone: '#D5DADF', line: 0, shade: false, light: false },
+  { d: arcBand(5, 0, 7.4, 9.4, 175, 330), zone: '#FFFFFF', line: 0, shade: false, light: false },
+  { d: rrect(-15, -1.1, 8, 2.2, 1), zone: '#6C7178', line: 0, shade: false, light: false },
+]);
+/** The HE shell's blast as it leaves the troop's back: a ragged fan of five tongues toward +x, 46 lu long. */
+part('fx.sig.p.blastFan', [
+  { d: poly([0, -6, 22, -25, 20, -13, 38, -16, 28, -6, 46, 0, 28, 5, 39, 15, 20, 12, 21, 24, 0, 6]), zone: '#2B241C', line: 4.6, shade: false, light: false },
+  { d: poly([0, -6, 22, -25, 20, -13, 38, -16, 28, -6, 46, 0, 28, 5, 39, 15, 20, 12, 21, 24, 0, 6]), zone: '#EBDCBC', line: 0, shade: false, light: false },
+  { d: poly([0, -4, 15, -14, 15, -7, 26, -7, 20, -2, 31, 0, 20, 3, 26, 8, 14, 7, 14, 13, 0, 4]), zone: '#FFFDF4', line: 0, shade: false, light: false },
+]);
+/** The Star Mortar's star as it lands: a fat five-point star, 34 lu across, standing on two points. */
+part('fx.sig.p.fallenStar', [
+  { d: star(0, 0, 5, 8.4, 17), zone: '#2A3A3A', line: 4.4, shade: false, light: false },
+  { d: star(0, 0, 5, 8.4, 17), zone: '#F6FFF9', line: 0, shade: false, light: false },
+  { d: star(0, 0, 5, 4, 8), zone: '#BFEFDB', line: 0, shade: false, light: false },
+]);
+
+export const SIGNATURE_PARTS_3: readonly string[] = ['fx.sig.p.charge', 'fx.sig.p.panel', 'fx.sig.p.zap', 'fx.sig.p.dash', 'fx.sig.p.strip', 'fx.sig.p.shade', 'fx.sig.p.shadeSoft', 'fx.sig.p.primed', 'fx.sig.p.glass', 'fx.sig.p.spanner', 'fx.sig.p.sprout', 'fx.sig.p.crystal', 'fx.sig.p.slabCrack', 'fx.sig.p.canTab', 'fx.sig.p.blastFan', 'fx.sig.p.fallenStar'];
 
 /** The most parts a face is drawn as (its glass, a blade or an arm splitting it, the lit rim's and highlight's parts). */
 export const GLASS_MAX_PARTS = 8;
@@ -2802,6 +2833,13 @@ export const SIGNATURE_FX_IDS_3 = [
   'fx.primed',
   'fx.overrun_kick',
   'fx.mend',
+  'fx.geode_burst',
+  'fx.geode_cracks',
+  'fx.pulse_ring',
+  'fx.pulse_tint',
+  'fx.ring_pull',
+  'fx.stagger_splash',
+  'fx.star_land',
 ] as const;
 
 /**
@@ -2828,6 +2866,13 @@ const DROP3_FX_HEADS: readonly (readonly [id: (typeof SIGNATURE_FX_IDS_3)[number
   ['fx.primed', 600_000, true],
   ['fx.overrun_kick', 480, false],
   ['fx.mend', 760, false],
+  ['fx.geode_burst', 760, false],
+  ['fx.geode_cracks', 600_000, true],
+  ['fx.pulse_ring', 760, false],
+  ['fx.pulse_tint', 4000, true],
+  ['fx.ring_pull', 560, false],
+  ['fx.stagger_splash', 420, false],
+  ['fx.star_land', 3000, false],
 ];
 
 /**

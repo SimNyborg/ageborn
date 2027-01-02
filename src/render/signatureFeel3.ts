@@ -8,6 +8,7 @@
  */
 import type { EffectView, UnitView } from '@/contracts';
 import type { Container } from 'pixi.js';
+import { DECK_ANCHORS_ART } from './deckAnchors.gen';
 import { HARDLIGHT_SCREEN_FRAMES, type ScreenFrame } from './hardlightScreens';
 import { facingOf } from './layout';
 import {
@@ -62,6 +63,13 @@ export class Drop3Overlay {
   /** Each held screen's boot-up while it plays (it rides the screen). */
   private readonly boots = new Map<number, EffectView>();
 
+  /** Each hurt Crystal Guard's cracks (one per damage stage). */
+  private readonly cracks = new Map<number, EffectView[]>();
+  /** The glowing ground under each troop a pulse marked, and the tick it ends. */
+  private readonly tints = new Map<number, { fx: EffectView; until: number }>();
+  /** Each carrier's drones over its deck, whose turn it is to fire, and its bob's clock (ms). */
+  private readonly decks = new Map<number, { drones: UnitView[]; next: number; t: number }>();
+
   constructor(private readonly c: Drop3Context) {
     this.host = c.host;
     this.state = c.state;
@@ -90,6 +98,9 @@ export class Drop3Overlay {
     this.updateDives(gameDt);
     this.updateHardlight(gameDt);
     this.updatePrimed(gameDt);
+    this.updateCracks(gameDt);
+    this.updatePulsed(gameDt);
+    this.updateDeck(gameDt);
   }
 
   /** A diver's drawn shift over its point (lu) while it dives or slides back, else undefined. */
@@ -99,6 +110,12 @@ export class Drop3Overlay {
 
   destroy(): void {
     for (const c of this.charges.values()) c.fx.destroy();
+    for (const list of this.cracks.values()) for (const fx of list) fx.destroy();
+    this.cracks.clear();
+    for (const t of this.tints.values()) t.fx.destroy();
+    this.tints.clear();
+    for (const d of this.decks.values()) for (const v of d.drones) v.destroy();
+    this.decks.clear();
     for (const m of [this.marks, this.walls, this.dead, this.glints]) {
       for (const fx of m.values()) fx.destroy();
       m.clear();
@@ -164,6 +181,135 @@ export class Drop3Overlay {
       c.fx.destroy();
       this.charges.delete(key);
     }
+  }
+
+  /**
+   * Geode: the slab's cracks, one more at each of item 40's damage stages (75, 50, 25% HP), on the body as drawn, just
+   * above it in its depth row. They go the moment it falls (the burst plays in their place).
+   */
+  private updateCracks(gameDt: number): void {
+    const seen = new Set<number>();
+    for (const u of this.host.units()) {
+      if (u.dying || u.def?.id !== 'crystal_guard' || !abilityOf(u.def, 'onDeathExplode')) continue;
+      const stage = (u.view as UnitView & { damageStage?: number }).damageStage ?? 0;
+      if (stage < 1) continue;
+      seen.add(u.id);
+      let list = this.cracks.get(u.id);
+      if (!list) this.cracks.set(u.id, (list = []));
+      const parent = u.view.root.parent ?? this.host.layers.vfx;
+      // a stage gained opens one more crack (at the last, all are made again: their light beats); one mended closes it
+      if (list.length !== stage) {
+        if (stage === 3 || stage < list.length) for (const fx of list.splice(0)) fx.destroy();
+        while (list.length < stage) list.push(this.make('fx.geode_cracks', parent, { crack: list.length, last: stage === 3 ? 1 : 0 }, { x: u.drawX, y: u.y }));
+      }
+      const body = bodySpace(u);
+      const [c, s] = [Math.cos(body.r), Math.sin(body.r)];
+      const shown = u.view.root.visible && this.host.near(u.drawX);
+      list.forEach((fx, i) => {
+        const [id, x, y, dx, dy] = CRACK_SPOTS[i] as (typeof CRACK_SPOTS)[number];
+        const spot = (u.view as UnitView & SpotView).damageSpot?.(id);
+        const at = spot ?? { x, y, r: 0 };
+        const [lx, ly] = [(at.x + dx) * body.sx, (at.y + dy) * body.sy];
+        fx.root.position.set(body.x + lx * c - ly * s, body.y + lx * s + ly * c);
+        fx.root.rotation = body.r + at.r * (Math.sign(body.sx) || 1);
+        fx.root.scale.set(body.sx, body.sy);
+        fx.root.zIndex = u.view.root.zIndex + 0.5;
+        // (null: an arm or the weapon is in front of the spot on this frame)
+        fx.root.visible = shown && spot !== null;
+        fx.update(gameDt);
+      });
+    }
+    for (const [id, list] of this.cracks) {
+      if (seen.has(id)) continue;
+      for (const fx of list) fx.destroy();
+      this.cracks.delete(id);
+    }
+  }
+
+  /** The pulse: the ground under each marked troop glows until the sim's mark ends (a new pulse renews it). */
+  private updatePulsed(gameDt: number): void {
+    if (this.state.pulsed.size === 0 && this.tints.size === 0) return;
+    const now = this.host.tick() + this.host.alpha();
+    for (const [id, until] of this.state.pulsed) {
+      const u = this.host.unit(id);
+      if (!u || u.dying || now >= until) {
+        this.state.pulsed.delete(id);
+        continue;
+      }
+      let t = this.tints.get(id);
+      if (!t || t.until !== until) {
+        t?.fx.destroy();
+        t = { fx: this.make('fx.pulse_tint', this.host.layers.ground, { durationMs: (until - now) * 50, radius: u.sizeLu }, { x: u.drawX, y: u.y }), until };
+        this.tints.set(id, t);
+      }
+      t.fx.root.position.set(u.drawX, u.y);
+      t.fx.root.visible = u.view.root.visible && this.host.near(u.drawX);
+      t.fx.update(gameDt);
+    }
+    for (const [id, t] of this.tints) {
+      if (this.state.pulsed.has(id)) continue;
+      t.fx.destroy();
+      this.tints.delete(id);
+    }
+  }
+
+  /**
+   * Deck Drones: the carrier's two riders hover over its berths (ART-3's `DECK_ANCHORS_ART`) as the drones they are,
+   * and take turns to fire. They go as it falls: the sim's own two drones fly on from there.
+   */
+  private updateDeck(gameDt: number): void {
+    const seen = new Set<number>();
+    for (const u of this.host.units()) {
+      const berths = DECK_ANCHORS_ART[u.def?.id ?? ''];
+      const riders = berths ? abilityOf(u.def, 'riders') : undefined;
+      if (u.dying || !berths || !riders || !this.host.extra) continue;
+      seen.add(u.id);
+      let d = this.decks.get(u.id);
+      if (!d) {
+        d = { drones: [], next: 0, t: 0 };
+        for (let i = 0; i < Math.min(berths.length, riders.count); i++) {
+          const v = this.host.extra(`unit.${riders.onDeathSpawn}`, u.side);
+          // no ring and role glyph in mid-air: it is the carrier's gun until it flies on
+          (v as UnitView & { setGroundMarks?(on: boolean): void }).setGroundMarks?.(false);
+          (v as UnitView & { setMotion?(m: { reduce: boolean; lite: boolean }): void }).setMotion?.(this.host.motion());
+          d.drones.push(v);
+        }
+        this.decks.set(u.id, d);
+      }
+      d.t += gameDt;
+      if (this.state.deckShots.has(u.id)) {
+        d.drones[d.next % d.drones.length]?.play('attack', { impactAtMs: 50 });
+        d.next++;
+      }
+      const dir = drawnFacingOf(u);
+      const h = bodyHeightLu(u);
+      const hc = u.view.anchors.hitCenter;
+      const visible = u.view.root.visible && this.host.near(u.drawX);
+      const reduce = this.host.motion().reduce;
+      d.drones.forEach((v, i) => {
+        const [bx, by] = berths[i] as readonly [number, number];
+        const bob = reduce ? 0 : DECK_BOB_LU * Math.sin((d.t / DECK_BOB_MS + i * 0.5) * Math.PI * 2);
+        v.setPose({ x: u.drawX + (hc.x + bx * h) * dir, y: u.y + hc.y - by * h + bob, facing: dir, hpBp: 10_000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'ranged' });
+        const parent = u.view.root.parent;
+        if (parent && v.root.parent !== parent) parent.addChild(v.root);
+        v.root.zIndex = u.view.root.zIndex + 0.5 + i * 0.1;
+        v.root.visible = visible;
+        v.update(gameDt);
+      });
+    }
+    this.state.deckShots.clear();
+    for (const [id, d] of this.decks) {
+      if (seen.has(id)) continue;
+      for (const v of d.drones) v.destroy();
+      this.decks.delete(id);
+    }
+  }
+
+  /** Where the deck drone that fires now shoots from (world), else null. */
+  deckMuzzle(id: number): { x: number; y: number } | null {
+    const d = this.decks.get(id);
+    const v = d?.drones[Math.max(0, d.next - 1) % d.drones.length];
+    return v ? { x: v.root.x + v.anchors.muzzle.x * (Math.sign(v.root.scale.x) || 1), y: v.root.y + v.anchors.muzzle.y } : null;
   }
 
   /** The planter's fuse (its attack with `fuse`), for the cord's full length. */
@@ -437,6 +583,22 @@ export class Drop3Overlay {
   }
 }
 
+/** What each crack runs across: a damage spot of the card's sheet, and where it is at rest (lu from the feet, y down), and how far it sits from the spot (onto the slab's face). */
+const CRACK_SPOTS: readonly (readonly [spot: string, x: number, y: number, dx: number, dy: number])[] = [
+  ['slab', 16, -24, -6, -9],
+  ['head', -3, -47, 1, 0],
+  ['slab', 16, -24, -9, -6],
+];
+
+/** The atlas view's damage spots on the frame on screen (absent on stand-ins; null: hidden on this frame). */
+interface SpotView {
+  damageSpot?(id: string): { x: number; y: number; r: number } | null | undefined;
+}
+
+/** A deck drone's hover: how far (lu) and how long one bob takes; the two are half a beat apart. */
+const DECK_BOB_LU = 2.6;
+const DECK_BOB_MS = 1100;
+
 /** Where a second and third charge sit on a hull beside the first (lu, facing +x; the first sits at the hit centre). */
 const CHARGE_SLOTS: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -616,6 +778,15 @@ function placeOnFace(fx: EffectView, held: HeldScreen): void {
   fx.root.position.set(held.x, held.y);
   fx.root.rotation = held.r;
   fx.root.scale.set(Math.abs(held.gx), Math.abs(held.gy));
+}
+
+/** The body's own space as drawn now (feet at its origin): where it is, its turn and its scale, mirrored with its facing. */
+function bodySpace(u: SigUnit): { x: number; y: number; r: number; sx: number; sy: number } {
+  const root = u.view.root;
+  const b = bodyNow(u);
+  const [bx, by] = [b.x * root.scale.x, b.y * root.scale.y];
+  const [c, s] = [Math.cos(root.rotation), Math.sin(root.rotation)];
+  return { x: root.x + bx * c - by * s, y: root.y + bx * s + by * c, r: root.rotation + b.r, sx: root.scale.x * b.sx, sy: root.scale.y * b.sy };
 }
 
 /** Drops a dead screen at once (its unit is gone, or its boot-up flash covers the glass and `emit` is retiring). */

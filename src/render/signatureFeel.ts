@@ -74,6 +74,8 @@ export const WAR_CRY_CODE = { shield: 0, speed: 1, damage: 2 } as const;
 /** `kind` of `fx.formation_glyph` by formation (A18.17.5: shield, spears, musket, arrowhead, paw; square, shell). */
 /** The height of a tunneler's mound over the ground (lu, `fx.tunnel_mound` at its size): the burrowed pip rides on it. */
 const MOUND_TOP_LU = 16;
+/** A rig's ride is over once it is this share of both sizes away from every troop it ran down (feet to feet). */
+const RIDE_CLEAR = 1.1;
 
 export const FORMATION_GLYPH_CODE: Readonly<Record<FormationKind, number>> = { shieldWall: 0, phalanx: 1, firingLine: 2, wedge: 3, pack: 4, square: 5, testudo: 6 };
 /** `kind` of `fx.state_icon`. */
@@ -402,7 +404,7 @@ export class SignatureState {
   /** Troops an Overrun troop ran over: they tumble aside (view only), with the tick and the trampler. */
   readonly tumbles = new Map<number, { tick: number; by: number }>();
   /** Overrun troops, with the tick of their last trample and whom it ran down (drop 3 draws its rigs over whom they run down). */
-  readonly rides = new Map<number, { tick: number; over: number }>();
+  readonly rides = new Map<number, { tick: number; over: Set<number> }>();
   /** Rampage stacks by troop, with the tick of the last stack gained. */
   readonly rampage = new Map<number, { stacks: number; tick: number }>();
   /** Spotted shots in flight (Spotting). */
@@ -418,6 +420,10 @@ export class SignatureState {
   readonly fuses = new Map<number, SigFuse[]>();
   /** Planters whose hand lights or sets off a charge this batch (the `detonate` clip, or a spark on the hand). */
   readonly hands = new Set<number>();
+  /** The pulse (the Sky Hermit's): each marked troop's tint, until this tick. */
+  readonly pulsed = new Map<number, number>();
+  /** Carriers whose deck drones fired this batch (the overlay plays the next drone's shot). */
+  readonly deckShots = new Set<number>();
   /** Divers in their telegraph, by diver. */
   readonly dives = new Map<number, SigDive>();
   /** Hardlight Cover troops the EMP switched off: until when, by whom, since when. */
@@ -469,9 +475,10 @@ export class SignatureState {
     this.tunnels.set(id, { phase, tick });
   }
 
-  trampled(id: number, by: number, tick: number): void {
+  /** `rig`: a drop-3 machine ran it down; its ride remembers every troop it drove over (the view holds it in front). */
+  trampled(id: number, by: number, tick: number, rig = false): void {
     this.tumbles.set(id, { tick, by });
-    this.rides.set(by, { tick, over: id });
+    if (rig) this.rides.set(by, { tick, over: (this.rides.get(by)?.over ?? new Set<number>()).add(id) });
     this.kicks.add(by);
   }
 
@@ -627,6 +634,8 @@ export class SignatureState {
     // drop 3: a carrier that falls takes its charges with it; a fallen diver's mark goes with the sim's `spoiled`
     this.fuses.delete(id);
     this.hands.delete(id);
+    this.pulsed.delete(id);
+    this.deckShots.delete(id);
     this.dives.delete(id);
     this.coverOff.delete(id);
     this.primed.delete(id);
@@ -681,6 +690,8 @@ export interface SignatureHost {
   barTop(u: SigUnit): number;
   /** The bar's width (lu). */
   barWidth(u: SigUnit): number;
+  /** A troop's view that is not in the sim (drop 3's deck drones). */
+  extra?(visualId: string, side: Side): UnitView;
   /** Emits an effect through the particle pool (its cap and priorities), following the unit. */
   emitOn(effectId: string, unitId: number, part: 'feet' | 'hit' | 'head', opts: Record<string, number>, priority: number): void;
 }
@@ -963,9 +974,13 @@ export class SignatureOverlay {
     const d3 = this.tuning.drop3;
     const ms = (this.host.tick() - r.tick + this.host.alpha()) * 50;
     if (ms < d3.rideMs) return true;
-    // a slow blade is still driving over its victim: it stays in front until it is clear of the body
-    const v = ms < d3.rideMaxMs ? this.host.unit(r.over) : undefined;
-    if (v && !v.dying && (u.x - v.x) * facingOf(u.side) < (u.sizeLu + v.sizeLu) * 0.7) return true;
+    // a slow blade is still driving over its victims: it stays in front until it is clear of every one of them
+    if (ms < d3.rideMaxMs) {
+      for (const id of r.over) {
+        const v = this.host.unit(id);
+        if (v && !v.dying && Math.abs(u.x - v.x) < (u.sizeLu + v.sizeLu) * RIDE_CLEAR) return true;
+      }
+    }
     this.state.rides.delete(u.id);
     return false;
   }
@@ -1055,6 +1070,11 @@ export class SignatureOverlay {
       if (x >= s.lo - lu && x <= s.hi + lu) return true;
     }
     return false;
+  }
+
+  /** Drop 3: where a carrier's deck drone fires from, or null for any other troop. */
+  deckMuzzle(id: number): { x: number; y: number } | null {
+    return this.d3?.deckMuzzle(id) ?? null;
   }
 
   /** The gather of a legionary into its shell this frame (lu, on the drawn x only; 0 for everyone else). */

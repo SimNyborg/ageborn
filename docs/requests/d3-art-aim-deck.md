@@ -2,7 +2,8 @@
 
 **From:** ART-3 (`d3-art`), PLAN-3 §6.9, the optional Drone Carrier `deck` anchor and Dish Crawler `aim`.
 **To:** VIEW-3, or the orchestrator (`src/render/signatureFeel*.ts` are VIEW's files).
-**Status:** open. Nothing in the game changes until the view reads these; both have working fallbacks today.
+**Status:** part 1 done (VIEW-3 round 8: the deck drones are drawn at the berths). Part 2: left as it is, the attack's
+hold covers the aim.
 
 ## 1. The Drone Carrier's deck berths
 
