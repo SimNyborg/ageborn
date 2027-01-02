@@ -5,7 +5,7 @@
       "desc": "Cheap club-swinging infantry. Blunt: deals less damage to armored targets.",
       "sig": { "desc": "Every third bonk lands on the head: it staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling enemy swings and aims.",
-      "weak": "Heavies that shrug off a spoiled swing: the Tuskback, the Woolly Rhino and the Cave Bear."
+      "weak": "Heavies that lose a swing and still win the trade: the Tuskback, the Woolly Rhino and the Cave Bear."
     },
     "pebbler": {
       "name": "Pebbler",
@@ -636,7 +636,7 @@
       "desc": "Shield-and-spear infantry. Shield Bash: the first hit of each fight shoves the target back. Blunt: deals less damage to armored targets.",
       "sig": { "desc": "Every third blow is a bash with its round bronze shield: it staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling aimed shots with its shield bash.",
-      "weak": "Heavies that shrug off a spoiled swing: the War Chariot, the War Elephant and the Minotaur."
+      "weak": "Heavies that lose a swing and still win the trade: the War Chariot, the War Elephant and the Minotaur."
     },
     "javelineer": {
       "name": "Javelineer",

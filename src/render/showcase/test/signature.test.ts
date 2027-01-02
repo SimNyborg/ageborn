@@ -6,7 +6,6 @@
  */
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import type { ShowcaseRequest, UnitDef } from '@/contracts';
@@ -14,6 +13,9 @@ import { signatureParts } from '@/ui/components/keyword';
 import { ALLY, DUMMY, HELPER, HERO, moveScript, SHOOTER, showcasePlan, troopPlan, type Beat, type TroopPlan } from '../script';
 import { BEAT_FAMILIES, PARTNER, SIG_ALLY, SIG_FOE } from '../signature';
 import { ShowcaseStage, type StageApp } from '../stage';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const sig1 = contentFor({ signatures: 1 });
 const sig2 = contentFor({ signatures: 2 });

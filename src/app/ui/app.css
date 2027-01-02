@@ -632,6 +632,13 @@
   left: 29px;
 }
 
+/* The battle HUD is one layer: nothing of it (the edge badges, the top band, the tray, whatever z-index a part has inside
+   it) can lie over a screen drawn after it, such as the Pause panel or Settings (R6 leftovers, push 5: at 568x320 the
+   red "base under attack" badge lay over the Pause panel's title and Retreat). */
+.ab-layer > .hud {
+  isolation: isolate;
+}
+
 /* From above (a target at the bottom edge; R6 leftovers review, finding 4): the hand points down, its tip at y 45. */
 .ab-hand--down.ab-hand--tap {
   transform-origin: 19px 45px;

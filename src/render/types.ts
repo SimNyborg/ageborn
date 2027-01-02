@@ -226,9 +226,11 @@ export type ViewAction =
       /**
        * Queue item 38 A5: the effect plays where the blow lands on the unit `at` names: the attacker `from`'s weapon
        * tip clamped into the victim's drawn body, or the victim's surface facing the blow (`dir`, its world direction).
-       * Views that do not stage contact use `at` (the hit centre).
+       * Views that do not stage contact use `at` (the hit centre). DROP2-TELLS: with `tip`, the effect sits on `from`'s own
+       * weapon tip (its impact-frame reach at its own tip height, not clamped to the victim's body) and follows `from`:
+       * a tool's heat on the tool (the Focus bit), whatever the victim's height.
        */
-      contact?: { from?: number; dir?: 1 | -1 };
+      contact?: { from?: number; dir?: 1 | -1; tip?: true };
     }
   /** One effect on every live unit of `side`, following each unit (Royal Decree, Nanite Surge). */
   /** An effect on every visible unit of a side; `roles` limits it to units of those roles (a research shimmer). */

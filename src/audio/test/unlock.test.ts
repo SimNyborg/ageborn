@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAudioContext, GESTURES, keepAlive, playSilence, unlockContext } from '../unlock';
-import { FakeBufferSource, FakeContext } from './fakeContext';
-
-class FakeDocument extends EventTarget {
-  visibilityState: DocumentVisibilityState = 'visible';
-  set(v: DocumentVisibilityState): void {
-    this.visibilityState = v;
-    this.dispatchEvent(new Event('visibilitychange'));
-  }
-}
+import { FakeBufferSource, FakeContext, FakeDocument } from './fakeContext';
 
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
@@ -104,16 +96,21 @@ describe('audio unlock (A13, B11)', () => {
     const ctx = new FakeContext();
     ctx.state = 'running';
     const doc = new FakeDocument();
-    const stop = keepAlive(ctx.asAudioContext(), null, doc as unknown as Document);
+    // what should not play on when the page comes back is cut before the context is suspended
+    const atHide: string[] = [];
+    const stop = keepAlive(ctx.asAudioContext(), null, doc as unknown as Document, () => atHide.push(ctx.state));
     doc.set('hidden');
     await flush();
     expect(ctx.state).toBe('suspended');
+    expect(atHide).toEqual(['running']);
     doc.set('visible');
     await flush();
     expect(ctx.state).toBe('running');
+    expect(atHide).toHaveLength(1);
     stop();
     doc.set('hidden');
     await flush();
     expect(ctx.state).toBe('running');
+    expect(atHide).toHaveLength(1);
   });
 });

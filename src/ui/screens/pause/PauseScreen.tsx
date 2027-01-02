@@ -47,6 +47,7 @@ export function PauseScreen(p: { route: RouteOf<'pause'> }) {
         seen={tiles}
         leave={leave}
         resumeLabel={info.running ? t('ui.board.back') : t('ui.pause.resume')}
+        {...(info.running ? { retreatBody: t('ui.board.retreatBody') } : {})}
         onResume={resume}
         onSettings={() => router.go({ id: 'settings' }, { overlay: true })}
         onLeave={() => {

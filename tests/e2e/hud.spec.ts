@@ -13,7 +13,7 @@
  * - the stance buttons: one tap chooses a stance;
  * - the left cluster: the Council and Evolve labels show or hide as a pair, the gold counter starts clear of a
  *   notched iPhone's housing, and the army counter sits on the stance (POLISH job 11);
- * - the new framing (item 38, `?dev=1&frame=2`, off for players): seven cards of 44 px at every size, a base's top
+ * - the new framing (item 38, live below 1,280 px; the desktop part by `?dev=1&frame=2`): seven cards of 44 px at every size, a base's top
  *   under the corner panels, "Research complete" out of the lane on phones;
  * - the keyboard hints: no two key caps touch, none comes within 2 px of a card's wait (R5-FIX review K1 and K1b) or
  *   of any other tag, such as the underdog's sale tag on Council (R5 delta review), and each sits inside the screen
@@ -458,13 +458,13 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     });
   }
 
-  // Item 38, behind the frame switch: the tightest tray at every size the framing was drawn for, with the budget above.
+  // Item 38, as players get it below 1,280 px and by the dev page on a desktop: the tightest tray at every size the framing was drawn for, with the budget above.
   for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [568, 320], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
     test(`the new framing at ${w} x ${h}: cards of 44 px and room over the base`, async ({ page }) => {
       test.setTimeout(120_000);
       const problems = watchPage(page);
       await page.setViewportSize({ width: w, height: h });
-      await battle(page, true, undefined, '&frame=2');
+      await battle(page, true, undefined, w < 1280 ? '' : '&frame=2');
       await fastForward(page, 400);
       await page.waitForTimeout(600);
       await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
@@ -499,7 +499,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     test(`the new framing at ${w} x ${h}: "Research complete" stays out of the lane`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: w, height: h });
-      await battle(page, false, undefined, '&frame=2');
+      await battle(page, false);
       // paid and finished through the sim's own command, then measured at rest the moment it mounts
       const box = await page.evaluate(async () => {
         type S = { issue(c: unknown): void; sim: { state: { sides: { gold: number }[] } } };
@@ -615,7 +615,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   // the icon's disc stays off the cost pill and off every word of the name, inside the screen and clear of the next card.
   // (Names clipped at the four budget sizes are the budget test's; at 667 x 375 a long word such as "Tuskback" cannot
   // reach the card's width even condensed to the 62 % floor, as before.)
-  for (const [w, h] of [[667, 375], ...VIEWPORTS] as const) {
+  for (const [w, h] of [[568, 320], [667, 375], [800, 600], ...VIEWPORTS] as const) {
     for (const full of [false, true]) {
       test(`the cards' names and class icons both read at ${w} x ${h}${full ? ' (the tightest tray)' : ''}`, async ({ page }) => {
         test.setTimeout(120_000);
@@ -654,12 +654,15 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
         });
         expect(cards.length).toBeGreaterThanOrEqual(4);
         for (const c of cards) expect(c).toEqual({ ...c, overCost: false, overName: false, overCard: false, offScreen: false });
-        if (w < 800) {
+        if (w === 667) {
           // all names or none: a box under the 39 px every tray name is fitted to (trayNames.test.ts) shows none
-          for (const n of await trayNames(page)) {
-            expect(n.box).toBeLessThan(TRAY_NAME_FLOOR);
-            expect(n.hidden).toBe(true);
-          }
+          // and since item 38 the starter tray's four cards at 667 x 375 are wide enough to show theirs
+          // (an empty or locked slot has no name: hidden, with nothing measured)
+          const names = (await trayNames(page)).filter((n) => !(n.hidden && n.misses === 'misses: none'));
+          expect(names.length).toBeGreaterThanOrEqual(4);
+          for (const n of names) expect(n.hidden, n.misses).toBe(n.box < TRAY_NAME_FLOOR);
+          expect(new Set(names.map((n) => n.hidden)).size).toBe(1);
+          if (!full) expect(names[0]!.hidden).toBe(false);
         }
         // POLISH job 11: one rule for the cluster's two round labels, at every size: both or neither.
         const cl = await cluster(page);
@@ -687,7 +690,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await battle(page, true);
     await page.keyboard.press('1');
-    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [880, 390], [932, 430], [1024, 600], [1080, 720], [1280, 720]] as const) {
+    for (const [w, h] of [[568, 320], [667, 375], [740, 360], [800, 360], [844, 340], [844, 390], [880, 390], [932, 430], [720, 600], [800, 600], [1024, 600], [1080, 720], [1280, 720]] as const) {
       await page.setViewportSize({ width: w, height: h });
       const { got, economy } = await capsWithLongWait(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4', '5', '6', '7']));
@@ -720,7 +723,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await battle(page);
     await page.keyboard.press('1');
-    for (const [w, h] of [[667, 375], [740, 360], [800, 360], [844, 390], [980, 600]] as const) {
+    for (const [w, h] of [[568, 320], [667, 375], [740, 360], [800, 360], [844, 390], [800, 600], [980, 600]] as const) {
       await page.setViewportSize({ width: w, height: h });
       const { got, economy } = await capsWithLongWait(page);
       expect(got.keys, `${w} x ${h}`).toEqual(expect.arrayContaining(['G', 'E', '1', '2', '3', '4']));
@@ -749,7 +752,7 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     });
     expect(await fastForward(page, 5)).toBeGreaterThanOrEqual(0);
     const sale = page.locator('[data-testid="hud-council"] .hud-cbtn-sale');
-    for (const [w, h] of [[1280, 720], [1024, 600]] as const) {
+    for (const [w, h] of [[1280, 720], [1024, 600], [800, 600]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await expect(sale, `${w} x ${h}: the underdog's sale tag shows`).toBeVisible();
       await page.waitForTimeout(400);

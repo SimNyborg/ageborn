@@ -495,3 +495,67 @@ Checks, on the committed tree (merged with main, the hook in it):
 
 Screenshots (`d3-view-shots/r6-*.jpg`): `table-smear-ready`, `emp-ready-844-5x`, `emp-fallback-844-4x`,
 `emp-1280-3x`.
+
+## Round 7: the Future on the real sim with the real cards (item 1)
+
+`origin/main-ipy06f` (86d38206) is merged in (a fast-forward, no conflict). Drop 3's Future content and item 15's art
+are in it, so this round looks at the tells on the real sim with `contentFor({ signatures: 3 })`.
+
+**New real-sim scenes** on the sigfx page: `r.hardlight`, `r.strafe`, `r.titan`, `r.repair`, `r.mend`, `r.board` and
+`r.dozer` for this round; `r.geode`, `r.pulse`, `r.ring`, `r.shell`, `r.deck` and `r.stars` are staged for the next one.
+
+I judged every tell from one frame at 844 x 390 without a caption before I changed anything.
+
+| Tell | What one frame said before | Now |
+|---|---|---|
+| Hardlight wall, EMP switch-off, boot-up | A violet arc, a dark screen with static, a mint boot. It reads | Unchanged |
+| Glints: Strafer (nose), Clock Titan (halo hub), EMP Saboteur (pack) | Seen while the cycle is ready, gone when it is spent | Unchanged |
+| The Strafer's strike | White stars and dust along the kerb. Nothing tied the plane to the troops | Laser bolts in the strip's magenta come down from the plane's guns, through the troops to the ground, one end of the strip to the other in 260 ms (`fx.strafe_stitch`, redrawn) |
+| Repair (Repair Drone) and Mend (Tendril Nurse) | The same tiny mint pluses, lost on blue hulls | Repair: a spanner takes two turns on the healed machine and throws sparks. Mend: a tendril sprouts on the healed body and opens two leaves (`fx.mend`) |
+| The Board Bandit's trample | He hopped behind the troops he rode over, and left a hoof-print | He passes in front of them, they go down behind him, and the blow's star and the board's light are on the body (`fx.overrun_kick`) |
+| Two Board Bandits meeting | They stop face to face and trade blows. It reads | Unchanged |
+
+The Bulldozer has the same Overrun, so it got the same treatment: its blade throws earth ahead instead of stamping a
+hoof-print, and it stays in front of whoever it is driving over.
+
+**How it works**
+- The healed event names only the body. The mapper picks the nearest healer on its side with tags that fit and a radius
+  that reaches. With a Repair Drone and a Nurse beside one body that is both, the nearer one's tool shows.
+- Each healed body shows the tool at most once a second. The heal numbers between are as before.
+- `drop3.overrunRigs` in the feel tuning names the blade and the board. The Mammoth's feet keep `fx.trample`.
+- Draw order only: the trampler is in front for at least 420 ms and until it is clear of the body (2.4 s at most).
+
+**What I looked at**
+- 844 x 390, default, Lite and Reduce motion: the strafe, both heals, the Board Bandit's pass, the Bulldozer, and the
+  wall's switch-off, dead glass and boot-up. The glints and the two Bandits' meeting only in default.
+- 1280 x 720, default and Reduce motion: the strafe, both heals and the pass. In Lite also the wall, the Clock Titan's
+  glint and the Bulldozer.
+- Lite draws four bolts instead of six and no dust. With Reduce motion the spanner, the tendril and the star do not
+  turn or sway.
+
+**Left open**
+- While the Bulldozer's tail is still beside a rifleman, he comes to the front again, and goes behind it once more when
+  it runs the next troop down. It is a small change of order, and I left it.
+- The bolts go to the ground along the whole strip, so at the strip's edges one can land where nobody stands.
+
+**G9** (`__sigfx.measure(600)`, `stress3`, 844 x 390, headless Chromium): High 21.3 draws (max 55), Lite 12.2 (max 36),
+27 particles at most, nothing dropped. Round 6 had 24.7 (56) and 14.0 (35).
+
+**AI-tells pass** (Part 8): 1, specific: the spanner belongs to the Drone, the tendril to the Nurse, the star and light
+to the board. 2, seen in its set: yes, in brawls of four to seven troops. 3, no residue: none. 4, glow only as a signal:
+yes, on the bolts' impacts. 5, timing owned by the sim: yes, each starts on the sim's event. 6, things work: yes. 7-12:
+no UI or copy changed, and the sounds are the ones each event had.
+
+**Checks**
+- `npm run typecheck` (both configs), `npm run lint` and `npm run build` pass.
+- vitest over `src/render`, `src/visuals`, `src/dev` and `tests/integrity`: 164 files, 5,956 passed, 1 skipped.
+- New: `signatures3future.test.ts` runs the real scenes on the real sim, and checks that live and drop-2 content never
+  reach these tells. The pinned live and drop-2 digests in `signatures3.hash.test.ts` are unchanged.
+- Nothing in `src/sim`, `src/content` or the art sheets changed.
+
+Screenshots: `d3-view-shots/r7-*.jpg`.
+
+**Next push (item 2):** the geode burst and its cracks, the deck drones, the pulse, the stagger splash, the ring pull and
+the star row.
+
+READY FOR REVIEW 9671da3fe

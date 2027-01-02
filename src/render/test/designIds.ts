@@ -62,6 +62,8 @@ export const A14_EFFECT_IDS = new Set([
   'fx.momentum_trail', 'fx.charge_hit', 'fx.cover_glance', 'fx.cover_arc', 'fx.hardened_clink', 'fx.shatter', 'fx.aim_line',
   'fx.shove_dust', 'fx.war_cry_ring', 'fx.raider_trail', 'fx.plunder_coins', 'fx.formation_band', 'fx.shield_glance',
   'fx.tortoise_lock', 'fx.formation_glyph', 'fx.state_icon',
+  // F1-VIEW: the stagger's daze over a staggered troop's head , a spoiled swing's fizzle (drop 1's shovers) and the Cover zone
+  'fx.stagger_daze', 'fx.swing_fizzle', 'fx.cover_zone',
   // Signatures drop 2 (DESIGN A18.17.17, docs/signatures/PLAN-2.md 6.4; track VIEW-2): Burn, Focus, Backstep, Tunnel,
   // Overrun, Rampage and Spotting
   'fx.burn', 'fx.burn_tick', 'fx.focus_heat', 'fx.backstep_dust', 'fx.tunnel_burst', 'fx.tunnel_mound', 'fx.tunnel_trail',
@@ -70,7 +72,7 @@ export const A14_EFFECT_IDS = new Set([
   // and the EMP switch, the Sandbag's glance and the primed glint
   'fx.fuse_charge', 'fx.fuse_blast', 'fx.fuse_dud', 'fx.fuse_hand', 'fx.dive_shadow', 'fx.strafe_line', 'fx.dive_bomb',
   'fx.strafe_stitch', 'fx.dive_spoiled', 'fx.hardlight_glance', 'fx.sand_glance', 'fx.hardlight_panel', 'fx.hardlight_off',
-  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed',
+  'fx.hardlight_dead', 'fx.hardlight_on', 'fx.emp_switch', 'fx.primed', 'fx.overrun_kick', 'fx.mend',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];

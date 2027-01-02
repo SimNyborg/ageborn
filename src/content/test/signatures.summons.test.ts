@@ -15,6 +15,15 @@ import { duelPair, duelUnitTable, matrixBpOf } from '../counters/matrix';
 import { contentFor } from '../drops';
 import { content, counterFile } from '../index';
 import { raw } from '../raw';
+import { LIVE_SIGNATURE_DROP } from '../index';
+
+/**
+ * Tests of drop 1 as a drop above the live game (its own counter matrix file). They run while the live game
+ * plays drop 0; once drop 1 is live (R4) counters.json is drop 1's matrix and drop 2's tests cover the drop files
+ * (`docs/requests/drop1-recheck-r4-checklist.md`).
+ */
+const DROP1_ABOVE_LIVE = LIVE_SIGNATURE_DROP < 1;
+
 
 const c1 = contentFor({ signatures: 1 });
 
@@ -116,7 +125,7 @@ describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
     }
   });
 
-  it('counts summons in the drop matrices only: the live matrix keeps the plain duel until the switch-on', () => {
+  it.runIf(DROP1_ABOVE_LIVE)('counts summons in the drop matrices only: the live matrix keeps the plain duel until the switch-on', () => {
     expect(SUMMONS_COUNT_FROM_DROP).toBe(1);
     // tools/counters.ts builds drop n's matrix with counterDuelFor(content, n): summons and riders from drop 1 on
     for (const [a, b] of [['kennel_master', 'greatsword_knight'], ['wooden_horse', 'phalangite']] as const) {

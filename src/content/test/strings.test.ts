@@ -13,30 +13,10 @@ import { mintContentFor } from '../mint';
 import { MERGE15_AGE_KEYS } from '../raw/merge15';
 import { ANGLER, SHOGUN, SHOGUN_MIN_DROP } from '../raw/shogun';
 import { ranks } from '../raw/ranks';
-import {
-  THEMED_AGES,
-  ageFlavourKey,
-  ageMechanicKey,
-  ageNameKey,
-  bannerNameKey,
-  capsuleKindNameKey,
-  capsuleTierNameKey,
-  capsuleTierShortKey,
-  content,
-  emoteNameKey,
-  foilNameKey,
-  formatDescKey,
-  formatNameKey,
-  frameNameKey,
-  generalKey,
-  groupNameKey,
-  rarityNameKey,
-  roleNameKey,
-  skinLookKey,
-  tagNameKey,
-  titleNameKey,
-  titleUnlockKey,
-} from '../index';
+import { ageFlavourKey, ageMechanicKey, ageNameKey, bannerNameKey, capsuleKindNameKey, capsuleTierNameKey, capsuleTierShortKey, emoteNameKey, foilNameKey, formatDescKey, formatNameKey, frameNameKey, generalKey, groupNameKey, rarityNameKey, roleNameKey, skinLookKey, tagNameKey, THEMED_AGES, titleNameKey, titleUnlockKey } from '../index';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const ROLES: Role[] = [
   'infantry', 'ranged', 'heavy', 'antiArmor', 'support', 'skirmisher', 'siege', 'artillery', 'airBomber', 'airGunship', 'antiMech', 'siegeHeavy', 'fort',

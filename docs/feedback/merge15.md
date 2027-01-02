@@ -2455,3 +2455,22 @@ The fast fall is required. At 75 gold with the 2.5 s fall, every variant tried f
   2. The strength rows, with enough matches to tell tier 10 from tier 8, with and without the VII+ Hold.
   3. The 13 shifted War Path levels and Lady Angler's L10 (13.1% and 9.4% after push 45), last, on the final content.
 - `SHOGUN_LIVE` stays false until all of these pass.
+## Pushes 47 and 48: your four questions ruled (orchestrator, 2027-01-02)
+
+Pushes 45 and 46 are in review; push 47 goes to the same reviewer after them. Your questions:
+
+1. **The cover ball's Final Bell share (16% against 4% + 2).** Do not change the bar, and do not take the lane fallback yet: it costs the starter its +5. Find the cause first. Run this one row (400 a block, two blocks) with each of the four Home cards put back to push 46's numbers in turn, and once with all four back. Then look at what a Bell match of the row looks like: who holds, and what the bot spends on in the last two minutes. Bring me the table with a proposal. If the cause is that cheap Pots let the bot sit behind them instead of pushing, the AI value or the cast rule is the place to fix it, not the card.
+2. **The capture page gets a `shogun` option now.** It is small, and two looks wait for it: the rally's reeds and the faster, wider pot rain. Put the captures at 844x390 and 1280x720 in the report.
+3. **The Castle Lord's third name: (b).** The Gate Mallet stays, judged by its `overrun` scenario, as `front` judges the Far Shot. A named counter may win by its family's rule instead of by the duel, but then the card must say which: his Weak line says that he cannot ride through the Gate Mallet, not that it beats him. Check the same for every other name in 4.1 that is judged by a scenario.
+4. **The Pike Pair's G3: (a), written as a rule and not as an exception.** For a card at the age's lowest price, "no dearer than it" has nothing to choose from, so G3 reads "within one price step (25 gold)" there. The Far Shot (75, 88.9) and the Pot Lobber (75, 62.7) pass it. Put the rule in 4.1 and 4.10 and in the gate's code, and check that it changes no other card's reading in any age.
+
+Then go on with the verdict's item 2 (the strength rows) and item 3 (the 13 shifted War Path levels and Lady Angler's L10), last, on the final content. One push each, READY FOR REVIEW <commit>. Be economical with the weekly limit.
+
+## Push 49: your two questions ruled (orchestrator, 2027-01-02)
+
+Clear work: one cause, found by changing one thing at a time. Pushes 47 and 49 are with the same reviewer.
+
+1. **The cover ball's Bell share: the price first, the bot rule only if the price fails.** A bot that learns to answer a held ball hides the problem from our tools, but a player who holds would still get a 75-gold volley on every wave. Measure the Pots at **100 gold, cap 4, 1.5 s, 95 damage**, and if that misses by a little, at 90. Rows, two blocks each: over an empty slot (bar +5, interval above 0), the three lane rows, the cover ball's Bell share (baseline + 2), Flooded Paddies and Pikes Down against it (±3). Take the cheapest price that passes all of them. If none does, bring back the table with the one bar you would give up, and we decide about the counter-timing rule then: it would be a rule for every age, so it needs its own package.
+2. **G3's price step stays for every age.** The reason is the same everywhere: nothing can be cheaper than the cheapest card. Write one line in drop 1's report (docs/reports/cloud-drop1-recheck.md is not yours: file it as docs/requests/drop1-g3-price-step.md) that the Torch Runner and the Thracian Raider now pass, and by which answer and at what price.
+
+Then the strength rows and the War Path levels, as before.

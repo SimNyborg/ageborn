@@ -4,11 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent } from '../../src/contracts';
-import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { mergePatch } from '../lib/patch';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, isFighter, matrixBp, pearson, profilePairs, signatureAges } from '../signatures/static';
 import { isRaider } from '../signatures/roles';
+
+/** The game before the signature drops (drop 0: the live game until drop 1 ships, then measurable by name). */
+const live = contentFor({ signatures: 0 });
 
 const drop1 = contentFor({ signatures: 1 });
 

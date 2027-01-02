@@ -25,8 +25,10 @@ export function firstLegendaryDue(save: SaveDoc, content: CompiledContent, recor
 
 /**
  * The narrator will name the first win if this battle is won (the Result's `firstVictory` moment, `./index.ts`: a win
- * that makes `stats.wins` 1, once per profile).
+ * that makes `stats.wins` 1, once per profile). It does not ask whether the voices are on: one setting switches both, so
+ * with them off the announcer is silent anyway, and switched on in the middle of the battle the narrator still names the
+ * win alone.
  */
 export function firstVictoryAhead(save: SaveDoc): boolean {
-  return save.settings.narrator !== false && save.stats.wins === 0 && save.flags['narrator.firstVictory'] !== true;
+  return save.stats.wins === 0 && save.flags['narrator.firstVictory'] !== true;
 }

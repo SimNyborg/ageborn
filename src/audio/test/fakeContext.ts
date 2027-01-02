@@ -305,3 +305,12 @@ export class FakeContext {
     return this as unknown as AudioContext;
   }
 }
+
+/** A page whose visibility a test sets (`keepAlive`). */
+export class FakeDocument extends EventTarget {
+  visibilityState: DocumentVisibilityState = 'visible';
+  set(v: DocumentVisibilityState): void {
+    this.visibilityState = v;
+    this.dispatchEvent(new Event('visibilitychange'));
+  }
+}

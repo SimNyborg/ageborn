@@ -28,7 +28,7 @@ import { pathToFileURL } from 'node:url';
 import type { DailyDifficulty } from '../src/content';
 import { content as gameContent } from '../src/content';
 import { randInt, seedSfc32, type Sfc32State } from '../src/core';
-import { BOARD_DIFFICULTIES } from '../src/meta/board';
+import { BOARD_DIFFICULTIES, SEASON_BEST_DAYS, seasonTotal } from '../src/meta/board';
 import { dayFromKey, dayKeyOf } from '../src/meta/time';
 import { parseArgs } from './lib/args';
 import { nonceFor, type BoardJob, type BoardJobResult } from './lib/boardPlay';
@@ -70,11 +70,15 @@ export function scriptsOf(o: DailyOptions): ProxyId[] {
 export function dailyJobs(o: DailyOptions): BoardJob[] {
   const jobs: BoardJob[] = [];
   const scripts = scriptsOf(o);
+  const seen = new Set<string>();
   for (let i = 0; i < o.seeds; i += 1) {
     const date = dailyDate(o, i);
-    for (const difficulty of BOARD_DIFFICULTIES) {
-      scripts.forEach((proxy, k) => jobs.push({ id: jobs.length, date, difficulty, nonce: nonceFor(i, 58 + k), pilot: { kind: 'proxy', proxy } }));
-    }
+    if (seen.has(date)) throw new Error(`boardDaily: seed ${i} repeats ${date}; use --days coprime to 37 and at least --seeds`);
+    seen.add(date);
+    BOARD_DIFFICULTIES.forEach((difficulty, d) => {
+      // its own dice per script and per difficulty
+      scripts.forEach((proxy, k) => jobs.push({ id: jobs.length, date, difficulty, nonce: nonceFor(i * BOARD_DIFFICULTIES.length + d, 58 + k), pilot: { kind: 'proxy', proxy } }));
+    });
   }
   return jobs;
 }
@@ -125,9 +129,13 @@ export function dayRow(days: readonly { points: DatePoints }[], a: string, b: st
   return proportion(s, n);
 }
 
-/** A season total from a list of dates: the best `best` of their day values (a day's value: its best of three runs). */
-export function seasonOf(days: readonly { points: DatePoints }[], script: string, best: number): number {
-  const values = days.map((d) => Math.max(...BOARD_DIFFICULTIES.map((x) => d.points[script]?.[x] ?? 0)));
+/**
+ * A season total from a list of dates: the best `best` of their day values (a day's value: its best of three runs, or
+ * the one difficulty `only`). With the board's own count it is the board's own rule (`meta/board.ts seasonTotal`).
+ */
+export function seasonOf(days: readonly { points: DatePoints }[], script: string, best: number, only?: DailyDifficulty): number {
+  const values = days.map((d) => Math.max(...(only ? [only] : BOARD_DIFFICULTIES).map((x) => d.points[script]?.[x] ?? 0)));
+  if (best === SEASON_BEST_DAYS) return seasonTotal(values);
   return [...values].sort((x, y) => y - x).slice(0, best).reduce((s, v) => s + v, 0);
 }
 
@@ -136,21 +144,21 @@ function sample<T>(rng: Sfc32State, xs: readonly T[], n: number): T[] {
 }
 
 /** The share of drawn seasons in which a's total beats b's (a tie half), in percent. */
-export function seasonShare(rng: Sfc32State, days: readonly { points: DatePoints }[], a: string, b: string, o: DailyOptions['season'], seasons: number): number {
+export function seasonShare(rng: Sfc32State, days: readonly { points: DatePoints }[], a: string, b: string, o: DailyOptions['season'], seasons: number, only?: DailyDifficulty): number {
   let s = 0;
   for (let k = 0; k < seasons; k += 1) {
     const season = sample(rng, days, o.days);
-    s += above(seasonOf(season, a, o.best), seasonOf(season, b, o.best));
+    s += above(seasonOf(season, a, o.best, only), seasonOf(season, b, o.best, only));
   }
   return (s * 100) / seasons;
 }
 
 /** The season row: the estimate from `seasons` seasons, the 95% interval from `outer` resamples of the date set. */
-export function seasonRow(days: readonly { points: DatePoints }[], a: string, b: string, o: DailyOptions['season'], seed: string, seasons = SEASONS, outer = OUTER): Estimate {
+export function seasonRow(days: readonly { points: DatePoints }[], a: string, b: string, o: DailyOptions['season'], seed: string, seasons = SEASONS, outer = OUTER, only?: DailyDifficulty): Estimate {
   const rng = seedSfc32(seed);
-  const value = seasonShare(rng, days, a, b, o, seasons);
+  const value = seasonShare(rng, days, a, b, o, seasons, only);
   const xs: number[] = [];
-  for (let k = 0; k < outer; k += 1) xs.push(seasonShare(rng, sample(rng, days, days.length), a, b, o, Math.max(100, Math.floor(seasons / 10))));
+  for (let k = 0; k < outer; k += 1) xs.push(seasonShare(rng, sample(rng, days, days.length), a, b, o, Math.max(100, Math.floor(seasons / 10)), only));
   return { value, lo: quantile(xs, 0.025), hi: quantile(xs, 0.975), n: days.length };
 }
 
@@ -158,6 +166,8 @@ export interface DailyGate {
   day: Estimate;
   dayBy: Record<DailyDifficulty, Estimate>;
   season: Estimate;
+  /** Reported without a bar: the season decided by one difficulty only (a player who plays only it). */
+  seasonBy: Record<DailyDifficulty, Estimate>;
   floor: Estimate | null;
   /** The old paired gap (a − b per board), reported without a bar; pooled and per difficulty. */
   gap: Record<DailyDifficulty | 'all', Estimate>;
@@ -172,6 +182,8 @@ export function dailyGate(results: readonly BoardJobResult[], jobs: readonly Boa
   const day = dayRow(days, o.a, o.b);
   const dayBy = { recruit: by('recruit'), veteran: by('veteran'), warlord: by('warlord') };
   const season = seasonRow(days, o.a, o.b, o.season, `board-daily:${o.a}:${o.b}`);
+  const one = (d: DailyDifficulty) => seasonRow(days, o.a, o.b, o.season, `board-daily:${o.a}:${o.b}:${d}`, SEASONS, OUTER, d);
+  const seasonBy = { recruit: one('recruit'), veteran: one('veteran'), warlord: one('warlord') };
   const floor = o.floor ? seasonRow(days, o.a, o.floor, o.season, `board-daily:${o.a}:${o.floor}`) : null;
   const diffs = (only?: DailyDifficulty) => days.flatMap((d) => (only ? [only] : BOARD_DIFFICULTIES).map((x) => (d.points[o.a]?.[x] ?? 0) - (d.points[o.b]?.[x] ?? 0)));
   const gap = { recruit: meanDelta(diffs('recruit')), veteran: meanDelta(diffs('veteran')), warlord: meanDelta(diffs('warlord')), all: meanDelta(diffs()) };
@@ -190,7 +202,7 @@ export function dailyGate(results: readonly BoardJobResult[], jobs: readonly Boa
   const pDay = day.value >= G.dayMin && day.lo > G.dayLoMin && BOARD_DIFFICULTIES.every((d) => dayBy[d].value >= G.dayPerDiffMin);
   const pSeason = season.value >= G.seasonMin && season.lo >= G.seasonLoMin;
   const pFloor = floor ? floor.value >= G.floorMin : null;
-  return { day, dayBy, season, floor, gap, wins, pass: { day: pDay, season: pSeason, floor: pFloor, all: pDay && pSeason && pFloor !== false } };
+  return { day, dayBy, season, seasonBy, floor, gap, wins, pass: { day: pDay, season: pSeason, floor: pFloor, all: pDay && pSeason && pFloor !== false } };
 }
 
 export function dailyMarkdown(g: DailyGate, o: DailyOptions, extra: { seconds: number; workers: number; contentHash: string; runs: number }): string {
@@ -215,7 +227,7 @@ export function dailyMarkdown(g: DailyGate, o: DailyOptions, extra: { seconds: n
       ],
     ),
     '',
-    'Reported without a bar: the old paired gap (a − b points on one board) and the win rates.',
+    `Reported without a bar: a season on one difficulty only (a over b, best ${o.season.best} of ${o.season.days}): Recruit ${pct(g.seasonBy.recruit)}, Veteran ${pct(g.seasonBy.veteran)}, Warlord ${pct(g.seasonBy.warlord)}. The old paired gap (a − b points on one board) and the win rates:`,
     '',
     markdownTable(
       ['Difficulty', 'a − b points (95% CI)', 'a above b on the day', ...scripts.map((s) => `Win ${s}`)],

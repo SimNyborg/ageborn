@@ -39,7 +39,10 @@ describe('Adaptive hints (DESIGN A8)', () => {
   });
 
   it('"Their turret shreds melee": 3 melee units killed by turrets within 20 s', () => {
-    const h = new Harness();
+    // the hint names a ranged troop that outranges the turret: the Atlatl Thrower (400) against the Rock Tosser (360)
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'atlatl_thrower', 'tuskback', 'spear_hunter', null] };
+    const h = new Harness(cfg);
     const hints = new AdaptiveHints();
     h.advance();
     expect(hints.update(h.input([h.died('bonker', 'turret', 'rock_tosser'), h.died('bonker', 'turret', 'rock_tosser')]))).toBeNull();
