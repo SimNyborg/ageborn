@@ -5,7 +5,7 @@ GATES-3 included). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The
 
 ## Status (newest first)
 
-- 2027-01-02 ~01:00 UTC, **round 7: the Future on the real sim** (the orchestrator's brief of 2027-01-01 23:31):
+- 2027-01-02 ~00:55 UTC, **round 7: the Future on the real sim** (the orchestrator's brief of 2027-01-01 23:31):
   merged `main-ipy06f` 86d38206 (C3b, fast-forward). New: the Epic ask (III+, the bots field the Dive Bomber, the EMP
   Saboteur and the Sky Hermit once an age) and the planter in the strike ranking (the lead's answer 2). Removed, for
   moving no outcome on C3b's Future: the EMP ×1.25 against hardlight, the EMP tap, the hardlight flag limit, the cycle
@@ -14,7 +14,7 @@ GATES-3 included). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The
   the full vitest 645 files passed, 1 skipped, 12,287 tests passed (one visuals test, `src/visuals/test/gpuUpload.test.ts`
   "a burst fills a frame", failed under load and passes alone, 12 of 12; not AI-3's); `npm run build` OK.
 
-  **READY FOR REVIEW {COMMIT}**
+  **READY FOR REVIEW 7838e5b0**
 
 - 2026-12-27 ~00:55 UTC, **round 6** (REVIEW-D3S at 03581092): FIX on one sentence of the split request, which the
   orchestrator fixed; the code passed on fresh seeds and is merged on `main-ipy06f`. Merged `main-ipy06f` again
