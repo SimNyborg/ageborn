@@ -88,7 +88,7 @@ for (const size of SIZES) {
 
 test.describe('the loss tip on the smallest phones (HELD-LINE-TIP)', () => {
   for (const [width, height] of [[568, 320], [667, 375]] as const) {
-    for (const variant of ['result-heavyGap', 'result-heldLine', 'result-heldLineAdd']) {
+    for (const variant of ['result-heavyGap', 'result-heldLine', 'result-heldLineAdd', 'result-heldLineGather']) {
       test(`${variant} at ${width}x${height}: three lines of text at most, the button under it`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await page.goto(`./?dev=1&hold=1#screens/${variant}/mid/fill`);

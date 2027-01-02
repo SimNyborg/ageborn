@@ -9297,3 +9297,10 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 - **No Legendary muster.** Pushing while the foe's Legendary is locked for 30 s is worth +2.8 to +9.1 points over five sets (about +4 typically; target +5 on two sets), and the Ursa Paladin (+24.1 to +22.9) and the Elk Chieftain (+8.4 to +7.2) barely move (docs/reports/cloud-muster-p0.md). A new lock on a card needs to give more than that. The code stays on `depth-b-recheck` (871c4869).
 - **The outliers are fixed by numbers:** BALANCE-WINDOW-1 prepares one pass for both drops' lists and design 58 change 4, to merge right after drop 2's switch-on.
+
+## R10 screens review, 2027-01-02: what was fixed for R11
+
+- **The match story under a War Path level.** The level's badge left the card 34-54 px for 90 px of content, so at every phone size but the smallest the short line lay over the ink and the chart ran out of the card; live since R8. On phones the recap's heading steps aside there (the headline says it), the short line too at 420 px and under (the sheet has it), and on a wide screen of 350 px or less the headline stands beside the chart. `matchStory.spec.ts` only played Ranked; it now checks the War Path Result at eight sizes.
+- **Pennants near the end of the war fly left of their pole,** clear of the base's cap.
+- **The held-line tip speaks without a card.** Where no siege card can be named (the Stone Age has none), it says "Their line held. Gather your army at the flag, then Charge together." Measured over the War Path, 2,304 matches: in the losses where it shows, gathering and charging wins 26.1% (12.8% for playing the same way again); in the losses where it does not show, it changes nothing (22.9% and 24.2%).
+- **The Warden:** "Brings a Legendary to every age, eight in all."

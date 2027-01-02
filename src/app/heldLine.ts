@@ -3,7 +3,10 @@
  * General who holds her line (Mama Moss: early turrets, the Hold stance), sending troops into it a few at a time, and
  * never brought a siege troop. The same stand-in that wins 6-58% against her wins 36-69% with one change: gather at
  * the flag until the army is bigger and has a siege troop in it, then Charge. After such a loss the Result says so and
- * names the siege card ("{card} breaks a held line. ...").
+ * names the siege card ("{card} breaks a held line. ..."). Where the player has none (the Stone Age has no siege troop, and
+ * early on few own one), it gives the other half of the advice, which works alone: over the War Path the stand-in that
+ * gathers and then charges wins 26.1% of the losses where this shows, 12.8% when it plays the same way again (and no more
+ * than before in the losses where it does not show).
  *
  * "A held line" as the sim shows it: the enemy army stayed in its own half for at least 45% of the match (sampled once a
  * second while it had troops on the lane), at least 6 of the player's troops died past 55% of the lane, and no siege
@@ -24,6 +27,8 @@ export const HELD_HOME_BP = 4500;
 /** The tip's i18n keys: the card is in the plan for that age; or it is owned and the tip says which age to add it to. */
 export const HELD_LINE_TIP_KEY = 'app.tip.heldLine';
 export const HELD_LINE_ADD_TIP_KEY = 'app.tip.heldLineAdd';
+/** No siege card to name: gather, then charge together. */
+export const HELD_LINE_GATHER_TIP_KEY = 'app.tip.heldLineGather';
 
 /**
  * The siege troops of an age (role `siege`), or where an age has none, its artillery (Gunpowder's Bronze Cannon and
@@ -42,8 +47,9 @@ export function siegeCardsOf(content: CompiledContent, age: AgeId): CardId[] {
 }
 
 export interface HeldLine {
-  key: typeof HELD_LINE_TIP_KEY | typeof HELD_LINE_ADD_TIP_KEY;
-  card: CardId;
+  key: typeof HELD_LINE_TIP_KEY | typeof HELD_LINE_ADD_TIP_KEY | typeof HELD_LINE_GATHER_TIP_KEY;
+  /** The siege card named; none on the "gather" tip. */
+  card?: CardId;
   /** The age the card goes into: only on the "add" tip, which opens that age's Army tab (a card in the plan needs no visit). */
   age?: AgeId;
 }
@@ -100,7 +106,7 @@ export class HeldLineDetector {
     return !this.siegeSent && this.held >= HELD_MIN_DEATHS && this.home * 10000 >= HELD_HOME_BP * Math.max(1, this.samples);
   }
 
-  /** The tip for the Result after a loss, or null: a siege card in the plan for the age, else one the player owns. */
+  /** The tip for the Result after a loss, or null: a siege card in the plan for the age, else one the player owns, else the advice without a card. */
   tip(): HeldLine | null {
     if (!this.seen) return null;
     const content = this.config.content;
@@ -120,6 +126,6 @@ export class HeldLineDetector {
       const owned = siegeCardsOf(content, a).find((c) => side.levels[c] !== undefined);
       if (owned) return { key: HELD_LINE_ADD_TIP_KEY, card: owned, age: a };
     }
-    return null;
+    return { key: HELD_LINE_GATHER_TIP_KEY };
   }
 }

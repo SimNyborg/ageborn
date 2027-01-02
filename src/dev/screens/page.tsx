@@ -19,6 +19,7 @@ import {
   fixturePause,
   fixtureRequest,
   fixtureResult,
+  fixtureStory,
   type OpponentFixture,
   type ResultFixture,
 } from '@/ui/screens/fixtures/matches';
@@ -548,12 +549,25 @@ const VARIANTS: Variant[] = [
     label: 'Result: loss with the held-line tip, a card to add (HELD-LINE-TIP)',
     route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLineAdd', tipCard: 'wooden_horse', tipAge: 'bronze' } }],
   },
+  {
+    id: 'result-heldLineGather',
+    label: 'Result: loss with the held-line tip, no siege card to name',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLineGather' } }],
+  },
   result('draw'),
   result('lastWin'),
   result('conquest'),
   result('noCapsule'),
   result('warPath'),
   result('warPathLoss'),
+  // The match story's card under a War Path level: the shortest card there is (R10 screens review, finding 2)
+  ...(['warPath', 'warPathLoss'] as const).map(
+    (r): Variant => ({
+      id: `result-${r}Story`,
+      label: `Result: ${r} with the match story`,
+      route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, r), story: fixtureStory(r === 'warPath') } }],
+    }),
+  ),
   result('retreat'),
   // Item 61 P3b (finding 6): a loss with a capsule, and the stopping cards, on the simplified Result.
   {
