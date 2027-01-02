@@ -239,7 +239,8 @@ test.describe("the card stage's still portrait (shown until the live art has loa
 test.describe('overlaps and cut text in the battle (R15)', () => {
   for (const frame of ['live', 'frame2'] as const) {
     for (const size of SIZES.filter((z) => frame === 'live' || z.w >= 1280)) {
-      test(`the battle HUD, ${frame}, ${size.name}`, async ({ browser }) => {
+      test(`the battle HUD, ${frame}, ${size.name}`, async ({ browser, browserName }) => {
+        test.skip(size.notch !== undefined && browserName !== 'chromium', 'the notch is a DevTools override (Chromium only)');
         test.setTimeout(120_000);
         const phone = size.w < 1000;
         const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });

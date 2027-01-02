@@ -314,7 +314,12 @@ async function corner(page: Page): Promise<string[]> {
       if (c.left < 0 || c.right > innerWidth) out.push(`${id}: price off the screen`);
       const others = [...btns.filter((o) => o.el !== el).flatMap((o) => [o.el, ...q(o.el, BADGES)]), ...q(el, BADGES).filter((b) => b !== cost), ...q(document, '[data-testid="hud-army"], .hud-stance-btn, .hud-card')];
       for (const o of others) if (hit(c, boxOf(o))) out.push(`${id}: price meets ${o.className}`);
-      for (const o of q(document, '[data-testid="hud-army"]')) if (own.some((b) => hit(b, o.getBoundingClientRect())) || hit(art, o.getBoundingClientRect())) out.push(`${id}: the army counter covers it`);
+      for (const o of q(document, '[data-testid="hud-army"]')) {
+        const army = o.getBoundingClientRect();
+        const met = [...own, art].find((b) => hit(b, army));
+        const at = (b: DOMRect): string => [b.left, b.top, b.right, b.bottom].map((v) => v.toFixed(1)).join(' ');
+        if (met) out.push(`${id}: the army counter covers it (${at(army)} over ${at(met)})`);
+      }
     }
     return out;
   });
