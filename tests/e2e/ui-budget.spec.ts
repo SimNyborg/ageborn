@@ -179,6 +179,10 @@ const PAGES: PageSpec[] = [
 const TARGET_ALLOW: { match: RegExp; reason: string }[] = [
   { match: /\bui-sr\b/, reason: 'visually hidden skip button for screen readers (0 x 0 on purpose)' },
   { match: /\bui-toast__text\b/, reason: 'the toast text is a secondary dismiss; the toast itself is 44 tall' },
+  {
+    match: /\bui-kw-chip\b/,
+    reason: "a keyword or formation chip is a 28 px pill with an invisible 48 px target around it (keywordChip.css `::before`, rule 5); the Card detail shows them once a signature drop is live",
+  },
 ];
 
 /**

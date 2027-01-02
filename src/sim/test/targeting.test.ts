@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, UnitDef } from '@/contracts';
 import { content as liveContent } from '@/content';
+import { contentFor } from '@/content/drops';
 import { applyStatus } from '../damage';
 import { devMove, devPlaceFort, devSpawn, simCtx, stepN, unitById } from '../debug';
 import { compileForSim } from '../shim';
@@ -116,10 +117,12 @@ describe('reach retarget (A2.7, SIM_VERSION 10.1.0)', () => {
       const ev = stepN(r.sim, 1);
       return { ...r, ev };
     };
-    const live = play(on(liveContent));
+    // drop 0 by name: the trace is drop 0's pair (the drops give the Cuirassier a run-up and the Footmen Cover)
+    const d0 = contentFor({ signatures: 0 });
+    const live = play(on(d0));
     expect(target(live.sim, live.cu)).toBe(live.a);
     expect(ofKind(live.ev, 'attackStarted').filter((e) => e.id === live.cu).map((e) => e.targetId)).toEqual([live.a]);
-    const stale = play(off(liveContent));
+    const stale = play(off(d0));
     expect(target(stale.sim, stale.cu)).toBe(stale.b);
     expect(ofKind(stepN(stale.sim, 60), 'attackStarted').filter((e) => e.id === stale.cu)).toHaveLength(0);
   });

@@ -5,7 +5,6 @@
  * (no Tunnel, no Backstep, no Rampage) nothing moves.
  */
 import type { Side, UnitDef, UnitView } from '@/contracts';
-import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { createArtProvider } from '@/visuals/provider';
@@ -93,10 +92,12 @@ describe('DROP2-FIX: a Backstep squad stands in echelon (art review S3-1)', () =
     expect(o.gatherOf(4)).toBe(0);
   });
 
-  it('cards without Backstep (and the live Voltigeurs) never move', () => {
+  it("cards without Backstep (and drop 0's Voltigeurs) never move", () => {
     const s = stub();
-    s.units.set(1, unit(1, 0, content.units['voltigeurs'], 500, -24));
-    s.units.set(2, unit(2, 0, content.units['voltigeurs'], 500, 24));
+    // drop 0 by name: once drop 2 is live, the live Voltigeurs have Backstep
+    const d0 = contentFor({ signatures: 0 });
+    s.units.set(1, unit(1, 0, d0.units['voltigeurs'], 500, -24));
+    s.units.set(2, unit(2, 0, d0.units['voltigeurs'], 500, 24));
     s.units.set(3, unit(3, 0, D2.units['fusilier'], 520, 24));
     const { o } = overlay(s);
     stageFor(o, 1000);

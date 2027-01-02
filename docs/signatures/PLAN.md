@@ -259,8 +259,9 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
      and the tools' "before the drop" read it; `counterFileFor` throws for a drop below the live one without a file).
      Both are mandatory.
    - `counters.sig1.json` stays as it is: no build reads it while drop 1 is live (`counterFileFor` reads only drops above
-     the live one), and its two tests run only while drop 1 is above live. Its removal, with its import in
-     `src/content/drops.ts`, is a cleanup commit after the switch-on.
+     the live one), and its two tests run only while drop 1 is above live. Do not remove it after the switch-on (this
+     step said so until DROP2-SWITCH-PREP): once drop 2 is live, drop 1 is below the live drop and `counterFileFor`
+     throws without its file (PLAN-2 section 9, step 4).
    - Goldens 01-19 need no re-record: their files keep the version they were recorded on (01-18 read 10.0.0 today) and
      the golden test compares the play, not the version string. `npx vitest run src/sim/test/golden.test.ts` confirms.
 5. **The pins that move** (each takes the value the failing test prints). The rule for the day is better than the list: a
@@ -278,6 +279,13 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
      troops of Kettle and Rook differ; the MMR fingerprint does not move); and `src/app/test/boardRules.test.ts`, the
      leaderboard runs recorded on live content: add the new pin its message asks for, and do **not** raise
      `BOARD_RULES_VERSION` (the content hash and `SIM_VERSION` are both in the board's version id).
+   - DROP2-SWITCH-PREP (2027-01-02) took these steps again on 511548c7e: they still work, and `upgradePaths.test.ts`
+     now prints `060c4023`. One more test failed there and is fixed on the tree (`signaturePolish.test.ts` read the live
+     content as drop 0). Its full Chromium e2e run (drops 1 and 2 on) found e2e failures that drop 1 alone very likely
+     shares (inferred, not run on drop 1): the Card detail's signature chips on drop-1 cards (the Bonker, the Pikeman,
+     the Mammoth) fail `ui-budget.spec.ts` (the chip's 28 px pill) and `simple-army.spec.ts` (the control cap), and
+     `album-place.spec.ts` found no whole row at its fixed scroll. All three are fixed on the tree (PLAN-2 section 9,
+     step 6). Step 7's three specs do not cover them; CI would have.
 6. **Nothing to read by judgement.** Match 1's drop-1 beat times are in `MATCH1_TIMING_DROP1` (accepted 2027-01-01); the
    paths and lead prototypes' tests read drop 0 by name until their owners read drop 1; `modesReplay.test.ts` gives its
    Standard War 20 minutes.

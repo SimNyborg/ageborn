@@ -19,11 +19,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { AgeId, CompiledContent } from '../../src/contracts';
 import { LIVE_SIGNATURE_DROP, baseMetaTables } from '../../src/content';
-import { applySignatures, counterFileFor } from '../../src/content/drops';
+import { applySignatures, buildTables, counterFileFor, hasShogun, isMerged } from '../../src/content/drops';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
+import { SHOGUN_LIVE } from '../../src/content/raw/shogun';
 import { SIM_VERSION } from '../../src/sim';
-import { referenceDrop } from '../lib/signatures';
+import { merge15Run, referenceDrop, shogunRun } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { DROP_G7_PROXIES, EXPLOIT_TARGETS } from '../exploits';
 import { SHOGUN_PROXIES, signatureProxies } from '../proxies';
@@ -310,13 +312,19 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
 }
 
 /** The matrix file's input hash against the drop's current inputs (a stale matrix lags the sim). */
-export function matrixFreshness(drop: number): { file: string; expected: string; stale: boolean } {
-  const tables = applySignatures(raw, baseMetaTables, drop);
+export function matrixFreshness(drop: number, opts: { merge15?: boolean; shogun?: boolean } = {}): { file: string; expected: string; stale: boolean } {
+  // A merged build (drop 3 and later always are, DROPS_BEFORE_MERGE15) reads the merged tables and the merged matrix:
+  // the plain drop tables throw there (drop 3's Future patches need the merged rows).
+  const build = { signatures: drop, ...opts };
+  const shogun = hasShogun(build) && !SHOGUN_LIVE;
+  const merged = shogun || (isMerged(build) && !MERGE15_LIVE);
+  const tables = merged ? buildTables(build) : applySignatures(raw, baseMetaTables, drop);
   const all = tables.raw.ages.flatMap((t) => t.units);
   const hash = counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION);
-  // the live drop's file is counters.json, whose hash carries no drop prefix (as tools/counters.ts writes it)
-  const expected = drop === LIVE_SIGNATURE_DROP ? hash : `sig${drop}-${hash}`;
-  const file = counterFileFor(drop).inputHash;
+  // the live drop's file is counters.json, whose hash carries no drop prefix (as tools/counters.ts writes it); a merged
+  // build's is `m15-sig<n>-` (`shogun-sig<n>-` with the Samurai Age), as `tools/counters.ts --merge15` writes it
+  const expected = drop === LIVE_SIGNATURE_DROP && !merged ? hash : `${shogun ? 'shogun-' : merged ? 'm15-' : ''}sig${drop}-${hash}`;
+  const file = counterFileFor(drop, merged, shogun).inputHash;
   return { file, expected, stale: file !== expected };
 }
 
@@ -369,7 +377,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   // signature age; drop 2: Gunpowder and Industrial, whatever drop 1's content holds).
   const refAges = new Set(signatureAges(o.live));
   const ages = signatureAges(o.content).filter((a) => !refAges.has(a));
-  const matrix = matrixFreshness(o.drop);
+  const matrix = matrixFreshness(o.drop, { merge15: merge15Run(), shogun: shogunRun() });
   const stale = matrix.stale ? ` (matrix ${matrix.file} is stale: the drop's inputs are ${matrix.expected})` : '';
 
   // G2, G3, G4 and the signatures per age (static).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
-import { content } from '../../src/content';
+import { content, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { createSim } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
 import { MatchTally } from '../lib/metrics';
@@ -71,10 +71,14 @@ describe('exploit proxies (DESIGN B12)', () => {
 
   it('the shield ball fields a Shield Wall Infantry Common in front and Ranged cards in the empty slots (SIG-AI job 3)', () => {
     const plan = STRATEGIES.shield_ball.plan(content);
+    // Drop 2 turns the Highlander's Shield Wall into Frenzy (PLAN-2), so Gunpowder has no Shield Wall Common from then
+    // and the ball keeps the baseline front there.
+    const without = agesOf(content).filter((a) => !Object.values(content.units).some((u) => u.age === a && !u.hidden && hasShieldWall(u)));
+    expect(without).toEqual(LIVE_SIGNATURE_DROP >= 2 ? ['gunpowder'] : []);
     for (const age of agesOf(content)) {
       const units = (plan[age] as Loadout).units;
       const front = content.units[units[0]!]!;
-      expect(hasShieldWall(front), `shield_ball ${age}`).toBe(true);
+      if (!without.includes(age)) expect(hasShieldWall(front), `shield_ball ${age}`).toBe(true);
       for (const slot of [5, 6]) expect(content.units[units[slot]!]?.group, `shield_ball ${age} slot ${slot}`).toBe('ranged');
     }
     // Short War: the cards of G5's cover ball ablation (its live entry)

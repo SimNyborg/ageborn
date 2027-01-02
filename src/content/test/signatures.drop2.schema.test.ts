@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, AttackDef, UnitDef } from '@/contracts/content';
 import { contentFor } from '../drops';
-import { content } from '../index';
+import { content, LIVE_SIGNATURE_DROP } from '../index';
 import { validateContent } from '../schema';
 import type { Content } from '../types';
 import { cloneData } from '../util';
@@ -40,13 +40,17 @@ const setAbilities = (c: Content, id: string, abilities: AbilityDef[]): void => 
 };
 
 describe('the drop-2 schema (A18.17.17)', () => {
-  it('accepts drop 2, and the live content carries none of its fields', () => {
+  it('accepts drop 2, and drop 1 (the live content until drop 2 is live) carries none of its fields', () => {
     expect(messages(drop2)).toEqual([]);
-    expect(content.economy.burn).toBeUndefined();
-    expect(content.economy.spotting).toBeUndefined();
-    const live = Object.values(content.units);
-    expect(live.some((u) => u.attacks.some((a) => a.focus !== undefined || (a.onHit ?? []).some((s) => s.kind === 'burn')))).toBe(false);
-    expect(live.some((u) => u.abilities.some((a) => ['backstep', 'tunnel', 'overrun', 'rampage'].includes(a.kind)))).toBe(false);
+    const carries = (c: Content) => ({
+      burn: c.economy.burn !== undefined,
+      spotting: c.economy.spotting !== undefined,
+      attacks: Object.values(c.units).some((u) => u.attacks.some((a) => a.focus !== undefined || (a.onHit ?? []).some((s) => s.kind === 'burn'))),
+      abilities: Object.values(c.units).some((u) => u.abilities.some((a) => ['backstep', 'tunnel', 'overrun', 'rampage'].includes(a.kind))),
+    });
+    const none = { burn: false, spotting: false, attacks: false, abilities: false };
+    expect(carries(contentFor({ signatures: 1 }))).toEqual(none);
+    expect(carries(content)).toEqual(LIVE_SIGNATURE_DROP >= 2 ? { burn: true, spotting: true, attacks: true, abilities: true } : none);
   });
 
   it('rejects malformed drop-2 fields (structure)', () => {

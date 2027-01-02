@@ -9193,3 +9193,17 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   stage, Odds without its icon. Album: the age header stops sticking below 341 px, the bar below 301 px. Result: the
   left column scrolls below 340 px.
 - The notch is checked at 568 px on Home only: no phone is both 568 px wide and notched.
+
+## DROP2-SWITCH-PREP (2027-01-02)
+
+- The rule chips on the Card detail (a signature keyword, a formation) are not counted against item 61's cap of 4 chrome
+  controls (3 for a card not found yet). They are part of the card's text, one tap to a rule, and they come with a live
+  signature drop; the e2e cap now counts them apart and allows at most 2. If the owner wants them inside the cap, the
+  Card detail needs a layout change, not a test change.
+- The keyword chip's 28 px pill passes the UI budget's target check because its invisible `::before` target is 48 px
+  (keywordChip.css, rule 5); the budget's allow list says so.
+- `matrixFreshness` (the gate table) reads a merged drop's tables and its `m15-sig<n>-` file. Drop 3 and later are always
+  merged, so the gate table of such a drop threw before.
+- A drop's own matrix file (`counters.sig<n>.json`) is never removed after its switch-on: once the next drop is live it
+  is below the live drop and `counterFileFor` needs it again. This replaces PLAN 9 R4 step 4's cleanup of
+  `counters.sig1.json` and PLAN-2 row 8's removal of `counters.sig2.json` (PLAN-2 section 9, step 4).

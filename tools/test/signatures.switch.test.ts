@@ -26,7 +26,9 @@ import { COMMAND_FLAGS, HELP, main } from '../sim-cli';
  * Industrial's Steam Tractor).
  */
 const ABOVE = LIVE_SIGNATURE_DROP + 1;
-const ABOVE_CARD = ABOVE === 1 ? { card: 'woolly_rhino', format: 'w1.stone' } : { card: 'steam_tractor', format: 'w1.industrial' };
+// drop 3 (the drop above drop 2) gives the Sticky Bomber its Fuse and, like every drop from 3, is merged; a card outside
+// the baseline plan, so it has a live row
+const ABOVE_CARD = ABOVE === 1 ? { card: 'woolly_rhino', format: 'w1.stone' } : ABOVE === 2 ? { card: 'steam_tractor', format: 'w1.industrial' } : { card: 'sticky_bomber', format: 'w1.modern' };
 const ABOVE_ROW = ABOVE === 1 ? { card: 'minotaur', format: 'w1.bronze' } : { card: 'steam_tractor', format: 'w1.industrial' };
 
 
@@ -179,7 +181,8 @@ describe('sim-cli --signatures', () => {
       expect(r.params['liveRows']).toBe(true);
       expect(r.data.cards.find((c) => c.card === ABOVE_CARD.card)?.live).toBeDefined();
       expect(r.params['contentHash']).toBe(contentFor({ signatures: ABOVE }).hash);
-      expect(r.title).toMatch(new RegExp(`signatures drop ${ABOVE}$`));
+      // a merged drop's title goes on with the merge (dropTitle)
+      expect(r.title).toMatch(new RegExp(`signatures drop ${ABOVE}(,|$)`));
       expect(readFileSync(path.join(out, 'balance.md'), 'utf8')).toContain(`signatures drop ${ABOVE}`);
     } finally {
       log.mockRestore();
