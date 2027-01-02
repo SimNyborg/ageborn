@@ -9193,3 +9193,9 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   stage, Odds without its icon. Album: the age header stops sticking below 341 px, the bar below 301 px. Result: the
   left column scrolls below 340 px.
 - The notch is checked at 568 px on Home only: no phone is both 568 px wide and notched.
+
+## DROP2-SAPPER-GOAL, 2027-01-02: no saving goal for the Sapper; the plans that hold him already field him
+
+- **Measured** (`w1.industrial`, Ledger's and the Twins' plans, 300 fresh matches a tier): the Sapper is fielded in 34% of matches without a saving goal (35%, 24%, 44% at III, V and VII) and in 36% with one (38%, 25%, 47%). The rule's side wins 50.2%, 48.7% and 54.2%; every interval holds 50%.
+- **Ruled: the rule is not merged.** The brief asked for 25% and the bots already do it, thanks to DROP2-BOTS' tunnel worth. The "8 of 60" that started this came from a baseline tray with the Sapper added as a sixth card, not from a General's plan. A rule that moves 1 to 9 matches in 300 costs more to keep than it gives, as the First Cut's Hold did.
+- The code stays on `drop2-play-review` at 6f7f647d, should a later card need it.

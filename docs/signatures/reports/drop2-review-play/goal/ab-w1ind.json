@@ -1,0 +1,70 @@
+{
+ "content": "effad0e1",
+ "format": "w1.industrial",
+ "rule": "sapper-goal",
+ "rows": {
+  "t3": {
+   "fielded": {
+    "sapper": {
+     "plain": 106,
+     "rule": 113
+    },
+    "steam_driller": {
+     "plain": 52,
+     "rule": 52
+    },
+    "steam_tractor": {
+     "plain": 103,
+     "rule": 103
+    }
+   },
+   "matches": 300,
+   "pct": 49.8,
+   "lo": 44.2,
+   "hi": 55.5,
+   "crashed": 0
+  },
+  "t5": {
+   "fielded": {
+    "sapper": {
+     "plain": 73,
+     "rule": 74
+    },
+    "steam_driller": {
+     "plain": 85,
+     "rule": 84
+    },
+    "steam_tractor": {
+     "plain": 88,
+     "rule": 85
+    }
+   },
+   "matches": 300,
+   "pct": 51.3,
+   "lo": 45.7,
+   "hi": 57,
+   "crashed": 0
+  },
+  "t7": {
+   "fielded": {
+    "sapper": {
+     "plain": 131,
+     "rule": 140
+    },
+    "steam_driller": {
+     "plain": 89,
+     "rule": 75
+    },
+    "steam_tractor": {
+     "plain": 85,
+     "rule": 108
+    }
+   },
+   "matches": 300,
+   "pct": 45.8,
+   "lo": 40.2,
+   "hi": 51.5,
+   "crashed": 0
+  }
+ }
+}

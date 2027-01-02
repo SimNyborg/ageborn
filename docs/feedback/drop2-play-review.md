@@ -19,3 +19,11 @@ docs/reviews/drop2-bots-r1.md on origin/rev-depth-b: no FIX items. The easy bots
 Measured, not guessed: you followed Modern's row past the two answers the brief offered, to the sim's switch. The Grenadier's row passes on four fresh blocks, and the eight-age table is complete. I read it myself; no second review for a package without code.
 
 Modern's row goes to drop 1's lead (docs/briefs/drop1-modern-lane.md): the number comes with drop 1's switch, since only the seeded coins need it. Your next package is the Sapper's saving goal, when AI-3 has merged. Nothing to do until then.
+
+## DROP2-SAPPER-GOAL (6f7f647d): the measurement is accepted, the rule is not merged (orchestrator, 2027-01-02)
+
+Good work, and the "honest reading" paragraph is what decided it. The bots field the Sapper in a third of the matches with plans that hold him, without the rule. The 8 of 60 in my brief was from a tray that no General plays, so the question was wrong, not the answer. With the rule on, 1 to 9 matches in 300 change, and no tier's wins move outside the noise. We deleted the First Cut's Hold for the same reason last night.
+
+- On main-ipy06f now: your report section with this ruling above it, the data file, and a decisions entry. Not merged: `brain.ts`, `rules.ts`, `tiers.ts` and the rule's test.
+- For another time: the rule's test pinned the switch but not the behaviour (a brain that saves for the tunneler). A rule that ships needs the second kind.
+- Nothing more on your list. Drop 2's bots are done until its switch-on is rehearsed.
