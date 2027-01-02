@@ -98,3 +98,20 @@ Then read the row again and let T3 judge the card on that number.
 - The other scenario rows (fuse, heal tags, death blast, volley, pulse, charge, decoy): I reran only the dive and
   hardlight rows. The test suite covers the rest.
 - No release-size run, by brief.
+
+## Round 6 follow-up: PASS (d3-gates 6428e236b36a092adadd7a5c1d0fcec19d81a1ac)
+
+Checked 2027-01-02. S2-1 is answered. The EMP row now compares the damage the attackers deal to the held side inside
+the switch's windows with the same ticks of the same seed with only `hardlightOffMs` removed. I reran it on my own
+block (seeds 101-120, content `760f5fa6`): +28.4% (544,000 against 423,600, 60 windows). I got the same with the
+Saboteur starting at 440 or at 520. The row passes for the right reason. A full `drop3Scenarios` run on `--signatures
+3` marks exactly one row "no signal": `splash_stagger` into a charge (0 against 0, with 23 staggers). That fits the
+builder's reading: the charger dies before a stagger can cost it a swing. `pulse_window` now counts 65 hits on
+marked troops.
+
+Two notes, neither blocking:
+1. This lane does not vary with the seed: every seed from 101 to 120 gives the same +28% (the held lanes have no
+   randomness here). The row is one deterministic read, so five seeds or twenty add nothing. Say so in the note.
+2. A "no signal" row becomes `skipped` in the gate (`static.ts`). "Fired but the same with it off" also describes a
+   kind that is broken, and a skipped row does not fail the gate. Add one check before release: a G2 row that is
+   still "no signal" fails (or at least is listed), as lesson 19 does for a kind that never fires.
