@@ -152,7 +152,10 @@ export class ScriptedController implements AiBotController {
     this.memory = new BotMemory(this.book);
     this.ledger = new Ledger(this.book);
     this.emotes = new EmotePolicy(botSeed(seed, profile.seedSide ?? side, 'emote'));
-    const script = parseScriptFull(profile.openings.length > 0 ? profile.openings : GROGG_SCRIPT);
+    // His own script only when the profile carries one: a rule or lesson token alone (`rule:teach:basics` on War Path
+    // Stone L1, `rule:noStance`) is no script, and would leave him standing still (R9 parity review).
+    const own = parseScriptFull(profile.openings);
+    const script = own.lines.length > 0 ? own : parseScriptFull(GROGG_SCRIPT);
     this.lines = script.lines.map((line) => ({ line, next: line.from, due: false }));
     this.maxAlive = script.maxAlive;
   }

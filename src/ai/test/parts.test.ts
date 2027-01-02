@@ -97,6 +97,31 @@ describe('Old Grogg, the scripted tutorial brain (A7.4, A8)', () => {
     for (const t of trains) expect(trains.filter((u) => u > t - 200 && u <= t).length).toBeLessThanOrEqual(2);
   });
 
+  it('keeps his own script when the profile carries only rule or lesson tokens (War Path Stone L1 teaches the basics)', () => {
+    const grogg = readGeneral(content, 'grogg');
+    const plan = (content.generals as { list: Record<string, { warPlan: object }> }).list.grogg?.warPlan;
+    const play = (openings: string[]): { hash: number; commands: number } => {
+      const cfg = matchConfig({ seed: 7, sides: [sideConfig(content), sideConfig(content, { loadouts: plan as never })] });
+      const bot = createBot({ generalId: 'grogg', tier: 0, mistakeBonusBp: 0, weights: grogg!.weights, openings }, 1, 7, content);
+      const onTick = bot.onTick.bind(bot);
+      let commands = 0;
+      bot.onTick = (obs) => {
+        const out = onTick(obs);
+        commands += out.length;
+        return out;
+      };
+      const m = new BotMatch(createSim(cfg), [{ side: 1 as Side, controller: bot }]);
+      while (m.sim.state.tick < 1800) m.tick();
+      return { hash: m.sim.hash(), commands };
+    };
+    const own = play([]);
+    expect(own.commands).toBeGreaterThan(2);
+    expect(play(['rule:teach:basics'])).toEqual(own);
+    expect(play(['rule:noStance', 'rule:autoLastStand'])).toEqual(own);
+    // a script in the profile still replaces his own
+    expect(play(['at 1000 train training_dummy']).commands).toBe(1);
+  });
+
   it('is the brain createBot gives Grogg', () => {
     expect(createBot({ ...balanced(0), generalId: 'grogg', openings: [] }, 1, 1, content)).toBeInstanceOf(ScriptedController);
     expect(createBot(balanced(3), 1, 1, content)).toBeInstanceOf(UtilityController);

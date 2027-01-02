@@ -519,3 +519,53 @@ Every row passes except Modern's level-up row (above). No match crashed.
 No `src/**` change. `npm run typecheck` and `npm run lint` pass on the merged tree.
 
 READY FOR REVIEW dc3169730
+
+# DROP2-SAPPER-GOAL (2027-01-02)
+
+> **Orchestrator's ruling, 2027-01-02:** the measurement is accepted and the rule is **not merged** (`docs/feedback/drop2-play-review.md`). The Sapper already meets the 25% bar without it (34%), and the rule moves 1 to 9 matches in 300. The code stays on the branch at 6f7f647d.
+
+Brief: `docs/briefs/drop2-sapper-goal.md`; branch `drop2-play-review` started again from `origin/main-ipy06f` 7c1a0b29.
+Drop 2 content `effad0e1` on this tree.
+
+## What changed
+
+- **The tunneler in the counter goal** (`src/ai/brain.ts`, after the counter goal's own test in `trainCandidates`):
+  when no other counter goal is due, and the tray holds a tunneler the bot cannot afford yet, it saves for it if its
+  counter value plus its tunnel worth (`tunnelWorth`, DROP2-BOTS' number, unchanged) beats the best affordable card by
+  the counter edge (1,500 bp). The goal then runs and lapses exactly as any counter goal (8 s, foes near the gate, an
+  all-in). At most once an age (`tunnelGoalAge`). Drop 2 content only (`sig2Active`); no random draw.
+- **The rule:** `sapper-goal-off` in `AI_RULES` switches it off for its A/B; with no rule it is on.
+
+## Measurements
+
+**Fielded and wins, rule on against off** (`tools/abRun.ts`, `w1.industrial`, the War Plans that hold the Sapper,
+Ledger and the Twins in turn, both sides the same plan, fresh seeds 5001-5150, each on both sides: 300 matches a tier;
+"fielded" = the seat spent gold on the card):
+
+| Tier | Sapper fielded, rule on | Rule off | Rule side's wins | Driller on / off | Tractor on / off |
+|---|---|---|---|---|---|
+| III | 113 of 300 (38%) | 106 (35%) | 50.2% [44.5, 55.8] | 52 / 52 | 103 / 103 |
+| V | 74 of 300 (24.7%) | 73 (24.3%) | 48.7% [43.0, 54.3] | 84 / 85 | 85 / 88 |
+| VII | 140 of 300 (47%) | 131 (44%) | 54.2% [48.5, 59.8] | 75 / 89 | 108 / 85 |
+| all | **327 of 900 (36%)** | 310 (34%) | | | |
+
+- **The bar:** he shows in 36% of these matches (25% asked) and the rule costs nothing measurable at any tier (the
+  worst is tier V at −1.3, inside the 2 points; tier VII gains 4.2). **It ships, on by default for drop 2.**
+- **Honest reading:** the rule itself adds little, 1 to 9 matches in 300. In plans that hold him, the Sapper is already
+  fielded in a third of the matches since DROP2-BOTS' tunnel worth; the 8 of 60 in the brief came from the baseline tray
+  with the Sapper added as a sixth card, not from a General's plan. Tier V sits on the line (24.7% with the rule, 24.3%
+  without). Why the goal fires rarely: it needs the worth to carry a neutral cell (5,000) past the best affordable card by
+  1,500, so an enemy with two built turrets, or a Hold, and no enemy troop near the bot's gate (the goal's own lapse).
+  The worth was not raised, as the brief says.
+- **The Driller and the Tractor, read once:** the Driller in 52-89 of 300 matches a tier, the Tractor in 85-108, with
+  the Sapper's plans (the Twins hold the Driller, Ledger the Tractor). No change.
+
+**Identity** (`tools/hashRun.ts`, before = the same tree without the change): live 100 of 100 and drop 1 50 of 50
+matches with the same final hash, ticks and command count; drop 2 `w1.industrial` 72 of 84 the same, and all 12 that
+differ have Ledger or the Twins on a side (the plans that hold the Sapper). No identity pin moved.
+
+## Checks before push (DROP2-SAPPER-GOAL)
+
+`npm run typecheck` and `npm run lint` pass; `src/ai` and `tools/test`: 89 files, 1,102 tests passed (the identity rows unchanged, the new rule test included).
+
+READY FOR REVIEW 6f7f647d1

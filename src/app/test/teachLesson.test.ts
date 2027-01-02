@@ -41,20 +41,32 @@ describe('a teaching level and its bot', () => {
     }
   });
 
-  it('a live level plays tick for tick as without its lesson', { timeout: 120_000 }, () => {
+  it('every live level with a lesson plays tick for tick as without it', { timeout: 240_000 }, () => {
     const save = fakeSaveDoc({ matchesPlayed: 40 });
     const taught = Object.values(live.warPath.levels).filter((l) => l.teaches);
-    for (const l of [taught[1]!, taught[taught.length - 1]!]) {
+    expect(taught.map((l) => l.id)).toContain('wp.stone.l01');
+    for (const l of taught) {
       const m = setup(save, l.id, live);
-      const play = (p: BotProfile): number => {
+      // 90 s of war: both sides have opened, traded and evolved by then
+      const play = (p: BotProfile): { hash: number; commands: number } => {
         const sim = createSim(m.config);
+        let commands = 0;
+        const counted = createBot(p, 1, m.config.seed, live);
+        const onTick = counted.onTick.bind(counted);
+        counted.onTick = (obs) => {
+          const out = onTick(obs);
+          commands += out.length;
+          return out;
+        };
         runHeadless(sim, [
-          { side: 0, controller: createBot(withoutLesson(p), 0, m.config.seed, live) },
-          { side: 1, controller: createBot(p, 1, m.config.seed, live) },
-        ], { maxTicks: 6000 });
-        return sim.hash();
+          { side: 0, controller: createBot(withoutLesson(botProfileFor(m.opponent, live, save, 'skirmish')), 0, m.config.seed, live) },
+          { side: 1, controller: counted },
+        ], { maxTicks: 1800 });
+        return { hash: sim.hash(), commands };
       };
-      expect(play(m.profile), l.id).toBe(play(withoutLesson(m.profile)));
+      const taughtRun = play(m.profile);
+      expect(taughtRun, l.id).toEqual(play(withoutLesson(m.profile)));
+      expect(taughtRun.commands, `${l.id}: its General does something`).toBeGreaterThan(0);
     }
   });
 
