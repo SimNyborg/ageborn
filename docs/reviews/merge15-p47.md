@@ -1,11 +1,11 @@
-PASS 3be43659 (push 47, content commit 077debad)
+FIX f238cbc0 (push 49: the typecheck fails, one line; push 47 at 3be43659 passes)
 
-# MERGE15 push 47: the four Home cards
+# MERGE15 pushes 47 and 49: the four Home cards, the gate rulings
 
 Branch `merge15`, push 47 at 3be43659, checked against push 46 (9a559b9e) and the ruling "the Home starters" in
 `docs/feedback/merge15.md` on `origin/main-ipy06f`.
 
-**Verdict: PASS.** The four cards carry exactly the ruled numbers, the card texts and item 15's tables agree with them,
+**Verdict: FIX, for one line in push 49** (see the push 49 section at the end). **Push 47 alone passes:** the four cards carry exactly the ruled numbers, the card texts and item 15's tables agree with them,
 and only Samurai content moves. My own seeds agree with the builder on the Powder Pots, the lane rows and the cover
 ball's Final Bell share. One thing to note: on my seeds the cover ball's *win* row in `short.shogun` fails, at push 46
 as well as at push 47. It is not caused by this push (finding 1).
@@ -54,3 +54,37 @@ decisions and the report. In `shogun.test.ts` only the two pins with the age mov
 
 Not run: Flooded Paddies, Pikes Down and the Big Drum against the Pots (not asked), e2e, and a parity batch (as asked,
 Samurai content only).
+
+## Push 49 (8fe6275b, decisions 63f265c0 and d96c12aa, report f238cbc0)
+
+**What it changes outside docs.** `src/dev/capture/scenario.ts` (a dev page), one string (the Castle Lord's Weak line),
+`tools/signatures/static.ts` (G2 and G3) and `tools/test/shogunRows.test.ts`. Nothing in `src/` can move a match. The
+capture page is dev only, and strings are outside the content hash. The four content hashes are the same before and
+after: live `ae96420f`, drop 1 `d4973043`, drop 2 `a6c6e5b2`, Samurai `68ce873c`.
+
+**The two gate changes do only what they say.** I ran G2 (with the scenarios, 5 seeds) and G3 on push 47 and on push
+49, for each build:
+
+| Build | G2 rows that change | G3 rows that change (the gate's own ages) |
+|---|---|---|
+| live | none (no G2 rows) | none (no signature ages) |
+| drop 1 | none (163 rows) | Torch Runner and Thracian Raider fail → pass |
+| drop 2 | none (261 rows) | Torch Runner and Thracian Raider fail → pass |
+| Samurai | only Castle Lord ← Gate Mallet, fail → pass (by its Overrun scenario) | Torch Runner, Thracian Raider and the Pike Pair fail → pass |
+
+That is what the report says. For information: if G3 is ever run over every age rather than the signature ages, the
+price step would also pass the Trench Raider, Star Legionnaire and Void Skimmer (and in the Samurai build also the Photon
+Knight and Hover Bike). No gate does that today.
+
+**The string** ("A braced blade, a ball through his armor, and a Gate Mallet too big to ride through: ...") names the
+same three counters as the data.
+
+**Checks:** vitest `tools/test/shogunRows.test.ts` and `src/dev` 192 of 192 pass; eslint on the three changed code files
+is clean; `tsc -p tsconfig.json` fails (finding 3).
+
+3. **FIX (push 49): the new G3 test breaks the typecheck.** `tools/test/shogunRows.test.ts(67,28): error TS2352:
+   Conversion of type '"shogun"[]' to type 'AgeId[]' may be a mistake` (`npx tsc -p tsconfig.json --noEmit` on
+   f238cbc0). The report says both tsc configs are clean; they are not, so CI's `npm run typecheck` goes red. The test
+   itself passes under vitest, which does not typecheck. Exact fix: `['shogun'] as unknown as AgeId[]` (or
+   `[SHOGUN] as readonly AgeId[]` through the age's `PendingAgeId` constant, as the other Samurai tests do), then run
+   `npm run typecheck`.
