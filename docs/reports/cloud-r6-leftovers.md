@@ -570,3 +570,5 @@ Checks: typecheck (both configs); lint on the changed files; vitest `src/app/tes
 customize,warplan}` and `src/ui/components` (all pass). e2e, Chromium: `overlap`, `army`, `forts`, `customize`,
 `simple-customize`, `simple-vs`, `level-step-vs`, `simple-army`, `short-phones`, `simple-home`, `homeLive`, `modes`,
 `ux`, `gallery`, `darkMode`, `matchStory`, `capsule-card-back` and `ui-budget` all pass. WebKit was not run here.
+
+READY FOR REVIEW ae4f6c7f (SMALL-FIXES-4)
