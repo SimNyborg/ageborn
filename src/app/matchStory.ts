@@ -725,3 +725,45 @@ export function evolveGap(evolves: readonly [readonly number[], readonly number[
   for (let i = 0; i < n; i += 1) sum += (evolves[1][i] as number) - (evolves[0][i] as number);
   return Math.trunc((sum * TICK_MS) / n);
 }
+
+/** What a battle needs from the recorder (`battle.ts`, and the Result in `metaUi.ts`). */
+export interface StorySource {
+  update(events: readonly SimEvent[], sim: StorySimView): void;
+  finish(outcome: MatchOutcome | null): MatchStory;
+}
+
+/**
+ * The recorder as a battle carries it (R8 code review, finding 1): the story is an extra, and it runs inside the
+ * battle's own tick, so a fault in it must never stop the battle or cost its reward. The first fault drops the story
+ * for that battle (`onFault` notes it once); the Result then shows its stats rows, as without a story.
+ */
+export class GuardedStory {
+  private source: StorySource | null;
+
+  constructor(source: StorySource, private readonly onFault: (message: string) => void) {
+    this.source = source;
+  }
+
+  update(events: readonly SimEvent[], sim: StorySimView): void {
+    try {
+      this.source?.update(events, sim);
+    } catch (e) {
+      this.drop(e);
+    }
+  }
+
+  /** The finished story, or null when a fault dropped it. */
+  finish(outcome: MatchOutcome | null): MatchStory | null {
+    try {
+      return this.source?.finish(outcome) ?? null;
+    } catch (e) {
+      this.drop(e);
+      return null;
+    }
+  }
+
+  private drop(e: unknown): void {
+    this.source = null;
+    this.onFault(e instanceof Error ? e.message : String(e));
+  }
+}

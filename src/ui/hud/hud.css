@@ -5077,9 +5077,9 @@
     border-width: 0;
   }
 
-  /* clear of the kind badge */
+  /* clear of the kind badge and of a charged power's "drag me" arrow, with room for Safari's own rounding */
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
-    bottom: calc(100% + 54px);
+    bottom: calc(100% + 59px);
   }
 
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-kind svg {
