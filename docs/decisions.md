@@ -9384,3 +9384,5 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 
 - **An empty star is a dark well with a pale rim** (item 7, `StarIcon` in `icons.tsx`, so the Result's level badge, the map, the level sheet, Conquest and the meters share it): slate on slate, three places to fill were easy to miss at 15 to 18 px on small phones. The size is unchanged (R11 fitted the badge's row to the pixel); the map's carried stars keep their gold outline on the well.
+- **The wave tip and Hold, second try (R13):** R12 skipped every troop sent on Hold, and a stand-in always on Hold lost 29 times with no tip at all where it had one before. Now a troop sent on Hold ends the pattern only if it finds two or more of its own on the lane (`TRICKLE_GATHERED`); one that stands at the flag alone counts. Over 80 War Path matches a habit, losses that show the tip: always on Hold 16 of 29 (before R12 29, R12 0), 15 s Hold and 5 s Charge 21 of 30 (0), Hold when the foe is stronger 20 of 31 (0), always on Charge as before.
+
