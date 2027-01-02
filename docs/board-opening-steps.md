@@ -50,15 +50,16 @@ Står der allerede et neutralt navn, så spring punkt 3-5 over og skriv bare nav
 3. Klik på "API Tokens".
 4. Klik på "Create Token".
 5. Find skabelonen "Edit Cloudflare Workers" og klik på "Use template" ud for den.
-6. Under "Account Resources": vælg din egen konto i listen.
-7. Lad alt andet stå, som det er.
-8. Klik på knappen nederst, der går videre til oversigten ("Continue to summary"). Viser siden allerede en oversigt, så
+6. Under "Account Resources": klik på listen.
+7. Vælg din egen konto.
+8. Lad alt andet stå, som det er.
+9. Klik på knappen nederst, der går videre til oversigten ("Continue to summary"). Viser siden allerede en oversigt, så
    spring dette punkt over.
-9. Klik på "Create Token".
+10. Klik på "Create Token".
 
-   Nu ser du nøglen. Den vises kun denne ene gang.
-10. Klik på "Copy" ved nøglen.
-11. Luk ikke siden endnu. Gå videre til trin 4 i et nyt faneblad.
+    Nu ser du nøglen. Den vises kun denne ene gang.
+11. Klik på "Copy" ved nøglen.
+12. Lad fanebladet med Cloudflare stå åbent. Du skal bruge det igen i trin 5.
 
 Ser siden anderledes ud, kan Cloudflare have flyttet nøglerne til kontoens egen side: "Manage Account", "API Tokens",
 og under "Permission policies" vælger man "Custom" og "Edit Cloudflare Workers". Skriv til Claude, hvis du er i tvivl.
@@ -77,11 +78,12 @@ og under "Permission policies" vælger man "Custom" og "Edit Cloudflare Workers"
 10. Klik på "Add secret".
 
     Nu ser du `CLOUDFLARE_API_TOKEN` i listen. Selve nøglen vises aldrig igen, og det er meningen.
-11. Gå tilbage til fanebladet med Cloudflare og luk det.
+
+Nu har du to faneblade åbne: Cloudflare og GitHub. Lad begge stå.
 
 ### Trin 5. Find dit konto-id og læg det i GitHub
 
-1. Gå til https://dash.cloudflare.com.
+1. Gå til fanebladet med Cloudflare.
 2. Klik på "Workers & Pages" i menuen til venstre.
 3. Find afsnittet "Account Details".
 4. Klik på kopier-ikonet ved "Account ID". (Du kan også skrive "Copy account ID" i søgefeltet øverst og vælge det.)
@@ -93,12 +95,24 @@ og under "Permission policies" vælger man "Custom" og "Edit Cloudflare Workers"
 10. Klik på "Add secret".
 
     Nu ser du to hemmeligheder i listen: `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID`.
+11. Luk fanebladet med Cloudflare. Nøglen står ikke længere nogen steder på skærmen.
 
 ### Trin 6. Sig til Claude
 
 1. Skriv til Claude: "Cloudflare er klar. Adressen hedder" og navnet fra trin 2. Skriv ikke nøglen.
 
-Claude udruller så serveren med leaderboardet slået fra og tjekker, at den svarer. Det kræver intet af dig.
+Claude udruller så serveren med leaderboardet slået fra og tjekker, at den svarer. Det kræver intet af dig, medmindre
+Claude skriver, at du selv skal starte udrulningen. Så gør du sådan:
+
+1. Gå til fanebladet med GitHub (eller åbn https://github.com/SimNyborg/ageborn).
+2. Klik på "Actions" øverst på siden.
+3. Klik på "Deploy the leaderboard" i listen til venstre.
+4. Klik på "Run workflow" til højre.
+5. Vælg tilstanden i listen "mode": `off` første gang, `open` når du åbner i trin 9, `off` når du lukker.
+6. Klik på den grønne knap "Run workflow".
+
+   Nu ser du en ny linje øverst i listen. Efter et par minutter får den et grønt flueben.
+7. Tjek som i trin 8.
 
 ## Del 2: Inden leaderboardet åbner for spillerne
 
@@ -125,7 +139,8 @@ er lukket.
 
 1. Skriv til Claude: "Åbn leaderboardet."
 
-Claude udruller serveren med leaderboardet åbent og tænder det i spillet. Næste version af spillet viser det.
+Claude udruller serveren med leaderboardet åbent og tænder det i spillet. Næste version af spillet viser det. Beder
+Claude dig starte udrulningen selv, så følg punkterne under trin 6 og vælg `open`.
 
 ## Del 3: Prøv det selv (cirka 20 minutter)
 
@@ -134,7 +149,8 @@ Bronze 4 eller 400 trofæer). Har kun pc'en så langt et spil, så flyt det til 
 
 ### Trin 10. Flyt dit spil til telefonen (spring over, hvis begge allerede er så langt)
 
-Gør dette, før du tilmelder dig leaderboardet. Det erstatter telefonens eget spil med pc'ens.
+Gør dette, før du tilmelder dig leaderboardet. Det erstatter telefonens eget spil med pc'ens. Er spillet helt nyt på
+telefonen, så spil den første kamp der, før du går i gang: først derefter viser spillet tandhjulet.
 
 1. Åbn spillet på pc'en.
 2. Klik på tandhjulet øverst til højre.
@@ -170,13 +186,18 @@ Gør dette, før du tilmelder dig leaderboardet. Det erstatter telefonens eget s
 
 ### Trin 13. Spil og find din plads
 
-1. Gå til Battle på pc'en.
-2. Vælg "Daily".
-3. Klik på "Battle" og spil kampen færdig.
-4. Klik på "Progress" og derefter "Leaderboard".
+1. Klik på "Battle" i bunden af skærmen på pc'en.
+2. Klik på knappen med spillets tilstand, til venstre for den store "Battle"-knap.
+
+   Nu ser du listen over tilstande.
+3. Klik på "Daily".
+4. Tjek, at kontakten "Counts for the leaderboard" på Daily-kortet er slået til (grøn). Er den grå, så klik på den.
+5. Klik på den store "Battle"-knap og spil kampen færdig.
+6. Klik på "Progress" i bunden.
+7. Klik på kortet "Leaderboard".
 
    Nu ser du din plads på dagens board.
-5. Gør det samme på telefonen.
+8. Gør det samme på telefonen.
 
 ### Trin 14. Prøv at forlade leaderboardet
 
@@ -197,7 +218,8 @@ Spillet kører videre uden leaderboardet. Det er altid sikkert at lukke det.
 
 1. Skriv til Claude: "Luk leaderboardet."
 
-Claude udruller med `off` (alt stopper) eller `readonly` (boardene kan læses, men ingen nye løb tæller).
+Claude udruller med `off` (alt stopper) eller `readonly` (boardene kan læses, men ingen nye løb tæller). Kan Claude
+ikke starte udrulningen, så følg punkterne under trin 6 og vælg `off`.
 
 ### Selv, hvis det haster
 
@@ -226,13 +248,17 @@ Fx hvis du kom til at sende den i en besked.
 3. Klik på "My Profile".
 4. Klik på "API Tokens".
 5. Find nøglen i listen og klik på menuen ved den.
-6. Vælg den handling, der sletter eller ophæver nøglen ("Delete" eller "Roll"), og bekræft.
-7. Lav en ny nøgle som i trin 3.
-8. Gå til GitHub som i trin 4, punkt 1-5.
-9. Klik på blyanten ved `CLOUDFLARE_API_TOKEN`.
-10. Sæt den nye nøgle ind.
-11. Klik på knappen, der gemmer ("Update secret").
-12. Sig til Claude, at det er gjort.
+6. Vælg "Delete".
+7. Bekræft, at nøglen skal slettes.
+
+   Nu er den gamle nøgle død. Den virker ikke længere for nogen.
+8. Lav en ny nøgle som i trin 3, punkt 4-11.
+9. Åbn et nyt faneblad og gå til GitHub som i trin 4, punkt 1-5.
+10. Klik på blyanten ved `CLOUDFLARE_API_TOKEN`.
+11. Sæt den nye nøgle ind.
+12. Klik på knappen, der gemmer ("Update secret").
+13. Luk fanebladet med Cloudflare.
+14. Sig til Claude, at det er gjort.
 
 ## Hvem gør hvad
 

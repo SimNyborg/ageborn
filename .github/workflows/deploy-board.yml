@@ -102,7 +102,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
         run: |
-          if npx wrangler secret list -c board.wrangler.toml | grep -q '"ATTEMPT_KEY"'; then
+          # ask for JSON explicitly and match the bare name, so a change of wrangler's default output cannot make a new
+          # key at every deploy (which would fail the ends of runs started just before it)
+          list=$(npx wrangler secret list -c board.wrangler.toml --format json)
+          if printf '%s' "$list" | grep -q 'ATTEMPT_KEY'; then
             echo "ATTEMPT_KEY exists."
           else
             openssl rand -hex 32 | npx wrangler secret put ATTEMPT_KEY -c board.wrangler.toml > /dev/null

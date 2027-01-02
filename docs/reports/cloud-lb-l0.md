@@ -552,3 +552,42 @@ review's finding 3); visible in the same picture.
 Root typecheck and lint clean; the whole suite 12,400 passed, 3 skipped; the production build passes; the server step (typecheck, 38 tests, check:free) passes locally.
 
 READY FOR REVIEW d6819e72 (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-4 fix (round 6): the owner's steps read literally
+
+The text fixes of the BOARD-SLOTS-4 verdict (3728db0f), with main-ipy06f merged in first.
+
+- **Tabs (1):** trin 3 ends by keeping the Cloudflare tab open; trin 4 works in a new GitHub tab and now ends with "two
+  tabs open, keep both"; trin 5 starts in the Cloudflare tab, copies the id, pastes in the GitHub tab, and only then
+  closes Cloudflare. The leaked-key part opens its own GitHub tab.
+- **The Daily (2):** trin 13 now has the tap on the mode button left of the big "Battle" button, the "Daily" choice,
+  and a check that "Counts for the leaderboard" is on (green).
+- **If Claude cannot start the deploy (3):** under trin 6, the six lines (GitHub tab, "Actions", "Deploy the
+  leaderboard", "Run workflow", choose the mode, the green "Run workflow") and "check as in trin 8"; trin 9 and "Den
+  nemme måde" point to them with `open` and `off`.
+- **Nits (4):** 3.6 is two lines (open the list, pick the account); the leaked key uses "Delete" only, then a new key
+  as in trin 3; trin 10 says to play the first battle on a new phone before the gear shows; the workflow asks
+  `wrangler secret list --format json` and matches the bare name `ATTEMPT_KEY`, and logs "ATTEMPT_KEY exists." or
+  "ATTEMPT_KEY created." (`--format json` checked in the installed Wrangler).
+
+**Walked as the owner, tab by tab:**
+
+| Step | Open tabs afterwards |
+|---|---|
+| Trin 1-2 | Cloudflare |
+| Trin 3 | Cloudflare (the token shown, kept open) |
+| Trin 4 | Cloudflare, GitHub (the token pasted into the first secret) |
+| Trin 5 | GitHub (the id copied from Cloudflare, pasted, then Cloudflare closed: no token on screen) |
+| Trin 6 | GitHub (used again only if Claude asks the owner to run the deploy) |
+| Trin 7 | the owner's mail |
+| Trin 8 | a new tab with `/v1/status` |
+| Trin 9 | GitHub again only for the fallback |
+| Trin 10-14 | the game on the PC and the phone; the save code travels by the owner's own mail or note |
+| Closing it | Cloudflare (dashboard route) or GitHub (the fallback under trin 6) |
+| Leaked key | Cloudflare (delete, then a new key), a new GitHub tab (update the secret), then Cloudflare closed |
+
+The button names are still the orchestrator's lookup; this container cannot open Cloudflare's or GitHub's pages.
+
+READY FOR REVIEW <commit>
