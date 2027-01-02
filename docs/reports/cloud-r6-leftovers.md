@@ -454,3 +454,32 @@ Checks for SMALL-FIXES-3:
   skips).
 
 READY FOR REVIEW ce498e6b (SMALL-FIXES-3)
+
+## tutorial-hand.spec.ts:79 in CI run 53248079891 (orchestrator, 2027-01-02)
+
+Branch `r6-leftovers`, started again from `origin/main-ipy06f` (bdd2fad4).
+
+**What moves: the game's own hints, not the placement.** The spec sets its prompts into a Quick Battle that keeps
+running. The director pushes its own prompts into the same signal (`battle.ts`: `director.subscribe(p => prompt.value =
+p)`), and so do the captions.
+- When an adaptive hint becomes due during the scan (Power ready, Buy a mount, Hold: kind `hint`, which has a target
+  and a ring but never a hand, by design), it replaces the spec's prompt between its set and its measure. The spec then
+  reads a bubble and a ring without a hand and blames the prompt it was iterating. How far the battle has run by the
+  Council-open pass depends on the runner's speed, so the failure moved between prompts: "hint.trickle (gold)" in one
+  try, "hint.hold (stance)" in the retry. Passing runs had no hint due in that window.
+- The Council sheet and the gold counter do not move between runs: 24 samples at 1280x720 put the gold at 12,594
+  132x56 and the sheet at y 547 every time.
+- The placement never leaves the hand out for such a target either. `placeWithHand` was checked over every 20 px x 10
+  px target position in the bottom 220 px, with bubbles from 150x45 to 440x130 and the real avoid rectangles: 0 cases.
+
+**Reproduced:** the spec with a stand-in for the director, which sets a real `hint.powerReady` every 300 ms during the
+scan. It fails the same way on main ("hint.buyMount (mountBuy): no hand", "hint.hold (stance): no hand", ...) and
+passes with the fix.
+
+**Fixed: the test, because it was wrong.** After setting a prompt, the spec waits its two frames and checks that the
+signal still holds that prompt. If the game replaced it, the spec sets it again, up to five times, and skips it if it
+never sticks. A player never meets this: a hint without a hand is what a hint is.
+
+Checks: `tutorial-hand.spec.ts` 4 of 4 at all sizes; lint and typecheck (node) pass.
+
+READY FOR REVIEW 2390055b (tutorial-hand flake)
