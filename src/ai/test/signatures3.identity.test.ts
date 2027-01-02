@@ -71,9 +71,9 @@ const ROWS: readonly Row[] = [
     drop: 2,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
     // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 }
-    // DROP2-BOTS (as above); same winner, length and command count.
-    // Was { ticks: 7200, winner: 0, commands: 145, commandHash: 3434967233, finalHash: 2642669671 }
-    at: { ticks: 7200, winner: 0, commands: 145, commandHash: 100846836, finalHash: 104417902 },
+    // DROP2-BOTS (as above), then DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69, inherited by
+    // drop 2; a Modern match). Was { ticks: 7200, winner: 0, commands: 145, commandHash: 100846836, finalHash: 104417902 }
+    at: { ticks: 5589, winner: 0, commands: 99, commandHash: 4154626924, finalHash: 7195563 },
   },
   {
     drop: 2,

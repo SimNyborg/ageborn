@@ -266,7 +266,7 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
 5. **The pins that move** (each takes the value the failing test prints). The rule for the day is better than the list: a
    failing test may move only if it pins the live hash or something recorded on live content; any other failure stops
    the commit. Packages merged after the rehearsal can add pins of this kind. The list so far: the live content hash
-   `ae96420f` → drop 1's (`d4973043` on today's tree) in `src/content/test/signatures.test.ts` ("keeps the live content
+   `ae96420f` → drop 1's (`b8bd265c` on today's tree, with DROP1-MODERN-LANE's Bazooka Trooper) in `src/content/test/signatures.test.ts` ("keeps the live content
    hash" and "compiles the live content from the live tables": `LIVE_HASH`; "is off": the constant, now expected at 1),
    `merge15.test.ts` ("leaves the live, drop 1 and drop 2 content hashes"), `shogun.test.ts`, `upgradePaths.test.ts`
    (the default overlay's hash); and the live match recordings that play the live content: `src/tutorial/test/ui3Inert.test.ts`
@@ -288,6 +288,12 @@ constants, the version, the generated files and the pins in step 5. The rehearsa
 8. **The smoke table's second half:** the command of step 1 without `--signatures 1`, into `/tmp/post`. The two
    `balance.json` files hold the same results; they differ only in `createdAt`, `durationMs`, `avgMatchMs`, `title`,
    `params.cardFormat` (written for drop runs only) and `params.signatures` (the content hash is the same; only the version string moved).
+8b. **The lane rows on switch day** (DROP1-MODERN-LANE, 2027-01-02): each age's mono Anti-heavy against mono Heavy at
+   equal level and with the Heavy one card level up (bar 70% each), and mono Heavy against tier VII (at most 35%), on
+   the switched live content. The tool is `docs/signatures/reports/drop1-modern-lane/laneRows.ts` (`LANE_DROP` unset
+   reads the live drop): `npx tsx docs/signatures/reports/drop1-modern-lane/laneRows.ts w1.<age> 60001 500 /tmp/lane-<age>.json`
+   for the eight ages. On drop 1 before the switch (b8bd265c) every row passes; Modern's level-up row reads 85.4% and
+   83.8% on blocks 80001 and 90001 (the report, "DROP1-MODERN-LANE").
 9. **In the browser** (`npm run play`, http://localhost:4173/ageborn/, 844 × 390 and 1280 × 720): a fresh save plays
    match 1 and match 2 (the Bonker staggers), the Stone, Bronze and Medieval cards show their chips and Strong and Weak
    lines in the card detail, Stone L2 shows the War Path tip, the Legion is in no tray, Collection or capsule, the drop's

@@ -379,3 +379,56 @@ What was not as written:
 skipped; 12,120 tests passed, 3 skipped) and the build are green.
 
 READY FOR REVIEW a44fab31d
+
+## DROP1-MODERN-LANE (push 4, 2027-01-02)
+
+Brief `docs/briefs/drop1-modern-lane.md`; source `docs/requests/sig-modern-lane.md` on `drop2-play-review`. Branch
+`drop1-recheck` started again from `origin/main-ipy06f` 630efbe8 (it holds every earlier push of this branch).
+
+**1. The trace.** In `w1.modern`, mono Bazooka Troopers (L7) against mono Tankettes (L8), seeds 60001, 60002 and 60007
+(60002 and 60007 are Tankette wins on drop 1; all three are Bazooka wins on live):
+- Every Tankette dies to exactly **8 Bazooka rockets** (the deaths at ticks 438-441, 797-801 and 1,802-1,814 in all three
+  seeds), and the first Bazookas die to 4 shells. The early deaths land within 3-4 ticks of each other from seed to
+  seed; the seeds part later, in the clashes after 1:00 (not traced to the single swing; the seeded coin orders first
+  swings there, and at an 8-hit race a few ticks decide).
+- **The breakpoint:** an L7 rocket on a Tankette is 64 × 1.30 × 3 (armored) = 249.6; an L8 Tankette has 1,378 × 1.35 =
+  1,860.3 HP. Seven rockets give 1,747.2, 113.1 short, so it takes eight (9.6 s of one Bazooka's fire). A Tankette's
+  shell is 99 × 1.35 = 133.65 against an L7 Bazooka Trooper's 363 × 1.30 = 471.9 HP: four shells (three give 400.95).
+  Seven rockets need damage 69 (69 × 1.30 × 3 = 269.1; × 7 = 1,883.7). An HP lever would need 412 (five shells), +13%.
+- With damage 69 the same seeds show every Tankette dying to **7** rockets (ticks 414-417 instead of 438-441).
+
+**2. The smallest number** (scan: 200 seeds, block 60001, drop 1 with a patch; level-up row): damage 64 → 60.0%, 66 →
+61.0%, 67 → 61.0%, 68 → 61.5%, **69 → 85.0%**. Only the breakpoint moves the row. At damage 69 on the committed tree
+(drop 1 `b8bd265c`, its matrix regenerated), two fresh blocks of 500 seeds, each seed on both sides:
+
+| Row (`w1.modern`, drop 1) | Block 80001 | Block 90001 | Bar |
+|---|---|---|---|
+| Bazooka L7 vs Tankette L8 | **85.4% [82.5, 88.2]** | **83.8% [80.7, 86.8]** | ≥ 70 |
+| equal level (L7) | 99.4% [98.7, 100.1] | 98.4% [97.3, 99.5] | ≥ 70 |
+| mono Heavy vs tier VII | 0.8% [0.2, 1.4] | 0.9% [0.3, 1.4] | ≤ 35 |
+
+The Bazooka Trooper is a baseline card (no G1 row of its own); G1 reads it through its probe, the Sticky Bomber in its
+slot (`sim-cli probes`). At release size (2,000 matches a content, seed 1): drop −7.2 [−9.3, −5.2], live −5.0
+[−7.2, −2.9], **drop − live −2.2 [−5.1, +0.8]: within ±3, a pass**.
+
+**3. Where it lives.** `src/content/raw/signatures/drop1.ts`, a `modern` block in drop 1's overlay with the reason in a
+comment (right only with the seeded coins, so it comes and goes with the switch). Drops 2 and 3, the merged and the
+Samurai builds inherit it. Moved pins: drop 1 `d4973043` → `b8bd265c`, drop 2 `a6c6e5b2` → `effad0e1`, merged drop 2
+`3a3149a0` → `430d838f`, drop 3 `760f5fa6` → `5a3b559b`, the Samurai builds `60691516` → `3855656f` and `7e2f5720` →
+`9dcd7843` (`merge15.test.ts`, `shogun.test.ts`, `signatures.drop3.test.ts`); drop 2's recorded Modern match in
+`signatures3.identity.test.ts`; `gates.lists.test.ts` (Modern is now a changed age of drop 1); `signatures.drop1.test.ts`
+("every card outside the three ages as live" names the Bazooka Trooper's damage as the one exception). Regenerated:
+`counters.sig1.json`, `counters.sig2.json`, `counters.m15.sig2.json`, `counters.shogun.sig2.json`; all six `--check`
+runs are clean. The live content (`ae96420f`), drop 0 and their matrices do not move.
+
+**4. The other seven ages on drop 1** (block 60001, 500 seeds, once; equal level / level-up / mono Heavy vs VII):
+Stone 94.6 / 94.2 / 1.3; Bronze 94.2 / 100 / 0.0; Medieval 100 / 100 / 0.0; Gunpowder 88.3 / 88.7 / 1.5; Industrial
+100 / 100 / 1.1; Future 100 / 94.7 / 0.7; Cosmic 100 / 100 / 1.0. Every row passes. None crashed. Drop 2 plays the same
+Modern (it changes no Modern card), so its Modern row moves with drop 1's; drop 2's other rows are in its own report.
+The row is now step 8b of PLAN 9 R4 (switch day), with the tool at `docs/signatures/reports/drop1-modern-lane/laneRows.ts`.
+
+**5. The switch-on steps:** step 5's drop-1 hash now reads `b8bd265c`; nothing else in the steps moves.
+
+Not done: no HP or Tankette lever was measured (the brief asks for the Bazooka Trooper first, and damage 69 passes);
+the trace names the deciding breakpoint, not the single swing of each seed.
+
