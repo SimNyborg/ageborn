@@ -62,6 +62,8 @@ export interface OpponentSpec {
   disclosures: string[];
   /** Daily Challenge and Skirmish "Standard levels": every card on both sides plays at L7 (A15.7, A16.7). */
   standardLevels?: boolean;
+  /** The lesson of the War Path level (`warPath.teach.<id>`): the bot shows it where its rules can (drop 3, `src/ai/sig3.ts`). */
+  teaches?: string;
 }
 
 /** A War Path level being played (DESIGN A18.7, ui-plan 6.4): its id and the chosen difficulty. */

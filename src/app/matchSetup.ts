@@ -233,6 +233,8 @@ export function botProfileFor(opponent: OpponentSpec, content: CompiledContent, 
     // A Commander says so in its profile, with or without a favourite card (release review D5)
     ...(commander ? { personalityOf: commander.personalityOf, commander: true } : {}),
     ...(commander?.favoriteCard ? { favoriteCard: commander.favoriteCard } : {}),
+    // A teaching level's lesson: its General fields the card the tip is about (drop 3's rules read it; nothing else does)
+    ...(opponent.teaches ? { teaches: opponent.teaches } : {}),
   });
 }
 

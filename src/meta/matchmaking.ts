@@ -229,6 +229,7 @@ interface SpecParts {
   modifiers?: string[];
   disclosures?: string[];
   standardLevels?: boolean;
+  teaches?: string;
 }
 
 function spec(p: SpecParts): OpponentSpec {
@@ -245,6 +246,7 @@ function spec(p: SpecParts): OpponentSpec {
     warmUp: p.warmUp ?? false,
     disclosures: p.disclosures ?? [],
     ...(p.standardLevels ? { standardLevels: true } : {}),
+    ...(p.teaches ? { teaches: p.teaches } : {}),
   };
 }
 
@@ -670,5 +672,6 @@ function warPathOpponent(s: SaveDoc, t: Content, m: WarPathMatch): OpponentSpec 
     seed: seedOf(s, `warPath:${level.id}:${m.difficulty}`),
     modifiers: [...level.modifiers],
     disclosures: [...(level.boss ? [BOSS_DISCLOSURE_KEY] : []), ...g.disclosureKeys],
+    ...(level.teaches ? { teaches: level.teaches } : {}),
   });
 }
