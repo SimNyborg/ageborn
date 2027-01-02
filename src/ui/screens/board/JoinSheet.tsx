@@ -165,7 +165,7 @@ export function JoinSheet(p: { board: BoardUi; onClose: () => void; rename?: boo
         </div>
         <p class="lb-join__q" role="status">
           <span class="ui-sr">{t('ui.board.joined', { sign: sign ? signText(sign, t) : signText({ a, b }, t) })} </span>
-          {p.rename ? t('ui.board.renamed') : p.board.runsOpen() ? t('ui.board.joinedNext') : t('ui.board.opensAt', { unlock: t('army.fortSlot.locked') })}
+          {p.rename ? t('ui.board.renamed') : t('ui.board.joinedNext')}
         </p>
       </div>
     );

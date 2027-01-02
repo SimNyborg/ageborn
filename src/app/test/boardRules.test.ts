@@ -17,7 +17,7 @@ import { createSim, SIM_VERSION } from '@/sim';
 import { fnv1a32 } from '@/core';
 import { BOARD_BOTS } from '../board/setup';
 
-const RAISE = 'the same game version builds or scores leaderboard runs differently: raise BOARD_RULES_VERSION in src/meta/board.ts, then add a pin for the new id';
+const RAISE = 'the same game version builds or scores leaderboard runs differently: raise BOARD_RULES_VERSION in src/meta/board.ts (or SIM_VERSION, if the sim changed), then add a pin for the new id';
 const MOVED = 'the game version moved (content hash, SIM_VERSION or BOARD_RULES_VERSION): add a pin for the new id';
 /** The id a run names; the pins are keyed by it. */
 const ID = boardVersionId(content.hash, SIM_VERSION);

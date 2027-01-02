@@ -95,7 +95,6 @@ export function fixtureBoard(content: Content, fixture: BoardFixture = 'joined')
   const state = signal<BoardState>({
     joined: joined ? { sign: ME, joinedAt: FIXTURE_NOW - 20 * 86_400_000 } : null,
     ageOk: fixture === 'under13' ? false : joined ? true : null,
-    online: fixture === 'offline' ? false : true,
     full: fixture === 'full' ? { joins: true, runs: true, resetsAt: FIXTURE_NOW + 5 * 3_600_000 } : null,
     needsReload: false,
   });

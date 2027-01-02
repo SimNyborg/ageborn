@@ -1336,18 +1336,10 @@
   flex-basis: auto;
   color: var(--ui-text-2);
 }
-.hub-board__link {
-  min-height: 48px;
-  padding: 0 var(--ui-s2);
-  border: var(--ui-rim-w) solid var(--ui-rim);
-  border-radius: var(--ui-r-pill);
-  background: var(--ui-surface-3);
-  color: var(--ui-text);
-  font: 800 var(--ui-fs-caption) / 1 var(--ui-font-text);
-  cursor: pointer;
-}
-.hub-board__link:active {
-  transform: scale(var(--ui-press-scale));
+/* the board's two links keep a 44 px target on the shortest phones, where the plate takes its buttons a size down
+   (the face stays small; only the hit area grows) */
+.hub .hub-plate .hub-board {
+  --ui-btn-s-hit: 44px;
 }
 .hub-board__army {
   display: inline-flex;
