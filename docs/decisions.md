@@ -8799,3 +8799,8 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
   (`G3_PRICE_STEP`), in 4.1, 4.10 and the gate. The Pike Pair passes (the Far Shot and the Pot Lobber at 75). **It also
   changes two other readings:** drops 1 and 2's Torch Runner (Stone) and Thracian Raider (Bronze) go from fail to pass
   (question 2); every other card's G3 is unchanged across drop 1, drop 2 and the Samurai build (283 rows).
+- **Correction to the entry above (same push):** the all-four-back row was run, and two runs had overlapped in one
+  worktree, so the table's Big Drum, all-four and cap-3 rows were rerun alone in a clean worktree. The Big Drum back
+  reads 8.5% / 10.5% and 16% / 15% (unchanged, as written). All four back: 1.3% / 0.5% and 1% / 1% (bar 1 + 2), pass,
+  the same as the Pots alone. The Pots at cap 3 repeat exactly: 6.0% / 6.5% and 11% / 10%, fail. The sentence "the
+  all-four-back run was not reached" is wrong.
