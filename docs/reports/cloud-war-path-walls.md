@@ -1,9 +1,46 @@
 # WAR-PATH-WALLS: levels that stop a new player on today's map
 
-**Status:** parts 1 and 2 passed. Part 3 (below, first) moves three levels in the live data and tests the answer to Moss. Branch `d3-gates` (the orchestrator's correction to the
+**Status:** parts 1-3 passed. Part 4 (below, first) reads the last three level changes: none meets its bar, so nothing more changes live. The three levels of part 3 stay live (c9ca88d6). Branch `d3-gates` (the orchestrator's correction to the
 brief), started from `main-ipy06f` 8dd2c20c. New files only: the map tool `tools/signatures/warPathMap.ts`, its test
 `tools/test/warPathMap.test.ts` and the proposals `tools/signatures/patches/war-path-walls.json` (off: read only by the
 tool's `--patch`).
+
+## Part 4 (orchestrator, 2027-01-02): the last reads
+
+40 seeds a side, live and drop 1. The siege-wave script is the judge here, with the stand-in and the starter deck
+beside it.
+
+| Change read | Siege wave, live / drop 1 | Stand-in / starter, live; drop 1 | Bar | Taken? |
+|---|---|---|---|---|
+| Gunpowder L1: Pip at tier II (offset -1) | 40.0 / 45.0 | 27.5 / 35.6; 42.5 / 38.8 | 75-95% | no |
+| Gunpowder L1: Pip at tier I (offset -2) | 58.8 / 62.5 | 45.0 / 43.8; 50.0 / 48.8 | 75-95% | no |
+| Gunpowder L1: Pip at tier 0 (offset -3, beyond the brief, to see the floor) | 51.3 / 52.5 | 46.3 / 52.5; 53.1 / 50.0 | 75-95% | no |
+| Gunpowder L4: Moss's bot level 4 → 3 | 48.8 / 46.3 | | 50-80% | no |
+| Industrial L3: Moss's bot level 5 → 4 | 43.8 / 40.6 | | 50-80% | no |
+| Today, for comparison: Gunpowder L1 with Moss | 23.8 / 26.3 | 8.1 / 5.6; 5.0 / 3.8 | | |
+
+- **Gunpowder L1 stays Moss's level for now.** Pip more than doubles the script's read (24% → 59-63% at tier I), but
+  no tier gets him into 75-95%. Tier 0 reads no better than tier I, because the low-tier bot's deliberate mistakes
+  stop helping the player there. So the intro's difficulty is not only Moss. It is also the Gunpowder-only window at
+  bot level 4 against a new player's cards. If you want the level eased anyway, Pip at tier I (offset -2) is the best
+  reading I have, and I have not put it into the live data.
+- **Who stands on the level:** nothing but the level's `general` field names Moss on Gunpowder L1. The portrait, the
+  name and the disclosures all come from that field, and no quest, star, string or base skin names the level or her
+  on it (`wp.gunpowder.l01` appears nowhere in `src` outside the level table). A General swap would be a one-field
+  change.
+- **Gunpowder L4 and Industrial L3 stay as they are:** a bot level lower leaves the script at 41-49%, under the 50%
+  bar. They stay a notch harder than their roles, with the answer the UI package teaches.
+- **The Samurai and merged maps** carry part 3's three level moves, built by the same `buildLevels`. They are not
+  measured.
+- **Tool fix:** `npm run typecheck`, which checks both configs (plain `tsc` leaves `tools` out), found three faults
+  in my tools, and all three are fixed:
+  - `warPathMap.ts:158`: the decks record now excludes `tiered`, as at your merge.
+  - `siegeWave.ts`: a cost-0 troop's value reads `aiValue`.
+  - `siegeWave.ts`: its stance orders are typed as `Command`.
+
+**Checks:** `npm run typecheck` clean (both configs); eslint clean on my files; the map tool's and the siege-wave
+tests pass; `npm run build` passes. Only `tools/` changed in this part, so the whole suite was not rerun. It passed
+at part 3 (12,480 tests).
 
 ## Part 3 (orchestrator, 2027-01-02)
 
@@ -22,6 +59,68 @@ Normal, and III for Gunpowder L3 on Hard. Role, ★★ goal and reward do not ch
 - **The part 2 patch file is gone,** since its three entries are now live data.
 - **Checks:** the whole suite (653 files passed and 1 skipped; 12,476 tests passed and 3 skipped) and `npm run build`
   pass. No golden changed.
+
+### Does the answer to Moss work? The siege-wave script
+
+`tools/signatures/siegeWave.ts` (tested in `tools/test/siegeWave.test.ts`) plays the Balanced script with one
+change. It puts the age's siege troop in the baseline plan's first empty slot and saves for it when picked. An age
+without a `siege` troop, the Gunpowder Age, takes its artillery, the Bronze Cannon. The script holds at the flag
+until its army is worth 1.5 times the enemy troops in their half and holds a siege troop, then charges until that
+wave is gone. It holds while enemies stand in its own half.
+
+- Its own stance rule replaces the script's. Training, research, turrets, evolving and powers stay the Balanced
+  script's.
+- Set-up: the level's General at the Normal tier, the player's cards at the live bot level, 40 seeds a side, live and
+  drop 1.
+- I took the two controls from outside Moss's levels: Gunpowder L2 (Ledger) and Industrial L4 (Kettle).
+
+| Level | Band | Siege wave, live / drop 1 | Stand-in, live / drop 1 | Charges a match (live) | Matches with no charge (live, of 80) |
+|---|---|---|---|---|---|
+| Medieval L3 (Moss II, mix) | 65-80 | **68.8 / 76.3** | 57.5 / 45.6 | 1.25 | 16 |
+| Gunpowder S2 (Moss IV, side) | none | **60.0 / 56.9** | 18.8 / 11.2 | 1.10 | 25 |
+| Gunpowder L4 (Moss III, feature) | 60-75 | 36.3 / 35.0 | 6.2 / 3.8 | 0.75 | 44 |
+| Industrial L3 (Moss IV, mix) | 65-80 | 35.6 / 40.0 | 10.0 / 13.8 | 2.13 | 22 |
+| Gunpowder L1 (Moss II, intro) | 85-95 | **23.8 / 26.3** | 8.1 / 5.0 | 0.57 | 44 |
+| Control: Gunpowder L2 (Ledger III, practice) | 65-80 | 65.6 / 73.8 | 58.8 / 48.1 | 1.81 | 9 |
+| Control: Industrial L4 (Kettle IV, feature) | 60-75 | 61.3 / 62.5 | 41.2 / 41.2 | 3.14 | 2 |
+
+- **The answer works against Moss, and more than against the others.** On the controls the script gains 7-26 points
+  over the stand-in; on Moss's levels 11-46.
+- **Medieval L3 is in its band** with the script, and Gunpowder S2 reads about 60%. Both levels stay, and teaching
+  the move is the change they need.
+- **Gunpowder L4 and Industrial L3 land between the two cases** the brief names: 35-40%, over 30% but more than 10
+  points under the band. The answer is right, but the levels stay harder than their role. In 44 of 80 matches on
+  Gunpowder L4 the wave never reaches the 1.5× edge: Moss keeps a big army in her half.
+- **Gunpowder L1 stays under 30%.** It plays the Gunpowder Age alone, which has no siege troop, so the script brings
+  artillery. That is the player's situation too: on that level there is nothing to charge with.
+
+**What the script did that the stand-in did not**, as a player would read it: *it kept its army at the flag until
+it was bigger than hers and had a siege troop in it, then sent everything at once instead of troop by troop.*
+
+**Gunpowder L1, what else I tried** (the "one more script" and her turrets):
+
+- **A lower edge:** the same script charging at 1.0× reads worse (13.1% live; Gunpowder L4 30.0%, Industrial L3
+  38.8%).
+- **Her turrets are not the cause.** With one turret card in her Gunpowder plan she still wins: the script reads 23.8%
+  and the stand-in 8.1 / 5.6. With no turret card at all the script reads 32.5% and the stand-in 5.0 / 9.4. So a
+  change to her turrets' count or timing on the level would not fix it.
+- **Level-side, with the script:** tier offset -1 → -2 reads 38.1% live and 44.4% on drop 1 (stand-in 16.3 /
+  12.5). Bot level 4 → 3 reads 38.8% and 40.6% (stand-in 16.9 / 13.1). Both stay far under an intro's band.
+- **Nothing I tried beats her on Gunpowder L1 at an intro's rate.** From part 1, another General does: Pip reads
+  42.5 / 38.8 for the stand-in on drop 1, and Ledger's brain 55 / 57. An intro that teaches the new age with the
+  General who holds a line, in the one window without a siege troop, is the mismatch.
+
+**My proposal for Gunpowder L1, for the lead:** give the intro a General whose level does not need the siege answer.
+Moss's line then comes first on Gunpowder L4, where a siege troop exists in the window (Medieval). This is a level
+change, not her personality. It is not in the live data. Part 2 ruled against General swaps that copy L2, and Pip
+on L1 does not copy any level.
+
+**For the UI package** (the brief's teaching route): the level sheet could show Moss's own line, which is already in
+the strings ("Early turrets, holds the line, pushes in Overdrive."), and the Result could give a loss tip for a held
+line in the sentence above.
+
+**Checks:** typecheck clean; eslint clean on my files; `tools/test/siegeWave.test.ts` (4 tests) and the map tool's
+tests pass; the whole suite (654 files passed and 1 skipped; 12,480 tests passed and 3 skipped) and `npm run build` pass.
 
 ## Part 2 (orchestrator, 2027-01-02): the map with the tier-matched player bot
 
@@ -420,3 +519,5 @@ personality is an AI rule in practice, so his walls get level changes.
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
 
+
+READY FOR REVIEW 96a8bb27
