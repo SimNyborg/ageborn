@@ -70,3 +70,12 @@ describe('G3 at the age\'s lowest price (the ruling on push 48\'s question 4)', 
     expect(row?.answers.some((a) => a.cost <= 50)).toBe(false);
   });
 });
+
+describe('the War Path rows take side nodes by id (push 55)', () => {
+  it('plays Gunpowder s1 and s2 when named, which the first ten levels leave out (mutation: wpIds filtered from the early levels only)', async () => {
+    const { wpLevelsOf } = await import('../signatures/rows');
+    const o = { wpRegions: ['gunpowder'] as unknown as AgeId[], wpLevels: 10 };
+    expect(wpLevelsOf(sh, o).map((l) => l.id)).not.toContain('wp.gunpowder.s1');
+    expect(wpLevelsOf(sh, { ...o, wpIds: ['wp.gunpowder.s1', 'wp.gunpowder.s2'] }).map((l) => l.id)).toEqual(['wp.gunpowder.s1', 'wp.gunpowder.s2']);
+  });
+});
