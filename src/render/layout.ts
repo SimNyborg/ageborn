@@ -74,6 +74,11 @@ export const GROUND_ABOVE_TRAY_PX = 12;
  * Only a flag's tip may reach higher. The minimap is no limit there: it hangs between the corners, beside the bases.
  */
 export const BASE_TOP_LU = 335;
+/**
+ * The tallest base with its flags: the Clocktower Works' pole (394 lu; the tallest without flags is 369). On a desktop an
+ * evolve's push-in keeps this much clear of the corner panels, or as much as the resting view shows (`Camera.frameMoment`).
+ */
+export const BASE_FLAG_TOP_LU = 395;
 /** The corner panels' lower edge (CSS px): `--hud-top-h` in hud.css, on phones and on larger screens. */
 export const CORNER_PHONE_PX = 44;
 export const CORNER_PX = 56;

@@ -8416,6 +8416,7 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
 - **Push 4** (after review 3): that longer jump is gone again. Jumps now ease in and out where a base zooms the view, and then the smallest phone zooms at most 3.7% a frame in the plain 350 ms, less than the larger ones. The follow camera zooms at most 3.5% a frame, however slow the frame; under Reduce motion a jump changes the scale once.
 - **The desktop part is live** (push 5, 2027-01-02): the owner said yes to troops 17% larger on a computer for a warning about 1½ to 2 s shorter. From 1,280 px the view is 1,200 lu instead of 1,400 (`FRAME_V2_DESKTOP_LIVE`, both copies). `?dev=1&frame=1` still shows the old framing to compare.
+- **An evolve's push-in keeps the base's top in view on desktops** (push 6): the 1.3x push hid the roof, not the resting view. The ground now slides down toward the tray during the push (`CameraPush.keepTop`), so the push stays as close as before and hides no base top that the resting view shows. Phones have no free ground over the tray and keep their push.
 - **The two-row corner hangs on `data-corner`**, which `Tray.tsx` sets: a Fort or two powers, or any power under 640 px of width. The CSS no longer derives it with `:has()`.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
@@ -9318,6 +9319,12 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **The match story under a War Path level fits every phone from 568 x 320.** Up to 350 px of height the badge's stars stand beside the level's name; on narrow, low phones the crest steps aside (it also pushed VICTORY under the General's portrait at 568 x 320), at 568 the portrait is 56 px. The headline no longer stands beside the chart on wide, low phones: that squeezed the chart to 50 to 90 px, and the height it saved is there now. `matchStory.spec` now checks the column's edge, eleven sizes (one with a notch) and four pages (a loss, a win, no reason line, a long reason line with a long level name).
 - **Two pennants never fly into each other:** the one beside a left-flying pennant flies left too when they stand within two cloths (`flip` in the story's model; the sheet keeps them 5% apart). True where a cloth is narrower than the gap, which the wider chart above sees to (112 recorded War Path battles: none).
 - **Refuted, no change:** the Warden's "eight in all" is true of his War Plan (one Legendary in each of eight ages); the tutorial-hand spec's skip swallows no prompt of the shipped game.
+
+## CI: the browser suite runs on seventeen machines at once (2027-01-02, orchestrator)
+
+- **The e2e job is a matrix** (`.github/workflows/ci.yml`): Chromium in six shards, WebKit in ten, the phone project with Firefox's two specs in one, none waiting for `check` (four and six on the first run: most parts took 10 minutes, but the one with the whole battles and the memory test over half an hour). One job took 2 h 15 min to 3 h 45 min and held every release back; a public repo's runners are free and up to 20 run at once. The tests, their retries and their time limits are unchanged.
+- **`tests/integrity/ciShards.test.ts` holds the matrix to `playwright.config.ts`:** every project runs, every shard once, each part installs its browser. A shard that fell out of the list would otherwise stop running without turning anything red.
+- **A release needs the whole run green:** `check` and every part. Each part prints its own "E2E summary"; the counts are added up for the release note.
 
 ## SMALL-FIXES-4, 2027-01-02 (R6-LEFTOVERS session): what a sweep of every gallery page found
 

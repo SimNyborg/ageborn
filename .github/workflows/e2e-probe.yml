@@ -16,6 +16,15 @@ on:
       repeat:
         description: Repeat each test this many times
         default: '3'
+      rev:
+        description: Commit to test (default, the branch's own head), to compare two versions with one workflow
+        default: ''
+      copies:
+        description: Machines to run it on, as a JSON list (a crash rate can differ per machine)
+        default: '[1]'
+      debug:
+        description: 'true prints the browser''s own messages (why a page crashed)'
+        default: 'false'
   pull_request:
   push:
     branches: [fix-album, 'probe/**']
@@ -24,8 +33,15 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: ${{ fromJSON(inputs.copies || '[1]') }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.rev || github.ref }}
+      - run: git log --oneline -1 && grep -m1 'model name' /proc/cpuinfo && nproc
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -36,4 +52,5 @@ jobs:
           PROJECT: ${{ inputs.project || 'webkit' }}
           GREP: ${{ inputs.grep || 'age-chip jump|troop portraits drawn' }}
           REPEAT: ${{ inputs.repeat || '3' }}
+          DEBUG: ${{ inputs.debug == 'true' && 'pw:browser' || '' }}
         run: npx playwright test --project="$PROJECT" --grep "$GREP" --repeat-each="$REPEAT" --retries=0 --reporter=list

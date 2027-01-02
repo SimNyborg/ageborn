@@ -229,4 +229,27 @@ the next release that takes this branch.** `FRAME_V2_DESKTOP_LIVE` is true in bo
 failure, the desktop line in `backdropFit.test.ts`; fixed and run again with `src/visuals`, `src/render` and `src/ui/hud`. Typecheck, lint
 and build clean. Not tried in WebKit, in Firefox or on a real computer's GPU; frame times were not measured again.
 
-READY FOR REVIEW d9adf565
+## Push 6: the base's top on a desktop
+
+**The cause is another one than the review and the task name.** At rest every base already clears the panel (56 px) at all four sizes. The picture
+shows the 1.3x push-in of an evolve (`frameMoment`, up to 3 s); with the old view the push hid the flag, with 1,200 lu the roof too.
+Room at rest, as phones have, would not have changed that picture, so I did not add it, and the lane keeps the 17% everywhere.
+
+- **The fix** (`camera.ts`): on a desktop the ground slides down during an evolve's push, into the free ground above the cards. The
+  push is as close as before (1.3x) and hides no base top that the resting view shows. Feet stay 12 px above the tray.
+- **Measured in the real art**, 8 default bases, 23 base skins and Crystal Spire, lu above the ground: the tallest without flags is 369 (Industrial,
+  Clocktower Works), with its flag 394. Bronze is 316 (361), Medieval 343 (370). The view at rest shows 374 at 1280 x 720, 377 at
+  1366 x 768, 392 at 1920 x 1080 and 427 at 1440 x 900, so only the tips of the tallest flags reach behind the panel at some sizes.
+- **Test** (`framing.test.ts`): the four sizes, both sides, at rest and through a whole push at 60 fps: 369 lu stays clear, the ground moves
+  under 1.2% of the height a frame, the scale under 2%, and both end where they began. Phones and `frame=1` keep their push.
+- **Looked at** at 1280 x 720: real evolves into Bronze and Gunpowder, and Bronze, Medieval and Clocktower Works at the peak of the push. The left
+  base only; the right one by the test alone.
+- **Found on the way, not changed:** phones were fitted to 335 lu (push 3), taken from the Lighthouse's torch. By today's pixel
+  measure ten bases are taller without their flags: Medieval 343, Industrial 369 and eight skins up to 369, so up to 34 lu (about 25 px at
+  844 x 390) of roof or chimney stands behind the panel on a phone. Showing them costs up to 9% more zoom out at a base; your call.
+
+**Checks:** `camera`, `controls`, `hud`, `simple-hud`, `live` and `homeLive` in Chromium, 73 of 73; the unit tests of `src/render`, `src/ui/hud`, `tests/integrity`
+and the backdrop's fit, 1,785 passed, 1 skipped; typecheck, lint and build clean. Neither whole suite was run for this push, and nothing in
+WebKit or Firefox. The real battles ran on a software renderer at a low frame rate, so how smooth the slide feels is shown by the test, not seen.
+
+READY FOR REVIEW 8e683c23
