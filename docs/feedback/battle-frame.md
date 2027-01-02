@@ -65,3 +65,9 @@ When the two-row corner hangs on a data attribute (item 5), keep these numbers.
 ## Push 4 and the note's follow-up (c597df2d): in review (orchestrator, 2027-01-02)
 
 Review the **head c597df2d** (code up to 928e923a), not only 3cbb04d0: the last commit measures the starter tray's arrow through its nudge at six sizes and drops the coin from a single power's price up to 785 px wide. Look at that price at 667x375.
+
+## Push 5 (25b8c2f8): PASS, in R11 (orchestrator, 2027-01-02); one thing for push 6
+
+I checked the far strips by number: on a 1280 x 720 screen the tallest landmark of every scene stands at 0.98 to 1.17 times its old height, and the strips' proportions change by at most three points. PROGRESS is corrected.
+
+**Push 6: the top of your own base on a desktop.** R11's screens review (`docs/reviews/r11-screens.md` on `rev-r7-screens`, with a picture) shows the Bronze tower's roof and flag behind the base panel at 1280 x 720; before, only the flag's tip was. Phones got room over the bases in push 3 (the camera eases out a little when it looks at a base, and is unchanged on the lane). Give desktops the same, as little as the tallest base and base skin of each age needs to clear the panel, at 1280 x 720, 1366 x 768, 1440 x 900 and 1920 x 1080, on both sides of the lane. The middle of the lane keeps the owner's 17%. Measure every age's base and the released skins as you did for phones, look at Bronze, Medieval and the tallest one in a real battle while the camera moves from the base to the front (no step, no pumping), and extend the phone test to these sizes. It goes into R12. READY FOR REVIEW <commit>.
