@@ -47,6 +47,7 @@ export const ALLOW: Allow[] = [
   { variant: /^army$/, check: 'overlap', match: /army-slot__tag.*ui-card__gem/, reason: "a power card's Home/Field tag sits on its rarity gem on purpose (overlap audit: not a finding)", seen: 'army 844x390' },
   { variant: /^army$/, check: 'overlap', match: /ui-card__level.*ui-card__gem/, reason: "the card's Lv line box reaches its gem; the glyphs are clear (overlap audit: not a finding)", seen: 'army 667x375' },
   { variant: /^home/, check: 'overlap', match: /wp-unlock__.*hd__|hd__.*wp-unlock__/, reason: "the unlock moment's line floats over Home's island art for its six seconds", seen: null },
+  { variant: /^home/, size: /^568/, check: 'overlap', match: /hd__unknown>b "\?" x .*cos-base__body/, reason: "the unknown foe's question mark stands on his base's dark shape on purpose; the unlock line may cover both for its six seconds", seen: null },
   {
     variant: /^pause/,
     check: 'overlap',

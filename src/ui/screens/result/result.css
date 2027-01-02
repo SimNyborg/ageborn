@@ -818,6 +818,18 @@
   .result__left:has(.result-level) .result__reason {
     padding-inline: 5px;
   }
+  /* the recap's two columns as wide as what they say: "Base damage 18,400" lost its last letters in an even half */
+  .result__left:has(.result-level) .result__stats {
+    grid-template-columns: auto auto;
+    column-gap: 4px;
+  }
+  .result__left:has(.result-level) .result__stats li {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .result__left:has(.result-level) .result__stats b {
+    font-size: 12px;
+  }
   /* room for "vs Sgt. Boomsworth AI" and the longest reason line beside the portrait */
   .result__left:has(.result-level) .result__hero .ui-avatar {
     width: 56px !important;
@@ -1248,9 +1260,9 @@
    bar, out of sight and out of reach. Below 340 px the left column scrolls instead, the banner at its top. */
 @container ui-root (max-height: 339px) {
   .result__left {
-    /* room for the rings that stand outside their boxes: a column that scrolls cut the portrait's frame on the right */
-    margin-inline: -3px;
-    padding-inline: 3px;
+    /* room for the rings that stand outside their boxes, and for the portrait's pop: a column that scrolls cut its frame on the right */
+    margin-inline: -8px;
+    padding-inline: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
