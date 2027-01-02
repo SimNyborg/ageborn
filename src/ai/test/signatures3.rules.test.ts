@@ -15,7 +15,6 @@ import { BotMemory } from '../memory';
 import { powerOption, type PowerContext } from '../scoring';
 import {
   EPIC_ASK_BP,
-  EPIC_ASK_EVERY_TICKS,
   EPIC_ASK_TICKS,
   FUSE_ALONE_PENALTY,
   HEAL_TAGS_PENALTY,
@@ -342,7 +341,7 @@ describe('the EMP switch (V+: living troops ahead of mechs; the rest removed in 
     const obs = future([wallOff(450), sig3Unit(ME, 'pulse_trooper', 300), sig3Unit(ME, 'photon_knight', 320)], { stance: 'hold', holdP: 320 });
     expect(decide(obs, 7).sig3?.tap).toBeUndefined();
     const ball = future([sig3Unit(ME, 'barrier_trooper', 800), sig3Unit(ME, 'pulse_trooper', 790), sig3Unit(FOE, 'emp_saboteur', 1050)], { stance: 'hold', holdP: 800 });
-    expect(decide(ball, 7).candidates.map((c) => c.action)).toEqual(decide(ball, 7, { sig3Plans: false, sig3Timing: false }).candidates.map((c) => c.action));
+    expect(decide(ball, 7).candidates.map((c) => c.action)).toEqual(decide(ball, 7, { sig3Timing: false }).candidates.map((c) => c.action));
   });
 });
 
@@ -368,37 +367,83 @@ describe('the overrunners (the base-threat read removed in A3 round 7)', () => {
   });
 });
 
-describe('the Epic ask (III+: a drop-3 Epic of the age is fielded once; A3 round 7)', () => {
-  it('asks for the Dive Bomber until it is out, once an age', () => {
+describe('the Epic ask (only where the match teaches the lesson; A3 rounds 7 and 8)', () => {
+  it('asks for the Dive Bomber until it is out, once an age; a taught lesson asks for its card only', () => {
     expect(['dive_bomber', 'emp_saboteur', 'gravity_sage', 'star_fighter'].every((id) => drop3Epic(book.units[id]))).toBe(true);
     expect(['bulldozer', 'chrono_titan', 'sticky_bomber', 'particle_cannon'].some((id) => drop3Epic(book.units[id]))).toBe(false);
+    expect(drop3Epic(book.units.dive_bomber, 'dive')).toBe(true);
+    expect(drop3Epic(book.units.emp_saboteur, 'dive')).toBe(false);
+    expect(drop3Epic(book.units.emp_saboteur, 'emp')).toBe(true);
+    expect(drop3Epic(book.units.gravity_sage, 'pulse')).toBe(true);
+    expect(drop3Epic(book.units.dive_bomber, 'holdFlag')).toBe(false);
     const tr = new Sig3Track();
     const at = (tick: number, units: Observation['units'] = [], o: At = {}) => viewOf(modern(units, { tick, ...o }), book);
+    const ask = (v: ReturnType<typeof at>, lesson: string | null = null) => {
+      tr.noteFielded(v);
+      return tr.epicAsk(v, book, lesson);
+    };
     const cost = book.units.dive_bomber?.cost ?? 0;
     const v0 = at(100);
-    expect(tr.epicAsk(v0, book)).toEqual({ card: 'dive_bomber', amount: cost, until: v0.now + EPIC_ASK_TICKS });
+    expect(ask(v0)).toEqual({ card: 'dive_bomber', amount: cost, until: v0.now + EPIC_ASK_TICKS });
     expect(tr.asked).toBe('dive_bomber');
     expect(epicAskBonus(book.units.dive_bomber!, tr)).toBe(EPIC_ASK_BP);
     expect(epicAskBonus(book.units.rifleman!, tr)).toBe(0);
-    // Lapsed, it is renewed (at most every EPIC_ASK_EVERY_TICKS from its start).
-    const v1 = at(100 + EPIC_ASK_EVERY_TICKS);
-    expect(tr.epicAsk(v1, book)).toEqual({ card: 'dive_bomber', amount: cost, until: v1.now + EPIC_ASK_TICKS });
-    // Queued or on the lane: fielded for the age, and no more asks.
-    expect(tr.epicAsk(at(2000, [], { queue: ['dive_bomber'] }), book)).toBeNull();
-    expect(tr.epicAsk(at(9000), book)).toBeNull();
-    // A new age reads afresh.
-    const fut = viewOf(future([], { tick: 9100 }), book);
-    expect(tr.epicAsk(fut, book)?.card).toBe('emp_saboteur');
-    expect(tr.epicAsk(viewOf(future([sig3Unit(ME, 'emp_saboteur', 100)], { tick: 9200 }), book), book)).toBeNull();
+    // Lapsed, it is renewed.
+    const v1 = at(100 + EPIC_ASK_TICKS);
+    expect(ask(v1)).toEqual({ card: 'dive_bomber', amount: cost, until: v1.now + EPIC_ASK_TICKS });
+    // Dropped, no bonus is left behind.
+    tr.dropAsk();
+    expect(tr.asked).toBeNull();
+    expect(epicAskBonus(book.units.dive_bomber!, tr)).toBe(0);
+    // Queued or on the lane: fielded for the age (read on every decision), and no more asks.
+    ask(at(1500));
+    tr.noteFielded(at(2000, [], { queue: ['dive_bomber'] }));
+    expect(tr.asked).toBeNull();
+    expect(ask(at(9000))).toBeNull();
+    // A new age reads afresh; a taught lesson asks only for its card.
+    const fut = (tick: number, units: Observation['units'] = []) => viewOf(future(units, { tick }), book);
+    const t2 = new Sig3Track();
+    t2.noteFielded(fut(9100));
+    expect(t2.epicAsk(fut(9100), book, 'dive')).toBeNull();
+    expect(t2.epicAsk(fut(9100), book, 'emp')?.card).toBe('emp_saboteur');
+    expect(ask(fut(9100))?.card).toBe('emp_saboteur');
+    tr.noteFielded(fut(9200, [sig3Unit(ME, 'emp_saboteur', 100)]));
+    expect(tr.epicAsk(fut(9200), book, null)).toBeNull();
   });
 
-  it('saves for the Epic in the brain (III+, drop 3 only), and trains it once it is affordable', () => {
+  it('saves for the Epic only in a match that teaches its lesson (any tier), and trains it once affordable', () => {
     const poor = modern([], { gold: 60 * MILLI });
-    expect(decide(poor, 3).goal).toMatchObject({ kind: 'counter', card: 'dive_bomber' });
-    expect((decide(poor, 2).goal as { card?: string } | null)?.card).not.toBe('dive_bomber');
     const rich = modern([], { gold: 400 * MILLI });
-    expect(decide(rich, 5).action).toMatchObject({ kind: 'train', card: 'dive_bomber' });
-    expect(decide(rich, 5, { sig3Answers: false }).action).not.toMatchObject({ card: 'dive_bomber' });
+    const goalCard = (t: Trace) => (t.goal as { card?: string } | null)?.card;
+    // General play: never (A3 round 8: it cost wins at III, IV and VII).
+    for (const tier of [1, 3, 4, 5, 7, 9]) expect(goalCard(decide(poor, tier)), `tier ${tier}`).not.toBe('dive_bomber');
+    // A War Path level that teaches the dive: at any tier, for the Dive Bomber only.
+    const taught = (tier: number, obs: Observation, lesson = 'dive', b = book) => sigDecide(sigBrain({ tier, book: b, openings: [`rule:teach:${lesson}`] }).brain, obs, { book: b });
+    expect(taught(7, poor).goal).toMatchObject({ kind: 'counter', card: 'dive_bomber' });
+    expect(taught(1, poor).goal).toMatchObject({ kind: 'counter', card: 'dive_bomber' });
+    expect(taught(7, rich).action).toMatchObject({ kind: 'train', card: 'dive_bomber' });
+    expect(goalCard(taught(7, poor, 'holdFlag'))).not.toBe('dive_bomber');
+    expect(goalCard(taught(7, poor, 'emp'))).not.toBe('dive_bomber');
+    // Never on drop-2 content.
+    expect(goalCard(taught(7, poor, 'dive', drop2Book))).not.toBe('dive_bomber');
+  });
+
+  it('drops the ask and its bonus in an urgent decision (S2-1)', () => {
+    const { brain } = sigBrain({ tier: 7, book, openings: ['rule:teach:dive'] });
+    const mem = new BotMemory(book);
+    const step = (units: Observation['units'], tick: number, gold: number) => {
+      const o = modern(units, { tick, gold: gold * MILLI });
+      mem.observe(o);
+      return brain.decide(viewOf(o, book), mem, seedSfc32('ask'));
+    };
+    expect(step([], 1000, 60).goal).toMatchObject({ kind: 'counter', card: 'dive_bomber' });
+    const tr = (brain as unknown as { sig3: Sig3Track }).sig3;
+    expect(tr.asked).toBe('dive_bomber');
+    // A wave at the gate: the ask lapses and the Dive Bomber scores as any card.
+    const rush = [sig3Unit(FOE, 'trench_raider', 120), sig3Unit(FOE, 'trench_raider', 130), sig3Unit(FOE, 'tankette', 140), sig3Unit(FOE, 'smg_squad', 150)];
+    const t = step(rush, 1012, 400);
+    expect(tr.asked).toBeNull();
+    expect(t.action).not.toMatchObject({ card: 'dive_bomber' });
   });
 });
 
@@ -422,7 +467,7 @@ describe('the primed cycles', () => {
 
   it('baits no primed cycle any more (removed in A3 round 7)', () => {
     const lit = future([sig3Unit(FOE, 'emp_saboteur', 800, { primed: true })]);
-    expect(decide(lit, 7).sig3).toBeUndefined();
+    expect(decide(lit, 7).candidates.map((c) => c.action)).toEqual(decide(lit, 7, { sig3Timing: false }).candidates.map((c) => c.action));
   });
 
   it('splits a wave into two halves at least 3 s apart', () => {

@@ -40,6 +40,11 @@ export interface OpeningPlan {
   /** Tools only (A16.14.9): never place a fort, or force one on every recharge. */
   noFort: boolean;
   fortForce: 'safe' | 'any' | null;
+  /**
+   * Drop 3 (A3 round 8): the lesson the match teaches (`rule:teach:<lesson>`, a War Path level's `teaches`, set by the
+   * session), so the bot fields that lesson's card (`sig3.ts` `epicAsk`); null: none.
+   */
+  teach: string | null;
 }
 
 /** Limits the tier puts on opening steps (A7.3 Treasury max and Max turrets). */
@@ -70,7 +75,12 @@ export function parseOpenings(tokens: readonly string[], rng: Sfc32State): Openi
   let autoLastStand = false;
   let noFort = false;
   let fortForce: 'safe' | 'any' | null = null;
+  let teach: string | null = null;
   for (const token of tokens) {
+    if (token.startsWith('rule:teach:')) {
+      teach = token.slice('rule:teach:'.length).trim() || null;
+      continue;
+    }
     if (token === 'rule:noFort') {
       noFort = true;
       continue;
@@ -102,7 +112,7 @@ export function parseOpenings(tokens: readonly string[], rng: Sfc32State): Openi
     steps[i] = steps[i + 1] as OpeningStep;
     steps[i + 1] = a;
   }
-  return { steps, favorite, noStance, autoLastStand, noFort, fortForce };
+  return { steps, favorite, noStance, autoLastStand, noFort, fortForce, teach };
 }
 
 /**

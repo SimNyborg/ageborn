@@ -29,3 +29,18 @@ tier V bot, so the node should mostly show the plane.
 
 Enough to apply UI-3's patch at the switch-on commit? If not, the next lever is the level, not the AI: a lower
 `tierOffset` for `wp.modern.l02` (CONTENT's data) gives Boomsworth the room to bank.
+
+## Update (A3 round 8, 2027-01-02)
+
+The orchestrator ruled the Epic ask out of General play (it cost wins on fresh seeds). It now runs only in a match
+that teaches the lesson: the level's `teaches: 'dive'` reaches the bot as `rule:teach:dive`
+(`docs/requests/sig3-ai-teach-lesson.md`, two lines for the session and meta owners). The count with the token, on
+fresh seeds (64200+, 16 matches a row):
+
+| Player stand-in | Matches with a dive |
+|---|---|
+| Echo at tier V (the level's tier) | 10 of 16 (12 Dive Bombers) |
+| Echo at tier III | 11 of 16 (13 Dive Bombers) |
+
+So the node shows the plane in most matches once UI-3's patch and the two lines land together. Without the token
+(General play, Quick Battle) Boomsworth plays as before round 7.

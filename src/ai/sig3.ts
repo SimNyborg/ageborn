@@ -272,34 +272,40 @@ export const SPLIT_GAP_TICKS = 3 * TICKS_PER_SECOND;
 export const SPLIT_SECOND_TICKS = 10 * TICKS_PER_SECOND;
 
 // ---------------------------------------------------------------------------------------------
-// The Epic ask (III+, A3 round 7): the duel matrix cannot measure a dive, an EMP switch or a pulse, so the drop-3
-// Epics score near neutral against everything and, at 200 gold, are seldom affordable while cheap troops keep winning
-// the train choice. Without this the bots never field the Dive Bomber, the EMP Saboteur or the Sky Hermit (A3 round 7:
-// 0 Dive Bombers in 8 matches of Boomsworth's `wp.modern.l02`, 0 Sky Hermits in 72 General matches on `w1.future`).
+// The Epic ask (A3 rounds 7 and 8; only in a match that teaches the lesson, `OpeningPlan.teach`): the duel matrix
+// cannot measure a dive, an EMP switch or a pulse, so the drop-3 Epics score near neutral against everything and, at
+// 200 gold, are seldom affordable while cheap troops keep winning the train choice: without the ask Boomsworth never
+// fields the Dive Bomber on `wp.modern.l02`, the level that teaches it. In General play the ask cost wins at every tier
+// measured (VII in round 7; III and IV 5.8 points each on 360 fresh matches in round 8), so it stays out of it.
 
-/** An Epic ask lasts this long (the bot saves for the card, then trains it). */
+/** An Epic ask lasts this long (the bot saves for the card, then trains it); a lapsed one is renewed. */
 export const EPIC_ASK_TICKS = 30 * TICKS_PER_SECOND;
-/** A lapsed ask is renewed at most this often. */
-export const EPIC_ASK_EVERY_TICKS = 30 * TICKS_PER_SECOND;
 /** The asked card's train bonus while its ask runs (it wins the train once it is affordable). */
 export const EPIC_ASK_BP = 30000;
 
-/** A drop-3 signature Epic: an Epic that dives, switches hardlight off or pulses. */
-export function drop3Epic(c: UnitCard | undefined): boolean {
+/**
+ * A drop-3 signature Epic: an Epic that dives, switches hardlight off or pulses; with a `lesson` (a War Path level's
+ * `teaches`: `dive`, `emp` or `pulse`), only the Epic that carries that lesson's fact.
+ */
+export function drop3Epic(c: UnitCard | undefined, lesson: string | null = null): boolean {
   const s = c?.sig;
-  return c !== undefined && c.epic && !c.legendary && s != null && (s.dive !== null || s.empSwitch !== null || s.pulse !== null);
+  if (c === undefined || !c.epic || c.legendary || s == null) return false;
+  if (lesson === 'dive') return s.dive !== null;
+  if (lesson === 'emp') return s.empSwitch !== null;
+  if (lesson === 'pulse') return s.pulse !== null;
+  return lesson === null && (s.dive !== null || s.empSwitch !== null || s.pulse !== null);
 }
 
-/** The first drop-3 signature Epic in the tray (slot order) not in `fielded`, or null. */
-export function epicAskCard(v: Pick<View, 'tray'>, book: CardBook, fielded: ReadonlySet<CardId>): UnitCard | null {
+/** The first drop-3 signature Epic in the tray (slot order, the lesson's card when one is taught) not in `fielded`. */
+export function epicAskCard(v: Pick<View, 'tray'>, book: CardBook, fielded: ReadonlySet<CardId>, lesson: string | null = null): UnitCard | null {
   for (const s of v.tray) {
     const c = book.units[s.card.id];
-    if (drop3Epic(c) && !fielded.has(s.card.id)) return c ?? null;
+    if (drop3Epic(c, lesson) && !fielded.has(s.card.id)) return c ?? null;
   }
   return null;
 }
 
-/** The asked card's train bonus (III+): {@link EPIC_ASK_BP} while its ask runs, else 0. */
+/** The asked card's train bonus: {@link EPIC_ASK_BP} while its ask runs, else 0. */
 export function epicAskBonus(c: UnitCard, tr: Pick<Sig3Track, 'asked'>): number {
   return tr.asked === c.id ? EPIC_ASK_BP : 0;
 }
@@ -320,10 +326,10 @@ export class Sig3Track {
   private split: Split | null = null;
   /** The split of the current spending spree is done (no second split until the bot banks again). */
   private splitDone = false;
-  /** The Epic ask (III+): the age it reads, the drop-3 Epics fielded in it, and the running ask. */
+  /** The Epic ask (a taught lesson only): the age it reads, the drop-3 Epics fielded in it, and the running ask. */
   private askAge = -1;
   private readonly fielded = new Set<CardId>();
-  private ask: { card: CardId; until: number; next: number } | null = null;
+  private ask: { card: CardId; until: number } | null = null;
 
   /**
    * The split wave's gate for this decision (V+): `start` says a banked wave goes now against a split threat. Returns
@@ -364,11 +370,10 @@ export class Sig3Track {
   }
 
   /**
-   * The Epic ask for this decision (III+, {@link epicAskCard}): a drop-3 signature Epic of the current age not yet
-   * fielded starts an ask of {@link EPIC_ASK_TICKS}, renewed at most every {@link EPIC_ASK_EVERY_TICKS}. Returns the
-   * card and its saving amount while the ask runs, or null. A card on the lane or in the queue counts as fielded.
+   * Keeps the drop-3 Epics fielded in the current age (every decision on drop-3 content): a card on the lane or in the
+   * queue counts as fielded; a new age reads afresh, and a fielded card ends its ask.
    */
-  epicAsk(v: Pick<View, 'tray' | 'mine' | 'queue' | 'obs' | 'now'>, book: CardBook): { card: CardId; amount: number; until: number } | null {
+  noteFielded(v: Pick<View, 'mine' | 'queue' | 'obs'>): void {
     const age = v.obs.me.ageIndex;
     if (age !== this.askAge) {
       this.askAge = age;
@@ -377,18 +382,32 @@ export class Sig3Track {
     }
     for (const m of v.mine) this.fielded.add(m.card);
     for (const q of v.queue) this.fielded.add(q);
-    if (this.ask && (this.fielded.has(this.ask.card) || v.now >= this.ask.until)) this.ask = this.fielded.has(this.ask.card) ? null : { ...this.ask, until: -1 };
-    if (this.ask && this.ask.until >= 0) return { card: this.ask.card, amount: book.units[this.ask.card]?.cost ?? 0, until: this.ask.until };
-    if (this.ask && v.now < this.ask.next) return null;
-    const card = epicAskCard(v, book, this.fielded);
-    if (card === null) return null;
-    this.ask = { card: card.id, until: v.now + EPIC_ASK_TICKS, next: v.now + EPIC_ASK_EVERY_TICKS };
-    return { card: card.id, amount: card.cost, until: this.ask.until };
+    if (this.ask && this.fielded.has(this.ask.card)) this.ask = null;
+  }
+
+  /**
+   * The Epic ask for this decision ({@link epicAskCard}; call {@link noteFielded} first): an unfielded drop-3 Epic of
+   * the tray (the lesson's card only, when the match teaches one) starts an ask of {@link EPIC_ASK_TICKS}, renewed when
+   * it lapses. Returns the card, its saving amount and the ask's end, or null.
+   */
+  epicAsk(v: Pick<View, 'tray' | 'now'>, book: CardBook, lesson: string | null): { card: CardId; amount: number; until: number } | null {
+    if (this.ask && v.now >= this.ask.until) this.ask = null;
+    if (!this.ask) {
+      const card = epicAskCard(v, book, this.fielded, lesson);
+      if (card === null) return null;
+      this.ask = { card: card.id, until: v.now + EPIC_ASK_TICKS };
+    }
+    return { card: this.ask.card, amount: book.units[this.ask.card]?.cost ?? 0, until: this.ask.until };
+  }
+
+  /** Drops a running ask (the bot is all-in or urgent, an enemy is near its gate, or another goal runs). */
+  dropAsk(): void {
+    this.ask = null;
   }
 
   /** The card an ask runs for now (its train bonus, {@link epicAskBonus}), or null. */
   get asked(): CardId | null {
-    return this.ask && this.ask.until >= 0 ? this.ask.card : null;
+    return this.ask?.card ?? null;
   }
 
   /** The split's phase (tests and traces), or null. */

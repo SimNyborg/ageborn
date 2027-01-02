@@ -170,8 +170,8 @@ export interface TierParams {
    * play are unchanged.
    *
    * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver in
-   *   counter scoring; a tagged healer only for an army it can treat; once an age the bot saves for a drop-3 Epic of
-   *   its tray and trains it (the Epic ask).
+   *   counter scoring; a tagged healer only for an army it can treat. (The Epic ask is no tier rule: it runs only in a
+   *   match that teaches a lesson, `OpeningPlan.teach`, at any tier.)
    * - `sig3Plans` (V+): a planter ×1.5 in a power's value and in the strike ranking; no Hold to form up under an enemy
    *   diver without own anti-air; living troops ahead of mechs into a scouted EMP; a banked wave split in two against
    *   a ready Clock Titan or a Moon Whale.

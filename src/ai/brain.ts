@@ -929,10 +929,20 @@ export class Brain {
     const cg = this.counterGoal;
     if (cg && (v.now >= cg.until || allIn || (!heavyAnswer && v.foes.some((u) => u.p <= COUNTER_GOAL_LAPSE)) || !v.tray.some((s) => s.card.id === cg.card))) this.counterGoal = null;
     if (this.counterGoal && v.gold >= this.counterGoal.amount) this.counterGoal = null;
-    // Drop 3 (III+, `sig3.ts` `epicAsk`): once an age the bot saves for a drop-3 Epic of its tray and trains it.
-    if (s3 && t.sig3Answers && !this.counterGoal && !allIn && !urgent && !v.foes.some((u) => u.p <= COUNTER_GOAL_LAPSE)) {
-      const ask = this.sig3.epicAsk(v, book);
-      if (ask) this.counterGoal = { card: ask.card, amount: ask.amount, until: ask.until };
+    // Drop 3 (`sig3.ts` `epicAsk`): in a match that teaches a lesson (a War Path level's `teaches`), once an age the bot
+    // saves for that lesson's drop-3 Epic and trains it, at any tier. Nowhere else: in General play it cost wins at every
+    // tier measured (A3 rounds 7 and 8). The ask lapses under the counter goal's own conditions, and while another
+    // counter goal runs.
+    if (s3) {
+      this.sig3.noteFielded(v);
+      const askOn = this.opening.teach !== null;
+      const asked = this.sig3.asked;
+      const free = !allIn && !urgent && !v.foes.some((u) => u.p <= COUNTER_GOAL_LAPSE) && (!this.counterGoal || this.counterGoal.card === asked);
+      if (!askOn || !free) this.sig3.dropAsk();
+      else {
+        const ask = this.sig3.epicAsk(v, book, this.opening.teach);
+        if (ask) this.counterGoal = { card: ask.card, amount: ask.amount, until: ask.until };
+      }
     }
     this.goal = null;
     // A7.2 "Answer Heavy with Anti-heavy" (c): Heavies camp near the gate and no turret is up: bank for
@@ -1755,7 +1765,8 @@ export class Brain {
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
         (answersCover?.(c) ?? 0) +
         sig2(c) +
-        (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) + epicAskBonus(c, this.sig3) : 0),
+        (s3Answers ? fuseTrainBonus(c, v, book) + healTagsBonus(c, v, book) : 0) +
+        (s3 ? epicAskBonus(c, this.sig3) : 0),
       order: (scored) => {
         if (livingFirst) livingFirstOrder(scored, book, this.sig3Read);
         if (!coverFirst) return;

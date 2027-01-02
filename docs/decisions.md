@@ -8666,3 +8666,17 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
   courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
   enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.
+
+## Signatures drop 3 (AI-3): round 8, the Epic ask only where a match teaches its lesson (2027-01-02)
+
+`docs/signatures/reports/d3-ai.md` ("Round 8") holds the numbers, all on fresh seed blocks.
+- **The Epic ask is out of General play** (the orchestrator's ruling on round 7): it cost wins at VII (REV-DEPTH-B,
+  +39 / −64) and 5.8 points at III and IV each on 360 fresh `w1.future` matches, over the 3 points accepted. It runs
+  only in a match that teaches a lesson, at any tier, for that lesson's Epic: the bot's profile carries
+  `rule:teach:<lesson>` (`botProfile({ teaches })`; `dive`, `emp`, `pulse` pick the card by its facts). The session
+  and meta owners set it from a War Path level's `teaches` (requested, `docs/requests/sig3-ai-teach-lesson.md`).
+- **The ask lapses with its goal** (S2-1): dropped while all-in, urgent, with an enemy within 300 lu of the gate or
+  another counter goal; `fielded` is read on every decision.
+- **T3's per-gold finding:** per 100 gold the EMP Saboteur does about a quarter of a common Future troop's damage, the
+  Sky Hermit about three fifths, the Dive Bomber about a sixth of a Modern troop's; read as the cards' value at 200
+  gold, not the bot.
