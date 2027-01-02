@@ -39,7 +39,8 @@ const ROWS: readonly Row[] = [
     // tier (the Twins, VIII) now wins. Was { ticks: 7200, winner: 1, commands: 171, commandHash: 120280283, finalHash: 3516225505 }
     // Review round 3: the Future keeps its old troops (Ada shows by the Cryo Pod and her weights); Boomsworth wins again,
     // as before item 55. Was { ticks: 7200, winner: 0, commands: 177, commandHash: 3935317855, finalHash: 2720749484 }
-    at: { ticks: 6300, winner: 1, commands: 130, commandHash: 281339078, finalHash: 2059363234 },
+    // TOP-TIERS 2a (2027-01-02: one base turret on spare gold at tiers VIII-X); same winner. Was { ticks: 6300, winner: 1, commands: 130, commandHash: 281339078, finalHash: 2059363234 }
+    at: { ticks: 6647, winner: 1, commands: 155, commandHash: 731260241, finalHash: 2349417170 },
   },
   {
     drop: 1,
@@ -65,7 +66,8 @@ const ROWS: readonly Row[] = [
     // same winner, at the window's end. Was { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 }
     // DROP2-BOTS (2027-01-02: drop 2's near-tie rule and the tunneler's worth in the AI); same winner and length.
     // Was { ticks: 7200, winner: 0, commands: 167, commandHash: 2391243388, finalHash: 3913716084 }
-    at: { ticks: 7200, winner: 0, commands: 169, commandHash: 874635178, finalHash: 1342449874 },
+    // TOP-TIERS 2a (2027-01-02: one base turret on spare gold at tiers VIII-X); same winner. Was { ticks: 7200, winner: 0, commands: 169, commandHash: 874635178, finalHash: 1342449874 }
+    at: { ticks: 6357, winner: 0, commands: 141, commandHash: 2705525333, finalHash: 4046670835 },
   },
   {
     drop: 2,
@@ -81,7 +83,8 @@ const ROWS: readonly Row[] = [
     // re-recorded at F2 round 3 (as above, and the Grand Marshal's War Cry every 7 s); was 13780 ticks, 328 commands
     // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 14023, winner: 0, commands: 338, commandHash: 266479396, finalHash: 3382950989 }
     // DROP2-NUMBERS (as above); same winner. Was { ticks: 13840, winner: 0, commands: 330, commandHash: 2215075046, finalHash: 3503703529 }
-    at: { ticks: 13217, winner: 0, commands: 314, commandHash: 1187842221, finalHash: 965628850 },
+    // TOP-TIERS 2a (2027-01-02: one base turret on spare gold at tiers VIII-X); same winner. Was { ticks: 13217, winner: 0, commands: 314, commandHash: 1187842221, finalHash: 965628850 }
+    at: { ticks: 12688, winner: 0, commands: 302, commandHash: 134662922, finalHash: 1586733048 },
   },
 ];
 
