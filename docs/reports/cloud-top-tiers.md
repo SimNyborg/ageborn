@@ -242,3 +242,8 @@ Typecheck, lint, the whole vitest suite (652 files, 12,460 tests; the one failur
 the version raise and rerun with `src/meta` and the board test: 45 files, 513 tests) and `npm run build`. Before the
 re-recording, `npx vitest run src/ai src/sim tests/integrity` showed exactly the 9 recorded-match tests above failing
 and nothing else.
+
+After merging main-ipy06f (scripted.ts, two tests, one CSS file): typecheck and `npx vitest run src/ai src/meta` with the board
+and teach-lesson tests (83 files, 968 tests) pass.
+
+READY FOR REVIEW a6637bd28ec69ab4b7288a7f5842ce17326d1a6a
