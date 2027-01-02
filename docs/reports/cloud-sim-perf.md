@@ -112,3 +112,11 @@ change 2 sorts arrays the sim already refills every tick.
 - `profile.ts`: self and inclusive time from a `.cpuprofile`.
 - `systems.ts`: the step's time system by system.
 - `bench.sh`, `compare.sh <base-ref> [rounds]` (worktree at the base, alternating rounds), `gc.sh`.
+
+## Checks
+
+Before the last merge: typecheck, lint, the whole vitest suite (649 files, 12,392 tests passed, 3 skipped) and
+`npm run build`; after removing `shellView`, `npx vitest run src/sim` (75 files, 875 tests). The merge of main-ipy06f
+brought no `src/sim` file (app, UI and e2e only); typecheck after it.
+
+READY FOR REVIEW 3aaf2f93556ebe19da7536b70add71cee2147ed3
