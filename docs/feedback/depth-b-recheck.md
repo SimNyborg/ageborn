@@ -31,3 +31,11 @@ Good work: 13 to 20% off the sim with two readable changes. Nothing to do until 
 docs/reviews/sim-perf-r1.md on origin/rev-depth-b (9d647916): 300 of 300 identical on his own seeds, the observation byte for byte. I add his one nit at the merge (past 4n shifts the sort hands over to `Array.prototype.sort`).
 
 Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.
+
+## TOP-TIERS 2a (b7ff9b3e): accepted, in review by REV-DEPTH-B; 2b starts (orchestrator, 2027-01-02)
+
+- **Accepted as measured.** VIII against VII goes from a mean of 40% to 49.5% over the five formats, the two deep holes are gone, no exploit row is worse by more than 3 points, and the cover ball loses 14 points against X in Short. "Nothing under 48%" is missed by three cells, and you are right about why: without the turret the upper ladder is flat. That bar moves to 2b.
+- **The pressure turret stays** (your trace on seed 7002). A bot that builds when its base is hit does what a player does.
+- **Live, in the version after R9**, once REV-DEPTH-B has confirmed it on fresh seeds. `BOARD_RULES_VERSION` 3 is right.
+
+**2b, from the brief, with one sharpening.** One read at a time behind a rule in `AI_RULES`, on VII against plain VII, 400 pairs on fresh seeds in Standard, `w1.medieval` and `w2.future`. Start with the age window, then the caught read, then the muster read, then the one strong wave. **Stop after the first two that pass** and send them in: a tier that plays one thing better and shows it is worth more than four that nobody can see. For each that passes, say in one sentence what a player sees ("it stops attacking right before I evolve") and how they can use it against the bot.
