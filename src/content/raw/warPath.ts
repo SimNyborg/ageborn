@@ -193,6 +193,17 @@ const TEACHES: Readonly<Record<string, string>> = {
   'wp.medieval.l04': 'holdFlag',
 };
 
+/**
+ * Levels moved off their role's tier offset (WAR-PATH-WALLS, docs/reports/cloud-war-path-walls.md): each was low for
+ * both the new-player stand-in and the tier-matched player bot, and one tier down brings the stand-in into its role's
+ * band (Gunpowder L3: Kettle at II; Bronze L3 and L7: Moss at 0). Added to the role's offset.
+ */
+export const LEVEL_TIER_SHIFT: Readonly<Record<string, number>> = {
+  'wp.bronze.l03': -1,
+  'wp.bronze.l07': -1,
+  'wp.gunpowder.l03': -1,
+};
+
 /** First-clear Amber (A18.7.8): 40, 60 on Hard-marked levels. */
 const AMBER = 40;
 const AMBER_HARD = 60;
@@ -272,7 +283,7 @@ export function buildLevels(rows: readonly RegionRow[] = REGIONS): { regions: Wa
         role: s.role,
         format,
         general: r.generals[li] as GeneralId,
-        tierOffset: s.tierOffset + tierShift,
+        tierOffset: s.tierOffset + tierShift + (LEVEL_TIER_SHIFT[id] ?? 0),
         botLevel: s.role === 'boss' ? r.botLevel + 1 : r.botLevel,
         modifiers,
         goal2: goalFor(s.role, length),

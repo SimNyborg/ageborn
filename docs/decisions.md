@@ -9205,3 +9205,25 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **A rule or lesson token is no script.** `teaches` (added for drop 3's lessons) put `rule:teach:basics` into the profile of War Path Stone L1's Old Grogg, and `ScriptedController` took any non-empty list for his script: he stood still. The R9 parity review caught it; the orchestrator's own test had compared two other levels. `ScriptedController` now falls back to `GROGG_SCRIPT` unless the profile holds at least one script line, and `teachLesson.test.ts` plays every live level that has a lesson. Checked against R8: all 96 levels at Normal and Hard play tick for tick the same (192 matches).
 - **The recap with the ledger shrinks again below 340 px** (`result.css`): merging two fixes had let it run 4-22 px under the action bar at 568 x 320. `matchStory.spec.ts` now asks that the whole recap shows in its column.
 
+## WAR-PATH-WALLS (GATES-3's session, 2027-01-02)
+
+- **A map tool beside `sigrows`, not a change to it:** `tools/signatures/warPathMap.ts` plays `rows.ts`' War Path
+  set-up on every level, the side nodes included (`sigrows` reads only each region's first levels, and MERGE15's side
+  node `--wp-ids` is not on its branch yet). It takes `--patch`, `--plan <general>`, `--brain <general>` and
+  `--skirmish <general>` for the take-one-away reads.
+- **Not readable:** onboarding levels, levels with a modifier and boss levels are not played (a job has no
+  `modifiers` or `sideMods`); star goals are ignored.
+- **A role's hardness for the wall rule is its `tierOffset`** (intro and relief -1; practice, mix, feature, ramp and
+  side 0; lieutenant, puzzle and spike 1).
+- **Proposals are a content patch, off** (`tools/signatures/patches/war-path-walls.json`): Kettle's Medieval plan
+  Squire Pair → Flailman; Gunpowder L4 and Industrial L3 Moss → Ledger; Gunpowder L1 Moss → Pip; Medieval L3 and
+  drop 1's Bronze L7 one bot level down. Moss's turtle personality, the cause of eight walls, is left to the lead.
+- **Part 2, the tier-matched player** (`--players tiered`): the Balanced General at the level's own Normal tier with
+  the baseline plan, both sides at the level's bot level; `--tiered-at region` reads it at the region's base tier too.
+  A wall is more than 10 points under A18.7.2's role band (`ROLE_BANDS`, `bandMiss`); side nodes have no band.
+- **Part 2's patch replaces part 1's:** Kettle's Medieval plan is left alone (Gunpowder L3 moves a tier down instead;
+  L9 is in band with the tier-matched bot), Bronze L3 and L7 move a tier down, and no General swap is proposed where it
+  would make a level the same match as its region's L2.
+- **Part 3: three levels move in the live data** (orchestrator ruling 2 of 2027-01-02): `LEVEL_TIER_SHIFT` in
+  `raw/warPath.ts` adds -1 to the role's offset on Gunpowder L3, Bronze L3 and Bronze L7. It lives in `buildLevels`, so
+  every map built from it (live, the drops, the merged and the Samurai map) carries it.
