@@ -150,7 +150,8 @@ describe('everything unlocked', () => {
     for (const b of t.cosmetics.banners) expect(owned.has(b.id)).toBe(true);
     expect(save.flags['power.field']).toBe(true);
     expect(save.flags['fort.slot']).toBe(true);
-    for (const age of t.order.ages) expect(save.warPlans[0]!.loadouts[age]?.fort).not.toBeNull();
+    // every age has its loadout, each with a fort (a missing loadout fails here: undefined is not a fort)
+    for (const age of t.order.ages) expect(typeof save.warPlans[0]!.loadouts[age]?.fort, age).toBe('string');
     expect(save.warPlans.length).toBe(3);
   });
 
