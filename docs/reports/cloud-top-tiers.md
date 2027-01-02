@@ -124,3 +124,7 @@ matches would no longer replay (a new golden or a switch, as part 2 decides). Ti
 | `step-4a` and `ab-no-turret2` ladders (two processes in parallel) | 2 × 2,400 | about 15 min |
 
 Outputs stay in `reports/tt/` (ignored by git).
+
+Checks: typecheck and eslint on `tools/topTiers`; no `src/**` change in this package.
+
+READY FOR REVIEW 1d0b078d51af95195fc5f765c77f1bcdd9d996ca
