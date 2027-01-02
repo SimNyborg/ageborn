@@ -1,14 +1,17 @@
 /**
- * The battle framing's release switch (item 38). The new framing (room over the bases, the 1,200 lu desktop view and
- * the HUD's share: the narrow tray, the research chip, the Twins' face) ships behind {@link FRAME_V2_LIVE} until the
- * owner has seen it; `?dev=1&frame=2` turns it on for one page, as `visuals/levelMarks/switch.ts` does for the marks.
+ * The battle framing's two release switches (item 38). The phone part (room over the bases, the narrow tray, the
+ * research chip, the Twins' face) hangs on {@link FRAME_V2_LIVE}; the 1,200 lu desktop view waits for the owner behind
+ * {@link FRAME_V2_DESKTOP_LIVE}. `?dev=1&frame=2` shows both parts and `?dev=1&frame=1` neither, to compare.
  *
- * The HUD may not import this layer (DESIGN B2), so `ui/hud/frameSwitch.ts` keeps its own copy of the switch;
+ * The HUD may not import this layer (DESIGN B2), so `ui/hud/frameSwitch.ts` keeps its own copy of both;
  * `test/framing.test.ts` holds the two together. Flip both.
  */
 
-/** The release switch: false until the owner passes the framing. */
-export const FRAME_V2_LIVE = false;
+/** Phones and windows under 1,280 px, and the Twins' face everywhere: live since 2027-01-01 (orchestrator; 15 px cards were a fault). */
+export const FRAME_V2_LIVE = true;
+
+/** The desktop part, from 1,280 px (1,200 lu instead of 1,400): false until the owner answers. */
+export const FRAME_V2_DESKTOP_LIVE = false;
 
 /** The page's query (empty outside a browser). */
 function pageSearch(): string {
@@ -16,9 +19,19 @@ function pageSearch(): string {
   return typeof s === 'string' ? s : '';
 }
 
-/** Whether this page shows the new framing: released (`live`), or the dev override `?dev=1&frame=2`. */
-export function frameV2Enabled(search: string = pageSearch(), live: boolean = FRAME_V2_LIVE): boolean {
-  if (live) return true;
+/** The dev page's own choice (`?dev=1&frame=1` the framing before it, `&frame=2` all of the new one), or null. */
+function asked(search: string): boolean | null {
   const q = new URLSearchParams(search);
-  return q.get('dev') === '1' && q.get('frame') === '2';
+  const frame = q.get('dev') === '1' ? q.get('frame') : null;
+  return frame === '2' ? true : frame === '1' ? false : null;
+}
+
+/** Whether this page shows the new framing on phones and windows under 1,280 px: the release switch, or the dev page's choice. */
+export function frameV2Enabled(search: string = pageSearch(), live: boolean = FRAME_V2_LIVE): boolean {
+  return asked(search) ?? live;
+}
+
+/** Whether this page shows the new framing's desktop part. */
+export function frameV2DesktopEnabled(search: string = pageSearch(), live: boolean = FRAME_V2_DESKTOP_LIVE): boolean {
+  return asked(search) ?? live;
 }
