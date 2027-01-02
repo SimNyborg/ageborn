@@ -646,11 +646,11 @@ Same commands and public information (A7.1); every General labelled AI.
   per-troop order a side has, so the bot has no better way to put a bait in front. The rule and its tools are deleted
   (the numbers are in decisions.md, push 43). The player keeps the lesson through War Path L1's hint, and the scripted
   bait check (4.10) shows it works for a player: +12.5 points with the cut, +8.3 without. Tiers 0-IV never baited.
-- **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. Tier VII
-  and up prefer Hold (side-wide) while two or more enemy chargers or leapers are scouted, so their samurai stay ready for
-  the charge (A18.4's "Hold, then let them come").
+- **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. A VII+
+  Hold against two or more scouted chargers was built and deleted (push 53): it won no match and showed the player
+  nothing (strength rows with and without it equal within their intervals, push 51).
 - **As built (push 37, the orchestrator's ruling 6 on push 36's review, and push 38; `firstCut.ts`, `brain.ts`, tier
-  flag `cutHold` VII+; the bait train was deleted in push 43, the hints in push 45):**
+  flags none left: the bait train was deleted in push 43, the hints in push 45, the VII+ Hold in push 53):**
   - *The bait train* (the bait pick, the train, off by default, where it would fire and its firing rows) was deleted in
     push 43; its record is in decisions.md, pushes 37, 38, 42 and 43.
   - *The Hold of a big hitter already on the lane: built, measured and dropped for good* (ruling 1 on push 37's
@@ -661,18 +661,13 @@ Same commands and public information (A7.1); every General labelled AI.
     left Mono First Cut at 77-84%. A side-wide Hold stops the bait as well as the big hitter, so the bait cannot walk in
     first, and it froze a side that held no bait at all: a readable tell that teaches "stack samurai and the AI
     freezes". No narrower Hold replaces it.
-  - *Playing the First Cut:* VII+ asks for Hold while it fields a Draw troop (on the lane or in its tray) and two or more
-    enemy chargers or leapers are scouted. The stance comes after Lady Angler's and before the shared rules, and passes
-    the stance dwell like hers.
-  - *The strength rows with and without the Hold* (ruling 7): the AI rule `first-cut-off` turns off the VII+ Hold (the
-    ÷1.5 counter weight and the Draw drop value it also turned off are deleted, push 45). Push 38's rows are in
-    `docs/reports/cloud-merge15.md` (push 38).
+  - *The VII+ Hold and its `first-cut-off` rule* were deleted in push 53 (the ruling on push 51's question); push 38's
+    and push 51's strength rows are in the report.
   - Content without the age is unchanged: every rule reads the `draw` ability or the sim's `ready`, and 84 non-Samurai
     AI matches are identical before and after.
 - **The rest** is drop 1's and drop 2's AI unchanged: Cover troops before shooters in a banked wave (III+), formations in
   pairs (V+), chargers released only into a clear run-up, Spotting's book entry, the Tunnel's gate threat.
-- **Measured before the switch:** the scripted bait check of 4.10 and the `strength`
-  rows with and without the VII+ Hold (`--ai-rules first-cut-off`), all judged after the A2.7 fix.
+- **Measured before the switch:** the scripted bait check of 4.10 and the `strength` rows, judged after the A2.7 fix.
 - The Generals' Samurai loadouts and Lady Angler are in 7.
 
 ### 4.9 Raider safeguards, the release switch, versions

@@ -193,12 +193,10 @@ export interface TierParams {
    * - Bait before the hit (a big hitter waiting for a cheap bait to take the ready cuts) was tried and deleted (ruling 1
    *   on push 42: it helped the player in every measurement, before and after A2.7). The Hold of a big hitter already on
    *   the lane is dropped too.
-   * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
-   *   The `first-cut-off` experiment rule turns it off (4d's rows). The hints (a ready Draw troop ×1.5 in the counter
-   *   term, a Draw troop's drop valued at its cut) are deleted: the matrix holds the cut, and Reed Beds is a rally (the
-   *   rulings on push 41's question 1 and push 43's question 2).
+   * - The VII+ Hold against scouted chargers and the hints (a ready Draw troop ×1.5 in the counter term, a Draw troop's
+   *   drop valued at its cut) are deleted too: the Hold won no match and showed the player nothing (the ruling on push
+   *   51's question), the matrix holds the cut, and Reed Beds is a rally. No tier flag is left for the First Cut.
    */
-  cutHold: boolean;
 }
 
 interface Row {
@@ -254,8 +252,6 @@ const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
-/** The First Cut's rule (item 15 4.8): Hold against scouted chargers from tier VII. */
-const CUT_HOLD_FROM = 7;
 const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
@@ -355,7 +351,6 @@ export function tierParams(tier: number): TierParams {
     sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
-    cutHold: t >= CUT_HOLD_FROM * 100,
   };
 }
 
