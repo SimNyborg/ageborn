@@ -1,0 +1,43 @@
+{
+ "content": "a6c6e5b2",
+ "format": "w1.modern",
+ "rows": {
+  "b60001.antiheavy.equal": {
+   "seeds": 500,
+   "pct": 94.3,
+   "lo": 92.5,
+   "hi": 96.1
+  },
+  "b60001.antiheavy.heavyUp": {
+   "seeds": 500,
+   "pct": 62.3,
+   "lo": 58.1,
+   "hi": 66.5
+  },
+  "b60001.heavy.vsVII": {
+   "seeds": 500,
+   "pct": 2.5,
+   "lo": 1.5,
+   "hi": 3.5
+  },
+  "b70001.antiheavy.equal": {
+   "seeds": 500,
+   "pct": 94.5,
+   "lo": 92.7,
+   "hi": 96.3
+  },
+  "b70001.antiheavy.heavyUp": {
+   "seeds": 500,
+   "pct": 65.8,
+   "lo": 61.7,
+   "hi": 69.9
+  },
+  "b70001.heavy.vsVII": {
+   "seeds": 500,
+   "pct": 3.2,
+   "lo": 2.1,
+   "hi": 4.3
+  }
+ },
+ "crashed": 0
+}

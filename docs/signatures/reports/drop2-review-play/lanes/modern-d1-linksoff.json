@@ -1,0 +1,25 @@
+{
+ "content": "d4973043",
+ "format": "w1.modern",
+ "rows": {
+  "b60001.antiheavy.equal": {
+   "seeds": 200,
+   "pct": 94.5,
+   "lo": 91.7,
+   "hi": 97.3
+  },
+  "b60001.antiheavy.heavyUp": {
+   "seeds": 200,
+   "pct": 60,
+   "lo": 53.3,
+   "hi": 66.7
+  },
+  "b60001.heavy.vsVII": {
+   "seeds": 200,
+   "pct": 2.3,
+   "lo": 0.8,
+   "hi": 3.7
+  }
+ },
+ "crashed": 0
+}
