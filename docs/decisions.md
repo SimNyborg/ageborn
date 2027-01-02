@@ -9012,3 +9012,36 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   Bamboo Bearer (back at 265 HP and 22, with its matrix cells: 61.0 / 65.9%). What it is tied to: the Samurai Age
   opening the window (short.medieval, with Samurai second, reads 31.3%; short.gunpowder 32.3%, one block each). No
   one-number fix is measured yet: question 1 of push 52.
+
+### Item 15: the VII+ Hold goes; the cover ball in Short taken apart (MERGE15, push 53, 2027-01-02)
+
+- **The VII+ Hold is deleted** (the ruling on push 51's question): `cutHold`, the `first-cut-off` rule, the Hold's
+  helpers in `firstCut.ts` (`cutHoldWanted`, `fieldsDraw`, `scoutedChargers`, `chargerOrLeaper`, `CutSlot`) and their
+  tests, with its line in item15 4.8. No tier flag is left for the First Cut. Pins: live ae96420f, drop 1 d4973043,
+  drop 2 a6c6e5b2, merged 2 3a3149a0, merged 0 05fd3905, drop 3 760f5fa6 (= merged 3), sh2 68ce873c, sh3 389d370a:
+  none moves (the deletion is AI only).
+- **The cover ball in short.shogun, taken apart in the ruling's order** (cover ball vs tier VII, 400 a block):
+  1. *The Hold gone:* 55.0% / 56.1%, identical to before (the ball fields no chargers, so the Hold never fired). Not
+     the cause.
+  2. *The bot's stance switches before its first evolve* (20 matches a window, same bot, same ball): short.shogun 7.7
+     (4-11), short.medieval 7.2 (3-11), short.gunpowder 6.4 (4-10). The Samurai window is not different. Not the cause.
+  3. *The ball's cards, one at a time, replaced by Medieval's card of the same role and price* (one block, seed 1; no
+     Medieval Home bombard costs 75, so the Pots were swapped for Caltrops, a snare): Bamboo Bearer → Footman 61.5%;
+     Whistle Archer → Longbowman 55.5%; Stirrup Spear → Destrier Knight 55.0%; Teppo Gunner → Pikeman 55.3%; Wound
+     Doctor → Friar 55.0%; Pot Lobber → Crossbowman 53.3%; Far Shot → Yeoman Archer 55.0%; Arrow Slit → Crossbow Nest
+     57.5%; Stone Drop → Pitch Cauldron 55.0%; Powder Pots → Caltrops 51.8%; Reed Beds → Royal Decree 55.0%. **No card
+     brings the row under 50%**; several read exactly 55.0% because the ball never plays them in the Samurai Age.
+  4. *The state at each age-up* (100 matches a window, the cover ball's jobs, means; ball / bot):
+
+     | Window | 1st age-up (s) | army | XP | 2nd age-up (s) | army | XP | base % |
+     |---|---|---|---|---|---|---|---|
+     | short.shogun (Samurai, Gunpowder, Industrial) | 108 | 88 / 322 | 247 / 141 | 261 | **649 / 885** | 512 / 296 | 83 / 100 |
+     | short.medieval (Medieval, Samurai, Gunpowder) | 101 | 110 / 299 | 237 / 170 | 248 | 198 / 622 | 551 / 243 | 85 / 100 |
+     | short.gunpowder (Gunpowder, Industrial, Modern) | 99 | 138 / 295 | 147 / 234 | 240 | 320 / 551 | 396 / 386 | 97 / 100 |
+
+     The ball gets ahead in its **second** age: at the second age-up its army is 73% of the bot's in short.shogun
+     against 32% in short.medieval and 58% in short.gunpowder. In short.shogun that second age is Gunpowder, reached
+     from the Samurai Age; in short.gunpowder, Gunpowder is the first age and the ball does not get ahead there.
+- **No one number or rule is measured**, since no step named a cause in the Samurai Age's cards or the bot's Samurai
+  play. The lead points at the Gunpowder age after a Samurai opening (what the ball carries over, or the bot's
+  Gunpowder plan after Samurai): question 1 of push 53.
