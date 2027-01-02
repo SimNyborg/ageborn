@@ -214,7 +214,7 @@
       "attacks": [
         {
           "damage": 63,
-          "vsBaseDamage": 110,
+          "vsBaseDamage": 130,
           "intervalMs": 1600,
           "windupPct": 50,
           "range": 40,
