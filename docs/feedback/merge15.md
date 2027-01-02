@@ -2495,3 +2495,9 @@ docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, tex
 4. Only if no reload passes: accept the row as reported for the Samurai Age. No counter-timing package for every age on account of one card.
 
 Then the strength rows and the War Path levels, as before.
+
+## Push 51's question: the VII+ Hold goes (orchestrator, 2027-01-02)
+
+Clean rows, and a clear answer. A bot rule stays when it wins matches or teaches the player something he can see; the Hold does neither, and the bait train went for the same reason. Delete it in your next push: `cutHold`, `first-cut-off`, its tests and its line in 4.8. Report the identity of every live and drop pin, and the Samurai pins that move.
+
+The top tiers that barely beat each other are live Medieval's too, so they are not yours. They go to a package of their own (docs/briefs/top-tiers.md).
