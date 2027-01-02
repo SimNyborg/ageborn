@@ -35,8 +35,8 @@ describe('a build applies drops 1 and 2, then the merge, then drop 3 (PLAN-3 7a)
     seen.inputs.length = 0;
   });
 
-  it('runs while the merge is behind its switch', () => {
-    expect(MERGE15_LIVE).toBe(false);
+  it('runs behind the merge\'s switch and after it (MERGE15 push 57: the unmerged builds are then named `unmerged`)', () => {
+    expect(typeof MERGE15_LIVE).toBe('boolean');
     expect(DROPS_BEFORE_MERGE15).toBe(2);
     expect(SIGNATURE_DROPS.length).toBeGreaterThanOrEqual(3);
   });
@@ -62,7 +62,9 @@ describe('a build applies drops 1 and 2, then the merge, then drop 3 (PLAN-3 7a)
     expect(json(buildTables({ signatures: 3 }))).toBe(json(buildTables({ signatures: 3, merge15: true })));
     expect(seen.inputs).toHaveLength(2);
     expect(isMerged({ signatures: 3 })).toBe(true);
-    expect(isMerged({ signatures: 2 })).toBe(false);
+    expect(isMerged({ signatures: 2 })).toBe(MERGE15_LIVE);
+    expect(isMerged({ signatures: 2, unmerged: true })).toBe(false);
+    expect(isMerged({ signatures: 3, unmerged: true })).toBe(true);
     expect(() => applySignatures(raw, baseMetaTables, 3)).toThrow(/drop 3's Future patches need merged rows/);
     expect(() => applyOverlay(raw, baseMetaTables, drop3Future)).toThrow(/need merged rows/);
     // the Modern half alone patches no merged row, so it still goes on any tables
@@ -71,7 +73,8 @@ describe('a build applies drops 1 and 2, then the merge, then drop 3 (PLAN-3 7a)
 
   it('keeps the unmerged builds as before: drops 1..n, no merge call', () => {
     for (const n of [0, 1, 2]) {
-      expect(json(buildTables({ signatures: n })), `drop ${n}`).toBe(json(applySignatures(raw, baseMetaTables, n)));
+      expect(json(buildTables({ signatures: n, unmerged: true })), `drop ${n}`).toBe(json(applySignatures(raw, baseMetaTables, n)));
+      if (!MERGE15_LIVE) expect(json(buildTables({ signatures: n })), `drop ${n}`).toBe(json(applySignatures(raw, baseMetaTables, n)));
     }
     expect(seen.inputs).toHaveLength(0);
   });

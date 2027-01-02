@@ -26,6 +26,7 @@ import { rarities } from './rarities';
 import { rosterShape } from './rosterShape';
 import { raw } from './raw';
 import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from './raw/signatures';
+import { applyMerge15, MERGE15_LIVE } from './raw/merge15';
 import { skinList } from './skins';
 import { trophyRoad } from './trophyRoad';
 import { withLiveRewardTiers } from './retiredTiers';
@@ -92,7 +93,9 @@ export const baseMetaTables: MetaTables = withLiveRewardTiers({
  * The live raw and meta tables: the raw tables with the live signature drops applied ({@link LIVE_OVERLAYS}: none
  * until drop 1 ships, so these are `raw` and the meta tables themselves, A18.17.13).
  */
-const live = applyOverlays(raw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
+const overlaid = applyOverlays(raw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
+/** Once item 15's merge is live (`MERGE15_LIVE`), the live tables are the merged ones (the Future and Cosmic as one age). */
+const live = MERGE15_LIVE ? applyMerge15(overlaid.raw, overlaid.meta) : overlaid;
 
 /** The meta tables, before compilation (for tools and tests that compile other raw tables). */
 export const metaTables: MetaTables = live.meta;

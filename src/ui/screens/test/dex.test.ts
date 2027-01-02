@@ -1,7 +1,7 @@
 /**
  * The Army per-age sections and the Card Album model (owner request 2026-09-30, ui-plan 4.2 and 4.3).
  */
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { fixtureSave, midGameSave, newPlayerSave } from '../fixtures/saves';
@@ -9,6 +9,10 @@ import { ageSections, availableGroups, capsuleArenaFor, cardSourceShort, POOL_GR
 import { cardsOfAge, isOwned } from '../model/cards';
 import { DEX_FILTER, dexOf, dexOrder } from '../model/dex';
 import { loadoutCards } from '../model/plan';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 describe('Army per age: In battle, Available, Locked', () => {
   it('splits every card of the age into the loadout, the owned rest and the ones not found yet', () => {

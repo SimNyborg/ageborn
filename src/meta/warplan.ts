@@ -283,3 +283,52 @@ export function planAverageLevelCenti(s: SaveDoc, t: Content, format: FormatId, 
   }
   return n === 0 ? null : Math.trunc((sum * 100) / n);
 }
+
+/**
+ * "Your Cosmic deck" › Use (item 15, design 5.9; MERGE15 push 57 ruling 2): the note's cards swap into the merged
+ * Future loadout and the note goes. Each slot the note fills takes its card; the Future's own cards then fill what is
+ * left, in order, never twice. A card the player no longer owns, or one that is not a Future card of this content, is
+ * skipped; the Fort slot takes the note's fort only while it is open. Without a note the plan comes back unchanged.
+ */
+export function useLegacyCosmic(s: SaveDoc, t: Content, plan: WarPlan): WarPlan {
+  const note = plan.legacyCosmic;
+  const future = plan.loadouts.future;
+  if (!note || !future) return plan;
+  const ok = (id: CardId | null, kind: 'unit' | 'turret' | 'power' | 'fort'): id is CardId => {
+    if (id === null) return false;
+    const owned = kind === 'power' ? s.powersOwned.includes(id) : kind === 'fort' ? s.fortsOwned.includes(id) : isOwned(s, id);
+    if (!owned) return false;
+    const def = kind === 'unit' ? t.units[id] : kind === 'turret' ? t.turrets[id] : kind === 'power' ? t.powers[id] : t.forts[id];
+    return def !== undefined && def.age === 'future';
+  };
+  const used = new Set<CardId>();
+  const take = (mine: readonly (CardId | null)[], theirs: readonly (CardId | null)[], kind: 'unit' | 'turret'): (CardId | null)[] => {
+    const out = theirs.map((id) => (ok(id, kind) && !used.has(id) ? (used.add(id), id) : null));
+    const rest = mine.filter((id): id is CardId => id !== null && !used.has(id));
+    return out.map((id) => {
+      if (id !== null) return id;
+      const next = rest.shift();
+      if (next === undefined) return null;
+      used.add(next);
+      return next;
+    });
+  };
+  const units = take(future.units, slots(note.units.filter((x) => x !== null), future.units.length), 'unit');
+  const turrets = take(future.turrets, slots(note.turrets.filter((x) => x !== null), future.turrets.length), 'turret');
+  const power = (slot: 'home' | 'field'): CardId | null => {
+    const id = note.powers[slot];
+    return ok(id, 'power') && t.powers[id]?.slot === slot ? id : future.powers[slot];
+  };
+  const fort = fortSlotUnlocked(s) && ok(note.fort ?? null, 'fort') ? (note.fort as CardId) : (future.fort ?? null);
+  const { legacyCosmic: _note, ...rest } = plan;
+  void _note;
+  return { ...rest, loadouts: { ...plan.loadouts, future: { units, turrets, powers: { home: power('home'), field: power('field') }, fort } } };
+}
+
+/** "Your Cosmic deck" › Keep mine: the note goes, the loadout stays. */
+export function keepLegacyFuture(plan: WarPlan): WarPlan {
+  if (!plan.legacyCosmic) return plan;
+  const { legacyCosmic: _note, ...rest } = plan;
+  void _note;
+  return rest;
+}

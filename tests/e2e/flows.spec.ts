@@ -16,7 +16,7 @@
  * `docs/reports/cloud-album-crash.md`).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fastForward, pastOnboarding, requireFlow, watchPage } from './helpers';
+import { fastForward, loadAgain, pastOnboarding, requireFlow, watchPage } from './helpers';
 
 /**
  * How long `playToResult` fast-forwards before it gives up (ms). In Chromium at 4x CPU the Short War of 6a takes
@@ -159,11 +159,11 @@ test.describe('B13 flows', () => {
     await winMatch1(page);
     const before = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ageborn.save.')).length);
     expect(before).toBeGreaterThan(0);
-    await page.goto('./');
-    await expect(page.getByTestId('app')).toBeVisible({ timeout: 20_000 });
+    const again = await loadAgain(page);
+    await expect(again.getByTestId('app')).toBeVisible({ timeout: 20_000 });
     // A fresh profile starts onboarding match 1 again; a kept one does not.
-    await expect(page.getByTestId('battle')).toHaveCount(0);
-    const after = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ageborn.save.')).length);
+    await expect(again.getByTestId('battle')).toHaveCount(0);
+    const after = await again.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ageborn.save.')).length);
     expect(after).toBe(before);
   });
 

@@ -69,9 +69,10 @@ export type BeatTrigger =
   | { k: 'foeHeavy'; viewLu: number }
   /**
    * The player's stance has not been Charge for this long (MVP fix 2026-10-01: match 1 has no clock,
-   * so an army parked on Hold or Fall back would stall the training match forever).
+   * so an army parked on Hold or Fall back would stall the training match forever). `calm`: only while the base has
+   * half its health or more and Last Stand is not armed (match 2: below that, Hold and Back are right).
    */
-  | { k: 'offCharge'; ticks: number };
+  | { k: 'offCharge'; ticks: number; calm?: boolean };
 
 /** What ends a shown beat. */
 export type BeatDone =
@@ -112,6 +113,8 @@ export interface Beat {
    * re-arming beats last in a sequential script, so they never hold up a later beat.
    */
   rearm?: boolean;
+  /** A re-arming beat is over once it has been shown this many times (default: no limit). */
+  maxShows?: number;
 }
 
 /** Old Grogg's scripted sends (A7.4, A8): train commands through the normal command API (B10). */
@@ -257,7 +260,7 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
 };
 
 /**
- * The match the stance control first appears in (owner decision pending, item 61 P1): 1 keeps today's match 1 with
+ * The match the stance control first appears in (item 61 P1; the owner chose 2 on 2027-01-02): 1 keeps today's match 1 with
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
  * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
  *
@@ -265,7 +268,7 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
  * says match 1's voiced line (`tutorial.m1.stance`), so no narrator line needs rendering. Two e2e specs
  * (`tests/e2e/onboarding.spec.ts`, `simple-hud.spec.ts`) read `STAGES.stanceFromMatch` too.
  */
-export const STANCE_FROM_MATCH: 1 | 2 = 1;
+export const STANCE_FROM_MATCH: 1 | 2 = 2;
 
 /** Match 1's beats; the stance beats ride along only when the stance is there from match 1. */
 export function match1Script(stanceFrom: number = STANCE_FROM_MATCH): MatchScript {
@@ -357,7 +360,10 @@ const MATCH2_STANCE_BEATS: readonly Beat[] = [
   // says match 1's line, so the narrator reuses that line's voice files and nothing needs rendering for the flip
   // (docs/feedback/item61-p1.md round 2), as the stall guard reuses `tutorial.m1.charge`.
   { id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
-  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
+  // Unlike match 1's guard (R11 delta review, two rounds) it waits its turn, lets go after 8 s, shows once in the match
+  // and never at a low base: a Short War has a clock, Hold is right when the base is low, a player who gathers and then
+  // charges goes off Charge all match, and a guard that never ended hid every later lesson, Last Stand's too.
+  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS, calm: true }, done: { k: 'stance', stance: 'charge' }, timeoutTicks: sec(8), rearm: true, maxShows: 1 },
 ];
 
 /** Match 2's beats, with the stance beats when the stance first appears in match 2. */
@@ -395,7 +401,7 @@ export const STAGES = {
    */
   warPlanAfterMatch: 1,
   skirmishAfterMatch: 1,
-  /** The stance control's first match (`STANCE_FROM_MATCH`: 1 today, with one hint; was match 4). */
+  /** The stance control's first match (`STANCE_FROM_MATCH`: 2 since the owner's choice of 2027-01-02, with one hint; was match 1, before that match 4). */
   stanceFromMatch: STANCE_FROM_MATCH,
   /** The manual Last Stand button appears in match 2 (was match 5); before that it is automatic only (A2.11). */
   lastStandFromMatch: 2,

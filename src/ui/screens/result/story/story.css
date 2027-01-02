@@ -245,6 +245,22 @@
   bottom: -1px;
   transform-origin: 3px 100%;
 }
+/* near the end of the war the cloth flies left of its pole, clear of their base's cap */
+.ledger-pennant.is-left {
+  margin-left: -13px;
+}
+.ledger-chart--sheet .ledger-pennant.is-left {
+  margin-left: -19px;
+}
+.ledger-pennant--me.is-left {
+  transform-origin: calc(100% - 3px) 0;
+}
+.ledger-pennant--foe.is-left {
+  transform-origin: calc(100% - 3px) 100%;
+}
+.ledger-pennant.is-left .ledger-pennant__art {
+  transform: scaleX(-1);
+}
 .ledger-pennant__art {
   display: block;
   width: 100%;
@@ -571,6 +587,41 @@
     line-height: 17px;
   }
 }
+/*
+ * A War Path battle on a phone: the level's badge stands above the recap, so the card had 34 to 54 px for 90 px of
+ * content, and the short line lay over the ink (R10 screens review). The headline says what the recap is, so the
+ * recap's heading steps aside; the short line does too (the sheet has it); the chart takes what is left.
+ */
+@container ui-root (max-height: 480px) {
+  .result__left:has(.result-level) .result__recap:has(.story-card) {
+    padding-block: 5px;
+  }
+  .result__left:has(.result-level) .result__recap:has(.story-card) > .result__h {
+    display: none;
+  }
+}
+@container ui-root (max-height: 420px) {
+  .result__left:has(.result-level) .story-card__note {
+    display: none;
+  }
+  .result__left:has(.result-level) .ledger-chart--card .ledger-chart__field {
+    flex-basis: 64px;
+    min-height: 26px;
+  }
+}
+/* narrow and short (640 x 360, 667 x 375): every pixel of padding goes to the chart */
+@container ui-root (max-height: 380px) and (max-width: 699.98px) {
+  .result__left:has(.result-level) .result__recap:has(.story-card) {
+    padding-block: 3px;
+  }
+  .result__left:has(.result-level) .story-card {
+    gap: 1px;
+    padding-block: 3px;
+  }
+  .result__left:has(.result-level) .story-card__more {
+    padding-block: 0;
+  }
+}
 /* Tall screens: the page fills the recap beside the MVP (narrowed a little), the chart takes the height. */
 @container ui-root (min-height: 600px) {
   .result__recapBody .story-card {
@@ -592,6 +643,9 @@
     width: 22px;
     height: 26px;
     margin-left: -3px;
+  }
+  .ledger-chart--card .ledger-pennant.is-left {
+    margin-left: -19px;
   }
   .ledger-chart--card .ledger-coin {
     width: 28px;

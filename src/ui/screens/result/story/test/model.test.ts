@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import stakesEn from '@/i18n/stakes.en.json';
-import { ageBandsOf, ageRaceOf, economyNameKey, headKeyOf, headOf, ledgerView, momentOf, sampleTimes, spread, timeAbove, yAt, ZERO_Y, type LedgerStory } from '../model';
+import { ageBandsOf, ageRaceOf, economyNameKey, flip, headKeyOf, headOf, ledgerView, momentOf, sampleTimes, spread, timeAbove, yAt, ZERO_Y, type LedgerStory } from '../model';
 
 function story(o: Partial<LedgerStory> = {}): LedgerStory {
   return {
@@ -128,6 +128,20 @@ describe('the page around the line', () => {
   it('pushes pennants on one rail apart and pulls the rail back from the right edge', () => {
     expect(spread([{ xPct: 10 }, { xPct: 11 }, { xPct: 12 }], 5).map((x) => x.xPct)).toEqual([10, 15, 20]);
     expect(spread([{ xPct: 98 }, { xPct: 99 }], 5).map((x) => x.xPct)).toEqual([95, 100]);
+  });
+
+  it('flies a pennant left near their base, and the one beside it too, so two cloths never fly into each other', () => {
+    const ways = (xs: number[], gap = 7): boolean[] => flip(xs.map((xPct) => ({ xPct, left: false })), gap).map((x) => x.left);
+    expect(ways([50, 92])).toEqual([false, false]);
+    expect(ways([98])).toEqual([true]);
+    // an evolve at 91% and a Last Stand at 98%: both left
+    expect(ways([91, 98])).toEqual([true, true]);
+    // further than two cloths apart they may face each other
+    expect(ways([84, 98])).toEqual([false, true]);
+    expect(ways([70, 82, 95])).toEqual([true, true, true]);
+    // each side's rail on its own
+    const v = ledgerView(story({ durationMs: 10_000, markers: [{ kind: 'evolve', side: 0, atMs: 9_100 }, { kind: 'lastStand', side: 1, atMs: 9_800 }] }), { pennantGapPct: 7 });
+    expect(v.pennants.map((p) => [p.who, p.left])).toEqual([['me', false], ['foe', true]]);
   });
 });
 

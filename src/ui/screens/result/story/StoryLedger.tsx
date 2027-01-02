@@ -136,7 +136,7 @@ export function LedgerChart(p: { view: LedgerView; colors: LedgerColors; size: '
           {v.pennants.map((m, i) => (
             <span
               key={`${m.who}-${m.kind}-${m.atMs}`}
-              class={`ledger-pennant ledger-pennant--${m.who}`}
+              class={`ledger-pennant ledger-pennant--${m.who}${m.left ? ' is-left' : ''}`}
               data-testid="ledger-pennant"
               data-kind={m.kind}
               data-who={m.who}
@@ -251,7 +251,7 @@ function Legend(p: { colors: LedgerColors }) {
 /** The whole ledger, in the shared Sheet. */
 export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClose: () => void }) {
   const { t, locale } = useKit();
-  const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 4 }), [p.story]);
+  const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 5 }), [p.story]);
   const tune = MATCH_STORY_TUNING;
   const n = v.numbers;
   const a = n.ageRace;

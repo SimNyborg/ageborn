@@ -34,7 +34,8 @@ export {
 } from './exportImport';
 export { JsonRing } from './jsonRing';
 export { migrate, migrationTable, SAVE_VERSION, SAVE_VERSIONS, type MigrateFailure, type MigrateResult, type SaveVersion } from './migrations';
-export { FOUNDER_SAVE_VERSION, founderVersion } from './migrations/founder';
+export { founderVersion } from './migrations/founder';
+export { PLANNED_ORDER, chainWithPlanned, plannedStep, plannedVersion, registeredStep, type PlannedStep } from './migrations/planned';
 export { FOUNDER_KEEPSAKE_KEY, keepsakeOf, parseKeepsake, readKeepsake, repairFounder, writeKeepsake, type FounderKeepsake } from './founder';
 export { IMPORT_MESSAGE_KEYS, SAVE_MESSAGE_KEYS, saveNotice, type SaveNotice, type SaveProblemKind } from './notices';
 export { createReplayRing } from './replays';

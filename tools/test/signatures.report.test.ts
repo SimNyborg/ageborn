@@ -25,6 +25,7 @@ import { G1_PROBES, gateOf, heldBallReading, liveReading, matrixFreshness, readR
 import { earlyLevels, generalPlan, heavyShare, liveBotLevel, newPlayerPlan, plannedGenerals, raidShare, rowsDefaults, rowsJobs, runRows, starterDeckPlan, warPathLevels, wpLevelsOf } from '../signatures/rows';
 import { starterLoadout } from '../../src/meta/warplan';
 import { LIVE_SIGNATURE_DROP } from '../../src/content';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 /**
  * Tests of drop 1 as a drop above the live game (the release gate's tools and settings). They run while the live game
@@ -486,10 +487,12 @@ describe('the gate table\'s matrix freshness (R4-PREP, review round 1 finding 6)
     expect(live.expected).not.toMatch(/^sig/);
     expect(live.stale).toBe(false);
     const above = LIVE_SIGNATURE_DROP + 1;
-    // drop 3 and later are always merged: their matrix is the merged one (`m15-sig<n>-`)
-    expect(matrixFreshness(above).expected).toMatch(new RegExp(`^${isMerged({ signatures: above }) ? 'm15-' : ''}sig${above}-`));
+    // drop 3 and later are always merged: their matrix is the merged one (`m15-sig<n>-`), until the merge is live and
+    // the merged matrix is the drop's own (MERGE15 push 57)
+    const m15 = MERGE15_LIVE ? '' : 'm15-';
+    expect(matrixFreshness(above).expected).toMatch(new RegExp(`^${isMerged({ signatures: above }) ? m15 : ''}sig${above}-`));
     // a merged build reads the merged tables and names the merged file (this threw for a drop above the merge)
-    expect(matrixFreshness(3).expected).toMatch(/^m15-sig3-/);
-    expect(matrixFreshness(2, { merge15: true }).expected).toMatch(/^m15-sig2-/);
+    expect(matrixFreshness(3).expected).toMatch(new RegExp(`^${m15}sig3-`));
+    if (!MERGE15_LIVE) expect(matrixFreshness(2, { merge15: true }).expected).toMatch(/^m15-sig2-/);
   });
 });

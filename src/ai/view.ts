@@ -127,6 +127,8 @@ export interface PowerSlotView {
   /** Effective cost, milli-gold. */
   cost: number;
   ppm: number;
+  /** Time since this slot's last cast, ms, read from its observed reload (ppm × reload, the slot's rate already in it); a slot that was never cast reads as cast at 0. */
+  sinceCastMs: number;
   reloaded: boolean;
   affordable: boolean;
 }
@@ -411,7 +413,9 @@ export function buildView(obs: Observation, now: number, book: CardBook, ledger:
       const o = me.powers[slot];
       const info = o ? book.powerInfo[o.card] : undefined;
       if (!o || !info) continue;
-      powerSlots.push({ slot, info, cost: o.cost * MILLI, ppm: o.ppm, reloaded: o.ppm >= PPM, affordable: gold >= o.cost * MILLI });
+      // (the observed reload already has the slot's rate in it: Power Hour and research shorten it)
+      const sinceCastMs = Math.trunc((o.ppm * o.reloadMs) / PPM);
+      powerSlots.push({ slot, info, cost: o.cost * MILLI, ppm: o.ppm, sinceCastMs, reloaded: o.ppm >= PPM, affordable: gold >= o.cost * MILLI });
     }
   }
   // The loadout multiplier (A2.9.6) from the levels of the bot's own trained units.

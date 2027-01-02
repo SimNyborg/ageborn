@@ -24,6 +24,8 @@ const PHONES = [
 ];
 /** The same on a 1280 × 720 desktop. */
 const DESKTOP = { top: 96, bottom: 128, bar: 102 };
+/** Every screen a skyline must clear and no tagged landmark may hide on: the phones, and desktops since they show 1,200 lu (item 38). */
+const SCREENS = [...PHONES, { w: 1280, h: 720, insets: DESKTOP }, { w: 1920, h: 1080, insets: DESKTOP }];
 /** The least clearance (lu) REVIEW accepts between a skyline and the war bar's drawn bottom (City Skyline round 1). */
 const MIN_CLEAR_LU = 8;
 const ZOOMS = [CAMERA.zoomMin, 1, CAMERA.zoomMax];
@@ -72,7 +74,7 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
     }
   });
 
-  it("no scene's skyline comes within 8 lu of the war bar on a phone, at any zoom (REVIEW, item 56)", () => {
+  it("no scene's skyline comes within 8 lu of the war bar, at any zoom (REVIEW, item 56)", () => {
     const bad: string[] = [];
     for (const [age, scenes] of Object.entries(SCENE_ART)) {
       for (const [scene, format] of Object.entries(scenes ?? {})) {
@@ -81,7 +83,7 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
         for (const l of ['far', 'mid'] as SceneLayer[]) {
           if (!data?.layers[l]) continue;
           const top = data.layers[l]?.top ?? LAYER_CONTENT_LU[l];
-          for (const p of PHONES) {
+          for (const p of SCREENS) {
             for (const z of ZOOMS) {
               const v = view(p.w, p.h, p.insets, z);
               const f = fittedTop(top, v.above, v.hud);
@@ -94,10 +96,11 @@ describe('the far and mid strips fit under the HUD (backdropView bandFit)', () =
     expect(bad).toEqual([]);
   });
 
-  it('keeps a desktop at full size wherever the skyline clears its HUD band', () => {
+  it('keeps a desktop at full size wherever the skyline clears its HUD band, and a default far strip within 4% of it', () => {
     const v = view(1280, 720, DESKTOP, 1);
     expect(fittedTop(250, v.above, v.hud).k).toBe(1);
-    expect(fittedTop(330, v.above, v.hud).k).toBe(1);
+    expect(fittedTop(320, v.above, v.hud).k).toBe(1);
+    expect(fittedTop(330, v.above, v.hud).k).toBeGreaterThan(0.96);
   });
 });
 
@@ -121,6 +124,11 @@ const FRAME = { x0: -260, width: 1720 };
 const NEARER: [Strip, Strip][] = [['back', 'far'], ['back', 'mid'], ['far', 'mid']];
 /** The share of a landmark's visible box a nearer piece may cover. */
 const COVER_LIMIT = 0.12;
+/**
+ * Covers looked at and accepted (push 5 of BATTLE-FRAME, at 1440 x 900): on a desktop, scrolled all the way to the right
+ * base, the far bridge's one visible pylon (9 lu wide) passes behind the water tower; the deck still shows on both sides.
+ */
+const ACCEPTED = /^modern\.classic: bridge \(far\) behind tank tower \(mid\) at 1920x1080 zoom 1 left 980:/;
 
 function marksOf(json: unknown, l: Strip): Mark[] {
   const m = (json as Record<string, { marks?: unknown } | undefined> | undefined)?.[l]?.marks;
@@ -163,12 +171,12 @@ function pans(width: number): number[] {
   return [WORLD.worldLeftLu, (WORLD.worldLeftLu + WORLD.worldRightLu - width) / 2, WORLD.worldRightLu - width];
 }
 
-/** Every tagged landmark's worst cover by a nearer strip's tagged piece at the phones' pans (zoom 1 unless given). */
+/** Every tagged landmark's worst cover by a nearer strip's tagged piece at every screen's pans (zoom 1 unless given). */
 function guard(json: unknown, tops: Record<'far' | 'mid', number>, zooms: readonly number[] = [1]): { worst: number; bad: string[]; checked: number } {
   const bad: string[] = [];
   let worst = 0;
   let checked = 0;
-  for (const p of PHONES) {
+  for (const p of SCREENS) {
     for (const z of zooms) {
       const L = screenLayout(p.w, p.h, p.insets);
       const s = L.scale * z;
@@ -191,7 +199,7 @@ function guard(json: unknown, tops: Record<'far' | 'mid', number>, zooms: readon
   return { worst, bad, checked };
 }
 
-describe("the fit's guard: a landmark never slides behind a nearer strip's piece on a phone", () => {
+describe("the fit's guard: a landmark never slides behind a nearer strip's piece", () => {
   it("catches the Siege's old composition: the horse on the far strip, the ram's shed on the mid", () => {
     // (the horse's and the shed's screen boxes as the Siege had them before job 6 moved the horse into the camp)
     const old = { far: { marks: [{ id: 'wooden horse', role: 'landmark', box: [134, -254, 266, -100] }] }, mid: { marks: [{ id: 'ram shed', role: 'near', box: [296, -124, 416, -49] }] } };
@@ -201,7 +209,7 @@ describe("the fit's guard: a landmark never slides behind a nearer strip's piece
     expect(guard(old, { far: 200, mid: 189 }, [1]).worst).toBeLessThan(COVER_LIMIT);
   });
 
-  it('no installed scene hides a tagged landmark behind a nearer tagged piece, at either phone size or pan', () => {
+  it('no installed scene hides a tagged landmark behind a nearer tagged piece, at any size or pan', () => {
     const bad: string[] = [];
     let checked = 0;
     for (const [age, scenes] of Object.entries(SCENE_ART)) {
@@ -215,7 +223,8 @@ describe("the fit's guard: a landmark never slides behind a nearer strip's piece
         bad.push(...g.bad.map((b) => `${age}.${scene}: ${b}`));
       }
     }
-    expect(bad).toEqual([]);
+    expect(bad.filter((b) => !ACCEPTED.test(b))).toEqual([]);
+    expect(bad.some((b) => ACCEPTED.test(b)), 'the accepted cover still shows (else drop its entry)').toBe(true);
     expect(checked).toBeGreaterThan(0);
   });
 });

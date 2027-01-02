@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId, CardId, MatchConfig, SimEvent, SimState } from '@/contracts';
 import { content } from '@/content';
 import { LANE_MLU } from '@/core';
-import { HELD_LINE_ADD_TIP_KEY, HELD_LINE_TIP_KEY, HeldLineDetector, siegeCardsOf } from '../heldLine';
+import { HELD_LINE_ADD_TIP_KEY, HELD_LINE_GATHER_TIP_KEY, HELD_LINE_TIP_KEY, HeldLineDetector, siegeCardsOf } from '../heldLine';
 import { starterLoadouts, uniformLevels } from '../matchSetup';
 import { lossTip, TRICKLE_TIP_KEY } from '../trickle';
 
@@ -67,7 +67,7 @@ describe('the held-line detector (HELD-LINE-TIP)', () => {
     expect(d.tip()).toEqual({ key: HELD_LINE_TIP_KEY, card: siege[0] });
   });
 
-  it('with none in the plan, names one the player owns and the age it goes into; with none owned, says nothing', () => {
+  it('with none in the plan, names one the player owns and the age it goes into; with none owned, says to gather and charge together', () => {
     // a Short War (Stone, Bronze, Medieval): the Wooden Horse, owned, goes into Bronze
     const horse: CardId = 'wooden_horse';
     expect(siegeCardsOf(content, 'bronze')).toContain(horse);
@@ -79,7 +79,38 @@ describe('the held-line detector (HELD-LINE-TIP)', () => {
     const none = new HeldLineDetector(config(), 0);
     run(none, { events: deaths(8, 0.7) });
     expect(none.seen).toBe(true);
-    expect(none.tip()).toBeNull();
+    expect(none.tip()).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
+  });
+
+  it('does not tell a player who gathered on Hold to gather; the siege card still gets its tip', () => {
+    const play = (cfg: MatchConfig, holdOf: number): HeldLineDetector => {
+      const d = new HeldLineDetector(cfg, 0);
+      for (let k = 0; k < 120; k += 1) {
+        const st = state(k * 20, 0.6);
+        if (k % 10 < holdOf) (st.sides[0] as { stance: string }).stance = 'hold';
+        d.update(k < 8 ? [died(0.7)] : [], st);
+      }
+      return d;
+    };
+    expect(play(config(), 3).tip()).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
+    expect(play(config(), 4).tip()).toBeNull();
+    expect(play(config(), 7).tip()).toBeNull();
+    const siege = siegeCardsOf(content, 'medieval')[0]!;
+    expect(play(config({ plan: ['footman', siege, null, null, null] }), 7).tip()).toEqual({ key: HELD_LINE_TIP_KEY, card: siege });
+  });
+
+  it('in a war of the Stone Age alone, which has no siege troop, still gives the advice (Moss on War Path Stone L7)', () => {
+    expect(siegeCardsOf(content, 'stone')).toEqual([]);
+    const cfg = { ...config({ owned: ['footman', 'wooden_horse'] }), format: 'w1.stone' } as MatchConfig;
+    const d = new HeldLineDetector(cfg, 0);
+    for (let k = 0; k < 120; k += 1) {
+      const st = state(k * 20, 0.6);
+      (st.sides as unknown as { ageIndex: number }[]).forEach((x) => (x.ageIndex = 0));
+      d.update(k < 8 ? [died(0.7)] : [], st);
+    }
+    // the Wooden Horse is owned, but Bronze is not in this war
+    expect(d.tip()).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
+    expect(lossTip({ won: false, draw: false, trickled: true, heldLine: d.tip() })).toEqual({ key: HELD_LINE_GATHER_TIP_KEY });
   });
 
   it('stays quiet after a rush: the enemy came to the player, and the troops fell at home', () => {

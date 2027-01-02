@@ -57,6 +57,8 @@ interface BeatRun {
   shownAt: number;
   /** The player followed the beat's ring to its last step (the Economy beat: the ring is on the pick; `follow`). */
   followed?: boolean;
+  /** How often it has been shown this match (`Beat.maxShows`). */
+  shows?: number;
 }
 
 /** The prompt id of a beat whose player reached its pick step (`follow`): its own line, voiced once. */
@@ -245,13 +247,22 @@ export class TutorialDirector {
       if (!this.triggered(b, i)) return;
       r.status = 'shown';
       r.shownAt = tick;
+      r.shows = (r.shows ?? 0) + 1;
       this.record('beatShown', b.id, tick);
     }
     if (this.done(r, i)) this.finish(r, 'beatDone', tick);
+    // the guard's moment has passed: the base is in danger now
+    else if (b.trigger.k === 'offCharge' && b.trigger.calm && !this.calm(i)) this.finish(r, 'beatSkipped', tick);
     else if (b.timeoutTicks !== undefined && tick - r.shownAt >= b.timeoutTicks) this.finish(r, 'beatTimeout', tick);
     // the Economy beat shown to a player who cannot pay yet lets go sooner (R7 flows review, finding 2)
     else if (b.trigger.k === 'treasuryAffordable' && b.trigger.poorTicks !== undefined && !r.followed && tick - r.shownAt >= b.trigger.poorTicks && !this.incomeAffordable(i))
       this.finish(r, 'beatTimeout', tick);
+  }
+
+  /** The player's base has half its health or more and its Last Stand is not armed. */
+  private calm(i: TickInput): boolean {
+    const me = i.state.sides[this.side];
+    return me.lastStand !== 'armed' && me.baseHp * 2 >= me.baseMaxHp;
   }
 
   /** The next Economy income research exists and the player can pay for it now. */
@@ -275,7 +286,7 @@ export class TutorialDirector {
 
   private finish(r: BeatRun, kind: DirectorLogKind, tick: number): void {
     this.record(kind, r.beat.id, tick);
-    if (r.beat.rearm && kind === 'beatDone') {
+    if (r.beat.rearm && kind === 'beatDone' && (r.beat.maxShows === undefined || (r.shows ?? 0) < r.beat.maxShows)) {
       // A guard beat waits for its trigger again (the match 1 stall prompt).
       r.status = 'pending';
       r.triggeredAt = -1;
@@ -318,7 +329,7 @@ export class TutorialDirector {
       case 'foeHeavy':
         return foeHeavyInView(i, t.viewLu);
       case 'offCharge':
-        return this.offChargeSince >= 0 && i.state.tick - this.offChargeSince >= t.ticks;
+        return this.offChargeSince >= 0 && i.state.tick - this.offChargeSince >= t.ticks && (!t.calm || this.calm(i));
       default:
         return false;
     }

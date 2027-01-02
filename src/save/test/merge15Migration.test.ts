@@ -5,9 +5,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
-import { migrate, SAVE_VERSION } from '../migrations';
+import { migrate } from '../migrations';
 import { validateSaveDoc } from '../schema';
-import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, merge15Step } from '../merge15/step';
+
+import { starterLoadout } from '@/meta/warplan';
+import { COSMIC_STARTER_LOADOUT, MERGED_FUTURE_TROOP_ORDER } from '../merge15/step';
+import { chainBefore, nextStep, registeredStep } from '../migrations/planned';
+
+/** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
+const merge15Step = nextStep('merge15');
+const MERGE15_SAVE_VERSION = merge15Step.v;
+/** The chain the step applies on (the live chain, or the chain up to the step once it is registered) and its version. */
+const CHAIN = chainBefore('merge15');
+const SAVE_VERSION = CHAIN.length;
+/** The eight-age content by name: the Cosmic starter the step freezes is read there (MERGE15 push 57). */
+const content = contentFor({ signatures: 0, unmerged: true });
 import pre from '../merge15/fixtures/pre-merge.v18.json';
 import post from '../merge15/fixtures/post-merge.json';
 
@@ -22,9 +34,9 @@ type Doc = Rec & {
 };
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-/** The frozen v18 save, brought up to the live version through the live chain (so a later save step never breaks this). */
+/** The frozen v18 save, brought up through the chain before the step (so a later save step never breaks this). */
 const before = (): Doc => {
-  const r = migrate(clone(pre));
+  const r = migrate(clone(pre), { versions: CHAIN });
   if (!r.ok) throw new Error(`the frozen v18 fixture no longer migrates: ${r.reason} ${r.detail ?? ''}`);
   return r.doc as Doc;
 };
@@ -33,13 +45,14 @@ const touched = (d: Rec): Rec => ({ warPlans: d['warPlans'], cosmetics: d['cosme
 const up = (d: unknown): Doc => merge15Step.up!(clone(d)) as Doc;
 
 describe('the planned save step: the Future and Cosmic merge', () => {
-  it('is not in the live chain: the step comes after the live version', () => {
-    expect(MERGE15_SAVE_VERSION).toBeGreaterThan(SAVE_VERSION);
+  it('comes right after the chain before it: after the live version until it is registered', () => {
+    expect(MERGE15_SAVE_VERSION).toBe(SAVE_VERSION + 1);
     expect(merge15Step.v).toBe(MERGE15_SAVE_VERSION);
+    if (registeredStep('merge15')) expect(merge15Step).toBe(registeredStep('merge15'));
     expect((pre as { v: number }).v).toBe(18);
     expect(before().v).toBe(SAVE_VERSION);
     expect(before()['board']).toBeDefined();
-    expect(validateSaveDoc(before()).ok).toBe(true);
+    expect(validateSaveDoc(before(), SAVE_VERSION).ok).toBe(true);
   });
 
   it('the frozen troop order is the merged content’s', () => {
@@ -69,11 +82,39 @@ describe('the planned save step: the Future and Cosmic merge', () => {
     const after = up(before());
     const was = before().warPlans.map((p) => p.loadouts['cosmic']);
     expect(after.warPlans[0]!.legacyCosmic).toEqual(was[0]);
-    expect(after.warPlans[1]!.legacyCosmic).toEqual(was[1]);
+    // The second preset's Cosmic loadout is the starter: never built, so no note (push 57, ruling 2).
+    expect(after.warPlans[1]!.legacyCosmic).toBeUndefined();
+    expect(was[1]).toBeDefined();
     // Nothing left out: no note.
     const all = before();
     all.warPlans[0]!.loadouts['cosmic'] = { units: ['hover_tank', null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null }, fort: null };
     expect(up(all).warPlans[0]!.legacyCosmic).toBeUndefined();
+  });
+
+  it('keeps no note for a Cosmic loadout the player never built (push 57, ruling 2)', () => {
+    // The frozen starter is the content's: its troops, turrets and powers, and the Cosmic wall for an open Fort slot.
+    const st = starterLoadout(content, 'cosmic');
+    expect([...COSMIC_STARTER_LOADOUT.units]).toEqual(st.units.filter((x) => x !== null));
+    expect([...COSMIC_STARTER_LOADOUT.turrets]).toEqual(st.turrets.filter((x) => x !== null));
+    expect({ ...COSMIC_STARTER_LOADOUT.powers }).toEqual(st.powers);
+    expect(content.forts[COSMIC_STARTER_LOADOUT.fort]).toMatchObject({ age: 'cosmic', fortKind: 'wall' });
+    expect(st.fort === null || st.fort === COSMIC_STARTER_LOADOUT.fort).toBe(true);
+    const full = before().warPlans[1]!.loadouts['future']!;
+    const withCosmic = (cosmic: Rec): Doc => {
+      const d = before();
+      d.warPlans[0]!.loadouts = { ...d.warPlans[0]!.loadouts, future: full, cosmic };
+      return d;
+    };
+    const starter: Rec = { units: ['hover_tank', 'star_legionnaire', 'ion_ranger', 'graviton_halberdier', null, null, null], turrets: ['starburst_gun', 'ion_turret'], powers: { home: 'starfall', field: 'comet_run' }, fort: 'void_rampart' };
+    expect(up(withCosmic(starter)).warPlans[0]!.legacyCosmic).toBeUndefined();
+    // An older starter (three troops, one power, no wall) is the starter too.
+    const old: Rec = { units: ['star_legionnaire', 'ion_ranger', 'hover_tank', null, null, null, null], turrets: ['ion_turret', 'starburst_gun'], powers: { home: 'starfall', field: null }, fort: null };
+    expect(up(withCosmic(old)).warPlans[0]!.legacyCosmic).toBeUndefined();
+    // One card the player chose makes it theirs.
+    const built: Rec = { ...starter, units: ['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'mothership', null, null] };
+    expect(up(withCosmic(built)).warPlans[0]!.legacyCosmic).toEqual(built);
+    const otherPower: Rec = { ...starter, powers: { home: 'starfall', field: 'warp_strike' } };
+    expect(up(withCosmic(otherPower)).warPlans[0]!.legacyCosmic).toEqual(otherPower);
   });
 
   it('moves the Cosmic scene to a Future in its classic scene, drops a Cosmic base skin where the Future wears one', () => {
@@ -135,7 +176,7 @@ describe('the planned save step: the Future and Cosmic merge', () => {
     const was = before();
     const after = up(was);
     const back = { ...after, v: SAVE_VERSION, warPlans: after.warPlans.map((p, i) => ({ name: p.name, loadouts: { ...p.loadouts, cosmic: was.warPlans[i]!.loadouts['cosmic'] } })) };
-    const r = validateSaveDoc(back);
+    const r = validateSaveDoc(back, SAVE_VERSION);
     expect(r.ok ? 'ok' : r.issues).toBe('ok');
   });
 

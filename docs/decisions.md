@@ -8415,6 +8415,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **Push 3, two switches** (the orchestrator, after review 2): `FRAME_V2_LIVE` is true, because 15 px cards on small phones were a fault, not a taste; `FRAME_V2_DESKTOP_LIVE` (from 1,280 px wide and 500 px high) waits for the owner. `?dev=1&frame=2` shows both parts, `?dev=1&frame=1` neither. The Twins' face is live everywhere.
 - **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
 - **Push 4** (after review 3): that longer jump is gone again. Jumps now ease in and out where a base zooms the view, and then the smallest phone zooms at most 3.7% a frame in the plain 350 ms, less than the larger ones. The follow camera zooms at most 3.5% a frame, however slow the frame; under Reduce motion a jump changes the scale once.
+- **The desktop part is live** (push 5, 2027-01-02): the owner said yes to troops 17% larger on a computer for a warning about 1½ to 2 s shorter. From 1,280 px the view is 1,200 lu instead of 1,400 (`FRAME_V2_DESKTOP_LIVE`, both copies). `?dev=1&frame=1` still shows the old framing to compare.
+- **An evolve's push-in keeps the base's top in view on desktops** (push 6): the 1.3x push hid the roof, not the resting view. The ground now slides down toward the tray during the push (`CameraPush.keepTop`), so the push stays as close as before and hides no base top that the resting view shows. Phones have no free ground over the tray and keep their push.
+- **Each base brings its own height** (push 7): where a base is taller than 335 lu without its flags, the phone view over that end of the lane eases out by that height (9.3% at most), and the other end keeps its own. The height is read from the base sheet's trimmed body frame (`bodyTopLu`), not from a list or from `heightLu`, which is a round number per age. The Lighthouse counts by its building (331), so its torch's tip stays where it was.
 - **The two-row corner hangs on `data-corner`**, which `Tray.tsx` sets: a Fort or two powers, or any power under 640 px of width. The CSS no longer derives it with `:has()`.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
@@ -9297,3 +9300,87 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 - **No Legendary muster.** Pushing while the foe's Legendary is locked for 30 s is worth +2.8 to +9.1 points over five sets (about +4 typically; target +5 on two sets), and the Ursa Paladin (+24.1 to +22.9) and the Elk Chieftain (+8.4 to +7.2) barely move (docs/reports/cloud-muster-p0.md). A new lock on a card needs to give more than that. The code stays on `depth-b-recheck` (871c4869).
 - **The outliers are fixed by numbers:** BALANCE-WINDOW-1 prepares one pass for both drops' lists and design 58 change 4, to merge right after drop 2's switch-on.
+
+## R10 screens review, 2027-01-02: what was fixed for R11
+
+- **The match story under a War Path level.** The level's badge left the card 34-54 px for 90 px of content, so at every phone size but the smallest the short line lay over the ink and the chart ran out of the card; live since R8. On phones the recap's heading steps aside there (the headline says it), the short line too at 420 px and under (the sheet has it). `matchStory.spec.ts` only played Ranked; it now checks the War Path Result (sizes and pages: the R11 delta review below).
+- **Pennants near the end of the war fly left of their pole,** clear of the base's cap.
+- **The held-line tip speaks without a card.** Where no siege card can be named (the Stone Age has none), it says "Their line held. Gather your army at the flag, then Charge together." Measured over the War Path, 2,304 matches: in the losses where it shows, gathering and charging wins 26.1% (12.8% for playing the same way again); in the losses where it does not show, it changes nothing (22.9% and 24.2%).
+- **The Warden:** "Brings a Legendary to every age, eight in all."
+
+## Owner decision, 2027-01-02: the stance buttons come in battle 2
+
+- **Back, Hold and Charge first appear in a new player's second battle** ("Ja, først i kamp 2"). `STANCE_FROM_MATCH` is 2: battle 1 is a pure Charge war with three buttons fewer, battle 2 introduces them with battle 1's voiced line and the ring. This replaces the owner's feedback of 2026-09-28 ("the stance is there from match 1").
+
+## R11 delta review, 2027-01-02 (orchestrator): what three reviewers found in the line after R10, and the rulings
+
+- **Battle 2's stall guard waits its turn, lets go after 8 s, shows once in the match, and never at a low base** (`m2.charge`). With the stance from battle 2, the guard written for battle 1 ("Tap Charge to attack their base.", jumps the queue, never ends) hid every later lesson from a player who stood on Hold, the Last Stand line included (armed for 6 to 19 s unseen in 15 of 15 replayed battles), and cut the stance lesson after 2 of its 6 s. Battle 2 has a clock and Hold is right when the base is low: under half health or with Last Stand armed the guard stays away, and one on screen gives way (round 2: it told a slow player "Tap Charge" at 12% with Last Stand armed). A player who gathers and then charges got it up to 12 times. Battle 1's guard is unchanged (it only runs if the stance starts there).
+- **The "gather" loss tip is not for a player who gathered.** With the army on Hold for 40% of the match or more (`GATHERED_BP`) it stays away: a stand-in that gathers and then charges got it in 25 of 36 losses and is on Hold for 54 to 80% of them; the one that never gathers, 0%. The tips that name a siege card are unchanged.
+- **It names the button:** "Their line held. Tap Hold, gather your army, then Charge together." The flag is drawn only on Hold, so a player who stayed on Charge had seen none.
+- **The match story under a War Path level fits every phone from 568 x 320.** Up to 350 px of height the badge's stars stand beside the level's name; on narrow, low phones the crest steps aside (it also pushed VICTORY under the General's portrait at 568 x 320), at 568 the portrait is 56 px. The headline no longer stands beside the chart on wide, low phones: that squeezed the chart to 50 to 90 px, and the height it saved is there now. `matchStory.spec` now checks the column's edge, eleven sizes (one with a notch) and four pages (a loss, a win, no reason line, a long reason line with a long level name).
+- **Two pennants never fly into each other:** the one beside a left-flying pennant flies left too when they stand within two cloths (`flip` in the story's model; the sheet keeps them 5% apart). True where a cloth is narrower than the gap, which the wider chart above sees to (112 recorded War Path battles: none).
+- **Refuted, no change:** the Warden's "eight in all" is true of his War Plan (one Legendary in each of eight ages); the tutorial-hand spec's skip swallows no prompt of the shipped game.
+
+## CI: the browser suite runs on seventeen machines at once (2027-01-02, orchestrator)
+
+- **The e2e job is a matrix** (`.github/workflows/ci.yml`): Chromium in six shards, WebKit in ten, the phone project with Firefox's two specs in one, none waiting for `check` (four and six on the first run: most parts took 10 minutes, but the one with the whole battles and the memory test over half an hour). One job took 2 h 15 min to 3 h 45 min and held every release back; a public repo's runners are free and up to 20 run at once. The tests, their retries and their time limits are unchanged.
+- **`tests/integrity/ciShards.test.ts` holds the matrix to `playwright.config.ts`:** every project runs, every shard once, each part installs its browser. A shard that fell out of the list would otherwise stop running without turning anything red.
+- **A release needs the whole run green:** `check` and every part. Each part prints its own "E2E summary"; the counts are added up for the release note.
+
+## MERGE15-SWITCH-PREP, 2027-01-02: the merge's switch-on rehearsed
+
+- **`AgeId` keeps `cosmic` after the switch.** The raw Cosmic tables stay the merge's input and the art and sound
+  tables keep the Moon's looks under that key; removing it cost 371 type errors for no change a player sees. The live
+  content simply has no `cosmic` age. The save contract makes the Cosmic loadout optional instead.
+- **Meta's `SAVE_VERSION` moves with the save's.** Step 3 of the switch-on (item15 6.3a) bumps `src/meta/rules.ts`
+  too; missing it loses every new player's progress on reload.
+- **The way back is a fix-forward build,** never a revert of the save version: the v19 step stays, the content goes
+  back to eight ages, and a v20 step rebuilds the Cosmic loadout from `legacyCosmic` or the starter cards. A reverted
+  build reads the v19 save as too new and saves nothing.
+- **The UI reads a deck without a Cosmic loadout** (`Decks.tsx`, `WarPlanScreen.tsx`), on the branch now, so the
+  switch needs no UI edit there.
+
+## MERGE15 push 57, 2027-01-02: the rulings on the switch-prep
+
+- **The bot's lane powers and strikes** count only enemies over a quarter of their HP, and wait while the bot's own
+  harmful cast is still acting. It fixes a fault that the live game has too (the sim refused the cast before payment,
+  so no player saw it). `BOARD_RULES_VERSION` 4.
+- **A save step's number is its place in the chain.** Planned steps are factories of their number; `planned.ts`
+  holds the expected release order (founder, merge, Samurai, then the Conquest fold until it is placed). Tests read a
+  step's number and input from `nextStep` and `chainBefore`, never from a constant.
+- **The Cosmic note is for a deck the player built:** the merge's step freezes the Cosmic starter loadout, and the
+  Army's Future tab shows the "Your Cosmic deck" card (Use with Undo, Keep mine) to the others. `legacyCosmic` is an
+  optional save field now, without a version change.
+- **Last Base Standing reads as one seven-age war on seven ages;** a named format's later-start key reads as its family
+  even where the content lacks the window.
+- **The way back is `unmerge15Step`,** prepared and not registered, for a fix-forward build.
+- **"On the day only pins move":** `ContentBuild.unmerged` and `unmergedContent()` name the eight-age content, also once
+  the merge is live, and tests that need eight ages read it by name. The live merge in `content/index.ts`, the merge in
+  every merged build, and the optional Cosmic loadout in the contract are on the tree and inert while the switch is
+  off. What is left for the day: item 15 6.3a steps 2-5.
+
+
+## SMALL-FIXES-4, 2027-01-02 (R6-LEFTOVERS session): what a sweep of every gallery page found
+
+- **The sweep is a tool of the repo** (`tests/e2e/overlap-sweep.spec.ts`, `OVERLAP_SWEEP=1`, never in CI): the collector of `overlap.spec.ts` over every page the gallery lists, at 568 x 320, 667 x 375, 844 x 340, 844 x 390, 932 x 430 and 1280 x 720, without the accepted findings and without pieces that move on their own (`ui-collect`, the map's birds, the banner bearer). It fails on nothing and writes one file per part under `node_modules/.cache/overlap-sweep/`. Its pages load with `&hold=1`, so a VS stays the VS (an AI's VS starts the match after 2 s). The gallery's `army-shogun` page does not load at all ("Cannot read properties of undefined (reading 'units')", with or without `&shogun=1`); the sweep lists it as an error.
+- **Customize › General, the player's own name stands under the bust on phones.** Tucked 20 px under the portrait's lower edge, the frame hid all but the ends of the name.
+- **Army's band at 568 x 320 (30 px slots):** the Troops label row no longer widens its group ("In battle" keeps its mark, its word goes; screen readers still read it), so the side column has its room and "Average level" stays inside the band; the class glyph gives way so the whole price shows ("Show the whole price or none": the price is what a plan is built with, the class is on the art and in the selection bar); the locked Fort slot's trophy stands over "400".
+- **Card detail at 620 px and under:** the rarity pill keeps its gem and drops its word, as the age pill already did under 720 px, both glyphs stand bare, and the subtitle does not shrink (the name wraps at its words first). All 327 cards fit the header at 568, 667 and 844 x 340.
+- **VS, the epithet beside the chips wraps to two balanced lines** (at most 10 em) on short screens, so it never reaches the foe's base; on a narrow phone (under 760 px) or beside a level line that names the gap to the arena, it takes its own line instead, since beside the chips the level pill slid under the VS emblem.
+- **Two more from the sweep:** Home's ranked search tip at 568 x 320 showed half of its second line under the first (a one-line clamp in a 24 px box); a friend duel's "Create room" made the play row wider than its column, which grew over the tab bar so the mode button covered Customize: at 620 px and under, Play keeps its 120 px and its label is 18 px ("Battle" too, there).
+- **The wave tip skips units sent on Hold** (`TrickleDetector`, item 6): they gather at the flag, which is the wave the tip asks for. Fall back still counts (the brief: Hold only). `tools/heldLineTips.ts` gives the same table before and after (its stand-in never holds); a stand-in that holds 15 s and charges 5 s got the wave tip after 139 of 346 losses before and after none.
+- **CI's overlap test also runs the gallery at 568 x 320 and 844 x 340,** with the War Path loss's match story, Customize › General and the VS added (91 gallery tests, about 40 s more on two workers); the battle keeps its four sizes. Accepted there, with reasons in `ALLOW`: your name and trophies on your banner's cloth (VS, Customize), the 44 px header controls that reach 2 px past the top in a 40 px header row under 341 px (Army, Leaderboard), the profile's opponent names at 568 px (as at 667) and the "not listed" row's note at 568 px.
+
+## R12, 2027-01-02 (orchestrator): the portrait's ring on the Result, and the merges
+
+- **A scrolling left column keeps 3 px on each side** (Result under 340 px high): `overflow-y: auto` cut the gold ring of the rival's portrait on the right. The boxes inside keep their width.
+- **Battle framing push 7 is in with its `battleView` patch:** each base tells the camera its own height, so the tall ones show whole on phones.
+- **Merge prep (MERGE15 push 57) is in and off.** Its open questions: the bot's power fix ships in R12 on its own; the Conquest fold's save step stays after the Samurai Age in the planned order.
+- **CI's WebKit loses a page in about 1 of 20 navigations out of a battle, R11 and R12 alike.** 320 tries of `flows.spec.ts` "4. reload keeps state" on ten machines: R11 7 of 160, R12 9 of 160. With the browser's own messages on (120 tries each), every loss carries the same line, `epoxy_get_proc_address: Assertion ... "Couldn't find current GLX or EGL context."`: signature 1 of `docs/reports/cloud-album-crash.md`, WebKit bug 277696, in the WPE build's GL loader, which Safari does not have. A first count of 0 of 40 against 3 of 40 looked like a regression and was chance. The test now goes on in a new tab there (`loadAgain`) and still asks for the kept save; every other failure stands. `e2e-probe.yml` can test a chosen commit on several machines with those messages.
+- **A drag over a base's ease has a speed limit** (`BASE_DRAG_MOST` 4, R12 camera review). With an Industrial base on an 844 x 340 phone a swipe from the right edge moved the view up to 12 times as fast as the finger (5.5 times at a 335 lu base, in R11 already; with the home bar's inset the ease ran backwards). The way of the ease now follows from that limit instead of a fixed share, and takes at most half the lane; a screen too low for both would give up some of a tall base's top, which no listed size needs at the heights we have. Measured at nine phone sizes, two insets, four zooms: never over 4 times. Mid-lane troops keep their size on the usual phones, 91% at worst (844 x 340 with the home bar and two 369 lu bases).
+- **Zoomed out, a base takes only the room that is missing.** The ease multiplied the player's zoom with the base's scale, so at 0.8 a base stood at 0.56 of full size for a top that was clear at 0.7.
+- **A base that grows under a resting finger** keeps the grabbed spot there (it slid up to 51 px and snapped back on the next move).
+- **The bot's wait after its own cast counted the reload rate twice** (`sinceCastMs`): under Power Hour it held a lane power 7 s in place of 3.5. Correction to docs/reviews/r12-bot-powers.md: "2,032 of 2,032 matches identical" does not hold for Tempest, the one General with a lane power in the Field slot of every age. Over 520 matches on Tempest's own levels its wins go from 16.9% to 15.0% and over 160 equal matches from 63.1% to 61.3%, together -1.9 points (95%: -4.8 to +1.0). BALANCE-WINDOW-1 reads `wp.modern.l05` and `wp.cosmic.l01` again with more seeds.
+
+
+- **An empty star is a dark well with a pale rim** (item 7, `StarIcon` in `icons.tsx`, so the Result's level badge, the map, the level sheet, Conquest and the meters share it): slate on slate, three places to fill were easy to miss at 15 to 18 px on small phones. The size is unchanged (R11 fitted the badge's row to the pixel); the map's carried stars keep their gold outline on the well.

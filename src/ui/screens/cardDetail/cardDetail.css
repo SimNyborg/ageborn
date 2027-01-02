@@ -56,6 +56,32 @@
     white-space: nowrap;
   }
 }
+/* The smallest phones (568x320; SMALL-FIXES-4 item 4): beside the class chip and both wallets the rarity pill was cut to
+   its gem and a letter, and a one-word name ("Longbowman") lost its end. The rarity pill keeps its gem and drops its
+   word too (the frame's colour and the gem say it; the word stays for screen readers and as the pill's tooltip), and
+   both glyphs stand bare beside the class chip, so a two-line name and the longest chip still leave them room. */
+@container ui-root (max-width: 620px) {
+  /* the name gives way first (it wraps at its words), then nothing is cut */
+  .ui-screen--cardDetail .ui-screen__subtitle {
+    flex-shrink: 0;
+  }
+  .cd-sub {
+    gap: 6px;
+  }
+  .cd-sub__pill--age,
+  .cd-sub__pill--rarity {
+    padding: 0;
+    background: none;
+  }
+  .cd-sub__pill--rarity .cd-sub__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .cd {
   display: grid;
   grid-template-columns: minmax(360px, 42%) minmax(0, 1fr);

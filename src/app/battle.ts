@@ -237,15 +237,18 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
       if (lh.show) log.record('hintShown', lh.show, { tick: s.state.tick, match: setup.matchNumber });
       if (lh.changed) showCaption(s.state.tick);
     }
-    heavyGap.update(s.state);
-    heldLine.update(events, s.state);
-    cause.update(events);
-    story?.update(events, s);
-    if (trickle.update(events, s.state)) {
-      log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
-      // A16.6: onboarding matches show "Save gold, then send them together." (adaptive hints only).
-      director.reportPattern('trickle');
-    }
+  });
+  // The Result's detectors, each its own listener: the session guards listeners one by one, so a fault in the teaching
+  // above or in one of these leaves the others running (R10 parity review, nit 1).
+  session.onTick((_events, s) => heavyGap.update(s.state));
+  session.onTick((events, s) => heldLine.update(events, s.state));
+  session.onTick((events) => cause.update(events));
+  if (story) session.onTick((events, s) => story.update(events, s));
+  session.onTick((events, s) => {
+    if (!trickle.update(events, s.state)) return;
+    log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
+    // A16.6: onboarding matches show "Save gold, then send them together." (adaptive hints only).
+    director.reportPattern('trickle');
   });
   log.record('matchStart', `match${setup.matchNumber}`, { mode: setup.mode, format: setup.config.format, opponent: setup.opponent.generalId, tier: setup.opponent.tier });
   session.onEnd((r) => {

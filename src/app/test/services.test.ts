@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { content } from '@/content';
 import { FixedClock } from '@/contracts/fakes/clock';
 import { NonePlatform } from '@/platform';
 import { SIM_VERSION } from '@/sim';
 import { createBattle } from '../battle';
+import { HeavyGapDetector } from '../heavyGap';
+import { HeldLineDetector } from '../heldLine';
 import { quickBattle } from '../matchSetup';
 import { DEFAULT_CHOICE, FAKE_CHOICE, buildServices, choiceFromUrl, normalizeChoice } from '../services';
 import { MemoryKeyValueStore } from '../eventLog';
+import { TrickleDetector } from '../trickle';
 
 describe('service choice', () => {
   it('reads ?svc=fake and per-service overrides; a fake sim forces fake content', () => {
@@ -49,5 +52,33 @@ describe('buildServices (B11 boot)', () => {
     expect(b.session.status.value).toBe('ended');
     expect(s.eventLog.entries().map((e) => e.kind)).toEqual(['matchStart', 'matchEnd']);
     b.dispose();
+  });
+
+  it('a fault in the teaching or in one detector leaves the other detectors and the match running (R10 parity review)', async () => {
+    const s = await buildServices({ choice: FAKE_CHOICE, clock: new FixedClock(), storage: new MemoryKeyValueStore() });
+    const setup = quickBattle(null, s.content, { generalId: 'kettle', displayName: 'AI', format: 'short', seed: 1 });
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const heavy = vi.spyOn(HeavyGapDetector.prototype, 'update').mockImplementation(() => {
+      throw new Error('a broken detector');
+    });
+    const held = vi.spyOn(HeldLineDetector.prototype, 'update');
+    const trickle = vi.spyOn(TrickleDetector.prototype, 'update');
+    try {
+      const b = createBattle(s, setup, { save: null });
+      vi.spyOn(b.director, 'update').mockImplementation(() => {
+        throw new Error('a broken tutorial beat');
+      });
+      b.session.start();
+      b.session.fastForward(1000);
+      expect(b.session.status.value).toBe('ended');
+      expect(heavy.mock.calls.length).toBeGreaterThan(1);
+      expect(held.mock.calls.length).toBe(heavy.mock.calls.length);
+      expect(trickle.mock.calls.length).toBe(heavy.mock.calls.length);
+      // each broken listener is reported once
+      expect(errors).toHaveBeenCalledTimes(2);
+      b.dispose();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

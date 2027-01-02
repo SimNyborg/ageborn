@@ -4,7 +4,7 @@ import { FixedClock } from '@/contracts/fakes/clock';
 import { LocalSaveStore, type LocalSaveStoreOptions, type Timers } from '../store.localStorage';
 import { MemoryStorage } from '../storage';
 import v1Json from './fixtures/v1.json';
-import v18Json from './fixtures/v18.json';
+import { SAVE_VERSION } from '../migrations';
 import capsuleLadderPreJson from './fixtures/capsule-ladder-pre.json';
 
 /** A fresh deep copy of the frozen v1 fixture (five ages; migrate it before validating). */
@@ -12,9 +12,17 @@ export function v1Fixture(): SaveDoc {
   return JSON.parse(JSON.stringify(v1Json)) as SaveDoc;
 }
 
-/** A fresh deep copy of the frozen fixture of the version this build writes (v18: the Daily leaderboard's optional `board`, absent here). */
+/** Every frozen fixture `v<N>.json`, by file. */
+const FIXTURES = import.meta.glob<unknown>('./fixtures/v*.json', { eager: true, import: 'default' });
+
+/**
+ * A fresh deep copy of the frozen fixture of the version this build writes (the file `v<SAVE_VERSION>.json`; MERGE15
+ * push 57: read by the version, so a new save step needs only its frozen fixture).
+ */
 export function currentFixture(): SaveDoc {
-  return JSON.parse(JSON.stringify(v18Json)) as SaveDoc;
+  const f = FIXTURES[`./fixtures/v${SAVE_VERSION}.json`];
+  if (f === undefined) throw new Error(`no frozen fixture for v${SAVE_VERSION}: freeze fixtures/v${SAVE_VERSION}.json (DESIGN B13)`);
+  return JSON.parse(JSON.stringify(f)) as SaveDoc;
 }
 
 /**

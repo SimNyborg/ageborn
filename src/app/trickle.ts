@@ -7,7 +7,9 @@
  * one tip: "Tip: units sent one by one fall one by one. Bank gold, then send a wave."
  *
  * It is pure over the sim's events and state (no DOM, no clock) and checks only when the player
- * spawns a unit, so it costs nothing on most ticks. Summoned units (abilities, powers) do not count.
+ * spawns a unit, so it costs nothing on most ticks. Summoned units (abilities, powers) do not count, and neither
+ * do units sent while the player's army stands on Hold (SMALL-FIXES-4 item 6): they gather at the flag, which is the
+ * wave the tip asks for, so a player who gathered is not told "units sent one by one fall one by one".
  */
 import type { CompiledContent, Side, SimEvent, SimState } from '@/contracts';
 import { defeatCauseKey, type DefeatCause } from './defeatCause';
@@ -41,7 +43,9 @@ export class TrickleDetector {
   }
 
   /** Feeds one tick's events and the state after it. Returns true on the tick the pattern first shows. */
-  update(events: readonly SimEvent[], state: Pick<SimState, 'tick' | 'units'>): boolean {
+  update(events: readonly SimEvent[], state: Pick<SimState, 'tick' | 'units' | 'sides'>): boolean {
+    // on Hold a spawn joins the gathering army at the flag: not a trickle
+    if (state.sides[this.side].stance === 'hold') return false;
     let spawned = false;
     for (const e of events) {
       if (e.e === 'unitSpawned' && e.side === this.side && !e.summoned) {
@@ -93,7 +97,7 @@ export function lossTip(o: {
   trickled: boolean;
   heavyGap?: { card: string; age: string } | null;
   /** The held-line tip (HELD-LINE-TIP, `heldLine.ts`): the siege card that breaks it, and the age to add it to. */
-  heldLine?: { key: string; card: string; age?: string } | null;
+  heldLine?: { key: string; card?: string; age?: string } | null;
   cause?: DefeatCause | null;
 }): { key: string; card?: string; age?: string; atMs?: number } | null {
   if (o.won || o.draw) return null;

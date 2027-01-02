@@ -167,7 +167,7 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
             document.head.appendChild(s);
           });
         });
-        await page.goto(`./?dev=1#screens/${g.state}/fill`);
+        await page.goto(`./?dev=1&hold=1#screens/${g.state}/fill`);
         await page.waitForSelector('[data-testid="ui-root"] .army-pool', { timeout: 60_000 });
         await settle(page);
         const fit = await firstRow(page, '.army-pool .ui-card');
@@ -271,6 +271,9 @@ function unreachable(page: Page, o: { inset: { l: number; r: number; b: number }
     for (const c of controls) {
       c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => r(null)));
+      // A control that leaves by itself (the Result's "Tap to skip" when the rewards have landed, VS's skip) may be gone by
+      // now on a slow machine: its box is then 0 x 0 at the corner, and whatever lies there read as covering it (R12's CI).
+      if (!c.isConnected) continue;
       const r = c.getBoundingClientRect();
       const x0 = inset.l;
       const x1 = innerWidth - inset.r;
@@ -326,7 +329,7 @@ test.describe('the smallest phone: every control on the main screens can be reac
             document.head.appendChild(s);
           });
         });
-        await page.goto(`./?dev=1#screens/${spec.variant}/${spec.state ?? 'mid'}/fill`);
+        await page.goto(`./?dev=1&hold=1#screens/${spec.variant}/${spec.state ?? 'mid'}/fill`);
         await page.waitForSelector('[data-testid="ui-root"]', { timeout: 60_000 });
         await settle(page);
         const miss = await unreachable(page, { inset: size.notch ?? { l: 0, r: 0, b: 0 }, minH: spec.home ? 44 : 0 });

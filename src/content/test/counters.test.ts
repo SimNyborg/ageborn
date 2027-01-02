@@ -14,14 +14,19 @@ import { counterInputHash, duelPair, duelUnitTable, matrixBpOf, SIM_DUEL_ENGINE,
 import { baseMetaTables, content, counterFile } from '../index';
 import { raw as baseRaw } from '../raw';
 import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from '../raw/signatures';
+import { applyMerge15, MERGE15_LIVE } from '../raw/merge15';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 // Tests may cross layers (eslint): the counter file is the sim's own duel output.
 import { runDuel as simDuel } from '@/sim/duel';
 import { SIM_VERSION } from '@/sim/replay';
 import { counterDuelFor, SUMMONS_COUNT_FROM_DROP } from '../../../tools/counterDuel';
 
-/** The live tables (the drops the live game plays applied: none at drop 0), which counters.json is made from. */
-const raw = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS).raw;
+/**
+ * The live tables (the drops the live game plays applied: none at drop 0; then item 15's merge once it is live), which
+ * counters.json is made from.
+ */
+const overlaid = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
+const raw = (MERGE15_LIVE ? applyMerge15(overlaid.raw, overlaid.meta) : overlaid).raw;
 const allUnits = raw.ages.flatMap((t) => t.units);
 const duelContent: DuelContent = { units: duelUnitTable(allUnits), economy: raw.economy, battle: raw.battle };
 const M = (a: string, b: string): number => counterFile.matrixBp[a]?.[b] ?? Number.NaN;

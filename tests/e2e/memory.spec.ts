@@ -29,6 +29,7 @@
 import fs from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fastForward, pastOnboarding, watchPage, type AgebornDev } from './helpers';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 /** Decoded image memory a whole Standard War may hold at its peak (MB; 2,484 before G7, about 540 after). */
 const BUDGET_MB = 600;
@@ -554,7 +555,9 @@ test('round 3: the test profile (every card owned) plays a Standard War at DPR 2
   await roundThree(browser, baseURL);
 });
 
-const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'] as const;
+const ALL_AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'] as const;
+/** Seven once item 15's merge is live (MERGE15 push 57). */
+const AGES = MERGE15_LIVE ? ALL_AGES.slice(0, 7) : ALL_AGES;
 
 async function reviewTwo(page: Page): Promise<void> {
   // Customize kept every age's scene strips, grounds and model sheets decoded for the session: 926 MB at

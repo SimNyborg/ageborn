@@ -777,6 +777,72 @@
     height: 22px;
   }
 }
+/*
+ * The lowest phones (568 x 320, 667 x 331, 740 x 330, and 844 x 340 with a notch): the badge's stars stand beside the
+ * level's name, which gives the recap under it 24 px more (R11 delta review: the match story was cut by the action bar).
+ * A long name still sends the stars to their own line.
+ */
+@container ui-root (max-height: 350px) {
+  .result-level__main {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 8px;
+  }
+  .result-level__name {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .result-level__star svg {
+    width: 18px;
+    height: 18px;
+  }
+  .result-level__goal {
+    flex-basis: 100%;
+  }
+  .result__left:has(.result-level) {
+    gap: 6px;
+  }
+}
+/* the narrowest (568 x 320): most level names beside their stars, "Their walls crumbled at 8:20" on one line */
+@container ui-root (max-height: 350px) and (max-width: 600px) {
+  .result-level__main {
+    column-gap: 6px;
+  }
+  .result-level__name {
+    font-size: 13px;
+  }
+  .result-level__star svg {
+    width: 15px;
+    height: 15px;
+  }
+  .result__left:has(.result-level) .result__reason {
+    padding-inline: 5px;
+  }
+  /* the recap's two columns as wide as what they say: "Base damage 18,400" lost its last letters in an even half */
+  .result__left:has(.result-level) .result__stats {
+    grid-template-columns: auto auto;
+    column-gap: 4px;
+  }
+  .result__left:has(.result-level) .result__stats li {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .result__left:has(.result-level) .result__stats b {
+    font-size: 12px;
+  }
+  /* room for "vs Sgt. Boomsworth AI" and the longest reason line beside the portrait */
+  .result__left:has(.result-level) .result__hero .ui-avatar {
+    width: 56px !important;
+    height: 56px !important;
+  }
+}
+/* narrow and low: the crest steps aside under a level badge, so the title, the rival's name and how the battle ended
+   keep one line each (the longest, "Both bases fell together at 5:31", included) */
+@container ui-root (max-height: 380px) and (max-width: 699.98px) {
+  .result__left:has(.result-level) .result__bannerIcon {
+    display: none;
+  }
+}
 
 /* Illustrated crest banners and your General's reaction (AUDIT #11). The banner rises a little
    (anticipation), drops and settles; the General's mood swaps on the impact. */
@@ -1194,6 +1260,9 @@
    bar, out of sight and out of reach. Below 340 px the left column scrolls instead, the banner at its top. */
 @container ui-root (max-height: 339px) {
   .result__left {
+    /* room for the rings that stand outside their boxes, and for the portrait's pop: a column that scrolls cut its frame on the right */
+    margin-inline: -8px;
+    padding-inline: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -1207,5 +1276,9 @@
     flex-shrink: 1;
     min-height: 82px;
     padding: 5px 10px 6px;
+  }
+  .result__left:has(.result-level) > .result__recap:has(.story-card) {
+    min-height: 62px;
+    padding-block: 3px;
   }
 }

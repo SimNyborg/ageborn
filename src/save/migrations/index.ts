@@ -35,7 +35,11 @@ import { v18 } from './v18';
 
 export type { SaveVersion } from './types';
 
-/** Every save version, oldest first. The last one is the version this build writes. */
+/**
+ * Every save version, oldest first. The last one is the version this build writes. A planned step (`planned.ts`) is
+ * registered by appending it at its place, e.g. `merge15Step(19)` when v18 is the last: its number is the version
+ * before it plus one, and nothing else names it.
+ */
 export const SAVE_VERSIONS: readonly SaveVersion[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18];
 
 /** The version this build writes and the schema validates. */

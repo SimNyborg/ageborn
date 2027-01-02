@@ -4,9 +4,10 @@
  * with staged rewards (A6.3), pause snapshots and a replay ring for the match history.
  */
 import type { Content } from '@/content/types';
-import type { FormatId, MatchResultInput, MatchStats, OnlinePlayer, OpponentSpec, ReplayDoc, RewardStep, SideConfig } from '@/contracts';
+import type { FormatId, MatchResultInput, MatchStats, OnlinePlayer, OpponentSpec, ReplayDoc, RewardStep, Side, SideConfig } from '@/contracts';
 import { fakeSideConfig } from '@/contracts/fakes/content';
 import type { MatchRequest, PauseInfo, ResultInfo } from '../../router';
+import type { LedgerStory } from '../result/story/model';
 
 function side(label: string, isBot: boolean): SideConfig {
   // A18.9.4: an AI's base look (a base flag and decorations; AIs never fly a national flag)
@@ -263,6 +264,39 @@ export function fixturePause(which: 'early' | 'late' | 'skirmish' | 'tutorial'):
     // Retreat is open from the start (owner decision 2026-10-07); the training match has none.
     canRetreat: which !== 'tutorial',
     retreatAfterMs: which === 'tutorial' ? null : 0,
+  };
+}
+
+/**
+ * The match story of a 5:33 war lost from ahead, for the Result's ledger card: the ink on both sides of the lane, a
+ * pennant at the very end, a coin low on the chart and the short line under it (every part the card can hold).
+ */
+export function fixtureStory(won: boolean): LedgerStory {
+  const at = Array.from({ length: 34 }, (_, i) => (i + 1) * 9_800);
+  const sign = won ? -1 : 1;
+  const lead = at.map((_, i) => sign * Math.round(i < 12 ? 60 + 90 * Math.sin(i / 2) : i < 24 ? 40 - (i - 12) * 22 : -230 - (i - 24) * 95));
+  const gap = at.map((_, i) => sign * (i < 27 ? 150 * i : 4_000 - (i - 27) * 2_000));
+  const me: Side = won ? 1 : 0;
+  return {
+    side: 0,
+    winner: won ? 0 : 1,
+    durationMs: 333_200,
+    armyLead: lead,
+    armyShown: lead,
+    armyAheadMs: won ? [180_000, 90_000] : [90_000, 180_000],
+    baseGap: gap,
+    sampleMs: 9_800,
+    frameMs: at,
+    markers: [{ kind: 'lastStand', side: me, atMs: 331_000 }],
+    ageSteps: [[{ atMs: 0, age: 'stone' }], [{ atMs: 0, age: 'stone' }]],
+    evolveGapMs: null,
+    tradeGold: [1_850, 2_240],
+    turningPoint: { atMs: 284_000, leader: won ? 0 : 1, by: 'comeback', decisiveMs: 49_000, levelMs: 296_000, lowBp: 1_900, moment: { kind: 'none' } },
+    leadChanges: [{ atMs: 20_000, side: me }, { atMs: 190_000, side: won ? 0 : 1 }],
+    endReason: 'base',
+    idle: { ms: 0, peakGold: 0 },
+    economy: [],
+    rope: [null, null],
   };
 }
 

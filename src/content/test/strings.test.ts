@@ -8,7 +8,8 @@ import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contract
 import { flattenStrings, i18n } from '@/i18n';
 import campaignStrings from '@/i18n/campaign.en.json';
 import strings from '@/i18n/content.en.json';
-import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
+import { MINT_IDS } from '../raw/mint';
+import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys, unmergedContent } from '../drops';
 import { mintContentFor } from '../mint';
 import { MERGE15_AGE_KEYS } from '../raw/merge15';
 import { ANGLER, SHOGUN, SHOGUN_MIN_DROP } from '../raw/shogun';
@@ -24,9 +25,15 @@ const ROLES: Role[] = [
 const GROUPS: RoleGroup[] = ['infantry', 'ranged', 'heavy', 'antiArmor', 'support', 'epic', 'legendary', 'fort'];
 const TAGS: Tag[] = ['light', 'armored', 'bio', 'mech', 'ground', 'air', 'legendary', 'support', 'ranged', 'melee', 'structure'];
 
-/** Every string key the content references. */
+/**
+ * Every string key the content references: the live content's and, once the merge is live, the eight-age content's
+ * too (MERGE15 push 57), whose Cosmic keys a fix-forward build would read again.
+ */
 function referencedKeys(): string[] {
-  const c = content;
+  return [...new Set([...keysOf(content), ...keysOf(unmergedContent())])].sort();
+}
+
+function keysOf(c: typeof content): string[] {
   const keys: string[] = [];
   for (const u of Object.values(c.units)) keys.push(u.nameKey, u.descKey);
   for (const t of Object.values(c.turrets)) keys.push(t.nameKey, t.descKey);
@@ -83,6 +90,8 @@ function referencedKeys(): string[] {
   if (angler) keys.push(angler.nameKey, angler.personalityKey, angler.signatureKey, angler.lineKey, ...(angler.quoteKey ? [angler.quoteKey] : []));
   // Queue item 42: the Mints behind the LIVE_MINT switch
   for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
+  // every Mint of the table, the Cosmic Age's included once the merge is live (MERGE15 push 57; the Mint package maps it)
+  for (const id of MINT_IDS) keys.push(`card.${id}.name`, `card.${id}.desc`);
   return [...new Set(keys)].sort();
 }
 

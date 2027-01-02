@@ -2,7 +2,7 @@
  * War Path view models (ui-plan 2.3, 2.6, 4.1) agree with the meta rules they mirror (the UI may not
  * import meta, DESIGN B2), and the shell's tabs follow the unlock order.
  */
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import type { SaveDoc, WarPathDifficulty } from '@/contracts';
 import { meta } from '@/meta';
 import { featureUnlocked, levelTier as metaTier } from '@/meta/warPath';
@@ -11,6 +11,10 @@ import { fixtureSave, FIXTURE_STATES, newPlayerSave } from '../fixtures/saves';
 import { contentFor } from '@/content/drops';
 import { bandNameKey, featureOpen, levelArt, levelTier, mapBands, mapNodes, mapRegions, pendingUnlock, playLevelId, playTarget, UNLOCK_ORDER } from '../model/warPath';
 import { shellTabs } from '../warPath/shell';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const DIFFS: WarPathDifficulty[] = ['easy', 'normal', 'hard', 'expert', 'legendary'];
 

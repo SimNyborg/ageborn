@@ -7,7 +7,7 @@
 import { Texture } from 'pixi.js';
 import { PAUSED_WAVE_IDS } from '../../../tests/fixtures/pausedWave';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import type { AgeId } from '@/contracts/ids';
 import { MARKED_AGES } from '@/ui/screens/cardDetail/levelMarks';
 import { AtlasAdapter } from '../adapters/atlas';
@@ -18,6 +18,10 @@ import { frameAt, type MarksBundle } from '../levelMarks/types';
 import { UnitLevelMarks } from '../levelMarks/unitMarks';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 interface AgeRow {
   age: AgeId;

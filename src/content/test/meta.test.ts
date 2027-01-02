@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Rarity } from '@/contracts/ids';
 import { cloneSfc32, seedSfc32, sfc32Next } from '@/core/rng';
-import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, isCosmeticReleased, playerName, roadAmber } from '../index';
+import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, isCosmeticReleased, playerName, roadAmber } from '../index';
+import { unmergedContent } from '../drops';
 import { CONQUEST_FOLD_LIVE } from '../conquestFold';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 import contentStrings from '@/i18n/content.en.json';
@@ -17,6 +18,9 @@ function lookup(key: string): string {
   return typeof v === 'string' ? v : '';
 }
 
+// Eight ages by name (MERGE15 push 57): these are the A17.13 tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 const { capsules, rarities, arenas, trophyRoad, generals, quests, dailyModifiers, cosmetics, names } = content;
 
 /** Expected copies of one capsule tier before pity (A6.4 steps 1-3), ×10,000 to stay integral. */

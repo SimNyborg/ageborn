@@ -6,6 +6,7 @@ import { migrate, migrationTable, SAVE_VERSION, SAVE_VERSIONS, type SaveVersion 
 import { validateSaveDoc } from '../schema';
 import { decodeSlot, encodeEnvelope } from '../slots';
 import { currentFixture, makeStore, SAVE_FIXTURES, v1Fixture } from './helpers';
+import { registeredStep } from '../migrations/planned';
 
 describe('the real version chain', () => {
   it('starts at v1, is consecutive and ends at SAVE_VERSION', () => {
@@ -150,7 +151,8 @@ describe('migrations in the store and on import', () => {
     storage.setItem(SLOT_KEYS.A, encodeEnvelope(JSON.stringify(old), 1, 100));
     const doc = await store.load();
     expect(doc?.v).toBe(SAVE_VERSION);
-    expect(Object.keys(doc?.warPlans[0]?.loadouts ?? {})).toHaveLength(8);
+    // eight ages, seven once the Future and Cosmic merge's step is live (MERGE15 push 57)
+    expect(Object.keys(doc?.warPlans[0]?.loadouts ?? {})).toHaveLength(registeredStep('merge15') ? 7 : 8);
     expect(store.loadReport).toMatchObject({ status: 'loaded', fromVersion: 1, migrated: true });
     const pre2 = decodeSlot('A', storage.getItem(preMigrationBackupKey(2)));
     expect(pre2.ok && pre2.doc).toEqual(old);

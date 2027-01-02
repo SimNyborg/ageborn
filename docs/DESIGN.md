@@ -930,7 +930,7 @@ The targets that tighten after v1 are in A16.5. **Release rule for the Bell rows
   - "Medieval has only 3 units"
   - "No splash anywhere: swarms will hurt"
 - **Rarity is a sidegrade.** Every card starts at L1 and gains the same +5% per level. At equal level, Rare, Epic and Legendary cards are more specialised, not more efficient. Balance rule: A2.14.
-- **Unlock order (built 2026-09-28).** Match 1 uses scripted trays. Match 2 uses the full Short War starter plan. The War Plan screen, Customize, Quick Battle and Skirmish open after match 1 (was match 3). The stance flag is there from match 1 and the manual Last Stand button from match 2 (was matches 4 and 5). With the War Path (A18.7.5) the War Council, Fall back and the Hold flag are taught on its nodes.
+- **Unlock order (built 2026-09-28).** Match 1 uses scripted trays. Match 2 uses the full Short War starter plan. The War Plan screen, Customize, Quick Battle and Skirmish open after match 1 (was match 3). The stance flag is there from match 1 (since the owner's choice of 2027-01-02: from match 2, `STANCE_FROM_MATCH`) and the manual Last Stand button from match 2 (was matches 4 and 5). With the War Path (A18.7.5) the War Council, Fall back and the Hold flag are taught on its nodes.
 
 ## A4. (Reserved: formats are in A2.10)
 
@@ -1942,7 +1942,7 @@ On-screen text is at most 8 words. No menu, name prompt or account screen appear
 | ~10:00 | Home appears: editable auto name, Trophy Road reveal, first Supply Capsule (granted right after capsule 2, no matches needed; A15.4); the Battle button pulses once | none |
 | ~10:15 | Match 3: Ladder, Short War vs Captain Kettle (tier I) | none |
 | After match 3 (built: after match 1) | War Plan, Customize, Quick Battle and Skirmish unlock, with a prompt to review the Stone loadout | "Your army, your plan" |
-| Match 4 (built: match 1) | Stance flag appears | "Hold: gather at the line, then push." |
+| Match 4 (built: match 2, the owner's choice of 2027-01-02) | Stance flag appears | "Hold: gather at the line, then push." |
 | Match 5 (built: match 2) | Manual Last Stand button appears | "Low base? Tap Last Stand." |
 | ~35-40 min | Capsule 5: Mammoth Matriarch, full Legendary walkout | none |
 
@@ -2060,7 +2060,7 @@ Full rules: A15.7 (Daily Challenge 2.0).
 - **Bottom tray (24% of height), left to right:**
   1. Gold counter with income per second and the next Treasury cost; tapping it buys Treasury. From A18.5: the round War Council button right of the gold counter (a ring while research runs, a dot when something is affordable) opens a bottom sheet over the tray, never the lane, with four track cards; the game keeps running.
   2. 7 unit cards (owner request 2026-10-07; 6 from A18 phase 2, 5 before): at most 88 px wide on desktops and 62 px on phones; each card takes a seventh of the room the other tray controls leave, so with the Fort button and both powers they are 81 px at 1280 × 720, 51 × 69 at 844 × 390 and 48 × 65 at 800 × 360 (never under 44 px; on narrow cards the cost drops its coin and the class icon shrinks, so the 12 px cost always reads). Each shows cost, queue count, radial training fill, affordable glow, foil frame, class icon (A18.9.1), and the "ARMY FULL" / "LEGENDARY IN FIELD" states. **Counter hint (Anti-heavy, build phase H1):** while the enemy has 2+ Heavy-group units on the lane, or Heavies are 40%+ of the visible enemy value, each Anti-heavy card in the tray shows a "Beats Heavy" chip with the shield-and-spear glyph and lifts once (MR-69: a lift and a glow, never a flash); the adaptive hint "Heavies! Send {card}." follows the A8 limits (once per 30 s, 3 times per match). With no Anti-heavy card in the age, the Result tip reads "Add {card} to {age}: it beats Heavies." and the War Plan advisor repeats it. Reviewed with Playwright at 844 × 390 and 1280 × 720.
-  3. Army counter ("Army 44/60") and stance flag (from match 1; from A18.4 a three-segment Charge / Hold / Fall back control, 48 px tall on phones, and a small flag over the own front).
+  3. Army counter ("Army 44/60") and stance flag (from match 2; from A18.4 a three-segment Charge / Hold / Fall back control, 48 px tall on phones, and a small flag over the own front).
   4. Large round Age Power button (charge ring); dragged onto the lane (A18.9.2). Power rework (A2.9.10): a dock of two round buttons, Home and Field (64 px on phones, 96 px on desktop), each with a reload ring and seconds, a cost chip and a reach glyph; until forts ship the dock uses the reserved Fort space.
   5. Last Stand button (only when armed, from match 2).
 - On an 844 px landscape phone (about 756 px usable after safe areas) the tray needs about 700 px.
@@ -8138,7 +8138,7 @@ Checkpoint A is the fun gate. If the core loop does not feel good there, feel an
 4. Arrow Storm drag shows the zone and telegraph, then hits.
 5. Capsule 1 climbs to Bronze and reveals Drum Shaman NEW and Standard Bearer NEW (each takes an empty Stone slot if there is one, never replacing a card; the summary has no Equip now since owner item 61). The Spear Hunter is already in the Stone loadout from the start, and match 1 taught it at the Tuskback beat.
 6. Capsule 2 gives Friar and Field Surgeon; the forced Bonker upgrade plays the slam.
-7. The stance flag is there from match 1 and the Last Stand button from match 2 (built 2026-09-28); after match 1 the player lands on Home, and War Plan, Customize, Quick Battle and Skirmish are open; capsule 5 plays the Matriarch walkout.
+7. The stance buttons and the Last Stand button are there from match 2 (the stance was in match 1 until 2027-01-02); after match 1 the player lands on Home, and War Plan, Customize, Quick Battle and Skirmish are open; capsule 5 plays the Matriarch walkout.
 
 **Battle rules**
 

@@ -234,6 +234,121 @@
   min-height: 0;
 }
 
+/* ---- 0. "Your Cosmic deck" (item 15's one-time note, push 57 ruling 2) ------------------------------- */
+
+.army-note {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-s3);
+  flex: none;
+  padding: 6px var(--ui-s3);
+  border: var(--ui-rim-w-lg) solid var(--ui-rim);
+  border-radius: var(--ui-r-lg);
+  background:
+    radial-gradient(110% 160% at 0% 50%, rgba(150, 118, 255, 0.26), rgba(150, 118, 255, 0) 60%),
+    linear-gradient(var(--ui-light-angle), rgba(40, 36, 62, 0.96), rgba(22, 22, 36, 0.96));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  animation: army-note-in var(--ui-dur-medium) var(--ui-ease-enter) both;
+}
+
+.army-note__cards {
+  display: flex;
+  flex: none;
+}
+
+.army-note__card {
+  position: relative;
+  width: 30px;
+  height: 40px;
+  margin-left: -8px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--frame) 70%, #2a303c);
+  border-radius: 7px;
+  background: #11151c;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  transform: rotate(calc((var(--i) - 1.5) * 5deg));
+}
+
+.army-note__card:first-child {
+  margin-left: 0;
+}
+
+.army-note__card .ui-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.army-note__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.army-note__title {
+  margin: 0;
+  color: #f4efff;
+  font-family: var(--ui-font-display);
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.army-note__body {
+  font-size: 12px;
+  line-height: 1.25;
+  color: #c9c3e0;
+}
+
+.army-note__actions {
+  display: flex;
+  gap: var(--ui-s2);
+  flex: none;
+}
+
+@keyframes army-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .army-note {
+    animation: none;
+  }
+}
+
+/* Short phones (568 x 320, 844 x 340): the fan goes and the title runs into the body, two lines at most, so the
+   band keeps its room and the whole question stays readable. */
+@media (max-height: 400px) {
+  .army-note {
+    gap: var(--ui-s2);
+    padding: 3px var(--ui-s2);
+  }
+  .army-note__cards {
+    display: none;
+  }
+  .army-note__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .army-note__title {
+    display: inline;
+    font-size: 13px;
+  }
+  .army-note__body {
+    display: inline;
+    font-size: 11px;
+  }
+}
+
 /* ---- 1. In battle -------------------------------------------------------------------------------- */
 
 .army-battle {
@@ -1700,4 +1815,29 @@
   position: absolute;
   inset: min(0px, calc((100% - 44px) / 2)) calc(var(--slot-gap) / -2);
   content: '';
+}
+
+/* SMALL-FIXES-4 (items 2 and 3): the smallest phones (568x320), where each band slot is 30 px wide.
+   - The Troops group's label row ("In battle", "Troops 5/7", the Council's class marks) was 30 px wider than its seven
+     slots, so it pushed the rest of the band right and squeezed the side column to 30 px: "Average level" ran past the
+     band's edge beside the Fort slot. "In battle" keeps its mark and gives up its word here (the lit Army tab and the
+     band's place say it; screen readers still read it), so the row fits over the slots.
+   - A 30 px card has no room for both its cost and its class glyph: the glyph covered the last digit ("150" read
+     "15"). The whole price shows; the class is on the card's art, in the selection bar and in the card's sheet.
+   - The locked Fort slot's "400" was cut: the trophy stands over the number, as the other routes stack. */
+@container ui-root (max-width: 620px) and (max-height: 480px) {
+  .army-bandgroup__label .army-sec-title {
+    font-size: 0;
+    gap: 0;
+  }
+  .army-slot .ui-card__class--spare {
+    display: none;
+  }
+  .army-slot__route--trophy {
+    flex-direction: column;
+    gap: 0;
+    font-size: 11px;
+    line-height: 11px;
+    letter-spacing: -0.5px;
+  }
 }

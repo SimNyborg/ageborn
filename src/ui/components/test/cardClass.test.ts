@@ -3,7 +3,8 @@
  * age maps to one of the seven classes, the class labels exist, and Strong vs / Weak vs never name
  * the same class twice.
  */
-import { AGE_ORDER, content } from '@/content';
+import { AGE_ORDER } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import {
   CLASS_GLYPH,
   COUNTER_LEGEND,
@@ -19,6 +20,10 @@ import { describe, expect, it } from 'vitest';
 import { CLASS_NAME_KEY } from '../ClassIcon';
 import { cardTile } from '../../screens/model/cards';
 import { classGlyphSvg } from '../../../capsule/classBadge';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const EXPECTED: Record<string, string> = {
   bonker: 'infantry',

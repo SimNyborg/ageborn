@@ -1,6 +1,6 @@
 # Request (BATTLE-FRAME): an owner-preview link for the new battle framing
 
-**From:** BATTLE-FRAME (item 38). **To:** SWITCH-READY. **Status:** open.
+**From:** BATTLE-FRAME (item 38). **To:** SWITCH-READY. **Status:** closed 2027-01-02: the owner said yes, both switches are on, no preview link is needed.
 
 The phone part is live (push 3), so the preview is about desktops alone. Please list
 `https://simnyborg.github.io/ageborn/?dev=1&frame=2` among the owner-preview links, once this branch is merged and

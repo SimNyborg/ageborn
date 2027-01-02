@@ -13,8 +13,12 @@ import type { Content, LadderWin } from './types';
 export function formatKind(t: Pick<Content, 'formats'>, format: FormatId): FormatKind {
   const f = t.formats[format];
   if (f?.kind) return f.kind;
-  if (format === 'last') return 'untimed';
-  return format === 'tutorial' || format === 'short' || format === 'standard' || format === 'full' ? format : 'window';
+  // A named format's later-start window reads as its family even where the content has no such window: the merged
+  // seven-age content has no `full.bronze` or `last.bronze` (MERGE15 push 57, ruling 3), and an old setting, replay or
+  // Era of the Week may still name one.
+  const base = format.split('.')[0];
+  if (base === 'last') return 'untimed';
+  return base === 'tutorial' || base === 'short' || base === 'standard' || base === 'full' ? base : 'window';
 }
 
 /**

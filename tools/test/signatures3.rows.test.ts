@@ -11,7 +11,8 @@ import { campsWithChangedLevy, drop3Batches, drop3ShardTable, shardMarkdown } fr
 import { drop3Fixture } from './drop3Fixture';
 
 const fx = drop3Fixture();
-const ref = contentFor({ signatures: 2 });
+// drop 2's eight ages by name (MERGE15 push 57): the fixture's Future and Cosmic are two ages
+const ref = contentFor({ signatures: 2, unmerged: true });
 
 describe('G4 on drop 3', () => {
   // the fixture's own matrix, labelled as drop 3's: these tests read the method, not the numbers

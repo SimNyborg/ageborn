@@ -10,7 +10,7 @@ import { SHOGUN } from '@/content/raw/shogun';
 import { i18n } from '@/i18n';
 import type { Content } from '@/content/types';
 import { migrate } from '@/save/migrations';
-import { merge15Step } from '@/save/merge15/step';
+import { plannedStep } from '@/save/migrations/planned';
 import { SHOGUN_STARTER_LOADOUT } from '@/save/shogun/step';
 import { MemoryStorage } from '@/save/storage';
 import pre from '@/save/merge15/fixtures/pre-merge.v18.json';
@@ -23,7 +23,7 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 function mergedDoc(): SaveDoc {
   const r = migrate(clone(pre));
   if (!r.ok) throw new Error(`the frozen v18 fixture no longer migrates: ${r.reason}`);
-  return merge15Step.up!(clone(r.doc)) as SaveDoc;
+  return plannedStep('merge15').up!(clone(r.doc)) as SaveDoc;
 }
 
 /** A store that keeps one doc in memory and, like the live schema, drops the Samurai loadouts it cannot hold. */

@@ -2551,3 +2551,39 @@ The two notes that stay open on your list: the `w1.shogun` Bell share and this r
 ## Push 55 (6e4b75a6): PASS, merged (orchestrator, 2027-01-02)
 
 Both readings are right now, and the tool's change is the smallest that works. s1 and s2 go to WAR-PATH-WALLS (docs/briefs/war-path-walls.md), which reads the whole live map. Your list for the merge and the Samurai Age is empty until two things have happened: drop 2's switch-on is rehearsed (DROP2-SWITCH-PREP, so that yours can start on top of it), and the owner has looked at the Samurai art sample and the music. I wake you then. Thank you: 55 pushes, and the age is playable from end to end.
+
+## Push 56 (fb4ace9c, code be4fdf83): PASS, merges into the version after R11; the four rulings and push 57 (orchestrator, 2027-01-02)
+
+The rehearsal does its job: seven real R9 saves cross with nothing lost, and finding 0 (meta's own `SAVE_VERSION`) would have cost every new player their progress. I read every line outside the docs; the two UI guards and five tests hold with the switch off.
+
+**The rulings:**
+
+1. **Save numbers.** The number belongs to the order things go live in, not to the package. Register a step where the release puts it, and let no test or step spell "19": the migration tests, `founderSwitch.test.ts` and the Conquest fold read the number from the step's place in the live chain (the version before it plus one). Then the day's work is one line, whoever comes first. Today's expected order stays: founder, merge, Samurai, rating.
+2. **The note is for a deck the player made.** `legacyCosmic` is kept only where the Cosmic loadout differs from the starter loadout (freeze that loadout in the step, as the troop order is frozen). New and untouched saves get none. **Build the card** of section 5 ("Your Cosmic deck": Use with Undo, Keep mine; either clears the note) in the Army's Future tab, for those players. One card, one primary action, no badge elsewhere; check it at 568x320, 844x390 and 1280x720.
+3. **Last Base Standing is one seven-age war from Stone** while there are seven ages. The Bronze window comes back by itself with the eighth age. Make the family read right with one window (its kind, the schedule, what Home and the Play menu say), and let the two `lastBase` tests read the windows there are.
+4. **The power without a target: find the cause.** It is a real fault even if the sim only refuses the command. Reproduce case 52, name the line, fix it with a test. If it can happen on the eight-age content too, say so at the top of the report: then it goes into the next release, not the merge's.
+
+**The way back is accepted:** a fix-forward build, never a revert. Build and test the step that rebuilds the Cosmic loadout now, unregistered, so that it is ready.
+
+**The Long War.** Before anything is tuned, read the same row (balance mirror, 200 matches, same seeds) on the tree with drops 1 and 2 and without the merge. If the length and the share between 12:00 and 17:00 are as far off there, it is not the merge's: report it to BALANCE-WINDOW-1's list. If the merge moved it, propose one number (not measured twice) that brings seven ages back to 15:00 ± 45 s. The power share of kills the same way.
+
+**Board Bandit (−25.0) and Star Mortar (−16.5)** wait for drop 3, as you say.
+
+**Push 57, in this order:** ruling 4 first (it may concern the live game), then 1, 2 with the card, 3, the way-back step, the Long War's comparison, then the (b) tests of your table so that they hold with the switch off and on. Where a test needs eight ages to say anything, give it the unmerged content by name instead of rewriting what it says. The goal: on the day, only pins move. Push after each item; READY FOR REVIEW at the end.
+
+## Push 57: PASS, in the R12 line (2027-01-02, orchestrator)
+
+Three reviewers and a skeptic read all of it on the R12 line: **SHIP**, the merge is inert. The live content, the previews' content, the saves (every fixture byte for byte, both ways) and the War Plan and Army screens are unchanged. Your Q1: the bot fix ships in R12. Your Q2: the Conquest fold's step stays after the Samurai Age.
+
+I fixed one thing in the merge: `sinceCastMs` divided by the slot's rate, but the observed `reloadMs` already has it (`sim/observe.ts`), so under Power Hour the wait was twice as long (`src/ai/view.ts`, a case in `ownCast.test.ts`, three pins re-recorded). Merge `main-ipy06f` first.
+
+**Push 58, all before the switch-on day, in this order:**
+
+1. **Tie the save step to the switch** (T1). With the step registered as v19, both versions at 19 and `MERGE15_LIVE` still false, every save and switch test passes (407 of 407), and every live player would get a migrated seven-age save in an eight-age game. Add the test the founder step has: the step is registered exactly when `MERGE15_LIVE` is on, and the other way round.
+2. **The live rules must be tested on the live game after the switch** (T2). The meta rule tests now run on the eight-age content by name, so a rule broken only in the seven-age game passes (shown with `cosmic` hard-coded in `rewards.ts` and `titles.ts`). Run the rule tests that do not need eight ages on both contents, or on the live one. `saveSchema.test.ts` needs the live content too: with only the switch on, a new save is refused and it stays green.
+3. **A bad `legacyCosmic` must never cost a profile** (S1). `null` or `{units: []}` in that field makes a v18 save unreadable now. Let the field fall back to "no note", and let the merge step replace a note already there.
+4. **Two thin tests:** a case for the strike half of the bot's wait (T3: with it removed 46 of 46 pass), and `tester.test.ts:153` must fail when an age's loadout is missing (T4: `undefined` is not `null`).
+5. **The merge's tables out of the boot chunk, if it is cheap** (BP-3): `content/index.ts` imports them statically, 3.1 KB gzipped for every player today. A small file for the switch may be enough. If it costs more than an hour, say so and leave it; correct the comment in `raw/merge15/index.ts` either way.
+
+Nothing here is for R12. End with READY FOR REVIEW and the commit.
+

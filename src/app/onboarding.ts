@@ -8,7 +8,7 @@
  * and its Battle button offers match 2 vs Pip as the suggested battle.
  *
  * The step lives in `SaveDoc.tutorial.step` (0-4), so a reload resumes where the player left off.
- * Staged unlocks (War Plan, Customize and Skirmish after match 1, the stance from match 1, the Last
+ * Staged unlocks (War Plan, Customize and Skirmish after match 1, the stance and the Last
  * Stand button from match 2) follow the match count (`tutorial/scripts.ts` STAGES).
  */
 import type { SaveDoc } from '@/contracts';

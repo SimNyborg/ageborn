@@ -150,6 +150,9 @@ export function createUiServices(d: UiServicesDeps): UiServices {
     autoFill() {
       return meta.autoFill(d.save.value, content) as WarPlan;
     },
+    cosmicDeck(plan, choice) {
+      return meta.cosmicDeck(d.save.value, content, plan, choice) as WarPlan;
+    },
     matchHistory() {
       return replaysNewestFirst();
     },

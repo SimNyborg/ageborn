@@ -33,9 +33,17 @@ async function overlapsOf(page: Page, councilOpen = false): Promise<{ list: stri
     for (const p of prompts) {
       const b = c.route.peek().battle;
       if (!b) break;
-      b.prompt.value = { id: p.id, textKey: p.textKey, target: p.target, hand: p.hand, kind: 'beat', sinceTick: 0 };
-      await frame();
-      await frame();
+      // The battle runs on under the scan, and the game's own hints come and go in it (an adaptive hint is kind 'hint',
+      // drawn without a hand): a prompt the director replaced before it was measured is set again, so the check reads
+      // the prompt it set (CI run 53248079891: "no hand" on whichever prompt a real hint had just replaced).
+      const mine = { id: p.id, textKey: p.textKey, target: p.target, hand: p.hand, kind: 'beat', sinceTick: 0 };
+      for (let tries = 0; tries < 5; tries += 1) {
+        b.prompt.value = mine;
+        await frame();
+        await frame();
+        if (b.prompt.value === mine) break;
+      }
+      if (b.prompt.value !== mine) continue;
       const bub = document.querySelector('[data-testid="tutorial-bubble"]')?.getBoundingClientRect();
       // the Council's sheet covers the tray: a card's prompt waits, never a ring on a research card (R6 leftovers r1, 1)
       if (councilOpen && p.target.startsWith('card')) {

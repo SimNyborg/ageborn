@@ -676,6 +676,53 @@ carries this plan's riskiest changes to saves and screens, and alone it is easy 
 drop 3 because drop 3 would otherwise design, build and tune Future and Cosmic as two ages and then redo nine of their
 cards.
 
+### 6.3a The switch-on, rehearsed (MERGE15-SWITCH-PREP, 2027-01-02)
+
+Rehearsed on a scratch tree of `main-ipy06f` bdd2fad4 (never pushed): drops 1 and 2 switched on as PLAN 9 R4 and
+PLAN-2 section 9 write them, then the merge on top. The report is `docs/reports/cloud-merge15-switch-prep.md`. Times
+are wall-clock on 4 cores.
+
+1. **Drops 1 and 2 first** (PLAN 9 R4, PLAN-2 9): `LIVE_SIGNATURE_DROP = 2`, `LIVE_OVERLAYS = [drop1, drop2]`, SIM
+   `11.1.0`. The live hash reads `effad0e1`, as on drop 2's rehearsal, so their steps hold as written (2 min). Their
+   matrices are regenerated once, in step 4, not twice.
+2. **The merge's switch** (one line; push 57 landed the rest inert): `MERGE15_LIVE = true`
+   (`src/content/raw/merge15/index.ts`). `src/content/index.ts` already merges the live tables when the switch is on,
+   and `buildTables` already merges every merged build.
+3. **The save** (five lines and a fixture):
+   - `src/meta/rules.ts` and `src/contracts/fakes/saveStore.ts`: the save version moves to the new number (both keep a
+     copy, for layering; if meta's is missed every new save is written at the old version and never stored, the
+     rehearsal's 37 e2e failures).
+   - `src/save/migrations/index.ts`: append `merge15Step(n)`, n the chain's length plus one (push 57, ruling 1: a
+     step's number is its place; `migrations/planned.ts` holds the expected order and nothing spells a number).
+   - `src/save/schema.ts` `WarPlanSchema`: `cosmic: v.optional(LoadoutSchema)` (`legacyCosmic` and the contract's
+     optional Cosmic loadout are in since push 57).
+   - Freeze `src/save/test/fixtures/v<n>.json`: the v18 fixture migrated through the new chain (`currentFixture()` reads
+     the fixture of the live version).
+   - `AgeId` keeps `cosmic`. Removing it (with a `RetiredAgeId`) was tried: 371 type errors in about 60 files, most in
+     the raw Cosmic tables, which stay the merge's input, and in the art and sound tables, which keep the Moon's looks
+     under the old key. The live content simply has no `cosmic` age; nothing else needs the type change.
+4. **The matrices** (7 min, four in parallel): `for a in "" "--signatures 0" "--signatures 1" "--shogun --signatures 2";
+   do npx tsx tools/counters.ts $a & done; wait`, then the same with `--check`. `counters.json` becomes the merged drop
+   2 matrix; `counters.sig0.json` and `counters.sig1.json` are drops 0 and 1 merged (every build is merged once the
+   switch is on). No build reads `counters.m15.sig2.json` or `counters.sig2.json` any more; keep both (drop 3 reads the
+   live file). `tools/counters.ts --signatures 3` asks for a `counters.sig3.json` that nothing registers: ignore it.
+5. **The pins** (push 57: every test of kind (b) now holds with the switch off and on). On the switched tree the only
+   failures left are pins that move with the live content: the content hashes (compile's drop-0 snapshot stays, it is
+   read on eight ages by name), the live match recordings (`signatures.live`, `signatures3.identity`, `signatures3.hash`,
+   `ui3Inert`, `signatures3b`), the board pin (a new `BOARD_RULES_VERSION` id), the founder season digest (it holds the
+   save version) and drop 2's own pins (`signatures.test`, `upgradePaths`, `levelStep`, `shogun`, the merge15 hash
+   test). Move them; nothing else should fail.
+6. **Checks:** `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run build`, the Chromium e2e suite (about 45
+   min), then the rows: the Future lane rows, mono Heavy against tier VII, the Long War's length and stays, the nine
+   twin pairs.
+7. **In the browser** (844 x 390 and 1280 x 720): saves from the last release boot into Home and start a battle; the
+   Army, the War Path's Moon chapter and its boss, the capsule odds and Customize show the merged age.
+8. **Rollback:** a fix-forward build, never a revert (ruled on push 56): `MERGE15_LIVE` back to false, the merge's step
+   kept, and `unmerge15Step(n)` (`src/save/merge15/unstep.ts`, prepared in push 57) appended after it, with meta's
+   `SAVE_VERSION` moved along. The step gives each Future loadout its Cosmic cards back, brings the Cosmic loadout
+   back from `legacyCosmic` or from those cards and the owned starters, and moves Cosmic equips back. Why: the
+   switch-prep report, "The way back".
+
 ### 6.4 Phase 2: drop 3 on the merged roster (its planned 18-24, plus 1.5-2.5)
 
 Drop 3's lead writes its roster for Modern and the merged Future (3.5) into A18.17 while the merge is built. Its kinds

@@ -9,8 +9,8 @@
 /** Phones and windows under 1,280 px, and the Twins' face everywhere: live since 2027-01-01 (orchestrator; 15 px cards were a fault). */
 export const FRAME_V2_LIVE = true;
 
-/** The desktop part, from 1,280 px (1,200 lu instead of 1,400): false until the owner answers. */
-export const FRAME_V2_DESKTOP_LIVE = false;
+/** The desktop part, from 1,280 px (1,200 lu instead of 1,400, troops 17% larger): live since 2027-01-02, the owner's answer. */
+export const FRAME_V2_DESKTOP_LIVE = true;
 
 /** The page's query (empty outside a browser). */
 function pageSearch(): string {

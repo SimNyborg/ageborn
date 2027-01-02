@@ -244,8 +244,8 @@ for (const [width, height] of [
     if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
     const wallet = page.locator('.ui-collect__wallet');
     await wallet.waitFor({ state: 'attached', timeout: 10_000 });
-    // probe the moment the chip has landed (R8 screens review, finding 4): wait for the chip to be in the wallet, let its
-    // own entrance animations finish, then measure at once, in the same task
+    // probe the moment the chip has landed (R8 screens review, finding 4): wait for the chip to be in the wallet, bring its
+    // own entrance animations to their end and measure at once, in the same task
     const r = await wallet.evaluate(async (we) => {
       const frame = () => new Promise<void>((res) => requestAnimationFrame(() => res()));
       let chip: Element | null = null;
@@ -253,7 +253,14 @@ for (const [width, height] of [
         chip = we.querySelector('.ui-collect__chip');
         if (!chip) await frame();
       }
-      if (chip) await Promise.all(chip.getAnimations().map((a) => a.finished.catch(() => undefined)));
+      // jumped to their end, not waited for: on a busy machine the chip had left again before the wait was over
+      for (const a of chip?.getAnimations() ?? []) {
+        try {
+          a.finish();
+        } catch {
+          a.cancel();
+        }
+      }
       const w = we.getBoundingClientRect();
       const cut: string[] = [];
       for (let a = we.parentElement; a; a = a.parentElement) {
@@ -263,10 +270,67 @@ for (const [width, height] of [
         if (w.top < b.top - 0.5 || w.bottom > b.bottom + 0.5 || w.left < b.left - 0.5 || w.right > b.right + 0.5) cut.push(a.className || a.tagName);
       }
       const row = document.querySelector('.result__list > *')?.getBoundingClientRect();
-      return { cut, air: row ? row.top - w.bottom : null, top: w.top };
+      return { chip: chip !== null, cut, air: row ? row.top - w.bottom : null, top: w.top };
     });
+    expect(r.chip, 'the chip was there to measure').toBe(true);
     expect(r.cut).toEqual([]);
     expect(r.top).toBeGreaterThanOrEqual(0);
     expect(r.air).toBeGreaterThanOrEqual(4);
   });
+}
+
+// A War Path battle puts the level's badge above the recap, the shortest card there is: the short line lay over the ink
+// and the chart ran out of the card at every phone size but the smallest (R10 screens review, finding 2), and under 340 px
+// of height the action bar cut the card (R11 delta review). The four pages are a loss, a win, a win without a reason line
+// and one with a long reason line and a long level name.
+const NOTCH = { left: 47, right: 47, top: 0, bottom: 21 };
+const UNDER_LEVEL = ['result-warPathLossStory', 'result-warPathStory', 'result-warPathShortStory', 'result-warPathCrumbleStory'];
+for (const [width, height, notch] of [[568, 320], [667, 331], [740, 330], [640, 360], [667, 375], [844, 340], [844, 340, true], [800, 360], [844, 390], [932, 430], [1280, 720]] as const) {
+  for (const variant of UNDER_LEVEL) {
+    test(`${variant} at ${width}x${height}${notch ? ' with a notch' : ''}: the card's parts fit under the level and do not overlap`, async ({ page, browserName }) => {
+      test.skip(notch === true && browserName !== 'chromium', 'the safe-area override is a DevTools command');
+      await page.setViewportSize({ width, height });
+      if (notch) await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: NOTCH });
+      await page.goto(`./?dev=1&hold=1#screens/${variant}/mid/fill`);
+      await page.addStyleTag({ content: '[data-testid=screens-toolbar]{display:none!important}' });
+      const card = page.getByTestId('story-card');
+      await expect(card).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId('result-moment')).toHaveCount(0, { timeout: 10_000 });
+      await page.waitForTimeout(1_200);
+      const c = (await card.boundingBox())!;
+      const recap = (await page.getByTestId('result-recap').boundingBox())!;
+      expect(inside(c, recap), 'the card stays inside the recap box').toBe(true);
+      // a box scrolled out of its column still has its size, so the column's edge is measured too
+      const column = (await page.locator('.result__left').boundingBox())!;
+      expect(recap.y + recap.height, 'the whole recap shows in its column, above the action bar').toBeLessThanOrEqual(column.y + column.height + 1);
+      const box = async (sel: string): Promise<Box | null> => {
+        const el = card.locator(sel);
+        return (await el.count()) > 0 && (await el.first().isVisible()) ? el.first().boundingBox() : null;
+      };
+      const parts: [string, Box | null][] = [
+        ['headline', await box('.story-card__title')],
+        ['chart', await box('.ledger-chart__field')],
+        ['short line', await box('.story-card__note')],
+        ['open mark', await box('.story-card__more')],
+      ];
+      const shown = parts.filter((x): x is [string, Box] => x[1] !== null);
+      expect(shown.map(([n]) => n)).toEqual(expect.arrayContaining(['headline', 'chart', 'open mark']));
+      for (const [name, b] of shown) expect(inside(b, c), `${name} inside the card`).toBe(true);
+      for (const [i, [an, a]] of shown.entries()) {
+        for (const [bn, b] of shown.slice(i + 1)) {
+          const clear = apart(a, b) || a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5;
+          expect(clear, `${an} and ${bn} do not overlap`).toBe(true);
+        }
+      }
+      expect(shown.find(([n]) => n === 'chart')![1].height).toBeGreaterThanOrEqual(26);
+      // the coin and every pennant lie inside the card, and no pennant on their base's cap
+      const cap = (await card.locator('.ledger-base--foe').boundingBox())!;
+      for (const sel of ['.ledger-coin', '.ledger-pennant']) {
+        for (const b of await card.locator(`${sel}:visible`).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as Box))) {
+          expect(inside(b, c), `${sel} inside the card`).toBe(true);
+          if (sel === '.ledger-pennant') expect(b.x + b.width, 'the pennant ends before their base').toBeLessThanOrEqual(cap.x + 4);
+        }
+      }
+    });
+  }
 }

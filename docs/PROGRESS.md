@@ -2,6 +2,33 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2027-01-02: R11 is live, with R10 in it (Back, Hold and Charge from battle 2; a closer battle on computers; fairer War Path levels; the Result fits every phone)
+
+**Released.** `main` was fast-forwarded from `57e3e64c` (R9) to `5583ddaa` at 12:59 UTC; Pages run 53300711727 deployed the live game and the owner preview. R10 (`bdd2fad4`, two reviews SHIP) was never released by itself: its test run was still going when R11 was ready. R11 has two cloud release reviews, both SHIP (`docs/reviews/r11-*.md` on the reviewers' branches), and two local code reviews of what it adds to R10.
+
+**What players get:**
+- **A new player's first battle** has three buttons fewer. Back, Hold and Charge come in battle 2, with a ring and one short line (the owner's answer).
+- **On computers** the camera stands closer: troops, bases and effects are 17% larger (the owner's answer, given in the builder's session).
+- **War Path:** four levels stood like a wall and are easier: Bronze levels 3 and 7 and Gunpowder level 3 are one tier lower, and Pip opens the Gunpowder Age instead of Moss. At tiers VIII to X the AI puts at most one base turret up on spare gold. The level sheet says how the General plays.
+- **After a loss** against an army that held the line, the tip names a siege troop the player owns, or says "Tap Hold, gather your army, then Charge together." It stays away from a player who did gather.
+- **The match story** under a War Path level fits every phone from 568 x 320; since R8 its text had run over its line there.
+- **Small phones:** larger touch targets in the Army band; the arena chip and the wallet caption clear of their neighbours; every loss tip reads whole.
+- **Safety:** each of the battle's listeners is guarded on its own, so a fault in one cannot stop the battle or the others.
+
+**Balance:** no rule or number moved but the four levels and the top tiers' turrets, both in R10. R11 plays as R10 in 534 of 534 matches, all War Path levels on both difficulties among them (`SIM_VERSION` 10.1.0, `SAVE_VERSION` 18).
+
+**Off behind switches (no change for players):** drop 1, drop 2 and its bots (with its switch-on day written as steps), drop 3, the merged Future, the Samurai Age, the leaderboard, level marks, the upgrade paths.
+
+**CI.** Run 53296872273 on `5583ddaa`: 1,689 passed, 125 skipped, 3 flaky (two are the WebKit page crash of R6 to R9, in `memory.spec`; one a slow first frame in `hud.spec` at 800 x 600; all passed on retry). The browser suite now runs on eleven machines at once (`docs/decisions.md`): 35 minutes instead of 2 h 15 min to 3 h 45 min.
+
+**A fault stopped before release.** With the stance in battle 2, battle 1's stall guard ("Tap Charge to attack their base.") came along and stood there for the rest of the match for a player on Hold, over every later lesson, Last Stand's too. The delta review found it by replaying battle 2; the guard now shows once, for 8 s, and never at a low base.
+
+**Next version (R12):** the base's top clear of the panel on computers; seven small faults on small phones; a bot's rare power without a target (Tempest alone plays differently, about 2 points weaker at most; an earlier "2,032 of 2,032 the same" was wrong); the merge's switch-on prepared.
+
+**In work:** BALANCE-WINDOW-1 (33 cards, in confirmation), MERGE15 push 57.
+
+**The owner must do:** nothing for R11. Open decisions: the unique troops of drop 1 (the critical path), drop 2's formations, level marks, the Samurai art sample, the Samurai music, and the lead-a-troop trial on a phone.
+
 ## 2027-01-02: R9 is live (every button within reach on the smallest phones; a calmer battle camera; the match story credits the right side)
 
 **Released.** `main` was fast-forwarded from `545b4ed7` to `57e3e64c` at 08:03 UTC; Pages run 53269795347 deployed the live game and the owner preview. Three cloud release reviews said SHIP: code and deploy, and screens, on `ca81c3c1`; parity on `57e3e64c` (`docs/reviews/r9-*.md` on the reviewers' branches).

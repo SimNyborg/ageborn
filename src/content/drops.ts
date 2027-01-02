@@ -109,7 +109,7 @@ export function shogunCounterDrop(drop: number): number | null {
  * {@link MERGE15_COUNTERS}; builds with the Samurai Age {@link SHOGUN_COUNTERS}, else the merged file, which has no row
  * for the age's cards).
  */
-export function counterFileFor(drop: number, merged = false, shogun = false): CounterFile {
+export function counterFileFor(drop: number, merged = false, shogun = false, unmerged = false): CounterFile {
   if (shogun && !SHOGUN_LIVE) {
     const d = shogunCounterDrop(drop);
     if (d !== null) return parseCounterFile(SHOGUN_COUNTERS[d]);
@@ -118,6 +118,9 @@ export function counterFileFor(drop: number, merged = false, shogun = false): Co
     const d = merge15CounterDrop(drop);
     if (d !== null) return parseCounterFile(MERGE15_COUNTERS[d]);
   }
+  // The unmerged content by name once the merge is live (`unmergedContent`): drop 2's unmerged matrix, which no other
+  // build reads after drop 2's switch-on (PLAN-2 step 4).
+  if (unmerged && !merged && MERGE15_LIVE) return parseCounterFile(countersSig2Json);
   for (let d = drop; d > LIVE_SIGNATURE_DROP; d--) {
     const json = SIGNATURE_COUNTERS[d];
     if (json !== undefined) return parseCounterFile(json);
@@ -150,6 +153,11 @@ export interface ContentBuild {
    */
   merge15?: boolean;
   /**
+   * The eight-age content by name (MERGE15 push 57): true leaves the merge out even once it is live (drops 0-2 only,
+   * without the Samurai Age). For tests that need eight ages to say anything; `unmergedContent()` is the live drop's.
+   */
+  unmerged?: boolean;
+  /**
    * The Samurai Age (`raw/shogun`, item 15's phase 3): true adds it on top of the merged tables (it implies `merge15`,
    * since the age arrives with eight ages, `item15-samurai-age.md` 1.3); false or absent leaves it out until its
    * switch-on (`SHOGUN_LIVE`).
@@ -165,7 +173,18 @@ export const DROPS_BEFORE_MERGE15 = 2;
  * drop 3 and later imply it (drop 3's Future patches are deltas over the merged rows).
  */
 export function isMerged(opts: ContentBuild): boolean {
+  // `unmerged` names the eight-age content, also once the merge is live (MERGE15 push 57: a test that needs eight ages
+  // to say anything reads that by name, so on the switch-on day only pins move).
+  if (opts.unmerged === true && opts.shogun !== true && opts.signatures <= DROPS_BEFORE_MERGE15) return false;
   return MERGE15_LIVE || opts.merge15 === true || opts.shogun === true || opts.signatures > DROPS_BEFORE_MERGE15;
+}
+
+/**
+ * The live drop's content without the merge, by name: eight ages, as today; the same content as the live one until the
+ * merge's switch-on, and still eight ages after it (see {@link isMerged}).
+ */
+export function unmergedContent(): Content {
+  return contentFor({ signatures: LIVE_SIGNATURE_DROP, unmerged: true });
 }
 
 /** Does this build have the Samurai Age? (Always once it is live.) */
@@ -182,7 +201,8 @@ export function hasShogun(opts: ContentBuild): boolean {
 export function buildTables(opts: ContentBuild): { raw: RawContent; meta: MetaTables } {
   const overlays = dropOverlays(opts.signatures);
   let tables = applySignatures(raw, baseMetaTables, Math.min(opts.signatures, DROPS_BEFORE_MERGE15));
-  if (isMerged(opts) && !MERGE15_LIVE) tables = applyMerge15(tables.raw, tables.meta);
+  // `raw` is the unmerged table set even once the merge is live, so every merged build applies the merge here
+  if (isMerged(opts)) tables = applyMerge15(tables.raw, tables.meta);
   for (const o of overlays.slice(DROPS_BEFORE_MERGE15)) tables = applyOverlay(tables.raw, tables.meta, o);
   if (opts.shogun === true && !SHOGUN_LIVE) {
     if (opts.signatures < SHOGUN_MIN_DROP) throw new Error(`the Samurai Age needs signature drop ${SHOGUN_MIN_DROP} or later under it (its rows use drop 2's Spotting), got ${opts.signatures}`);
@@ -208,7 +228,7 @@ export function contentFor(opts: ContentBuild): Content {
   const hit = byDrop.get(key);
   if (hit) return hit;
   const tables = buildTables(opts);
-  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop, merged, hasShogun(opts)) });
+  const c = compileContent({ raw: tables.raw, meta: tables.meta, skins: skinList, counters: counterFileFor(drop, merged, hasShogun(opts), opts.unmerged === true) });
   byDrop.set(key, c);
   return c;
 }

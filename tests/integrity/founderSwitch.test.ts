@@ -6,10 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { SAVE_VERSIONS } from '@/save';
-import { FOUNDER_SAVE_VERSION, founderVersion } from '@/save/migrations/founder';
+import { nextStep, registeredStep } from '@/save/migrations/planned';
 
 describe('the founder switch and its save version', () => {
-  const registered = SAVE_VERSIONS.some((x) => x.up === founderVersion.up || x.summary === founderVersion.summary);
+  const registered = registeredStep('founder') !== null;
 
   it('registers the founder save version exactly when the switch is on', () => {
     expect({ registered, phase: content.founder.phase }).toEqual(
@@ -18,7 +18,7 @@ describe('the founder switch and its save version', () => {
   });
 
   it('keeps the planned number one past the live chain while unregistered', () => {
-    if (!registered) expect(FOUNDER_SAVE_VERSION).toBe(SAVE_VERSIONS.length + 1);
+    if (!registered) expect(nextStep('founder').v).toBe(SAVE_VERSIONS.length + 1);
   });
 
   it('has a close date and no placeholder art once the switch is on', () => {

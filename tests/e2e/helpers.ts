@@ -129,6 +129,27 @@ export interface AgebornDev {
   fastForward(ticks: number): Promise<number>;
 }
 
+/**
+ * Loads the game again, as a reload or a new visit does, and gives back the page that shows it. CI's WebKit build aborts
+ * on the way out of a page that drew a battle in about 1 of 20 tries ("epoxy_get_proc_address: Couldn't find current GLX
+ * or EGL context", WebKit bug 277696; 16 of 320 tries on two releases alike, 2027-01-02). That says nothing about the
+ * game, so there the visit goes on in a new tab of the same browser: what was saved must still be there. Any other
+ * failure, and every failure in another engine, stands.
+ */
+export async function loadAgain(page: Page): Promise<Page> {
+  try {
+    await page.goto('./', { timeout: 60_000 });
+    return page;
+  } catch (e) {
+    const engine = page.context().browser()?.browserType().name();
+    if (engine !== 'webkit' || !/Page crashed|Timeout \d+ms exceeded/.test(String(e))) throw e;
+    console.log(`[reload] WebKit lost the page on the way out (${String(e).split('\n')[0]}): the visit goes on in a new tab`);
+    const tab = await page.context().newPage();
+    await tab.goto('./', { timeout: 60_000 });
+    return tab;
+  }
+}
+
 /** Runs the battle on screen forward by up to `ticks` sim ticks; returns the ticks actually run. */
 export function fastForward(page: Page, ticks: number): Promise<number> {
   return page.evaluate((n) => {

@@ -30,6 +30,19 @@
     --hub-right-w: 236px;
   }
 }
+/* The smallest phones (568 x 320; SMALL-FIXES-4 sweep): the longest play label, "Create room" (a friend duel), made the
+   row 248 px in the 236 px column, so the column grew over the tab bar and the mode button covered Customize. Play keeps
+   the 120 px it has with "Battle", and its label packs tighter to fit. */
+@container ui-root (max-height: 480px) and (max-width: 620px) {
+  .hub .wp-playRow .wp-play {
+    max-width: 120px;
+  }
+  .hub .wp-playRow .wp-play .ui-btn__face {
+    padding-inline: 2px;
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+}
 .hub .home-scene {
   z-index: 0;
 }
@@ -1086,6 +1099,11 @@
   .hub .hub-plate[data-state] .hub-plate__desc,
   .hub .hub-plate[data-state] .hub-plate__line {
     min-height: 24px;
+  }
+  /* the search's one-line tip is one line tall: at 24 px its second line showed half under the first (568 x 320,
+     SMALL-FIXES-4 sweep) */
+  .hub .hub-plate[data-state='ranked-search'] .hub-plate__tip {
+    min-height: 0;
   }
   .hub .hub-plate[data-state] .hub-plate__info.ui-iconbtn {
     margin-top: -5px;

@@ -34,7 +34,7 @@ describe('new saves and the unlock (A16.14.6)', () => {
     const s = fresh();
     expect(s.fortsOwned).toEqual([]);
     expect(fortSlotUnlocked(s)).toBe(false);
-    for (const age of C.order.ages) expect(s.warPlans[0]?.loadouts[age].fort).toBeNull();
+    for (const age of C.order.ages) expect(s.warPlans[0]?.loadouts[age]?.fort).toBeNull();
     expect(checkFortUnlock(s, C).save).toBe(s);
   });
 
@@ -46,7 +46,7 @@ describe('new saves and the unlock (A16.14.6)', () => {
     expect(fortSlotUnlocked(s)).toBe(true);
     expect([...s.fortsOwned].sort()).toEqual([...WALLS, 'war_camp', 'spike_pit', 'sling_perch'].sort());
     expect(unlockSet(C).sort()).toEqual([...s.fortsOwned].sort());
-    for (const plan of s.warPlans) for (const age of C.order.ages) expect(plan.loadouts[age].fort).toBe(wallOf(C, age));
+    for (const plan of s.warPlans) for (const age of C.order.ages) expect(plan.loadouts[age]?.fort).toBe(wallOf(C, age));
     // Once open, nothing is granted twice.
     expect(unlockFortSlot(s, C).save).toBe(s);
   });
@@ -113,7 +113,7 @@ describe('new saves and the unlock (A16.14.6)', () => {
     const open = unlockFortSlot(fresh(), C).save;
     expect(autoFill(fresh(), C).loadouts.stone.fort).toBeNull();
     const plan = autoFill(open, C);
-    for (const age of C.order.ages) expect(plan.loadouts[age].fort).toBe(wallOf(C, age));
+    for (const age of C.order.ages) expect(plan.loadouts[age]?.fort).toBe(wallOf(C, age));
     const withCamp = { ...open, warPlans: open.warPlans.map((p) => ({ ...p, loadouts: { ...p.loadouts, stone: { ...p.loadouts.stone, fort: 'war_camp' } } })) };
     expect(autoFill(withCamp, C).loadouts.stone.fort).toBe('war_camp');
   });

@@ -19,7 +19,7 @@ const pose = (o: Partial<FortPose> = {}): FortPose => ({ x: 0, y: 0, hpBp: 10000
 
 describe('Mint visuals match the Mint content', () => {
   it('lists every Mint with its age, one per age; only a Mint with its sheet has lost the placeholder tag', () => {
-    const c = mintContentFor();
+    const c = mintContentFor({ unmerged: true });
     const want = Object.values(c.forts)
       .filter((f) => f.fortKind === 'mint')
       .map((f) => `${f.id}:${f.age}`)

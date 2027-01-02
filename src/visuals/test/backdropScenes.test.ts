@@ -10,12 +10,16 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId } from '@/contracts/ids';
 import { ageRegions, ARRIVAL_FADE_MS, composePieces, FadeTracker, ProceduralBackdropView, propGradeRects, regionSkinAt, type BackdropTextures, type PropFrame } from '../adapters/procedural/backdropView';
 import { PartBaker } from '../bake';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { BACK_FRAME, drawnScene, isSpaceScene, parseScene, propStands, SCENE_ART, sceneDir, sceneIdOf, sceneThumbPath, SPACE_SCENES, type SceneData } from '../backdrops/scenes';
 import { backdropWeatherSvg } from '../cosmetics/backdropPreview';
 import { frameList, holdsStill, isAnchored, limitSprites, lightAlpha, pathPoint, readSprites, spriteInstances, spritePhaseMs, SPRITE_LIMITS, type PathSprite, type SceneSprite } from '../backdrops/sceneSprites';
 import { BACK_GRADE_SCALE, BACKDROP_THEMES, isNightSky, layerGradeAt, moteGradeTint, mulTint, propGradeTint, sceneGradeKey, spaceWeather, themeForScene, themeLayer, themeProps, themeSky } from '../backdrops/themes';
 import { WORLD } from '../style';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const LAYERS_JSON = import.meta.glob('/public/art/backdrops/**/layers.json', { import: 'default', eager: true }) as Record<string, unknown>;
 const WEBP = import.meta.glob('/public/art/backdrops/**/*.webp', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;

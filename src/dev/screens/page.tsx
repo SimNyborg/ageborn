@@ -11,7 +11,7 @@
  */
 import { content as liveContent, founderPreview, ranksPreview } from '@/content';
 import { SHOGUN } from '@/content/ages';
-import { shogunStep } from '@/save/shogun/step';
+import { plannedStep } from '@/save/migrations/planned';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -19,6 +19,7 @@ import {
   fixturePause,
   fixtureRequest,
   fixtureResult,
+  fixtureStory,
   type OpponentFixture,
   type ResultFixture,
 } from '@/ui/screens/fixtures/matches';
@@ -106,7 +107,7 @@ function withShogunKit(s: SaveDoc): SaveDoc {
     delete loadouts[SHOGUN];
     return { ...p, loadouts };
   });
-  const stepped = shogunStep.up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
+  const stepped = plannedStep('shogun').up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
   return { ...stepped, v: s.v };
 }
 
@@ -548,12 +549,46 @@ const VARIANTS: Variant[] = [
     label: 'Result: loss with the held-line tip, a card to add (HELD-LINE-TIP)',
     route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLineAdd', tipCard: 'wooden_horse', tipAge: 'bronze' } }],
   },
+  {
+    id: 'result-heldLineGather',
+    label: 'Result: loss with the held-line tip, no siege card to name',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLineGather' } }],
+  },
   result('draw'),
   result('lastWin'),
   result('conquest'),
   result('noCapsule'),
   result('warPath'),
   result('warPathLoss'),
+  // The match story's card under a War Path level: the shortest card there is (R10 screens review, finding 2)
+  ...(['warPath', 'warPathLoss'] as const).map(
+    (r): Variant => ({
+      id: `result-${r}Story`,
+      label: `Result: ${r} with the match story`,
+      route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, r), story: fixtureStory(r === 'warPath') } }],
+    }),
+  ),
+  // ... and the two ends of its banner: no reason line (the one-age windows have no crumble) and the longest (R11 delta review)
+  ...(
+    [
+      ['warPathShort', 'w1.stone', 6620, 'wp.stone.l09', 'without a reason line'],
+      ['warPathCrumble', 'short.medieval', 10000, 'wp.medieval.l05', 'ended by the crumble, with a long name'],
+    ] as const
+  ).map(
+    ([id, format, tick, level, label]): Variant => ({
+      id: `result-${id}Story`,
+      label: `Result: a War Path level with the match story, ${label}`,
+      route: () => {
+        const r = fixtureResult(content, 'warPath');
+        // the level's own General (A18.7): the longest name of theirs beside the longest level name
+        const general = content.warPath.levels[level]!.general;
+        const displayName = content.generals.list[general as 'pip']?.nameKey ?? general;
+        const opponent = { ...r.input.opponent, format, generalId: general, displayName, side: { ...r.input.opponent.side, label: displayName } };
+        const input = { ...r.input, warPath: { level, difficulty: 'normal' as const }, outcome: { ...r.input.outcome, tick }, opponent };
+        return [{ id: 'home' }, { id: 'result', info: { ...r, input, story: fixtureStory(true) } }];
+      },
+    }),
+  ),
   result('retreat'),
   // Item 61 P3b (finding 6): a loss with a capsule, and the stopping cards, on the simplified Result.
   {

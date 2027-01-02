@@ -1,6 +1,6 @@
 # BATTLE-FRAME: battle framing on phones and desktop (item 38)
 
-Branch `battle-frame`. Since push 3 the phone part is live and the desktop part is off; `?dev=1&frame=2` shows both
+Branch `battle-frame`. The phone part is live since push 3, the desktop part since push 5; `?dev=1&frame=2` shows both
 (also in the production build), `?dev=1&frame=1` neither. Sections before "Push 3" describe the state at their push.
 Before/after page for the owner, in Danish: [`battle-frame/README.md`](battle-frame/README.md).
 
@@ -60,7 +60,7 @@ tray, the chip's place, and the one allowed overlap finding (Council beside the 
 
 ## Questions
 
-1. **The desktop value** is ruled: 1,200 lu, the owner to confirm. It is one constant, `FRAME2_DESKTOP_VIEW_LU`.
+1. **The desktop value** is ruled: 1,200 lu, confirmed by the owner (push 5). It is one constant, `FRAME2_DESKTOP_VIEW_LU`.
 2. **A phone test by the owner** before the flip: does the zoom near a base feel calm in the hand?
 
 ## Early notes of 2027-01-01, answered
@@ -207,4 +207,70 @@ too, and runs at 568 x 320, 667 x 375, 740 x 360, 844 x 340, 844 x 390 and 800 x
 single power's price reached 4 px under its arrow. Up to 785 px that price now drops its coin, as the cards do. Run again on this:
 `hud`, `simple-hud`, `power`, `tutorial-hand` (68 of 68), `overlap`, `onboarding`, and the unit tests of `ui/hud`, `render` and `integrity`.
 
-READY FOR REVIEW 0ca034e6
+## Push 5: the desktop part is on (the owner's answer, 2027-01-02)
+
+The owner answered yes: troops 17% larger on a computer, for a warning about 1½ to 2 s shorter. **Players on desktops see this with
+the next release that takes this branch.** `FRAME_V2_DESKTOP_LIVE` is true in both `frameSwitch.ts` files; no rule or number moved.
+
+- **What changes**, by the box comparison with main-ipy06f (29d254e7), full tray, paused: at 1280 x 720, 1440 x 900 and 1920 x 1080 the
+  camera shows 1,200 lu instead of 1,400, and the Fort's kind badge moves 6 px in. At the eight phone and small window sizes: 0 boxes.
+- **Tests.** `framing.test.ts` expects both switches on. `hud.spec`'s framing test and `overlap.spec`'s battle scan run at
+  1280 x 720 as players get it, so the scan's second run with `frame=2` is gone.
+- **Backdrops.** The far strip shrinks to stay under the war bar, as on phones: a default one by 3% at 1280 x 720, the tallest (Viaduct
+  Gorge, 477 lu) to 64%. Looked at before and after: Viaduct Gorge at 1280 x 720, the Modern default at 1440 x 900. `backdropFit.test.ts` checked phones
+  alone and now checks desktops too. One cover accepted by name: at the far right of the Modern default, the bridge's thin pylon
+  passes behind the water tower (new at 1,200 lu). Moving the tower is backdrop art, another track's.
+- **Two pinned tests moved with the view**, both at 1280 x 720. `geometry.test.ts` expects 1,200 lu. `signatures3.hash.test.ts` has new view
+  digests in its three cases; its sim and effects digests are unchanged, and with the desktop switch off the old pins still pass.
+- **Requests.** `battle-frame-switch-ready.md` is closed; `battle-frame-design.md` now says every row is live.
+- **For the orchestrator:** PROGRESS.md still lists the desktop view as an open decision and as off.
+
+**Checks:** the whole Chromium suite, 837 passed, 0 failed, 17 skipped. The whole vitest suite, 12,487 passed, 3 skipped, and one
+failure, the desktop line in `backdropFit.test.ts`; fixed and run again with `src/visuals`, `src/render` and `src/ui/hud`. Typecheck, lint
+and build clean. Not tried in WebKit, in Firefox or on a real computer's GPU; frame times were not measured again.
+
+## Push 6: the base's top on a desktop
+
+**The cause is another one than the review and the task name.** At rest every base already clears the panel (56 px) at all four sizes. The picture
+shows the 1.3x push-in of an evolve (`frameMoment`, up to 3 s); with the old view the push hid the flag, with 1,200 lu the roof too.
+Room at rest, as phones have, would not have changed that picture, so I did not add it, and the lane keeps the 17% everywhere.
+
+- **The fix** (`camera.ts`): on a desktop the ground slides down during an evolve's push, into the free ground above the cards. The
+  push is as close as before (1.3x) and hides no base top that the resting view shows. Feet stay 12 px above the tray.
+- **Measured in the real art**, 8 default bases, 23 base skins and Crystal Spire, lu above the ground: the tallest without flags is 369 (Industrial,
+  Clocktower Works), with its flag 394. Bronze is 316 (361), Medieval 343 (370). The view at rest shows 374 at 1280 x 720, 377 at
+  1366 x 768, 392 at 1920 x 1080 and 427 at 1440 x 900, so only the tips of the tallest flags reach behind the panel at some sizes.
+- **Test** (`framing.test.ts`): the four sizes, both sides, at rest and through a whole push at 60 fps: 369 lu stays clear, the ground moves
+  under 1.2% of the height a frame, the scale under 2%, and both end where they began. Phones and `frame=1` keep their push.
+- **Looked at** at 1280 x 720: real evolves into Bronze and Gunpowder, and Bronze, Medieval and Clocktower Works at the peak of the push. The left
+  base only; the right one by the test alone.
+- **Found on the way, not changed:** phones were fitted to 335 lu (push 3), taken from the Lighthouse's torch. By today's pixel
+  measure ten bases are taller without their flags: Medieval 343, Industrial 369 and eight skins up to 369, so up to 34 lu (about 25 px at
+  844 x 390) of roof or chimney stands behind the panel on a phone. Showing them costs up to 9% more zoom out at a base; your call.
+
+**Checks:** `camera`, `controls`, `hud`, `simple-hud`, `live` and `homeLive` in Chromium, 73 of 73; the unit tests of `src/render`, `src/ui/hud`, `tests/integrity`
+and the backdrop's fit, 1,785 passed, 1 skipped; typecheck, lint and build clean. Neither whole suite was run for this push, and nothing in
+WebKit or Firefox. The real battles ran on a software renderer at a low frame rate, so how smooth the slide feels is shown by the test, not seen.
+
+## Push 7: each base's own height on phones
+
+**Apply `docs/requests/battle-frame-base-tops.patch` at the merge; without it nothing changes for players.** The camera must hear each base's height from
+`battleView.ts`, which my brief forbids me. It is one call and a small helper (`battle-frame-base-tops.md`).
+
+- **The height comes with the art:** `AtlasBaseView.topLu()` reads the trimmed top of the undamaged body in the base's own sheet, so a new skin
+  brings its own. It is within 3 lu of push 6's pixels for every base but two, which carry a moving part: the Lighthouse (331, its torch and glow
+  reach 350) and the windmill (293, its sails 317). `heightLu` was no use: it is one round number per age.
+- **Who eases out more:** Medieval 341, Arctic Radar Station 339, Snowy Keep 346, Wyrm Coil Keep 349, Rose Keep 354, Rail Depot 357, Copper Foundry 364,
+  Industrial 369, Clocktower Works 370: 1 to 9.3%. The Lighthouse and everything lower keep today's zoom exactly, as you asked.
+- **Each side its own**, and the middle of the lane is unchanged. A very tall base eases over a longer way, so a drag still follows the finger, also zoomed
+  out at 844 x 340. An evolve to a taller base moves the view over 0.7 s, under 0.6% a frame; Reduce motion cuts once.
+- **Desktops** use the same rule, but at the four sizes of push 6 no base needs it.
+- **Tests:** `framing.test.ts` (six phone sizes and 800 x 600, both sides, drag, change of height, old framing), `baseTops.test.ts` (every age and every released skin
+  has a height, at most 371 lu; five checked against the measured pixels).
+- **Looked at** in a battle with the patch in: Clocktower Works before and after, Industrial on the right, Medieval and the Lighthouse at 844 x 390, and
+  Clocktower Works at 568 x 320.
+
+**Checks**, with the patch in: `src/render`, `src/visuals` and `tests/integrity` 5,873 passed, 1 skipped; `camera`, `controls`, `live` and the framing tests of `hud` in
+Chromium 31 of 31. Without it, as pushed: `src/render` and the new tests again, typecheck, lint and build. No whole suite, no WebKit or Firefox, no real phone.
+
+READY FOR REVIEW c7c0fdf6

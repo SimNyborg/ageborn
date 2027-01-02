@@ -5,7 +5,7 @@
  */
 import { Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/content';
+import { unmergedContent } from '@/content/drops';
 import { AtlasAdapter, atlasWalkDurationMs, walkSpeedFromDuration, type AtlasData } from '../adapters/atlas';
 import { portraitStillBase, UNITS_WITHOUT_STILLS } from '../adapters/atlasPortrait';
 import { MANIFEST, PROCEDURAL_MANIFEST } from '../manifest';
@@ -15,6 +15,10 @@ import { SKIN_SHEETS } from '../skinSheets.gen';
 import { createArtProvider } from '../provider';
 import { aimedBaseOf } from '../../../art/blender/gen_unit_manifest.mjs';
 import { PAUSED_WAVE_IDS, PAUSED_WAVE_VISUALS } from '../../../tests/fixtures/pausedWave';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 interface SheetJson {
   animations: Record<string, string[]>;

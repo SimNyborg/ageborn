@@ -4,8 +4,8 @@
  * the opponent is driven (an AI General profile or Old Grogg's script).
  *
  * The onboarding matches (A8) are built here too: match 1 vs Old Grogg on the Tutorial format with
- * scripted trays, and match 2 vs Pip Quickstep (tier 0) on Short War. Staged unlocks (the stance from
- * match 1, manual Last Stand from match 2 since the owner feedback of 2026-09-28, A2.11) come from
+ * scripted trays, and match 2 vs Pip Quickstep (tier 0) on Short War. Staged unlocks (the stance and
+ * the manual Last Stand from match 2: `STANCE_FROM_MATCH`, A2.11) come from
  * `tutorial/scripts.ts`.
  *
  * Every opponent is an AI and is labeled so (A7.1): `OpponentSpec.isAI` is always true. A Ladder match

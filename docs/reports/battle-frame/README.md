@@ -1,6 +1,6 @@
 # Kampbilledet før og efter
 
-Denne side er til ejeren. Til venstre ser du spillet, som det var. Til højre ser du det nye. Det nye på telefoner og i små vinduer kommer med i næste version, fordi kortene der var for små til at ramme. På computer er det slukket, til du har svaret på spørgsmålet nederst.
+Denne side er til ejeren. Til venstre ser du spillet, som det var. Til højre ser du det nye. Det nye på telefoner og i små vinduer kommer med i næste version, fordi kortene der var for små til at ramme. På computer er det tændt den 2. januar 2027, efter at du sagde ja, og det kommer med i en senere version.
 
 ## 1. Telefon: toppen af din base kan ses
 
@@ -35,11 +35,11 @@ Beskeden "Research complete" ligger nu øverst til venstre på telefoner og dæk
 
 ![Beskeden øverst til venstre](9-research.jpg)
 
-## Det skal du tage stilling til
+## Din beslutning
 
-Skal tropperne på computer være 17 % større, selv om du så får cirka 1½ til 2 sekunders kortere varsel? Anbefalingen er ja. Resten er allerede tændt og afhænger ikke af dit svar.
+Du sagde ja til 17 % større tropper på computer den 2. januar 2027. Du skal ikke gøre mere.
 
-Du kan sammenligne på din computer, når den næste version er ude. Start en kamp på hver af de to sider:
+Når versionen er ude, kan du sammenligne på din computer. Start en kamp på hver af de to sider:
 
-- [Det nye](https://simnyborg.github.io/ageborn/?dev=1&frame=2)
+- [Det nye](https://simnyborg.github.io/ageborn/)
 - [Det gamle](https://simnyborg.github.io/ageborn/?dev=1&frame=1)

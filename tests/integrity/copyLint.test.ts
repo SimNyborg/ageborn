@@ -24,6 +24,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { SRC } from './helpers/source';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
 
 const I18N = path.join(SRC, 'i18n');
 
@@ -86,7 +87,8 @@ const NEAR_COPY = 0.9;
 /** Today's near-copy pairs across ages (ids sorted, `a=b`); rewrite one card and delete its row. */
 const NEAR_COPIES_ALLOWED: readonly string[] = [
   'cave_youth=peasant_levy',
-  'clone_bay=warp_barracks',
+  // the merge gives Warp Barracks its own text (item 15); the pair goes from the list the day the merge is live
+  ...(MERGE15_LIVE ? [] : ['clone_bay=warp_barracks']),
   'forward_base=militia_muster',
   'forward_base=recruiting_depot',
   'hidden_stakes=spike_pit',

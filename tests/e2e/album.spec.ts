@@ -11,6 +11,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { landing, tapChip, watchAlbum } from './albumSteps';
 import { pastOnboarding, requireFlow, watchPage } from './helpers';
+import { MERGE15_LIVE } from '../../src/content/raw/merge15';
+
+/** The last age of the live Album: the Cosmic Age, the Future once item 15's merge is live (MERGE15 push 57). */
+const LAST_AGE = MERGE15_LIVE ? 'future' : 'cosmic';
 
 /** Each age section's top relative to the sticky bar's bottom, in px. */
 function sectionTops(page: Page): Promise<Record<string, number>> {
@@ -93,7 +97,7 @@ for (const viewport of [
     await page.getByTestId('dex-own').getByText('Missing').click();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('dex-filter-sheet')).toHaveCount(0);
-    for (const age of ['cosmic', 'medieval']) {
+    for (const age of [LAST_AGE, 'medieval']) {
       await tapChip(page, `${size} Missing`, age);
       await landing(page, `${size} Missing`, age, () => expectAt(page, age));
       // every lazy section stands at its real height for the shown cards (round 6: a section drawn under All kept
@@ -142,8 +146,8 @@ test('a long age jump glides in: several positions on the way, no instant scroll
     w.__jump.tops = [];
     w.__jump.frames = [];
   });
-  await tapChip(page, 'glide', 'cosmic');
-  await landing(page, 'glide', 'cosmic', () => expectAt(page, 'cosmic'));
+  await tapChip(page, 'glide', LAST_AGE);
+  await landing(page, 'glide', LAST_AGE, () => expectAt(page, LAST_AGE));
   await expect(page.locator('.dex.is-measuring')).toHaveCount(0);
   const { calls, tops, frames, smoothAt } = await page.evaluate(
     () => (window as unknown as { __jump: { calls: string[]; tops: number[]; frames: number[]; smoothAt: number } }).__jump,
@@ -211,10 +215,10 @@ test('the age picker names only the picked age during a jump, and the bar does n
   await expect(page.getByTestId('dex-agepick-wrap')).toHaveAttribute('data-dex-in-view', 'gunpowder');
 
   // a long jump: only the picked age is named on the way
-  await tapChip(page, 'picker', 'cosmic');
-  await landing(page, 'picker', 'cosmic', () => expectAt(page, 'cosmic'));
+  await tapChip(page, 'picker', LAST_AGE);
+  await landing(page, 'picker', LAST_AGE, () => expectAt(page, LAST_AGE));
   await page.waitForTimeout(500);
-  expect((await record()).lit, 'named during the jump to Cosmic').toEqual(['cosmic']);
+  expect((await record()).lit, 'named during the jump to the last age').toEqual([LAST_AGE]);
   expect(await boxOf('dex-filters'), 'Filters after the long jump').toEqual(filters);
   expect(problems.errors).toEqual([]);
 });

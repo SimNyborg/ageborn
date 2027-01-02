@@ -111,7 +111,8 @@
       "trickle": "Tip: units sent one by one fall one by one. Bank gold, then send a wave.",
       "heavyGap": "Add {card} to {age}: it beats Heavies.",
       "heldLine": "{card} breaks a held line. Gather your army around it, then Charge.",
-      "heldLineAdd": "Add {card} to {age}. Charge with it to break a held line."
+      "heldLineAdd": "Add {card} to {age}. Charge with it to break a held line.",
+      "heldLineGather": "Their line held. Tap Hold, gather your army, then Charge together."
     },
     "upgrade": {
       "level": "Lv {level}",

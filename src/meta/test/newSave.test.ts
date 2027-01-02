@@ -41,7 +41,7 @@ describe('newSave', () => {
     expect(s.activePlan).toBe(0);
     const plan = s.warPlans[0]!;
     for (const age of C.order.ages as AgeId[]) {
-      const l = plan.loadouts[age];
+      const l = plan.loadouts[age]!;
       expect(l.units.filter(Boolean)).toHaveLength(4);
       expect(C.units[l.units[3]!]).toMatchObject({ group: 'antiArmor', rarity: 'rare', age });
       expect(l.units.slice(4)).toEqual([null, null, null]);
