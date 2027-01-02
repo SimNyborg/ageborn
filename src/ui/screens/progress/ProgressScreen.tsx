@@ -12,7 +12,7 @@ import { ScreenFrame } from '../../components/Layout';
 import { CrownIcon, ProfileIcon, RoadIcon, TrophyIcon } from '../../components/icons';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
-import { ordinal } from '../board/model';
+import { boardShown, ordinal } from '../board/model';
 import type { BoardUi } from '../board/types';
 import { QuestsPanel, RoadBar } from '../home/parts';
 import { featureOpen } from '../model/warPath';
@@ -47,7 +47,8 @@ export function ProgressScreen(_p: { route: RouteOf<'progress'> }) {
   const { t, router, save, content, services } = useUi();
   const s = save.value;
   // Queue item 41: the Leaderboard card, with the Daily (6 wins), only while the leaderboard is switched on
-  const board = services.board && featureOpen(s, content, 'daily') ? services.board : null;
+  // and only once it is of use: runs open, or joined (BOARD-SLOTS-3)
+  const board = boardShown(services.board) && featureOpen(s, content, 'daily') ? services.board : null;
   return (
     <ScreenFrame id="progress" title={t('warPath.ui.progressTitle')} onBack={router.showsBack.value ? () => router.back() : undefined}>
       <div class="prog" data-testid="progress-tab">

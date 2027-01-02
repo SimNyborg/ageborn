@@ -53,7 +53,7 @@ async function dailySetup(flags: { field: boolean; fort: boolean }, boardOn: boo
   c.showTitle();
   const opponent = ui.services.prepareMatch(DAILY);
   ui.services.warmMatch?.(DAILY, opponent);
-  const out = { config: warmed[0]?.config, brain: warmed[0]?.brain, ui, services, bodies };
+  const out = { config: warmed[0]?.config, brain: warmed[0]?.brain, ui, services, bodies, c };
   return out;
 }
 
@@ -76,6 +76,30 @@ describe('the app gate for leaderboard runs', () => {
       on.ui.dispose();
       off.ui.dispose();
     });
+  }
+
+  for (const open of [false, true]) {
+    it(`a practice Daily notes its points for the "not listed" row only while runs are open (${open ? 'open' : 'closed'})`, async () => {
+      const on = await dailySetup({ field: open, fort: open }, true);
+      const board = on.ui.services.board as unknown as { noteLocal: (...a: unknown[]) => void };
+      const noted: unknown[] = [];
+      const real = board.noteLocal.bind(board);
+      board.noteLocal = (...a: unknown[]) => {
+        noted.push(a);
+        real(...a);
+      };
+      const opponent = on.ui.services.prepareMatch(DAILY);
+      on.ui.router.go({ id: 'vs', request: DAILY, opponent });
+      on.ui.services.beginBattle(DAILY, opponent);
+      const r = on.c.route.value;
+      expect(r.id).toBe('battle');
+      if (r.id !== 'battle') return;
+      r.battle.session.fastForward(20 * 60 * 14);
+      for (let i = 0; i < 40 && on.c.route.value.id === 'battle'; i += 1) await Promise.resolve();
+      expect(on.c.route.value.id).toBe('result');
+      expect(noted.length).toBe(open ? 1 : 0);
+      on.ui.dispose();
+    }, 60_000);
   }
 
   it('a run start names the game version with the board rules', async () => {

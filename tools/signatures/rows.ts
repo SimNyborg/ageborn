@@ -151,10 +151,12 @@ interface WarPathLevelRow {
 }
 
 /** The War Path levels of the regions, with their Normal tier (A18.6.2's rule). */
-export function warPathLevels(content: CompiledContent, regions: readonly AgeId[]): (WarPathLevelRow & { tier: number })[] {
+export function warPathLevels(content: CompiledContent, regions: readonly AgeId[], sideNodes = false): (WarPathLevelRow & { tier: number })[] {
   const wp = (content as unknown as { warPath?: { levels: Record<string, WarPathLevelRow>; order: string[]; regions: { age: AgeId; baseTier: number }[]; difficulty: { tierOffset: Record<string, number>; legendaryTier: number } } }).warPath;
   if (!wp) return [];
-  return wp.order
+  // side nodes are not in `order` (they hang off a level); `sideNodes` appends them after the path
+  const ids = sideNodes ? [...wp.order, ...Object.keys(wp.levels).filter((id) => !wp.order.includes(id)).sort()] : wp.order;
+  return ids
     .map((id) => wp.levels[id])
     .filter((l): l is WarPathLevelRow => l !== undefined && regions.includes(l.region))
     .map((l) => {
@@ -228,10 +230,14 @@ export function earlyLevels(content: CompiledContent, o: Pick<RowsOptions, 'wpRe
   return o.wpRegions.flatMap((r) => warPathLevels(content, [r]).slice(0, o.wpLevels));
 }
 
-/** The early levels the War Path rows play: `wpIds` among them when given. */
+/**
+ * The levels the War Path rows play: the early levels, or with `wpIds` those levels of `wpRegions` wherever they sit
+ * in the order, side nodes included (item 15 push 55: Gunpowder s1 and s2 come after L10).
+ */
 export function wpLevelsOf(content: CompiledContent, o: Pick<RowsOptions, 'wpRegions' | 'wpLevels' | 'wpIds'>): (WarPathLevelRow & { tier: number })[] {
   const ids = o.wpIds;
-  return earlyLevels(content, o).filter((l) => ids === undefined || ids.includes(l.id));
+  if (ids === undefined) return earlyLevels(content, o);
+  return warPathLevels(content, o.wpRegions, true).filter((l) => ids.includes(l.id));
 }
 
 /** The subject's score in a set of results, as a proportion (draws count half). */

@@ -9,7 +9,7 @@ import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
 import { content } from '../index';
 import { councilThree, turretPaths } from '../raw/upgradePaths';
 import { validateContent } from '../schema';
-import { LIVE_UPGRADE_PATHS, UPGRADE_BOT_OPTION_IDS, UPGRADE_PACE_IDS, UPGRADE_PACE_STEPS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
+import { DEFAULT_UPGRADE_PACE, LIVE_UPGRADE_PATHS, UPGRADE_BOT_OPTION_IDS, UPGRADE_PACE_IDS, UPGRADE_PACE_STEPS, hasUpgradePaths, withUpgradePaths } from '../upgradePaths';
 
 describe('upgradePaths overlay', () => {
   it('is off in the live game; the live content stays without it and still validates', () => {
@@ -78,13 +78,17 @@ describe('upgradePaths overlay', () => {
     expect(validateContent(bad as never).map((i) => i.path).join(' ')).toContain('turretPaths');
   });
 
-  it('the pace steps (ECON-MEASURE): opt-in, own hash, only Full War clocks move, the default overlay is unchanged', () => {
-    const c = withUpgradePaths(content);
-    // `ede96c0d` before A2.7 (the reach retarget added `battle.reachRetarget` to the live content: 7261ed9b -> ae96420f)
+  it('the pace steps: the default overlay plays fullWar (PATHS-PACE ruling 1), own hash, only Full War clocks move', () => {
+    // no step: the overlay before the ruling (`ede96c0d` before A2.7, whose reach retarget moved the live content
+    // 7261ed9b -> ae96420f; then `8410ad4a`)
+    const c = withUpgradePaths(content, null, null);
     expect(c.hash).toBe('8410ad4a');
     expect(c.formats).toBe(content.formats);
     expect(UPGRADE_PACE_IDS).toEqual(['fullWar']);
+    expect(DEFAULT_UPGRADE_PACE).toBe('fullWar');
     const p = withUpgradePaths(content, null, 'fullWar');
+    expect(withUpgradePaths(content)).toBe(p);
+    expect(p.hash).toBe('59f260e1');
     expect(withUpgradePaths(content, null, 'fullWar')).toBe(p);
     expect(p.hash).not.toBe(c.hash);
     expect(withUpgradePaths(content, 'gap', 'fullWar').hash).not.toBe(p.hash);

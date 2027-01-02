@@ -86,11 +86,12 @@ export class BoardService implements BoardUi {
   readonly runs: ReadonlySignal<readonly BoardRunRecord[]>;
   readonly views: ReadonlySignal<Readonly<Record<string, BoardViewState>>>;
   private readonly net = signal<{
-    online: boolean | null;
     budget: BoardBudget | null;
     needsReload: boolean;
-  }>({ online: null, budget: null, needsReload: false });
+  }>({ budget: null, needsReload: false });
   private readonly viewSig = signal<Record<string, BoardViewState>>({});
+  /** Bumped each time a view is made stale: a load that was in flight meanwhile must not come back as fresh. */
+  private staleMarks = 0;
   private cache: Cache;
   private readonly o: BoardServiceOptions;
   private readonly random: RandomBytes;
@@ -123,7 +124,6 @@ export class BoardService implements BoardUi {
       return {
         joined: b ? { sign: { ...b.sign }, joinedAt: b.joinedAt } : null,
         ageOk: s?.flags['board.age13'] ? true : s?.flags['board.under13'] ? false : null,
-        online: n.online,
         full,
         needsReload: n.needsReload,
       };
@@ -171,6 +171,7 @@ export class BoardService implements BoardUi {
   }
 
   private async fetchView(key: BoardKey, id: string): Promise<void> {
+    const marks = this.staleMarks;
     const b = this.o.save.peek()?.board;
     const board = key.kind === 'day' ? `${key.date}:${key.difficulty}` : key.month;
     const near = b ? await rowId(b.publicId, board) : undefined;
@@ -199,7 +200,8 @@ export class BoardService implements BoardUi {
     };
     this.cache.views[id] = entry;
     this.writeCache();
-    this.setView(id, this.toView(id, entry, 'ready', null, near));
+    const view = this.toView(id, entry, 'ready', null, near);
+    this.setView(id, this.staleMarks !== marks ? { ...view, stale: true } : view);
     if (key.kind === 'season' && near) this.noteSeason(key.month, v.around?.find((x) => x.rid === near) ?? null);
   }
 
@@ -442,6 +444,7 @@ export class BoardService implements BoardUi {
     // the boards this run is on are stale now
     for (const id of [`day:${e.date}:${e.difficulty}`, `season:${e.date.slice(0, 7)}`]) {
       const v = this.viewSig.peek()[id];
+      this.staleMarks += 1;
       if (v) this.setView(id, { ...v, stale: true });
     }
   }
@@ -621,11 +624,11 @@ export class BoardService implements BoardUi {
   // ---- plumbing --------------------------------------------------------------------------------------------
 
   private noteNet(r: { ok: boolean; error?: BoardError; budget?: BoardBudget }): void {
-    const online = r.ok || (r.error !== 'offline' && r.error !== 'timeout');
+    // only the guard's budget is kept: whether the browser is online is asked of `navigator.onLine` when it matters
     const cur = this.net.peek();
     const budget = r.budget ?? cur.budget;
-    if (cur.online === online && cur.budget === budget) return;
-    this.net.value = { ...cur, online, budget };
+    if (cur.budget === budget) return;
+    this.net.value = { ...cur, budget };
   }
 
   private commitBoard(board: BoardSave): void {
@@ -634,6 +637,7 @@ export class BoardService implements BoardUi {
   }
 
   private invalidateViews(): void {
+    this.staleMarks += 1;
     const next: Record<string, BoardViewState> = {};
     // keep the fetch time ("Updated 3 min ago" stays true); the open screen reloads a stale copy
     for (const [id, v] of Object.entries(this.viewSig.peek())) next[id] = v.fetchedAt === null ? v : { ...v, stale: true };

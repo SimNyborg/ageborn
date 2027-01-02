@@ -9,6 +9,7 @@
  * - the Result line, the paused-but-running battle, the VS chip and the Daily plate's line;
  * - every string the screens use exists (no raw keys).
  */
+import { signal } from '@preact/signals';
 import { afterEach, describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import type { MatchRequest } from '../../router';
@@ -142,6 +143,25 @@ describe('joining', () => {
     expect(text(m.container)).toContain('now counts');
   });
 
+  it("Home's Join opens the Join sheet at once, and a finished join lands on the board over Home", async () => {
+    const board = fixtureBoard(content, 'new');
+    const save = saveFor('mid');
+    m = mount({ save: { ...save, flags: { ...save.flags, ...homeModeFlags('daily'), ...dailyDifficultyFlags('recruit') } }, routes: [{ id: 'home' }], ...withBoard(board) });
+    m.click('[data-testid="home-board-join"]');
+    expect(m.router.current.value.id).toBe('home');
+    expect(m.q('[data-testid="board-join-age"]')).not.toBeNull();
+    m.click('[data-testid="board-year-down"]');
+    m.click('[data-testid="board-age-next"]');
+    m.click('[data-testid="board-join-go"]');
+    await settle();
+    m.click('[data-testid="board-join-done-ok"]');
+    await settle();
+    expect(m.router.current.value.id).toBe('leaderboard');
+    expect(m.router.stack.value.map((e) => e.route.id)).toEqual(['home', 'leaderboard']);
+    // the rule line is for Home and the run, not the board
+    expect(m.q('[data-testid="board-chance"]')).toBeNull();
+  });
+
   it('stops at the age step for a birth year under 13, and remembers it on this device only', () => {
     const board = fixtureBoard(content, 'new');
     m = mount({ routes: [{ id: 'leaderboard' }], ...withBoard(board) });
@@ -254,11 +274,26 @@ describe('before the Field and Fort slots open', () => {
     });
   }
 
-  it('the Progress card shows no Join', () => {
+  it('a closed board is not shown to a player who has not joined; a joined player keeps the card and the panel, without Join', () => {
     m = mount({ routes: [{ id: 'progress' }], ...withBoard(fixtureBoard(content, 'closed')) });
+    expect(m.q('[data-testid="progress-board"]')).toBeNull();
+    m.unmount();
+    m = mount({ routes: [{ id: 'home' }, { id: 'settings' }], ...withBoard(fixtureBoard(content, 'closed')) });
+    expect(m.q('[data-testid="set-board"]')).toBeNull();
+    expect(m.q('[data-testid="about-board"]')).toBeNull();
+    m.unmount();
+    m = mount({ routes: [{ id: 'progress' }], ...withBoard(fixtureBoard(content, 'closedJoined')) });
     const row = m.q('[data-testid="progress-board"]');
     expect(row).not.toBeNull();
     expect(text(row!)).not.toContain(EN('ui.board.cardJoin'));
+    m.unmount();
+    m = mount({ routes: [{ id: 'home' }, { id: 'settings' }], ...withBoard(fixtureBoard(content, 'closedJoined')) });
+    expect(m.q('[data-testid="set-board"]')).not.toBeNull();
+  });
+
+  it('the closed Season tab shows the opening line instead of the season rule', () => {
+    m = mount({ routes: [{ id: 'leaderboard', tab: 'season' }], ...withBoard(fixtureBoard(content, 'closedJoined')) });
+    expect(text(m.q('[data-testid="board-season-rule"]')!)).toBe(opens());
   });
 
   it('the opening line names the Fort slot unlock', () => {
@@ -373,6 +408,58 @@ describe('around the battle', () => {
     expect(text(m.container)).toContain('The battle keeps running');
     expect(text(m.container)).toContain('Back to the battle');
     expect(text(m.container)).not.toContain('1:01');
+    // its Retreat says what it costs; a practice run keeps the normal line
+    m.click('[data-testid="pause-retreat"]');
+    expect(text(m.q('[data-testid="retreat-confirm"]')!)).toContain(EN('ui.board.retreatBody'));
+    m.unmount();
+    m = mount({ routes: [{ id: 'home' }, { id: 'pause', info: { mode: 'daily', clockMs: 61_000, scouted: [], canRetreat: true, retreatAfterMs: 0 } }] });
+    m.click('[data-testid="pause-retreat"]');
+    expect(text(m.q('[data-testid="retreat-confirm"]')!)).toContain(EN('ui.pause.retreatBody'));
+  });
+
+  it("Play checks the player's War Plan while runs are closed, and leads Today's army (no check) once open", async () => {
+    const broken = () => {
+      const s = dailySave();
+      const age = content.formats[content.dailyModifiers.challenge.format]!.ages[0]!;
+      const plan = s.warPlans[0]!;
+      const l = plan.loadouts[age]!;
+      s.warPlans[0] = { ...plan, loadouts: { ...plan.loadouts, [age]: { ...l, units: l.units.map(() => null) } } };
+      return s;
+    };
+    m = mount({ save: broken(), routes: [{ id: 'home' }], ...withBoard(fixtureBoard(content, 'closedJoined')) });
+    m.click('[data-testid="play"]');
+    await settle();
+    expect(m.q('[data-testid="plan-blocked"]')).not.toBeNull();
+    m.unmount();
+    const board = fixtureBoard(content, 'joined');
+    const asked: string[] = [];
+    const startRun = board.startRun;
+    board.startRun = (d) => {
+      asked.push(d);
+      return startRun(d);
+    };
+    m = mount({ save: broken(), routes: [{ id: 'home' }], ...withBoard(board) });
+    m.click('[data-testid="play"]');
+    await settle();
+    expect(m.q('[data-testid="plan-blocked"]')).toBeNull();
+    expect(asked).toEqual(['recruit']);
+  });
+});
+
+describe('a stale board', () => {
+  it('the open screen loads a view again when it turns stale', async () => {
+    const base = fixtureBoard(content, 'joined');
+    const views = signal(base.views.value);
+    const loads: string[] = [];
+    const board: BoardUi = { ...base, views, load: (k) => void loads.push(JSON.stringify(k)) };
+    m = mount({ routes: [{ id: 'leaderboard' }], ...withBoard(board) });
+    await settle();
+    const first = loads.length;
+    expect(first).toBeGreaterThan(0);
+    const id = Object.keys(views.value).find((k) => k.startsWith('day:') && k.endsWith(':veteran'))!;
+    flush(() => (views.value = { ...views.value, [id]: { ...views.value[id]!, stale: true } }));
+    await settle();
+    expect(loads.length).toBe(first + 1);
   });
 });
 

@@ -446,3 +446,148 @@ rules, screens, tools) pass. The whole suite: 12,145 passed, 3 skipped; the prod
 - The Cloudflare items.
 
 READY FOR REVIEW f01f5f2e (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-3 (round 4): the screens before opening, and the owner's opening steps
+
+The ten rulings and the code points of the BOARD-SLOTS-2 verdict, on `board-l0` with main-ipy06f merged in first. The
+board stays off while `VITE_BOARD_URL` is not set; no rule changes, so no sweep, gate or new pins.
+
+## Rulings
+
+| No. | What I built |
+|---|---|
+| 1 | `boardShown(board)` (runs open, or joined) in `board/model.ts`. Without it there is no Progress card, no Settings panel and no "real players" line in About. A joined player with closed runs keeps both; the Season tab then shows the opening line instead of the season rule, and the under-13 note shows only when open |
+| 2 | Settings: the "Leaderboard" button is gone in every state; the line is "Have a call sign on another device? Move it here with a board code." |
+| 3 | "No runs yet today." |
+| 4 | "See the board" on the Daily card uses `router.go`, so the board opens over Home and Back returns there |
+| 5 | The card's two links are the shared `<Button kind="secondary" size="s">`; the `.hub-board__link` rules are deleted |
+| 6 | "Counts as a loss. No rewards, and your leaderboard run at this difficulty is used." |
+| 7 | "Leave in Settings at any time. Everything is deleted." It fits at 667x375 (`slots3-openNew-join-667.jpg`). It stays true: Leave deletes the account, its rows and every trace of the public id (the server's Leave tests, 38 of 38) |
+| 8 | Home's "Join the leaderboard" opens the Join sheet over Home; the sheet stays open through its last step, and a finished join lands on the board (stack `home, leaderboard`) |
+| 9 | The small Retry is 44 px high; the word arrows are 44 px wide |
+| 10 | "No pause, even in another tab." is not drawn on the Leaderboard screen at any size (Home and the run say it); the Join sheet's closed branch is deleted |
+
+## Code
+
+- Tests for every behaviour from the code review's finding 2 that still exists: the `noteLocal` gate (`boardGate.test.ts`
+  plays a practice Daily to its result, closed and open; removing the gate fails it, checked), the open screen's
+  reload of a stale view, `stale: true` with the time kept when a run lands, the counted Retreat line (and the normal
+  one in practice), and the MatchStarter gate (closed: a broken War Plan blocks Play; open: no check, the server is
+  asked). The Join sheet's closed line no longer exists.
+- The comment at `BOARD_ARMY_FORT_TIER` in `src/meta/board.ts` (comment only); the RAISE message adds "or SIM_VERSION,
+  if the sim changed".
+- `BoardState.online` is removed (nothing read it); the service keeps only the guard's budget from answers.
+- A run's start gives up after 5 s (`START_TIMEOUT_MS`, the other requests keep 15 s) and the Daily then plays as
+  practice; tested with fake timers.
+- A view made stale while its own load is in flight stays stale (a counter of stale marks); tested.
+
+## The owner's opening steps
+
+`docs/board-opening-steps.md`, in plain Danish: the free Cloudflare account, the `workers.dev` name, the API token and
+account id, the two GitHub secrets, what to tell Claude (never the token), the game's contact address, how to check
+`/v1/status`, the test on a PC and a phone, and how to close the board again (through Claude, or in Cloudflare's
+dashboard with `BOARD_MODE` = `off` or `readonly`), plus what to do if a token leaks. The Cloudflare and GitHub button
+names are from the design's section 7 and may have moved; the text says so.
+
+## Proof that nothing changes with the board off
+
+Every change sits behind `services.board` (absent without the switch) or in board-only code (`src/app/board`, the
+board screens, `boardShown`). `src/sim`, `ai`, `core`, `content`, `save` and `contracts` are untouched; `src/meta`
+only gets a comment. Content hash ae96420f, SIM_VERSION 10.1.0 and SAVE_VERSION 18 are unchanged, and the whole suite
+passes (line below), goldens included.
+
+## Screenshots
+
+Checked in the real dev build with a fake board at 844x390, 1280x720 and 667x375; committed: `slots3-openNew-home-844`
+(the day's line and the small Join button), `slots3-openNew-join-667` (the sheet fits, the new promise on one line),
+`slots3-closedJoined-season-844` (the opening line in place of the season rule).
+
+## Checks
+
+Root typecheck and lint clean; the whole suite 12,308 passed, 3 skipped; the production build passes. The server is untouched in this round.
+
+READY FOR REVIEW 172911d6 (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-4 (round 5): the owner's steps, the deploy workflow, the server in CI
+
+Items 1-7 of the BOARD-SLOTS-3 verdict, on `board-l0` with main-ipy06f merged in first. Nothing a player sees changes
+while the board is off (only one CSS rule inside `.hub-board`, which exists only with the switch on).
+
+1. **`docs/board-opening-steps.md`** is rewritten with one action per numbered line and a "Nu ser du …" line after
+   each step that changes the page, with the button names the orchestrator looked up (token route and the account-page
+   alternative, "Account Details" and "Copy account ID", "Your subdomain" with "Change", "Variables and Secrets" with
+   "Deploy", GitHub's "Secrets" tab). The closing part no longer repeats a step; the comma after "Tjek" is the same
+   everywhere; button names are kept in English as the pages show them.
+2. **`ATTEMPT_KEY`:** one line in "Det vigtigste først": the deploy makes the server's own key on the first deploy and
+   puts it straight into Cloudflare; nobody sees or types it. The workflow does exactly that (below).
+3. **The second device:** trin 10 moves the progress with the game's own backup (Settings, "Save", "Copy save code",
+   "Copy"; on the phone "Import save", paste, "Import save"), before joining, so the two devices get separate call
+   signs; or skip it if both devices are far enough.
+4. **Emergency off survives the next deploy:** Wrangler deletes dashboard values at a deploy unless `keep_vars` is set.
+   Instead of `keep_vars`, every deploy sets `BOARD_MODE` explicitly from its own input, which is `off` by default.
+   So an owner's dashboard "off" can only be undone by someone deliberately starting a deploy with `open`; the text
+   says so.
+5. **`.github/workflows/deploy-board.yml`:** `workflow_dispatch` only (no push trigger), job limited to
+   `SimNyborg/ageborn` on `main` (and dispatch needs write access, so a fork cannot start it), a gate that does
+   nothing until both secrets exist, then `npm ci`, the server's typecheck, tests and `check:free`, an optional
+   previous-release engine (`previous` input), `wrangler deploy --var BOARD_MODE:<mode>`, `ATTEMPT_KEY` made once
+   with `openssl rand -hex 32` piped into `wrangler secret put` and never printed, and a smoke check of the live
+   version id and mode. The free plan's limits are in its header comment. Checked: the YAML parses, and the
+   installed Wrangler has `--var` and the `--keep-vars` behaviour described. It cannot run here (no secrets).
+6. **The server in CI:** a step at the end of the `check` job in `ci.yml`: `npm ci` in `server/`, both typecheck
+   configs, the 38 tests and `check:free`; `setup-node` caches both lockfiles. Locally the whole step took 18 s.
+7. **Home's board links at 568x320:** the short-screen rule took the plate's small buttons to a 36 px hit; inside
+   `.hub-board` the hit stays 44 px (the face stays small). Measured in the real game at 568x320: the Join button
+   44 px, the plate 60-258 with no overflow (`slots4-openNew-home-568.jpg`).
+
+**For the orchestrator (not this package's files):** at 568x320 Home's mode switcher sits under the tab bar (the
+review's finding 3); visible in the same picture.
+
+## Checks
+
+Root typecheck and lint clean; the whole suite 12,400 passed, 3 skipped; the production build passes; the server step (typecheck, 38 tests, check:free) passes locally.
+
+READY FOR REVIEW d6819e72 (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-4 fix (round 6): the owner's steps read literally
+
+The text fixes of the BOARD-SLOTS-4 verdict (3728db0f), with main-ipy06f merged in first.
+
+- **Tabs (1):** trin 3 ends by keeping the Cloudflare tab open; trin 4 works in a new GitHub tab and now ends with "two
+  tabs open, keep both"; trin 5 starts in the Cloudflare tab, copies the id, pastes in the GitHub tab, and only then
+  closes Cloudflare. The leaked-key part opens its own GitHub tab.
+- **The Daily (2):** trin 13 now has the tap on the mode button left of the big "Battle" button, the "Daily" choice,
+  and a check that "Counts for the leaderboard" is on (green).
+- **If Claude cannot start the deploy (3):** under trin 6, the six lines (GitHub tab, "Actions", "Deploy the
+  leaderboard", "Run workflow", choose the mode, the green "Run workflow") and "check as in trin 8"; trin 9 and "Den
+  nemme måde" point to them with `open` and `off`.
+- **Nits (4):** 3.6 is two lines (open the list, pick the account); the leaked key uses "Delete" only, then a new key
+  as in trin 3; trin 10 says to play the first battle on a new phone before the gear shows; the workflow asks
+  `wrangler secret list --format json` and matches the bare name `ATTEMPT_KEY`, and logs "ATTEMPT_KEY exists." or
+  "ATTEMPT_KEY created." (`--format json` checked in the installed Wrangler).
+
+**Walked as the owner, tab by tab:**
+
+| Step | Open tabs afterwards |
+|---|---|
+| Trin 1-2 | Cloudflare |
+| Trin 3 | Cloudflare (the token shown, kept open) |
+| Trin 4 | Cloudflare, GitHub (the token pasted into the first secret) |
+| Trin 5 | GitHub (the id copied from Cloudflare, pasted, then Cloudflare closed: no token on screen) |
+| Trin 6 | GitHub (used again only if Claude asks the owner to run the deploy) |
+| Trin 7 | the owner's mail |
+| Trin 8 | a new tab with `/v1/status` |
+| Trin 9 | GitHub again only for the fallback |
+| Trin 10-14 | the game on the PC and the phone; the save code travels by the owner's own mail or note |
+| Closing it | Cloudflare (dashboard route) or GitHub (the fallback under trin 6) |
+| Leaked key | Cloudflare (delete, then a new key), a new GitHub tab (update the secret), then Cloudflare closed |
+
+The button names are still the orchestrator's lookup; this container cannot open Cloudflare's or GitHub's pages.
+
+READY FOR REVIEW a663e268 (the report's own last edit follows it)

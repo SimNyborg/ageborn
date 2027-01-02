@@ -1,9 +1,30 @@
 # Track AI-3 report: the bots' drop-3 rules (milestone A3)
 
-Branch `d3-ai`, from `main-ipy06f` 6159b8b, merged up to `main-ipy06f` f9026fc (M0, G3a, K3a, K3b, C3a and GATES-3
-included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The AI".
+Branch `d3-ai`, from `main-ipy06f` 6159b8b, merged up to `main-ipy06f` 86d38206 (M0, G3a, K3a, K3b, C3a, C3b and
+GATES-3 included). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.17.18 "The AI".
 
 ## Status (newest first)
+
+- 2027-01-02 ~02:40 UTC, **round 8** (REV-DEPTH-B and the orchestrator's rulings on 7838e5b0): merged
+  `main-ipy06f` (only `docs/decisions.md` conflicted, both sides kept). The Epic ask is out of General play (it cost
+  5.8 points at III and IV on fresh seeds, over the 3 accepted) and runs only where a match teaches the lesson
+  (`rule:teach:<lesson>`; the two lines that set it from a War Path level are requested). S2-1 fixed and tested. The
+  shipped AI against the AI off: 6 against 7 on 576 fresh matches. The Dive lesson: 10 and 11 of 16 on fresh seeds.
+  T3's per-gold table added. See "Round 8". Checks: tsc on both configs and lint clean; the full vitest
+  649 files passed, 1 skipped, 12,392 tests passed, 3 skipped; `npm run build` OK.
+
+  **READY FOR REVIEW 751d007c**
+
+- 2027-01-02 ~00:55 UTC, **round 7: the Future on the real sim** (the orchestrator's brief of 2027-01-01 23:31):
+  merged `main-ipy06f` 86d38206 (C3b, fast-forward). New: the Epic ask (III+, the bots field the Dive Bomber, the EMP
+  Saboteur and the Sky Hermit once an age) and the planter in the strike ranking (the lead's answer 2). Removed, for
+  moving no outcome on C3b's Future: the EMP ×1.25 against hardlight, the EMP tap, the hardlight flag limit, the cycle
+  bait, the Sky Hermit's marks in a power's value and the overrun base-threat read. The tests run on the real drop 3
+  (the fake content is gone). See "The Future on the real sim". Checks: tsc on both configs and lint clean;
+  the full vitest 645 files passed, 1 skipped, 12,287 tests passed (one visuals test, `src/visuals/test/gpuUpload.test.ts`
+  "a burst fills a frame", failed under load and passes alone, 12 of 12; not AI-3's); `npm run build` OK.
+
+  READY FOR REVIEW 7838e5b0 (superseded by round 8).
 
 - 2026-12-27 ~00:55 UTC, **round 6** (REVIEW-D3S at 03581092): FIX on one sentence of the split request, which the
   orchestrator fixed; the code passed on fresh seeds and is merged on `main-ipy06f`. Merged `main-ipy06f` again
@@ -57,6 +78,211 @@ included; C3b not out yet). Brief: `docs/signatures/PLAN-3.md` 6.5, DESIGN A18.1
   hash-identical to `main-ipy06f` 9c12174 (`signatures3.identity.test.ts`, plus the unchanged
   `signatures.live.test.ts` and every earlier AI test). Not yet done: the real-sim runs (they wait for K3a, K3b and
   C3a) and the `overrun_rush` smoke read (next push, see "Not done yet").
+
+## Round 8 (REV-DEPTH-B and the orchestrator on 7838e5b0: FIX, the Epic ask costs wins)
+
+Every claim below is on seed blocks nobody used while the rule was built: 60000+ for the round robins, 64200+ for the
+Dive lesson, 70000+ for the per-gold table. The probe is the round 7 one with a `SEEDBASE` (appendix).
+
+**S1-1 and the rulings 1 and 2: the ask leaves General play.** The reviewer measured the ask at tier VII on fresh
+seeds: +39 / −64 (576 matches, p = 0.018), so my round 7 "no measurable cost" came from neutral seed sets. I checked
+the tiers the orchestrator left open, III and IV, on 360 fresh matches each (`w1.future`, the ask alone against the
+AI off): **III 46.1% against the mirror's 51.9% (+14 / −35), IV 45.0% against 50.8% (+14 / −35), 5.8 points each**,
+over the 3 points the ruling accepts. On `w1.modern` (216 each) it is neutral (III +4 / −4, IV +1 / −2), but the
+Future's cost decides, so the tiers fall out too. The ask now runs only in a match that teaches a lesson, at any tier,
+for that lesson's card: the profile carries `rule:teach:<lesson>` (`botProfile({ teaches })`, read as
+`OpeningPlan.teach`), and `dive`, `emp` and `pulse` pick the Dive Bomber, the EMP Saboteur and the Sky Hermit by
+their facts (no card or level id in the AI). The session and meta owners pass a War Path level's `teaches` to the
+profile: two lines, requested in `docs/requests/sig3-ai-teach-lesson.md`. Until they land, nothing sets the token, so
+the ask does not run anywhere in the game.
+
+**S2-1 and ruling 3: the ask lapses with its goal.** `noteFielded` now reads the lane and the queue on every decision
+on drop-3 content, and the ask is dropped (`dropAsk`, no bonus left behind) whenever the bot is all-in or urgent, an
+enemy is within 300 lu of its gate, another counter goal runs, or the match teaches no lesson. The renewal cooldown is
+gone (a lapsed ask renews next decision). New test: an ask under an urgent rush is dropped and the Dive Bomber scores as
+any card.
+
+**Ruling 4: the shipped AI against the AI off, fresh seeds.** Every kept rule on one side (no ask: no lesson is
+taught in General play), tier VII: `w1.future` 360 matches, **50.7% against the mirror's 51.1%, +4 / −7**;
+`w1.modern` 216 matches, 46.3% against 45.4%, +2 / −0. Together 576 matches, 6 against 7: no measurable cost.
+
+**The Dive lesson, fresh seeds** (`wp.modern.l02`, `w2.industrial`, tier V, bot level 6; Boomsworth with
+`rule:teach:dive` against the Echo bot on the baseline plan, 16 matches a row, sides alternating):
+
+| Player stand-in | Matches with a dive | Dive Bombers |
+|---|---|---|
+| Echo at tier V (the level's tier) | **10 of 16** | 12 |
+| Echo at tier III | **11 of 16** | 13 |
+
+Most matches now, once the two lines of the request and UI-3's node patch land. The lesson's ask runs at the level's
+tier; nothing else changes on that level.
+
+**Ruling 5, a finding for T3: at 200 gold these Epics are worth little to a bot.** Each drop-3 Epic fielded through
+its lesson's ask on both sides (the round robin, tier VII, 144 matches a row, seeds 70000+), against the cards the same
+bots field most. Damage in the sim's hit points, per 100 gold spent on the card:
+
+| Card | Trained | Damage | Kills | Its signature |
+|---|---|---|---|---|
+| EMP Saboteur (200) | 106 | 22,655 | 0.33 | 0.11 walls switched off, 0.12 mechs stunned |
+| Sky Hermit (200) | 32 | 50,589 | 0.63 | 1.53 enemies marked |
+| Dive Bomber (200) | 66 | 13,796 | 0.56 | 0.73 dive strikes |
+| Photon Knight (50), Pulse Trooper (75), Walker Mech (150), Rail Gunner (100) on the Future | 837 to 4,723 | 84,274 to 111,461 | 0.73 to 1.04 | |
+| Mortar Team (75), Bazooka Trooper (100), Tankette (150), Rifleman (75) on Modern | 296 to 1,119 | 72,205 to 135,465 | 0.91 to 2.33 | |
+
+So per gold the EMP Saboteur does about a quarter of a common Future troop's damage, the Sky Hermit about three
+fifths, and the Dive Bomber about a sixth of a Modern troop's. Their signatures do not make up for it in these
+matches: 0.11 walls off per 100 gold is about one switched-off wall per five Saboteurs. That is why fielding them
+loses matches. For T3 to judge whether a card is too weak or the bot uses it badly: the bot uses each one as its card
+does by itself (the EMP and the pulse fire on their own cycle, the dive picks its own point), and the only bot rules
+that act on them are the ones measured above, so I read it as the cards' value at their price, not the bot. That is a
+reading, not proven.
+
+**Corrected from round 7:** "It does not cost wins" (section 2 of "The Future on the real sim") and "No measurable
+cost" (its section 3 and the summary) were wrong for the ask; they held only on the seed sets I used while building
+it. The lines are marked below.
+
+## The Future on the real sim (A3 round 7, C3b merged)
+
+Round 7's text; round 8 above corrects the Epic ask's claims.
+
+The orchestrator's brief of 2027-01-01: the Future on the real sim in place of the fixtures, keep the rules that earn
+their place in an A/B against the AI off and remove the rest; say which cards are still never trained and why (with
+DROP2-BOTS' near-tie rule in a scratch merge); make Boomsworth field the Dive Bomber on `wp.modern.l02`; and the lead's
+answers to questions 2 to 5. Content: `contentFor({ signatures: 3 })` at `main-ipy06f` 86d38206 (C3b's 40 Future
+signatures on the merged Future). Live, drop 1 and drop 2 do not move (`signatures3.identity.test.ts`, the goldens).
+
+**Method.** A probe (the appendix) seats two bots or a GATES-3 proxy and a bot, with the side running the drop-3 AI
+alternating by seed. The other side has the drop-3 AI off: `sig3On` reads false for it, the same gate the live game's
+`sig3Active` false closes (every rule sleeps). Each rule can be switched on alone for the "on" side. Per arm: the on
+side's score, the matches that flip against the all-off arm (paired seeds), the matches whose on-side commands differ
+at all (so a rule that never fires shows `differ 0`), and GATES-3's drop-3 event counts. General play is a round
+robin of the nine Generals with a Future (or Modern) War Plan, each ordered pair once a seed set, tier VII, card level
+7, `w1.future` (72 matches a seed set).
+
+### 1. Which cards the bots never train, and why
+
+Trains over 72 General matches (`w1.future`, tier VII), by card, summed over the Generals whose plan holds it:
+
+| Card (drop-3 signature) | In whose Future plan | Today | With DROP2-BOTS' near-tie rule (scratch merge c930e288) | Plus the Epic ask (below) |
+|---|---|---|---|---|
+| EMP Saboteur | Twins, Rook, Warden | 11 | 10 | 63 |
+| Sky Hermit (`gravity_sage`) | Tempest | 0 | 0 | 16 |
+| Clock Titan | Warden | 24 | 25 | 18 |
+| Barrier Trooper (hardlight) | Moss | 418 | 404 | 412 |
+| Repair Drone | Pip, Tempest | 40 | 40 | 35 |
+| Board Bandit (`void_skimmer`) | Kettle | 48 | 114 | 114 |
+| Strafer, Bug Nanny, Tendril Nurse, Moon Whale | nobody | 0 | 0 | 0 |
+
+EMP pulses in those 72 matches: 18 today, 14 with the near-tie rule, 110 with the ask as well; Sky Hermit pulses 0, 0
+and 38 (48 marks); hardlight walls switched off 3, 3 and 11. On Modern (the same round robin on `w1.modern`, scratch
+merge plus the ask) the Dive Bomber is trained 33 times (Boomsworth 17, Warden 16; REVIEW-D3S counted 0 for Warden),
+the Bulldozer 2 (Ledger).
+
+Why. The near-tie rule acts on two cards of one group within 400 bp, and these gaps are far wider. When the Epic is
+a legal train at all, the best train outscores it on average by 8,982 bp (the EMP Saboteur, Twins), 12,969 (Rook),
+9,307 (Warden) and 10,563 (the Sky Hermit). Their duel cells against the Future's common troops are 0 to 0.15 (the
+Saboteur 0.08 to 0.10 against the Photon Knight, the Barrier Trooper and the Walker Mech; the Sky Hermit 0 to 0.16;
+the Dive Bomber 0.5 against most Modern troops): the duel matrix cannot measure a dive, an EMP switch or a pulse, as it
+cannot measure a tunnel (DROP2-BOTS' step 3). And at 200 gold they are legal in few decisions (the Sky Hermit in 41 of
+Tempest's Future decisions, the Photon Knight in 840) while cheap troops win the rest. I did not touch the train choice; the Epic ask
+(below) is a saving goal once an age, drop 3 only.
+
+Still never trained, with both rules:
+- **The Strafer, the Bug Nanny, the Tendril Nurse and the Moon Whale:** no General's Future War Plan holds them, so the
+  bots can field them only in a player-built or random plan. A content question (plans), filed in
+  `docs/requests/sig3-ai-epic-plans.md`.
+- **The Bulldozer** (Ledger, 2 in 72) and, outside drop 3's cards, Ledger's Walker Mech, Hover Tank and Asteroid Golem
+  (0 each; same group as his Crab Mech, gaps of 4,540 to 5,554 bp, beyond the near-tie band), Boomsworth's Particle
+  Cannon (0; an aimed Epic without a drop-3 fact, gap 8,775) and Warden's Mothership (0). Their cells, not a drop-3
+  rule.
+
+### 2. The Epic ask (new, III+, drop 3 only)
+
+Once an age, the bot saves for the first drop-3 signature Epic of its tray (one that dives, switches hardlight off or
+pulses: the Dive Bomber, the EMP Saboteur, the Sky Hermit, the Strafer) and trains it (`sig3.ts` `epicAsk`,
+`epicAskBonus`; one hook in `brain.ts` next to the counter goal, one term in the train score). The ask is A16.3's
+counter goal for that card for 30 s, renewed every 30 s until the card is on the lane or queued, and the card scores
++30,000 while the ask runs. It waits while the bot is all-in, under urgent pressure or with an enemy within 300 lu of
+its gate (the counter goal's own lapse). It reads no card id.
+
+~~It does not cost wins~~ (wrong, round 8: on fresh seeds it costs 5 to 6 points; the ask is out of General play): on
+the Future, ask alone against AI off, +7/−5 flips (72 matches) and +10/−15 (144, seeds 8000+; p = 0.42), pooled 17
+against 20; on Modern +1/−0 and +2/−2 (144). It is what lets the Future rules be
+measured at all: without it the EMP, the Hermit and the Dive Bomber seldom reach the lane.
+
+### 3. Each Future rule against the AI off
+
+With the ask on both sides (so the cards are fielded), each rule alone on one side against the AI off, 72 General
+matches (`w1.future`, tier VII), plus targeted proxies (GATES-3's, 48 matches a cell, the proxy on alternating sides):
+
+| Rule (tier) | General play: differ / flips to / against | Targeted | Verdict |
+|---|---|---|---|
+| Living troops ahead of mechs into a scouted EMP (V+) | 5 / +3 / −0 | | **kept** |
+| A tagged healer only for an army it treats (III+; the Nurse never on mechs) | 8 / +1 / −0 | `heal_ball` all on: 8 differ, +1 / −0 | **kept** |
+| Split a banked wave against a ready Clock Titan or a Moon Whale (V+) | 1 / 0 / 0 (the Moon Whale is in no plan) | | **kept** (the lead's ruling on question 3; it cannot be judged before a General fields the Whale) |
+| The EMP switch ×1.25 against a hardlight wall (III+) | 0 | `hardlight_ball` against Twins, Rook, Warden: 2, 1 and 1 differ, no flip | removed |
+| Charge for at most 4 s into a switched-off wall (V+) | 0 | 0 differ with 158, 297 and 253 walls switched off (the bot is already on Charge when a wall goes off) | removed |
+| No held ball behind own hardlight near a scouted EMP (VII+) | 0 | 0 | removed |
+| Bait a primed Time Stop, EMP or pulse (VII+) | 0 (110 EMP pulses in those matches) | Modern round robin: 0 | removed |
+| A power on enemies the own Sky Hermit marked ×1.5 (V+) | 0 (48 marks) | | removed |
+| An unblocked overrunner is a base threat (III+) | 0 | `overrun_rush` against Echo and Kettle: 2 and 2 differ, −1 / 0; on Modern against Echo and Ledger 1 and 1, no flip | removed |
+
+The Strafer's glint and strafe: no General fields the Strafer, and GATES-3's `mono_air` (the Strafer with the air
+cards) against Echo VII changes 38 of 48 matches with all rules on (before the removals) and flips none (83 strafe locks). The dive rules
+(the estimate, the anti-air ×1.25, no form-up, the hold break) are drop 3's Modern rules, reviewed in rounds 4 to 6,
+and stay; against strafes they act and cost nothing.
+
+Removed, so each rule's code, hook and tests are gone; the tests now pin that the removed reads move nothing (the
+rules test's "has no hardlight rule left", "baits no primed cycle", "weighs no Sky Hermit mark" and "reads no
+unblocked Bulldozer or Board Bandit"). The book keeps the facts (`hardlight`, `empSwitch`, `pulse`, `overrunSize`,
+`timeStop`): the living-first read, the Epic ask, the sweeper and the split use them, and GATES-3's AI-off strip list
+does not change.
+
+**The shipped drop-3 AI against the AI off** (every kept rule and the ask on one side), 144 fresh General matches:
+`w1.future`: the AI side scores 48.6% where the off-against-off mirror gives 50.3%, with 13 flips to the AI and 16 against (p = 0.71); `w1.modern`: 47.6% in both, 2 against 2.
+(Round 8: with the ask in it, this was a cost on fresh seeds; without the ask, 576 fresh matches read 6 against 7.)
+
+### 4. The Board Bandit as he is now
+
+GATES-3's `overrun_rush` (only overrunners while the tray has one, Charge) on C3b's Future, against the bot at tier
+VII, 48 matches, the proxy on alternating sides: **10.4%** against Echo, **2.1%** against Kettle (the bar is 25%). On
+the fixture it was 100%; C3b's half damage to bases and the Bandits blocking each other did it, as the lead says (no
+stopper bonus). On Modern the Bulldozer's row reads 14.6% against Echo and 8.3% against Ledger.
+
+### 5. The Dive lesson (`docs/requests/d3-ui-warpath-dive-node.md`)
+
+`wp.modern.l02` (`w2.industrial`, tier V, bot level 6), Boomsworth on his War Plan against the Echo bot on the baseline
+plan as the player's stand-in (UI-3's check), 16 seeds, sides alternating, drop 3 on:
+
+| Stand-in | Before | With the Epic ask |
+|---|---|---|
+| Echo at tier V (the level's tier) | 0 of 8 matches with a dive (0 Dive Bombers) | **7 of 16** (9 Dive Bombers; the first at 156 to 316 s) |
+| Echo at tier III | 0 of 8 | **12 of 16** (14 Dive Bombers) |
+
+A plan change alone does not do it (swapping the Mortar Team, the Radio Operator or the Rifleman out: 0 in 8 each;
+the Dive Bomber in `signatureCards`: 0 in 8). Against the same-tier stand-in it is not yet "most matches": Boomsworth
+loses 14 of those 16 and spends every coin on defence (the ask's saving goal ran in 584 decisions, with 200 gold in
+hand in 20). A player on level 2 of Modern will mostly be weaker than a tier V bot, so the node will mostly show the
+plane, but not every time. Drop 3 off, the level plays as today (the ask sleeps). Filed for UI-3 and the lead in
+`docs/requests/sig3-ai-dive-node.md`.
+
+### 6. The lead's answers (questions 2 to 5)
+
+- **2, strike ranking: done.** A planter with a pending charge on an own unit counts ×1.5 in the strike ranking too
+  (`sig3StrikeWeight`, `PowerContext.sig3StrikeBp`, V+), so a strike aims at the thrower: in the rules test a strike
+  goes at the Sticky Bomber with the weight and at a Radio Operator beside it without. Cost: 0 of 144 Modern General
+  matches differ (the strike rarely has a planter in reach), so it costs nothing.
+- **3, the split's halves:** half the gold, unchanged.
+- **4, the stopper bonus:** no AI rule (the overrun read is removed as well, above).
+- **5, the split's diver trigger:** it leaves the tier table, as shipped since round 5.
+
+### 7. The tests, switched from the fixtures
+
+The fake drop-3 content (`fakeDrop3`, `fake3`, `fake3Book`, `fake3Without`) is gone from `sig3Helpers.ts`;
+`signatures3.rules.test.ts` runs on `contentFor({ signatures: 3 })` (30 tests, with the Epic ask, the strike ranking
+and the removals), and `signatures3.real.test.ts` checks C3b's Future facts next to C3a's (the Barrier Trooper's
+hardlight, the Saboteur's switch, both heal tags, the Hermit's pulse, the Titan's and the Strafer's glints, the
+Bandit's Overrun). `sig3OffContent` and `stripSig3` stay until GATES-3's `jobs.ts` hook lands (it has not).
 
 ## Round 5 FIX (REVIEW-D3S at bbb13ba0)
 
@@ -228,7 +454,7 @@ Nits:
 | Commit | What |
 |---|---|
 | (first) | Book facts, observation fields, tier columns, `src/ai/sig3.ts`, the brain, counter and power hooks |
-| (first) | `sig3Helpers.ts` (fake drop 3), `signatures3.rules.test.ts` (29 tests), `signatures3.identity.test.ts` (7 matches) |
+| (first) | `sig3Helpers.ts` (fake drop 3, gone since round 7), `signatures3.rules.test.ts` (29 tests; 30 on the real drop 3 since round 7), `signatures3.identity.test.ts` (7 matches) |
 
 ### The switch
 
@@ -258,18 +484,18 @@ a signature card on their own, because live and earlier content already have the
 |---|---|---|
 | all | A diver in its telegraph ×1.5 in the pressure sum | `diveThreatExtra`: its locked point within the pressure radius with an own ground troop under it; the ×1 it already counts where it flies is not counted twice |
 | III+ | The Sticky Bomber trains with or after a front | `fuseTrainBonus`: −8,000 while no fronting ground troop is out or queued |
-| III+ | Anti-air ×1.25 against a scouted diver; the EMP switch ×1.25 against a hardlight wall | `sig3Cell` in `counterScore`, sample flags `diver` and `hardlight` from the book |
+| III+ | Anti-air ×1.25 against a scouted diver | `sig3Cell` in `counterScore`, sample flag `diver` from the book (the EMP switch's ×1.25 against hardlight: removed in round 7) |
 | III+ | A plan's healer matches its army's tags | `healTagsBonus`: −6,000 while no own troop (out or queued) carries the healer's tags |
-| III+ | An unblocked overrunner is a base threat | `overrunThreat`: each overrunner in the bot's half beyond the pressure radius with no own troop above its size, no braced troop and no built fort between it and the gate counts at its value in the turret pressure (the raider read's pattern) |
-| V+ | A planter ×1.5 in a power's value | `PowerContext.sig3Bp`: the enemies named as `by` on own units' pending fuses |
+| any tier, a taught lesson only (round 8) | Once an age, the lesson's drop-3 Epic is fielded (the Epic ask) | `Sig3Track.epicAsk`: A16.3's counter goal for the card, 30 s at a time until it is out or queued, and `epicAskBonus` +30,000 on its train while the ask runs; dropped while all-in, urgent, with an enemy within 300 lu of the gate or another counter goal |
+| V+ | A planter ×1.5 in a power's value and in the strike ranking (round 7) | `PowerContext.sig3Bp` and `sig3StrikeBp`: the enemies named as `by` on own units' pending fuses |
 | V+ | No Hold to form up under a diver without own anti-air | `holdToFormUp` returns false while `diverOverhead` |
-| V+ | Charge for at most 4 s into a `coverOff` wall when own shooters reach it | A Charge tap from Hold (`sig3Taps`, kind `emp`), back to Hold at its flag once the wall is on again or 4 s passed and the stance gap allows |
 | V+ | Living troops ahead of mechs into a scouted EMP | `livingFirstWanted` (EMP on the lane or on the public Scouted list; own front-most ground troop a mech or none; no living troop queued) lifts the best living train above the best mech train, in a banked wave or a burst |
 | V+ | Split a banked wave against a primed Clock Titan or a Moon Whale (the diver trigger is off since A3 round 5) | `Sig3Track.splitGate`: the first half (half the gold) goes as a wave, then 3 s without trains, then the second half within 10 s; one split per spending spree |
-| V+ | A power on enemies the own Sky Hermit's pulse marked | `Sig3Track.observe` reads the own Hermit's glint going out and marks the enemies in its radius for the mark's time minus one decision interval; `sig3Bp` ×1.5 |
 | VII+ | Break the hold under a locked bomb | A Charge tap (kind `dive`) when a bomb's locked point covers at least 3 own held, unengaged ground troops and a command landing next tick leaves enough ticks for the slowest of them to walk `halfLu`; never for a strafe; back to Hold once the bomb has landed and at least the 3 s stance gap has passed |
-| VII+ | No held ball behind own hardlight within 300 lu of a scouted EMP Saboteur | `hardlightFlagLimit`: the flag backs off to the Saboteur's position − 300 − 20 lu; where that is behind the nearest legal flag, the bot does not hold (it charges) |
-| VII+ | Bait a primed Time Stop, EMP or pulse with the cheapest card | Drop 1's Home-power bait machinery with a `cycle` flag: banks, trains the cheapest card, released once no such glint is lit |
+
+Removed in round 7 (no outcome moved on C3b's Future; "The Future on the real sim"): the EMP switch ×1.25 against a
+hardlight wall (III+), the overrun base-threat read (III+), the Charge tap into a switched-off wall (V+), a power on
+the Sky Hermit's marks (V+), the hardlight ball's flag limit (VII+) and the cycle bait (VII+).
 
 Every stance rule only offers a command while `View.stanceReady`, so the stance gap (`AI_STANCE_GAP_TICKS` 60),
 the reaction floor, the decision interval and the snapshot delay all hold. The generals' plan swaps are CONTENT-3's
@@ -285,13 +511,13 @@ data (`PlanSwap`), nothing in the AI. No raid guard.
    dropped. While a tap runs, the plain stance and flag logic stay out of it, and it goes back to Hold when over.
 3. **The split is a gold split.** The brief says "split a banked wave (at least 3 s apart)": the first half is half
    the gold at the start, then a 3 s pause, then the rest as a wave within 10 s.
-4. **Pulse marks are inferred.** The observation has no mark field, so the bot reads its own Hermit's glint going out
+4. **Pulse marks are inferred** (the mark weight was removed in round 7). The observation has no mark field, so the bot reads its own Hermit's glint going out
    and counts a mark conservatively (its duration minus one decision interval).
 5. **The sweeper read** (the Moon Whale) is limited to Legendary `followBehind` cones in ages that carry drop-3 facts,
    so the Lindworm and older cones keep drop 2's play on a drop-3 content.
-6. **The hardlight ball's limit** clamps the flag both when the bot takes Hold and when it moves the flag; below the
+6. **The hardlight ball's limit** (removed in round 7) clamps the flag both when the bot takes Hold and when it moves the flag; below the
    nearest legal flag it does not hold.
-7. **The planter and mark weights act through the power's value only.** The strike target ranking (`strikeK`) is
+7. **The planter and mark weights acted through the power's value only** (until round 7: the planter now also counts in the strike ranking, the mark weight is gone). The strike target ranking (`strikeK`) is
    unchanged, so a strike picks a planter only when it is also among the best targets by the old ranking (a limitation;
    see the questions).
 8. **Lesson 3** (Cover, hardlight Cover and stagger fronts count in the held-ball read) needed no change:
@@ -363,34 +589,33 @@ acts only against observed formations, which `stripSignatures` already removes.
 
 ## Not done yet
 
-- **The Future on the real sim** waits for C3b: the hardlight wall and the EMP tap, heal tags, the Sky Hermit's
-  marks, the Clock Titan's and the Strafer's glints, and the Board Bandit's `overrun_rush` read (100% on the fixture).
-- GATES owns `tools/proxies.ts`, which has no overrun group yet, and `tools/lib/jobs.ts`, whose `sigOff` does not yet
-  clear `sig3Active` or strip the drop-3 observation fields (GATES-3's `drop3OffBook` and `stripDrop3` do, in
-  `tools/signatures/drop3AiOff.ts`). Once the `jobs.ts` hook lands, AI-3's tests switch from `sig3OffContent` and
-  `stripSig3` to those.
+- GATES owns `tools/lib/jobs.ts`, whose `sigOff` does not yet clear `sig3Active` or strip the drop-3 observation
+  fields (GATES-3's `drop3OffBook` and `stripDrop3` do, in `tools/signatures/drop3AiOff.ts`). Once the hook lands,
+  AI-3's tests switch from `sig3OffContent` and `stripSig3` to those.
+- The Moon Whale's split and the Strafer's and the Bug Nanny's play wait for a War Plan that holds them
+  (`docs/requests/sig3-ai-epic-plans.md`).
 
 ## Questions for the lead
 
 1. ~~Tap priority~~: answered in round 1 (Last Stand stays on top).
-2. **Strike targeting.** Should a planter with a pending charge also rise in the strike target ranking (A2.9.9's best
-   k), not only in the power's value? It is the counter the drop asks for ("stop the thrower within 2 s").
-3. **The split's halves.** Half the gold, 3 s apart, is my reading. Do you want the halves sized by army value instead?
-4. **The Board Bandit** (`docs/requests/sig3-ai-board-bandit.md`): its fixture row rushes at 100% with or without the
-   AI's rules. Content levers first, as A18.17.18 lists them? And do you want the stopper bonus as an AI rule anyway?
-5. **The split's diver trigger** (`docs/requests/sig3-ai-split-wave.md`): as written it helps the diver, and narrowed
-   to the diver's reach it still costs wins. It is off since round 5. Confirm that it leaves the tier table?
+2. ~~Strike targeting~~: answered (yes); done in round 7.
+3. ~~The split's halves~~: answered (half the gold).
+4. ~~The Board Bandit's stopper bonus~~: answered (no AI rule; the content change did it: 10.4% and 2.1%).
+5. ~~The split's diver trigger~~: answered (it leaves the tier table).
+6. ~~The Epic ask~~: ruled (round 8): only where a match teaches the lesson.
+7. ~~The Dive lesson~~: 10 and 11 of 16 on fresh seeds with the lesson's token; it waits for the two lines in
+   `docs/requests/sig3-ai-teach-lesson.md` and UI-3's patch.
 
 ## Summary
 
 Phases done: the rules on fake observations (all tiers); the switch and its identity proof; review round 1 fixed
-(round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a: facts, records, determinism, an A/B against the AI off,
-`overrun_rush` 20% / 15%); review round 4 fixed (the dive answers against `mono_dive`: the uncapped ×1.25, a direction
-pinned); review round 5 fixed (the split's diver trigger off; round 6 merged it, with three nits taken). Last pushed
-commit: see the Status list. Behind the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({
-signatures: 3 })`; the live game, drops 1 and 2 are hash-identical). Remaining: the Future's rules on the real sim and
-the Board Bandit's read, after C3b; the lead's confirmation on the split (question 5) and the epics in General plans
-(`sig3-ai-epic-plans.md`).
+(round 2 PASS); the real-sim phase on Modern (K3a, K3b, C3a); review rounds 4 to 6 fixed (the dive answers against
+`mono_dive`); round 7, the Future on the real sim (C3b): the Epic ask, the planter in the strike ranking, six rules
+removed, the tests on the real drop 3, the Board Bandit's `overrun_rush` at 10.4% and 2.1%, and the Dive lesson's
+count; round 8, the ask out of General play (only a taught lesson), S2-1, 576 fresh matches at 6 against 7, and
+T3's per-gold table. Behind the switch: every drop-3 rule (`sig3Active` is true only in `contentFor({ signatures: 3 })`; the live
+game, drops 1 and 2 are hash-identical). Open: the two lines that pass a level's lesson to its bot
+(`sig3-ai-teach-lesson.md`) and the Generals' plans (`sig3-ai-epic-plans.md`). Last pushed commit: see the Status list.
 
 ## Appendix: the `overrun_rush` smoke script
 
@@ -636,3 +861,256 @@ test('dive probe', async () => {
 });
 ```
 
+## Appendix: the round 7 and 8 probes
+
+Run like the dive probe (a vitest config in a scratch folder that extends the repo's, `F` naming the probe). `probe8`
+is the A/B: `PMODE` (`generals` or `proxy:<id>`), `FMT`, `AGE`, `TIER`, `SEEDS` (seed sets of the round robin), `N` and
+`GEN` (proxy mode), `ARMS` (`off`, `all` and each rule: `ask`, `divecell`, `holdbreak`, `living`, `heal`, `fuse`,
+`split`, `dive`, `strike`), `ASKBOTH=1` (the drop-3 AI on both sides), `TEACH=<lesson>` (every bot's match teaches
+that lesson, so the ask runs), `SEEDBASE` (the first seed of the round robin), `STATS=<cards>` (round 8's per-gold
+table), `TRAINS=1`, `OUT`. The
+removed rules' arms ran on the tree before the removals (the same probe with their mocks: `empcell`, `emptap`,
+`empball`, `bait`, `mark`, `overrun`). `census` counts trains over the round robin (run in the scratch merge with
+`drop2-play-review` for the near-tie column). `l02` is the Dive lesson's count (`PTIER` the stand-in's tier, `TEACH=dive` the lesson's token, `LSEED` the first
+seed, `NOSIG=1` skips the `signatureCards` variant).
+
+```ts
+// A3 round 7: the drop-3 AI's Future rules on the real sim. One side plays with the rules of the arm, the other with
+// the drop-3 AI off (sig3On false); sides alternate; paired seeds. Mocks are gated by the side whose controller runs.
+import { test, vi } from 'vitest';
+const G = globalThis as unknown as { ARM: Set<string>; CUR: number; ON: number };
+G.ARM = new Set(); G.CUR = -1; G.ON = -1;
+const on = (r: string) => G.CUR === G.ON && G.ARM.has(r);
+const askOn = () => (process.env.ASKBOTH ? true : on('ask'));
+vi.mock('<repo>/src/ai/sig3', async (orig) => {
+  const m = (await orig()) as typeof import('<repo>/src/ai/sig3');
+  return {
+    ...m,
+    sig3On: (b: Parameters<typeof m.sig3On>[0]) => (process.env.ASKBOTH || (G.CUR === G.ON && G.ARM.size > 0) ? m.sig3On(b) : false),
+    Sig3Track: class extends m.Sig3Track { epicAsk(v: any, b: any, l: any) { return askOn() ? super.epicAsk(v, b, l) : null; } },
+    epicAskBonus: (...a: Parameters<typeof m.epicAskBonus>) => (askOn() ? m.epicAskBonus(...a) : 0),
+    sig3Cell: (...a: Parameters<typeof m.sig3Cell>) => {
+      const s = a[2];
+      if (s.diver === true && !s.hardlight && !on('divecell')) return a[3];
+      return m.sig3Cell(...a);
+    },
+    sig3Taps: (v: any, tr: any, t: any, ...r: any[]) => (m.sig3Taps as any)(v, tr, on('holdbreak') ? t : { ...t, sig3Timing: false }, ...r),
+    livingFirstWanted: (...a: Parameters<typeof m.livingFirstWanted>) => on('living') && m.livingFirstWanted(...a),
+    healTagsBonus: (...a: Parameters<typeof m.healTagsBonus>) => (on('heal') ? m.healTagsBonus(...a) : 0),
+    fuseTrainBonus: (...a: Parameters<typeof m.fuseTrainBonus>) => (on('fuse') ? m.fuseTrainBonus(...a) : 0),
+    splitWanted: (...a: Parameters<typeof m.splitWanted>) => on('split') && m.splitWanted(...a),
+    diveThreatExtra: (...a: Parameters<typeof m.diveThreatExtra>) => (on('dive') ? m.diveThreatExtra(...a) : 0),
+    diverOverhead: (...a: Parameters<typeof m.diverOverhead>) => on('dive') && m.diverOverhead(...a),
+    sig3StrikeWeight: (...a: Parameters<typeof m.sig3StrikeWeight>) => (on('strike') ? m.sig3StrikeWeight(...a) : () => 10000),
+  };
+});
+vi.mock('<repo>/src/ai/openings', async (orig) => {
+  const m = (await orig()) as typeof import('<repo>/src/ai/openings');
+  return { ...m, parseOpenings: (...a: Parameters<typeof m.parseOpenings>) => ({ ...m.parseOpenings(...a), ...(process.env.TEACH ? { teach: process.env.TEACH } : {}) }) };
+});
+import type { CompiledContent, SimEvent, Side } from '<repo>/src/contracts';
+import { createSim } from '<repo>/src/sim';
+import { contentFor } from '<repo>/src/content/drops';
+import { HeadlessMatch } from '<repo>/tools/lib/driver';
+import { matchTickCap } from '<repo>/tools/lib/jobs';
+import { loadBots } from '<repo>/tools/lib/modules';
+import { sideConfig, baselinePlan } from '<repo>/tools/lib/plans';
+import { Drop3Tally } from '<repo>/tools/signatures/drop3Events';
+import { createProxy3, PROXIES3 } from '<repo>/tools/signatures/drop3Proxies';
+import { botSide, generalPlan } from '<repo>/src/ai/test/sigRuns';
+
+const ALL = ['ask', 'divecell', 'holdbreak', 'living', 'heal', 'fuse', 'split', 'dive', 'strike'];
+const ARMS: Record<string, string[]> = { off: [], all: ALL, ...Object.fromEntries(ALL.map((r) => [r, [r]])), allbut: [] };
+
+function fnv(h: number, s: string): number { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; }
+
+test('probe7', async () => {
+  const content = contentFor({ signatures: 3 }) as CompiledContent;
+  const bots = await loadBots();
+  const fmt = (process.env.FMT ?? 'w1.future') as any;
+  const age = process.env.AGE ?? 'future';
+  const tier = Number(process.env.TIER ?? 7);
+  const mode = process.env.PMODE ?? 'generals'; // generals | proxy:<id>
+  const arms = (process.env.ARMS ?? 'off,all').split(',');
+  const seedsPer = Number(process.env.SEEDS ?? 1);
+  const gens = Object.keys((content.generals as any).list).filter((g) => (generalPlan(content, g) as any)?.[age]);
+  // Matches: generals: each ordered pair (i != j), the ON side alternating with the seed; proxy: N seeds, alternating.
+  type M = { seed: number; a: string; b: string; onSide: Side };
+  const ms: M[] = [];
+  if (mode === 'generals') {
+    for (let i = 0; i < gens.length; i++) for (let j = 0; j < gens.length; j++) if (i !== j) for (let s = 0; s < seedsPer; s++) {
+      const seed = Number(process.env.SEEDBASE ?? 7000) + i * 100 + j * 7 + s * 1000; ms.push({ seed, a: gens[i]!, b: gens[j]!, onSide: (seed % 2) as Side });
+    }
+  } else {
+    const n = Number(process.env.N ?? 48); const gen = process.env.GEN ?? 'echo';
+    for (let s = 0; s < n; s++) ms.push({ seed: 9000 + s, a: mode, b: gen, onSide: (s % 2) as Side });
+  }
+  const lines: string[] = [];
+  const base: Record<string, { sc: number[]; h: number[] }> = {};
+  for (const arm of arms) {
+    G.ARM = new Set(arm === 'allbut' ? ALL.filter((r) => r !== process.env.BUT) : ARMS[arm]);
+    const sc: number[] = []; const h: number[] = []; const tally = new Drop3Tally(content); const trains: Record<string, number> = {};
+    const STAT = (process.env.STATS ?? '').split(',').filter(Boolean);
+    const st: Record<string, { n: number; gold: number; dmg: number; kills: number; off: number; stuns: number; marks: number; strikes: number }> = {};
+    for (const c of STAT) st[c] = { n: 0, gold: 0, dmg: 0, kills: 0, off: 0, stuns: 0, marks: 0, strikes: 0 };
+    for (const mt of ms) {
+      let sides: [any, any]; let seats: any[];
+      if (mode === 'generals') {
+        sides = [botSide(content, 7, generalPlan(content, mt.a)), botSide(content, 7, generalPlan(content, mt.b))];
+        const gs = [mt.a, mt.b];
+        seats = ([0, 1] as Side[]).map((side) => ({ side, inner: bots.create(content, { generalId: gs[side]!, tier, side, seed: mt.seed, format: fmt }) }));
+      } else {
+        const px = mt.a.slice(6) as any; const proxySide = (1 - mt.onSide) as Side;
+        const pc = sideConfig(content, PROXIES3[px as keyof typeof PROXIES3].plan(content), { level: 7, label: 'Proxy', isBot: false });
+        const gp = generalPlan(content, mt.b);
+        const bc = gp ? botSide(content, 7, gp) : sideConfig(content, baselinePlan(content), { level: 7, label: 'AI', isBot: true });
+        sides = proxySide === 0 ? [pc, bc] : [bc, pc];
+        seats = [{ side: proxySide, inner: createProxy3(px, content, proxySide, mt.seed, fmt) }, { side: mt.onSide, inner: bots.create(content, { generalId: mt.b, tier, side: mt.onSide, seed: mt.seed, format: fmt }) }];
+      }
+      G.ON = mt.onSide;
+      let hh = 2166136261;
+      const wrapped = seats.map((s) => ({ side: s.side, controller: { snapshotDelayTicks: s.inner.snapshotDelayTicks, onTick: (o: any) => { G.CUR = s.side; const r = s.inner.onTick(o); G.CUR = -1; if (r.length && s.side === mt.onSide) hh = fnv(hh, o.tick + JSON.stringify(r)); return r; } } }));
+      const sim = createSim({ seed: mt.seed, format: fmt, content, sides });
+      const owner = new Map<number, string>();
+      const out = new HeadlessMatch(sim, wrapped).run({ maxTicks: matchTickCap(content, fmt), onEvents: (ev: readonly SimEvent[]) => {
+        tally.push(ev);
+        let caster: string | null = null;
+        for (const e of ev as any[]) {
+          if (e.e === 'unitSpawned') { owner.set(e.id, e.card); if (!e.summoned && e.side === mt.onSide) trains[e.card] = (trains[e.card] ?? 0) + 1; if (!e.summoned && st[e.card]) { st[e.card].n++; st[e.card].gold += (content.units[e.card] as any).cost; } }
+          if (!STAT.length) continue;
+          const src = (id: number | null | undefined) => (id == null ? undefined : st[owner.get(id) ?? '']);
+          if (e.e === 'hit' && e.sourceKind === 'unit') { const x = src(e.sourceId); if (x) x.dmg += e.damage; }
+          if (e.e === 'died') { const x = src(e.killerId); if (x) x.kills++; }
+          if (e.e === 'hardlight' && !e.on) { const x = src(e.by); if (x) x.off++; }
+          if (e.e === 'dive' && e.phase === 'strike') { const x = src(e.id); if (x) x.strikes++; }
+          if (e.e === 'abilityUsed') caster = owner.get(e.id) ?? null;
+          if (e.e === 'statusApplied' && caster && st[caster]) { if (e.kind === 'stun') st[caster].stuns++; if (e.kind === 'mark') st[caster].marks++; }
+        }
+      } });
+      const w = out?.winner ?? null;
+      sc.push(w === null ? 0.5 : w === mt.onSide ? 1 : 0); h.push(hh);
+    }
+    if (!base.off && arm === 'off') base.off = { sc, h };
+    const b = base.off;
+    let up = 0, dn = 0, diff = 0;
+    if (b) for (let k = 0; k < ms.length; k++) { if (h[k] !== b.h[k]) diff++; const d = sc[k]! - b.sc[k]!; if (d > 0) up++; else if (d < 0) dn++; }
+    const tot = sc.reduce((x, y) => x + y, 0);
+    const c = tally.counts;
+    const label = arm === 'allbut' ? 'all-' + process.env.BUT : arm;
+    lines.push(`${mode} ${fmt} T${tier} ${label.padEnd(10)} n ${ms.length} onScore ${(tot * 100 / ms.length).toFixed(1)}% vsOff +${up}/-${dn} differ ${diff} | emp ${c.empPulses} wallOff ${c.hardlightOff} pulses ${c.pulses} marks ${c.pulseMarks} strafeLock ${c.diveLock.strafe} bombLock ${c.diveLock.bomb} primedOn ${c.primedOn}`);
+    for (const [c, x] of Object.entries(st)) lines.push(`   stat ${c}: trained ${x.n} gold ${x.gold} | per 100 gold: dmg ${(x.dmg * 100 / Math.max(1, x.gold)).toFixed(0)} kills ${(x.kills * 100 / Math.max(1, x.gold)).toFixed(2)} wallsOff ${(x.off * 100 / Math.max(1, x.gold)).toFixed(2)} stuns ${(x.stuns * 100 / Math.max(1, x.gold)).toFixed(2)} marks ${(x.marks * 100 / Math.max(1, x.gold)).toFixed(2)} diveStrikes ${(x.strikes * 100 / Math.max(1, x.gold)).toFixed(2)}`);
+    if (process.env.TRAINS) lines.push('   on-side trains ' + Object.entries(trains).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k}:${v}`).join(' '));
+  }
+  (await import('node:fs')).appendFileSync(process.env.OUT!, lines.join('\n') + '\n');
+});
+```
+
+```ts
+// Train census: every General with a plan for the age against every other, both sides, on a format.
+import { test } from 'vitest';
+import type { CardId, CompiledContent, SimEvent, Side } from '@/contracts';
+import { createSim } from '@/sim';
+import { contentFor } from '@/content/drops';
+import { HeadlessMatch } from '<repo>/tools/lib/driver';
+import { matchTickCap } from '<repo>/tools/lib/jobs';
+import { loadBots } from '<repo>/tools/lib/modules';
+import { Drop3Tally } from '<repo>/tools/signatures/drop3Events';
+import { botSide, generalPlan } from '@/ai/test/sigRuns';
+
+test('census', async () => {
+  const content = contentFor({ signatures: 3 }) as CompiledContent;
+  const bots = await loadBots();
+  const fmt = (process.env.FMT ?? 'w1.future') as any;
+  const age = process.env.AGE ?? 'future';
+  const tier = Number(process.env.TIER ?? 7);
+  const seeds = Number(process.env.SEEDS ?? 1);
+  const gens = Object.keys((content.generals as any).list).filter((g) => (generalPlan(content, g) as any)?.[age]);
+  const trains: Record<string, Record<string, number>> = {};
+  const tally = new Drop3Tally(content);
+  let n = 0;
+  const spawn: Record<string, number> = {};
+  for (let i = 0; i < gens.length; i++) for (let j = 0; j < gens.length; j++) {
+    if (i === j) continue;
+    for (let s = 0; s < seeds; s++) {
+      const seed = 5000 + i * 100 + j * 7 + s;
+      const g = [gens[i]!, gens[j]!];
+      const sim = createSim({ seed, format: fmt, content, sides: [botSide(content, 7, generalPlan(content, g[0]!)), botSide(content, 7, generalPlan(content, g[1]!))] });
+      const seats = ([0, 1] as Side[]).map((side) => ({ side, controller: bots.create(content, { generalId: g[side]!, tier, side, seed, format: fmt }) }));
+      new HeadlessMatch(sim, seats).run({ maxTicks: matchTickCap(content, fmt), onEvents: (ev: readonly SimEvent[]) => {
+        tally.push(ev);
+        for (const e of ev) if (e.e === 'unitSpawned') {
+          if (e.summoned) { spawn[e.card] = (spawn[e.card] ?? 0) + 1; continue; }
+          const gg = g[e.side]!; (trains[gg] ??= {})[e.card] = ((trains[gg] ??= {})[e.card] ?? 0) + 1;
+        }
+      } });
+      n++;
+    }
+  }
+  const out: string[] = [`${fmt} tier ${tier} matches ${n}`];
+  for (const g of gens) {
+    const plan = ((generalPlan(content, g) as any)[age].units ?? (generalPlan(content, g) as any)[age]) as CardId[];
+    out.push(`${g}: ` + plan.map((c) => `${c}:${trains[g]?.[c] ?? 0}`).join(' '));
+  }
+  out.push('summoned ' + JSON.stringify(spawn));
+  out.push('counts ' + JSON.stringify((tally as any).counts ?? (tally as any).result?.() ?? tally));
+  (await import('node:fs')).writeFileSync(process.env.OUT!, out.join('\n') + '\n');
+});
+```
+
+```ts
+// wp.modern.l02: does Boomsworth field the Dive Bomber? Variants of his Modern plan (drop 3 on).
+import { test, vi } from 'vitest';
+const G = globalThis as unknown as { DB: number };
+G.DB = 0;
+vi.mock('<repo>/src/ai/sig3', async (orig) => {
+  const m = (await orig()) as typeof import('<repo>/src/ai/sig3');
+  return { ...m, fuseTrainBonus: (...a: Parameters<typeof m.fuseTrainBonus>) => m.fuseTrainBonus(...a) + (a[0].id === 'dive_bomber' ? G.DB : 0) };
+});
+import type { CompiledContent, SimEvent, Side } from '@/contracts';
+import { createSim } from '@/sim';
+import { contentFor } from '@/content/drops';
+import { HeadlessMatch } from '<repo>/tools/lib/driver';
+import { matchTickCap } from '<repo>/tools/lib/jobs';
+import { loadBots } from '<repo>/tools/lib/modules';
+import { botSide, generalPlan } from '@/ai/test/sigRuns';
+import { botProfile, createBot } from '@/ai';
+
+test('l02', async () => {
+  const base = contentFor({ signatures: Number(process.env.SIG ?? 3) }) as CompiledContent;
+  const bots = await loadBots();
+  const lvl = (base as any).warPath.levels[process.env.LVL ?? 'wp.modern.l02'];
+  const region = (base as any).warPath.regions.find((r: any) => r.age === lvl.region);
+  const tier = Math.max(0, (region?.baseTier ?? 0) + lvl.tierOffset + ((base as any).warPath.difficulty.tierOffset?.normal ?? 0));
+  const fmt = lvl.format;
+  const variants: Record<string, (c: any) => void> = {
+    cur: () => { G.DB = 0; },
+    ...Object.fromEntries((process.env.BONUS ?? '').split(',').filter(Boolean).map((b) => ['bonus' + b, () => { G.DB = Number(b); }])),
+    ...(process.env.NOSIG ? {} : { sig: (c: any) => { G.DB = 0; c.generals.list.boomsworth.signatureCards = [...c.generals.list.boomsworth.signatureCards, 'dive_bomber']; } }),
+    ...(process.env.SWAPS ? Object.fromEntries(process.env.SWAPS.split(',').map((sw) => [sw, (c: any) => { const [o, i] = sw.split('>'); const l = c.generals.list.boomsworth.warPlan.modern; l.units = l.units.map((x: string) => (x === o ? (i === 'null' ? null : i) : x)); }])) : {}),
+  };
+  const n = Number(process.env.N ?? 8);
+  const out: string[] = [`${lvl.id} ${fmt} tier ${tier} botLevel ${lvl.botLevel}`];
+  for (const [name, f] of Object.entries(variants)) {
+    const c = structuredClone(base) as any; f(c);
+    const per: string[] = []; const gk: Record<string, number> = {}; const diag = { mod: 0, rich: 0, legal: 0, gap: 0 }; let dives = 0, trainsDB = 0, withDive = 0, wins = 0; const tr: Record<string, number> = {};
+    for (let s = 0; s < n; s++) {
+      const seed = Number(process.env.LSEED ?? 4200) + s; const bs: Side = (s % 2) as Side; const ps = (1 - bs) as Side;
+      const sides = [null, null] as any[];
+      sides[bs] = botSide(c, lvl.botLevel, generalPlan(c, 'boomsworth')); sides[ps] = botSide(c, lvl.botLevel, null);
+      const sim = createSim({ seed, format: fmt, content: c, sides: sides as any });
+      const inner: any = process.env.TEACH ? createBot(botProfile(c, { generalId: 'boomsworth', tier, teaches: process.env.TEACH }), bs, seed, c) : bots.create(c, { generalId: 'boomsworth', tier, side: bs, seed, format: fmt }); let prev: any = null;
+      const wrap = { snapshotDelayTicks: inner.snapshotDelayTicks, onTick: (o: any) => { const r = inner.onTick(o); const t = inner.traces[inner.traces.length - 1];
+        if (t && t !== prev) { prev = t; const tc = t.candidates.filter((x: any) => x.action.kind === 'train'); const db = tc.find((x: any) => x.action.card === 'dive_bomber');
+          if (modAt !== null && dbAt === null) { const k = (t.goal?.kind ?? 'none') + (t.goal?.card === 'dive_bomber' ? ':DB' : '') + (o.me.gold >= 200000 ? '+rich' : ''); gk[k] = (gk[k] ?? 0) + 1; } if (o.me.ageIndex >= 5) { diag.mod++; if (o.me.gold >= 200000) diag.rich++; } if (db) { diag.legal++; diag.gap += tc[0].score - db.score; } } return r; } };
+      const seats = [{ side: bs, controller: wrap }, { side: ps, controller: bots.create(c, { generalId: 'echo', tier: Number(process.env.PTIER ?? tier), side: ps, seed, format: fmt }) }];
+      let d = 0; let modAt: number | null = null; let dbAt: number | null = null;
+      const o = new HeadlessMatch(sim, seats).run({ maxTicks: matchTickCap(c, fmt), onEvents: (ev: readonly SimEvent[]) => { for (const e of ev) { if (e.e === 'dive' && (e as any).phase === 'telegraph') d++; if (e.e === 'unitSpawned' && !e.summoned && e.side === bs) { tr[e.card] = (tr[e.card] ?? 0) + 1; if (e.card === 'dive_bomber') { trainsDB++; dbAt = dbAt ?? sim.state.tick; } if (modAt === null && (c.units[e.card]?.age === 'modern')) modAt = sim.state.tick; } } } });
+      per.push(`s${seed}:mod@${modAt === null ? '-' : Math.round(modAt / 20)}s db@${dbAt === null ? '-' : Math.round(dbAt / 20)}s end@${Math.round(sim.state.tick / 20)}s ${o?.winner === bs ? 'W' : 'L'}`);
+      dives += d; if (d > 0) withDive++; if (o?.winner === bs) wins++;
+    }
+    out.push('  ' + per.join(' ')); out.push('  goals ' + JSON.stringify(gk));
+    out.push(`${name.padEnd(28)} matches with a dive ${withDive}/${n} dives ${dives} DB trains ${trainsDB} boomsworth wins ${wins}/${n} modernDecisions ${diag.mod} gold>=200 ${diag.rich} DBlegal ${diag.legal} meanGap ${diag.legal ? Math.round(diag.gap / diag.legal) : '-'} | ` + Object.entries(tr).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${v}`).join(' '));
+  }
+  (await import('node:fs')).appendFileSync(process.env.OUT!, out.join('\n') + '\n');
+});
+```

@@ -88,6 +88,8 @@ export const MERGE15_DROP3_FIELDS: Readonly<Record<CardId, readonly string[]>> =
   crystal_guard: ['abilities[resist]'],
   barrier_trooper: ['abilities[resist]'],
   drone_carrier: ['abilities[summon]'],
+  // D3-CONTENT's C3b gives the Crab Mech a cleave, which the merge carries
+  crab_mech: ['attacks.0.cleave'],
 };
 
 /**
@@ -369,6 +371,9 @@ export function mergedRegionRows(): RegionRow[] {
   return REGIONS.map((x) => (x.age === MERGE15_FROM ? { ...x, chapterOf: MERGE15_INTO } : x));
 }
 
+/** The live tables' War Path levels, built once: the lesson each level has before any drop or merge. */
+const LIVE_LEVELS = buildLevels(REGIONS).levels;
+
 /**
  * The War Path with one Future region of two chapters: the City (L1-L10), then the Moon (L11-L20) (5.4). `rows` lets a
  * later overlay (the Samurai Age's region, `raw/shogun`) build on the merged rows.
@@ -378,6 +383,17 @@ export function mergedWarPath(base: WarPathTables, grants: Record<CardId, AgeId>
   for (const region of built.regions) for (const ch of region.chapters ?? []) {
     const scene = MERGE15_CHAPTER_SCENES[ch.id];
     if (scene !== undefined) ch.scene = scene;
+  }
+  // A teaching node a signature drop set on the tables below (drop 1's run-up on Stone L2, drop 2's Firing Line and
+  // Square on Gunpowder L2 and L8) survives the rebuild: where the merge leaves a level's lesson as the live tables have
+  // it, the base's lesson is kept (UI-3's finding; the same rule `shogunWarPath` carried for the Samurai build).
+  const live = LIVE_LEVELS;
+  const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  for (const [id, l] of Object.entries(built.levels)) {
+    const was = base.levels[id];
+    const plain = live[id];
+    if (!was || !plain) continue;
+    if (same(l.teaches, plain.teaches) && !same(was.teaches, plain.teaches)) l.teaches = cloneData(was.teaches);
   }
   return { ...cloneData(base), ...built, cardChapter: grants };
 }

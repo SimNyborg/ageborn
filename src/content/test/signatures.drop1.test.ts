@@ -56,9 +56,15 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
     expect(cards.filter((u) => u.age === 'bronze')).toHaveLength(21);
   });
 
-  it('leaves every card outside the three ages, and every turret, power and fort, as live', () => {
+  it('leaves every card outside the three ages, and every turret, power and fort, as live (but the Bazooka Trooper)', () => {
     for (const u of Object.values(content.units)) {
       if ((DROP1_AGES as readonly string[]).includes(u.age) && !u.fort && !u.levy) continue;
+      // DROP1-MODERN-LANE: the Bazooka Trooper's damage 69 rides with drop 1's seeded de-phase; the rest of it is today's
+      if (u.id === 'bazooka_trooper') {
+        expect(c.units[u.id]?.attacks[0]?.damage).toBe(69);
+        expect(stripPresentation({ ...c.units[u.id], attacks: [{ ...c.units[u.id]!.attacks[0]!, damage: u.attacks[0]!.damage }] } as UnitDef)).toEqual(stripPresentation(u));
+        continue;
+      }
       // A levy's HP and damage follow its template's (see "keeps a levy plain"); the rest of it is today's levy
       const shape = u.levy === true ? levyShape : (x: UnitDef): UnitDef => x;
       expect(stripPresentation(shape(c.units[u.id] as UnitDef)), u.id).toEqual(stripPresentation(shape(u)));

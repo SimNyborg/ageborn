@@ -63,13 +63,17 @@ const ROWS: readonly Row[] = [
     // charge pace, the Iron Mantlet's HP 380, the Armoured Car's Hardened 11, X2 regenerated); was 6380 ticks, 146 commands
     // re-recorded at round 3's reading (f2-lead-r3; drop 2 content 30643b66: the Iron Mantlet's HP 410, X2 regenerated);
     // same winner, at the window's end. Was { ticks: 6681, winner: 0, commands: 156, commandHash: 279672222, finalHash: 4256060192 }
-    at: { ticks: 7200, winner: 0, commands: 167, commandHash: 2391243388, finalHash: 3913716084 },
+    // DROP2-BOTS (2027-01-02: drop 2's near-tie rule and the tunneler's worth in the AI); same winner and length.
+    // Was { ticks: 7200, winner: 0, commands: 167, commandHash: 2391243388, finalHash: 3913716084 }
+    at: { ticks: 7200, winner: 0, commands: 169, commandHash: 874635178, finalHash: 1342449874 },
   },
   {
     drop: 2,
     k: { name: 'w1.modern kettle VII vs rook IX', format: 'w1.modern', seed: 305, generals: ['kettle', 'rook'], tiers: [7, 9], level: 7, plans: 'general' },
     // A2.7 reach retarget (SIM_VERSION 10.1.0, 2026-12-27); was { ticks: 7200, winner: 0, commands: 144, commandHash: 219721203, finalHash: 462993416 }
-    at: { ticks: 7200, winner: 0, commands: 145, commandHash: 3434967233, finalHash: 2642669671 },
+    // DROP2-BOTS (as above), then DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69, inherited by
+    // drop 2; a Modern match). Was { ticks: 7200, winner: 0, commands: 145, commandHash: 100846836, finalHash: 104417902 }
+    at: { ticks: 5589, winner: 0, commands: 99, commandHash: 4154626924, finalHash: 7195563 },
   },
   {
     drop: 2,

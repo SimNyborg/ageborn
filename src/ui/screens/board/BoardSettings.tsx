@@ -41,7 +41,7 @@ export function privacyParagraphs(t: Translate, contact: string | null): string[
 }
 
 export function BoardSettings(p: { board: BoardUi }) {
-  const { t, toasts, locale, router } = useUi();
+  const { t, toasts, locale } = useUi();
   const board = p.board;
   const st = board.state.value;
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -137,11 +137,6 @@ export function BoardSettings(p: { board: BoardUi }) {
         <>
           <p class="set-note">{st.ageOk === false ? t('ui.board.join.under13') : t('ui.board.notJoinedSettings')}</p>
           <div class="set-buttons">
-            {st.ageOk === false ? null : (
-              <Button kind="secondary" size="sm" icon={<CrownIcon size={18} />} testid="board-settings-open" onClick={() => router.go({ id: 'leaderboard' })}>
-                {t('ui.board.title')}
-              </Button>
-            )}
             {/* design 5.8: under 13 there is no place to move here; with no answer yet the birth year comes first */}
             {st.ageOk === false ? null : (
               <Button kind="secondary" size="sm" icon={<UploadIcon size={18} />} testid="board-code-enter" onClick={() => setDialog(st.ageOk ? 'enter' : 'age')}>

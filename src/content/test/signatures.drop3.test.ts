@@ -140,8 +140,11 @@ describe('drop 3 holds the Modern roster (A18.17.18)', () => {
     expect(a0('rifle_levy')?.onHit?.length).toBeGreaterThan(0);
   });
 
-  it('changes no meta table, economy, album or flavour: no plan swap is needed, every Modern card stays collectable', () => {
-    expect([drop3Modern.meta, drop3Modern.economy, drop3Modern.album, drop3Modern.ageFlavourKeys]).toEqual([undefined, undefined, undefined, undefined]);
+  it('changes no meta table but the Dive node, no economy, album or flavour: no plan swap is needed, every Modern card stays collectable', () => {
+    // the one meta patch is PLAN-3 6.8's teaching node: Modern L2 teaches the Dive (the D3 lead's ruling)
+    expect(drop3Modern.meta).toEqual({ warPathLevels: { 'wp.modern.l02': { teaches: 'dive' } } });
+    expect(drop3.meta?.warPathLevels?.['wp.modern.l02']).toEqual({ teaches: 'dive' });
+    expect([drop3Modern.economy, drop3Modern.album, drop3Modern.ageFlavourKeys]).toEqual([undefined, undefined, undefined]);
     // The Generals' Modern plans keep the cards the drop reshapes (Kettle's Commando and Tankette, Moss's Sandbag
     // Carrier, Boomsworth's Dive Bomber, Rook's Sticky Bomber): each is still in the age's collectable roster
     const plans = JSON.stringify(c.generals);
@@ -343,7 +346,8 @@ describe('drop 3 moves neither the live content nor drops 1 and 2 (A18.17.13, PL
    * orchestrator re-pins these at that merge (F2 cannot edit this file); a change here from anything else is a bug.
    */
   // Re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0, `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66).
-  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'd4973043', 2: 'a6c6e5b2' };
+  // DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69; before: d4973043, a6c6e5b2)
+  const PINS: Record<number, string> = { 0: 'ae96420f', 1: 'b8bd265c', 2: 'effad0e1' };
 
   it('keeps the live, drop-1 and drop-2 content hashes', () => {
     expect(contentFor({ signatures: 0 }).hash).toBe(PINS[0]);

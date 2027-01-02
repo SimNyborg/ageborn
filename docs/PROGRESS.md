@@ -2,6 +2,33 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2027-01-02: R8 is live (the announcer speaks; the story of the match after every battle; a closer battle view on phones)
+
+**Released.** `main` was fast-forwarded from `af76cfbe` to `545b4ed7` at 04:26 UTC; Pages run 53248079856 deployed the live game and the owner preview. Five cloud release reviews said SHIP (parity, battle look, code and deploy, screens, flows with saves and performance: `docs/reviews/r8-*.md` on the reviewers' branches).
+
+**What players get in R8:**
+- **The announcer** (voice B, the owner's pick) counts down, calls Victory and Defeat and reads a Legendary; one "Voices" switch in Settings covers the announcer and the narrator.
+- **The story of the match** on the Result: one headline, one line drawn on the lane, at most one short sentence; the rest opens on a tap.
+- **Phones:** the battle camera stands closer, so troops are larger; lists that fit short phones.
+- **Small fixes:** the turret plates' frame, upgrade dots explained in Army, the view's easing when the front moves back, the army counter and the power's arrow clear of their neighbours on every screen size, a card's still picture clear of its Copies label.
+- **Safety:** a fault in the match story drops the story, never the battle or its reward.
+
+**Balance:** none of the numbers moved (342 matches identical to R7; `SIM_VERSION` 10.1.0, `SAVE_VERSION` 18).
+
+**Off behind switches (no change for players):** drop 1, drop 2, drop 3, the merged Future, the Samurai Age, the leaderboard, level marks, the upgrade paths' steps 2, the desktop view.
+
+**CI.** Run 53233268728 on `545b4ed7`: 1,481 passed, 85 skipped, 1 flaky (a WebKit page that crashed at 3.05 GB in `memory.spec`, passed on retry; the same crash as in R6 and R7). An earlier candidate, `7f458d2e`, was replaced before its run ended: the reviews and a WebKit probe found the guard, the card still and the two HUD overlaps listed above.
+
+**Checked and closed from the flows review** (`r8-flows.md` on `rev-battle-frame`): the large `drops` chunk is never fetched by a player (a real battle on the release build loads 72 script files, none of them `drops`); Tab does reach the five tabs on Home. **On watch:** one Battle tap on Home that did nothing in one of two scripted five-match runs, and 0 of 3 tries to repeat it.
+
+**Known, fixed in the next version:** in 3-4% of decided matches a loser can read "You turned the war"; the ledger card and Home's mode switcher overlap at 568x320.
+
+**The owner must do:** nothing for R8. Open decisions: the unique troops of drop 1, drop 2's formations, level marks, the stance buttons in battle 2, the desktop view, the Samurai art sample, the Samurai music, and the lead-a-troop trial on a phone.
+
+**In the version after R8** (on `main-ipy06f`, in test): every control reachable at 568x320, larger cards in a new player's tray there and a calmer follow camera; the match story's turning point belongs to the winner; each War Path level carries its own lesson; the bots' faster spatial sort. Behind switches: all four packages of drop 3, merge15 to push 55, drop 2's bots and lanes, drop 1's Modern number (Bazooka Trooper 69), the leaderboard's text and slots.
+
+**Measured, for the live map:** in Gunpowder a new player's stand-in wins only 5-15% of L3, L4 and L9 and 9-24% of the side nodes s1 and s2, against about 60% on their neighbours. Package WAR-PATH-WALLS reads the whole map and proposes one change per wall.
+
 ## 2027-01-01: R7 is live (a simpler first battle and HUD; troops that pick a new target when the old one is out of reach; softer deaths; faster bots)
 
 **Released.** `main` was fast-forwarded from `cf00f0c9` to `af76cfbe` at 22:57 UTC; Pages run 53212812499 deployed the live game and the owner preview. Five cloud release reviews said SHIP on `7e9d507a` (code, screens, battle, flows, parity). The orchestrator fixed the screens review's findings (the foe's age-up banner, "Leave battle?" in red, one name for the enemy); the first banner fix was still wrong in Ranked and on wide screens, which the delta review caught, and the banner now hangs on the minimap strip and is measured at eight sizes in a Quick Battle and in Ranked. Saves stay v18; replays recorded on R6 are refused with a clear message, because battles follow new rules (SIM 10.1.0).

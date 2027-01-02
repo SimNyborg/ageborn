@@ -14,8 +14,8 @@
  * bait is released the same way on the tick the Heavy is first engaged. Equal gold (the same two cards), `draw.off`
  * controls, {@link BAIT_SEEDS} seeds, paired by seed.
  * - The tell (`cut_bait`, judged): with the cut, the charge swing lands unspoiled in at least {@link BAIT_TELL_MIN_BP} of the
- *   bait-arm runs and is spoiled in at least that share of the plain-arm runs ({@link cutBaitTellMet}).
- * - The gain bar (reported until the A2.7 sticky-target fix lands, ruling 5): the bait's gain with the cut (bait arm
+ *   bait-arm runs and is spoiled in at least that share of the plain-arm runs ({@link baitTellMet}).
+ * - The gain bar (judged since push 43): the bait's gain with the cut (bait arm
  *   minus plain arm) is above 0 and above its gain with the cut off ({@link baitGainMet}), printed with the paired 95% CI
  *   and the idle count (`LaneRun.idle`) beside it.
  * The Pike Pair stays the reach answer, not a bait.
@@ -80,7 +80,7 @@ export interface BaitJudgement {
   gainOnCi: PairedCi;
   /** The gain with the cut minus the gain without it, paired by seed. */
   gainDiffCi: PairedCi;
-  /** The gain bar: met or not ({@link baitGainMet}); reported, not judged, until ruling 5's fix lands. */
+  /** The gain bar: met or not ({@link baitGainMet}); judged since A2.7 (ruling 1 on push 42, item15 4.10). */
   gainMet: boolean;
   gainVerdict: BaitVerdict;
   /** `cut_bait`'s tell: bait-arm runs unspoiled and plain-arm runs spoiled, with the cut (bp of the runs with a charge swing). */
@@ -143,7 +143,7 @@ export function pairedCi(diffs: readonly number[]): PairedCi {
 }
 
 /** `cut_bait`'s tell: unspoiled in the bait arm and spoiled in the plain arm, each in at least {@link BAIT_TELL_MIN_BP} of the runs. Pure. */
-export function cutBaitTellMet(bait: Pick<BaitArm, 'unspoiledRuns'>, plain: Pick<BaitArm, 'spoiledRuns'>, runs: number): boolean {
+export function baitTellMet(bait: Pick<BaitArm, 'unspoiledRuns'>, plain: Pick<BaitArm, 'spoiledRuns'>, runs: number): boolean {
   return runs > 0 && bait.unspoiledRuns * BP >= BAIT_TELL_MIN_BP * runs && plain.spoiledRuns * BP >= BAIT_TELL_MIN_BP * runs;
 }
 
@@ -163,7 +163,7 @@ export function baitVerdict(on: { bait: BaitArm; plain: BaitArm }, off: { bait: 
   const pct = (k: number): number => (runs > 0 ? Math.trunc((k * BP) / runs) : 0);
   const cutsOff = off.bait.cuts + off.plain.cuts;
   const cutsOn = on.bait.cuts + on.plain.cuts;
-  const verdict = tellVerdict(cutsOn, cutsOff, cutBaitTellMet(on.bait, on.plain, runs));
+  const verdict = tellVerdict(cutsOn, cutsOff, baitTellMet(on.bait, on.plain, runs));
   const gainMet = baitGainMet(gainOnBp, gainOffBp);
   return {
     gainOnBp,
@@ -171,7 +171,7 @@ export function baitVerdict(on: { bait: BaitArm; plain: BaitArm }, off: { bait: 
     gainOnCi: pairedCi(gOn),
     gainDiffCi: pairedCi(diff(gOn, gOff)),
     gainMet,
-    gainVerdict: verdict === 'pass' || verdict === 'fail' ? 'reported' : verdict,
+    gainVerdict: verdict === 'pass' || verdict === 'fail' ? (gainMet ? 'pass' : 'fail') : verdict,
     baitUnspoiledBp: pct(on.bait.unspoiledRuns),
     plainSpoiledBp: pct(on.plain.spoiledRuns),
     verdict,

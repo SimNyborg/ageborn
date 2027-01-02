@@ -481,3 +481,24 @@
   }
 }
 
+
+/* The smallest phones (under 640 px wide; short-phones push 4): with a notch at 568 px the 300 px stage left the
+   shelf 136 px, and its five tiles 20 px each under one another's labels. The stage gives 44 px: its capsule and
+   name keep their size, Odds drops its icon (its word stays) and the two buttons share the row, Open the wider. */
+@container ui-root (max-width: 639.98px) and (max-height: 480px) {
+  .caps,
+  .caps.is-empty {
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+  .caps-stage__actions > .ui-btn {
+    --minw: 0px;
+    flex: 2 1 0;
+    min-width: 0;
+  }
+  .caps-stage__actions > .ui-btn--secondary {
+    flex: 1 1 0;
+  }
+  .caps-stage__actions > .ui-btn--secondary .ui-btn__icon {
+    display: none;
+  }
+}

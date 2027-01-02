@@ -9,8 +9,9 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { watchPage } from './helpers';
 
-type Outcome = 'win' | 'loss' | 'draw';
-const KIND: Record<Outcome, string> = { win: 'win', loss: 'loss', draw: 'draw' };
+type Outcome = 'win' | 'loss' | 'draw' | 'comeback';
+/** The outcome each case ends in (a comeback is a win from far behind on the base). */
+const KIND: Record<Outcome, string> = { win: 'win', loss: 'loss', draw: 'draw', comeback: 'win' };
 
 interface DevHooks {
   controller: {
@@ -18,7 +19,7 @@ interface DevHooks {
     setSave(s: object, o?: object): void;
     setAutopilot(on: boolean): void;
     showTitle(): void;
-    route: { peek(): { id: string; battle?: { session: { sim: { devTouched: boolean; ctx: { s: { sides: { baseHp: number }[] } } } } } } };
+    route: { peek(): { id: string; battle?: { session: { sim: { devTouched: boolean; ctx: { s: { sides: { baseHp: number; baseMaxHp: number }[] } } } } } } };
   };
   fastForward(ticks: number): Promise<number>;
 }
@@ -39,8 +40,19 @@ async function playTo(page: Page, outcome: Outcome, story = true): Promise<void>
   });
   await page.getByTestId('play').click({ timeout: 30_000 });
   await page.waitForFunction(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.controller.route.peek().id === 'battle', null, { timeout: 60_000 });
-  // about two minutes of war, so both sides have trained, fought and evolved
-  await page.evaluate(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.fastForward(2_400));
+  // about two minutes of war, so both sides have trained, fought and evolved; a comeback first cuts your base to 20%
+  // at 1:20, so you end the war from far behind
+  if (outcome === 'comeback') {
+    await page.evaluate(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.fastForward(1_600));
+    await page.evaluate(() => {
+      const sim = (window as unknown as { __agebornDev: DevHooks }).__agebornDev.controller.route.peek().battle?.session.sim;
+      if (!sim) return;
+      sim.devTouched = true;
+      const me = sim.ctx.s.sides[0]!;
+      me.baseHp = Math.trunc(me.baseMaxHp / 5);
+    });
+    await page.evaluate(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.fastForward(800));
+  } else await page.evaluate(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.fastForward(2_400));
   await page.evaluate((o) => {
     const dev = (window as unknown as { __agebornDev: DevHooks }).__agebornDev;
     const sim = dev.controller.route.peek().battle?.session.sim;
@@ -48,7 +60,7 @@ async function playTo(page: Page, outcome: Outcome, story = true): Promise<void>
     sim.devTouched = true;
     const sides = sim.ctx.s.sides;
     if (o !== 'loss') sides[1]!.baseHp = 0;
-    if (o !== 'win') sides[0]!.baseHp = 0;
+    if (o === 'loss' || o === 'draw') sides[0]!.baseHp = 0;
   }, outcome);
   await page.evaluate(() => (window as unknown as { __agebornDev: DevHooks }).__agebornDev.fastForward(5));
   await expect(page.getByTestId('result-title')).toHaveAttribute('data-outcome', KIND[outcome], { timeout: 30_000 });
@@ -68,12 +80,21 @@ async function expectCardFits(page: Page): Promise<void> {
   const recap = (await page.getByTestId('result-recap').boundingBox())!;
   const c = (await card.boundingBox())!;
   expect(inside(c, recap), 'the card stays inside the recap box').toBe(true);
+  // and the recap ends above the action bar: under 340 px tall the left column scrolls, without a bar to say so (R9
+  // screens review, finding 1)
+  const column = (await page.locator('.result__left').boundingBox())!;
+  expect(recap.y + recap.height, 'the whole recap shows in its column, above the action bar').toBeLessThanOrEqual(column.y + column.height + 1);
   const head = (await card.locator('.story-card__head').boundingBox())!;
   const plot = (await card.locator('.ledger-chart__field').boundingBox())!;
   const note = await card.getByTestId('ledger-note').boundingBox();
   for (const [name, b] of [['headline', head], ['chart', plot], ['note', note]] as const) if (b) expect(inside(b, c), `${name} inside the card`).toBe(true);
   expect(apart(head, plot) && (!note || apart(plot, note)), 'headline, chart and the short line do not overlap').toBe(true);
-  expect(plot.height).toBeGreaterThanOrEqual(40);
+  // every pennant on show hangs inside the card (the bottom rail steps aside on the smallest phones)
+  for (const b of await card.locator('.ledger-pennant:visible').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as { x: number; y: number; width: number; height: number }))) {
+    expect(inside(b, c), 'a pennant inside the card').toBe(true);
+  }
+  // at least 40 px; on the smallest phones (under 340 px tall, where a long name can wrap the banner) at least 28
+  expect(plot.height).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 390) < 340 ? 28 : 40);
   expect(c.height).toBeGreaterThanOrEqual(48);
   // text at least 12 px, tags (the sides' names, the numbers' labels on short phones) at least 11 px bold
   const small = await card.evaluate((el) =>
@@ -157,6 +178,10 @@ const SIZES: [Outcome, number, number, string][] = [
   ['loss', 667, 375, ''],
   ['draw', 1280, 720, ''],
   ['win', 844, 390, 'reduce'],
+  // the smallest phone (R8 screens review, finding 1): no short line and no bottom rail, the chart takes the height
+  ['win', 568, 320, ''],
+  ['loss', 568, 320, ''],
+  ['comeback', 568, 320, ''],
 ];
 
 for (const [outcome, width, height, mode] of SIZES) {
@@ -166,8 +191,9 @@ for (const [outcome, width, height, mode] of SIZES) {
     await playTo(page, outcome);
     await shot(page, info, `${outcome}-${width}x${height}${mode ? `-${mode}` : ''}`);
     await expectCardFits(page);
-    // the longest headlines fit one line on the card (review round 2; copy checked at every size, 667x375 the narrowest)
-    for (const text of ['They led for good from 10:59', 'They turned the war at 10:59', 'Their army led to the Final Bell', 'Their army led; both bases fell', 'Their base pulled clear at 10:59']) {
+    // the longest headlines fit one line on the card from 667 px wide (review round 2's bar); on the 568 px phone they
+    // may take two lines, which the chart gives way to
+    for (const text of width >= 667 ? ['They led for good from 10:59', 'They turned the war at 10:59', 'Their army led to the Final Bell', 'Their army led; both bases fell', 'Their base pulled clear at 10:59'] : []) {
       const lines = await page.getByTestId('ledger-turn-head').evaluate((el, t) => {
         el.textContent = t;
         return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
@@ -218,8 +244,16 @@ for (const [width, height] of [
     if (await skip.isVisible()) await skip.click({ timeout: 5_000 }).catch(() => undefined);
     const wallet = page.locator('.ui-collect__wallet');
     await wallet.waitFor({ state: 'attached', timeout: 10_000 });
-    await page.waitForTimeout(500);
-    const r = await wallet.evaluate((we) => {
+    // probe the moment the chip has landed (R8 screens review, finding 4): wait for the chip to be in the wallet, let its
+    // own entrance animations finish, then measure at once, in the same task
+    const r = await wallet.evaluate(async (we) => {
+      const frame = () => new Promise<void>((res) => requestAnimationFrame(() => res()));
+      let chip: Element | null = null;
+      for (let i = 0; i < 600 && !chip; i++) {
+        chip = we.querySelector('.ui-collect__chip');
+        if (!chip) await frame();
+      }
+      if (chip) await Promise.all(chip.getAnimations().map((a) => a.finished.catch(() => undefined)));
       const w = we.getBoundingClientRect();
       const cut: string[] = [];
       for (let a = we.parentElement; a; a = a.parentElement) {

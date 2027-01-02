@@ -233,6 +233,11 @@ const SHOGUN_BOT_LEVELS: Readonly<Record<string, number>> = { 'wp.shogun.l10': 4
 function shogunWarPath(w: MetaTables['warPath']): MetaTables['warPath'] {
   const rows = insertAfter(mergedRegionRows(), [SHOGUN_REGION], (x) => x.age === SHOGUN_AFTER);
   const out = mergedWarPath(w, { ...(w.cardChapter ?? {}) }, rows);
+  // a teaching node a signature drop set on the tables below keeps its tip (drop 3's Dive on Modern L2, UI-3)
+  for (const [id, l] of Object.entries(out.levels)) {
+    const was = w.levels[id]?.teaches;
+    if (l.teaches === null && was) l.teaches = was;
+  }
   for (const [id, teach] of Object.entries(SHOGUN_TEACHES)) {
     const l = out.levels[id];
     if (l) l.teaches = teach;

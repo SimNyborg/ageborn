@@ -324,6 +324,7 @@
     "power.fx.pebble_hail.hit": { "particles": [{ "effectId": "fx.pebble_hail", "count": 1, "priority": 4 }] },
     "power.tele.pebble_hail": { "particles": [] },
     "power.fx.hunt_cry.first": { "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.hunt_cry", "count": 1, "priority": 3 }] },
+    "power.fx.reed_beds.first": { "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.reed_burst", "count": 1, "priority": 3 }, { "effectId": "fx.reed_mark", "count": 1, "priority": 2 }] },
     "power.fx.hunters_spear": { "particles": [{ "effectId": "fx.spear_throw", "count": 1, "priority": 5 }] },
     "power.fx.caltrops.first": { "particles": [{ "effectId": "fx.field_zone", "count": 1, "priority": 4 }, { "effectId": "fx.caltrops", "count": 1, "priority": 4 }] },
     "power.fx.boiling_oil.first": { "particles": [{ "effectId": "fx.boiling_oil", "count": 1, "priority": 5 }] },
@@ -560,6 +561,11 @@
     "sig.dive.strafe": { "trauma": 0.08, "particles": [{ "effectId": "fx.strafe_stitch", "count": 1, "priority": 3 }] },
     "sig.dive.spoiled": { "particles": [{ "effectId": "fx.dive_spoiled", "count": 1, "priority": 2 }] },
     "sig.glance.hardlight": { "particles": [{ "effectId": "fx.hardlight_glance", "count": 1, "priority": 2 }] },
-    "sig.glance.sand": { "particles": [{ "effectId": "fx.sand_glance", "count": 1, "priority": 2 }] }
+    "sig.glance.sand": { "particles": [{ "effectId": "fx.sand_glance", "count": 1, "priority": 2 }] },
+    "sig.geode.burst": { "trauma": 0.12, "particles": [{ "effectId": "fx.geode_burst", "count": 1, "priority": 4 }], "sound": "explosion_m" },
+    "sig.pulse.ring": { "trauma": 0.12, "particles": [{ "effectId": "fx.pulse_ring", "count": 1, "priority": 4 }], "sound": "time_stop" },
+    "sig.ring.pull": { "particles": [{ "effectId": "fx.ring_pull", "count": 1, "priority": 3 }] },
+    "sig.stagger.splash": { "particles": [{ "effectId": "fx.stagger_splash", "count": 1, "priority": 3 }] },
+    "sig.star.land": { "particles": [{ "effectId": "fx.star_land", "count": 1, "priority": 3 }] }
   }
 }

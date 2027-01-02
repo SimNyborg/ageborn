@@ -12,6 +12,7 @@ import { msToTicks, ticksToMs, type CosmeticRng } from '@/core';
 import { ClashDetector, clashWidth, countNear, type ClashUnit } from './clash';
 import { bitsMat, blowTier, bodySizeOf, heavyBody, hitTier, hitstopFor, LEAP_DEFAULTS, matchSeed, materialOf, shareBp, SIZE_CODE, sparkKind, stuckKindOf, TIER_CODE } from './combatFeel';
 import { clashRules, combatTuning, feelRule, signatureTuning, type FeelRuleExt, type RenderFeelConfig } from './feelConfig';
+import { DECK_ANCHORS_ART } from './deckAnchors.gen';
 import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
 import { abilityOf, glanceMatOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
 import { BACKDROP_WIPE_MS } from './seam';
@@ -105,6 +106,18 @@ const BRACE_GAP_TICKS = 24;
 export const HEAL_GESTURE_GAP_TICKS = 24;
 /** Repair and Mend (drop 3): their tool shows on a healed body at most once in this many ticks (1 s). */
 const MEND_SHOW_TICKS = 20;
+/** How long a sprout is up (`fx.mend`, 760 ms). */
+const SPROUT_UP_TICKS = 16;
+/** Whose pull is a can's ring (a card of its own: the Corsair's and the Harpoon Gunner's hooks keep their look). */
+const RING_PULL_CARDS: ReadonlySet<CardId> = new Set(['graviton_halberdier']);
+/** The card whose Death Blast is a geode. */
+const GEODE_CARD: CardId = 'crystal_guard';
+
+/** A Time Stop that marks instead of freezing (drop 3's pulse), else undefined. */
+function pulseOf(def: UnitDef | undefined): { radius: number } | undefined {
+  const ab = abilityOf(def, 'timeStop');
+  return ab?.statuses?.some((s) => s.kind === 'mark') ? ab : undefined;
+}
 /** Where the heal gesture's impact frame lands (about the Repair Drone sheet's natural 0.29 s). */
 export const HEAL_GESTURE_IMPACT_MS = 300;
 /** Semitones per Last Base Standing escalation step (Siege I-III, Crumble I-II...): the horn climbs. */
@@ -364,6 +377,14 @@ export class EventMapper {
   private readonly taggedHealers = new Map<CardId, { tags: readonly string[]; radius: number }>();
   /** Per healed unit, when its last Repair or Mend showed (one a second on a body, whatever the pulse). */
   private readonly mendShownAt = new Map<number, number>();
+  /** Whether this content has a card the batch is read ahead for (none before drop 3: nothing is scanned). */
+  private readonly drop3Tells: boolean;
+  /** The sprouts up now (Mend's tool), by body: the tick each opened. More than two: each is drawn smaller. */
+  private readonly sprouts = new Map<number, number>();
+  /** This batch's pulses (a Time Stop that marks), and the troops a Ring Pull or an HE shell caught, with the way it goes. */
+  private readonly pulsesNow: { side: Side; x: number; reach: number }[] = [];
+  private readonly ringPulls = new Map<number, 1 | -1>();
+  private readonly shellsNow = new Set<number>();
   /** Per silent healer, the tick its last heal gesture started. */
   private readonly healGestureAt = new Map<number, number>();
   /** The live units of the current `map` call, when the view passes them (the heal gesture looks for healers). */
@@ -411,6 +432,7 @@ export class EventMapper {
     this.rng = o.rng;
     // F1: the Shield Wall's reach behind its members, for the overlay's Cover zone (A18.17.5)
     this.sig.wallLu = o.content.economy.formation?.links?.shieldWall?.behindLu ?? 100;
+    this.drop3Tells = Object.values(o.content.units).some((d) => pulseOf(d) !== undefined || (RING_PULL_CARDS.has(d.id) && (abilityOf(d, 'firstHitBonus')?.knockback ?? 0) < 0) || (abilityOf(d, 'heal')?.tags?.length ?? 0) > 0);
     for (const def of Object.values(o.content.units)) {
       const heal = def.attacks.length === 0 ? def.abilities.find((ab) => ab.kind === 'heal') : undefined;
       if (heal?.kind === 'heal') this.silentHealerCards.set(def.id, heal.radius);
@@ -659,6 +681,8 @@ export class EventMapper {
           if (id) out.push({ a: 'sound', id, delayMs: Math.max(0, windupMs - 80), ...(u ? { x: u.x } : {}) });
         }
         if (u) this.sigAttack(ev, u, atk, unit, out);
+        // drop 3: the riders on a carrier's deck are drawn (the overlay's drones), so one of them fires
+        if (u && ev.attackIndex > 0 && DECK_ANCHORS_ART[u.card] && abilityOf(C.units[u.card], 'riders')?.attack === atk) this.sig.deckShots.add(ev.id);
         return;
       }
       case 'projectileFired': {
@@ -684,6 +708,8 @@ export class EventMapper {
           arc = p !== undefined && 'arc' in p && p.arc === true;
           sound = atk?.sfx;
           gun = atk?.dmgType === 'bullet';
+          // drop 3, the volley row: each star lands whole where the sim puts it
+          if (atk?.volleyStepLu) this.rule('sig.star.land', { at: { k: 'world', x: ev.toX / MILLI_LU, y: 0 }, opts: { delayMs: ev.travelTicks * 50 } }, out);
           if (def && atk) attackIndex = def.attacks.indexOf(atk) >= 0 ? def.attacks.indexOf(atk) : 1;
         }
         out.push({
@@ -881,6 +907,9 @@ export class EventMapper {
         } else if (ev.kind === 'shield') {
           // The lasting bubble is the art's (from `UnitPose.shieldBp`); this marks the moment it lands.
           this.rule('status.shield', { at: { k: 'unit', id: ev.id, part: 'hit' }, opts: { durationMs: Math.min(ev.ms, tun.shieldPopMs) }, follow: true }, out);
+        } else if (ev.kind === 'mark' && this.pulsedNow(ev.id, unit)) {
+          // drop 3's pulse: the ground under it glows for as long (the overlay's), no glyph on the troop
+          this.sig.pulsed.set(ev.id, this.tick + Math.ceil(ev.ms / 50));
         } else if (ev.kind === 'mark') {
           this.rule('status.mark', { at, opts: { durationMs: ev.ms }, follow: true }, out);
         } else if (ev.kind === 'slow' || ev.kind === 'snare') {
@@ -911,6 +940,8 @@ export class EventMapper {
         // A2: the view draws the sim's one-tick jump as a hop over `knockMs` (it lands where the sim put it)
         const dx = (ev.toX - ev.fromX) / MILLI_LU;
         if (Math.abs(dx) >= 0.5 && unit(ev.id)) out.push({ a: 'unitKnock', id: ev.id, dx, ms: combatTuning(this.feel).knockMs });
+        const pull = this.ringPulls.get(ev.id);
+        if (pull !== undefined && Math.sign(dx) === pull) this.rule('sig.ring.pull', { at: { k: 'unit', id: ev.id, part: 'hit' }, follow: true, opts: { dir: pull } }, out);
         // a knockback spoils an aim (A18.17.3: a shove spoils it)
         this.sigSpoil(ev.id, unit, out);
         // F1: a shove that pushes nobody (drop 1's) staggers its victim: a reel back on its feet, its swing cut short;
@@ -923,6 +954,7 @@ export class EventMapper {
           out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir, ...(spoiled ? { spoiled: true as const } : {}) });
           // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies), drawn
           // over the bars: on a formation's front member the stars cross its glyph
+          if (this.shellsNow.has(ev.id)) this.rule('sig.stagger.splash', { at: { k: 'unit', id: ev.id, part: 'hit' }, opts: { dir: shoveDir } }, out);
           out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true, over: true });
         }
         // the sim flags a spoiled windup on a shove that pushes as on one that staggers (F1-SIM): the broken arc wraps
@@ -953,7 +985,10 @@ export class EventMapper {
         // A card's own look wins over the ability kind's (A17.12: the Starwarden's beacon ring, the
         // Bronze Colossus's Molten Heart stomp, the Warp Stalker's blink).
         const own = u ? `ability.${ev.ability}.${u.card}` : '';
-        const key = own && this.has(own) ? own : `ability.${ev.ability}`;
+        const def3 = u ? C.units[u.card] : undefined;
+        // drop 3: a pulse and a geode are their own (neither card has the rule in an earlier drop)
+        const sig3 = ev.ability === 'timeStop' && pulseOf(def3) ? 'sig.pulse.ring' : ev.ability === 'onDeathExplode' && u?.card === GEODE_CARD ? 'sig.geode.burst' : null;
+        const key = sig3 ?? (own && this.has(own) ? own : `ability.${ev.ability}`);
         const opts = this.abilityOpts(u, ev.ability);
         this.rule(key, { at, ...(opts ? { opts } : {}) }, out);
         // A blink shows at both ends: where the unit leaves and where it lands.
@@ -1478,6 +1513,8 @@ export class EventMapper {
     this.lockRank.clear();
     this.sig.shoved.clear();
     this.shovesNow.clear();
+    this.shellsNow.clear();
+    if (this.drop3Tells) this.scanDrop3(events, unit);
     for (const [id, until] of this.cryMuteUntil) if (until < this.tick) this.cryMuteUntil.delete(id);
     let closing: { id: number; side: Side; x: number }[] | null = null;
     for (const ev of events) {
@@ -1550,6 +1587,36 @@ export class EventMapper {
     this.rule(aimKey, { at: { k: 'unit', id: ev.id, part: 'hit' }, x: u.x, gapKey: String(ev.id) }, out);
   }
 
+  /** Drop 3, before the batch maps: its pulses, the troops a Ring Pull catches, the sprouts it opens. */
+  private scanDrop3(events: readonly SimEvent[], unit: (id: number) => UnitInfo | undefined): void {
+    this.pulsesNow.length = 0;
+    this.ringPulls.clear();
+    for (const [id, t] of this.sprouts) if (this.tick - t >= SPROUT_UP_TICKS) this.sprouts.delete(id);
+    for (const ev of events) {
+      if (ev.e === 'abilityUsed' && ev.ability === 'timeStop') {
+        const u = unit(ev.id);
+        const ab = pulseOf(u ? this.content.units[u.card] : undefined);
+        if (u && ab) this.pulsesNow.push({ side: u.side, x: u.x, reach: ab.radius });
+      } else if (ev.e === 'hit' && ev.sourceKind === 'unit' && RING_PULL_CARDS.has(ev.sourceCard)) {
+        const fh = abilityOf(this.content.units[ev.sourceCard], 'firstHitBonus');
+        const by = unit(ev.sourceId);
+        if (by && (fh?.knockback ?? 0) < 0) this.ringPulls.set(ev.targetId, dirOf(by.side) === 1 ? -1 : 1);
+      } else if (ev.e === 'healed' && this.mendDue(ev.id) && this.mendOf(ev.id, unit) === 'mend') this.sprouts.set(ev.id, this.tick);
+    }
+  }
+
+  /** Did a pulse of this batch reach this troop? */
+  private pulsedNow(id: number, unit: (id: number) => UnitInfo | undefined): boolean {
+    const u = this.pulsesNow.length > 0 ? unit(id) : undefined;
+    return !!u && this.pulsesNow.some((p) => p.side !== u.side && Math.abs(p.x - u.x) <= p.reach + 60);
+  }
+
+  /** Whether the healed body may show its healer's tool again (once a second). */
+  private mendDue(id: number): boolean {
+    const last = this.mendShownAt.get(id);
+    return last === undefined || this.tick - last >= MEND_SHOW_TICKS;
+  }
+
   /** A blow lands (A18.17.3): the charge hit, the shove's dust and slide, a Shatter's shards. */
   private sigBlow(
     ev: Extract<SimEvent, { e: 'hit' }>,
@@ -1570,6 +1637,7 @@ export class EventMapper {
       // nobody staggers its victim (its zero-length `knockback`, after the damage)
       this.sig.shoved.add(ev.targetId);
       this.shovesNow.set(ev.targetId, h.dirX);
+      if (h.srcAtk?.shove && (h.srcAtk.splashRadius ?? 0) > 0) this.shellsNow.add(ev.targetId);
       this.rule('sig.shove.hit', { at: { k: 'unit', id: ev.targetId, part: 'feet' }, opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.vDef)], distance: swing.knockback }, x: h.x, gapKey: String(ev.targetId) }, out);
     }
     if (h.srcAtk?.shatter) {
@@ -1654,12 +1722,12 @@ export class EventMapper {
   private sigTrampled(ev: Extract<SimEvent, { e: 'trampled' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
     const v = unit(ev.id);
     if (!v) return;
-    this.sig.trampled(ev.id, ev.by, ev.tick);
     const by = unit(ev.by);
     const run = by ? dirOf(by.side) : dirOf(v.side) === 1 ? -1 : 1;
     const size = SIZE_CODE[bodySizeOf(this.content.units[v.card])];
     // drop 3's rigs (a blade, a board) leave no hoof-print: their own kick, on the body
     const rig = by && this.content.units[by.card]?.abilities.some((a) => a.kind === 'overrun') ? signatureTuning(this.feel).drop3.overrunRigs[by.card] : undefined;
+    this.sig.trampled(ev.id, ev.by, ev.tick, rig !== undefined);
     this.rule(rig ? 'sig.trample.rig' : 'sig.trample', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: run, size, ...(rig ? { rig: rig === 'board' ? 1 : 0 } : {}) }, x: v.x, gapKey: String(ev.by) }, out);
   }
 
@@ -1684,11 +1752,10 @@ export class EventMapper {
 
   /** Repair or Mend at work on a body: its tool on the body once a second; the pulses between show their number. */
   private sigMend(id: number, kind: 'repair' | 'mend', unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
-    const last = this.mendShownAt.get(id);
-    if (last !== undefined && this.tick - last < MEND_SHOW_TICKS) return;
+    if (!this.mendDue(id)) return;
     if (this.mendShownAt.size > 256) this.mendShownAt.clear();
     this.mendShownAt.set(id, this.tick);
-    this.rule('heal.tagged', { at: { k: 'unit', id, part: 'hit' }, follow: true, opts: { bio: kind === 'mend' ? 1 : 0, dir: dirOf(unit(id)?.side ?? 0) } }, out);
+    this.rule('heal.tagged', { at: { k: 'unit', id, part: 'hit' }, follow: true, opts: { bio: kind === 'mend' ? 1 : 0, ...(kind === 'mend' && this.sprouts.size > 2 ? { crowd: 1 } : {}), dir: dirOf(unit(id)?.side ?? 0) } }, out);
   }
 
   // ------------------------------------------------------------------------------------------
@@ -1743,8 +1810,32 @@ export class EventMapper {
       return;
     }
     this.sig.dives.delete(ev.id);
-    if (ev.phase === 'strike') this.rule(ev.shape === 'strafe' ? 'sig.dive.strafe' : 'sig.dive.bomb', { at, opts, x, noFade: true }, out);
+    if (ev.phase === 'strike') {
+      const from = ev.shape === 'strafe' ? this.strafeFrom(x, ev.halfLu, side) : null;
+      this.rule(ev.shape === 'strafe' ? 'sig.dive.strafe' : 'sig.dive.bomb', { at, opts: from === null ? opts : { ...opts, fromLu: from }, x, noFade: true }, out);
+    }
     else this.rule('sig.dive.spoiled', { at, opts, x, gapKey: String(ev.id) }, out);
+  }
+
+  /**
+   * Where a strafe's first bolt lands, in lu along the run from the locked point: the near edge of the nearest living
+   * enemy on the strip, and never on the Strafer's own front troop (past its front edge, where it stands nearer). Null:
+   * nobody to start on, the sweep rakes the whole strip.
+   */
+  private strafeFrom(x: number, halfLu: number, side: Side): number | null {
+    const dir = dirOf(side);
+    const ground: { own: boolean; at: number; size: number }[] = [];
+    for (const [, u] of this.liveUnits?.() ?? []) {
+      const def = this.content.units[u.card];
+      if (!def || def.tags.includes('air')) continue;
+      const size = this.content.economy.sizes[def.size];
+      const at = (u.x - x) * dir;
+      if (Math.abs(at) < halfLu + size) ground.push({ own: u.side === side, at, size });
+    }
+    const first = ground.filter((g) => !g.own).sort((a, b) => a.at - a.size - (b.at - b.size))[0];
+    let from = first ? first.at - first.size : -Infinity;
+    for (const g of ground) if (g.own && g.at <= (first?.at ?? Infinity)) from = Math.max(from, g.at + g.size);
+    return from > -halfLu ? Math.round(from) : null;
   }
 
   /** The EMP switch: a hardlight wall goes off (the overlay's flicker-out and arc) or comes back on (its boot-up). */
@@ -2075,7 +2166,8 @@ export class EventMapper {
       return strike && strike.kind === 'callStrike' && strike.radius > 0 ? { radius: strike.radius, pull: false } : null;
     }
     const atk = attacks.find((a) => a.dmgType === ev.dmgType && ((a.splashRadius ?? 0) > 0 || a.pull !== undefined));
-    if (!atk) return null;
+    // (a volley row's stars show their own landings)
+    if (!atk || atk.volleyStepLu) return null;
     const radius = atk.pull?.radius ?? atk.splashRadius ?? 0;
     return radius > 0 ? { radius, pull: atk.pull !== undefined } : null;
   }

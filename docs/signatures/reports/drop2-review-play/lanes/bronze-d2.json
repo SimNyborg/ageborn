@@ -1,0 +1,25 @@
+{
+ "content": "a6c6e5b2",
+ "format": "w1.bronze",
+ "rows": {
+  "b60001.antiheavy.equal": {
+   "seeds": 500,
+   "pct": 94.2,
+   "lo": 92.1,
+   "hi": 96.3
+  },
+  "b60001.antiheavy.heavyUp": {
+   "seeds": 500,
+   "pct": 100,
+   "lo": 100,
+   "hi": 100
+  },
+  "b60001.heavy.vsVII": {
+   "seeds": 500,
+   "pct": 0,
+   "lo": 0,
+   "hi": 0
+  }
+ },
+ "crashed": 0
+}

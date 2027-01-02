@@ -81,7 +81,8 @@ describe('drop-3 beats: data', () => {
     // the variant's caption names the variant; the hardlight wall is still Cover's
     expect(plan('repair_drone').sig?.parts).toEqual([{ family: 'heal', variant: 'repair' }]);
     expect(plan('bio_weaver').sig?.parts).toEqual([{ family: 'heal', variant: 'mend' }]);
-    expect(plan('barrier_trooper').sig?.parts).toEqual([{ family: 'cover' }]);
+    // the real Barrier Trooper is also a Shield Wall (C3b), so its caption moves on to the formation
+    expect(plan('barrier_trooper').sig?.parts).toEqual([{ family: 'cover' }, { formation: 'shieldWall' }]);
     expect(plan('dive_bomber').sig?.parts).toEqual([{ family: 'dive' }]);
   });
 
@@ -136,7 +137,8 @@ describe('drop-3 beats: each kind', () => {
     expect(evs.filter((e) => e.e === 'primed').map((e) => e['on'])).toEqual([true, false]);
     const tel = evs.find((e) => e.e === 'dive' && e['phase'] === 'telegraph')!;
     const strike = evs.find((e) => e.e === 'dive' && e['phase'] === 'strike')!;
-    expect([tel['shape'], tel['x'], tel['impactTick'], tel['halfLu']]).toEqual(['bomb', p.layout.dummyX * 1000, 2000, 30]);
+    // the real bomb is 50 lu either side; the stage draws at most 34 (its framing)
+    expect([tel['shape'], tel['x'], tel['impactTick'], tel['halfLu']]).toEqual(['bomb', p.layout.dummyX * 1000, 2000, 34]);
     expect(strike.at - tel.at).toBe(2000);
     // the glint goes dark as it locks on
     expect(evs.find((e) => e.e === 'primed' && e['on'] === false)!.at).toBe(tel.at);
@@ -184,11 +186,20 @@ describe('drop-3 beats: each kind', () => {
     const before = shots.filter((x) => x.at < off.at);
     const between = shots.filter((x) => x.at > off.at && x.at < on.at);
     const after = shots.filter((x) => x.at > on.at);
-    expect(before.length).toBe(3);
-    for (const x of before) expect(x.glance?.by).toBe(HERO);
+    // a tight beat (its Shield Wall follows): one glance, with the arc, then the EMP scene, then the partner pops in
+    expect(before.map((x) => [x.glance?.by, x.glance?.covered])).toEqual([[HERO, SIG_ALLY]]);
+    const formed = evs.find((e) => e.e === 'formed')!;
+    expect(formed.at).toBeGreaterThan(on.at);
+    expect(b.filter((x) => x.k === 'walk' && x.id === PARTNER)).toEqual([]);
     expect(between.length).toBeGreaterThanOrEqual(1);
     for (const x of between) expect([x.target, x.glance]).toEqual([SIG_ALLY, undefined]);
     expect(after.map((x) => x.glance?.covered)).toEqual([SIG_ALLY]);
+    // without the formation the wall keeps its three glances before the EMP
+    const alone = { ...D3, units: { ...D3.units, barrier_trooper: { ...D3.units['barrier_trooper']!, formation: undefined } } } as CompiledContent;
+    const lone = beats('barrier_trooper', false, alone);
+    const loneOff = events(lone).find((e) => e.e === 'hardlight' && e['on'] === false)!;
+    expect(lone.filter((x) => x.k === 'hit' && x.source === SHOOTER && x.at < loneOff.at)).toHaveLength(3);
+    expect(events(lone).some((e) => e.e === 'formed')).toBe(false);
     // a Cover troop without the switch keeps drop 1's beat (no EMP scene)
     const plain = { ...D3, units: { ...D3.units, barrier_trooper: { ...D3.units['barrier_trooper']!, abilities: D3.units['barrier_trooper']!.abilities.map((a) => (a.kind === 'cover' ? { ...a, hardlight: undefined } : a)) } } } as CompiledContent;
     expect(plan('barrier_trooper', plain).sig?.beat).toMatchObject({ k: 'cover', hardlight: null });
@@ -268,7 +279,7 @@ describe('drop-3 beats: each kind', () => {
         expect(gone - dudAt, id).toBeGreaterThanOrEqual(1000);
       }
       if (id === 'dive_bomber') expect(evs).toEqual(['primed', 'dive', 'primed', 'dive']);
-      if (id === 'barrier_trooper') expect(evs).toEqual(['hardlight', 'hardlight']);
+      if (id === 'barrier_trooper') expect(evs).toEqual(['hardlight', 'hardlight', 'formed', 'unformed']);
       if (id === 'emp_saboteur') expect(evs).toEqual(['primed', 'primed']);
     }
   });

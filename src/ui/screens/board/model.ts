@@ -8,10 +8,18 @@ import { CALL_SIGN_FIRST, type Content } from '@/content';
 import { modifierNameKey } from '@/content/keys';
 import type { Translate } from '../../components/kit';
 import { formatClock, formatInt } from '../../components/format';
-import type { BoardDay, BoardRowView, CallSign, RunChance } from './types';
+import type { BoardDay, BoardRowView, BoardUi, CallSign, RunChance } from './types';
 
 /** The sim's tick (core TICK_MS); a row's end tick reads as the battle clock. */
 const TICK_MS = 50;
+
+/**
+ * Whether the leaderboard shows at all (the Progress card, the Settings panel): once runs are open, or for a player
+ * who has joined (their call sign stays reachable). A closed board with nothing to do on it is not shown (BOARD-SLOTS-3).
+ */
+export function boardShown(board: BoardUi | null | undefined): board is BoardUi {
+  return !!board && (board.runsOpen() || board.state.value.joined !== null);
+}
 
 /** The Daily panel's switch (design 4.1): on by default, off for a warm-up. Kept for the session only. */
 export const boardCounts = signal(true);

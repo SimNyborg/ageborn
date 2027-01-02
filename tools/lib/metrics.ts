@@ -120,33 +120,6 @@ export interface MatchSummary {
    * reason the Home power did not go out (`src/ai/rules.ts` HomeTraceEntry), and sums for the gold and ROI causes.
    */
   homeTrace?: [HomeTraceSummary | null, HomeTraceSummary | null];
-  /**
-   * Item 15 4.8's bait train (bot seats with the `first-cut-bait` rule): per side, the episodes opened and how they
-   * ended; absent when no bot opened one.
-   */
-  cutBait?: [CutBaitSummary | null, CutBaitSummary | null];
-}
-
-/**
- * A bot's bait episodes in one match and how they ended (`src/ai` `CutBaitTally`): a remembered cut seen drawn, none
- * ready, the 3 s wait, cut short (an urgent, siege, all-in or age-uncertain decision), or still open when the match
- * ended. The five add up to `episodes`.
- */
-export interface CutBaitSummary {
-  episodes: number;
-  drawn: number;
-  none: number;
-  wait: number;
-  cut: number;
-  open: number;
-}
-
-/** A bot's bait tally (any controller that exposes `cutTally`), or null when it opened no episode. */
-export function summarizeCutBait(ctrl: unknown): CutBaitSummary | null {
-  const t = (ctrl as { cutTally?: Omit<CutBaitSummary, 'open'> }).cutTally;
-  if (!t || t.episodes === 0) return null;
-  const open = t.episodes - t.drawn - t.none - t.wait - t.cut;
-  return { episodes: t.episodes, drawn: t.drawn, none: t.none, wait: t.wait, cut: t.cut, open };
 }
 
 /** A match's Home-power trace for one bot (see `MatchSummary.homeTrace`). */

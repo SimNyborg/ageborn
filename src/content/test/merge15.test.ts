@@ -68,8 +68,9 @@ describe('the switch is off, and nothing outside the merged build moves', () => 
   it('leaves the live, drop 1 and drop 2 content hashes where they were (origin/main-ipy06f)', () => {
     // re-pinned for the A2.7 reach retarget (SIM_VERSION 10.1.0: `battle.reachRetarget`; 7261ed9b, d20a3fe7, 30643b66)
     expect(live.hash).toBe('ae96420f');
-    expect(contentFor({ signatures: 1 }).hash).toBe('d4973043');
-    expect(contentFor({ signatures: 2 }).hash).toBe('a6c6e5b2');
+    // DROP1-MODERN-LANE (2027-01-02: drop 1's Bazooka Trooper at damage 69; before: d4973043, a6c6e5b2)
+    expect(contentFor({ signatures: 1 }).hash).toBe('b8bd265c');
+    expect(contentFor({ signatures: 2 }).hash).toBe('effad0e1');
   });
 
   it('compiles merged builds once and caches them by drop and merge', () => {
@@ -522,5 +523,19 @@ describe('the Album\'s crew headings (3.2, 5.8)', () => {
     const missing = cloneData(m);
     missing.rosterShape.future.albumGroups![2]!.cards.pop();
     expect(validateContent(missing).map((x) => x.path)).toContain('rosterShape.future.albumGroups');
+  });
+});
+
+describe('the merge keeps the signature drops\' teaching nodes (UI-3\'s finding, push 46)', () => {
+  it('teaches on every War Path level what drop 2 teaches there, node by node (mutation: the keep rule in mergedWarPath dropped)', () => {
+    for (const drop of [1, 2] as const) {
+      const plain = contentFor({ signatures: drop }).warPath.levels;
+      const merged = contentFor({ signatures: drop, merge15: true }).warPath.levels;
+      for (const [id, l] of Object.entries(plain)) {
+        if (merged[id]) expect(merged[id]?.teaches, `drop ${drop} ${id}`).toBe(l.teaches);
+      }
+    }
+    const d2 = contentFor({ signatures: 2, merge15: true }).warPath.levels;
+    expect([d2['wp.stone.l02']?.teaches, d2['wp.gunpowder.l02']?.teaches, d2['wp.gunpowder.l08']?.teaches]).toEqual(['runUp', 'firingLine', 'square']);
   });
 });

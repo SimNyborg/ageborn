@@ -219,3 +219,21 @@ Then read the row again and let T3 judge the card on that number.
 - The other scenario rows (fuse, heal tags, death blast, volley, pulse, charge, decoy): I reran only the dive and
   hardlight rows. The test suite covers the rest.
 - No release-size run, by brief.
+
+## WAR-PATH-WALLS, part 1 (50233fdd): PASS; one more read before anything changes (orchestrator, 2027-01-02)
+
+The map, the tool and the one-thing-at-a-time table are what I asked for, and the "Not done" list is honest. It merges after R9 (new files only). Nothing live changes yet, for this reason:
+
+**The stand-in is too weak to judge the later map.** It reads under 20% on almost every level from Gunpowder on. A level it loses can be a wall, or it can be a level that asks for a move the script does not have (Moss's held line). A18.7.2 names the right instrument: the **tier-matched player bot**. Your map has no such column, and that is my brief's fault, not yours.
+
+**Part 2, one push:**
+1. The same map with the player's side played by the Balanced General at the level's own Normal tier, with his own baseline plan for the window, the player's cards at the level's bot level. Live and drop 1, 40 seeds a side, the same seeds. One column each, next to the role's band.
+2. **A wall is a level more than 10 points under its role's band with this player.** (That answers your question 3: the band is absolute, so a region that is low as a whole shows.) List also those more than 10 points over it.
+3. Put the two readings side by side for the eight Moss levels and the two Kettle levels:
+   - Low with both players: a wall. Propose the change.
+   - Low only with the stand-in: the level asks for a move. It stays, and the question becomes whether the game teaches the move there (the level's tip, the Result's tip). Say what the tips say today on those levels.
+4. Propose again, with both readings for each change. Question 2 is part of this: if Kettle's Gunpowder L3 and L9 are walls with both players, move those two levels (their General or their bot level) and leave his Medieval plan alone. A change that makes three other levels too easy is not one change.
+
+Question 1, Moss: his turtle is the design. He is the General who holds a line, and Charge with a siege troop is the answer. So no change to his personality here.
+
+Step 5 (the look as a player) stays off your list; the orchestrator takes it once the walls are known. READY FOR REVIEW <commit>, push and stop.

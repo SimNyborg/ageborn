@@ -65,8 +65,6 @@ export interface BoardState {
   joined: { sign: CallSign; joinedAt: number } | null;
   /** The age answer: null before it was given; false under 13 (never listed, sees places on the device only). */
   ageOk: boolean | null;
-  /** The last request reached the server (null before any). */
-  online: boolean | null;
   /** The guard has closed joins or runs until `resetsAt` (design 5.5), or the board is switched off. */
   full: { joins: boolean; runs: boolean; resetsAt: number } | null;
   /** The server runs a newer game version: runs are practice until a reload (design 5.9). */

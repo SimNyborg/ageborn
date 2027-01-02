@@ -138,6 +138,55 @@ export function tunnelTrainBonus(c: UnitCard, v: Pick<View, 'obs' | 'foeForts' |
   return tunnelOpen(v) ? TUNNEL_USE_BONUS : 0;
 }
 
+/** DROP2-BOTS: a tunneler's worth per built enemy turret, and for an enemy Hold or a built fort (bp of train score). */
+export const TUNNEL_WORTH_TURRET = 1500;
+export const TUNNEL_WORTH_WALL = 2000;
+
+/**
+ * A tunneler's worth (DROP2-BOTS, every tier on drop-2 content): the duel matrix cannot measure a tunnel, so a
+ * tunneler's counter cells are all neutral. What a tunnel is worth is what it passes under, as {@link tunnelOpen} sees
+ * it: each built enemy turret, and an enemy Hold or a built fort. The off-Charge penalty of {@link tunnelTrainBonus}
+ * stays.
+ */
+export function tunnelWorth(c: UnitCard, v: Pick<View, 'obs' | 'foeForts'>): number {
+  if (!c.sig?.tunnel) return 0;
+  const turrets = v.obs.foe.turrets.filter((t) => t !== null).length;
+  const wall = v.obs.foe.stance === 'hold' || v.foeForts.some((f) => !f.scaffold);
+  return turrets * TUNNEL_WORTH_TURRET + (wall ? TUNNEL_WORTH_WALL : 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The near-tie rule (DROP2-BOTS): between two cards of one group, a slightly higher matrix cell won every train, so
+// the Steam Driller (46 bp behind the Harpoon Gunner) and the Steam Tractor (239 bp behind the Steam Golem) were almost
+// never fielded.
+
+/** Two train candidates of one group within this many bp of each other are a near tie (DROP2-BOTS measured 250-400; 400 chosen). */
+export const NEAR_TIE_BP = 400;
+
+/**
+ * The near-tie rule (drop-2 content only, every tier): when another card of the best train candidate's group scores
+ * within `bandBp` of it and was trained less recently (or never), that card wins instead (its score becomes the
+ * best's plus one). `lastAt` is a card's last train number, −1 if never trained. Deterministic and integer; reads no
+ * random numbers. Mutates `scored`.
+ */
+export function nearTieOrder(scored: { action: { kind: string; card?: CardId }; score: number }[], book: CardBook, lastAt: (card: CardId) => number, bandBp: number): void {
+  if (!book.sig2Active || bandBp <= 0) return;
+  let best: (typeof scored)[number] | null = null;
+  for (const x of scored) if (x.action.kind === 'train' && (!best || x.score > best.score)) best = x;
+  const card = best?.action.card;
+  if (!best || card === undefined) return;
+  const at = lastAt(card);
+  const group = book.units[card]?.group;
+  if (at < 0 || group === undefined) return;
+  let rival: (typeof scored)[number] | null = null;
+  for (const x of scored) {
+    const c = x.action.card;
+    if (x.action.kind !== 'train' || c === undefined || c === card || book.units[c]?.group !== group) continue;
+    if (x.score >= best.score - bandBp && lastAt(c) < at && (!rival || x.score > rival.score)) rival = x;
+  }
+  if (rival) rival.score = best.score + 1;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Burn (item51 4.2 "Burn: AI": the `vsHeal` hint)
 

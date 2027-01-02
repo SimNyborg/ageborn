@@ -42,6 +42,7 @@ import { useUi } from '../context';
 import { arenaOf } from '../model/progress';
 import { isTesterProfile } from '../model/tester';
 import { BoardSettings } from '../board/BoardSettings';
+import { boardShown } from '../board/model';
 import { founderCloseDate, founderOf, founderShown } from '../founder/lazy';
 import { SettingsLiveContext, type SettingsLiveMatch } from './liveMatch';
 
@@ -335,7 +336,8 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
               </div>
             </Panel>
 
-            {services.board ? <BoardSettings board={services.board} /> : null}
+            {/* the leaderboard's panel once it is of use: runs are open, or the player has joined (BOARD-SLOTS-3) */}
+            {boardShown(services.board) ? <BoardSettings board={services.board!} /> : null}
 
             <Panel title={t('ui.settings.about')} icon={<RobotIcon size={24} />} testid="set-about" labelledBy="set-about-t">
               <ul class="set-about">
@@ -344,7 +346,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
                 {/* Item 58 change 3 step 6 (behind DEPTH_B_LIVE): the level step's one line. */}
                 {DEPTH_B_LIVE ? <li data-testid="about-level-step">{t('ui.ai.levelStep')}</li> : null}
                 <li>{t('ui.settings.offline')}</li>
-                {services.board ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
+                {boardShown(services.board) ? <li data-testid="about-board">{t('ui.ai.boardReal')}</li> : null}
                 {/* Queue item 35: the founder rule, for everyone, only while the switch is on (design 4.4) */}
                 {founderShown(content) ? <li data-testid="about-founder">{t('founder.about', { date: founderCloseDate(content, locale) })}</li> : null}
               </ul>

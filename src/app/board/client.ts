@@ -174,6 +174,9 @@ export interface BoardClientOptions {
   timeoutMs?: number;
 }
 
+/** A run's start waits at most this long (BOARD-SLOTS-3): the player is waiting on Play. */
+export const START_TIMEOUT_MS = 5_000;
+
 export class BoardClient {
   readonly base: string;
   private readonly fetchFn: FetchLike;
@@ -225,7 +228,8 @@ export class BoardClient {
   }
 
   start(secret: string, date: string, difficulty: BoardDifficulty, version: string): Promise<BoardAnswer<StartAnswer>> {
-    return this.post('/v1/run/start', { secret, date, difficulty, version });
+    // the player waits on Play for this one: a hanging server costs at most 5 s, then the Daily plays as practice
+    return this.post('/v1/run/start', { secret, date, difficulty, version }, Math.min(START_TIMEOUT_MS, this.timeoutMs));
   }
 
   end(
@@ -245,22 +249,26 @@ export class BoardClient {
     return this.call<T>(path, { method: 'GET' });
   }
 
-  private post<T>(path: string, body: unknown): Promise<BoardAnswer<T>> {
+  private post<T>(path: string, body: unknown, timeoutMs?: number): Promise<BoardAnswer<T>> {
     // text/plain keeps it a "simple" request: no preflight, no custom headers
-    return this.call<T>(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify(body),
-    });
+    return this.call<T>(
+      path,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(body),
+      },
+      timeoutMs,
+    );
   }
 
-  private async call<T>(path: string, init: { method: string; headers?: Record<string, string>; body?: string }): Promise<BoardAnswer<T>> {
+  private async call<T>(path: string, init: { method: string; headers?: Record<string, string>; body?: string }, timeoutMs: number = this.timeoutMs): Promise<BoardAnswer<T>> {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       ctl?.abort();
-    }, this.timeoutMs);
+    }, timeoutMs);
     try {
       const r = await this.fetchFn(`${this.base}${path}`, {
         ...init,
