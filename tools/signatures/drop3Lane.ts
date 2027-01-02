@@ -231,7 +231,7 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
           }
           break;
         case 'hardlight':
-          if (!e.on) run.switchWindows.push([e.tick, e.untilTick]);
+          if (!e.on && e.untilTick !== undefined) run.switchWindows.push([e.tick, e.untilTick]);
           break;
         case 'glanced':
           run.glanced += 1;
