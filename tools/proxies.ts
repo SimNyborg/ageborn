@@ -147,6 +147,8 @@
  * 48. `bait_switch`: `cheap_spam` until the visible enemy army answers the spam card (scores ≥ 0.6 against it), then the
  *     unit that beats those answers (item 58 change 3's floor guard: the switch against floor bots no more than 5
  *     points above the switch against live bots, the lead's decision 2).
+ * 50. `ctrbank_leg2` (BALANCE-WINDOW-1): the reference with both of each age's Legendaries in its plan; `ctrbank_leg2_push`
+ *     also Charges and releases its bank for 20 s after an enemy Legendary it saw alive is gone (no rule).
  * 49. `ctrbank_hyst` and `ctrbank_hyst_slow` (every 0.5 s and every 3 s): the reference made frequency-neutral for
  *     SK13 (the lead's decision 5): the counter pick changes only when the largest visible enemy group changes, and a
  *     released bank spends exactly 400.
@@ -267,6 +269,8 @@ export type ProxyId =
   | 'ctrbank_slow'
   | 'ctrbank_hyst'
   | 'ctrbank_hyst_slow'
+  | 'ctrbank_leg2'
+  | 'ctrbank_leg2_push'
   | 'ctrbank_age_window'
   | 'ctrbank_horn_aware'
   | 'ctrbank_siege_aware'
@@ -324,6 +328,11 @@ export interface Strategy {
    *   counted on its side) with the enemy front in its half, Charge otherwise.
    */
   ageWindow?: boolean;
+  /**
+   * BALANCE-WINDOW-1 part A: Charge and release the bank for 20 s after an enemy Legendary it saw alive is gone (no
+   * rule: the window a fallen Legendary leaves by itself).
+   */
+  deathPush?: boolean;
   hornAware?: boolean;
   siegeAware?: boolean;
   fallBack?: boolean;
@@ -432,6 +441,8 @@ export const PROXY_DELAY_TICKS = 6;
 /** Enemy units this close to our gate (milli-lu) count as a threat. */
 const THREAT_P = 450_000;
 const CHARGED_PPM = 1_000_000;
+/** `deathPush` (BALANCE-WINDOW-1 part A): how long the push lasts after an enemy Legendary falls (20 s). */
+const DEATH_PUSH_TICKS = 400;
 /** The XP cap is 1.5× the threshold (A2.4); `xpBp` is XP in bp of the threshold. */
 const BANK_XP_BP = 14_500;
 
@@ -448,6 +459,18 @@ function placeUnits(l: Loadout, cards: CardId[], slots: number[], keep: (id: Car
     if (s === undefined) return;
     l.units[s] = c;
   }
+}
+
+/** BALANCE-WINDOW-1 part A: the baseline plan with both of each age's Legendaries in slots 6 and 7. */
+function legendaryPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    const ids = unitsOfAge(content, age).filter((u) => u.rarity === 'legendary').map((u) => u.id);
+    if (ids[0]) l.units[5] = ids[0];
+    if (ids[1]) l.units[6] = ids[1];
+  }
+  return plan;
 }
 
 function splashPlan(content: CompiledContent): Plan {
@@ -1212,6 +1235,8 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
   // SK13: the reference deciding every 3 s instead of every 0.5 s.
   ctrbank_slow: { ...STEADY_CTRBANK, id: 'ctrbank_slow', title: 'Counter and bank, deciding every 3 s (the first SK13)', decisionTicks: 60 },
   ctrbank_hyst: { ...STEADY_CTRBANK, id: 'ctrbank_hyst', title: 'Counter and bank, frequency-neutral (SK13 reference)', hysteresis: true },
+  ctrbank_leg2: { ...STEADY_CTRBANK, id: 'ctrbank_leg2', title: "Counter and bank, both of each age's Legendaries (BALANCE-WINDOW-1)", plan: legendaryPlan },
+  ctrbank_leg2_push: { ...STEADY_CTRBANK, id: 'ctrbank_leg2_push', title: "Counter and bank, both Legendaries, pushing 20 s after the foe's Legendary falls (no rule)", plan: legendaryPlan, deathPush: true },
   ctrbank_hyst_slow: { ...STEADY_CTRBANK, id: 'ctrbank_hyst_slow', title: 'Counter and bank, frequency-neutral, deciding every 3 s (SK13)', hysteresis: true, decisionTicks: 60 },
   // SK3's built levers: the reference plus one habit each.
   ctrbank_age_window: { ...STEADY_CTRBANK, id: 'ctrbank_age_window', title: 'Counter and bank + the age window (hold when behind in age, press when ahead)', ageWindow: true },
@@ -1437,6 +1462,9 @@ export class ScriptedPlayer implements BotController {
   private spending = false;
   /** Tick Evolve was first seen available in the current age (`safeEvolveMs`). */
   private evolveSeenTick = -1;
+  /** `deathPush`: the enemy Legendaries alive at the last look, and the end of the push. */
+  private foeLegendaries = new Set<number>();
+  private pushUntil = -1;
   private evolveSeenAge = -1;
   /** Base HP at the previous decision and the last tick it dropped with an enemy near (a hit). */
   private lastBaseBp = 10_000;
@@ -1845,6 +1873,15 @@ export class ScriptedPlayer implements BotController {
    * Item 58's lane levers (design section 4 SK3; one per strategy): a stance (with its Hold flag, lu) and what to do
    * with the bank (`keep` it, `release` it, or leave it to the script), or null when the lever is idle.
    */
+  /** `deathPush`: the tick until which it pushes (20 s from the last tick an enemy Legendary it had seen alive vanished). */
+  private deathPushUntil(obs: Observation): number {
+    const now = new Set<number>();
+    for (const u of obs.units) if (u.side !== this.side && u.hp > 0 && this.content.units[u.card]?.rarity === 'legendary') now.add(u.id);
+    for (const id of this.foeLegendaries) if (!now.has(id)) this.pushUntil = obs.tick + DEATH_PUSH_TICKS;
+    this.foeLegendaries = now;
+    return this.pushUntil;
+  }
+
   private lever(obs: Observation): { mode: StanceMode; flag?: number; bank: 'keep' | 'release' | null } | null {
     const st = this.strategy;
     const me = obs.me;
@@ -1861,6 +1898,7 @@ export class ScriptedPlayer implements BotController {
       if (me.ageIndex < foe.ageIndex) return { mode: 'hold', flag: COVER_HOLD_LU, bank: 'keep' };
       if (me.ageIndex > foe.ageIndex && obs.tick - this.aheadSince < AGE_PRESS_TICKS) return { mode: 'charge', bank: 'release' };
     }
+    if (st.deathPush && this.deathPushUntil(obs) > obs.tick) return { mode: 'charge', bank: 'release' };
     if (st.siegeAware && this.siegeTick !== null && obs.tick >= this.siegeTick - SIEGE_STAGE_TICKS && obs.tick < this.siegeTick) {
       return { mode: 'charge', bank: 'keep' };
     }
