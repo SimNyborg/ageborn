@@ -481,3 +481,5 @@ signal still holds that prompt. If the game replaced it, the spec sets it again,
 never sticks. A player never meets this: a hint without a hand is what a hint is.
 
 Checks: `tutorial-hand.spec.ts` 4 of 4 at all sizes; lint and typecheck (node) pass.
+
+READY FOR REVIEW 2390055b (tutorial-hand flake)
