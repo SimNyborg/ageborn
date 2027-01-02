@@ -551,4 +551,4 @@ review's finding 3); visible in the same picture.
 
 Root typecheck and lint clean; the whole suite 12,400 passed, 3 skipped; the production build passes; the server step (typecheck, 38 tests, check:free) passes locally.
 
-READY FOR REVIEW <commit>
+READY FOR REVIEW d6819e72 (the report's own last edit follows it)
