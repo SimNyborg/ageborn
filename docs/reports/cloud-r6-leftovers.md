@@ -586,3 +586,89 @@ still stands out first, and the map's carried stars keep their gold outline (the
 Checks: typecheck, lint on `icons.tsx`, vitest `src/ui/components`, `src/ui/screens/{test,warPath,result}` (1087 pass).
 
 READY FOR REVIEW 1f32aa3d (SMALL-FIXES-4 with item 7)
+
+## SMALL-FIXES-5 (orchestrator, 2027-01-02)
+
+Branch `r6-leftovers` with `origin/main-ipy06f` (872fa394) merged in. Code commit 8a489401. I looked at every picture
+before and after; the sizes are named at each item.
+
+**Sweep sizes first (item 9):** `overlap-sweep.spec.ts` now also runs at 640x360, 720x360 and 740x360: nine sizes,
+24.5 minutes on 4 workers. I ran it over the new sizes before the fixes and over all nine after. After the fixes, what is
+left is the accepted kinds (the War Path map, the copies bars, the power tags, "Flint Marmot 27" in the board's sign,
+the Decorations mock) plus the short list at the end of this section.
+
+**Item 9 L1 and item 4, VS:** measured as the top of each card's portrait box and the bottom of its flags against the
+strip.
+- Before, the Warden's portrait started at −12 px (640/720/740x360), −4 px (667x375) and −13 px (844x340), and his flag
+  ended 11, 4 and 13 px under the strip.
+- The narrow phones up to 380 px tall now pack as the screens under 340 px do, with 80 px portraits where 340 px and
+  more leave the room. At 340 to 360 px and 760 px or wider (844x340), the portraits take the same 80 px step and the
+  flags and gaps the tight packing.
+- After: the Warden at 640/720/740x360 starts at +20 px with its flag 20 px above the strip; 667x375 +28 / 28 px;
+  844x340 +2 / 2 px (tight, but whole). The general, warm-up and found-player VSes have more room still.
+- **L8:** the two-line epithet starts at the pill's side (it leaned away at 932x430) and wraps only under 900 px. At
+  932x430 it is one line now and clear of the base.
+
+**Item 1, the backdrop's cut edge.** `placeLayer` clamped the camera to the world, so during the rubber band (up to
+60 lu past an end at 844x390) every strip stood still in the world and showed its edge. Past an end, a strip now moves
+with the camera, so it holds still on screen; the ground stretches as before.
+- Before and after at 844x390, both ends, Medieval, Industrial and Modern: the Medieval trees and the Modern blocks
+  ended in a vertical line about 40 px in from the edge, with pale sky beside it. Now they run to the edge.
+- No new texture, so the texture memory is unchanged. High and Lite use the same backdrop view.
+- A unit test checks that each layer covers the view and holds its screen position at 20 and 60 lu past either end, at
+  four view widths.
+
+**Items 2, 3 and 9 L6:**
+- The Skirmish names are 10 px under 620 px: 7 px now between "Ledger" and "Boomsworth" at 568x320.
+- "VS A FRIEND" packs into the 88 px tile (65 px, was 75).
+- The friend duel's "Create room" is never wider than Battle's tile under 820 px, and there it has no hero swords. At
+  640 and 720 px the mode button covered Customize by 26 and 15 px; now it is clear at 568, 640, 667, 720 and 740.
+
+**Item 5:** `army-shogun` cannot load in a build without the Samurai preview, because `&shogun=1` is dev and owner
+preview only; in a dev server with `&shogun=1` it loads. The gallery now lists its Samurai pages only where that
+preview is on.
+
+**Item 6, Profile:** in a list of 280 px or narrower (568x320, 640x360, 667x375) the AI chip moves to the start of the
+line under the name, and the result pill is 52 px. Every name in the fixture reads whole at 568, 640, 667 and 844. The
+profile's `ALLOW` entry is gone, and the profile pages pass at all six CI sizes.
+
+**Item 7, more air over the base: tried and not kept.** 3 px more clearance in `baseScaleFor` on phones (5 px of air
+under the corner panel) fails two limits R11 was fitted to. At 932x430 the ease costs more than a fifth of a base's size
+(0.7845 against 0.79). At 844x340 units mid-lane are 3.3% smaller (0.967 against 0.985). So the base would look smaller
+and the troops with it. I reverted it; `framing.test.ts` passes as before.
+
+**Item 8, the Result without a badge at 568x320:** before, the portrait stood on the Y of VICTORY, "vs Captain Kettle"
+and "Their base fell at 5:31" took two lines each, and "Units trained" broke over two. Now there is a 56 px portrait and
+the crest steps aside, as under a badge. The rival and the reason take one line each, and the recap's rows stay one line
+at 12 px without their little icons. The badge variant is unchanged. `result-win` at 568x320 was already among the CI
+pages, and it passes.
+
+**The rest of item 9:**
+- **L2:** the rarity's word now goes with the age's word under 740 px: 720 px cut it with five-digit wallets, so both
+  limits moved from 720 to 740. All 327 cards fit the header at 568, 640, 660, 667, 720 and 740, and with five-digit
+  wallets at 667 to 844.
+- **L3:** the locked Fort shows the trophy and "400" alone up to 780 px (at 740 and 770 it showed "War Path Bronze" with
+  the 4 cut and no 400).
+- **L4:** with Auto-fill in the Army head, the decks' card glyph gives way up to 720 px. More now ends at the head's edge
+  at 568 and 640 (it was 21 and 22 px past it).
+- **L5:** while a try-on's card shows, the name and title it stands over are hidden, and "Trying on" stands over the
+  frame's vine, which had covered it. Checked at 568x320, 844x340, 667x375 and 844x390.
+- **L7:** the search tip keeps two lines at 568x320 and 740x330, and the plate still clears the top bar (60 px against
+  40). The longest tip is two lines too.
+- **Also from the sweep:**
+  - a band slot under 40 px drops its corner glyph up to 690 px, since at 640 the Fort's "125" read "12" under its
+    wall badge;
+  - Home hides the trophy bar's reward art up to 660 px, since at 640x360 it stood on "1,020".
+
+Left for later:
+- The pinned "not listed" row's note at 568x320 (in `ALLOW`).
+- A found player's trophies row over their banner at 1280x720 (by design, like yours).
+- The warm-up VS's long level pill touching the VS emblem at 568 and 640 px.
+- The sweep's header entry now covers 640/720/740x360 too.
+
+Checks: typecheck (both configs); lint on the changed TS files; vitest `src/ui`, `src/dev`, `src/visuals` and
+`src/render` (framing included). e2e, Chromium: `overlap`, `army`, `forts`, `customize`, `simple-customize`,
+`simple-vs`, `level-step-vs`, `matchStory`, `simple-result`, `simple-profile`, `modes`, `simple-home`, `homeLive`,
+`short-phones`, `gallery` and `simple-army` all pass (376 + 107 + 91 after the last changes). WebKit was not run.
+
+READY FOR REVIEW 8a489401 (SMALL-FIXES-5)
