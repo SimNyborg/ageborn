@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId } from '@/contracts';
 import { bagCapsuleAverages, copiesStillNeeded, copiesToMax, expectedCopiesX10k } from '../economy';
 import { SAVE_VERSION } from '../rules';
-import { C, M, TestClock, T0, fresh } from './helpers';
+import { TestClock, T0, eightAges } from './helpers';
+
+// The A17 tables' numbers (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, the Long War's
+// Legendaries): read on the eight-age content by name (MERGE15 push 58); the other rule tests run on the live game.
+const { C, M, fresh } = eightAges;
 
 describe('newSave', () => {
   it('owns every Common and each age\'s Anti-heavy Rare at L1 and each default power; nothing else', () => {

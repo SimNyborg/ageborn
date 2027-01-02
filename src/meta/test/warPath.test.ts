@@ -16,7 +16,11 @@ import {
   tryEasyDue,
   warPathNodes,
 } from '../warPath';
-import { C, M, TestClock, fresh, matchInput, stats } from './helpers';
+import { TestClock, matchInput, stats, eightAges } from './helpers';
+
+// The A17 tables' numbers (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, the Long War's
+// Legendaries): read on the eight-age content by name (MERGE15 push 58); the other rule tests run on the live game.
+const { C, M, fresh } = eightAges;
 
 const W = C.warPath;
 

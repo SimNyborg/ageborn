@@ -18,7 +18,7 @@ import { grantStarForts, regionStars, warPathFortOf, warPathSideFortOf } from '.
 import { grantCapsuleAt } from '../capsules/grant';
 import { starterLoadout } from '../warplan';
 import { botLook, equipCosmetic, ownsCosmetic, sideLook } from '../cosmetics';
-import { C, M, TestClock, fresh, ownsAll, stats } from './helpers';
+import { C8 as C, M, TestClock, fresh, ownsAll, stats } from './helpers';
 import { MERGE15_GENERAL_PLANS, MERGE15_MOON_PLANS } from '@/content/raw/merge15';
 
 const MC: Content = contentFor({ signatures: 0, merge15: true });

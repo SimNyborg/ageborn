@@ -8,7 +8,11 @@ import type { AgeId, CardId, OpponentSpec, SaveDoc } from '@/contracts';
 import { commanderInfo, ladderGenerals, newPlayerMistakeBonusBp, newPlayerMistakesApply } from '../matchmaking';
 import { ageCards, inArenaPool } from '../tables';
 import { ELO_EXPECTED_BP, expectedScoreBp, ladderTier, tierRating, updateMmr } from '../mmr';
-import { C, M, TestClock, fresh, ownsAll, scripted } from './helpers';
+import { TestClock, ownsAll, eightAges } from './helpers';
+
+// The A17 tables' numbers (eight regions, the Gate 3 unlocks, the starter plan, the fort unlock, the Long War's
+// Legendaries): read on the eight-age content by name (MERGE15 push 58); the other rule tests run on the live game.
+const { C, M, fresh, scripted } = eightAges;
 
 const L = C.arenas.ladder;
 
