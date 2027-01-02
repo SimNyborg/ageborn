@@ -517,3 +517,5 @@ Every row passes except Modern's level-up row (above). No match crashed.
 ## Checks before push (DROP2-LANES)
 
 No `src/**` change. `npm run typecheck` and `npm run lint` pass on the merged tree.
+
+READY FOR REVIEW dc3169730
