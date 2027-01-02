@@ -2531,3 +2531,19 @@ The deletion is clean: 455 AI tests pass after the merge, and no pin moves. I dr
 **Then the War Path levels**, as in push 52's brief. They matter more to a player than this row. Put the control in the same push as the first War Path measurements; do not send it alone.
 
 The two notes that stay open on your list: the `w1.shogun` Bell share and this row, both for the owner's Samurai trial.
+
+## Push 54 (dbd48d96): PASS; nothing to tune on the War Path (orchestrator, 2027-01-02)
+
+**The cover ball:** the control settles it (66 / 62% without the age against 55-56% with it). The row is accepted, and the finding goes to the general AI list: a held ball that reaches Gunpowder as its second age beats tier VII in Short.
+
+**Question 1, the War Path: no level is tuned.** Two readings in the entry need correcting:
+
+1. **The bands of A18.7.2 are for the tier-matched player bot, not for this stand-in.** The stand-in is a new player with starter cards, without level modifiers and boss bases. With it every boss reads far under 25-40%: on live Gunpowder L10 11.3 / 3.8%, Industrial L10 8.8%, Modern L10 6.3 / 1.3% (your table). Lady Angler at 11.9 / 16.9% is at the easy end of the bosses for this player, not under a band.
+2. **Captain Kettle is not too easy with the age; he is out of line without it.** Put the region in order (stand-in, with the age): L2 68, L3 52, L5 51, L7 68, L8 57, L9 49. L9 is the spike and is harder than L8, as designed. Without the age L3 reads 13.8% between an L2 of 63% and an L5 of 45%, and L9 5% next to an L8 of 57%. The 34-44 points are an old wall going away. The same goes for Gunpowder L10 with the starter deck.
+
+**Do, in one small push:**
+1. Correct the two sentences in the decisions entry and the report (bands, Kettle), with the reasons above.
+2. Read Gunpowder s1 and s2 once: let `sigrows` take side nodes by `--wp-ids` (the smallest change that works), same seeds. Only a finding if a node falls more than 30 points under the levels beside it.
+3. READY FOR REVIEW <commit>, and stop.
+
+**What comes after:** a rehearsal of the merge's switch-on, as DROP1-RECHECK did for drop 1 (which tests, pins and screens break the day it goes live, fixed while it is off). The brief comes once the next version is on main-ipy06f. The art round waits for the owner.
