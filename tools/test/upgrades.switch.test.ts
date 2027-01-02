@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
-import { withUpgradePaths } from '../../src/content/upgradePaths';
+import { DEFAULT_UPGRADE_PACE, withUpgradePaths } from '../../src/content/upgradePaths';
 import type { MatchJob } from '../lib/jobs';
 import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
@@ -86,7 +86,7 @@ describe('the upgrades switch', () => {
     expect(upgradesBot()).toBe('gap');
     const c = patchedGameContent();
     expect(c).toBe(withUpgradePaths(content, 'gap'));
-    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesBot: 'gap', contentHash: c.hash });
+    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesBot: 'gap', upgradesPace: 'fullWar', contentHash: c.hash });
     expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (bot option gap)');
     setUpgrades(false);
     expect(upgradesBot()).toBeNull();
@@ -95,29 +95,34 @@ describe('the upgrades switch', () => {
     expect(process.env[UPGRADES_BOT_ENV]).toBeUndefined();
   });
 
-  it('AGEBORN_UPGRADES_PACE: a pace step on top of the overlay (and the bot option), named in the report; ignored while off', () => {
+  it('AGEBORN_UPGRADES_PACE: the default step unless set; none is the pre-ruling overlay, named in the report; ignored while off', () => {
     delete process.env[SIGNATURES_ENV];
     delete process.env[PATCH_ENV];
+    delete process.env[UPGRADES_PACE_ENV];
     expect(parseUpgradesPace('fullWar')).toBe('fullWar');
     expect(parseUpgradesPace('none')).toBeNull();
+    expect(parseUpgradesPace('')).toBe(DEFAULT_UPGRADE_PACE);
     expect(() => parseUpgradesPace('fast')).toThrow(/AGEBORN_UPGRADES_PACE wants fullWar, none/);
-    setUpgradesPace('fullWar');
+    setUpgradesPace(null);
+    expect(process.env[UPGRADES_PACE_ENV]).toBe('none');
     expect(upgradesPace()).toBeNull();
     expect(patchedGameContent()).toBe(content);
     setUpgrades(true);
-    expect(upgradesPace()).toBe('fullWar');
     let c = patchedGameContent();
-    expect(c).toBe(withUpgradePaths(content, null, 'fullWar'));
-    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesPace: 'fullWar', contentHash: c.hash });
-    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (pace fullWar)');
+    expect(c).toBe(withUpgradePaths(content, null, null));
+    expect(upgradesParams(c)).toEqual({ upgradePaths: true, upgradesPace: 'none', contentHash: c.hash });
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (pace none)');
     setUpgradesBot('gap');
     c = patchedGameContent();
-    expect(c).toBe(withUpgradePaths(content, 'gap', 'fullWar'));
-    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (bot option gap, pace fullWar)');
+    expect(c).toBe(withUpgradePaths(content, 'gap', null));
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths (bot option gap, pace none)');
     setUpgradesBot(null);
-    setUpgradesPace(null);
+    setUpgradesPace(undefined);
     expect(process.env[UPGRADES_PACE_ENV]).toBeUndefined();
+    expect(upgradesPace()).toBe('fullWar');
+    expect(patchedGameContent()).toBe(withUpgradePaths(content, null, 'fullWar'));
     expect(patchedGameContent()).toBe(withUpgradePaths(content));
+    expect(upgradesTitle('Ageborn balance')).toBe('Ageborn balance, upgrade paths');
     setUpgrades(false);
   });
 
@@ -130,6 +135,7 @@ describe('the upgrades switch', () => {
       writeFileSync(file, JSON.stringify({ pacePatchProbe: 1 }));
       process.env[PATCH_ENV] = file;
       setUpgrades(true);
+      setUpgradesPace(null);
       const plain = patchedGameContent();
       expect(patchedGameContent()).toBe(plain); // cached while nothing changes
       setUpgradesPace('fullWar');
@@ -137,7 +143,7 @@ describe('the upgrades switch', () => {
       expect(paced).not.toBe(plain);
       expect(paced.hash).not.toBe(plain.hash);
       expect(paced.hash).toBe(`${withUpgradePaths(content, null, 'fullWar').hash}+probe`);
-      expect(plain.hash).toBe(`${withUpgradePaths(content).hash}+probe`);
+      expect(plain.hash).toBe(`${withUpgradePaths(content, null, null).hash}+probe`);
       setUpgradesPace(null);
       expect(patchedGameContent().hash).toBe(plain.hash);
     } finally {
@@ -153,8 +159,9 @@ describe('the upgrades switch', () => {
   });
 
   it('names its reports and keeps them apart', () => {
+    delete process.env[UPGRADES_PACE_ENV];
     const c = withUpgradePaths(content);
-    expect(upgradesParams(c, true)).toEqual({ upgradePaths: true, contentHash: c.hash });
+    expect(upgradesParams(c, true)).toEqual({ upgradePaths: true, upgradesPace: 'fullWar', contentHash: c.hash });
     expect(upgradesParams(content, false)).toEqual({});
     expect(upgradesTitle('Ageborn balance', true)).toBe('Ageborn balance, upgrade paths');
     expect(upgradesReportDir('/r', true)).toBe(path.join('/r', 'paths'));

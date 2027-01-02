@@ -8997,3 +8997,13 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
 - `.github/workflows/deploy-board.yml` deploys only by hand, only from SimNyborg/ageborn main, only once both Cloudflare secrets exist; each deploy sets `BOARD_MODE` from its input (default `off`) instead of `keep_vars`, so an emergency off in the dashboard is never undone by accident. `ATTEMPT_KEY` is made on the first deploy and never printed.
 - The server's typecheck, tests and free-plan check run in CI's `check` job.
 - `docs/board-opening-steps.md`: one action per line, with the checked button names.
+
+## ITEM12-SWITCH-PREP (2027-01-02): the default overlay takes the fullWar pace step
+
+- `withUpgradePaths(base, bot, pace)` now defaults `pace` to `DEFAULT_UPGRADE_PACE` (`fullWar`), per PATHS-PACE
+  ruling 1 (`docs/feedback/paths-pace.md`); `pace: null` is the overlay before the ruling (its hash `8410ad4a` is kept
+  as a pin). The default overlay's hash on the live content is now `59f260e1`. Live play is unchanged
+  (`LIVE_UPGRADE_PATHS` stays false; `src/content/index.ts` does not import the overlay).
+- Tools: `--upgrades 1` plays the default step; `--upgrades-pace none` (env `AGEBORN_UPGRADES_PACE=none`) plays the
+  pre-ruling overlay. Report params always carry `upgradesPace` (`none` for none); titles name it only when it is not
+  the default.

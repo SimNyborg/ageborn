@@ -780,7 +780,7 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 3. The Final Bell share is not above today's, and the match medians move at most ±30 s.
 4. `turret_rank_turtle`, `keep_turtle` and `tech_turtle` each win at most 45%, and at most 50% at the Bell.
 5. Each side of every pair or fork is taken at least 25% of the time by tier V.
-6. First-mover wins 47-53%, and a headless Full War stays at or under 850 ms.
+6. First-mover wins 47-53%, and a headless Full War stays at or under 850 ms. *Reading (PATHS-PACE ruling 2, 2027-01-01):* the 850 ms is the sim's budget (B3: the sim alone, as the bench replays it). The whole war with both bots thinking on one thread is reported beside it, but it does not hold the switch-on: at p95 ≈ 850 ms for a 15-minute war the bots and the sim cost well under 0.1 ms a tick against a 50 ms tick, so no player can feel it, even on a phone many times slower. It costs only our measuring time; the open optimisation (bit-identical results) is `docs/requests/paths-pace-think-time.md`.
 
 **Levers when a gate fails, in this order:** rank I 125 → 100 (or Economy back to 150); turret ranks ±25 gold; rank III ±25%; rank III one age later; Heavy Shot ×1.35.
 
@@ -806,6 +806,12 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 - *Costs:* Full War runs 15:10 against today's 14:30 (+40 s, about 14 s from the rule), Bell 4.9% against 2.2%; Standard +7 s, Bell 9.0% against 8.1%. Gates 1, 4 and 6 still pass. Drawing at tiers II-IV broke A18.12's "a few soldiers, then evolve" row, so those tiers keep the old choice.
 - *Gate 2's (b) against live rows:* research items per side 11 against A18.12's 5-8, stays in positions 2-4 of 2:07-2:24 (today 1:58-2:12, also over A18.3.1's 1:30-1:55), and "a few soldiers, then evolve" vs Normal 19.5% / 15.0% (limit 10%; today 11.0%).
 - *Mint plus paths:* `mint_steady_turtle`'s Bell change at n = 1,000 is −0.2 points [−1.2, +0.8] (gate ≤ +2).
+
+**Measured on SIM 10.1.0 (PATHS-PACE, 2027-01-01; `docs/reports/cloud-paths-pace.md`):**
+
+- *Gate 3 in Full War,* 3 seeds × 1,000 tier V mirrors per arm, 95% intervals: the paths alone +32 s [+24, +39] with Final Bells 5.1% against 2.8% (fails); with the `fullWar` pace step (Overdrive and Siege 30 s earlier) +1 s [-7, +9] with 2.0% (passes). Ruling 1: the default overlay takes the step (`DEFAULT_UPGRADE_PACE`, ITEM12-SWITCH-PREP).
+- *Gate 6,* 80 tier V Full War mirrors, one thread, whole match with both bots: p95 917-946 ms with the paths alone, 811-870 ms with the pace step, 632-655 ms off. Ruling 2: passes as read above (gate 6's reading).
+- *The switch-on steps* are in `docs/reports/cloud-item12-switch-prep.md` (they replace A.2's "Tables at switch-on" and "Versions at switch-on", which predate SIM 10.1.0 and the goldens past 17).
 
 ### A.8 What is cut from the prototype (and why)
 
