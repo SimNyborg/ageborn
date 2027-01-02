@@ -13,8 +13,8 @@
  * of addendum A.7 to the overlay; the title and params name it.
  *
  * The env `AGEBORN_UPGRADES_PACE=fullWar` (only with the switch on; ECON-MEASURE) adds a pace step of the overlay
- * (`UPGRADE_PACE_STEPS`): Full War's Overdrive and Siege 30 s earlier. The title and params name it. sim-cli has no
- * flag for it yet (its owner may add `--upgrades-pace`); set the env before the command.
+ * (`UPGRADE_PACE_STEPS`): Full War's Overdrive and Siege 30 s earlier. The title and params name it. `sim-cli
+ * --upgrades-pace fullWar|none` sets the env (PATHS-PACE).
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
@@ -69,11 +69,11 @@ export function setUpgradesBot(bot: UpgradeBotOption | null): void {
   else delete process.env[UPGRADES_BOT_ENV];
 }
 
-/** A pace step's name (`fullWar`), or `none`. Throws otherwise. */
-export function parseUpgradesPace(text: string): UpgradePace | null {
+/** A pace step's name (`fullWar`), or `none`. Throws otherwise (`what` names the source in the message). */
+export function parseUpgradesPace(text: string, what: string = UPGRADES_PACE_ENV): UpgradePace | null {
   if (text === 'none' || text === '') return null;
   const id = UPGRADE_PACE_IDS.find((x) => x === text);
-  if (id === undefined) throw new Error(`${UPGRADES_PACE_ENV} wants ${[...UPGRADE_PACE_IDS, 'none'].join(', ')}, got "${text}"`);
+  if (id === undefined) throw new Error(`${what} wants ${[...UPGRADE_PACE_IDS, 'none'].join(', ')}, got "${text}"`);
   return id;
 }
 

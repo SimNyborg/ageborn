@@ -164,6 +164,23 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('signature-polish (drop2fix-hud-tells 3): the Hold flag reads as covered while my formation\'s glyph is drawn at it', () => {
+    const s = setup([spawn(1, 0, 'hide_shield', 520_000), spawn(2, 0, 'shield_bearer', 490_000), { tick: 2, e: 'formed', side: 0, kind: 'shieldWall', ids: [1, 2] }]);
+    const me = s.sim.state.sides[0] as { stance: string; holdP: number };
+    // past the formation's show delay
+    runTo(s, 40);
+    frames(s, 10);
+    // not holding: never covered
+    expect(s.view.holdFlagCovered()).toBe(false);
+    me.stance = 'hold';
+    // the flag 20 lu behind the wall: covered; 200 lu behind it: not
+    me.holdP = 470_000;
+    expect(s.view.holdFlagCovered()).toBe(true);
+    me.holdP = 290_000;
+    expect(s.view.holdFlagCovered()).toBe(false);
+    s.view.destroy();
+  });
+
   it('a closed shell fills two rows, gathers toward its middle with each role\'s pose and lock, and opens again', () => {
     const ids = [11, 12, 13, 14];
     const xs = [500_000, 482_000, 464_000, 446_000];

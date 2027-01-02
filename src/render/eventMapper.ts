@@ -373,6 +373,13 @@ export class EventMapper {
    * for the battle view's persistent tells. Empty on live content (the release switch, A18.17.13).
    */
   readonly sig = new SignatureState();
+  /**
+   * Drop 2, Focus: each focus attacker's run now (its target and the step of its last swing), so a run that breaks
+   * without a last bite shows its reset on the old target (docs/requests/drop2fix-focus-reset.md).
+   */
+  private readonly focusRuns = new Map<number, { targetId: number; step: number }>();
+  /** The units that die in the batch being mapped (a reset is never shown on one). */
+  private diedBatch: ReadonlySet<number> = new Set();
   /** This batch's glances by `source>target` (a shot the struck troop's own shield stopped shows at the shield). */
   private readonly glancesNow = new Map<string, Extract<SimEvent, { e: 'glanced' }>>();
   /** Sides whose War Cry sounded this batch (their boons flash the allies once), and the units flashed. */
@@ -423,6 +430,7 @@ export class EventMapper {
       else if (ev.e === 'hit') this.lastBlow.set(ev.targetId, ev);
     }
     this.areaShown = new Set();
+    this.diedBatch = diedNow;
     this.liveUnits = units ?? null;
     this.scanSignatures(events, unit);
     for (const ev of events) {
@@ -948,6 +956,9 @@ export class EventMapper {
         const at: Anchor = { k: 'unit', id: ev.id, part: 'hit' };
         this.healGestureAt.delete(ev.id);
         this.sig.died(ev.id);
+        // Focus: a run ends with its attacker or its target (a kill is the run's last bite, not a reset)
+        this.focusRuns.delete(ev.id);
+        for (const [a, run] of this.focusRuns) if (run.targetId === ev.id) this.focusRuns.delete(a);
         // A4: the body falls along the killing blow (its direction and its share tier) and lands by its weight
         const ct = combatTuning(this.feel);
         const v = unit(ev.id);
@@ -1495,6 +1506,13 @@ export class EventMapper {
     }
     // drop 2, Focus (A18.17.17): from the second consecutive hit on one target the bite glows hotter step by step, and
     // the drill's whine climbs (a first hit, step 1, is a plain swing)
+    if (ev.focus !== undefined) {
+      const run = this.focusRuns.get(ev.id);
+      // a new run (step 1, or another target) after a run of two or more: the old one broke without a last bite
+      if (run && run.step >= 2 && (ev.focus < 2 || ev.targetId !== run.targetId)) this.sigFocusReset(ev.id, run.targetId, run.step, unit, out);
+      if (ev.targetId > 0) this.focusRuns.set(ev.id, { targetId: ev.targetId, step: ev.focus });
+      else this.focusRuns.delete(ev.id);
+    }
     if (ev.focus !== undefined && ev.focus >= 2 && ev.targetId > 0 && unit(ev.targetId)) {
       const step = Math.min(FOCUS_MAX_STEP, ev.focus);
       const r = feelRule(this.feel, 'sig.focus');
@@ -1705,9 +1723,31 @@ export class EventMapper {
 
   /** A stun or a knockback spoils an aim (A18.17.3): the sight line goes with a puff. */
   private sigSpoil(id: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    // Focus: a stun, a stagger or a knockback ends the attacker's run (sim `cancelWindups`, `breakFocus`)
+    const run = this.focusRuns.get(id);
+    if (run) {
+      if (run.step >= 2) this.sigFocusReset(id, run.targetId, run.step, unit, out);
+      this.focusRuns.delete(id);
+    }
     if (!this.sig.endAim(id, true)) return;
     const u = unit(id);
     if (u) this.rule('sig.aim.spoil', { at: { k: 'unit', id, part: 'hit' }, x: u.x }, out);
+  }
+
+  /**
+   * Drop 2, Focus: a run of two or more hits broke without a last bite (a stun, a stagger, a knockback, a new target or
+   * a pause past the reset). While both troops live, the old target shows the reset: the last pip greys, tips and drops
+   * above the head, then a cool-grey ring opens on the bite (`fx.focus_heat` with `step: 0`, `reset: 1` and `last`, the
+   * run's last step; its residual heat cools out at once). No sound: the whine simply stops. Request
+   * drop2fix-focus-reset (art review S2-2 b; signature-polish review round 1, finding 1).
+   */
+  private sigFocusReset(id: number, targetId: number, last: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const u = unit(id);
+    if (!u || targetId <= 0 || !unit(targetId) || this.diedBatch.has(targetId) || this.diedBatch.has(id)) return;
+    const r = feelRule(this.feel, 'sig.focus');
+    const p = r.particles?.[0];
+    if (!p) return;
+    out.push({ a: 'fx', effectId: p.effectId, at: { k: 'unit', id: targetId, part: 'hit' }, count: 1, priority: p.priority, opts: { step: 0, reset: 1, last: Math.min(FOCUS_MAX_STEP, last), dir: dirOf(u.side) }, follow: true, contact: { from: id } });
   }
 
   /** A War Cry (A18.17.3): the ring by its boons, the shout, and the crier's horn, tune or fanfare by its age. */

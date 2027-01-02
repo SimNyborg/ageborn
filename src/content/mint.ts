@@ -5,9 +5,7 @@
  * game's content holds no Mint. Tools (`--mint`), tests and dev pages (`?dev=1&mint=1`) play `mintContentFor()`.
  */
 import { compileContent } from './compile';
-import { applySignatures, counterFileFor } from './drops';
-import { baseMetaTables } from './index';
-import { raw } from './raw';
+import { buildTables, counterFileFor, isMerged } from './drops';
 import { applyMint } from './raw/mint';
 import { skinList } from './skins';
 import type { Content } from './types';
@@ -25,9 +23,9 @@ export function mintContentFor(opts: { signatures?: number } = {}): Content {
   const drop = opts.signatures ?? 0;
   const hit = bySignatures.get(drop);
   if (hit) return hit;
-  const tables = applySignatures(raw, baseMetaTables, drop);
+  const tables = buildTables({ signatures: drop });
   const withMint = applyMint(tables.raw, tables.meta);
-  const c = compileContent({ raw: withMint.raw, meta: withMint.meta, skins: skinList, counters: counterFileFor(drop) });
+  const c = compileContent({ raw: withMint.raw, meta: withMint.meta, skins: skinList, counters: counterFileFor(drop, isMerged({ signatures: drop })) });
   bySignatures.set(drop, c);
   return c;
 }

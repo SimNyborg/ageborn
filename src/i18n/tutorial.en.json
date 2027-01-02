@@ -14,6 +14,7 @@
     },
     "m2": {
       "treasury": "Open the Council: Economy research earns more gold",
+      "treasuryPick": "Granary: tap it when you can pay.",
       "stance": "Charge attacks. Hold guards your base.",
       "secondMount": "Buy a second turret mount",
       "scroll": "Drag the field or tap the map",
@@ -21,7 +22,7 @@
     },
     "hint": {
       "crumbling": "Your base crumbles. Push past the middle.",
-      "turretShredsMelee": "Their turret shreds melee. Try Pebblers.",
+      "turretShredsMelee": "Their turret shreds melee. Try ranged troops.",
       "heaviesStopInfantry": "Heavies! Send {card}.",
       "powerReady": "Your power is ready.",
       "evolveFirst": "Evolve before they do.",

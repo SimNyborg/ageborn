@@ -5,7 +5,13 @@ import { content, type Content } from '@/content';
 import { fakeContent } from '@/contracts/fakes/content';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
-import { MATCH1, MATCH1_SEED, MATCH1_TRAYS, MATCH2 } from '@/tutorial';
+import { MATCH1, MATCH1_SEED, MATCH1_TRAYS, MATCH2, STANCE_FROM_MATCH } from '@/tutorial';
+
+/**
+ * The first match's training flags beyond the manual Last Stand: the stance is off in match 1 only when the owner
+ * moves it to match 2 (`STANCE_FROM_MATCH`, 1 today), so these cases hold for both values.
+ */
+const FIRST_MATCH_STANCE = STANCE_FROM_MATCH <= 1 ? {} : { stanceEnabled: [false, true] };
 import { createBot, liveBot, runHeadless } from '@/ai';
 import { createSim } from '@/sim';
 import { captionsQuiet } from '../battle';
@@ -23,7 +29,7 @@ describe('match 1 setup (A8)', () => {
     expect(s.opponent).toMatchObject({ generalId: 'grogg', isAI: true, format: 'tutorial' });
     expect(s.opponent.disclosures).toEqual(['general.grogg.disclosure']);
     expect(s.config.sides[1].isBot).toBe(true);
-    expect(s.config.training).toMatchObject({ enemyBaseStartBp: 9000, noClock: true, manualLastStand: [false, true], stanceEnabled: [true, true] });
+    expect(s.config.training).toMatchObject({ enemyBaseStartBp: 9000, noClock: true, manualLastStand: [false, true], stanceEnabled: [STANCE_FROM_MATCH <= 1, true] });
     expect(s.config.training?.trays).toEqual(MATCH1_TRAYS);
     expect(s.script).toBe(MATCH1);
   });
@@ -86,8 +92,8 @@ describe('matchSetupFor (B11)', () => {
     expect(s.brain).toMatchObject({ kind: 'general', profile: { generalId: 'kettle', tier: 2 } });
   });
 
-  it('applies the staged unlocks: stance from match 1, manual Last Stand from match 2 (owner feedback 2026-09-28)', () => {
-    expect(matchSetupFor(null, opponent, 'ladder', content).config.training).toEqual({ manualLastStand: [false, true] });
+  it('applies the staged unlocks: the stance from STANCE_FROM_MATCH, manual Last Stand from match 2 (owner feedback 2026-09-28)', () => {
+    expect(matchSetupFor(null, opponent, 'ladder', content).config.training).toEqual({ manualLastStand: [false, true], ...FIRST_MATCH_STANCE });
     expect(matchSetupFor(fakeSaveDoc({ matchesPlayed: 1 }), opponent, 'ladder', content).config.training).toBeUndefined();
     expect(matchSetupFor(fakeSaveDoc({ matchesPlayed: 3 }), opponent, 'ladder', content).config.training).toBeUndefined();
     expect(matchSetupFor(fakeSaveDoc({ matchesPlayed: 3 }), opponent, 'ladder', content).script).toBeNull();
@@ -157,8 +163,9 @@ describe('helpers', () => {
     const q = quickBattle(null, content, { generalId: 'kettle', displayName: 'Captain Kettle', format: 'short', seed: 3 });
     expect(q.opponent).toMatchObject({ tier: 4, isAI: true, format: 'short' });
     expect(quickBattle(null, content, { generalId: 'kettle', displayName: 'K', format: 'short', seed: 3, tier: difficultyTier(content, 'legendary') }).opponent.tier).toBe(10);
-    // A first launch: the stance is on, the manual Last Stand button comes in match 2 (owner feedback 2026-09-28).
-    expect(q.config.training).toEqual({ manualLastStand: [false, true] });
+    // A first launch: the stance is on (unless the owner moves it to match 2), the manual Last Stand button comes in
+    // match 2 (owner feedback 2026-09-28).
+    expect(q.config.training).toEqual({ manualLastStand: [false, true], ...FIRST_MATCH_STANCE });
     expect(q.script).toBeNull();
     const veteran = quickBattle(fakeSaveDoc({ matchesPlayed: 9 }), content, { generalId: 'kettle', displayName: 'Captain Kettle', format: 'short', seed: 3 });
     expect(veteran.config.training).toBeUndefined();

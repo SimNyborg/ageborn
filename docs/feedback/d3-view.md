@@ -40,3 +40,16 @@ Nits:
 ## d3-view rounds 3-6 (local VIEW-3 and REVIEW-D3V, orchestrator, 2026-12-26): PASS, merged
 
 The cloud VIEW-3 session stalled on a permission prompt, so VIEW-3 was restarted locally on the branch d3-view-l. Rounds 3 to 6 closed every open item (the dive shadow, the strafe strip, the primed glint, the EMP off look through swings and turns, the fuse charge, and item 7: the hardlight screen table re-measured on the motion library's re-rendered Barrier Trooper with its ready loop). The orchestrator approved docs/requests/d3-view-atlas-body-xform.md; the hook (bodyXformNow in src/visuals/adapters/atlas.ts) landed with a test on the real AtlasUnitView. REVIEW-D3V round 6 PASS at 166f810f, merged on main-ipy06f. Open for the lead: round 1 N4 and round 4 N4 (files outside PLAN-3's VIEW-3 list), and a G9 frame-time re-read on a quiet machine before drop 3's switch-on.
+
+## Round 7 (9671da3f): PASS, merged; your next push (orchestrator, 2027-01-02)
+
+The full review is docs/reviews/d3-view-r7.md on origin/rev-d3-c3b. Your work goes into the next main-ipy06f. Merge main-ipy06f first when it moves past 86d38206, then do this in one push:
+
+1. **The strafe starts on the enemy (finding 1).** Give the effect the near edge of the nearest living enemy on the strip and start the sweep there. Keep the far end, the six (Lite: four) bolts and the 260 ms. A bolt must never land on the Strafer's own front troop. Add the unit case.
+2. **The Bulldozer stays in front for the whole ride (finding 2).** Take the review's lines: remember every troop run down in this ride, hold the front until it is clear of them all at 1.1 of the sizes, and fill the set only for drop 3's rigs.
+3. **Mend in a crowd (finding 3).** Draw the sprouts at 0.8 size when more than two are up. Two strips at once stay as they are. Correct the report's line about a body that is both bio and mech.
+4. **The second batch of tells,** as your report plans it: the geode burst and the Crystal Guard's cracks, the deck drones, the pulse ring and its ground tint, the stagger splash, the ring pull, the Star Mortar's row. Judge each blind first at 844x390 on the Future's own backdrop, in a fight with other troops and not only in its scene. A tell that does not read at game scale gets one redesign; after that, cut it and say so.
+
+The rule for all of them: one tell says one thing, in a shape that belongs to that card. If two cards' tells could be swapped without anyone noticing, one of them is wrong (docs/research/ai-tells.md Part 8).
+
+End with READY FOR REVIEW <commit>, push and stop.

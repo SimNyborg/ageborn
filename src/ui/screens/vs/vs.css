@@ -222,6 +222,39 @@
   font-weight: 900;
   font-size: 16px;
 }
+/* Item 58 step 6 (level-step round 1): a found player's gap to the arena's level follows the level after a " · " where
+   the card's half is wide, and takes its own line, quieter, where it is narrow (phones, desktops under 1,000 px), so
+   the pill never reaches the VS emblem. */
+.vs__level--gap {
+  max-width: 100%;
+  line-height: 1.2;
+}
+.vs__gap {
+  white-space: nowrap;
+}
+@container ui-root (max-width: 999.98px) {
+  .vs__level--gap {
+    padding-block: 2px;
+  }
+  .vs__level--gap .vs__gap {
+    display: block;
+    font-size: 0.82em;
+    color: var(--ui-gold);
+  }
+  .vs__level--gap .vs__gap-sep {
+    display: none;
+  }
+}
+@container ui-root (max-height: 480px) {
+  .vs__level--gap .vs__gap {
+    display: block;
+    font-size: 0.82em;
+    color: var(--ui-gold);
+  }
+  .vs__level--gap .vs__gap-sep {
+    display: none;
+  }
+}
 /* The trophies line under each name (yours, and the found player's trophies, arena and signal) is text on the sky
    too, so it wears the epithet's ink outline and hard drop (R5 review R16; release review F7). */
 .vs__row--stat {

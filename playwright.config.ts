@@ -9,9 +9,10 @@ const chromiumPath = process.env['PW_CHROMIUM_PATH'];
 const port = 4173;
 
 /**
- * True when Playwright's Firefox is installed. CI installs only Chromium and WebKit
- * (`.github/workflows/ci.yml`), so a Firefox project there failed every run with "Executable doesn't
- * exist" (red since 2026-10-03); it now runs only where the browser is present.
+ * True when Playwright's Firefox is installed. CI installs Chromium, WebKit and Firefox
+ * (`.github/workflows/ci.yml`); elsewhere the project runs only where the browser is present, so a
+ * machine without Firefox does not fail every run with "Executable doesn't exist" (as CI did from
+ * 2026-10-03, before it installed Firefox).
  */
 function firefoxInstalled(): boolean {
   try {
@@ -66,10 +67,11 @@ export default defineConfig({
         ]
       : []),
     // Online M1 (DESIGN A18.10): the golden replays also re-simulate in Firefox (SpiderMonkey), so the
-    // sim is proven identical on all three engines. Only the determinism spec; locally with PW_FIREFOX=1,
+    // sim is proven identical on all three engines; item 41's L0 criterion 1 re-checks the leaderboard
+    // verifier's 50 recorded runs there too (boardParity). Only those two specs; locally with PW_FIREFOX=1,
     // and only where Firefox is installed (`npx playwright install firefox`); without it the project is
     // left out, so the run stays clean.
-    ...(wantFirefox && firefoxInstalled() ? [{ name: 'firefox', testMatch: '**/determinism.spec.ts', use: { ...devices['Desktop Firefox'] } }] : []),
+    ...(wantFirefox && firefoxInstalled() ? [{ name: 'firefox', testMatch: ['**/determinism.spec.ts', '**/boardParity.spec.ts'], use: { ...devices['Desktop Firefox'] } }] : []),
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${port} --strictPort`,

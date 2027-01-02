@@ -11,15 +11,43 @@
  * The AI's own tables (the bot profile, the bot's Fort cards) arrive by injection (`BoardBots`): meta never imports
  * the AI (DESIGN B2).
  */
-import type { AgeId, BotProfile, CardId, CompiledContent, MatchConfig, MatchOutcome, SideConfig } from '@/contracts';
-import type { Content, DailyDifficulty } from '@/content';
+import type { AgeId, BotProfile, CardId, CompiledContent, MatchConfig, MatchOutcome, PowerSlot, SaveDoc, SideConfig } from '@/contracts';
+import { isReleased, type Content, type DailyDifficulty } from '@/content';
 import { fnv1a32, randInt, seedSfc32, sfc32Next } from '@/core';
 import { dailyDrawOn, type DailyDraw } from './daily';
 import { formatAges } from './formats';
-import { applyFortMatchRule } from './forts';
+import { fortSlotUnlocked, wallOf } from './forts';
 import { allowedPlan, generalDef, levelsFor } from './matchmaking';
-import { applyPowerMatchRule } from './powers';
+import { fieldSlotUnlocked } from './powers';
+import { starterPower } from './tables';
 import { dayFromKey, dayKeyOf } from './time';
+
+/**
+ * The version of the leaderboard's own rules (the builder below, the points, the pairings), which the content hash
+ * does not cover: the Daily's challenge table, the difficulty tiers, the Generals' War Plans and the AI's tables
+ * can change with the hash standing still. It is part of the game version a run names (`<hash>.<SIM_VERSION>.b<n>`),
+ * so a tab opened before a rules change never plays a match the server checks differently. Raise it with any change
+ * to what `boardRunSetup` builds or `dayResult` scores (`src/app/test/boardRules.test.ts` pins both).
+ * 1: the first builder (Field and Fort slots empty). 2: both sides play Home, Field and Fort (the BOARD-SLOTS ruling).
+ */
+export const BOARD_RULES_VERSION = 2;
+
+/** The game version a leaderboard run names: content numbers, sim rules and the board's own rules. */
+export function boardVersionId(contentHash: string, simVersion: string): string {
+  return `${contentHash}.${simVersion}.b${BOARD_RULES_VERSION}`;
+}
+
+/** The AI tier of Today's army's Fort cards on every difficulty, so the army is the same at each. */
+export const BOARD_ARMY_FORT_TIER = 8;
+
+/**
+ * Whether Today's army and counted leaderboard runs are open for this save: once both the Field and the Fort slot are
+ * (design 4.4 as ruled for BOARD-SLOTS: a leaderboard run plays both slots, and forts are not met before they are
+ * taught, bug hunt 2026-10-01 #16). Until then the Daily plays exactly as it does without the leaderboard.
+ */
+export function boardRunsOpen(s: SaveDoc | null): boolean {
+  return fieldSlotUnlocked(s) && fortSlotUnlocked(s);
+}
 
 /** The day of a canonical `YYYY-MM-DD` key (a real calendar date), or null. */
 export function boardDayIndex(key: string): number | null {
@@ -96,6 +124,32 @@ function legendariesOf(t: Content, plan: Partial<Record<string, { units: readonl
   return out;
 }
 
+function starterOr(t: Content, age: AgeId, slot: PowerSlot): CardId | null {
+  try {
+    return starterPower(t, age, slot);
+  } catch {
+    return null;
+  }
+}
+
+/** A plan's power for a slot when it is a released power of that age and slot, else the age's starter. */
+function slotPower(t: Content, age: AgeId, slot: PowerSlot, id: CardId | null | undefined): CardId | null {
+  const def = id ? t.powers[id] : undefined;
+  return id && def && def.age === age && def.slot === slot && isReleased(t, id) ? id : starterOr(t, age, slot);
+}
+
+/** Fills Home, Field and Fort in every age of a plan (the Fort from the AI's card for the General at `fortTier`). */
+function fullSlots(t: Content, bots: BoardBots, plan: SideConfig['loadouts'], generalId: string, fortTier: number): SideConfig['loadouts'] {
+  const out: SideConfig['loadouts'] = {};
+  for (const age of Object.keys(plan) as AgeId[]) {
+    const l = plan[age];
+    if (!l) continue;
+    const fort = bots.botFortCard(t, age, { generalId, tier: fortTier }) ?? wallOf(t, age);
+    out[age] = { ...l, powers: { home: slotPower(t, age, 'home', l.powers.home), field: slotPower(t, age, 'field', l.powers.field) }, fort };
+  }
+  return out;
+}
+
 /** Builds a leaderboard run's whole match. Throws on an unknown date or difficulty (callers validate both first). */
 export function boardRunSetup(t: Content, bots: BoardBots, date: string, difficulty: DailyDifficulty, nonce: number): BoardRunSetup {
   const day = boardDayIndex(date);
@@ -114,22 +168,13 @@ export function boardRunSetup(t: Content, bots: BoardBots, date: string, difficu
   // A6.8's Legendary rule reads Today's army, so the opponent is the same for everyone
   const oppPlan = allowedPlan(t, opp.warPlan, ages, 'epic', legendariesOf(t, armyPlan), null);
   const levels = levelsFor(t, std);
-  const player: SideConfig = { label: army.nameKey, isBot: false, loadouts: armyPlan, levels, skins: {} };
-  const foe: SideConfig = { label: opp.nameKey, isBot: true, loadouts: oppPlan, levels: { ...levels }, skins: {} };
+  // Every leaderboard run plays Home, Field and Fort on both sides (DESIGN A2.9.1, A9.1, A16.14.6), from the two
+  // Generals' own plans: the save's slot locks never apply (the board ignores the save), and neither does the
+  // ownership filter on a bot's powers. The opponent's forts are its own at its tier; Today's army's at tier VIII.
+  const player: SideConfig = { label: army.nameKey, isBot: false, loadouts: fullSlots(t, bots, armyPlan, army.id, BOARD_ARMY_FORT_TIER), levels, skins: {} };
+  const foe: SideConfig = { label: opp.nameKey, isBot: true, loadouts: fullSlots(t, bots, oppPlan, opp.id, tier), levels: { ...levels }, skins: {} };
   const seed = runSeed(draw.dailySeed, nonce);
-  let config: MatchConfig = { seed, format: ch.format, content: t, sides: [player, foe], modifiers: [draw.modifier] };
-  config = applyPowerMatchRule(config, null, 'daily');
-  // the opponent brings its own Fort cards (app/matchSetup.ts withBotForts), then the fort match rule applies
-  const withForts = (s: SideConfig): SideConfig => {
-    const loadouts: SideConfig['loadouts'] = {};
-    for (const age of Object.keys(s.loadouts) as AgeId[]) {
-      const l = s.loadouts[age];
-      if (!l) continue;
-      loadouts[age] = (l.fort ?? null) === null ? { ...l, fort: bots.botFortCard(t, age, { generalId: opp.id, tier }) } : l;
-    }
-    return { ...s, loadouts };
-  };
-  config = applyFortMatchRule({ ...config, sides: [config.sides[0], withForts(config.sides[1])] }, null, 'daily');
+  const config: MatchConfig = { seed, format: ch.format, content: t, sides: [player, foe], modifiers: [draw.modifier] };
   const f = t.formats[ch.format];
   const bellMs = f?.finalBellMs ?? f?.endByMs ?? 750_000;
   const bellTick = Math.ceil(bellMs / 50);

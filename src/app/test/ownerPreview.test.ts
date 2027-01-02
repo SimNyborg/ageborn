@@ -34,6 +34,13 @@ import {
 } from '../ownerPreviewStorage';
 import { addPreviewStrings } from '../ownerPreviewStrings';
 import { pathsFromUrl } from '../pathsSwitch';
+import { RANKS_PREFIX, RANKS_SEEDED_KEY, ranksFromUrl, ranksStorage, seedRanksSave } from '../ranksSwitch';
+import { ranksLoaders } from '../ranksPreview';
+import { LOADERS } from '../services';
+import { matchStoryOn } from '../matchStorySwitch';
+import { levelMarksOverride } from '@/visuals/levelMarks/switch';
+import { content as liveContent } from '@/content';
+import { ranks as liveRanks } from '@/content/ranks';
 import { leadFromUrl } from '../leadSwitch';
 import { merge15FromUrl, previewFromUrl, shogunFromUrl, signatureDropFromUrl } from '../sigSwitch';
 import { stakesOn } from '../stakesSwitch';
@@ -78,11 +85,15 @@ describe('the owner preview build flag', () => {
     expect(mintFromUrl('?dev=1&mint=1', false)).toBe(false);
     expect(pathsFromUrl('?dev=1&paths=1', false)).toBe(false);
     expect(shogunFromUrl('?dev=1&shogun=1', false)).toBe(false);
+    expect(ranksFromUrl('?dev=1&ranks=1&game=1', false)).toBe(false);
     expect(signatureDropFromUrl('?dev=1&sig=2', true)).toBe(2);
     expect(merge15FromUrl('?dev=1&merge=1', true)).toBe(true);
     expect(mintFromUrl('?dev=1&mint=1', true)).toBe(true);
     expect(pathsFromUrl('?dev=1&paths=1', true)).toBe(true);
     expect(shogunFromUrl('?dev=1&shogun=1', true)).toBe(true);
+    expect(ranksFromUrl('?dev=1&ranks=1&game=1', true)).toBe(true);
+    expect(ranksFromUrl('?ranks=1&game=1', true)).toBe(false);
+    expect(ranksFromUrl('?dev=1&ranks=0&game=1', true)).toBe(false);
   });
 });
 
@@ -425,6 +436,83 @@ describe('the live store is unchanged', () => {
   });
 });
 
+describe('the ranks preview (?dev=1&ranks=1&game=1, queue item 9)', () => {
+  const SLOTS = [SAVE_KEYS.slotA, SAVE_KEYS.slotB];
+
+  it('keeps its keys behind its own prefix and lists only those', () => {
+    const base = new MemoryStorage();
+    base.setItem('ageborn.save.A', 'plain');
+    expect(ranksStorage(base, false)).toBe(base);
+    const view = ranksStorage(base, true);
+    expect(view.getItem('ageborn.save.A')).toBeNull();
+    view.setItem('ageborn.save.A', 'ranked');
+    expect(base.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBe('ranked');
+    expect(base.getItem('ageborn.save.A')).toBe('plain');
+    expect(view.length).toBe(1);
+    expect(view.key?.(0)).toBe('ageborn.save.A');
+  });
+
+  it('seeds its save once from the plain preview save, never over its own progress', () => {
+    const base = new MemoryStorage();
+    base.setItem('ageborn.save.A', 'plain-a');
+    base.setItem('ageborn.save.B', 'plain-b');
+    const from = base.writes.length;
+    expect(seedRanksSave(base, SLOTS)).toBe(2);
+    for (const k of base.writes.slice(from)) expect(k.startsWith(RANKS_PREFIX), k).toBe(true);
+    expect(base.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBe('plain-a');
+    expect(base.getItem(`${RANKS_PREFIX}ageborn.save.B`)).toBe('plain-b');
+    expect(base.getItem('ageborn.save.A')).toBe('plain-a');
+    // the ranked save moves on, the plain one too: a second open copies nothing
+    base.setItem(`${RANKS_PREFIX}ageborn.save.A`, 'ranked-a');
+    base.setItem('ageborn.save.A', 'plain-a2');
+    expect(seedRanksSave(base, SLOTS)).toBe(0);
+    expect(base.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBe('ranked-a');
+    // even when the ranked save's slots are gone (a fresh start), the seed stays once
+    base.removeItem(`${RANKS_PREFIX}ageborn.save.A`);
+    base.removeItem(`${RANKS_PREFIX}ageborn.save.B`);
+    expect(seedRanksSave(base, SLOTS)).toBe(0);
+  });
+
+  it('keeps a ranked save made before the seed marker, and starts a new one when there is no save to copy', () => {
+    const kept = new MemoryStorage();
+    kept.setItem('ageborn.save.A', 'plain');
+    kept.setItem(`${RANKS_PREFIX}ageborn.save.A`, 'ranked');
+    expect(seedRanksSave(kept, SLOTS)).toBe(0);
+    expect(kept.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBe('ranked');
+    expect(kept.getItem(`${RANKS_PREFIX}${RANKS_SEEDED_KEY}`)).not.toBeNull();
+    const fresh = new MemoryStorage();
+    expect(seedRanksSave(fresh, SLOTS)).toBe(0);
+    expect(fresh.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBeNull();
+  });
+
+  it('the preview list’s reseed clears the ranks save and its marker with every other preview key', () => {
+    const live = liveOrigin();
+    seedFromLive(live);
+    const inPreview = namespacedStorage(live);
+    expect(seedRanksSave(inPreview, SLOTS)).toBe(2);
+    inPreview.setItem(`${RANKS_PREFIX}ageborn.save.A`, 'ranked-progress');
+    reseedFromLive(live);
+    expect(inPreview.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBeNull();
+    expect(seedRanksSave(inPreview, SLOTS)).toBe(2);
+    expect(inPreview.getItem(`${RANKS_PREFIX}ageborn.save.A`)).toBe('slot-a');
+  });
+
+  it('runs on the content with the ranks on and the service frames released; the live content stays off', async () => {
+    const l = ranksLoaders(LOADERS);
+    const c = (await l.content.real!()) as typeof liveContent;
+    expect(c.ranks.enabled).toBe(true);
+    expect(c.cosmetics.frames.filter((f) => f.rank !== undefined).every((f) => f.released === true)).toBe(true);
+    expect(liveContent.ranks.enabled).toBe(false);
+    expect(liveRanks.enabled).toBe(false);
+    // the content and the meta's rules are the same object
+    expect(await l.content.real!()).toBe(c);
+    expect(await l.meta.real!()).not.toBeNull();
+    // the other services are the base's
+    expect(l.sim).toBe(LOADERS.sim);
+    expect(l.bots).toBe(LOADERS.bots);
+  });
+});
+
 describe('the preview links and words', () => {
   it('every link has its name and line once the preview adds its strings', () => {
     addPreviewStrings();
@@ -450,7 +538,14 @@ describe('the preview links and words', () => {
     expect(pathsFromUrl(search('paths'), true)).toBe(true);
     expect(leadFromUrl(search('lead'))).toBe(true);
     expect(stakesOn(search('stakes'))).toBe(true);
+    expect(ranksFromUrl(search('ranked'), true)).toBe(true);
+    expect(new URLSearchParams(search('ranked')).get('game')).toBe('1');
+    expect(matchStoryOn(search('story'))).toBe(true);
+    expect(stakesOn(search('story'))).toBe(true);
+    expect(levelMarksOverride(search('marks'))).toBe(true);
+    for (const k of ['ranked', 'story', 'marks']) expect(new URLSearchParams(search(k)).get('game'), k).toBe('1');
+    // drop 2, not 3: drop 3 always plays the merged Future, which the Mint and the paths previews leave out
     const all = search('allIn');
-    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([3, true, true]);
+    expect([signatureDropFromUrl(all, true), mintFromUrl(all, true), pathsFromUrl(all, true)]).toEqual([2, true, true]);
   });
 });

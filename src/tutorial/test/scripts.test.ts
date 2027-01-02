@@ -17,7 +17,10 @@ import {
   MATCH1_TURRET_GRANT_TICK,
   MATCH2,
   STAGES,
+  STANCE_FROM_MATCH,
   match1Loadouts,
+  match1Script,
+  match2Script,
   match1TrainingScript,
   scriptForMatch,
   stagedTraining,
@@ -89,24 +92,46 @@ describe('match 1 script (A8)', () => {
 });
 
 describe('staged unlocks (A3, A2.11)', () => {
-  it('stance from match 1, manual Last Stand from match 2 (owner feedback 2026-09-28)', () => {
-    expect(stagedTraining(1)).toEqual({ manualLastStand: [false, true], stanceEnabled: [true, true] });
+  // The stance's first match is an owner decision (`STANCE_FROM_MATCH`, 1 today): these cases hold for both values,
+  // so the owner's answer is a one-line flip.
+  it('manual Last Stand from match 2; the stance from STANCE_FROM_MATCH (owner feedback 2026-09-28)', () => {
+    const m1Stance = STANCE_FROM_MATCH <= 1;
+    expect(STAGES.stanceFromMatch).toBe(STANCE_FROM_MATCH);
+    expect(stagedTraining(1)).toEqual({ manualLastStand: [false, true], stanceEnabled: [m1Stance, true] });
     expect(stagedTraining(2)).toEqual({ manualLastStand: [true, true], stanceEnabled: [true, true] });
     expect(stagedTraining(5)).toEqual({ manualLastStand: [true, true], stanceEnabled: [true, true] });
     expect(STAGES.warPlanAfterMatch).toBe(1);
     expect(STAGES.skirmishAfterMatch).toBe(1);
   });
 
-  it('scripts per match: match 1 carries the one stance hint, match 2 the Last Stand hint', () => {
+  it.each([1, 2] as const)('stance from match %i: match 1 and match 2 enable it as that value says', (from) => {
+    expect(stagedTraining(1, from).stanceEnabled).toEqual([from <= 1, true]);
+    expect(stagedTraining(2, from).stanceEnabled).toEqual([true, true]);
+    expect(stagedTraining(5, from).stanceEnabled).toEqual([true, true]);
+  });
+
+  it('scripts per match: the shipped value is the cached script; match 2 carries the Last Stand hint', () => {
     expect(scriptForMatch(1)).toBe(MATCH1);
     expect(scriptForMatch(2)).toBe(MATCH2);
+    expect(MATCH1).toEqual(match1Script(STANCE_FROM_MATCH));
+    expect(MATCH2).toEqual(match2Script(STANCE_FROM_MATCH));
     expect(scriptForMatch(3)).toBeNull();
     expect(scriptForMatch(4)).toBeNull();
     expect(scriptForMatch(5)).toBeNull();
-    expect(MATCH1.beats.filter((b) => b.target === 'stance' || b.target === 'stanceCharge').map((b) => b.id)).toEqual(['m1.stance', 'm1.charge']);
-    // MVP fix 2026-10-01: no match 1 beat points at the whole stance control (its middle button is Hold).
-    expect(MATCH1.beats.some((b) => b.target === 'stance')).toBe(false);
     expect(MATCH2.beats.filter((b) => b.target === 'lastStand').map((b) => b.id)).toEqual(['m2.lastStand']);
+  });
+
+  it.each([1, 2] as const)('stance from match %i: the stance hint and stall guard ride in that match only', (from) => {
+    const m1 = scriptForMatch(1, from)!;
+    const m2 = scriptForMatch(2, from)!;
+    const stanceBeats = (s: typeof m1): string[] => s.beats.filter((b) => b.target === 'stance' || b.target === 'stanceCharge').map((b) => b.id);
+    expect(stanceBeats(m1)).toEqual(from === 1 ? ['m1.stance', 'm1.charge'] : []);
+    expect(stanceBeats(m2)).toEqual(from === 2 ? ['m2.stance', 'm2.charge'] : []);
+    // MVP fix 2026-10-01: no match 1 beat points at the whole stance control (its middle button is Hold).
+    expect(m1.beats.some((b) => b.target === 'stance')).toBe(false);
+    // the stall guard always points at Charge, never at Hold
+    for (const b of [...m1.beats, ...m2.beats]) if (b.done.k === 'stance') expect(b.target).toBe('stanceCharge');
+    expect(m2.beats.filter((b) => b.target === 'lastStand').map((b) => b.id)).toEqual(['m2.lastStand']);
   });
 });
 

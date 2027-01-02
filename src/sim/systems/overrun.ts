@@ -26,13 +26,15 @@ import { alive, unitRules } from '../units';
 
 /**
  * Does this enemy let the Overrun troop through (A18.17.17)? Ground troops up to its `maxSize` without Brace do;
- * a fort, a braced troop (its card, or a Square) or a larger troop does not. False when `r` has no Overrun. O(1).
+ * a fort, a braced troop (its card, or a Square), a larger troop or another Overrun troop (two Board Bandits meet, they do
+ * not trade bases: A18.17.18, the C3b review's question 9) does not. False when `r` has no Overrun. O(1).
  */
 export function overrunPassable(r: UnitRules, e: UnitRt, er: UnitRules): boolean {
   const ov = r.sig2b?.overrun;
   if (!ov || e.fort || e.air || er.def.fort !== undefined) return false;
   // Phalanx (item 12 upgrade paths) gives Brace from research: it stops an Overrun like a card's Brace
   if (er.brace || e.form === FORM_SQUARE || pathBraced(e)) return false;
+  if (er.sig2b?.overrun) return false;
   return SIZE_RANK[er.def.size] <= ov.maxSize;
 }
 

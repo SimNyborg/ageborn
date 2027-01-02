@@ -52,7 +52,7 @@
  * `Math.random`. Colours follow A11: pale warm whites and dusts, the ages' muted materials, the team colour only on
  * team-tinted pieces; nothing glows unless it is the event itself (ai-tells ART-8).
  */
-import type { Sprite } from 'pixi.js';
+import type { Container, Sprite } from 'pixi.js';
 import { arcBand, blob, circle, ellipse, join, limb, poly, rect, reversePath, rrect, star, transformPath, matCompose } from '../svg';
 import { part } from '../parts/registry';
 import type { PuppetDef } from '../types';
@@ -470,6 +470,7 @@ export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.flame2',
   'fx.sig.p.flame3',
   'fx.sig.p.bit',
+  'fx.sig.p.bitTip',
   ...STACK_DIGITS,
   'fx.sig.p.digit4',
   'fx.sig.p.digit5',
@@ -1600,6 +1601,17 @@ part('fx.sig.p.bit', [
   { d: join(limb(-3, -0.9, 0.45, -10, 2.4, 0.6), limb(-10, -2.6, 0.55, -18, 3.4, 0.7)), zone: '#6A6A6A', alpha: 0.55, line: 0, shade: false, light: false },
 ]);
 
+/**
+ * The heat in a drill bit's nose (signature-polish, drop-2 review N9): the bit's shape inset inside its ink, its tip at
+ * the origin, a solid front third over a softer back. The effect scales it from the tip with the stack, so the heat
+ * starts as a dark cherry nose and spreads back along the steel; the bit's own body stays steel at the second hit
+ * (a steel-to-red mix there landed on a skin pink beside the Riveters' faces).
+ */
+part('fx.sig.p.bitTip', [
+  { d: blob([-0.2, 0, -6, -1.8, -16, -3.4, -21, -3.7, -21.6, 0, -21, 3.7, -16, 3.4, -6, 1.8], 0.7), zone: 'white', alpha: 0.45, line: 0, shade: false, light: false },
+  { d: blob([-0.2, 0, -6, -1.8, -11, -2.7, -12.4, 0, -11, 2.7, -6, 1.8], 0.7), zone: 'white', line: 0, shade: false, light: false },
+]);
+
 /** The dirt hump over a tunneler (about 34 x 11 lu): a shaded base, a lit crown and two clods on it. */
 part('fx.sig.p.mound', [
   { d: blob([-17, 1.5, -12, -4.4, -5, -9, 3, -10.6, 10, -7.4, 16.5, -1.6, 17, 1.6, 0, 3], 0.85), zone: '#6E5C4A', line: 0, shade: false, light: false },
@@ -1774,19 +1786,76 @@ export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): Fx
 // fx.focus_heat (custom: the drill or beam heating where it bites, hotter with each consecutive hit)
 
 /**
- * The Focus heats now playing. A new wind-up on the same bite takes over from the last one's residual heat (review
- * round 1, F2: held for the whole swing interval, the last bite's pip would sit over the new one's numeral).
+ * A Focus effect now playing (a heat or a reset's ring): the newest at one bite takes over from the ones before it
+ * (review round 1, F2: held for the whole swing interval, the last bite's pip would sit over the new one's numeral).
  */
-const LIVE_FOCUS = new Set<FocusHeatFx>();
-const SUPERSEDE_MS = 90;
+interface FocusLive {
+  /** Its age (ms) and whether a newer one has taken over. */
+  readonly age: number;
+  readonly superseded: boolean;
+  /** Where it is drawn (its root, placed by the battle view), or null before it is placed. */
+  where(): { x: number; y: number } | null;
+  /** A newer Focus effect at the same bite took over: the pip goes at once, the heat cools out. */
+  supersede(): void;
+}
 
-class FocusHeatFx implements CustomFx {
+/**
+ * The Focus effects now playing, per layer the battle view places them in (signature-polish, drop-2 review N8: one set
+ * per module was shared by every battle view; two views never see each other's bites now).
+ */
+const LIVE_FOCUS = new WeakMap<Container, Set<FocusLive>>();
+const BARE_FOCUS = new Set<FocusLive>();
+/** How long a superseded heat's bit and glow take to cool out (its pip goes at once). */
+const SUPERSEDE_MS = 90;
+/** Two Focus effects closer than this (px, in their layer) are at one bite. */
+const SAME_BITE_PX = 40;
+
+/** The set of live Focus effects `fx`'s root shares a layer with (null without a root). */
+function focusSet(fx: { layer: Container }): Set<FocusLive> | null {
+  const root = fx.layer.parent;
+  if (!root) return null;
+  // a root no layer holds yet (a gallery or a test playing it bare) shares one set with the other bare ones
+  const host = root.parent;
+  if (!host) return BARE_FOCUS;
+  let set = LIVE_FOCUS.get(host);
+  if (!set) {
+    set = new Set();
+    LIVE_FOCUS.set(host, set);
+  }
+  return set;
+}
+
+/**
+ * Joins `me` to its layer's live set once placed and takes over every older effect at the same bite (the newest one
+ * does it at its first placed frame, so the old pip never shows beside the new one; N8). Returns the set, or null.
+ */
+function focusJoin(me: FocusLive, layer: Container, joined: Set<FocusLive> | null): Set<FocusLive> | null {
+  if (joined) return joined;
+  const set = focusSet({ layer });
+  const at = me.where();
+  if (!set || !at) return null;
+  for (const f of set) {
+    if (f === me || f.superseded || f.age < me.age) continue;
+    const w = f.where();
+    if (w && Math.abs(w.x - at.x) < SAME_BITE_PX && Math.abs(w.y - at.y) < SAME_BITE_PX) f.supersede();
+  }
+  set.add(me);
+  return set;
+}
+
+/** The colour of the heat in a bit's nose at a step (2 to 6): a dark cherry at the second hit, the ramp from the third. */
+const FOCUS_NOSE_CHERRY = 0x8e2a2c;
+
+class FocusHeatFx implements CustomFx, FocusLive {
   private t = 0;
   /** A newer heat on the same bite has taken over: this one cools out in `SUPERSEDE_MS`. */
   private overT = -1;
+  /** The live set it joined (its layer's), once placed. */
+  private live: Set<FocusLive> | null = null;
   private sparkAcc = 0;
   private hazeAcc = 0;
   private readonly bit: Sprite;
+  private readonly nose: Sprite;
   private readonly glow: Sprite;
   private readonly disc: Sprite;
   private readonly core: Sprite;
@@ -1817,8 +1886,12 @@ class FocusHeatFx implements CustomFx {
     // DROP2-FIX (art review S2-2): the drill's own nose glows, from the bite back toward the Driller (the effect sits
     // at the contact point and `dir` is the Driller's facing), so the heat is tied to the troop that builds it. Steel
     // at the second hit turns dull red, then orange, then near white at the cap; it stays inside the troop's reach.
+    // signature-polish (review N9): the body stays steel at the second hit, with the heat in its nose (a dark cherry
+    // tip that spreads back with the stack); from the third hit the steel itself warms
     this.bit = ctx.sprite('fx.sig.p.bit');
-    this.bit.tint = mixRgb(0xb4b8bc, tint, 0.45 + 0.55 * Math.min(1, this.heat * 1.6 + 0.15));
+    this.bit.tint = this.step <= 2 ? mixRgb(0xb4b8bc, 0x8a8e94, 0.35) : mixRgb(0xb4b8bc, tint, 0.45 + 0.55 * Math.min(1, this.heat * 1.6 + 0.15));
+    this.nose = ctx.sprite('fx.sig.p.bitTip');
+    this.nose.tint = this.step <= 2 ? FOCUS_NOSE_CHERRY : mixRgb(FOCUS_NOSE_CHERRY, tint, Math.min(1, 0.45 + this.heat));
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = tint;
     this.glow.blendMode = 'add';
@@ -1838,8 +1911,7 @@ class FocusHeatFx implements CustomFx {
     this.pipDigit = ctx.sprite(FOCUS_DIGITS[this.step - 1] ?? 'fx.sig.p.digit2');
     this.pipDigit.tint = 0x2e241e;
     // the plain bit and disc under the additive glow and core, so the bite costs one blend switch (G9)
-    ctx.layer.addChild(this.hand, this.bit, this.disc, this.glow, this.core, this.pip, this.pipDigit);
-    LIVE_FOCUS.add(this);
+    ctx.layer.addChild(this.hand, this.bit, this.nose, this.disc, this.glow, this.core, this.pip, this.pipDigit);
     // from the third hit on, a heat ring shimmers out from the bite on the wind-up
     this.ring = this.step >= 3 && !this.lite ? ctx.sprite('fx.p.ring') : null;
     if (this.ring) {
@@ -1850,25 +1922,33 @@ class FocusHeatFx implements CustomFx {
     this.update(0);
   }
 
+  get age(): number {
+    return this.t;
+  }
+
+  get superseded(): boolean {
+    return this.overT >= 0;
+  }
+
   /** Where the effect is drawn (its root, placed by the battle view), for the hand-over between two heats. */
-  private where(): { x: number; y: number } | null {
+  where(): { x: number; y: number } | null {
     const r = this.ctx.layer.parent;
     return r ? { x: r.x, y: r.y } : null;
+  }
+
+  supersede(): void {
+    if (this.overT >= 0) return;
+    this.overT = 0;
+    // N8: the old numeral goes at once (it faded over 90 ms beside the new one, which read as "65")
+    this.pip.visible = false;
+    this.pipDigit.visible = false;
   }
 
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
-    if (this.overT < 0) {
-      const me = this.where();
-      if (me) {
-        for (const f of LIVE_FOCUS) {
-          if (f === this || f.overT >= 0 || f.t >= this.t) continue;
-          const at = f.where();
-          if (at && Math.abs(at.x - me.x) < 40 && Math.abs(at.y - me.y) < 40) this.overT = 0;
-        }
-      }
-    } else this.overT += dtMs;
+    this.live = focusJoin(this, this.ctx.layer, this.live);
+    if (this.overT >= 0) this.overT += dtMs;
     const u = Math.min(1, this.t / this.dur);
     // builds over the wind-up and peaks at the bite, then the bite's flash cools in 180 ms
     const after = this.t - this.dur;
@@ -1890,6 +1970,11 @@ class FocusHeatFx implements CustomFx {
     this.bit.scale.set(bk * this.dir, bk * (1 + pulse * 0.5));
     const show = Math.min(1, this.t / 60);
     this.bit.alpha = show * residual;
+    // the nose's heat spreads back from the tip with the stack: about 40% of the bit at the second hit, all of it at the cap
+    const ns = 0.42 + 0.58 * this.heat;
+    this.nose.position.set(thrust * this.dir, 0);
+    this.nose.scale.set(bk * ns * this.dir, bk * ns * (1 + pulse * 0.5));
+    this.nose.alpha = this.bit.alpha;
     // the hand's glow at the collar: on through the wind-up, kept between hits with the residual heat
     this.hand.position.set(-this.dir * 22 * bk + thrust * this.dir, 0);
     this.hand.scale.set((0.55 + 0.45 * this.heat) * (1 + pulse));
@@ -1940,6 +2025,7 @@ class FocusHeatFx implements CustomFx {
     this.motes.update(dtMs);
     if (cool <= 0 && residual <= 0 && this.motes.empty) {
       this.bit.visible = false;
+      this.nose.visible = false;
       this.hand.visible = false;
       this.pip.visible = false;
       this.pipDigit.visible = false;
@@ -1948,13 +2034,14 @@ class FocusHeatFx implements CustomFx {
       this.core.visible = false;
       if (this.ring) this.ring.visible = false;
       this.done = true;
-      LIVE_FOCUS.delete(this);
+      this.live?.delete(this);
     }
   }
 
   destroy(): void {
-    LIVE_FOCUS.delete(this);
+    this.live?.delete(this);
     this.bit.destroy();
+    this.nose.destroy();
     this.hand.destroy();
     this.pip.destroy();
     this.pipDigit.destroy();
@@ -1963,6 +2050,132 @@ class FocusHeatFx implements CustomFx {
     this.core.destroy();
     this.ring?.destroy();
     this.motes.destroy();
+  }
+}
+
+/** How long a Focus reset's ring flashes (docs/requests/drop2fix-focus-reset.md). */
+export const FOCUS_RESET_MS = 200;
+
+/**
+ * A Focus stack that broke without a last bite (a swarm, a stun, a stagger, a new target): `{ step: 0, reset: 1, last }`
+ * (request drop2fix-focus-reset, art review S2-2 b; signature-polish review round 1, finding 1). Two beats:
+ * - where the player's eye already is, the run's last pip (`last`, its step) loses its heat to steel, tips and drops
+ *   and fades over `FOCUS_RESET_MS` at its own anchor above the head (a pip that simply vanished read as "the number
+ *   went", not "the run broke");
+ * - 60 ms later, a steel-grey ring about 1.5 times the bit's length opens on the bite, drawn above the contact dust (the
+ *   effect lifts its root to the top of its layer while it plays, so a shove's or a stun's burst does not bury it).
+ * The heat still on that bite cools out at once. Steel grey, the bit's own colour: the heat going out, not a new tell.
+ * Reduce motion: the pip fades and greys without the drop, the ring holds its size and fades.
+ */
+class FocusResetFx implements CustomFx, FocusLive {
+  private t = 0;
+  private live: Set<FocusLive> | null = null;
+  private readonly ring: Sprite;
+  private readonly inner: Sprite;
+  private readonly pip: Sprite | null;
+  private readonly pipDigit: Sprite | null;
+  private readonly pipHot: number;
+  private readonly px: number;
+  private readonly ringK: number;
+  private readonly dir: 1 | -1;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    this.reduce = flag(ctx.o, 'reduce');
+    this.dir = dirOf(ctx.o);
+    const last = Math.round(ctx.o['last'] ?? 0);
+    // the heat the last pip showed (FocusHeatFx's own sizes and colours, so it reads as that pip)
+    const step = Math.max(2, Math.min(HEAT_RAMP.length, last || 2));
+    const heat = (step - 2) / (HEAT_RAMP.length - 2);
+    const bk = 1.45 + 0.4 * heat;
+    this.px = -this.dir * 11 * bk;
+    // the bit is about 22 lu times its scale; the ring part is 20 lu across, so 1.5 bits across is this scale
+    this.ringK = (1.5 * 22 * bk) / 20;
+    this.pipHot = mixRgb(0xc8c4bc, HEAT_RAMP[step - 1] ?? WHITE, 0.35 + 0.65 * Math.min(1, heat * 1.4 + 0.3));
+    this.ring = ctx.sprite('fx.p.ring');
+    this.ring.tint = 0xb4b8bc;
+    this.inner = ctx.sprite('fx.p.ring');
+    this.inner.tint = 0x5c6168;
+    ctx.layer.addChild(this.inner, this.ring);
+    if (last >= 2) {
+      this.pip = ctx.sprite('fx.sig.p.plate');
+      this.pipDigit = ctx.sprite(FOCUS_DIGITS[step - 1] ?? 'fx.sig.p.digit2');
+      this.pipDigit.tint = 0x2e241e;
+      ctx.layer.addChild(this.pip, this.pipDigit);
+    } else {
+      this.pip = null;
+      this.pipDigit = null;
+    }
+    this.update(0);
+  }
+
+  get age(): number {
+    return this.t;
+  }
+
+  get superseded(): boolean {
+    return false;
+  }
+
+  where(): { x: number; y: number } | null {
+    const r = this.ctx.layer.parent;
+    return r ? { x: r.x, y: r.y } : null;
+  }
+
+  supersede(): void {}
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    this.live = focusJoin(this, this.ctx.layer, this.live);
+    // above the contact dust: the root goes to the top of its layer while it plays
+    const root = this.ctx.layer.parent;
+    const host = root?.parent;
+    if (root && host && host.children[host.children.length - 1] !== root) host.addChild(root);
+    // beat 1: the pip loses its heat (the first 60 ms), tips and drops, and fades
+    const pu = Math.min(1, this.t / FOCUS_RESET_MS);
+    if (this.pip && this.pipDigit) {
+      const cold = Math.min(1, this.t / 60);
+      const drop = this.reduce ? 0 : 7 * pu * pu;
+      const tilt = this.reduce ? 0 : this.dir * 0.32 * pu * pu;
+      const sc = 1 - 0.12 * pu;
+      const a = 1 - pu * pu;
+      this.pip.tint = mixRgb(this.pipHot, 0x9a9fa6, cold);
+      this.pip.position.set(this.px, -40 + drop);
+      this.pip.rotation = tilt;
+      this.pip.scale.set(1.05 * sc);
+      this.pip.alpha = a;
+      this.pipDigit.position.set(this.px, -40 + drop);
+      this.pipDigit.rotation = tilt;
+      this.pipDigit.scale.set(1.45 * sc);
+      this.pipDigit.alpha = a;
+    }
+    // beat 2: the ring, 60 ms later
+    const ru = Math.max(0, Math.min(1, (this.t - 60) / FOCUS_RESET_MS));
+    const on = this.t >= 60;
+    const grow = this.ringK * (this.reduce ? 1 : 0.85 + 0.15 * easeOut(ru));
+    const fade = on ? 1 - ru * ru : 0;
+    this.ring.scale.set(grow, grow * 0.8);
+    this.ring.alpha = 0.95 * fade;
+    this.inner.scale.set(grow * 0.9, grow * 0.9 * 0.8);
+    this.inner.alpha = 0.6 * fade;
+    if (pu >= 1 && ru >= 1) {
+      this.ring.visible = false;
+      this.inner.visible = false;
+      if (this.pip) this.pip.visible = false;
+      if (this.pipDigit) this.pipDigit.visible = false;
+      this.done = true;
+      this.live?.delete(this);
+    }
+  }
+
+  destroy(): void {
+    this.live?.delete(this);
+    this.ring.destroy();
+    this.inner.destroy();
+    this.pip?.destroy();
+    this.pipDigit?.destroy();
   }
 }
 
@@ -1984,10 +2197,31 @@ const LAND_SKID = 0x4c3f30;
  * under them) or, with `land: 1`, the landing (a low ring of ochre dust spreading both ways and a skid where the feet
  * dig in). The recipe faces +x = toward the foe (the hop goes the other way).
  */
-export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean, land = false): FxRecipe {
+export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean, land = false, puff = false): FxRecipe {
   const s = SIZE_K[size] ?? 1;
   const v = reduce ? 0.6 : 1;
-  const tag = `${SIG_SIZES[size] ?? 'm'}${land ? '/land' : ''}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`;
+  const tag = `${SIG_SIZES[size] ?? 'm'}${land ? '/land' : ''}${puff ? '/puff' : ''}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`;
+  if (land && puff) {
+    // signature-polish (drop-2 review N10): the landing's dust, played over the troops (the battle view puts `puff`
+    // above the bodies): on the ground layer the front rank of the squad hid it. It billows out both ways past the
+    // feet and rises to the shin, wider than a body, so the edges show beside the figures in front; the skid stays on
+    // the ground under them. Lite keeps a flat ring; Reduce motion a slower, smaller billow.
+    // review round 1, finding 3: Lite has no particles, and its pale ring alone read as a sparkle; there the ring
+    // takes the darker dust of the push-off, with two low dust clouds sliding out either way
+    const sprites: SpriteSpec[] = lite
+      ? [
+          { ...k.ring(3.6 * s, 380, OCHRE_DUST, 0.26) },
+          ...[-1, 1].map((d): SpriteSpec => ({ sprite: 'fx.p.dust', life: 460, keys: [{ t: 0, x: 4 * d, y: -3, sx: 1.1 * s, sy: 0.75 * s, a: 0.95 }, { t: 0.35, x: 15 * d * s, y: -6, sx: 1.8 * s, sy: 1.15 * s, a: 0.85 }, { t: 1, x: 24 * d * s, y: -9, sx: 2.1 * s, sy: 1.3 * s, a: 0 }], tint: OCHRE_DUST })),
+        ]
+      : [{ ...k.ring(3.6 * s, 380, LAND_DUST, 0.26) }];
+    const particles: ParticleSpec[] = [];
+    if (!lite) {
+      const side = (angle: [number, number]): ParticleSpec => ({ ...k.dust(reduce ? 3 : 5, 1.2 * s), tint: LAND_DUST, angle, speed: [70 * v, 150 * v], drag: 3.2, gravity: -10, spread: 2, box: [8, 1], life: [380, 620], alpha: [0.85, 0] });
+      particles.push(side([-178, -150]), side([-30, -2]));
+      if (!reduce) particles.push({ ...k.dust(3, 0.8 * s), tint: LAND_DUST, angle: [-120, -60], speed: [30, 60], drag: 2, gravity: -16, spread: 3, box: [12, 1], life: [420, 640], alpha: [0.6, 0] });
+    }
+    return { id: `fx.backstep_dust/${tag}`, durationMs: 640, sprites, particles };
+  }
   if (land) {
     const sprites: SpriteSpec[] = [
       // review round 1, N5: wider than the feet (the squad's front rank hid a narrow one), a darker skid under a puff
@@ -1995,9 +2229,8 @@ export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce
       { sprite: 'fx.sig.p.skid', life: 460, keys: [{ t: 0, x: 3, y: 1, sx: 0.6, sy: 1.3 * s, a: 0.85 }, { t: 0.3, x: 1, sx: 2.2, sy: 1.3 * s, a: 0.75 }, { t: 1, x: 1, sx: 2.4, sy: 1.3 * s, a: 0 }], tint: LAND_SKID },
       { ...k.ring(2.6 * s, 320, LAND_DUST, 0.3) },
     ];
+    // the puff itself plays over the troops (`puff`, above): the ground keeps the skid and a low ring
     const particles: ParticleSpec[] = [];
-    // Lite keeps the skid and the ring; the puff is the full mode's
-    if (!lite) particles.push({ ...k.dust(reduce ? 5 : 8, 1.05 * s), tint: LAND_DUST, angle: [-178, -2], speed: [50 * v, 120 * v], drag: 3, gravity: -4, spread: 3, box: [14, 1], life: [340, 560], alpha: [0.9, 0] });
     return { id: `fx.backstep_dust/${tag}`, durationMs: 520, sprites, particles };
   }
   const sprites: SpriteSpec[] = [
@@ -2362,7 +2595,7 @@ function signatureFxRecipes2(k: FxKit, cached: (key: string, make: () => FxRecip
         return NOTHING;
       },
     },
-    { id: 'fx.focus_heat', durationMs: 700, maxInstances: 1, loops: true, custom: (ctx) => new FocusHeatFx(ctx) },
+    { id: 'fx.focus_heat', durationMs: 700, maxInstances: 1, loops: true, custom: (ctx) => (flag(ctx.o, 'reset') ? new FocusResetFx(ctx) : new FocusHeatFx(ctx)) },
     {
       id: 'fx.backstep_dust',
       durationMs: 520,
@@ -2371,7 +2604,8 @@ function signatureFxRecipes2(k: FxKit, cached: (key: string, make: () => FxRecip
         const [lite, reduce] = motion(ctx.o);
         const size = sizeOf(ctx.o);
         const land = flag(ctx.o, 'land');
-        ctx.play(cached(`backstep|${size}|${land}|${lite}|${reduce}`, () => backstepDustRecipe(k, size, lite, reduce, land)), 0, 0);
+        const puff = land && flag(ctx.o, 'puff');
+        ctx.play(cached(`backstep|${size}|${land}|${puff}|${lite}|${reduce}`, () => backstepDustRecipe(k, size, lite, reduce, land, puff)), 0, 0);
         return NOTHING;
       },
     },

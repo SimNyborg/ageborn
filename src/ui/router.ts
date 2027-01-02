@@ -21,6 +21,7 @@ import { computed, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, CardId, FormatId, MatchResultInput, OpponentSpec, RewardStep, SkirmishOptions, WarPathDifficulty } from '@/contracts';
 import type { FlagRegion } from '@/content/types';
 import type { BoardRunTicket } from './screens/board/types';
+import type { LedgerStory } from './screens/result/story/model';
 
 /**
  * How a match is started (A9 Mode select, A9.1 Daily, A6.10 Conquest, A8 onboarding). The onboarding
@@ -87,6 +88,11 @@ export interface ResultInfo {
   tipAge?: string;
   /** The match time a tip names ("Their Last Stand broke your army at {time}", queue item 58 change 2), ms. */
   tipAtMs?: number;
+  /**
+   * The match story the battle recorded (queue item 58 change 6), drawn as the recap's war ledger. Only while the
+   * match-story switch is on (`MATCH_STORY_RELEASED`, or `?dev=1&story=1`); absent, the Result is as before.
+   */
+  story?: LedgerStory | null;
 }
 
 /**

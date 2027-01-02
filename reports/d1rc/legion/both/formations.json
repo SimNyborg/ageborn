@@ -1,0 +1,147 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2027-01-01T19:36:06.869Z",
+  "durationMs": 240820,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "testudo"
+    ],
+    "ages": [
+      "bronze"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "f81343bd",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.testudo.legion",
+      "metric": "testudo: its value to legion (bronze, card row)",
+      "target": "+2 to +8 points",
+      "value": "0.0 pts [-0.3, 0.3]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.testudo.mean",
+      "metric": "testudo: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "0.0 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.testudo.bronze.neutral",
+      "metric": "testudo (bronze): its value against javelineer (neutral)",
+      "target": "reported, not gated",
+      "value": "4.1 points (on 76.0%, off 71.9%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.testudo.bronze.breaker.scorpion",
+      "metric": "testudo (bronze): scorpion (siege bolts) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.1",
+      "value": "value 0.0, cut 4.1",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.testudo.bronze.breaker.war_chariot",
+      "metric": "testudo (bronze): war_chariot (melee) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.1",
+      "value": "value 0.0, cut 4.1",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.testudo.bronze.breaker.tragic_chorus",
+      "metric": "testudo (bronze): tragic_chorus (a slow) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 4.1",
+      "value": "value 0.6, cut 3.5",
+      "verdict": "fail"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "testudo",
+        "card": "legion",
+        "age": "bronze",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": 0,
+          "lo": -0.26851341184446487,
+          "hi": 0.26851341184446487,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null,
+        "formedPerMatch": {
+          "bots": 0.163
+        }
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "testudo",
+        "age": "bronze",
+        "opponent": "javelineer",
+        "what": "neutral",
+        "onBp": 7599.2,
+        "offBp": 7185.2,
+        "value": 4.14,
+        "cut": null
+      },
+      {
+        "kind": "testudo",
+        "age": "bronze",
+        "opponent": "scorpion",
+        "what": "siege bolts",
+        "onBp": 8445.2,
+        "offBp": 8445.2,
+        "value": 0,
+        "cut": 4.14
+      },
+      {
+        "kind": "testudo",
+        "age": "bronze",
+        "opponent": "war_chariot",
+        "what": "melee",
+        "onBp": 6471,
+        "offBp": 6471,
+        "value": 0,
+        "cut": 4.14
+      },
+      {
+        "kind": "testudo",
+        "age": "bronze",
+        "opponent": "tragic_chorus",
+        "what": "a slow",
+        "onBp": 9421,
+        "offBp": 9357,
+        "value": 0.64,
+        "cut": 3.4999999999999996
+      }
+    ],
+    "matches": 4000
+  }
+}

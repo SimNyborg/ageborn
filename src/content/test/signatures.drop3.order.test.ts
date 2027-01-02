@@ -20,9 +20,10 @@ vi.mock('../raw/merge15', async (importOriginal) => {
   };
 });
 
-const { buildTables, applySignatures, DROPS_BEFORE_MERGE15, SIGNATURE_DROPS } = await import('../drops');
+const { buildTables, applySignatures, isMerged, DROPS_BEFORE_MERGE15, SIGNATURE_DROPS } = await import('../drops');
 const { applyMerge15, MERGE15_LIVE } = await import('../raw/merge15');
 const { applyOverlay } = await import('../raw/signatures');
+const { drop3Future, drop3Modern } = await import('../raw/signatures/drop3');
 const { baseMetaTables } = await import('../index');
 const { raw } = await import('../raw');
 
@@ -57,8 +58,19 @@ describe('a build applies drops 1 and 2, then the merge, then drop 3 (PLAN-3 7a)
     expect(unitIn(got, 'trench_raider')?.signature?.family).toBe('cleave');
   });
 
+  it('always merges under drop 3, asked or not, and refuses its Future patches on unmerged rows', () => {
+    expect(json(buildTables({ signatures: 3 }))).toBe(json(buildTables({ signatures: 3, merge15: true })));
+    expect(seen.inputs).toHaveLength(2);
+    expect(isMerged({ signatures: 3 })).toBe(true);
+    expect(isMerged({ signatures: 2 })).toBe(false);
+    expect(() => applySignatures(raw, baseMetaTables, 3)).toThrow(/drop 3's Future patches need merged rows/);
+    expect(() => applyOverlay(raw, baseMetaTables, drop3Future)).toThrow(/need merged rows/);
+    // the Modern half alone patches no merged row, so it still goes on any tables
+    expect(unitIn(applyOverlay(raw, baseMetaTables, drop3Modern), 'trench_raider')?.signature?.family).toBe('cleave');
+  });
+
   it('keeps the unmerged builds as before: drops 1..n, no merge call', () => {
-    for (const n of [0, 1, 2, 3]) {
+    for (const n of [0, 1, 2]) {
       expect(json(buildTables({ signatures: n })), `drop ${n}`).toBe(json(applySignatures(raw, baseMetaTables, n)));
     }
     expect(seen.inputs).toHaveLength(0);

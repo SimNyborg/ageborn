@@ -424,7 +424,15 @@ export class VisualsArtProvider implements ArtProvider {
     const mintAge = r?.def ? mintSource(r.def.source) : null;
     if (o.kind === 'mint' || mintAge) {
       const def = r?.def ?? { ...this.missing(o.visualId), heightLu: 70 };
-      return new MintFortView({ def, side: o.side, age: mintAge ?? 'stone', teamColor: teamColor(o.side, o.teamPreset), decor: this.procedural.baker, seed: this.nextSeed++ });
+      // its Blender sheet once installed (MINT-ART), held while the view draws it like any fort's
+      const sheet = def.kind === 'atlas' ? fortSource(def.source) : null;
+      const url = sheet && (this.force === null || this.force === 'atlas') ? this.fortSheetUrl(def.source) : null;
+      const held = url ? this.forts.retain(url) : null;
+      if (url && !this.forts.get(url)) {
+        this.fallbacks.forts++;
+        this.fallbacks.lastWorld = url;
+      }
+      return new MintFortView({ def, side: o.side, age: mintAge ?? sheet?.age ?? 'stone', teamColor: teamColor(o.side, o.teamPreset), decor: this.procedural.baker, seed: this.nextSeed++, sheets: this.forts, source: url, onDestroy: () => held?.() });
     }
     const def: VisualDef = r?.def ?? { ...this.missing(o.visualId), heightLu: o.kind === 'trap' ? 24 : o.kind === 'tower' ? 100 : 90 };
     const src = def.kind === 'atlas' && fortSource(def.source) ? def.source : null;

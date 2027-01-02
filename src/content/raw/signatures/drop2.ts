@@ -85,7 +85,7 @@ const STEEL_COVER: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', beh
 const FOCUS = { stepBp: 2000, maxBp: 20000, resetMs: 2000 } as const;
 
 /** Burn (A18.17.17; F2's G1 tuning, run 1's 15%): 4% of the hit per second for 3 s. */
-const BURN: StatusApply = { kind: 'burn', magnitudeBp: 400, durationMs: 3000 };
+export const BURN: StatusApply = { kind: 'burn', magnitudeBp: 400, durationMs: 3000 };
 
 /**
  * HOLD-BACK (A18.17.12, owner-approved): add a raider's id here to hold its raid back. Drop 2's order follows drop 1's
