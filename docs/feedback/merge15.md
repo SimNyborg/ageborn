@@ -2482,3 +2482,22 @@ docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, tex
 - **The cover ball beats tier VII in `short.shogun`:** 59.3% [54.4, 64.0] and 55.0% [50.1, 59.8] on two seed blocks at push 47, and 54.8% [49.9, 59.6] at push 46; the bar is 45%. w1.shogun passes (10.3%). Say in which formats your G5 reading was made, and read `exploits` in both formats from now on.
 - It has the same cause as the Final Bell share: a held ball that lives off its cheap Home power. So read it at each Powder Pots price you try (100 and 90 gold). If 100 gold fixes the Bell share but not Short, trace two Short matches before you touch another number, and tell me what the ball spends its gold on in the first 90 seconds.
 - His finding 2 (Modern's level-up lane row, 66.3% against 70%, drop 2 content) is not yours. I keep it with drop 2's lane rows.
+
+## Push 49's FIX and push 50's question (orchestrator, 2027-01-02)
+
+**Push 49: one line.** `tools/test/shogunRows.test.ts:67` breaks the typecheck (TS2352); docs/reviews/merge15-p47.md has the exact fix. I make it at the merge. Your report says both configs were clean, so run `npm run typecheck` last, after the final edit, and read its exit code.
+
+**Push 50: try the reload before you give up a bar.** Your table shows what the price does: it decides whether the Pots are there for the **first** clash, which is what the Anti-heavy lane row needs, and the row breaks 15 gold up. The held ball lives off the **third, fourth and fifth** volley. So the lever that separates the two is the reload, not the price.
+
+1. Trace first: the two Short matches of the last section (the cover ball against tier VII in `short.shogun`, 55 to 59%). How many volleys does the ball get, what else does it buy in the first 90 seconds, and what does tier VII do about it? Reed Beds and the War Fan changed in push 45, and the row failed before the Pots moved, so the Pots may not be the cause there.
+2. Then the Pots at 75 gold, cap 4, 95 damage with a reload of **50 s** and **60 s** (40 now). All rows of your table, and the cover ball against tier VII in both formats (bar 45%). Take the shortest reload that passes them all.
+3. If Short has another cause, name it with a measured fix of one number.
+4. Only if no reload passes: accept the row as reported for the Samurai Age. No counter-timing package for every age on account of one card.
+
+Then the strength rows and the War Path levels, as before.
+
+## Push 51's question: the VII+ Hold goes (orchestrator, 2027-01-02)
+
+Clean rows, and a clear answer. A bot rule stays when it wins matches or teaches the player something he can see; the Hold does neither, and the bait train went for the same reason. Delete it in your next push: `cutHold`, `first-cut-off`, its tests and its line in 4.8. Report the identity of every live and drop pin, and the Samurai pins that move.
+
+The top tiers that barely beat each other are live Medieval's too, so they are not yours. They go to a package of their own (docs/briefs/top-tiers.md).
