@@ -80,8 +80,8 @@ export const LEAN_RELEASE_MS = 300;
 /** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
 export const BASE_EASE_LU = 300;
 
-/** Screens narrower than this (CSS px) take longer over a jump that also zooms (`jumpMs`): the smallest phones. */
-export const SLOW_JUMP_BELOW_PX = 640;
+/** The follow camera zooms at most this share per 60 fps frame on its way out of or into a base (item 38, review 3). */
+export const FOLLOW_ZOOM_PER_FRAME = 0.035;
 
 /** The lane's middle: where the camera sits when the whole world fits. */
 export const WORLD_MID_LU = WORLD_LEFT_LU + WORLD_WIDTH_LU / 2;
@@ -259,7 +259,9 @@ export class Camera {
   }
 
   get scale(): number {
-    return this.scaleAt(this.centerX);
+    // Reduce motion: a jump is a cut, so its zoom changes once, to where it lands, and not along the way.
+    const e = this.ease;
+    return this.scaleAt(e && this.reduceMotion && e.kind !== 'rubber' ? e.to : this.centerX);
   }
 
   /** The scale with the centre at `x`: the layout's, easing to its `baseScale` toward either end of the lane. */
@@ -506,7 +508,7 @@ export class Camera {
   }
 
   /** Eases to centre x (clamped) and stays Manual (base button, minimap tap, badge tap). */
-  jumpTo(x: number, ms: number = this.jumpMs(x)): void {
+  jumpTo(x: number, ms: number = CAMERA.jumpMs): void {
     if (this.locked) return;
     this.manual();
     this.fling = 0;
@@ -541,7 +543,7 @@ export class Camera {
       return;
     }
     this.manual();
-    this.startEase(this.followTarget(), this.jumpMs(this.followTarget()), 'manual', 'jump');
+    this.startEase(this.followTarget(), CAMERA.jumpMs, 'manual', 'jump');
   }
 
   /** Turns follow back on, easing into it (A17.4: 600 ms, or the 350 ms jump for a button). */
@@ -552,7 +554,7 @@ export class Camera {
     this.engaged = false;
     this.vel = 0;
     this.idleMs = 0;
-    const ms = fromButton ? this.jumpMs(this.followTarget()) : CAMERA.resumeMs;
+    const ms = fromButton ? CAMERA.jumpMs : CAMERA.resumeMs;
     this.mode = 'follow';
     this.ease = { from: this.centerX, to: this.followTarget(), t: 0, ms: this.easeMs(ms), then: 'follow', kind: 'resume' };
   }
@@ -573,14 +575,6 @@ export class Camera {
 
   private easeMs(ms: number): number {
     return this.reduceMotion ? Math.min(ms, CAMERA.reduceMotionEaseMs) : ms;
-  }
-
-  /** How long a jump to `x` takes: the smallest phones stretch it with the zoom it carries (item 38, review 2). */
-  private jumpMs(x: number): number {
-    if (this.layout.width >= SLOW_JUMP_BELOW_PX) return CAMERA.jumpMs;
-    const a = this.scale;
-    const b = this.scaleAt(this.clampX(x));
-    return CAMERA.jumpMs * (1 + 2 * (Math.max(a, b) / Math.min(a, b) - 1));
   }
 
   private startEase(to: number, ms: number, then: CameraMode, kind: Ease['kind']): void {
@@ -767,6 +761,28 @@ export class Camera {
     if (this.autoCamera && this.idleMs >= CAMERA.resumeAfterMs) this.resumeFollow(false);
   }
 
+  /**
+   * The follow step held to `FOLLOW_ZOOM_PER_FRAME` where a base zooms the view: a front that forms mid-lane pulls the
+   * camera out of the base at once, and a small phone would zoom by 9% in one frame. Slow frames get no larger step.
+   */
+  private calmStep(step: number, dt: number): number {
+    const from = this.scale;
+    const most = 1 + FOLLOW_ZOOM_PER_FRAME * Math.min(1, dt * 60);
+    const fits = (d: number): boolean => {
+      const to = this.scaleAt(this.centerX + d);
+      return Math.max(to / from, from / to) <= most;
+    };
+    if (this.layout.baseScale >= this.layout.scale || fits(step)) return step;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(step * mid)) lo = mid;
+      else hi = mid;
+    }
+    return step * lo;
+  }
+
   private updateFollow(dt: number, gameSpeed: number): void {
     // A moment holds the framing on its point; follow resumes when it ends.
     const target = this.moment ? this.moment.x : this.followTarget();
@@ -781,8 +797,9 @@ export class Camera {
     const s = springStep(this.centerX, this.vel, target, omega, dt);
     const cap = CAMERA.followMaxLuPerSec * Math.max(1, gameSpeed);
     const step = Math.max(-cap * dt, Math.min(cap * dt, s.x - this.centerX));
-    this.centerX = this.clampX(this.centerX + step);
-    this.vel = Math.max(-cap, Math.min(cap, s.v));
+    const slow = this.calmStep(step, dt);
+    this.centerX = this.clampX(this.centerX + slow);
+    this.vel = slow === step ? Math.max(-cap, Math.min(cap, s.v)) : slow / Math.max(dt, 1e-3);
     // Settled: stop until the target leaves the dead zone again.
     if (Math.abs(target - this.centerX) < 0.5 && Math.abs(this.vel) < 5) {
       this.centerX = this.clampX(target);

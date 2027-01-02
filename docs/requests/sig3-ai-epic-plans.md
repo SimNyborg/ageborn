@@ -24,3 +24,12 @@ signatures 3).
 
 The real-sim measurements against divers use GATES-3's `mono_dive` proxy for exactly this reason: General play does
 not field divers often enough to measure the dive rules.
+
+## Update (A3 round 7, 2027-01-02)
+
+- AI-3's Epic ask (III+, drop 3 only; report "The Future on the real sim") now fields a drop-3 Epic once an age when
+  the plan holds one: Warden's and Boomsworth's Dive Bomber 16 and 17 times in 72 Modern General matches, the EMP
+  Saboteur 63 times and the Sky Hermit 16 on the Future. So that half of this request is answered on the AI side.
+- Still for CONTENT-3: the **Bulldozer** (Ledger, 2 in 72; a common card, outside the ask) and the four drop-3 cards
+  that no General's Future War Plan holds: the **Strafer**, the **Bug Nanny**, the **Tendril Nurse** and the **Moon
+  Whale**. Until a plan holds them, the bots field them only in a player's or a random plan.

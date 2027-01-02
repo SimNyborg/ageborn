@@ -12,13 +12,15 @@
  * `--upgrades-bot calm|gap` (env `AGEBORN_UPGRADES_BOT`, only with `--upgrades 1`) adds one of the gate 2 bot options
  * of addendum A.7 to the overlay; the title and params name it.
  *
- * The env `AGEBORN_UPGRADES_PACE=fullWar` (only with the switch on; ECON-MEASURE) adds a pace step of the overlay
- * (`UPGRADE_PACE_STEPS`): Full War's Overdrive and Siege 30 s earlier. The title and params name it. `sim-cli
- * --upgrades-pace fullWar|none` sets the env (PATHS-PACE).
+ * The overlay plays its default pace step (`DEFAULT_UPGRADE_PACE`, `fullWar`: Full War's Overdrive and Siege 30 s
+ * earlier; ITEM12-SWITCH-PREP). The env `AGEBORN_UPGRADES_PACE` (only with the switch on; `sim-cli --upgrades-pace`)
+ * picks another step or `none`, the overlay before the ruling, for measuring. The params always name the step
+ * (`upgradesPace`, `none` for none); the title names it when it is not the default.
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
 import {
+  DEFAULT_UPGRADE_PACE,
   UPGRADE_BOT_OPTION_IDS,
   UPGRADE_PACE_IDS,
   withUpgradePaths,
@@ -69,23 +71,27 @@ export function setUpgradesBot(bot: UpgradeBotOption | null): void {
   else delete process.env[UPGRADES_BOT_ENV];
 }
 
-/** A pace step's name (`fullWar`), or `none`. Throws otherwise (`what` names the source in the message). */
+/**
+ * A pace step's name (`fullWar`), `none` (no step), or empty (the default step). Throws otherwise (`what` names the
+ * source in the message).
+ */
 export function parseUpgradesPace(text: string, what: string = UPGRADES_PACE_ENV): UpgradePace | null {
-  if (text === 'none' || text === '') return null;
+  if (text === 'none') return null;
+  if (text === '') return DEFAULT_UPGRADE_PACE;
   const id = UPGRADE_PACE_IDS.find((x) => x === text);
   if (id === undefined) throw new Error(`${what} wants ${[...UPGRADE_PACE_IDS, 'none'].join(', ')}, got "${text}"`);
   return id;
 }
 
-/** The pace step the tools play (the env; null when unset or when the switch is off). */
+/** The pace step the tools play (the env, else the default; null for `none` or when the switch is off). */
 export function upgradesPace(env: NodeJS.ProcessEnv = process.env): UpgradePace | null {
   return upgradesOn(env) ? parseUpgradesPace(env[UPGRADES_PACE_ENV] ?? '') : null;
 }
 
-/** Sets the pace step for this process and its worker threads (null clears the env). */
-export function setUpgradesPace(pace: UpgradePace | null): void {
-  if (pace !== null) process.env[UPGRADES_PACE_ENV] = pace;
-  else delete process.env[UPGRADES_PACE_ENV];
+/** Sets the pace step for this process and its worker threads (null: none; undefined clears the env: the default). */
+export function setUpgradesPace(pace: UpgradePace | null | undefined): void {
+  if (pace === undefined) delete process.env[UPGRADES_PACE_ENV];
+  else process.env[UPGRADES_PACE_ENV] = pace ?? 'none';
 }
 
 /** The content with the switch applied (`base` itself when off), with the env's bot option and pace step when on. */
@@ -105,18 +111,19 @@ export function upgradesReportDir(base: string, on: boolean = upgradesOn()): str
 
 /** What an upgrade-paths run's report adds to its params (nothing when off). */
 export function upgradesParams(content: CompiledContent, on: boolean = upgradesOn()): Record<string, unknown> {
-  const bot = on ? upgradesBot() : null;
-  const pace = on ? upgradesPace() : null;
+  // with `on` given, read the options as if the switch were on (the env may not say so)
+  const bot = on ? parseUpgradesBot(process.env[UPGRADES_BOT_ENV] ?? '') : null;
+  const pace = on ? parseUpgradesPace(process.env[UPGRADES_PACE_ENV] ?? '') : null;
   return on
-    ? { upgradePaths: true, ...(bot !== null ? { upgradesBot: bot } : {}), ...(pace !== null ? { upgradesPace: pace } : {}), contentHash: content.hash }
+    ? { upgradePaths: true, ...(bot !== null ? { upgradesBot: bot } : {}), upgradesPace: pace ?? 'none', contentHash: content.hash }
     : {};
 }
 
 /** A report title with the switch (unchanged when off). */
 export function upgradesTitle(title: string, on: boolean = upgradesOn()): string {
-  const bot = on ? upgradesBot() : null;
-  const pace = on ? upgradesPace() : null;
-  const extra = [bot !== null ? `bot option ${bot}` : null, pace !== null ? `pace ${pace}` : null].filter((x) => x !== null);
+  const bot = on ? parseUpgradesBot(process.env[UPGRADES_BOT_ENV] ?? '') : null;
+  const pace = on ? parseUpgradesPace(process.env[UPGRADES_PACE_ENV] ?? '') : null;
+  const extra = [bot !== null ? `bot option ${bot}` : null, pace !== DEFAULT_UPGRADE_PACE ? `pace ${pace ?? 'none'}` : null].filter((x) => x !== null);
   return on ? `${title}, upgrade paths${extra.length > 0 ? ` (${extra.join(', ')})` : ''}` : title;
 }
 

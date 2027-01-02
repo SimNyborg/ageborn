@@ -115,16 +115,16 @@ mean of the neighbours), and each card pays for its keyword in stats (A16.17, A1
 | Ranged Common: HP / damage | Longbowman 128 / 24 per 1.4 s, range 230 | **149 / about 20 per s** (Whistle Archer 30 per 1.6 s, range 235) | Fusilier 173 / 47 per 2.0 s, range 240 |
 | Heavy Common: HP / hit per 1.5 s | Destrier Knight 756 / 54 (52 in drop 1, run-up 160) | **879 / 63** (Stirrup Spear 880 / 62, run-up 140) | Cuirassier 1,019 / 74 (run-up 120) |
 | Melee Anti-heavy Rare: HP / hit per 1.2 s | Pikeman 297 / 35, range 70 | **345 / 41** (Naginata Sweeper 340 / 38 and a slow) | (none: the Grenadier lobs, 253 / 55 per 1.8 s) |
-| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 250 HP, 55 per 2.0 s, range 200, pierce 2, ×3 to armored, hits air** (phase 4e: 280 HP in the first tuning pass, 250 in the second, where the template failed the lane gate; drafted as 180 HP, 40 per 2.6 s, range 230, when it paid about 11% of the Wall Gunner's damage per second scaled to P 1.57, 181 HP and 34.5 per 2.0 s ground only, for pierce and air) | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
+| Ranged Anti-heavy Rare | (none) | **Teppo Gunner 250 HP, 55 per 2.0 s (27.5 per s), range 200, pierce 2, ×3 to armored, hits air**. The template is the line of the starter ranged Anti-heavies, the Harpoon Gunner, the Bazooka Trooper and the Grenadier, scaled to P 1.57: about 212-232 HP and 26-34 damage per second (ruling 1 on push 39 part 2; the Wall Gunner is not the reference). 250 HP sits on a breakpoint: four Stirrup Spear hits at L7 deal 32,240 centi-HP (248 × 1.30), so 248 HP fails the lane gate and 249 passes; a Spear one card level up, or under War Cry, kills in four again, which the level-up lane row after A2.7 checks (if its Anti-heavy row drops below 70%, the Teppo goes to 262 HP; push 41 read 92.5%, so it stays at 250; 262 HP does not cover War Cry: that would take 286). Phase 4e had it at 280 HP in the first pass and 250 in the second; as drafted it had 180 HP and 40 per 2.6 s at range 230, which loses every mono Anti-heavy lane match | Wall Gunner 210 HP, 40 per 2.0 s, ×3, Aimed Shot, ground only |
 | Support Rare: HP / heal | Friar 175 / 40 HP/s | **204 / 47 HP/s** (Wound Doctor 205 / 47) | Field Surgeon 237 / 55 HP/s |
 | Long range Rare | Yeoman Archer 124 HP, 62 per 2.7 s, range 430 | **Far Shot 160 HP, 72 per 2.8 s, range 435** | Coehorn Crew 210 HP, 80 per 3.0 s, range 440 |
 | Siege-range Epic | Mangonel 450 HP, 82 r50 per 5.0 s, range 580 | **Province Breaker 480 HP, 96 r50 per 5.0 s, range 590** | Bronze Cannon 500 HP, 110 r50 per 5.0 s, range 600 |
 | Single-target starter turret (150) | Crossbow Nest 40 per 1.5 s, range 380 | **Arrow Slit 46 per 1.5 s, range 370** | Swivel Gun 22 per 0.6 s, range 340 |
 | Gate-zone starter turret (175) | Pitch Cauldron 14 per 0.5 s, r130, four targets | **Stone Drop 60 per 2.0 s, r130, two targets, each stunned 0.3 s** (its own shape, not the cauldron scaled) | (Grapeshot Gun 50 per 2.0 s, four targets) |
 | Arc turret (Rare, 250) | Trebuchet 110 r50 per 4.5 s | **Bomb Sling 128 r50 per 4.5 s** | Sea Mortar 149 r50 per 4.5 s |
-| Home bombard starter (125) | Arrow Storm 40 × 55 r20, cap 3 | **Powder Pots 16 × 95 r35, cap 3** | (Broadside 10 × 135 r45, Road) |
+| Home bombard starter (125; the Pots 75) | Arrow Storm 40 × 55 r20, cap 3 | **Powder Pots 16 × 95 r35, cap 4, over 1.5 s** | (Broadside 10 × 135 r45, Road) |
 | Lane volley (War Path L3) | Longbow Volley 64 | **First Arrows 72** | Rocket Volley 80 |
-| Home sweep (War Path L9) | Boiling Oil 200, cap 2 | **Pikes Down 233, cap 2** | (Volley Fire 240, cap 4, the starter) |
+| Home sweep (War Path L9) | Boiling Oil 200, cap 2 | **Pikes Down 233, cap 3, 75 gold** | (Volley Fire 240, cap 4, the starter) |
 | Prices | troops 50 / 75 / 100 / 110 / 150 / 200 / 350; turrets 150 / 175 / 250; forts 125 / 175 / 150 / 150 / 100 | **the same** | the same |
 
 ### 1.3 Formats and age windows
@@ -232,7 +232,7 @@ Every number is a starting value; G1 sets the final ones.
 | 1 | **Foot Samurai** (`foot_samurai`), **starter** | C Infantry | 50, 1.5 s, 2 | 240 | 27 slash per 1.0 s, Blunt | 18 | 70, small | **First Cut** (new) | Ready, it cuts the first troop that steps into reach for double and spoils its swing; sheathes again 6 s later, once no enemy is near |
 | 2 | **Whistle Archer** (`whistle_archer`), **starter** | C Ranged | 75, 2.0 s, 3 | 149 | 30 pierce per 1.6 s; hits mark +10% damage taken for 2 s | 235, G+A | 65, small | **Spotting** | Its whistling arrows mark the target; your Far Shot, War Kite and Province Breaker reach a marked foe from 100 lu further |
 | 3 | **Stirrup Spear** (`stirrup_spear`), **starter** | C Heavy | 150, 4.0 s, 6 | 880 | 62 pierce per 1.5 s (a spear) | 18 | 60, large | **Momentum** | After a 140 lu run on Charge it charges: +50% pace, ×2 and knockback 30 on its next hit |
-| 4 | **Bamboo Bearer** (`taketaba_bearer`) | C Infantry | 50, 1.5 s, 2 | 265 | 22 pierce per 1.0 s, Blunt | 18 | 60, small | **Cover** (bamboo) | Carries a man-high bundle of green bamboo (taketaba) and plants it on its prop under fire: it and the troops just behind take 25% less from bullets and arrows |
+| 4 | **Bamboo Bearer** (`taketaba_bearer`) | C Infantry | 50, 1.5 s, 2 | 360 (265 until ruling 2 on push 39 part 2: G4 against the Foot Samurai) | 16 pierce per 1.0 s (22 until then), Blunt | 18 | 60, small | **Cover** (bamboo) | Carries a man-high bundle of green bamboo (taketaba) and plants it on its prop under fire: it and the troops just behind take 25% less from bullets and arrows |
 | 5 | **Horo Rider** (`horo_rider`) | C Infantry | 50, 1.5 s, 2 | 230 | 30 slash per 1.0 s, 60 to bases | 16 | 105, medium | **Raider** | A messenger in a horo cape rides past shooters and supports for the base; any melee troop, fort or the base stops it |
 | 6 | **Pike Pair** (`pike_pair`) | C Infantry, squad ×2 | 50 (25 each), 1.5 s, 2 (1 each) | 140 each | 17 pierce per 1.2 s each, Blunt | **70** | 70, small | **Reach** | Two pikemen: their long pikes hit a swordsman before it reaches them; behind a Bamboo Bearer they form a Phalanx |
 | 7 | **Pot Lobber** (`pot_lobber`) | C Ranged | 75, 2.0 s, 3 | 150 | 34 blast, splash r35, per 2.2 s, an arc | 170, ground | 65, small | **Lob** | Throws clay powder pots (hōroku) over the front into clumps; arcs pass every shield |
@@ -282,22 +282,22 @@ and a side-node stun (s1); Field holds a starter, a Trophy Road charge, a War Pa
 (L7). Rarities 2 Common, 3 Rare, 3 Epic, as both neighbours. Per-unit numbers against the age's template Infantry (251)
 and Heavy (879), A2.9.6.
 
-**Reed Beds' price** (the orchestrator's ruling 5 on push 36's review): Reed Beds stays at 150 gold, count 1, reload
-60 s, the Foot Samurai's readyMs 6,000. Every cheaper price fails the age's lane gate (G8), because a cheap drop serves
-the player as much as the bot: on the w1.shogun lane rows (40 matches a row, tier VII), mono Heavy wins 12.5% at 150,
-60.0% at 112 and 55.0% at 75 (bar 35%), and mono Anti-heavy beats mono Heavy 100%, 95.0% and 52.5% (bar 70%). Rerun the
-w1.shogun lane rows after any change to its price, the Stirrup Spear's cost or the Foot Samurai's stats. G7's
-per-option power row, not the AI's return, will judge whether the power is worth its price to players.
+**Reed Beds, a rally** (the ruling on push 41's question 1, built in push 45): as a drop (one ready Foot Samurai, 150
+gold, 60 s) it was worth nothing over an empty slot to the bot (+0.2), and every drop of ready Foot Samurai worth more
+broke the lane gate (G8). As a rally at 75 gold and 30 s the review measured it at +19.1 over an empty slot with the
+lane rows passing, and the War Fan at 125 gold (−2.1) and First Arrows at 80 damage (+1.3) within ±3 of it. Its
+numbers are Royal Decree's, one age earlier; its look is its own (the reeds part around the front). Rerun the w1.shogun
+lane rows after any change to it, the Stirrup Spear's cost or the Foot Samurai's stats.
 
 | Power (id) | Slot, family, rarity, source | Cost, reload | Effect | Neighbours | Grounding |
 |---|---|---|---|---|---|
-| **Powder Pots** (`powder_pots`) | Home, bombard, C, **starter** | 125, 40 s | 16 clay pots over 2.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 3; per unit about 228: 91% of the Infantry, 26% of the Heavy | Arrow Storm 40 × 55 r20, cap 3; Broadside 10 × 135 r45 | the hōroku of the sea captains of the Inland Sea (Kizugawaguchi, 1576; the battle stays in a code comment, since it was fought to supply Ishiyama Hongan-ji, 6.10); a string calls them "clay powder pots" |
-| **Flooded Paddies** (`flooded_paddies`) | Home, snare, R, War Path L5 | 75, 30 s | a 300 lu zone floods for 8 s (16 pulses), ground only: 6 a pulse and snare 40% for 1.0 s; cap 6; 96 in all (38% of the Infantry) | Caltrops 5 a pulse, snare 35%; Boarding Nets (a pull) | castles flooded the deep paddies around them as wet moats |
-| **Pikes Down** (`pikes_down`) | Home, sweep, E, War Path L9 | 125, 40 s | a hidden line of pikes rises and beats down across a 250 lu zone over 1.0 s: 233 once, ground only, cap 2 (93% / 26%) | Boiling Oil 200, cap 2 | the pike's real technique: raised together and beaten down from above (tataki), so the name says the blow, not a wall; the description comes from an early Edo foot soldiers' manual (Zōhyō monogatari), so a string says pikemen "beat down" and makes no claim about which period described it |
-| **Big Drum** (`big_drum`) | Home, stun, E, War Path s1 | 75, 35 s | one boom over a 350 lu zone, ground only: 60 and a 2.0 s stun with the dizzy look; cap 5 | Great Bell (no damage, cap 5); Cannon Salute (130, cap 6) | the army's war drum (jindaiko) that gave its signals |
-| **Reed Beds** (`reed_beds`) | Field, drop, C, **starter** | 150, 60 s | one Foot Samurai (three as drafted; two after phase 4e's first tuning pass, one after its second, with the First Cut live) at your Foot Samurai level rises from the reeds 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one), **ready**; summoned, no pop, no bounty (`paradrop`, the view plays a rise) | Paratroopers (Modern's starter: 150, 60 s, three Riflemen) | the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): a decoy falls back and hidden troops close in; the Japanese term stays out of strings ("Reed Beds", "Lure and ambush") |
-| **War Fan** (`war_fan`) | Field, **charge**, R, Trophy Road | 100, 40 s | at the fan's signal three riders charge 450 lu at 420 lu/s from your front, 0.5 s apart: 100 and 40 lu knockback, max 2 hits, ground only, cap 5 (per unit ≤ 200: 83% of the Foot Samurai). The kit's assault since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a rally: +30% damage, +15% attack speed, +20% pace for 12 s at 75, 30 s) | Knights' Charge 90, 83% / 24% | the commander's rigid signal fan (gunbai); its icon is an iron-rimmed lacquered war paddle carrying the side's ring or diamond, with no sun disc and no tassel, so it never reads as a sumo referee's fan. Its shape, a small face on a long handle, is briefed from a 16th-century gunbai, with that fan's written characters left out (review 5.1; 6.10, the kanji row). Lady Angler's folding fan (gunsen) is a different object (7.1) |
-| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 72 to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (29% of the Infantry, inside the lane cap of 30%) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase); its sound opens with one whistling arrow (8) |
+| **Powder Pots** (`powder_pots`) | Home, bombard, C, **starter** | 75, 40 s (125 until push 47) | 16 clay pots over 1.5 s across 450 lu (even, ±20 lu), 95 each, splash r35, ground only, cap 4; per unit about 236: 94% of the Infantry, 27% of the Heavy | Arrow Storm 40 × 55 r20, cap 3; Broadside 10 × 135 r45 | the hōroku of the sea captains of the Inland Sea (Kizugawaguchi, 1576; the battle stays in a code comment, since it was fought to supply Ishiyama Hongan-ji, 6.10); a string calls them "clay powder pots" |
+| **Flooded Paddies** (`flooded_paddies`) | Home, snare, R, War Path L5 | 75, 25 s | a 350 lu zone floods for 12 s (24 pulses), ground only: 4 a pulse and snare 50% for 1.0 s; cap 6; 96 in all (38% of the Infantry) | Caltrops 5 a pulse, snare 35%; Boarding Nets (a pull) | castles flooded the deep paddies around them as wet moats |
+| **Pikes Down** (`pikes_down`) | Home, sweep, E, War Path L9 | 75, 40 s | a hidden line of pikes rises and beats down across a 250 lu zone over 1.0 s: 233 once, ground only, cap 3 (93% / 26%) | Boiling Oil 200, cap 2 | the pike's real technique: raised together and beaten down from above (tataki), so the name says the blow, not a wall; the description comes from an early Edo foot soldiers' manual (Zōhyō monogatari), so a string says pikemen "beat down" and makes no claim about which period described it |
+| **Big Drum** (`big_drum`) | Home, stun, E, War Path s1 | 75, 35 s | one boom over a 350 lu zone, ground only: 108 and a 2.0 s stun with the dizzy look; cap 6 | Great Bell (no damage, cap 5); Cannon Salute (130, cap 6) | the army's war drum (jindaiko) that gave its signals |
+| **Reed Beds** (`reed_beds`) | Field, **rally**, C, **starter** | 75, 30 s | your 8 frontmost units burst from the reeds: +35% damage, +25% attack speed and +20% pace for 15 s (`buffAll`; as drafted and until push 45 a drop of ready Foot Samurai, worth nothing to the bot) | Royal Decree (Medieval: the same numbers) | the lure and field ambush the Shimazu are remembered for (tsuri-nobuse, "fishing" and "field ambush"): hidden troops rise from the reeds and close in; the Japanese term stays out of strings ("Reed Beds") |
+| **War Fan** (`war_fan`) | Field, **charge**, R, Trophy Road | 125, 40 s (100 until push 45) | at the fan's signal three riders charge 450 lu at 420 lu/s from your front, 0.5 s apart: 100 and 40 lu knockback, max 2 hits, ground only, cap 5 (per unit ≤ 200: 83% of the Foot Samurai). The kit's assault since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a rally: +30% damage, +15% attack speed, +20% pace for 12 s at 75, 30 s) | Knights' Charge 90, 83% / 24% | the commander's rigid signal fan (gunbai); its icon is an iron-rimmed lacquered war paddle carrying the side's ring or diamond, with no sun disc and no tassel, so it never reads as a sumo referee's fan. Its shape, a small face on a long handle, is briefed from a 16th-century gunbai, with that fan's written characters left out (review 5.1; 6.10, the kanji row). Lady Angler's folding fan (gunsen) is a different object (7.1) |
+| **First Arrows** (`first_arrows`) | Field, lane volley, R, War Path L3 | 50, 25 s | one pulse: 80 (72 until push 45) to the 8 hittable enemies nearest your gate anywhere on the lane, ground and air (32% of the Infantry, over the lane cap of 30%: the ruling on push 41's question 1 set 80; at 72 it read −10.6) | Longbow Volley 64; Rocket Volley 80 | the arrow exchange that opened a battle (ya-awase); its sound opens with one whistling arrow (8) |
 | **Morning Fog** (`morning_fog`) | Field, **Suppress**, E, War Path L7 | 125, 60 s | river fog over the enemy wall: every enemy mount starts no turret attack for 5 s; needs your front ≥ p 1,370. The kit's precision tool since the orchestrator's ruling of 2026-12-27 (A5.7; drafted as a cloud: a 450 lu fog for 8 s, enemy ranged and turret attacks from or into it miss 50%, at 100, 40 s); Undermine's numbers until a tuning pass measures it | Undermine 5 s, 125, 60 s (Medieval's Epic) | the river fog of Kawanakajima (1561), as the later chronicles tell it (the Kōyō Gunkan; no contemporary record confirms the fog), so a string says "as the chronicles tell it" |
 
 ### 3.4 Forts (6)
@@ -362,8 +362,12 @@ Roster shape row: `shogun: after({ wall: 2, tower: 1, camp: 1, trap: 2 })`.
 
 Named counters are same-age cards (`signature.counters`) that should score ≥ 60 against the card (G2), with the
 raider judged by its raider scenario only (A18.17.14's readings) and the Epics and Legendaries named by cards that win
-at equal gold. Each card also has two answers at different costs, one no dearer than it (G3). Where a row can, it names
-three, so one may fail on the measured matrix without a rename.
+at equal gold. Each card also has two answers at different costs, one no dearer than it (G3); a card at the age's lowest price has
+nothing cheaper to choose from, so there G3 reads "within one price step" (an answer at most 25 gold dearer; the ruling
+on push 48's question 4, so the Pike Pair passes on the Far Shot and the Pot Lobber at 75). Where a row can, it names
+three, so one may fail on the measured matrix without a rename. A named counter may win by its family's scenario
+instead of the duel (the Gate Mallet's `overrun` against the Castle Lord, the Far Shot's `front` against the Rice
+Steward); then the card's Weak line says how it wins, not that the counter beats it in a fight.
 
 | Card | Family and numbers | Strong vs | Weak vs (named counters) | Card text (`card.<id>.sig.desc`, draft) | Formation |
 |---|---|---|---|---|---|
@@ -379,7 +383,7 @@ three, so one may fail on the measured matrix without a rename.
 | Naginata Sweeper | **Snag**: slow 3,000 bp for 2,000 ms on hit | chargers (a slowed troop cannot charge), Heavies (×3), the Castle Lord (Brace stops him) | **Foot Samurai, Whistle Archer, Pot Lobber** | "Its sweeps cut at the legs: the target is 30% slower for 2 s and cannot charge. Deals triple damage to armored and mech targets and goes for them first. Brace: immune to knockback and charge bonuses." | |
 | Wound Doctor | **Heal** (47 HP/s, the two most hurt, 160 lu) | long fights, a Stirrup Spear push | **War Kite, Far Shot, Stirrup Spear** | "Support. Heals the two most hurt allies nearby. Stays behind the front line." | |
 | Conch Signaller | **War Cry**: every 11 s, 8 allies, 190 lu, +20% pace and +15% damage for 4 s | getting chargers to their run-up and pikes to the front at once | **Far Shot, Province Breaker, War Kite** | "Support. Every 11 s the conch sounds the advance: up to eight allies nearby move 20% faster and hit 15% harder for 4 s. Stays behind the front line." | |
-| Rice Steward | **Summon**: a Rice Porter every 8 s (first at 2 s), at most two | single big hitters, first cuts and charges (bait) | **Pot Lobber, War Kite, Far Shot** | "Summoner: sends a Rice Porter forward every 8 s at no gold cost (up to two at a time). Rice Porters use no population, pay no bounty and always march." | |
+| Rice Steward | **Summon**: a Rice Porter every 8 s (first at 2 s), at most two | single big hitters, first cuts and charges (bait) | **War Kite, Far Shot, Banner Taker** (ruling 3 on push 39 part 2: the Pot Lobber is dropped, at 30.5% in `front` and 31.7% in the matrix; the Banner Taker, at 70.4%, is the third, as every porter he fells widens his sweep; the Far Shot reads 51.0% in the matrix and passes only in `front`, the one name that may fail) | "Summoner: sends a Rice Porter forward every 8 s at no gold cost (up to two at a time). Rice Porters use no population, pay no bounty and always march." | |
 | Far Shot | **Long range** (the built shape) | held lines, Bamboo Bearer walls, pike files | **Stirrup Spear, Province Breaker** | "Long range: shoots high arcs from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." | |
 | Province Breaker | **Siege range** (range 590, min 150, 5.0 s, splash 50, a quarter to bases) | held lines and turtles | **Stirrup Spear, Lineage Reciter** | "Siege range: its breech-loading gun fires a heavy ball from very far back for big splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." | |
 | Wall Miners | **Tunnel** (dig 1 s, surface 40 lu before the gate, telegraph 1.5 s, powers 50%) | turret-only defences, slow armies | **Foot Samurai, Pike Pair, Gate Mallet** | "On Charge they dig in, tunnel under the lane and come up 40 before the enemy gate after a warning, then dig into the base. Melee at the gate catches them as they surface." | |
@@ -421,7 +425,7 @@ opener (a samurai never sheathes with an enemy at arm's length).
 
 **The rule** (integer ticks of 50 ms; no RNG; the B3 order below):
 
-1. **Ready at spawn.** A Draw troop is ready when it enters the lane: trained, a Vanguard, or raised by Reed Beds.
+1. **Ready at spawn.** A Draw troop is ready when it enters the lane: trained or a Vanguard (Reed Beds was a drop of ready samurai until push 45; it is now a rally).
 2. **The cut.** When a ready troop's attack 0 starts its **first swing at an enemy troop** (a unit, summon or levy;
    never a fort or the base, which get a plain swing while the troop stays ready), the swing is a cut, whether or not
    the engagement is fresh (the orchestrator's ruling on push 30's review: a samurai whose sheathe ends with a foe in
@@ -585,7 +589,7 @@ The rule (A18.17.4) is unchanged; the age adds one material and two readings pla
 
 Combos without a rule: Bamboo Bearers in front of Teppo Gunners; Whistle Archers spotting for the Far Shot; the Conch
 into a Stirrup Spear charge; a Bamboo Bearer in front of a Stirrup Spear (the age's lesson in its own deck);
-Flooded Paddies under a Bomb Sling; Reed Beds behind a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
+Flooded Paddies under a Bomb Sling; Reed Beds over a front held by pikes; Rice Porters walking ahead of a Lineage Reciter; the
 War Kite burning a healed push.
 
 ### 4.6 The counter web inside the age
@@ -597,14 +601,14 @@ War Kite burning a healed push.
 | Cover (Bamboo Bearer) | Pot Lobber, Far Shot, War Kite, Province Breaker; Gate Mallet; any melee | arcs; Shatter; bamboo stops shots only |
 | Raider (Horo Rider) | Foot Samurai, Pike Pair, Bamboo Bearer; Stone Drop; any fort; Flooded Paddies | melee and structures stop it; a slow holds it for a blocker |
 | Reach (Pike Pair) | Pot Lobber, Far Shot; Castle Lord | splash on two small bodies; long arcs from beyond their reach; Overrun walks through pikes without Brace |
-| Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot; Reed Beds | bamboo stops its arrows; it is a light shooter at the back |
-| Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer; Reed Beds | it stands in the open behind its front, out-ranged |
+| Spotting (Whistle Archer) | Bamboo Bearer; Stirrup Spear in an open lane; Far Shot | bamboo stops its arrows; it is a light shooter at the back |
+| Lob (Pot Lobber) | Stirrup Spear; Far Shot, Whistle Archer | it stands in the open behind its front, out-ranged |
 | Shatter (Gate Mallet) | Teppo Gunner, Naginata Sweeper; Lineage Reciter | ×3 on armored; Focus on one big target |
 | Pierce (Teppo Gunner) | Bamboo Bearer; Foot Samurai; Whistle Archer; Big Drum | bamboo stops the ball; a cheap light troop that reaches it spoils its shot; it out-ranges it; a stun spoils the windup |
 | Snag (Naginata Sweeper) | Foot Samurai, Whistle Archer, Pot Lobber | an Anti-heavy deals ×0.75 to light troops |
 | Heal, War Cry (Wound Doctor, Conch Signaller) | War Kite; Far Shot, Province Breaker; Stirrup Spear | Burn halves heals; arcs reach the back; a charge in an open lane |
-| Summon (Rice Steward) | Pot Lobber, War Kite, Far Shot; Banner Taker; Powder Pots | splash and fire on many small bodies; a Rampage fed by chaff |
-| Long range, Siege range (Far Shot, Province Breaker) | Stirrup Spear once the fronts meet; Lineage Reciter; Reed Beds; the Province Breaker out-ranges the Far Shot; First Arrows | they stand alone far back, blind inside their minimum range |
+| Summon (Rice Steward) | War Kite, Far Shot; Banner Taker; Powder Pots | fire and long arcs over many small bodies; a Rampage fed by chaff; splash over the porters |
+| Long range, Siege range (Far Shot, Province Breaker) | Stirrup Spear once the fronts meet; Lineage Reciter; the Province Breaker out-ranges the Far Shot; First Arrows | they stand alone far back, blind inside their minimum range |
 | Tunnel (Wall Miners) | melee kept at the gate (Foot Samurai, Pike Pair, Gate Mallet); Stone Drop | they surface 40 lu from the gate after a 1.5 s warning |
 | Burn (War Kite) | Stirrup Spear; Far Shot; Lineage Reciter | the crew is a ground troop at the back |
 | Focus (Lineage Reciter) | Pike Pair (every new target starts it over); Teppo Gunner, Naginata Sweeper; Big Drum | chaff resets it; ×3 on armored; a stun resets it |
@@ -613,8 +617,8 @@ War Kite burning a healed push.
 
 No dominant plan: mono First Cut loses to pikes, Heavies and the Lineage Reciter, mono Momentum to naginatas and Teppo Gunners (and its first
 swings to ready samurai), mono Cover with
-shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane and Reed Beds, mono summons
-to splash.
+shooters to arcs, mono raiders to any melee, mono Long range to a charge in an open lane, mono summons
+to fire and long arcs.
 
 ### 4.7 The counter web against the neighbours
 
@@ -629,39 +633,26 @@ Same commands and public information (A7.1); every General labelled AI.
 
 - **Book:** a per-card `draw` flag read from the content's ability (never an id); the counter matrix regenerated with
   the age (190 pairs inside it, and its pairs with the neighbours).
-- **Drop value:** a drop power that lands a Draw troop is valued at the troop's value × count × the cut's `multBp` /
-  10,000, because the troop lands ready and its first swing is a cut (Reed Beds: 50 × 1 × 2 = 100; the orchestrator's
-  ruling 3 on push 35's review). Every other drop keeps value × count. The cast value is that number ×1.2 with soft
-  targets in its zone (120) and half of it otherwise (60), so at 150 gold its return is 8,000 bp, under the bars of tier
-  III and up (10,000-18,000): those tiers cast it through the overrides. The base-hit override needs a value of at
-  least `POWER_MIN_VALUE` (100, which Reed Beds now meets); the low-base override casts any power at any value
-  (`brain.ts`, both power passes). Reed Beds stays at 150 gold by the orchestrator's ruling 5 on push 36's review (3.3).
-- **Estimates:** a ready enemy Draw troop counts ×1.5 against the bot's melee Heavies, chargers, leapers, Epics and
-  Legendaries in the counter sample (the charger's ×2 pattern); army totals keep card values, so the balance levers stay
-  put.
-- **Against the First Cut: bait before the hit** (tier V and up, as item 15 5.1 approved it). Everything goes through
-  the player's command set: stance is side-wide (`{ t: 'stance'; side; mode; holdP? }`, no per-unit order), and a bot
-  sees only the Observation, no sim events. When the bot's next Heavy, charger, leaper or Legendary would meet ready
-  enemy Draw troops (`units[].ready` on the troops in front of it), it trains its bait first, picked as the bait check
-  picks it (4.10, the orchestrator's ruling 3 on push 34's review: the cheapest Common melee troop with a cost and an
-  attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id), and delays that big
-  hitter's `train` until the observed `ready` of the Draw troops in contact turns false, or 3 s pass. There is no Hold
-  for a big hitter already on the lane: the sim's Hold walks every troop of the side except levies back to the flag
-  (`movement.ts`, the stance pass), so a bait cannot walk in first, and train order is the only per-troop order a side
-  has (the orchestrator's ruling 1 on push 37's review; push 37's rows are under "As built"). Tiers 0-IV never bait:
-  their Heavies are cut, which is what War Path L1 shows a new player. **The bait train is off at every tier until it
-  passes its firing rows after the A2.7 fix** (ruling 2 on push 37's review; below).
-- **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. Tier VII
-  and up prefer Hold (side-wide) while two or more enemy chargers or leapers are scouted, so their samurai stay ready for
-  the charge (A18.4's "Hold, then let them come").
+- **Drop value:** a drop is valued at value × count. The rule that valued a Draw troop's drop at its cut (Reed Beds 50
+  × 1 × 2 = 100, ruling 3 on push 35's review) is deleted with Reed Beds' rally (push 45), and the ×1.5 counter hint
+  below with the ruling on push 43's question 2: the matrix already holds the cut.
+- **Estimates:** a ready enemy Draw troop gets no extra weight in the counter sample (the ×1.5 hint was deleted by the
+  ruling on push 43's question 2: the matrix is measured with the cut live, so it counted the cut twice); army totals
+  keep card values.
+- **Against the First Cut: bait before the hit. Tried, measured, dropped** (ruling 1 on push 42). A bot whose next big
+  hitter would meet ready Draw troops trained a cheap bait first and held the big hitter's train for up to 3 s. It
+  helped the player wherever it fired, before and after A2.7 (the proxy mono_draw against tier V: +36.5 and +42.5
+  points), also against a mixed army (random_spam +8.5 at V), and with no wait at all; train order is the only
+  per-troop order a side has, so the bot has no better way to put a bait in front. The rule and its tools are deleted
+  (the numbers are in decisions.md, push 43). The player keeps the lesson through War Path L1's hint, and the scripted
+  bait check (4.10) shows it works for a player: +12.5 points with the cut, +8.3 without. Tiers 0-IV never baited.
+- **Playing the First Cut:** the counter matrix values the Foot Samurai against chargers and leapers by itself. A VII+
+  Hold against two or more scouted chargers was built and deleted (push 53): it won no match and showed the player
+  nothing (strength rows with and without it equal within their intervals, push 51).
 - **As built (push 37, the orchestrator's ruling 6 on push 36's review, and push 38; `firstCut.ts`, `brain.ts`, tier
-  flags `cutBait` (off; V+ under `first-cut-bait`), `cutHold` VII+ and `cutHints`):**
-  - *The bait pick* reads a card's rarity (`UnitCard.common`, set only where the First Cut is in play) and also leaves
-    out big hitters: the Stirrup Spear is a Common melee troop within the cut's reach, and a Heavy as its own bait gains
-    nothing. Against the Foot Samurai the pick is the Bamboo Bearer (the Horo Rider is as cheap, but a raider).
-  - *The train:* when the bot's best train is a big hitter while enemy Draw troops are ready, it starts an episode: the
-    bait is trained at the top of the train scores, and every big hitter's train is dropped until a remembered Draw
-    troop is seen drawn (alive, `ready` gone), none is ready any more, or 3 s pass. Then the rule rests 6 s.
+  flags none left: the bait train was deleted in push 43, the hints in push 45, the VII+ Hold in push 53):**
+  - *The bait train* (the bait pick, the train, off by default, where it would fire and its firing rows) was deleted in
+    push 43; its record is in decisions.md, pushes 37, 38, 42 and 43.
   - *The Hold of a big hitter already on the lane: built, measured and dropped for good* (ruling 1 on push 37's
     review). Holding when an own big hitter had a ready Draw troop within 300 lu ahead, until one was seen drawn (at
     most 4 s), cost the tier VII bot 45-55 points on G5 rows (w1.shogun, 80 lane matches: Mono First Cut 33.0% to
@@ -670,56 +661,13 @@ Same commands and public information (A7.1); every General labelled AI.
     left Mono First Cut at 77-84%. A side-wide Hold stops the bait as well as the big hitter, so the bait cannot walk in
     first, and it froze a side that held no bait at all: a readable tell that teaches "stack samurai and the AI
     freezes". No narrower Hold replaces it.
-  - *Playing the First Cut:* VII+ asks for Hold while it fields a Draw troop (on the lane or in its tray) and two or more
-    enemy chargers or leapers are scouted. The stance comes after Lady Angler's and before the shared rules, and passes
-    the stance dwell like hers.
-  - *Off by default (push 38, ruling 2 on push 37's review):* `cutBait` is false at every tier; the code stays, and the
-    tools turn it on with the AI rule `first-cut-bait` (from tier V, as designed). The orchestrator's deck-7 rows on
-    push 37 showed the rule helping the player (mono_draw against tier V 40.5% to 77.0%, 6.65 episodes a match, 77% of
-    them ending on a drawn cut), and the readings held with the 3 s wait at 0: the harm is a Bearer trained in place of
-    a Spear, not the wait.
-  - *Where the bait rule would fire:* any V+ bot whose current-age tray holds a bait and a big hitter. The deck-5
-    baseline (the A2.14 yardstick) has no bait, and no bait is added to it or to any General's Samurai plan for now
-    (ruling 3). Of the plans that carry the Bamboo Bearer as a cover troop, Mama Moss's would reach the rule only on War
-    Path Hard and up (her tiers are II-IV, `personalities.ts`), and Lady Angler's never does in the age: her plan has
-    the Bearer but no big hitter. If the rule shows a gain after A2.7, its one teacher is Ada & Ivo (tiers V-VIII, the
-    "counters" personality, who already carry the Spear), with the Pot Lobber swapped for the Bamboo Bearer.
-  - *The firing rows* (ruling 4; `sim-cli cutbait --signatures 2 --shogun`, reported): the Balanced brain on the deck-7
-    baseline (its Samurai tray adds the Bamboo Bearer and the Horo Rider to deck 5's), w1.shogun, rule off against rule
-    on, 200 matches a cell; each cell prints the proxy's win rate, the bait episodes a match and how they ended (a
-    remembered cut seen drawn, none ready, the 3 s wait, or cut short when an urgent, siege, all-in or age-uncertain
-    decision closes the rule while an episode runs; with an episode still open at the end, the five add up to the
-    episodes). A cell whose rule never fired reads "not fired", never "met"; an off cell with episodes and cells of
-    unequal size are flagged. The bar, judged after A2.7: with the rule on, the proxy wins no
-    more than with it off plus 2 points in every cell, and no more than with it off against mono_draw at tier V. If it
-    fails, the rule goes or the orchestrator rules a new form. Push 38's reading (before A2.7):
-
-    | Tier | Proxy | Off: proxy wins | On: proxy wins | On − off | Episodes a match (on) | Drawn / none ready / 3 s / cut short | Bar |
-    |---|---|---|---|---|---|---|---|
-    | V | mono_draw | 40.5% | 77.0% | +36.5 | 6.65 | 1,018 / 0 / 282 / 30 | not met (≤ off) |
-    | V | random_spam | 16.0% | 27.5% | +11.5 | 4.62 | 679 / 0 / 231 / 14 | not met |
-    | V | draw_hold | 5.0% | 5.0% | 0.0 | 1.21 | 136 / 1 / 101 / 4 | met |
-    | V | balanced | 3.5% | 6.0% | +2.5 | 1.09 | 151 / 2 / 57 / 9 | not met |
-    | VII | mono_draw | 31.0% | 28.0% | −3.0 | 3.91 | 546 / 0 / 229 / 7 | met |
-    | VII | random_spam | 19.0% | 26.5% | +7.5 | 3.10 | 413 / 0 / 199 / 7 | not met |
-    | VII | draw_hold | 5.0% | 5.0% | 0.0 | 0.99 | 104 / 0 / 88 / 6 | met |
-    | VII | balanced | 4.0% | 4.8% | +0.8 | 0.82 | 116 / 2 / 43 / 3 | met |
-
-    200 matches a cell, seeds 1-100 on both sides; the proxy's score counts a draw as half. No episode was open at a
-    match's end, so the four endings add up to the episodes in every cell (push 38's table missed the cut-short ones,
-    3-30 a cell, and gave the gap the wrong reason). The off cells and mono_draw and random_spam on match the
-    orchestrator's push 37 reading to the decimal. Four of eight cells fail the bar, so the rule stays off.
-
-  - *The strength rows with and without the hints* (ruling 7): the AI rule `first-cut-off` turns off the ÷1.5 counter
-    weight on ready Draw troops, the Draw drop value (a drop is valued at value × count again) and the VII+ Hold.
-    `strength` plays deck 5, so its Samurai tray has no bait and the bait train never fires in it. Push 38's rows are in
-    `docs/reports/cloud-merge15.md` (push 38).
+  - *The VII+ Hold and its `first-cut-off` rule* were deleted in push 53 (the ruling on push 51's question); push 38's
+    and push 51's strength rows are in the report.
   - Content without the age is unchanged: every rule reads the `draw` ability or the sim's `ready`, and 84 non-Samurai
     AI matches are identical before and after.
 - **The rest** is drop 1's and drop 2's AI unchanged: Cover troops before shooters in a banked wave (III+), formations in
   pairs (V+), chargers released only into a clear run-up, Spotting's book entry, the Tunnel's gate threat.
-- **Measured before the switch:** the scripted bait check of 4.10, the bait train's firing rows and the `strength`
-  rows with and without the First Cut hints (`--ai-rules first-cut-off`), all judged after the A2.7 fix.
+- **Measured before the switch:** the scripted bait check of 4.10 and the `strength` rows, judged after the A2.7 fix.
 - The Generals' Samurai loadouts and Lady Angler are in 7.
 
 ### 4.9 Raider safeguards, the release switch, versions
@@ -775,13 +723,13 @@ judged bar, not a reported one.
 |---|---|
 | G1 per-card rows | all 20 troops and 6 turrets in `w1.shogun` (tier V Balanced, L7), against 0 (they are new); `w2.medieval` and `w2.shogun` reported |
 | G2 named counters | the table in 4.1 on the age's own matrix, with these scenarios: **`draw_reach`** (Pike Pairs against Foot Samurai at equal gold, ≥ 60); **`cut_shoot`** (a reported tell, not a counter row since the orchestrator's ruling of 2026-12-27: the age's starter shooter against Foot Samurai behind a screen, the `front` kind, where the cut is wasted on the screen); **`cut_charge`** (a reported tell scenario, not a counter row: Foot Samurai at equal gold trained one every 400 ms into Hold at 450, a held line, and the Stirrup Spears released at full run-up once the line stands; every charge swing is spoiled in ≥ 95% of runs, and the Heavy's score with the cut is within 10 points of its score without it, printed with both absolute scores; ruled 2026-12-27 and on push 34's review); **`cut_bait`** (the bait check's tell, below: with the cut, the charge swing lands unspoiled in ≥ 95% of bait-arm runs and is spoiled in ≥ 95% of plain-arm runs); **`cut_brace`** (Naginata Sweepers against a Stirrup Spear behind ready Foot Samurai: Brace ignores the ×2, so the Anti-heavy lane gate must hold; reported); the raider scenario for the Horo Rider; Tunnel against gate defenders; Spotting with and without its marker; Burn against heals; the Teppo Gunner's pierce against a Wedge |
-| G3 two answers | every card, from 4.1 and 4.6 |
+| G3 two answers | every card, from 4.1 and 4.6; one no dearer than it, or within 25 gold for a card at the age's lowest price |
 | G4 distinctness | no same-age fighting pair ≥ 0.92; watch the Stirrup Spear and the Gate Mallet, the Teppo Gunner and the Naginata Sweeper, the Foot Samurai and the Bamboo Bearer, the Castle Lord and the Banner Taker (one hits once and walks through, one cleaves and snowballs: apart on purpose); across the evolve, the Stone Drop against the Pitch Cauldron in `w2.medieval` |
 | G5 exploit proxies | `mono_draw` ≤ 35% against tier VII; **`draw_hold`** (ready Foot Samurai behind Bamboo Bearers at the flag, Teppo Gunners behind) within `flag_ball` + 2 and in the turtle band; `raider_rush` ≤ 25% (Short from Medieval, and Medium); `tunnel_rush` ≤ 25%; `mono_momentum` ≤ 35%; `cover_ball` ≤ 45% with its Bell share ≤ the baseline + 2; `formation_ball` ≤ 50%; `siege_turtle` (the Province Breaker behind Bamboo Bearers) in the turtle band; a new **`spot_ball`** (Whistle Archers, Far Shots and Province Breakers held at the flag) in the turtle band and within +2 of the live `longrange_ball` row (G5's reading) |
 | G6 formations | the Shield Wall, the Phalanx and the Wedge each +2 to +8 to their cards, with their breakers (arcs and Shatter for the wall, a cleave or pierce through the pike file, the First Cut for the Wedge's riders, one cut each) |
-| G7 unchanged rows | Final Bell and medians, first-mover 47-53% (paired seeds), spam and mono rows, the held balls (`flag_ball`, `shield_ball`, `longrange_ball`) within +5 of their live rows in the Samurai windows, power rows (each option within ±3 of its slot's first starter, the slot within ±5) |
+| G7 unchanged rows | Final Bell and medians, first-mover 47-53% (paired seeds), spam and mono rows, the held balls (`flag_ball`, `shield_ball`, `longrange_ball`) within +5 of their live rows in the Samurai windows, power rows (each option within ±3 of its slot's first starter, the slot within ±5); each slot's starter also clears an empty slot in the one-age window (tier V, L7, 2,000 matches): **Field ≥ +15, Home ≥ +5 with the whole 95% interval above 0** (the Home starter ruling on pushes 42-43) |
 | G8 Heavies | mono Heavy ≤ 35% against tier VII in `w1.shogun`; Heavy beats Infantry ≥ 65 with the First Cut in the matrix (its lever is the per-fight burst, `multBp`, then Foot Samurai HP or damage: 4.2); the Anti-heavy lane gate (mono Anti-heavy ≥ 70% against mono Heavy) |
-| Scripted bait check (item 15, recast on push 34's review) | four ready Foot Samurai in `cut_charge`'s held line. The bait is the age's cheapest Common melee troop with a cost and an attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id (the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Stirrup Spear (full run-up) spawns 150-250 lu behind it by seed (10 lu steps) on the tick the first cut starts, the line trained every 350-450 ms by seed. Plain arm: the Spear goes first, and the bait is released the same way on the tick the Spear is first engaged. Equal gold, `draw.off` controls, 80 seeds, paired. Reported beside it (the orchestrator's ruling 3 on push 36's review): the number of distinct bait-arm scores, and the **bait window**, the largest `behind` in 50 lu steps over 5 seeds at which the bait arm still passes (700 lu on push 37: past it the samurai are ready again when the Spear arrives). The tell (`cut_bait`) as in G2; the gain bar: the bait's gain with the cut is above 0 and above its gain with the cut off, printed with the paired 95% CI. Until the A2.7 sticky-target fix (`docs/requests/wp2-sticky-target-out-of-reach.md`) lands, the tell is judged and the gain reported with the count of units idle in contact beside it. The Pike Pair stays the reach answer, not a bait |
+| Scripted bait check (item 15, recast on push 34's review) | four ready Foot Samurai in `cut_charge`'s held line. The bait is the age's cheapest Common melee troop with a cost and an attack-0 reach no longer than the Draw troop's, neither a raider nor a Draw troop, ties by id (the Bamboo Bearer today). Bait arm: the bait walks in alone, and the Stirrup Spear (full run-up) spawns 150-250 lu behind it by seed (10 lu steps) on the tick the first cut starts, the line trained every 350-450 ms by seed. Plain arm: the Spear goes first, and the bait is released the same way on the tick the Spear is first engaged. Equal gold, `draw.off` controls, 80 seeds, paired. Reported beside it (the orchestrator's ruling 3 on push 36's review): the number of distinct bait-arm scores, and the **bait window**, the largest `behind` in 50 lu steps over 5 seeds at which the bait arm still passes (700 lu on push 37: past it the samurai are ready again when the Spear arrives). The tell (`cut_bait`) as in G2; the gain bar: the bait's gain with the cut is above 0 and above its gain with the cut off, printed with the paired 95% CI. The tell and the gain are both judged since push 43 (after the A2.7 sticky-target fix), with the count of units idle in contact beside them. The Pike Pair stays the reach answer, not a bait |
 | Formats | the eight-age Long War (median 15:00, 80% within 12:00-17:00, Final Bell ≤ 5%, no age after the first under 75 s); the Medium War with the age (median about 10:30, Final Bell ≤ 8%); the B3 time per Long War within 850 ms |
 | War Path | all 12 nodes in their A18.7.2 bands with the tool; the 13 shifted levels re-read: Gunpowder L2-L5, L7-L10, s1 and s2, Industrial L5 and L10, and Modern L10 (1.3) |
 | G9, G10 | performance as A18.17.14; Playwright captures of the ready pose, the cut, the spoiled swing, the spent blade, a caught cut, the sheathe, the kite and its line, the horo and the Banner Taker's banners at 844 × 390 and 1280 × 720; the owner's video check |
@@ -1366,7 +1314,8 @@ on bridges, no kites on the map, and no sunrise or rays behind any node (the L3 
   1. She holds at her flag with Pike Pairs and ready Foot Samurai in front and Teppo Gunners behind.
   2. **The lure:** when the player's Heavy, charger or Legendary comes within 300 lu of her front, she sets Back for up
      to 4 s, so her front gives ground into her shooters' range, then Hold again.
-  3. **The ambush:** she casts Reed Beds when the player's front passes mid-lane with two or more shooters behind it.
+  3. **The ambush:** she casts Reed Beds when the player's front passes mid-lane with two or more shooters behind it
+     and one of her front troops is in contact (a rally buffs only who fights).
   4. **The counter-timed evolve:** she banks before the player's evolve (the XP bar is public) and pushes in the 20 s
      after it, while the player's tray is full of new-age cards not yet trained.
   5. The A18.7.6 boss rules: +50% base HP, one extra fixed Arrow Slit, the phase at 50% base HP, all disclosed.
@@ -1894,7 +1843,7 @@ Raider, 3. Brigand, 4. Horo Rider (Samurai), 5. Powder Monkey, 6. Dispatch Rider
 | Naginata Sweeper (R Anti-heavy) | Snag: slow 3,000 bp for 2 s; Brace, ×3 | Foot Samurai, Whistle Archer, Pot Lobber |
 | Wound Doctor (R Support) | Heal: 47 HP/s, two targets, 160 lu | War Kite, Far Shot, Stirrup Spear |
 | Conch Signaller (R Support) | War Cry: every 11 s, eight allies, 190 lu, +20% pace and +15% damage for 4 s | Far Shot, Province Breaker, War Kite |
-| Rice Steward (R Support) | Summon: a Rice Porter every 8 s, at most two | Pot Lobber, War Kite, Far Shot |
+| Rice Steward (R Support) | Summon: a Rice Porter every 8 s, at most two | War Kite, Far Shot, Banner Taker |
 | Far Shot (R Long range) | Long range: 435, min 90 | Stirrup Spear, Province Breaker |
 | Province Breaker (Epic) | Siege range: 590, min 150, 5.0 s, splash 50 | Stirrup Spear, Lineage Reciter |
 | Wall Miners (Epic) | Tunnel (drop 2's numbers) | Foot Samurai, Pike Pair, Gate Mallet |
@@ -1937,7 +1886,7 @@ gains `ambush` with the AI work (no live General names it). In the switch-on com
 | foot_samurai | Foot Samurai | C | Infantry | 50 | 240 | 27 / 1.0 s | 18 | 70 | S | G | light bio melee | Slash, Blunt. First Cut (A18.17.18); starter kit |
 | whistle_archer | Whistle Archer | C | Ranged | 75 | 149 | 30 / 1.6 s | 235 | 65 | S | G+A | light bio ranged | Pierce. Spotting: hits mark +10% damage taken for 2 s; own `minRange` troops reach a marked foe from 100 lu further; starter kit |
 | stirrup_spear | Stirrup Spear | C | Heavy | 150 | 880 | 62 / 1.5 s | 18 | 60 | L | G | armored bio melee | Pierce. Momentum: run-up 140 lu on Charge, +50% pace, next hit ×2 and 30 lu knockback; charger; starter kit |
-| taketaba_bearer | Bamboo Bearer | C | Infantry | 50 | 265 | 22 / 1.0 s | 18 | 60 | S | G | light bio melee | Pierce, Blunt. Cover, green bamboo (`bullet`, `pierce`): it and own troops within 60 lu behind take 25% less from those shots fired straight at them |
+| taketaba_bearer | Bamboo Bearer | C | Infantry | 50 | 360 | 16 / 1.0 s | 18 | 60 | S | G | light bio melee | Pierce, Blunt. Cover, green bamboo (`bullet`, `pierce`): it and own troops within 60 lu behind take 25% less from those shots fired straight at them |
 | horo_rider | Horo Rider | C | Infantry | 50 | 230 | 30 / 1.0 s (60 vs base) | 16 | 105 | M | G | light bio melee | Slash. Raider |
 | pike_pair | Pike Pair | C | Infantry | 50 (25 each) | 140 each | 17 / 1.2 s each | 70 | 70 | S | G | light bio melee | Pierce, Blunt. Squad ×2 (1 pop each); Reach; reach formation |
 | pot_lobber | Pot Lobber | C | Ranged | 75 | 150 | 34 splash r35 / 2.2 s | 170 | 65 | S | G | light bio ranged | Blast, arc. Lob |
@@ -1975,13 +1924,13 @@ Barracks Row levy: 35% of the Foot Samurai, 84 HP and 9 / 1.0 s, no abilities).
 
 | Slug | Name | Slot · family | Rar | Source | Cost · reload · telegraph | Cap | Effect | Per unit | FX · sound |
 |---|---|---|---|---|---|---|---|---|---|
-| `powder_pots` | **Powder Pots** | Home · bombard | C | S | 125 · 40 s · 1.0 s | 3 | barrage: 16 clay pots over 2.5 s, zone 450, 95, r35, ±20, even, ground only | ~228: 91% / 26% | `proj.clay_pot` · `pw_powder_pots` |
-| `flooded_paddies` | **Flooded Paddies** | Home · snare | R | WP L5 (Road 1,100) | 75 · 30 s · 1.0 s | 6 | field: zone 300, 8 s (16 pulses), ground only; each pulse 6 damage and snare 40% for 1.0 s | 96: 38% of Infantry | `fx.paddy_water` · `pw_paddies` |
-| `pikes_down` | **Pikes Down** | Home · sweep | E | WP L9 (Road 1,200) | 125 · 40 s · 1.0 s | 2 | sweep: zone 250 over 1.0 s, 233 once per ground enemy touched, ground only | 233: 93% / 26% | `fx.pikes_down` · `pw_pikes_down` |
-| `big_drum` | **Big Drum** | Home · stun | E | WP s1 (Road 4,350) | 75 · 35 s · 1.0 s | 5 | field: zone 350, one pulse, ground only: 60 and a 2.0 s stun | 60 and 10 d·s at the cap | `fx.drum_ring` · `pw_big_drum` |
-| `reed_beds` | **Reed Beds** | Field · drop | C | S | 150 · 60 s · 1.0 s | - | paradrop: one ready Foot Samurai (three as drafted; two, then one, in phase 4e) at the player's Foot Samurai level, 150 lu beyond the enemy's frontmost ground unit (p ≤ 1,850; p 1,000 without one); summoned, no pop, no bounty | one troop | `fx.grass_rise` · `pw_reed_beds` |
-| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 100 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the stampede's riders · `pw_knights` |
-| `first_arrows` | **First Arrows** | Field · lane volley | R | WP L3 (Road 3,600) | 50 · 25 s · 1.0 s | 8 | field: one pulse, zone L, 72 to the 8 hittable enemies nearest your gate, ground and air | 72: 29% of Infantry | arrows from the `power.fx.<id>.hit` rule · `pw_first_arrows` |
+| `powder_pots` | **Powder Pots** | Home · bombard | C | S | 75 · 40 s · 1.0 s | 4 | barrage: 16 clay pots over 1.5 s, zone 450, 95, r35, ±20, even, ground only | ~236: 94% / 27% | `proj.clay_pot` · `pw_powder_pots` |
+| `flooded_paddies` | **Flooded Paddies** | Home · snare | R | WP L5 (Road 1,100) | 75 · 25 s · 1.0 s | 6 | field: zone 350, 12 s (24 pulses), ground only; each pulse 4 damage and snare 50% for 1.0 s | 96: 38% of Infantry | `fx.paddy_water` · `pw_paddies` |
+| `pikes_down` | **Pikes Down** | Home · sweep | E | WP L9 (Road 1,200) | 75 · 40 s · 1.0 s | 3 | sweep: zone 250 over 1.0 s, 233 once per ground enemy touched, ground only | 233: 93% / 26% | `fx.pikes_down` · `pw_pikes_down` |
+| `big_drum` | **Big Drum** | Home · stun | E | WP s1 (Road 4,350) | 75 · 35 s · 1.0 s | 6 | field: zone 350, one pulse, ground only: 108 and a 2.0 s stun | 108 and 12 d·s at the cap | `fx.drum_ring` · `pw_big_drum` |
+| `reed_beds` | **Reed Beds** | Field · rally | C | S | 75 · 30 s · 0.5 s | 8 | buffAll: the 8 frontmost own units, +35% damage, +20% pace, +25% attack speed, 15 s each (until push 45 a paradrop of one ready Foot Samurai) | Royal Decree's numbers | the reeds part around the front · `pw_decree` |
+| `war_fan` | **War Fan** | Field · charge | R | Road 300 | 125 · 40 s · 1.0 s | 5 | stampede: 3 runners, 0.5 s apart, 450 lu at 420 lu/s, 100 damage, 40 lu knockback, max 2 hits, ground only (ruled 2026-12-27; drafted as a buffAll rally) | per unit ≤ 200 | the stampede's riders · `pw_knights` |
+| `first_arrows` | **First Arrows** | Field · lane volley | R | WP L3 (Road 3,600) | 50 · 25 s · 1.0 s | 8 | field: one pulse, zone L, 80 to the 8 hittable enemies nearest your gate, ground and air | 80: 32% of Infantry | arrows from the `power.fx.<id>.hit` rule · `pw_first_arrows` |
 | `morning_fog` | **Morning Fog** | Field · suppress | E | WP L7 (Road 1,150) | 125 · 60 s · 1.5 s | - | suppress: 5 s, front ≥ p 1,370 (ruled 2026-12-27; drafted as a cloud) | no damage | `fx.fog_bank` · `pw_fog` |
 "
 

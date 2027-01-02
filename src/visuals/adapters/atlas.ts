@@ -2225,6 +2225,11 @@ class AtlasUnitView implements UnitView {
     }
   }
 
+  /** The age folder of the sheet this unit is drawn from (duck-typed): the merged Future's ex-Cosmic units keep `cosmic`. */
+  get artAge(): AgeId | null {
+    return unitSheetAge(this.def.source);
+  }
+
   /** Queue item 40 (duck-typed): the damage stage shown (0 unhurt, 1-3 at 75%, 50% and 25% HP). */
   get damageStage(): number {
     return this.dmg.stage;
@@ -2238,6 +2243,11 @@ class AtlasUnitView implements UnitView {
   /** Queue item 40 (duck-typed): the live emitters (root space, lu, y down; reused array, valid until the next call). */
   damageFx(): readonly DamageEmitter[] {
     return this.dmg.emitters(this.bodyXform(), this.hk);
+  }
+
+  /** Drop 3 (duck-typed, the Crystal Guard's cracks): a damage spot on the frame on screen, in the body's space (`spotNow`). */
+  damageSpot(id: string): { x: number; y: number; r: number } | null | undefined {
+    return this.dmg.spotNow(id, this.hk);
   }
 
   /** Contact steps of a big unit since the last call (the battle view adds a little trauma for Legendaries). */

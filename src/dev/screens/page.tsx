@@ -38,6 +38,7 @@ import { providerDropPortrait } from '@/ui/components/kit';
 import { ShowcaseContext } from '@/ui/components/showcase';
 import { showcaseMount } from '@/render/showcase';
 import { loadLazyPacks } from '@/app/lazyPacks';
+import { previewFromUrl } from '@/app/sigSwitch';
 import { createArtProvider } from '@/visuals';
 import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics/art';
 import { signal } from '@preact/signals';
@@ -63,6 +64,8 @@ const MERGE15_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && ty
  * the merge and signature drop 2 (`contentFor({ signatures: 2, merge15: true, shogun: true })`). The live game never builds it.
  */
 const SHOGUN_PREVIEW = (import.meta.env.DEV || __AGEBORN_OWNER_PREVIEW__) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shogun') === '1';
+/** `?dev=1&sig=<drop>` (with or without `merge=1`): the preview the app would boot (`sigSwitch.ts`). */
+const SIG_PREVIEW = typeof window !== 'undefined' ? previewFromUrl(window.location.search) : { drop: 0, merge15: false };
 // loaded only for the preview: `drops` pulls the drops' counter matrices and builds the merged rows
 let base: typeof liveContent = liveContent;
 /**
@@ -84,8 +87,9 @@ const ready: Promise<void> = (async () => {
   if (SHOGUN_PREVIEW) {
     base = (await import('@/content/drops')).contentFor({ signatures: 2, merge15: true, shogun: true });
     content = previewOf(base);
-  } else if (MERGE15_PREVIEW) {
-    base = (await import('@/content/drops')).contentFor({ signatures: 0, merge15: true });
+  } else if (MERGE15_PREVIEW || SIG_PREVIEW.drop > 0) {
+    // `?dev=1&sig=<drop>` (review d3-c3b-r1 finding 9): the screens show the drop's content, as the app does (`boot.ts`)
+    base = (await import('@/content/drops')).contentFor({ signatures: SIG_PREVIEW.drop, merge15: SIG_PREVIEW.merge15 });
     content = previewOf(base);
   }
   await loadLazyPacks(content);
@@ -417,6 +421,13 @@ const VARIANTS: Variant[] = [
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
   },
+  // Signatures drop 3 (with &sig=3): Modern L1 beaten, so Modern L2's sheet shows the Dive's teaching tip
+  {
+    id: 'warPath-modern',
+    label: 'War Path: Modern L2 next (with &sig=3: the Dive tip)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.modern.l01') } }),
+  },
   // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
   {
     id: 'warPath-moon',
@@ -723,6 +734,16 @@ export default function ScreensPage() {
   return isReady ? <ScreensPageReady /> : null;
 }
 
+/**
+ * Any card in the content shown, listed or not (review d3-c3b-r1 finding 9): `#screens/card-<id>` or
+ * `#screens/card-<id>-l<level>`, so a drop's new cards can be looked at (`?dev=1&sig=3#screens/card-hardlight_wall`).
+ */
+function anyCard(variant: string): Variant | undefined {
+  const m = /^card-([a-z0-9_]+?)(?:-l(\d+))?$/.exec(variant);
+  if (!m || !(m[1]! in content.units || m[1]! in content.turrets || m[1]! in content.powers)) return undefined;
+  return m[2] ? cardAt(m[1]!, Number(m[2])) : card(m[1]!);
+}
+
 function ScreensPageReady() {
   const initial = parseHash();
   const [variant, setVariant] = useState(initial.variant);
@@ -731,7 +752,7 @@ function ScreensPageReady() {
   const [portraits, setPortraits] = useState(true);
   const [epoch, setEpoch] = useState(0);
 
-  const v = VARIANTS.find((x) => x.id === variant) ?? VARIANTS[0]!;
+  const v = VARIANTS.find((x) => x.id === variant) ?? anyCard(variant) ?? VARIANTS[0]!;
   const env = useMemo(() => {
     setFortSlotPreview(v.forts === true);
     const base = SHOGUN_PREVIEW ? withShogunKit(fixtureSave(content, state)) : fixtureSave(content, state);

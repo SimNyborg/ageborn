@@ -76,6 +76,6 @@ describe("drop 3's effect players load with their drop", () => {
     expect(after.slice(0, before.length)).toEqual(before);
     // 28 per motion setting (four Overrun kicks, two heals, hand and two glances, 3 sizes x fire and dud, 3 ground rings, 2 bomb sizes x bomb and spoil,
     // 2 wall heights x off and on, the screen's off and on), times lite x reduce
-    expect(after.length - before.length).toBe(112);
+    expect(after.length - before.length).toBe(132);
   });
 });

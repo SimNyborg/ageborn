@@ -153,6 +153,14 @@ describe('drop-3 effects: manifest, colour rule, Lite and Reduce motion (A11, A1
     ['fx.overrun_kick', { rig: 1, size: 0, dir: -1 }, 540],
     ['fx.mend', { bio: 0 }, 820],
     ['fx.mend', { bio: 1 }, 820],
+    ['fx.mend', { bio: 1, crowd: 1 }, 820],
+    ['fx.geode_burst', { radius: 60 }, 820],
+    ['fx.geode_cracks', { crack: 1, last: 1, durationMs: 400 }, 460],
+    ['fx.pulse_ring', { radius: 120 }, 820],
+    ['fx.pulse_tint', { radius: 20, durationMs: 900 }, 960],
+    ['fx.ring_pull', { dir: -1 }, 620],
+    ['fx.stagger_splash', { dir: 1 }, 540],
+    ['fx.star_land', { delayMs: 20 }, 700],
   ];
 
   it.each(ONE_SHOTS)('%s draws and ends', (id, o, max) => {

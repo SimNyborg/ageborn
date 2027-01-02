@@ -25,6 +25,7 @@
 import type { DailyDifficulty } from '../../router';
 import { boardCounts, chanceLine, generalName } from '../board/model';
 import type { BoardUi } from '../board/types';
+import { JoinSheet } from '../board/JoinSheet';
 import { formatNameKey, modifierNameKey } from '@/content/keys';
 import type { Difficulty } from '@/content/types';
 import type { FormatId } from '@/contracts';
@@ -821,13 +822,28 @@ function DailyPlate(p: { aside?: boolean | undefined; deck?: ComponentChildren }
  */
 function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty; dayLine: string }) {
   const { t, locale, router } = useUi();
+  const [joining, setJoining] = useState(false);
   const st = p.board.state.value;
   void p.board.runs.value;
   const c = p.board.chance(p.difficulty);
+  // the board opens over Home (Back returns here), as from the Result
+  const openBoard = () => router.go({ id: 'leaderboard', difficulty: p.difficulty });
+  // the Join sheet opens right here and stays open through its last step (the line under it changes once joined);
+  // a finished join lands on the board
+  const sheet = joining ? (
+    <JoinSheet
+      board={p.board}
+      onClose={() => {
+        setJoining(false);
+        if (p.board.state.peek().joined) openBoard();
+      }}
+    />
+  ) : null;
   const counts = boardCounts.value;
   if (c.kind === 'counts')
     return (
       <div class="hub-board" data-testid="home-board-line">
+        {sheet}
         <Toggle label={t('ui.board.runCounts')} checked={counts} onChange={(v) => (boardCounts.value = v)} testid="home-board-counts" />
         <span class="hub-board__note">{chanceLine(c, counts, t, { locale })?.text}</span>
       </div>
@@ -838,10 +854,11 @@ function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty; dayLin
         {/* the day's own line; the Join button is the invitation (it was said twice) */}
         <span class="hub-board__note is-calm">{p.dayLine}</span>
         {c.why === 'notJoined' ? (
-          <button type="button" class="hub-board__link" data-testid="home-board-join" onClick={() => router.jump({ id: 'leaderboard', difficulty: p.difficulty }, 'progress')}>
+          <Button kind="secondary" size="s" testid="home-board-join" onClick={() => setJoining(true)}>
             {t('ui.board.join')}
-          </button>
+          </Button>
         ) : null}
+        {sheet}
       </div>
     );
   const line = chanceLine(c, counts, t, { locale, ...(st.full ? { resetsAt: st.full.resetsAt } : {}) });
@@ -849,10 +866,11 @@ function BoardDailyLine(p: { board: BoardUi; difficulty: DailyDifficulty; dayLin
     <div class="hub-board" data-testid="home-board-line">
       <span class="hub-board__note is-calm">{line?.text}</span>
       {c.kind === 'done' ? (
-        <button type="button" class="hub-board__link" data-testid="home-board-open" onClick={() => router.jump({ id: 'leaderboard', difficulty: p.difficulty }, 'progress')}>
+        <Button kind="secondary" size="s" testid="home-board-open" onClick={openBoard}>
           {t('ui.board.see')}
-        </button>
+        </Button>
       ) : null}
+      {sheet}
     </div>
   );
 }

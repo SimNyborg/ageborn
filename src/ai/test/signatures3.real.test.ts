@@ -1,9 +1,8 @@
 /**
- * The bots' drop-3 rules on the real sim and CONTENT-3's C3a (the Modern overlay, `contentFor({ signatures: 3 })`;
- * docs/signatures/PLAN-3.md 6.5). The rule tests run on the fake drop-3 content (`sig3Helpers.ts`); this file checks
- * that C3a carries the facts those tests assume, that the sim's drop-3 records reach the bots, that a match replays,
- * and that the rules act there (the AI with drop 3 off plays differently). No hash is pinned: C3a's numbers are still
- * tuned. The Future's cards join with C3b.
+ * The bots' drop-3 rules on the real sim and CONTENT-3's drop 3 (C3a's Modern and C3b's Future, `contentFor({
+ * signatures: 3 })`; docs/signatures/PLAN-3.md 6.5). The rule tests run on the same content; this file checks that it
+ * carries the facts those tests assume, that the sim's drop-3 records reach the bots, that a match replays, and that
+ * the rules act there (the AI with drop 3 off plays differently). No hash is pinned: the numbers are still tuned.
  *
  * One direction is pinned (A3 round 4): against divers the anti-air ×1.25 must not swap the bot's best anti-air for a
  * weaker one. The capped cell did (the Bazooka Trooper's cell against the Dive Bomber is already 1, the Rifleman's
@@ -22,7 +21,7 @@ import { botProfile, createBot, runHeadless } from '@/ai';
 import { cardBook } from '../book';
 import { baselineLoadout } from './helpers';
 import { botSide, fixedConfig, fixedProfiles, type FixedCase } from './sigRuns';
-import { fake3Book, sig3OffContent, stripSig3 } from './sig3Helpers';
+import { sig3OffContent, stripSig3 } from './sig3Helpers';
 
 const real = contentFor({ signatures: 3 });
 const book = cardBook(real);
@@ -59,18 +58,23 @@ function play(k: FixedCase, off: Side | null) {
 describe("drop 3's AI on C3a's Modern content", () => {
   it('switches the AI on and carries the facts the rule tests assume', () => {
     expect(book.sig3Active).toBe(true);
-    const kinds = (id: string) => {
-      const s = book.units[id]?.sig;
-      return { fuse: s?.fuse, dive: s?.dive?.shape ?? null, overrun: s?.overrunSize ?? null, primed: s?.primed, cover: s?.cover !== null && s?.cover !== undefined };
-    };
-    for (const id of ['sticky_bomber', 'dive_bomber', 'bulldozer', 'sandbag_carrier', 'assault_gun']) expect(kinds(id), id).toEqual((() => {
-      const s = fake3Book.units[id]?.sig;
-      return { fuse: s?.fuse, dive: s?.dive?.shape ?? null, overrun: s?.overrunSize ?? null, primed: s?.primed, cover: s?.cover !== null && s?.cover !== undefined };
-    })());
-    expect(kinds('sticky_bomber').fuse).toBe(true);
-    expect(kinds('dive_bomber')).toMatchObject({ dive: 'bomb', primed: true });
-    expect(kinds('bulldozer').overrun).toBe('medium');
-    expect(book.units.assault_gun?.sig?.shove).toBe(true);
+    const s = (id: string) => book.units[id]?.sig;
+    // Modern (C3a)
+    expect(s('sticky_bomber')?.fuse).toBe(true);
+    expect(s('dive_bomber')).toMatchObject({ dive: { shape: 'bomb' }, primed: true });
+    expect(s('bulldozer')?.overrunSize).toBe('medium');
+    expect(s('sandbag_carrier')?.cover).not.toBeNull();
+    expect(s('assault_gun')?.shove).toBe(true);
+    // The Future (C3b): the hardlight wall and its EMP switch, the heal tags, the pulse, the glints, the strafe, the
+    // Board Bandit's Overrun
+    expect(s('barrier_trooper')?.hardlight).toBe(true);
+    expect(s('emp_saboteur')).toMatchObject({ empSwitch: { offTicks: 60 }, primed: true });
+    expect(s('repair_drone')?.healTags).toEqual(['mech']);
+    expect(s('bio_weaver')?.healTags).toEqual(['bio']);
+    expect(s('gravity_sage')).toMatchObject({ pulse: { markTicks: 80 }, primed: true });
+    expect(s('chrono_titan')).toMatchObject({ timeStop: true, primed: true });
+    expect(s('star_fighter')).toMatchObject({ dive: { shape: 'strafe' }, primed: true });
+    expect(s('void_skimmer')?.overrunSize).not.toBeNull();
   });
 
   it('replays a match with stuck charges, and the bots see the records', () => {

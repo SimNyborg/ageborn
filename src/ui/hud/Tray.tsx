@@ -66,6 +66,7 @@ import {
   heldByEvents,
   lastStandIntent,
   lastStandVisible,
+  powerSlotView,
   secondsUntilAffordable,
   trainIntent,
   type HudPulse,
@@ -80,6 +81,9 @@ import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
 import { CardPips } from './TurretPath';
 import { usePortrait } from './usePortrait';
+
+/** The smallest phones (568 x 320), the width hud.css's last phone step uses too. */
+const TINY_HUD_PX = 640;
 
 /**
  * The troops that would lose their name at this card width (`trayNamesHidden`): any at all, and no card shows a name,
@@ -739,6 +743,21 @@ export function Tray(p: {
     if (frameV2Enabled()) root?.setAttribute('data-frame', '2');
     if (frameV2DesktopEnabled()) root?.setAttribute('data-frame-desktop', '2');
   }, []);
+  // Two rows at the right (hud.css, `data-corner`): the Fort and the powers over the stance. Under 640 px one power is
+  // enough, or a new player's four cards stay 36 px wide there.
+  const [tiny, setTiny] = useState(false);
+  useLayoutEffect(() => {
+    const root = el.current?.closest<HTMLElement>('.hud');
+    if (!root) return undefined;
+    const measure = (): void => setTiny(root.clientWidth > 0 && root.clientWidth < TINY_HUD_PX && root.clientHeight < 500);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, []);
+  const powers = (['home', 'field'] as const).filter((s) => powerSlotView(c.m, s).p !== null).length;
+  const corner = !lead && c.m.me.stanceVisible && (hasFort || powers > (tiny ? 0 : 1));
   const fortCol = hasFort ? (
     <div class="hud-fort-col">
       <FortButton c={c} powerAiming={powerAiming} onAiming={setFortAiming} onSpend={(n) => addFloat({ text: `-${n}`, kind: 'spend', slot: -1 })} />
@@ -748,6 +767,7 @@ export function Tray(p: {
     <div
       class={`hud-tray${hasFort ? ' has-fort' : ''}`}
       data-testid="hud-tray"
+      data-corner={corner ? '' : undefined}
       ref={(x) => {
         el.current = x;
         p.trayRef?.(x);

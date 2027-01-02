@@ -49,6 +49,7 @@ import { RANK_FRONT, RANK_RANKED, type UnitRules } from '../rules';
 import { isBurrowed } from '../sig2bRules';
 import { chargePace, raidPassable, runUpStep } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
+import { sortNearlySorted } from '../spatial';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { backPace } from '../lead';
 import { isLed, ledDir } from '../leadRules';
@@ -106,8 +107,8 @@ export function movementSystem(ctx: Ctx): void {
       if (isRaider(r)) raiders.push(m);
     }
   }
-  ground[0].sort(frontFirst);
-  ground[1].sort(frontFirst);
+  sortNearlySorted(ground[0], frontFirst);
+  sortNearlySorted(ground[1], frontFirst);
   const fronts: [number, number] = [meleeFront(ctx, ground[0], 0), meleeFront(ctx, ground[1], 1)];
   for (const m of all) computeWant(ctx, m, ground[m.u.side], fronts[m.u.side]);
   const open = openGates(ctx, ground);

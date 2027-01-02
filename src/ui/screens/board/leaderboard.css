@@ -167,7 +167,7 @@
   color: var(--ui-warn);
 }
 .lb-retry {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 var(--ui-s3);
   border: var(--ui-rim-w) solid var(--ui-rim);
   border-radius: var(--ui-r-pill);
@@ -520,7 +520,7 @@
 .lb-word__arrow {
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 44px;
   height: 48px;
   border: 0;
   background: none;

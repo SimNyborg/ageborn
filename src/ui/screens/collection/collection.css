@@ -890,3 +890,20 @@
     animation: none;
   }
 }
+
+/* Short phones (short-phones push 4): the stuck bar and a stuck age header left 85 px of window at 568 x 320, so a
+   151 px card never showed whole and its top stayed under the header. Below 341 px the age header scrolls with its
+   cards (the bar's age chip names the age you are in); below 301 px (the browser's bars showing) the bar scrolls
+   away too, and the window is the panel's. */
+@container ui-root (max-height: 340px) {
+  .dex-age__head {
+    position: relative;
+    top: auto;
+  }
+}
+@container ui-root (max-height: 300px) {
+  .dex-bar {
+    position: relative;
+    top: auto;
+  }
+}

@@ -1658,3 +1658,31 @@
     order: 3;
   }
 }
+
+/* The smallest phones (under 640 px wide; short-phones push 4): the head's stepper, decks and More need 534 px,
+   so with a notch (480 px between the bands at 568 px) More ran 70 px into the right band. What gives way, least
+   needed first: the age chip beside the age's name (the name says it, and the pool below is that age's), More's
+   caret (its word stays), and 2 px of each gap. */
+@container ui-root (max-width: 639.98px) {
+  .army-head,
+  .army-head__end {
+    gap: 6px;
+  }
+  .army-step__name .army-agechip {
+    display: none;
+  }
+  /* the longest name, "Gunpowder Age", is 96 px */
+  .army-step__name {
+    min-width: 100px;
+  }
+  .army-moreBtn .ui-btn {
+    --minw: 48px;
+    width: auto;
+  }
+  .army-moreBtn .ui-btn__face {
+    padding: 0 var(--ui-s2);
+  }
+  .army-moreBtn .ui-btn__icon {
+    display: none;
+  }
+}

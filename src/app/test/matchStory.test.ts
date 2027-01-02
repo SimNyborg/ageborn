@@ -247,6 +247,20 @@ describe('the turning point and its moment', () => {
     expect(Math.abs(s.armyAheadMs[0] - 200 * 50)).toBeLessThanOrEqual(1000);
   });
 
+  it("gives the turning point to the winner when the loser took the last army lead before the decisive tick", () => {
+    const n = 800;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 leads the army from 100; side 1 retakes it at 300; side 0's base lead becomes decisive at 500 and side 0 wins
+    const armies = (t: number): [number, number, number, number] => [t >= 100 && t < 300 ? 6 * c : c, t >= 300 ? 6 * c : c, 10_000, t < 500 ? 10_000 : 6_000];
+    const s = story(Array.from({ length: n }, () => []), armies, { winner: 0, reason: 'finalBell', tick: n, baseHpBp: [10_000, 6_000] });
+    expect(s.leadChanges.map((x) => x.side)).toEqual([0, 1]);
+    // not "They took the lead" on side 0's Victory: the winner's base at the decisive tick
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'base', atMs: 500 * 50, decisiveMs: 500 * 50 });
+    // the headline names the winner from both seats (here their ink led longer, so the war turned at the decisive tick)
+    expect(ledgerView(s).head).toMatchObject({ key: 'stakes.story.tp.turned.me', favours: 'me', atMs: 500 * 50 });
+    expect(ledgerView({ ...s, side: 1 }).head).toMatchObject({ key: 'stakes.story.tp.turned.foe', favours: 'foe' });
+  });
+
   it('has no turning point in a draw', () => {
     const s = story([[], []], () => [0, 0, 10_000, 10_000], { winner: null, reason: 'finalBell', tick: 2, baseHpBp: [10_000, 10_000] });
     expect(s.turningPoint).toBeNull();
@@ -412,6 +426,7 @@ describe('the Result headline against the ink (real AI matches)', () => {
       const { stories } = play(seed);
       for (const st of stories) {
         const v = ledgerView(st);
+        if (st.winner !== null && st.turningPoint?.leader !== st.winner) broken.push(`seed ${seed} seat ${st.side}: the turning point is not the winner's`);
         const key = v.head.key.replace(/\.(me|foe)(\.|$)/, '$2');
         seen[key] = (seen[key] ?? 0) + 1;
         if (v.head.favours === null || v.head.comeback || v.head.turned) continue;

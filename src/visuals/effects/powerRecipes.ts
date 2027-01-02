@@ -393,6 +393,31 @@ export function powerFxRecipes(k: FxKit): FxRecipe[] {
       ],
     },
     {
+      // Reed Beds (the Samurai Field rally): green reeds burst up around each of the 8 frontmost troops, not Royal
+      // Decree's gold call; the reed mark below stays on them for the 15 s.
+      id: 'fx.reed_burst',
+      durationMs: 1100,
+      sprites: [
+        { ...ring(3.2, 520, 0x9cb86a, 0.55), delay: 30 },
+        bloom(1.6, 380, 0xe6f0c8, 0.35),
+      ],
+      particles: [
+        { sprite: 'fx.p.leaf', count: 9, life: [520, 900], box: [12, 2], speed: [150, 280], angle: [-115, -65], spread: 12, gravity: 260, drag: 0.8, scale: [1.9, 1.1], alpha: [1, 0], spin: [-260, 260], tint: 0x8fb050 },
+        { sprite: 'fx.p.leaf', count: 5, life: [380, 620], box: [16, 2], speed: [230, 330], angle: [-98, -82], spread: 6, gravity: 320, scale: [1.5, 0.9], alpha: [1, 0], spin: [-90, 90], tint: 0xb6d27a },
+        { ...dust(4, 0.8), delay: [0, 60], tint: 0xb8b48a },
+      ],
+    },
+    {
+      // Reed Beds' mark: a few reed blades drift about the buffed troop for as long as the rally lasts (loops read
+      // `durationMs`, 15 s).
+      id: 'fx.reed_mark',
+      durationMs: 900,
+      loops: true,
+      particles: [
+        { sprite: 'fx.p.leaf', rate: 5, life: [700, 1100], box: [12, 16], speed: [10, 30], angle: [-120, -60], gravity: -8, drag: 0.5, scale: [1.5, 0.9], alpha: [1, 0], spin: [-120, 120], tint: 0xa0c25e },
+      ],
+    },
+    {
       // Hunter's Spear (Field strike): a flint spear hurled from the caster's side thunks into its target.
       id: 'fx.spear_throw',
       durationMs: 1100,

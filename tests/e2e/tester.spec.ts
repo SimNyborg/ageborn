@@ -18,9 +18,14 @@ async function confirmAndReload(page: Page): Promise<void> {
   const dialog = page.getByTestId('tester-dialog');
   const log = loadLog(page);
   await dialog.getByTestId('tester-confirm').click();
-  await expect
-    .poll(async () => (new URL(page.url()).searchParams.has('tester') ? `no reload; the dialog says: ${await dialog.innerText({ timeout: 2000 }).catch(() => 'nothing')}` : 'reloaded'), { timeout: 60_000 })
-    .toBe('reloaded');
+  try {
+    await expect
+      .poll(async () => (new URL(page.url()).searchParams.has('tester') ? `no reload; the dialog says: ${await dialog.innerText({ timeout: 2000 }).catch(() => 'nothing')}` : 'reloaded'), { timeout: 60_000 })
+      .toBe('reloaded');
+  } catch (e) {
+    // did the page ask for the new address at all, and what is still open? (the CI probe of 2027-01-02, WebKit, about one run in forty)
+    throw new Error(`The page did not reload in 60 s.\n${await log.dump()}`, { cause: e });
+  }
   try {
     await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
   } catch (e) {

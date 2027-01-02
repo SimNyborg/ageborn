@@ -202,3 +202,137 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
     }
   }
 });
+
+/**
+ * The smallest phone (push 4): at 568 x 320, with a notch, and with the browser's own bars showing (568 x 260), every
+ * control on the main screens can be reached: it lies inside the safe area, and five points across it (the centre and
+ * four inner points) land on the control itself, not on the tab bar, a panel or a line over it. The notch is checked on
+ * Home, as the push asks; no phone is both this small and notched, and 844 x 390 with a notch is in overlap.spec. A control inside a box
+ * that scrolls is scrolled as far towards the middle as its box allows first, as a player would. On Home every control is at least 44 px high.
+ */
+const SMALL: { name: string; w: number; h: number; notch?: { l: number; r: number; b: number } }[] = [
+  { name: '568x320', w: 568, h: 320 },
+  { name: '568x320n', w: 568, h: 320, notch: { l: 44, r: 44, b: 21 } },
+  { name: '568x260', w: 568, h: 260 },
+];
+/** Main screens in the screens gallery (`#screens/<variant>/<state>/fill`); `home` marks Home's 44 px rule. */
+const MAIN: { variant: string; state?: string; home?: boolean }[] = [
+  { variant: 'home', home: true },
+  { variant: 'home', state: 'new', home: true },
+  { variant: 'home-campaign', home: true },
+  { variant: 'home-daily', home: true },
+  { variant: 'modeSelect' },
+  { variant: 'army' },
+  { variant: 'army-first', state: 'new' },
+  { variant: 'capsules-tab' },
+  { variant: 'progress' },
+  { variant: 'progress-board' },
+  { variant: 'leaderboard-season' },
+  { variant: 'trophyRoad' },
+  { variant: 'collection' },
+  { variant: 'customize-general' },
+  { variant: 'customize-troops' },
+  { variant: 'customize-bases' },
+  { variant: 'settings' },
+  { variant: 'vs-angler' },
+  { variant: 'result-win' },
+  { variant: 'result-warPath' },
+];
+
+interface Miss {
+  what: string;
+  why: string;
+}
+
+/** Every control on the page that a player cannot reach, and on Home every one under 44 px high. */
+function unreachable(page: Page, o: { inset: { l: number; r: number; b: number }; minH: number }): Promise<Miss[]> {
+  return page.evaluate(async ({ inset, minH }) => {
+    const root = document.querySelector('[data-testid="ui-root"]') ?? document.body;
+    const sel = 'button, a[href], [role="button"], [role="tab"], [role="switch"], input, select, summary';
+    const shown = (e: Element): boolean => {
+      const r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      for (let x: Element | null = e; x; x = x.parentElement) {
+        const cs = getComputedStyle(x);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05 || x.hasAttribute('inert')) return false;
+      }
+      return true;
+    };
+    const label = (e: Element): string => {
+      const id = e.getAttribute('data-testid');
+      const t = (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28);
+      return `${e.tagName.toLowerCase()}${id ? `[${id}]` : ''} "${t}"`;
+    };
+    const controls = [...root.querySelectorAll(sel)].filter(
+      // (a visually hidden control, such as VS's "tap anywhere" button for screen readers, is reached by its screen)
+      (e) => shown(e) && !e.parentElement?.closest(sel) && !(e as HTMLButtonElement).disabled && !e.matches('.ui-sr') && !e.closest('[data-testid="screens-toolbar"]'),
+    );
+    const out: { what: string; why: string }[] = [];
+    for (const c of controls) {
+      c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      const r = c.getBoundingClientRect();
+      const x0 = inset.l;
+      const x1 = innerWidth - inset.r;
+      const y1 = innerHeight - inset.b;
+      // (3 px of slack: a button's pressed-state lift may reach a hair past the edge; its face stays in)
+      if (r.left < x0 - 3 || r.right > x1 + 3 || r.top < -3 || r.bottom > y1 + 3) {
+        out.push({ what: label(c), why: `outside the safe area (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)})` });
+        continue;
+      }
+      if (r.height < minH - 0.5) out.push({ what: label(c), why: `${Math.round(r.height)} px high` });
+      const pts: [number, number][] = [
+        [0.5, 0.5],
+        [0.2, 0.25],
+        [0.8, 0.25],
+        [0.2, 0.75],
+        [0.8, 0.75],
+      ];
+      // The unlock moment's line may rest over the top of its own target (the Campaign card at 568 x 260, where no
+      // free 300 x 90 px is left on Home): it carries the target's Open, and the card's lower half stays free.
+      const hl = document.querySelector('.wp-unlock__hl')?.getBoundingClientRect();
+      const ownTarget = !!hl && Math.abs(hl.left - r.left) < 3 && Math.abs(hl.top - r.top) < 3 && Math.abs(hl.width - r.width) < 3;
+      for (const [fx, fy] of pts) {
+        const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+        if (hit && ownTarget && hit.closest('.wp-unlock__line')?.querySelector('[data-testid="unlock-open"]')) continue;
+        if (hit && hit !== c && !c.contains(hit)) {
+          out.push({ what: label(c), why: `covered by ${label(hit)}` });
+          break;
+        }
+      }
+    }
+    return out;
+  }, o);
+}
+
+test.describe('the smallest phone: every control on the main screens can be reached (push 4)', () => {
+  test.describe.configure({ mode: 'parallel' });
+  for (const size of SMALL) {
+    for (const spec of MAIN) {
+      test(`${spec.variant}${spec.state ? `/${spec.state}` : ''} ${size.name}`, async ({ browser, browserName }) => {
+        test.skip(!!size.notch && browserName !== 'chromium', 'the notch is a DevTools override (Chromium only)');
+        // the notch is asked of Home; no phone is both 568 px wide and notched (notched phones start at 812 px, 844x390n)
+        test.skip(!!size.notch && !spec.home, 'the notch at 568 px is checked on Home');
+        const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, isMobile: browserName === 'chromium', hasTouch: true });
+        const page = await ctx.newPage();
+        if (size.notch) {
+          const cdp = await ctx.newCDPSession(page);
+          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: size.notch.l, right: size.notch.r, top: 0, bottom: size.notch.b } });
+        }
+        await page.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const s = document.createElement('style');
+            s.textContent = '[data-testid="screens-toolbar"]{display:none!important}';
+            document.head.appendChild(s);
+          });
+        });
+        await page.goto(`./?dev=1#screens/${spec.variant}/${spec.state ?? 'mid'}/fill`);
+        await page.waitForSelector('[data-testid="ui-root"]', { timeout: 60_000 });
+        await settle(page);
+        const miss = await unreachable(page, { inset: size.notch ?? { l: 0, r: 0, b: 0 }, minH: spec.home ? 44 : 0 });
+        await ctx.close();
+        expect(miss.map((m) => `${m.what}: ${m.why}`), `controls out of reach on ${spec.variant} at ${size.name}`).toEqual([]);
+      });
+    }
+  }
+});

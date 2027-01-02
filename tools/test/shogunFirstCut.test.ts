@@ -23,7 +23,7 @@ import {
   baitGainMet,
   baitVerdict,
   CHARGE_HOLD_P,
-  cutBaitTellMet,
+  baitTellMet,
   heldLine,
   LINE_EVERY_MS,
   pairedCi,
@@ -97,14 +97,14 @@ describe('the bait check (4.10, ruling 3 on push 34)', () => {
     for (const r of plain) expect([r.chargeHits, r.chargeSpoiled, r.cuts]).toEqual([1, 1, BAIT_SAMURAI]);
   });
 
-  it('judges the tell, reports the gain, and plays the control arms (the line\'s first swing releases the Heavy)', () => {
+  it('judges the tell and the gain, and plays the control arms (the line\'s first swing releases the Heavy)', () => {
     const r = baitCheck(sh, 2);
     expect(r).not.toBeNull();
     if (!r) return;
     expect(r.on.bait.cuts + r.on.plain.cuts).toBeGreaterThan(0);
     expect(r.off.bait.cuts + r.off.plain.cuts).toBe(0);
     expect([r.verdict, r.pass]).toEqual(['pass', true]);
-    expect(r.gainVerdict).toBe('reported');
+    expect(r.gainVerdict).toBe(r.gainMet ? 'pass' : 'fail');
     // with the cut off, the Heavy still comes in both arms
     expect([r.off.bait.chargeRuns, r.off.plain.chargeRuns]).toEqual([2, 2]);
   });
@@ -139,10 +139,10 @@ describe('the bait verdict (pure)', () => {
 
   it('passes the tell at 95% in each arm and fails just under', () => {
     expect(BAIT_TELL_MIN_BP).toBe(9500);
-    expect(cutBaitTellMet({ unspoiledRuns: 19 }, { spoiledRuns: 19 }, 20)).toBe(true);
-    expect(cutBaitTellMet({ unspoiledRuns: 18 }, { spoiledRuns: 20 }, 20)).toBe(false);
-    expect(cutBaitTellMet({ unspoiledRuns: 20 }, { spoiledRuns: 18 }, 20)).toBe(false);
-    expect(cutBaitTellMet({ unspoiledRuns: 0 }, { spoiledRuns: 0 }, 0)).toBe(false);
+    expect(baitTellMet({ unspoiledRuns: 19 }, { spoiledRuns: 19 }, 20)).toBe(true);
+    expect(baitTellMet({ unspoiledRuns: 18 }, { spoiledRuns: 20 }, 20)).toBe(false);
+    expect(baitTellMet({ unspoiledRuns: 20 }, { spoiledRuns: 18 }, 20)).toBe(false);
+    expect(baitTellMet({ unspoiledRuns: 0 }, { spoiledRuns: 0 }, 0)).toBe(false);
   });
 
   it('meets the gain bar only above 0 and above the gain without the cut', () => {
@@ -162,7 +162,10 @@ describe('the bait verdict (pure)', () => {
     const off = { bait: arm([run(5500, 1, 0, 0), run(5500, 1, 0, 0)]), plain: arm([run(5000, 1, 0, 0), run(5000, 1, 0, 0)]) };
     const v = baitVerdict(on, off);
     expect([v.gainOnBp, v.gainOffBp, v.gainOnCi.meanBp, v.gainDiffCi.meanBp]).toEqual([1500, 500, 1500, 1000]);
-    expect([v.verdict, v.pass, v.gainMet, v.gainVerdict, v.baitUnspoiledBp, v.plainSpoiledBp]).toEqual(['pass', true, true, 'reported', 10000, 10000]);
+    expect([v.verdict, v.pass, v.gainMet, v.gainVerdict, v.baitUnspoiledBp, v.plainSpoiledBp]).toEqual(['pass', true, true, 'pass', 10000, 10000]);
+    // a gain no bigger than without the cut fails the bar (ruling 1 on push 42)
+    const bigOff = { bait: arm([run(6500, 1, 0, 0), run(7500, 1, 0, 0)]), plain: off.plain };
+    expect(baitVerdict(on, bigOff)).toMatchObject({ verdict: 'pass', gainMet: false, gainVerdict: 'fail' });
   });
 
   it('cannot judge without cuts, and calls the check invalid when the control arms cut', () => {

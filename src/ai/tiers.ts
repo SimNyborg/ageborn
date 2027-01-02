@@ -164,20 +164,24 @@ export interface TierParams {
    */
   sig2Answers: boolean;
   sig2Plans: boolean;
+  /** DROP2-BOTS: the near-tie band of the train choice (bp); absent: `NEAR_TIE_BP`. Only the AI rules set it. */
+  nearTieBp?: number;
   /**
    * Signatures drop 3 (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5; `sig3.ts`). They act only on drop-3
    * facts (`CardBook.sig3Active`, the cards' drop-3 fields and the sim's drop-3 reports), so live, drop-1 and drop-2
    * play are unchanged.
    *
-   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver and
-   *   the EMP Saboteur ×1.25 against an observed hardlight wall in counter scoring; a tagged healer only for an army
-   *   it can treat; an unblocked overrunner is a base threat for the turrets.
-   * - `sig3Plans` (V+): a planter ×1.5 in a power's value; no Hold to form up under an enemy diver without own
-   *   anti-air; Charge for at most 4 s into a switched-off wall; living troops ahead of mechs into a scouted EMP; a
-   *   banked wave split in two against a primed diver or Clock Titan or a Moon Whale; a power on enemies its own Sky
-   *   Hermit's pulse marked.
-   * - `sig3Timing` (VII+): break the hold under a locked bomb; no held ball behind its own hardlight near a scouted EMP
-   *   Saboteur; bait a primed Time Stop, EMP or pulse with the cheapest card before the wave.
+   * - `sig3Answers` (III+): the Sticky Bomber trains with or after a front; anti-air ×1.25 against a scouted diver in
+   *   counter scoring; a tagged healer only for an army it can treat. (The Epic ask is no tier rule: it runs only in a
+   *   match that teaches a lesson, `OpeningPlan.teach`, at any tier.)
+   * - `sig3Plans` (V+): a planter ×1.5 in a power's value and in the strike ranking; no Hold to form up under an enemy
+   *   diver without own anti-air; living troops ahead of mechs into a scouted EMP; a banked wave split in two against
+   *   a ready Clock Titan or a Moon Whale.
+   * - `sig3Timing` (VII+): break the hold under a locked bomb.
+   *
+   * A3 round 7 removed the rules that moved no outcome on C3b's Future: the EMP's ×1.25 against hardlight, the Charge
+   * into a switched-off wall, the flag limit behind own hardlight, the overrun base-threat read, the cycle bait and the
+   * Sky Hermit's marks in a power's value (docs/signatures/reports/d3-ai.md, "The Future on the real sim").
    */
   sig3Answers: boolean;
   sig3Plans: boolean;
@@ -186,16 +190,13 @@ export interface TierParams {
    * The First Cut (the Samurai Age, item15-samurai-age.md 4.8; `firstCut.ts`). They act only on the `draw` ability and
    * the sim's `ready` report, so every content without the age is unchanged at every tier.
    *
-   * - `cutBait`: bait before the hit. The next big hitter waits for a cheap bait to take the ready cuts. Off at every tier
-   *   (the orchestrator's ruling 2 on push 37's review: it helped the player where it fired); the `first-cut-bait`
-   *   experiment rule (`rules.ts`) turns it on from tier V. The Hold of a big hitter already on the lane is dropped.
-   * - `cutHold` (VII+): Hold while two or more enemy chargers or leapers are scouted, so the own samurai stay ready.
-   * - `cutHints` (every tier): a ready enemy Draw troop counts ×1.5 against big hitters in the counter term, and a drop of
-   *   a Draw troop is valued at its cut. The `first-cut-off` experiment rule turns these and `cutHold` off (4d's rows).
+   * - Bait before the hit (a big hitter waiting for a cheap bait to take the ready cuts) was tried and deleted (ruling 1
+   *   on push 42: it helped the player in every measurement, before and after A2.7). The Hold of a big hitter already on
+   *   the lane is dropped too.
+   * - The VII+ Hold against scouted chargers and the hints (a ready Draw troop ×1.5 in the counter term, a Draw troop's
+   *   drop valued at its cut) are deleted too: the Hold won no match and showed the player nothing (the ruling on push
+   *   51's question), the matrix holds the cut, and Reed Beds is a rally. No tier flag is left for the First Cut.
    */
-  cutBait: boolean;
-  cutHold: boolean;
-  cutHints: boolean;
 }
 
 interface Row {
@@ -251,9 +252,6 @@ const MINT_RAID_PARITY_FROM = 7;
 /** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
-/** The First Cut's rules (item 15 4.8): bait before the hit from tier V (only under `first-cut-bait`), Hold against scouted chargers from tier VII. */
-export const CUT_BAIT_FROM = 5;
-const CUT_HOLD_FROM = 7;
 const SIG_WAR_CRY_FROM = 7;
 /** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
 const SIG2_ANSWERS_FROM = 3;
@@ -353,9 +351,6 @@ export function tierParams(tier: number): TierParams {
     sig3Answers: t >= SIG3_ANSWERS_FROM * 100,
     sig3Plans: t >= SIG3_PLANS_FROM * 100,
     sig3Timing: t >= SIG3_TIMING_FROM * 100,
-    cutBait: false,
-    cutHold: t >= CUT_HOLD_FROM * 100,
-    cutHints: true,
   };
 }
 

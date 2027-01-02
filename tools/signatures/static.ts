@@ -133,8 +133,12 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
             if (kind === 'overrun') {
               // PLAN-2 8.1 item 11: the Overrun scenario reads what Overrun takes from the answer; the plain matchup stays
               // the matrix's (the Matriarch has no Stone answer on live content either: reported)
-              row.verdict = m === null ? 'skipped' : 'fail';
-              row.note = `below 60 in the matrix: the plain matchup (PLAN-2 8.1 item 11); scenario overrun: ${sc.shown} (${sc.target}: ${sc.pass ? 'not Overrun\'s doing' : 'Overrun\'s doing'}); ${sc.note}`;
+              // A named counter may win by its family's rule (item 15 4.1, the ruling on push 48's question 3): where the
+              // answer wins the Overrun scenario (≥ 60, and Overrun takes no more than its bar), it passes by it, as `front`
+              // passes a shooter; the card's Weak line then says it cannot ride through the answer.
+              const byRule = sc.pass === true && (sc.value ?? 0) >= G2_MIN_BP;
+              row.verdict = m === null ? 'skipped' : byRule ? 'pass' : 'fail';
+              row.note = `below 60 in the matrix: the plain matchup (PLAN-2 8.1 item 11); scenario overrun: ${sc.shown} (${sc.target}: ${sc.pass ? 'not Overrun\'s doing' : 'Overrun\'s doing'})${byRule ? '; passes by the scenario' : ''}; ${sc.note}`;
             } else {
               const v = scenarioRowVerdict(sc);
               row.verdict = v.verdict;
@@ -167,6 +171,9 @@ export interface G3Row {
 /** Whether a unit can stand at its gate as a tunneler's guard (G3's candidates): a visible ground troop. */
 const canGuard = (u: UnitDef): boolean => u.hidden !== true && !isAir(u);
 
+/** G3's price step for a card at its age's lowest price (gold): its answers may cost this much more. */
+export const G3_PRICE_STEP = 25;
+
 /**
  * G3 for every collectable card of the drop's ages. A tunneler's answers come from the tunnel scenario (item 8 3.4:
  * the matrix's duels cannot judge a troop that fights nothing on the way, its rows read 50.0), as G2 reads a raider's
@@ -177,6 +184,10 @@ export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signat
   const rows: G3Row[] = [];
   for (const age of ages) {
     const cards = unitsOfAge(content, age);
+    // A card at the age's lowest price has nothing cheaper to be answered by, so G3 reads "within one price step"
+    // there (item 15 4.1 and 4.10, the ruling on push 48's question 4): an answer may cost up to 25 gold more.
+    const lowest = Math.min(...cards.filter((y) => y.cost > 0).map((y) => y.cost));
+    const capOf = (u: UnitDef): number => (u.cost <= lowest ? u.cost + G3_PRICE_STEP : u.cost);
     for (const u of cards) {
       if (isTunneler(u)) {
         if (o.scenarios === false) {
@@ -192,7 +203,7 @@ export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signat
           .filter((a) => Number.isFinite(a.kept) && a.kept <= RAID_KEPT_MAX)
           .sort((a, b) => a.kept - b.kept || a.cost - b.cost)
           .map((a) => ({ card: a.card, scoreBp: Math.round((100 - a.kept) * 100), cost: a.cost, kept: a.kept }));
-        const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= u.cost);
+        const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= capOf(u));
         const rest = tried.filter((a) => !answers.some((x) => x.card === a.card)).map((a) => `${a.card} ${Number.isFinite(a.kept) ? `${a.kept.toFixed(0)}%` : '-'}`);
         rows.push({
           card: u.id,
@@ -210,7 +221,7 @@ export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signat
         .map((y) => ({ card: y.id, scoreBp: matrixBp(content, y.id, u.id) ?? 0, cost: y.cost }))
         .filter((a) => a.scoreBp >= G3_MIN_BP)
         .sort((a, b) => b.scoreBp - a.scoreBp || a.cost - b.cost);
-      const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= u.cost);
+      const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= capOf(u));
       rows.push({ card: u.id, age, cost: u.cost, answers, verdict: ok ? 'pass' : 'fail' });
     }
   }

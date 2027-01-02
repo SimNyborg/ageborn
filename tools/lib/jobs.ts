@@ -10,7 +10,7 @@ import { LANE_MLU } from '../../src/core';
 import { createSim } from '../../src/sim';
 import { createProxy, type ProxyId, type TrainGroup } from '../proxies';
 import { HeadlessMatch } from './driver';
-import { MatchTally, summarizeCutBait, summarizeHomeTrace, type CutBaitSummary, type HomeTraceSummary, type MatchSummary } from './metrics';
+import { MatchTally, summarizeHomeTrace, type HomeTraceSummary, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
 import { patchedGameContent } from './patch';
 import { leadOn, leadPart } from './lead';
@@ -188,9 +188,6 @@ export function playJob(job: MatchJob, bots: BotFactory, content: CompiledConten
   // Item 58 change 3: a bot with the `trace` rule hands back its threatened-gate decisions.
   const traces = [summarizeHomeTrace(ctrls[0]), summarizeHomeTrace(ctrls[1])] as [HomeTraceSummary | null, HomeTraceSummary | null];
   if (traces[0] || traces[1]) summary.homeTrace = traces;
-  // Item 15 4.8: a bot with the `first-cut-bait` rule hands back its bait episodes.
-  const baits = [summarizeCutBait(ctrls[0]), summarizeCutBait(ctrls[1])] as [CutBaitSummary | null, CutBaitSummary | null];
-  if (baits[0] || baits[1]) summary.cutBait = baits;
   return { id: job.id, tag: job.tag, subject: job.subject, summary, ms: performance.now() - started };
 }
 

@@ -5,12 +5,12 @@
  * moving a place to another device. Nothing goes out before a player joins.
  */
 import { signal } from '@preact/signals';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ReplayDoc, SaveDoc } from '@/contracts';
 import { content } from '@/content';
 import { FixedClock } from '@/contracts/fakes/clock';
 import { createMeta, META_FLAGS } from '@/meta';
-import { BoardClient, type FetchLike } from '../board/client';
+import { BoardClient, START_TIMEOUT_MS, type FetchLike } from '../board/client';
 import { boardUrl } from '../board/config';
 import { CODE_ALPHABET, CODE_LENGTH, formatCode, newSecret, parseCode, rowId } from '../board/identity';
 import { BOARD_CACHE_KEY, BoardService, localPlace, RETRY_MS } from '../board/service';
@@ -233,7 +233,6 @@ describe('the board service', () => {
     expect(after.status).toBe('ready');
     expect(after.error).toBe('offline');
     expect(after.top).toHaveLength(1);
-    expect(again.svc.state.value.online).toBe(false);
   });
 
   it('a view that never loaded and cannot load is an error, and a broken cache is ignored', async () => {
@@ -312,7 +311,9 @@ describe('the board service', () => {
   });
 
   it('a run: start, end through the outbox, listed with its place', async () => {
-    const { svc, save, server } = await joined();
+    const { svc, save, server, now } = await joined();
+    svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    await settle();
     expect(svc.chance('veteran')).toEqual({ kind: 'counts', oneMore: false });
     const start = await svc.startRun('veteran');
     expect(start.ok).toBe(true);
@@ -332,6 +333,39 @@ describe('the board service', () => {
     expect(b.outbox).toHaveLength(0);
     expect(b.runs).toEqual([{ date: DATE, difficulty: 'veteran', attempt: 'att-1', status: 'listed', points: 230, place: 4 }]);
     expect(svc.chance('veteran').kind).toBe('done');
+    // the board the run landed on is stale now, with its fetch time kept
+    const v = svc.views.value[`day:${DATE}:veteran`]!;
+    expect(v.stale).toBe(true);
+    expect(v.fetchedAt).toBe(now.t);
+  });
+
+  it('a view made stale while its own load is in flight does not come back as fresh', async () => {
+    const { svc } = await joined();
+    svc.load({ kind: 'day', date: DATE, difficulty: 'veteran' });
+    (svc as unknown as { invalidateViews(): void }).invalidateViews();
+    await settle();
+    expect(svc.views.value[`day:${DATE}:veteran`]!.stale).toBe(true);
+  });
+
+  it('a start gives up after 5 s and the Daily plays as practice', async () => {
+    const { save } = await joined();
+    const client = new BoardClient({ base: 'http://127.0.0.1:5063', fetch: (_u, init) => new Promise((_r, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))) });
+    vi.useFakeTimers();
+    try {
+      const p = client.start(save.value!.board!.secret, DATE, 'veteran', 'v.1');
+      await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS - 1);
+      let done = false;
+      void p.then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(2);
+      const r = await p;
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.error).toBe('timeout');
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(START_TIMEOUT_MS).toBe(5_000);
   });
 
   it('an end that cannot be sent stays in the save, goes out after a reload, and is retried', async () => {

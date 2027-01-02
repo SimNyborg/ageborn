@@ -350,6 +350,15 @@ export const REAL_SCENES_3: Record<string, RealScene> = {
     placements: [[0, 0, 'star_mortar', 620], [0, 0, 'photon_knight', 900], [0, 0, 'barrier_trooper', 880], [0, 1, 'photon_knight', 900], [0, 1, 'asteroid_golem', 870], [0, 1, 'pulse_trooper', 830], [0, 1, 'pulse_trooper', 800]],
     ticks: 600,
   },
+  'r.brawl3': {
+    title: 'Real (drop 3): the second batch of tells in one big fight (geode, pulse, ring pull, deck drones, star row, sprouts)',
+    format: 'w1.future',
+    placements: [
+      [0, 0, 'crystal_guard', 900], [0, 0, 'crystal_guard', 885], [0, 0, 'graviton_halberdier', 860], [0, 0, 'photon_knight', 890], [0, 0, 'android_pair', 870], [0, 0, 'gravity_sage', 850], [0, 0, 'drone_carrier', 790], [0, 0, 'star_mortar', 620], [0, 0, 'bio_weaver', 810],
+      [0, 1, 'photon_knight', 880], [0, 1, 'asteroid_golem', 860], [0, 1, 'android_pair', 870], [0, 1, 'crystal_guard', 885], [0, 1, 'barrier_trooper', 850], [0, 1, 'pulse_trooper', 790], [0, 1, 'pulse_trooper', 775], [0, 1, 'star_fighter', 720], [0, 1, 'needle_gunner', 780],
+    ],
+    ticks: 700,
+  },
 };
 
 /** The drop-3 events worth a look in a real scene's log (`window.__sigfx.log()`), to find its beats. */

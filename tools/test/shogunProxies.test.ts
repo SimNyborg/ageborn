@@ -125,7 +125,8 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     expect(b).not.toBeNull();
     if (b) {
       expect(['pass', 'fail']).toContain(b.verdict);
-      expect(b.gainVerdict).toBe('reported');
+      // the gain bar is judged (ruling 1 on push 42): above 0 and above the gain without the cut
+      expect(b.gainVerdict).toBe(b.gainMet ? 'pass' : 'fail');
       expect(row?.value).toBe(baitRowValue(b, baitWindow(sh)));
       expect(row?.value).toContain('bait window: the bait arm passes up to 700 lu behind (50 lu steps, 5 seeds)');
       expect(row?.value).toContain(`cut_bait ${b.verdict}: the charge swing lands unspoiled in ${bpPctText(b.baitUnspoiledBp)}%`);
@@ -134,7 +135,7 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
     expect(baitInfoCheck(liveContent, ['draw_hold'], 2)).toBeNull();
   }, 120_000);
 
-  it('prints cut_bait\'s tell, then the gain reported with its CIs and the idle count, truncated', () => {
+  it('prints cut_bait\'s tell, then the gain verdict with its CIs and the idle count, truncated', () => {
     const arm = (idle: number) => ({ scoreBp: 0, cuts: 4, chargeRuns: 20, unspoiledRuns: 0, spoiledRuns: 0, idle, idleAlt: idle - 1, scores: [] });
     const ci = (meanBp: number, loBp: number, hiBp: number) => ({ meanBp, loBp, hiBp });
     const b = {
@@ -146,14 +147,14 @@ describe('the bait check in an exploits --shogun run (push 19 nit 2)', () => {
       gainOnCi: ci(1499, 1005, 1994),
       gainDiffCi: ci(1504, -150, 3158),
       gainMet: true,
-      gainVerdict: 'reported' as const,
+      gainVerdict: 'pass' as const,
       on: { bait: arm(1), plain: arm(2) },
       off: { bait: arm(3), plain: arm(4) },
     };
     expect(baitRowValue(b)).toBe(
-      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain reported (met): +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5], over 0 distinct bait-arm scores in 0 seeds; idle in contact ≥ 2 s (another troop in reach/nothing in reach): bait 0/1, plain 1/1 with the cut; bait 2/1, plain 3/1 without',
+      'cut_bait pass: the charge swing lands unspoiled in 99.9% of bait-arm runs and is spoiled in 95.0% of plain-arm runs (cuts 8); gain pass: +14.9 with the cut [+10.0, +19.9], +0.0 without, difference +15.0 [-1.5, +31.5], over 0 distinct bait-arm scores in 0 seeds; idle in contact ≥ 2 s (another troop in reach/nothing in reach): bait 0/1, plain 1/1 with the cut; bait 2/1, plain 3/1 without',
     );
-    expect(baitRowValue({ ...b, gainMet: false })).toContain('gain reported (not met)');
+    expect(baitRowValue({ ...b, gainMet: false, gainVerdict: 'fail' })).toContain('gain fail: ');
     // the distinct scores and the bait window (ruling 3 on push 36's review)
     const scored = { ...b, on: { ...b.on, bait: { ...b.on.bait, scores: [10, 10, 20, 30] } } };
     expect(baitRowValue(scored, 650)).toContain('over 3 distinct bait-arm scores in 4 seeds;');

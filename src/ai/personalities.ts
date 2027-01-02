@@ -90,8 +90,8 @@ export interface Personality {
   /**
    * Lady Angler's three rules (the Samurai Age's build, item15-samurai-age.md 7.1; `brain.ts` `ambushStance`,
    * `ambushBank` and the drop check in `powerChoice`). `lure`: when a foe Heavy, charger or Legendary comes near her
-   * front she falls back for a moment, then holds again. `ambushDrop`: her drop power waits for the foe's front to pass
-   * mid-lane with shooters behind it, then goes at once. `evolvePush`: she banks while the foe is about to evolve and
+   * front she falls back for a moment, then holds again. `ambushDrop`: her drop or rally power (Reed Beds) waits for the foe's
+   * front to pass mid-lane with shooters behind it, then goes at once (a rally only with a front troop in contact). `evolvePush`: she banks while the foe is about to evolve and
    * pushes right after it does. False everywhere else, so no live General plays them.
    */
   lure: boolean;
@@ -387,6 +387,11 @@ export interface BotProfileOptions {
   stanceLocked?: boolean;
   /** Last Stand is automatic-only for this side (`training.manualLastStand`), so the bot never fires it. */
   autoLastStand?: boolean;
+  /**
+   * The lesson the match teaches (a War Path level's `teaches`, for example `dive`): on drop-3 content the bot fields
+   * that lesson's card once an age (`rule:teach:<lesson>`; `sig3.ts` `epicAsk`). Absent: none.
+   */
+  teaches?: string;
   /** Item 58 phase B's floor phase-in (`BotProfile.arena`, `matchesPlayed`): the player's arena and matches played. */
   arena?: number;
   matchesPlayed?: number;
@@ -405,6 +410,7 @@ export function botProfile(content: CompiledContent, o: BotProfileOptions): BotP
   if (o.favoriteCard) openings.push(`favorite:${o.favoriteCard}`);
   if (o.stanceLocked) openings.push('rule:noStance');
   if (o.autoLastStand) openings.push('rule:autoLastStand');
+  if (o.teaches) openings.push(`rule:teach:${o.teaches}`);
   return {
     generalId: source,
     tier: o.tier,
