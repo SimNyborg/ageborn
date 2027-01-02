@@ -8862,6 +8862,107 @@ Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pot
   Mallet × Lineage Reciter 0.913, Stirrup Spear × Banner Taker 0.912, Lineage Reciter × Banner Taker 0.907, Stirrup
   Spear × Gate Mallet 0.901, Gate Mallet × Banner Taker 0.857.
 
+### Item 15: the Home starters (MERGE15, push 47, 2027-01-02)
+
+Built as the ruling on pushes 42-43 set it, on push 46: Powder Pots 75 gold, cap 4, 1.5 s fall (was 125, 3, 2.5 s;
+about 236 a unit); Flooded Paddies 25 s reload, AI value 5,500, 350 lu for 12 s, 4 a pulse, snare 50% (cost 75, cap 6
+kept); Pikes Down 75 gold, cap 3; Big Drum cap 6, 108 damage (75 gold, 35 s, the 2 s stun kept). Card texts, item15's
+tables and G7's starter bars (Field ≥ +15, Home ≥ +5 with the whole interval above 0, over an empty slot) follow. A
+test pins the four cards; sh2 3ce5751f → 68ce873c, sh3 d8fbb6ad → 389d370a (the powers only; the matrix is current).
+
+The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
+
+| Row | Block 1 | Block 9001 | Bar |
+|---|---|---|---|
+| Powder Pots over an empty slot (1,000 a block) | +10.9 [8.1, 13.8] | +9.4 [6.4, 12.4] | ≥ +5, interval above 0: pass |
+| mono Heavy vs tier VII (240) | 0.0% | 0.8% | ≤ 35%: pass |
+| mono Anti-heavy vs mono Heavy | 82.5% | 82.5% | ≥ 70%: pass |
+| the same, Heavy one level up | 76.7% | 83.3% | ≥ 70%: pass |
+| Flooded Paddies vs the Pots (1,000) | −0.7 [−3.7, +2.3] | −2.4 [−5.5, +0.7] | ±3, interval within ±6: pass |
+| Pikes Down vs the Pots (1,000) | −1.0 [−3.8, +1.9] | −1.9 [−4.8, +1.0] | the same: pass |
+| Big Drum vs the Pots (1,000) | −4.7 [−7.7, −1.7] | −5.1 [−8.1, −2.1] | reported, ±5: on the edge (an open G7 row, as ruled) |
+
+- **The Pots over an empty slot in short.shogun** (2,000, reported): −1.1 [−3.2, +1.0] for the Pots. Not below −3.
+- **G5 at 400 a row: one row fails.** Cover ball vs tier VII 8.5% (push 45: 1.3%), formation 28.3% (18.8%),
+  draw_hold 4.1% (0.5%), mono_draw 4.3%, mono_momentum 0.8%, raider_rush 0.0%: pass. **The cover ball's Final Bell
+  share against the Balanced script reads 16% against a bar of 4% + 2** (push 45: 1% against 1% + 2). The cheap,
+  fast Pots slow the held ball's loss into the Bell. The ruling's fallback covers the lane rows and Flooded Paddies
+  only, so nothing is changed: question 1 of push 47 brings it back.
+- **Not done:** the battle capture of the faster pot rain and the wider flood. The capture page builds live content
+  only (no Samurai build), so it needs a `shogun` option first; the mirrors' Final Bell and power shares (reported
+  rows) were not run either.
+
+### Item 15: the rulings on pushes 47 and 48 (MERGE15, push 49, 2027-01-02)
+
+- **The cover ball's Final Bell share: the cause is the Powder Pots alone.** The row (cover_ball vs tier VII, 400 a
+  block) with each Home card put back to push 46's numbers in turn:
+
+  | Variant | Win rate, blocks 1 / 9001 | Final Bell share (bar: the Balanced script's + 2) |
+  |---|---|---|
+  | push 47 (today) | 8.5% / 10.5% | 16% / 15% (bar 4 + 2): fail |
+  | the Pots back (125 gold, cap 3, 2.5 s) | 1.3% / 0.5% | 1% / 1% (bar 1 + 2): pass |
+  | Flooded Paddies back | 8.5% / 10.5% | 16% / 15%: fail |
+  | Pikes Down back | 8.5% / 10.5% | 16% / 15%: fail |
+  | Big Drum back | 8.5% / 10.5% | 16% / 15%: fail |
+  | the Pots at cap 3 (75 gold, 1.5 s; the lane fallback) | 6.0% / 6.5% | 11% / 10% (bar 4-5 + 2): fail |
+
+  (The all-four-back run was not reached: the script stopped after the Big Drum's block; the Pots-back row already
+  equals push 46.) The three other cards sit in no plan this row plays, so they cannot move it. **A Bell match** (seed
+  1, the cover ball against the tier VII bot, lost at the Bell with 6.2% base left against 55%): the cover ball holds
+  at 800 all match and casts its Home Pots 5 times (2 in the last two minutes) on the bot's waves at its line; the bot
+  casts its own Home Pots **0 times** (a Home power reaches only its own half, and the ball sits in the ball's half),
+  holds 10 times and charges 5, and in the last two minutes spends on troops (28 trains) and Reed Beds (4). Over 800
+  matches the tier VII bot casts the Pots 286 times. So the cheap, fast Pots strengthen the turtle's defence, not the
+  bot's sitting: the bot cannot answer with its own, and each wave it sends into the ball eats a 75-gold volley.
+  **Proposal** (question 1 of push 49): a tier VII rule in the cast-free part of the bot, counter-timing against a held
+  ball (the foe's Home power is public once cast, with its reload): charge the ball in the window after its Home power
+  was cast, not while it is ready. Nothing is changed.
+- **The capture page takes `shogun=1`** (`captureBase`; loadouts follow the content's ages). Captures at 844x390 and
+  1280x720: `docs/reports/merge15-p49/cap_reed_*` (the reed burst and mark on the 8 front troops) and `cap_pots_*`
+  (the 1.5 s pot rain). The Samurai troops still draw as the stand-in capsules and the backdrop as the plain sky and
+  ground: the art round has not made them.
+- **The Castle Lord's third name stays the Gate Mallet, judged by its `overrun` scenario** (the ruling's (b)): G2
+  passes a named counter whose Overrun scenario it wins (≥ 60, Overrun within its bar), as `front` passes a shooter.
+  Across drop 1, drop 2 and the Samurai build only this row changes (the Mammoth Matriarch's two Stone rows stay
+  failing: 32.8 and 41.1). His Weak line: "A braced blade, a ball through his armor, and a Gate Mallet too big to ride
+  through: ...". The other names judged by a scenario already say how they win (the Bearer's arcs, the Horo Rider's
+  blockers, the Naginata's light troops, the Far Shot's outranging gun, the Wall Miners' gate guards, the Rice Steward's
+  long bows). G2 is 59 of 59.
+- **G3 at the age's lowest price** (the ruling's (a), as a rule): an answer may cost up to 25 gold more
+  (`G3_PRICE_STEP`), in 4.1, 4.10 and the gate. The Pike Pair passes (the Far Shot and the Pot Lobber at 75). **It also
+  changes two other readings:** drops 1 and 2's Torch Runner (Stone) and Thracian Raider (Bronze) go from fail to pass
+  (question 2); every other card's G3 is unchanged across drop 1, drop 2 and the Samurai build (283 rows).
+- **Correction to the entry above (same push):** the all-four-back row was run, and two runs had overlapped in one
+  worktree, so the table's Big Drum, all-four and cap-3 rows were rerun alone in a clean worktree. The Big Drum back
+  reads 8.5% / 10.5% and 16% / 15% (unchanged, as written). All four back: 1.3% / 0.5% and 1% / 1% (bar 1 + 2), pass,
+  the same as the Pots alone. The Pots at cap 3 repeat exactly: 6.0% / 6.5% and 11% / 10%, fail. The sentence "the
+  all-four-back run was not reached" is wrong.
+
+### Item 15: the rulings on push 49 (MERGE15, push 50, 2027-01-02)
+
+- **The Powder Pots' price against all their bars: no price passes, so nothing is changed** (they stay at 75 gold, cap
+  4, 1.5 s, 95). Two seed blocks (1 / 9001), w1.shogun, tier V, L7; the Bell bar is the Balanced script's share + 2:
+
+  | Row | 75 gold (push 47) | 90 gold | 100 gold | Bar |
+  |---|---|---|---|---|
+  | the Pots over an empty slot (1,000 a block) | +10.9 / +9.4 | +5.2 [2.3, 8.2] / +6.5 [3.5, 9.4] | +0.8 / 0.0 | ≥ +5, interval above 0 |
+  | mono Heavy vs tier VII (240) | 0.0% / 0.8% | 0.0% / 0.4% | 1.3% / 3.1% | ≤ 35% |
+  | mono Anti-heavy vs mono Heavy | 82.5% / 82.5% | **63.3% / 69.2%** | **57.5% / 43.3%** | ≥ 70% |
+  | the same, Heavy one level up | 76.7% / 83.3% | 82.1% / 86.3% | 79.2% / 80.0% | ≥ 70% |
+  | cover ball's Final Bell share (400) | **16% / 15%** (bar 6 / 6) | **6% / 8%** (bar 5 / 6) | **6% / 6%** (bar 4 / 3) | baseline + 2 |
+  | Flooded Paddies vs the Pots (1,000) | −0.7 / −2.4 | not run | **+5.8 / +5.5** | ±3 |
+  | Pikes Down vs the Pots (1,000) | −1.0 / −1.9 | not run | +2.1 / **+5.2** | ±3 |
+
+  Dearer Pots shorten the ball's Bell matches but break the Anti-heavy lane row (the Pots are part of the Anti-heavy
+  side's defence against mono Heavy), and at 100 the Pots are worth nothing over an empty slot. **The one bar to give
+  up is the cover ball's Bell share at 75 gold**: every other row passes there. Question 1 of push 50 brings it back
+  for the counter-timing package.
+- **G3's price step stays for every age.** `docs/requests/drop1-g3-price-step.md` tells drop 1's report that the
+  Torch Runner (by the Atlatl Thrower at 75, 74.6) and the Thracian Raider (by the Cretan Archer, 80.1, and the
+  Javelineer, 68.4, both at 75) now pass.
+- main-ipy06f merged first (decisions with main's block first); the Samurai build's hash and both matrices are
+  unchanged by it.
+
 ## DROP2-BOTS, 2027-01-02: the near-tie rule and the tunneler's worth in the AI (drop 2 only)
 
 - **Near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, band `NEAR_TIE_BP` = 400): when a same-group card scores within 400 bp of the best train candidate and was trained less recently, it takes the train. Deterministic, integer, no random draw; only with drop 2's overlay in the content (`sig2Active`), so live and drop 1 bots are unchanged (100 live and 50 drop 1 matches hash for hash). 400, not 300: only 400 fields the Steam Tractor beside the Steam Golem in most matches (110 of 120, a spoiled swing in 63) while the Golem keeps 63% of the Heavy trains. Against the same bot without the rule: 47.4-53.5% at tiers III-IX on `w1.industrial` and in Standard War.
