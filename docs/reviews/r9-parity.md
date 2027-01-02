@@ -1,4 +1,20 @@
-## R9 PARITY (ca81c3c1): HOLD
+## R9 PARITY (57e3e64c): SHIP
+
+**Rerun on 57e3e64c (2027-01-02).** The fix in `src/ai/scripted.ts` lets Grogg fall back to `GROGG_SCRIPT` unless the
+profile holds a real script line. Against R8 (545b4ed7), with the same harness, save and seeds as below:
+- 240 of 240 matches through the app's set-up are identical: setup, command stream, final hash, winner and end tick.
+- 96 of 96 War Path levels are identical.
+- War Path Stone L1's Grogg is back to R8's play: 44 commands, 3,662 ticks and 42 commands, 3,635 ticks in the two
+  seeded runs.
+- Live content hash `ae96420f` on both.
+
+The only other change since ca81c3c1 is CSS and docs. **Finding 1 below is fixed; nothing else blocks.**
+
+---
+
+The first round, on ca81c3c1, follows.
+
+### R9 PARITY (ca81c3c1): HOLD (first round)
 
 Candidate `origin/main-ipy06f` at ca81c3c1 against live R8 (`origin/main` at 545b4ed7).
 
