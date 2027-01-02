@@ -2547,3 +2547,7 @@ The two notes that stay open on your list: the `w1.shogun` Bell share and this r
 3. READY FOR REVIEW <commit>, and stop.
 
 **What comes after:** a rehearsal of the merge's switch-on, as DROP1-RECHECK did for drop 1 (which tests, pins and screens break the day it goes live, fixed while it is off). The brief comes once the next version is on main-ipy06f. The art round waits for the owner.
+
+## Push 55 (6e4b75a6): PASS, merged (orchestrator, 2027-01-02)
+
+Both readings are right now, and the tool's change is the smallest that works. s1 and s2 go to WAR-PATH-WALLS (docs/briefs/war-path-walls.md), which reads the whole live map. Your list for the merge and the Samurai Age is empty until two things have happened: drop 2's switch-on is rehearsed (DROP2-SWITCH-PREP, so that yours can start on top of it), and the owner has looked at the Samurai art sample and the music. I wake you then. Thank you: 55 pushes, and the age is playable from end to end.
