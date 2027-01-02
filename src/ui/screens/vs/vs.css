@@ -539,9 +539,20 @@
   .vs__bust + * {
     margin-top: 4px;
   }
+  /* Beside the chips, a long epithet ("Charges before the tea cools") took one line and ran onto the foe's base at
+     844 x 340 and 844 x 390 (SMALL-FIXES-4 item 5): it wraps to two balanced lines, no taller than the tier pill. */
   .vs__personality {
     flex-basis: auto;
+    max-width: 10em;
     font-size: 12px;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  /* beside a level pill that also names the gap to the arena ("1 below the arena") the row is too wide for both: the
+     pill slid under the VS emblem and the epithet onto the base, so the epithet takes its own line */
+  .vs__card--foe .vs__row:has(.vs__level--gapped, .vs__gap) .vs__personality {
+    flex-basis: 100%;
+    max-width: none;
   }
   .vs__level {
     font-size: 14px;
@@ -562,6 +573,15 @@
   .vs__strip {
     padding-top: 6px;
     gap: 4px;
+  }
+}
+
+/* A narrow phone has no room beside the chips (the tier pill slid under the VS emblem at 667 and 568 px): the epithet
+   takes its own line under them, one line wide (SMALL-FIXES-4 item 5). */
+@container ui-root (max-height: 480px) and (max-width: 759.98px) {
+  .vs__personality {
+    flex-basis: 100%;
+    max-width: none;
   }
 }
 

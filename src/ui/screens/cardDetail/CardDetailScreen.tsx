@@ -519,9 +519,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
             <span class="cd-sub__label">{t(AGE_SHORT_KEY[def.age])}</span>
           </span>
           {rarity ? (
-            <span class="cd-sub__pill" data-rarity={rarity}>
+            <span class="cd-sub__pill cd-sub__pill--rarity" data-rarity={rarity} title={t(rarityNameKey(rarity))}>
               <RarityGem rarity={rarity} size={16} />
-              {t(rarityNameKey(rarity))}
+              <span class="cd-sub__label">{t(rarityNameKey(rarity))}</span>
             </span>
           ) : null}
         </span>

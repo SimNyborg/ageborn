@@ -529,13 +529,14 @@
   .gen-grid {
     --tile: 64px;
   }
-  /* Phone: the name plate overlaps the bust's lower edge and the wardrobe count gives way, so the
-     whole preview fits; a try-on's source card covers the name while it shows. */
+  /* Phone: the wardrobe count gives way, so the whole preview fits; a try-on's source card covers the name
+     while it shows. The name plate stands just under the bust: tucked under its lower edge, the frame hid all but
+     the ends of the player's own name (SMALL-FIXES-4 item 1). */
   .gen-stage__hero {
     padding-bottom: 6px;
   }
   .gen-stage__id {
-    margin-top: -20px;
+    margin-top: 2px;
   }
   .gen-stage__name {
     padding: 0 8px;
