@@ -8459,5 +8459,6 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   lowers the music only, and it is the effects that cover these three.
 - **"Legendary!" is said 6 dB louder than its file** (`ANNOUNCER_LINE_GAIN_DB`; review). Recorded again the same way, it
   is 6 dB over the fanfare, and on a phone speaker too. The limiter pulls 2 dB at the median while it is said and 4.5 dB
-  at most, and the output peaks at 0.68 of full scale (0.65 before). The other lines keep their level: the owner asked
-  to hear a voice, and those are heard.
+  at most, and the output peaks at 0.68 of full scale (0.65 before). "Defeat." is 3 dB louder than its file (orchestrator, at the
+  merge): the owner could not hear a voice, and this one was only level with the falling base on headphones. It stays
+  the let-down line the owner asked for. The other five keep their level, since they lead already.
