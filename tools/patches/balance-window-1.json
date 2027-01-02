@@ -1,8 +1,274 @@
 {
-  "units": {
-    "ursa_paladin": { "hp": 1250 },
-    "hunting_wolves": { "hp": 110 },
-    "torch_runner": { "cost": 47 },
-    "elk_chieftain": { "hp": 920 }
+ "units": {
+  "sabertooth": {
+   "hp": 340
+  },
+  "atlatl_thrower": {
+   "hp": 70
+  },
+  "boulder_hurler": {
+   "hp": 160
+  },
+  "bolas_thrower": {
+   "hp": 65,
+   "attacks": [
+    {
+     "damage": 9,
+     "intervalMs": 1400,
+     "windupPct": 50,
+     "range": 165,
+     "hitsGround": true,
+     "hitsAir": false,
+     "projectile": {
+      "speed": 450,
+      "visualId": "proj.bolas"
+     },
+     "dmgType": "blunt",
+     "sfx": "shot_bolas",
+     "onHit": [
+      {
+       "kind": "slow",
+       "magnitudeBp": 3500,
+       "durationMs": 2000
+      }
+     ]
+    }
+   ]
+  },
+  "pelt_rager": {
+   "hp": 165
+  },
+  "cretan_archer": {
+   "hp": 75
+  },
+  "belly_bowman": {
+   "hp": 200
+  },
+  "squire_pair": {
+   "hp": 145
+  },
+  "warhammer_sergeant": {
+   "hp": 315
+  },
+  "kennel_master": {
+   "hp": 190
+  },
+  "mangonel_cart": {
+   "hp": 495
+  },
+  "powder_monkey": {
+   "hp": 290
+  },
+  "coehorn_crew": {
+   "hp": 260
+  },
+  "blunderbuss": {
+   "hp": 205,
+   "attacks": [
+    {
+     "damage": 63,
+     "intervalMs": 2600,
+     "windupPct": 50,
+     "range": 120,
+     "hitsGround": true,
+     "hitsAir": true,
+     "projectile": {
+      "instant": true,
+      "effectId": "fx.blunderbuss_spray"
+     },
+     "dmgType": "bullet",
+     "sfx": "shot_blunderbuss",
+     "followBehind": 60,
+     "maxTargets": 3
+    }
+   ]
+  },
+  "land_dreadnought": {
+   "hp": 1350
+  },
+  "steam_tractor": {
+   "hp": 1080
+  },
+  "dispatch_rider": {
+   "hp": 335
+  },
+  "coal_miners": {
+   "hp": 205
+  },
+  "clockwork_tinker": {
+   "hp": 325
+  },
+  "trench_mortar": {
+   "hp": 285
+  },
+  "bomb_bowler": {
+   "hp": 145,
+   "attacks": [
+    {
+     "damage": 16,
+     "intervalMs": 1500,
+     "windupPct": 50,
+     "range": 220,
+     "hitsGround": true,
+     "hitsAir": false,
+     "projectile": {
+      "speed": 450,
+      "arc": true,
+      "visualId": "proj.bowl_bomb"
+     },
+     "dmgType": "blast",
+     "sfx": "shot_bowl",
+     "splashRadius": 30
+    }
+   ]
+  },
+  "armoured_train": {
+   "hp": 1670
+  },
+  "armoured_car": {
+   "hp": 1050,
+   "attacks": [
+    {
+     "damage": 16,
+     "intervalMs": 300,
+     "windupPct": 50,
+     "range": 150,
+     "hitsGround": true,
+     "hitsAir": true,
+     "projectile": {
+      "speed": 1500,
+      "visualId": "proj.bullet"
+     },
+     "dmgType": "bullet",
+     "sfx": "car_mg",
+     "mods": [
+      {
+       "vs": "structure",
+       "bp": 20000
+      }
+     ]
+    }
+   ]
+  },
+  "commando": {
+   "hp": 400
+  },
+  "behemoth_tank": {
+   "hp": 1875,
+   "attacks": [
+    {
+     "damage": 117,
+     "intervalMs": 3500,
+     "windupPct": 50,
+     "range": 240,
+     "hitsGround": true,
+     "hitsAir": false,
+     "projectile": {
+      "speed": 1200,
+      "visualId": "proj.shell"
+     },
+     "dmgType": "blast",
+     "sfx": "shot_cannon",
+     "splashRadius": 40,
+     "mods": [
+      {
+       "vs": "structure",
+       "bp": 20000
+      }
+     ]
+    },
+    {
+     "damage": 13,
+     "intervalMs": 400,
+     "windupPct": 50,
+     "range": 150,
+     "hitsGround": true,
+     "hitsAir": true,
+     "projectile": {
+      "speed": 1500,
+      "visualId": "proj.bullet"
+     },
+     "dmgType": "bullet",
+     "sfx": "shot_mg",
+     "priority": "air",
+     "mods": [
+      {
+       "vs": "structure",
+       "bp": 20000
+      }
+     ]
+    }
+   ]
+  },
+  "sticky_bomber": {
+   "hp": 725
+  },
+  "bulldog_sergeant": {
+   "hp": 400
+  },
+  "sky_fortress": {
+   "hp": 950,
+   "attacks": [
+    {
+     "damage": 63,
+     "vsBaseDamage": 130,
+     "intervalMs": 1600,
+     "windupPct": 50,
+     "range": 40,
+     "hitsGround": true,
+     "hitsAir": false,
+     "projectile": {
+      "speed": 450,
+      "visualId": "proj.bomb"
+     },
+     "dmgType": "blast",
+     "sfx": "bomb_stick",
+     "splashRadius": 50,
+     "mods": [
+      {
+       "vs": "structure",
+       "bp": 20000
+      }
+     ]
+    }
+   ]
+  },
+  "hunting_wolves": {
+   "hp": 110
+  },
+  "elk_chieftain": {
+   "hp": 920
+  },
+  "torch_runner": {
+   "speed": 105
+  },
+  "ursa_paladin": {
+   "hp": 1500,
+   "attacks": [
+    {
+     "damage": 50,
+     "intervalMs": 2000,
+     "windupPct": 40,
+     "range": 20,
+     "hitsGround": true,
+     "hitsAir": false,
+     "dmgType": "slash",
+     "sfx": "swing_whoosh",
+     "cleave": {
+      "count": 2,
+      "reach": 40
+     },
+     "mods": [
+      {
+       "vs": "structure",
+       "bp": 20000
+      }
+     ]
+    }
+   ]
+  },
+  "rifle_grenadier": {
+   "hp": 250
   }
+ }
 }
