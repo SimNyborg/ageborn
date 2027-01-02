@@ -109,7 +109,9 @@ export const REGIONS: readonly RegionRow[] = [
     age: 'gunpowder',
     baseTier: 3,
     botLevel: 4,
-    generals: ['moss', 'ledger', 'kettle', 'moss', 'twins', 'pip', 'ledger', 'twins', 'kettle', 'boomsworth'],
+    // L1 is Pip's, not Moss's: the intro plays the Gunpowder Age alone, which has no siege troop to break her line with
+    // (WAR-PATH-WALLS part 4)
+    generals: ['pip', 'ledger', 'kettle', 'moss', 'twins', 'pip', 'ledger', 'twins', 'kettle', 'boomsworth'],
     relief: 'glass_armies',
     ramp: 'fast_forward',
     rare: 'field_surgeon',
@@ -196,11 +198,13 @@ const TEACHES: Readonly<Record<string, string>> = {
 /**
  * Levels moved off their role's tier offset (WAR-PATH-WALLS, docs/reports/cloud-war-path-walls.md): each was low for
  * both the new-player stand-in and the tier-matched player bot, and one tier down brings the stand-in into its role's
- * band (Gunpowder L3: Kettle at II; Bronze L3 and L7: Moss at 0). Added to the role's offset.
+ * band (Gunpowder L3: Kettle at II; Bronze L3 and L7: Moss at 0). Gunpowder L1 (Pip at I) is the orchestrator's pick
+ * from part 4: the stand-in wins 45% there (8% against Moss). Added to the role's offset.
  */
 export const LEVEL_TIER_SHIFT: Readonly<Record<string, number>> = {
   'wp.bronze.l03': -1,
   'wp.bronze.l07': -1,
+  'wp.gunpowder.l01': -1,
   'wp.gunpowder.l03': -1,
 };
 

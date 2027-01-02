@@ -9234,3 +9234,10 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Part 4: no further live change.** Pip on Gunpowder L1 reads 40-63% with the siege-wave script at tiers II, I
   and 0, under the 75-95% bar; a bot level lower on Gunpowder L4 and Industrial L3 reads 41-49%, under 50%. All three
   levels stay as they are.
+
+## WAR-PATH-WALLS closed, 2027-01-02: Pip opens the Gunpowder Age
+
+- **Gunpowder L1 is Pip's level at tier I, not Moss's at II.** GATES-3's part 4 read it and did not take it, because no General reached the 75-95% the orchestrator had asked for. That bar was wrong for a new-player stand-in; from 8.1 / 5.6% to 52.1 / 44.2% (fresh seeds 97001, 60 a side) is what an intro needs. Moss holds a line, and the Gunpowder Age alone has no siege troop to break it with; she comes back on L4, where there is one.
+- Gunpowder L4 and Industrial L3 keep Moss and their bot level. The answer to her (gather behind a siege troop, then Charge) works on them, and HELD-LINE-TIP teaches it.
+- On the same fresh seeds: Bronze L3 and L7 79.2 / 75.4%, Gunpowder L3 45.8 / 44.2%.
+

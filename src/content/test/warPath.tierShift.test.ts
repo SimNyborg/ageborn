@@ -1,5 +1,5 @@
 /**
- * WAR-PATH-WALLS (docs/reports/cloud-war-path-walls.md, orchestrator ruling 2027-01-02): three levels sit one tier
+ * WAR-PATH-WALLS (docs/reports/cloud-war-path-walls.md, orchestrator ruling 2027-01-02): four levels sit one tier
  * below their role's offset, on every map that has them (live, the drops, the merged and the Samurai map), and no
  * other level moves. Stars, rewards and the role stay as they were.
  */
@@ -17,8 +17,10 @@ const levelsOf = (c: CompiledContent): Record<string, Level> => (c as unknown as
 const ROLE_OFFSET: Record<string, number> = { intro: -1, practice: 0, mix: 0, feature: 0, lieutenant: 1, relief: -1, ramp: 0, puzzle: 1, spike: 1, boss: 2 };
 
 describe('War Path levels moved a tier down', () => {
-  it('pins exactly the three levels', () => {
-    expect(LEVEL_TIER_SHIFT).toEqual({ 'wp.bronze.l03': -1, 'wp.bronze.l07': -1, 'wp.gunpowder.l03': -1 });
+  it('pins exactly the four levels, and Pip on the Gunpowder intro', () => {
+    expect(LEVEL_TIER_SHIFT).toEqual({ 'wp.bronze.l03': -1, 'wp.bronze.l07': -1, 'wp.gunpowder.l01': -1, 'wp.gunpowder.l03': -1 });
+    expect((levelsOf(content)['wp.gunpowder.l01'] as unknown as { general: string }).general).toBe('pip');
+    expect(levelTier(content as unknown as Content, levelsOf(content)['wp.gunpowder.l01'] as never, 'normal')).toBe(1);
   });
 
   const maps: [string, CompiledContent][] = [
@@ -28,7 +30,7 @@ describe('War Path levels moved a tier down', () => {
     ['merged', contentFor({ signatures: 2, merge15: true })],
     ['Samurai', contentFor({ signatures: 2, merge15: true, shogun: true })],
   ];
-  it.each(maps)('on %s: the three sit at their role offset -1 and every other live-region level at its role offset', (_name, c) => {
+  it.each(maps)('on %s: the four sit at their role offset -1 and every other live-region level at its role offset', (_name, c) => {
     const levels = levelsOf(c);
     for (const [id, shift] of Object.entries(LEVEL_TIER_SHIFT)) {
       const l = levels[id];
