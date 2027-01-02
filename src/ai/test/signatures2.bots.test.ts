@@ -60,3 +60,14 @@ describe("the tunneler's worth (drop 2)", () => {
     expect(tunnelWorth(riveter, view(['t', 't'], 'hold'))).toBe(0);
   });
 });
+
+describe('the tunneler saving goal (DROP2-SAPPER-GOAL)', () => {
+  it('is on unless the `sapper-goal-off` rule switches it off', async () => {
+    const { parseRules, tierWithSwitchesOff } = await import('../rules');
+    const { tierParams } = await import('../tiers');
+    const base = tierParams(5);
+    expect(base.sapperGoal).toBeUndefined();
+    expect(tierWithSwitchesOff(base, parseRules(['sapper-goal-off']).tierOff).sapperGoal).toBe(false);
+    expect(tierWithSwitchesOff(base, parseRules([]).tierOff).sapperGoal).toBeUndefined();
+  });
+});

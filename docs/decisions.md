@@ -9193,3 +9193,9 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   stage, Odds without its icon. Album: the age header stops sticking below 341 px, the bar below 301 px. Result: the
   left column scrolls below 340 px.
 - The notch is checked at 568 px on Home only: no phone is both 568 px wide and notched.
+
+## DROP2-SAPPER-GOAL, 2027-01-02: drop 2's bots save for the Sapper when his tunnel worth earns it
+
+- The counter goal also saves for a tunneler the bot cannot afford yet, when its counter value plus its tunnel worth (`tunnelWorth`, unchanged) beats the best affordable card by the counter edge; at most once an age; drop 2 content only; `sapper-goal-off` switches it off for A/B. Not AI-3's Epic ask (the drop2-bots-r1 ruling).
+- Measured on Ledger's and the Twins' plans, `w1.industrial`, 300 fresh matches a tier: the Sapper fielded in 36% of matches (38%, 24.7%, 47% at III, V, VII; 34% without the rule), the rule side's wins 50.2%, 48.7%, 54.2%. It ships on. The rule itself adds little: most of the Sapper's presence in these plans comes from DROP2-BOTS' tunnel worth.
+- Live and drop 1 play tick for tick as before (100 and 50 matches); on drop 2 only matches with a Sapper plan differ.

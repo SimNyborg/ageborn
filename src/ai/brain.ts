@@ -631,6 +631,8 @@ export class Brain {
   spending = true;
   /** A16.3 rule 1: the counter the bot is saving for, and when that goal lapses. */
   private counterGoal: { card: CardId; amount: number; until: number } | null = null;
+  /** DROP2-SAPPER-GOAL: the age of the last saving goal for a tunneler (at most one an age). */
+  private tunnelGoalAge = -1;
   /** A7.2 (c): the nearest camping Heavy's distance from the gate (milli-lu) while the camp turret goal holds. */
   private campReach: number | null = null;
   /** When the brain last chose a stance change (a mistaken one included, F1-AI). */
@@ -1053,6 +1055,7 @@ export class Brain {
       const c = trains.counterGoal;
       this.counterGoal = { card: c.card, amount: c.cost, until: v.now + COUNTER_GOAL_TICKS };
       this.goal = { kind: 'counter', amount: c.cost, card: c.card };
+      if (book.units[c.card]?.sig?.tunnel) this.tunnelGoalAge = v.ageIndex;
       this.spending = false;
       trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, lineMix: lineBall });
     }
@@ -1740,6 +1743,18 @@ export class Brain {
     const out: { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } = { scored };
     const ba = bestAll as { card: CardId; cost: number; fc: number } | null;
     if (ba && ba.cost > v.gold && ba.fc - bestAffordable >= COUNTER_GOAL_EDGE_BP) out.counterGoal = { card: ba.card, cost: ba.cost };
+    // DROP2-SAPPER-GOAL (drop 2 only; the `sapper-goal-off` rule switches it off): a tunneler's cells are neutral, so its worth goes into the
+    // counter goal: save for it when its value plus its tunnel worth beats the best affordable card by the edge, once an age
+    if (!out.counterGoal && t.sapperGoal !== false && book.sig2Active && counts && this.tunnelGoalAge !== v.ageIndex) {
+      for (const slot of v.tray) {
+        const c = slot.card;
+        if (!c.sig?.tunnel || c.cost <= v.gold || (c.legendary && v.legendaryInField) || v.popCommitted + c.pop > e.popCap) continue;
+        if (fCounter(ctx, c.id) + tunnelWorth(c, v) - bestAffordable >= COUNTER_GOAL_EDGE_BP) {
+          out.counterGoal = { card: c.id, cost: c.cost };
+          break;
+        }
+      }
+    }
     if (eager) out.eager = eager.action;
     if (bestNoAir) out.noAntiAir = bestNoAir.action;
     return out;

@@ -166,6 +166,8 @@ export interface TierParams {
   sig2Plans: boolean;
   /** DROP2-BOTS: the near-tie band of the train choice (bp); absent: `NEAR_TIE_BP`. Only the AI rules set it. */
   nearTieBp?: number;
+  /** DROP2-SAPPER-GOAL: the tunneler saving goal (drop 2 only); absent: on. Only the `sapper-goal-off` rule sets it. */
+  sapperGoal?: boolean;
   /**
    * Signatures drop 3 (DESIGN A18.17.18 "The AI", docs/signatures/PLAN-3.md 6.5; `sig3.ts`). They act only on drop-3
    * facts (`CardBook.sig3Active`, the cards' drop-3 fields and the sim's drop-3 reports), so live, drop-1 and drop-2
