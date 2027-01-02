@@ -3278,6 +3278,7 @@
   height: 22px;
 }
 
+/* straight up, the way the arrow points and the power is dragged: sideways it touched the next power's price */
 @keyframes hud-power-nudge {
   0%,
   55%,
@@ -3285,10 +3286,10 @@
     translate: 0 0;
   }
   25% {
-    translate: 3px -4px;
+    translate: 0 -4px;
   }
   40% {
-    translate: -1px 1px;
+    translate: 0 1px;
   }
 }
 
@@ -5077,9 +5078,9 @@
     border-width: 0;
   }
 
-  /* clear of the kind badge */
+  /* clear of the kind badge and of a charged power's "drag me" arrow, with room for Safari's own rounding */
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
-    bottom: calc(100% + 54px);
+    bottom: calc(100% + 59px);
   }
 
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-kind svg {
