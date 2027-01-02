@@ -447,5 +447,5 @@ lifts the Sapper from 8 of 60 to 39 of 120 without touching the penalty.
 
 `npm run typecheck` pass, `npm run lint` pass, `npm run build` pass. `src/ai`: 473 tests, 471 passed and 2 failed before the two identity rows were re-recorded, then the identity file 7 of 7; `src/content`, `src/sim`, `tools/test` and `tests/integrity`: 188 files, 2,773 passed, 1 skipped. Then merged `main-ipy06f` b2219598 (420 files; in drop 2's play only an Overrun rule for two Overrun troops meeting, and `BURN` exported; all three drop 2 matrices still `--check` clean) and ran the checks again on the merge: typecheck, lint and build pass; `src/ai`, `src/content`, `src/sim`, `tools/test` and `tests/integrity` 228 files, 3,287 passed, 1 skipped.
 
-READY FOR REVIEW BOTS_COMMIT
+READY FOR REVIEW 186045b0
 
