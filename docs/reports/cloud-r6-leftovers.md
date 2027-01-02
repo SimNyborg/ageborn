@@ -483,3 +483,92 @@ never sticks. A player never meets this: a hint without a hand is what a hint is
 Checks: `tutorial-hand.spec.ts` 4 of 4 at all sizes; lint and typecheck (node) pass.
 
 READY FOR REVIEW 2390055b (tutorial-hand flake)
+
+## SMALL-FIXES-4 (orchestrator, 2027-01-02)
+
+Branch `r6-leftovers` with `origin/main-ipy06f` (434ab070) merged in. Commit ae4f6c7f. The War Path Result's CSS is
+untouched.
+
+**1. The sweep is a tool of the repo.** `tests/e2e/overlap-sweep.spec.ts`, one command in its header
+(`OVERLAP_SWEEP=1 npx playwright test tests/e2e/overlap-sweep.spec.ts --project=chromium --workers=4 --trace off`), off
+in CI. It reads the gallery's own page list and runs the collector over every page at 568x320, 667x375, 844x340,
+844x390, 932x430 and 1280x720, four parts per size. The accepted findings of `ALLOW` and the pieces that move on their
+own (`ui-collect`, the map's birds, the banner bearer) are left out. It prints one row per new finding and writes one
+file per part under `node_modules/.cache/overlap-sweep/`; `OVERLAP_SWEEP_PAGES=<regex>` runs a subset. The full run
+takes 15 to 16 minutes on 4 workers here. Two things I found on the way: an AI's VS starts the match after 2 s, so the
+pages now load with the gallery's `&hold=1` (otherwise a slow run scans the Result instead); and my first version read
+the page list before the gallery had drawn it, so some parts scanned nothing and still passed. It now waits for the list
+and fails if it has fewer than 100 pages. The collector, `ALLOW` and the gallery scan moved to
+`tests/e2e/overlap/shared.ts`, which both specs use.
+
+**2. The five faults, before and after** (screenshots at 568x320, 667x375, 844x340, 844x390 and 1280x720, each looked at;
+long names checked too):
+- *Customize › General:* the name plate was tucked 20 px under the portrait's lower edge and the frame hid all but the
+  ends of the name (both 844x340 and 568x320, and a long name also at 844x390). It now stands just under the bust at
+  every phone size; a 16-letter name reads whole at 844x340 and 667x375 and ends in an ellipsis at 568x320. The desktop
+  is unchanged.
+- *Army's band at 568x320:* the cause of both Army faults was the Troops label row ("In battle", "Troops 5/7", the five
+  class marks), 30 px wider than its seven 30 px slots. It pushed the rest of the band right and squeezed the side
+  column to 30 px, so "Average level" ran past the band's edge next to the Fort slot. "In battle" now keeps its mark and
+  drops its word at that size (screen readers still read it). A 30 px card has no room for both the cost and the class
+  glyph, so the glyph gives way and the whole price shows ("150", "110"); the class is on the art and in the selection
+  bar. The locked Fort's trophy now stands over "400", which fits. 667 px and up are unchanged.
+- *Card detail at 568x320:* the rarity pill keeps its gem and drops its word, as the age pill already did under 720 px.
+  Both glyphs stand without a pill there, and the subtitle no longer shrinks (the name wraps at its words first). I
+  checked all 327 cards at 568x320, 667x375 and 844x340 for a cut subtitle or name: none. "Longbowman" had lost its end
+  too; it now reads whole.
+- *VS:* beside the chips a long epithet took one line and reached the foe's base (844x340, 844x390). It now wraps to two
+  balanced lines of at most 10 em, no taller than before (a row 2 px taller pushed the Warden's portrait further off
+  the top, so the line height is 1.05). Under 760 px wide it takes its own line: beside the chips the tier pill had
+  slid under the VS emblem at 667 and 568 px, which was true before this change too. Next to a level line that names
+  the arena gap ("Tier I · Level 3 · 1 below the arena", the warm-up VS) it also takes its own line, since that row was
+  too wide for both. The brief's "Grand Marshal Thunderfoot" has 25 letters, but a name is capped at 16
+  (`MakeGeneral`), so I also checked a 16-letter name: it fits at 568x320 (the 25-letter one runs under the emblem there).
+
+**3. The rest of the sweep (855 rows after the fixes, 615 after the new accepted entries).** Fixed as well, because they
+were small:
+- Home at 568x320: the ranked search's one-line tip showed half its second line under the first (a one-line clamp in a
+  24 px box).
+- Home at 568x320, friend duel: "Create room" made the play row 248 px in a 236 px column. The column grew over the tab
+  bar and the mode button covered Customize. Play keeps 120 px there and its label is 18 px ("Battle" too, at that size
+  only).
+
+Real but not fixed (for a later round):
+- The Skirmish picker at 568x320: "Sgt. Boomsworth" is wider than its 44 px tile and runs into "Baroness Ledger". It
+  needs a shorter display name or a deliberate break.
+- The VS at 844x340 with a modifier line in the strip (the Warden): the foe's portrait is 5 px off the top. That was
+  true before this change; my epithet adds nothing to it at line height 1.05.
+- The Leaderboard's pinned "not listed" row at 568x320: its note ends "worked out on…". Accepted in CI for now.
+- Profile's last match names at 568x320 end after 48 px. This is the accepted finding 8 from 667 px, now also accepted
+  at 568.
+- "VS A FRIEND" is a little wider than the 88 px mode button at 568x320.
+- The gallery page `army-shogun` does not load at all ("Cannot read properties of undefined (reading 'units')", also
+  with `&shogun=1`). The gallery's preview of the Samurai age is broken; the game is not affected.
+
+Accepted or not real: the War Path map (region names and node crests beside neighbouring nodes, the back button over
+a node while the map pans); the power cards' Home/Field tag on the rarity gem and the Lv line on the gem (already
+accepted on `army`, same on its variants); copies bars over pool art (laid over the frame's foot on purpose, SHORT-PHONES
+round 2); your name and trophies on your own banner's cloth (VS, Customize); the 44 px header controls reaching 2 px past
+the top in a 40 px header row under 341 px (Army, Leaderboard; the pills show whole); the Decorations mock's anchors; the
+unknown base's "?" on its picture; the victory moment's caption on its art.
+
+**4. CI:** `overlap.spec.ts` now runs the gallery at 568x320 and 844x340 as well, with `result-warPathLossStory`,
+`customize-general` and `vs-general` added: 91 gallery tests instead of 49. On two workers here that took 92 to 100 s
+instead of 58 s, so about 40 s more. The battle and Pause tests keep their own sizes. New `ALLOW` entries, each with its
+reason and a page and size where it is checked: the banner's cloth (VS, Customize), the header controls under 341 px,
+the profile names at 568 and the "not listed" note at 568. The War Path loss with its match story passes at all six
+sizes with no entry.
+
+**6. The wave tip counts troops that gather.** `TrickleDetector.update` now takes `sides` and skips spawns while the
+player's stance is `hold`, and the in-battle hint fires on the same detector. Fall back still counts, as the brief asks
+for Hold only. One unit test covers four cases: all on Hold, two of six on Hold, Fall back, and six sent one by one after
+gathering. `tools/heldLineTips.ts` gives exactly the same table before and after (267 losses, the wave tip after 161),
+because its stand-in never holds. A stand-in that holds 15 s and charges 5 s (a throwaway copy of the tool, not
+committed) got the wave tip after 139 of its 346 losses before the change and after none now.
+
+Checks: typecheck (both configs); lint on the changed files; vitest `src/app/test`, `src/ui/screens/{vs,cardDetail,test,
+customize,warplan}` and `src/ui/components` (all pass). e2e, Chromium: `overlap`, `army`, `forts`, `customize`,
+`simple-customize`, `simple-vs`, `level-step-vs`, `simple-army`, `short-phones`, `simple-home`, `homeLive`, `modes`,
+`ux`, `gallery`, `darkMode`, `matchStory`, `capsule-card-back` and `ui-budget` all pass. WebKit was not run here.
+
+READY FOR REVIEW ae4f6c7f (SMALL-FIXES-4)

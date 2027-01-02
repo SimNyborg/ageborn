@@ -380,7 +380,8 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
               {/* Item 61: tier and level in one plate, on every AI VS but the training matches (owner item 58 Q3), with the gap
                   to the arena's level; the training matches show no level on either side, before levels are taught */}
               {tutorial ? null : (
-                <span class="vs__level" data-testid="vs-ai-level">
+                // `--gapped`: the line also names the gap to the arena ("1 below the arena"), too long for the epithet beside it
+                <span class={`vs__level${arenaLevel !== null && o.level !== arenaLevel ? ' vs__level--gapped' : ''}`} data-testid="vs-ai-level">
                   {aiLevelLine(t, general?.scripted ? null : tierLabel(o.tier, t), o.level, arenaLevel)}
                 </span>
               )}
