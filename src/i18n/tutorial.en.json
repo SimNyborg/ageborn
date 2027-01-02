@@ -109,7 +109,9 @@
     "newSlot": "New slot · {cost}",
     "tip": {
       "trickle": "Tip: units sent one by one fall one by one. Bank gold, then send a wave.",
-      "heavyGap": "Add {card} to {age}: it beats Heavies."
+      "heavyGap": "Add {card} to {age}: it beats Heavies.",
+      "heldLine": "{card} breaks a held line. Gather around it at your flag, then Charge.",
+      "heldLineAdd": "Add {card} to {age}. It breaks a held line: gather around it, then Charge."
     },
     "upgrade": {
       "level": "Lv {level}",

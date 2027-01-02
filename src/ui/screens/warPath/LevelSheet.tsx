@@ -1,7 +1,7 @@
 /**
  * Level preview (S2a, ui-plan 4.1): everything about one level before you play it, in the side panel.
  *
- * Top: the General (portrait 72, AI badge, name, tier and "plays by the same rules as you"), the
+ * Top: the General (portrait 72, AI badge, name, tier and how the General plays, its signature line), the
  * level name and role. Then one row each: objective, ages, rules (modifiers), and a highlighted row
  * for a boss's disclosed base. Then the goals and reward strip (★ win, ★★ the goal, ★★★ the goal on
  * Hard; the ★★ and ★★★ captions once the level is beaten or from L5) with the first-clear reward at
@@ -151,7 +151,15 @@ export function LevelSheet(p: {
               </q>
             ) : null}
             <span class="lv-head__tier" key={tier} data-testid="level-tier">
-              {t('warPath.ui.tierLine', { tier: tierWord(tier, t) })} · {t('warPath.ui.fairPlay')}
+              {t('warPath.ui.tierLine', { tier: tierWord(tier, t) })}
+              {/* How this General plays (HELD-LINE-TIP), in the place of "Plays by the same rules as you", which the VS
+                  screen before every War Path battle still says (the honesty line, DESIGN A7.1) */}
+              {g ? (
+                <>
+                  {' · '}
+                  <span data-testid="level-plays">{t(g.signatureKey)}</span>
+                </>
+              ) : null}
             </span>
           </span>
         </header>

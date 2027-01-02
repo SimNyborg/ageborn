@@ -538,6 +538,16 @@ const VARIANTS: Variant[] = [
     label: 'Result: loss with the Anti-heavy tip (A9.2)',
     route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heavyGap', tipCard: 'pikeman', tipAge: 'medieval' } }],
   },
+  {
+    id: 'result-heldLine',
+    label: 'Result: loss with the held-line tip (HELD-LINE-TIP)',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLine', tipCard: 'battering_ram', tipAge: 'medieval' } }],
+  },
+  {
+    id: 'result-heldLineAdd',
+    label: 'Result: loss with the held-line tip, a card to add (HELD-LINE-TIP)',
+    route: () => [{ id: 'home' }, { id: 'result', info: { ...fixtureResult(content, 'loss'), tipKey: 'app.tip.heldLineAdd', tipCard: 'wooden_horse', tipAge: 'bronze' } }],
+  },
   result('draw'),
   result('lastWin'),
   result('conquest'),

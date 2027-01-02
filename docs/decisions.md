@@ -9205,3 +9205,9 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **A rule or lesson token is no script.** `teaches` (added for drop 3's lessons) put `rule:teach:basics` into the profile of War Path Stone L1's Old Grogg, and `ScriptedController` took any non-empty list for his script: he stood still. The R9 parity review caught it; the orchestrator's own test had compared two other levels. `ScriptedController` now falls back to `GROGG_SCRIPT` unless the profile holds at least one script line, and `teachLesson.test.ts` plays every live level that has a lesson. Checked against R8: all 96 levels at Normal and Hard play tick for tick the same (192 matches).
 - **The recap with the ledger shrinks again below 340 px** (`result.css`): merging two fixes had let it run 4-22 px under the action bar at 568 x 320. `matchStory.spec.ts` now asks that the whole recap shows in its column.
 
+
+## HELD-LINE-TIP, 2027-01-02 (R6-LEFTOVERS session)
+
+- **Level sheet.** It shows the General's signature in the place of "Plays by the same rules as you", which the VS screen still says before every War Path battle.
+- **Signatures.** The Twins' and the Warden's are rewritten as how they fight. Boomsworth's stays his card list, a disclosure that a test enforces.
+- **The held-line loss tip.** It shows after a loss in which the enemy army stayed in its own half for 45% or more of the match, 6 or more of the player's troops died past 55% of the lane, and no siege troop was sent. It names a siege troop (or the age's artillery) in the plan, or one the player owns and its age. Otherwise there is no tip. It comes after the heavy gap and before the wave tip.

@@ -427,7 +427,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
           request,
           // A9.2 / A16.6: the missing Anti-heavy card, else the wave tip after a loss where the trickle detector fired;
           // with the stakes on, the defeat's real cause first (queue item 58 change 2).
-          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap, ...(stakesHere() ? { cause: defeatCause(r.result.battle.cause.facts()) } : {}) }) : null),
+          ...resultTip(r.result.battle ? lossTip({ won: input.outcome.winner === input.mySide, draw: input.outcome.winner === null, trickled: r.result.battle.trickle.fired, heavyGap: r.result.battle.heavyGap.gap, heldLine: r.result.battle.heldLine.tip(), ...(stakesHere() ? { cause: defeatCause(r.result.battle.cause.facts()) } : {}) }) : null),
           card,
           daily:
             input.mode === 'daily'
