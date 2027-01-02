@@ -37,7 +37,10 @@ export function boardVersionId(contentHash: string, simVersion: string): string 
   return `${contentHash}.${simVersion}.b${BOARD_RULES_VERSION}`;
 }
 
-/** The AI tier of Today's army's Fort cards on every difficulty, so the army is the same at each. */
+/**
+ * The AI tier of Today's army's Fort cards on every difficulty, so the army is the same at each. The tier only picks the
+ * kind of fort (`botFortCard`); today every tier gives the same cards, and it starts to matter when the Mint ships.
+ */
 export const BOARD_ARMY_FORT_TIER = 8;
 
 /**

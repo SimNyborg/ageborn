@@ -8522,3 +8522,10 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - `BoardService.runsOpen()` is the one answer (meta's `boardRunsOpen`); `chance()` says `slots` first. Before both slots are open the Daily card is today's card, and only the Leaderboard screen says "Leaderboard runs open at War Path Bronze 4 or 400 trophies."; no Join, no Today's army, no local placing.
 - The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
 - A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.
+
+## BOARD-SLOTS-3, 2027-01-02: a closed board is not shown; the owner's opening steps (item 41)
+
+- `boardShown` (runs open, or joined) decides whether the Progress card, the Settings panel and the About line show; a joined player with closed runs keeps them, with the opening line in place of the season rule.
+- The Daily card's links are the shared small button; Home's Join opens the sheet over Home and a finished join lands on the board; the board opens with `router.go`.
+- A run's start waits at most 5 s; a view made stale during its own load stays stale; `BoardState.online` is gone.
+- `docs/board-opening-steps.md`: the owner's steps in Danish, with no key or token ever in the repository or a chat.

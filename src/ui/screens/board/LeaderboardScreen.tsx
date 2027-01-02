@@ -105,7 +105,7 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
       actions={{
         tertiary: <IconButton icon={<InfoIcon size={22} />} label={t('ui.board.howItWorks')} kind="tertiary" testid="board-info" onClick={() => setInfo(true)} />,
         ...(primary ? { primary } : {}),
-        secondary: st.joined ? <span class="lb-me" data-testid="board-me"><SignPlate sign={st.joined.sign} /></span> : st.ageOk === false ? <span class="lb-note">{t('ui.board.under13Short')}</span> : undefined,
+        secondary: st.joined ? <span class="lb-me" data-testid="board-me"><SignPlate sign={st.joined.sign} /></span> : st.ageOk === false && open ? <span class="lb-note">{t('ui.board.under13Short')}</span> : undefined,
       }}
     >
       <div class="lb" data-testid="leaderboard" data-tab={tab}>
@@ -147,7 +147,8 @@ function Leaderboard(p: { board: BoardUi; route: RouteOf<'leaderboard'> }) {
               <div class="lb-day">
                 <span class="lb-day__date"><CalendarIcon size={18} />{monthLabel(month, locale)}</span>
               </div>
-              <p class="lb-day__rule">{t('ui.board.seasonRule')}</p>
+              {/* while runs are closed no day of the player's adds up yet: the opening line instead of the rule */}
+              <p class="lb-day__rule" data-testid="board-season-rule">{open ? t('ui.board.seasonRule') : t('ui.board.opensAt', { unlock: t('army.fortSlot.locked') })}</p>
               <MySeason board={board} month={month} />
             </>
           )}
@@ -231,7 +232,8 @@ function ChanceNote(p: { board: BoardUi; diff: DailyDifficulty }) {
   // the opening line shows joined or not; every other line is for a player who joined
   if (!st.joined && p.board.runsOpen()) return null;
   const line = chanceLine(p.board.chance(p.diff), boardCounts.value, t, { locale, ...(st.full ? { resetsAt: st.full.resetsAt } : {}) });
-  if (!line) return null;
+  // "No pause, even in another tab." belongs where the run starts (Home) and in the run, not beside the board
+  if (!line || line.key === 'rules') return null;
   return (
     <p class={`lb-chance${line.tone === 'go' ? ' is-counts' : ''}`} data-testid="board-chance">
       {line.text}

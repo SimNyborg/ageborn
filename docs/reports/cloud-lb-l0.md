@@ -446,3 +446,66 @@ rules, screens, tools) pass. The whole suite: 12,145 passed, 3 skipped; the prod
 - The Cloudflare items.
 
 READY FOR REVIEW f01f5f2e (the report's own last edit follows it)
+
+---
+
+# BOARD-SLOTS-3 (round 4): the screens before opening, and the owner's opening steps
+
+The ten rulings and the code points of the BOARD-SLOTS-2 verdict, on `board-l0` with main-ipy06f merged in first. The
+board stays off while `VITE_BOARD_URL` is not set; no rule changes, so no sweep, gate or new pins.
+
+## Rulings
+
+| No. | What I built |
+|---|---|
+| 1 | `boardShown(board)` (runs open, or joined) in `board/model.ts`. Without it there is no Progress card, no Settings panel and no "real players" line in About. A joined player with closed runs keeps both; the Season tab then shows the opening line instead of the season rule, and the under-13 note shows only when open |
+| 2 | Settings: the "Leaderboard" button is gone in every state; the line is "Have a call sign on another device? Move it here with a board code." |
+| 3 | "No runs yet today." |
+| 4 | "See the board" on the Daily card uses `router.go`, so the board opens over Home and Back returns there |
+| 5 | The card's two links are the shared `<Button kind="secondary" size="s">`; the `.hub-board__link` rules are deleted |
+| 6 | "Counts as a loss. No rewards, and your leaderboard run at this difficulty is used." |
+| 7 | "Leave in Settings at any time. Everything is deleted." It fits at 667x375 (`slots3-openNew-join-667.jpg`). It stays true: Leave deletes the account, its rows and every trace of the public id (the server's Leave tests, 38 of 38) |
+| 8 | Home's "Join the leaderboard" opens the Join sheet over Home; the sheet stays open through its last step, and a finished join lands on the board (stack `home, leaderboard`) |
+| 9 | The small Retry is 44 px high; the word arrows are 44 px wide |
+| 10 | "No pause, even in another tab." is not drawn on the Leaderboard screen at any size (Home and the run say it); the Join sheet's closed branch is deleted |
+
+## Code
+
+- Tests for every behaviour from the code review's finding 2 that still exists: the `noteLocal` gate (`boardGate.test.ts`
+  plays a practice Daily to its result, closed and open; removing the gate fails it, checked), the open screen's
+  reload of a stale view, `stale: true` with the time kept when a run lands, the counted Retreat line (and the normal
+  one in practice), and the MatchStarter gate (closed: a broken War Plan blocks Play; open: no check, the server is
+  asked). The Join sheet's closed line no longer exists.
+- The comment at `BOARD_ARMY_FORT_TIER` in `src/meta/board.ts` (comment only); the RAISE message adds "or SIM_VERSION,
+  if the sim changed".
+- `BoardState.online` is removed (nothing read it); the service keeps only the guard's budget from answers.
+- A run's start gives up after 5 s (`START_TIMEOUT_MS`, the other requests keep 15 s) and the Daily then plays as
+  practice; tested with fake timers.
+- A view made stale while its own load is in flight stays stale (a counter of stale marks); tested.
+
+## The owner's opening steps
+
+`docs/board-opening-steps.md`, in plain Danish: the free Cloudflare account, the `workers.dev` name, the API token and
+account id, the two GitHub secrets, what to tell Claude (never the token), the game's contact address, how to check
+`/v1/status`, the test on a PC and a phone, and how to close the board again (through Claude, or in Cloudflare's
+dashboard with `BOARD_MODE` = `off` or `readonly`), plus what to do if a token leaks. The Cloudflare and GitHub button
+names are from the design's section 7 and may have moved; the text says so.
+
+## Proof that nothing changes with the board off
+
+Every change sits behind `services.board` (absent without the switch) or in board-only code (`src/app/board`, the
+board screens, `boardShown`). `src/sim`, `ai`, `core`, `content`, `save` and `contracts` are untouched; `src/meta`
+only gets a comment. Content hash ae96420f, SIM_VERSION 10.1.0 and SAVE_VERSION 18 are unchanged, and the whole suite
+passes (line below), goldens included.
+
+## Screenshots
+
+Checked in the real dev build with a fake board at 844x390, 1280x720 and 667x375; committed: `slots3-openNew-home-844`
+(the day's line and the small Join button), `slots3-openNew-join-667` (the sheet fits, the new promise on one line),
+`slots3-closedJoined-season-844` (the opening line in place of the season rule).
+
+## Checks
+
+Root typecheck and lint clean; the whole suite 12,308 passed, 3 skipped; the production build passes. The server is untouched in this round.
+
+READY FOR REVIEW <commit>
