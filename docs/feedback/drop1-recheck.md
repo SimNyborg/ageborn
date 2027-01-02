@@ -22,3 +22,7 @@ The goal: on the day the owner says yes, the commit changes two constants, the v
 5. **Rules:** the live content hash, goldens, `SIM_VERSION`, saves and every seeded match stay byte-identical with the constant at 0 (prove it with the usual batch against main-ipy06f). merge15 pins hashes of `src/content/raw/signatures/**` and edits `tools/`; do not change content data, and keep tool changes small. SIGNATURE-POLISH and PATHS-ART have open branches in `src/render` and `src/ui/hud`; in those folders change tests only.
 
 Work on your own branch (drop1-recheck), merge main-ipy06f first, add a section "R4-PREP" to your report, and end with READY FOR REVIEW <commit>.
+
+## Next: DROP1-MODERN-LANE (orchestrator, 2027-01-02)
+
+The owner has not answered on the switch-on yet, so it gets better while it waits: docs/briefs/drop1-modern-lane.md. One Modern card's number inside drop 1's overlay, and one row more for switch day.
