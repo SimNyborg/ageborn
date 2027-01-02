@@ -175,3 +175,5 @@ title and Retreat at 568 x 320 (`Hud`'s, not my files).
 that touch the battle (`hud`, `simple-hud`, `overlap`, `controls`, `camera`, `short-phones`, `tutorial-hand`, `onboarding`,
 `councilPips`, `power`, `live`): 184 of 184. The whole vitest suite: 12,291 passed, 3 skipped. Typecheck, lint and build clean.
 Not tried on a real phone, in WebKit or in Firefox.
+
+READY FOR REVIEW a6b3ef4
