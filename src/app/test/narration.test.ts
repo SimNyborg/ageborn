@@ -813,11 +813,13 @@ describe('one voice names a moment: the announcer stands down for the narrator (
     expect(held.get('legendary')).toBe(1);
     show.end();
     expect(held.size).toBe(0);
-    // not the first Legendary, said already, or a copy: the announcer says it
+    // not the first Legendary, said already, or a copy: the announcer says it. With the voices off nobody does, and
+    // nothing is held: the show does not bring the narrator in (Settings cannot be opened during it)
     for (const [rec, save] of [
       [record([{ card: a, isNew: true }]), owning([a, b])],
       [record([{ card: a, isNew: true }]), owning([a], { flags: { [momentFlag('firstLegendary')]: true } })],
       [record([{ card: a, isNew: false }]), owning([a])],
+      [record([{ card: a, isNew: true }]), owning([a], { settings: { ...fakeSaveDoc().settings, narrator: false } })],
     ] as const) {
       const other = n.capsule(rec, save);
       expect(held.size).toBe(0);

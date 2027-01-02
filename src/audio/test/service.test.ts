@@ -1,5 +1,5 @@
 import type { AudioService } from '@/contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SFX_SAMPLE_RATE } from '../bank';
 import { BATTLE_SFX_TRIM_DB, MIX_TRIM } from '../mixer';
 import { ELEVEN_ANNOUNCER, type AnnouncerFile } from '../eleven.gen';
@@ -8,7 +8,7 @@ import { AMBIENCE_CURVE, AMBIENCE_STOP_S, AMBIENCE_TAU_S, AMBIENCE_TRIM_DB, AMBI
 import { balancePan, BURST_MAX, BURST_SOFT, BURST_STEP_DB, BURST_WINDOW_MS, STACK_JITTER_S, STACK_SPREAD } from '../voices';
 import { music as seqMusic, type MusicDef } from '../music';
 import { BOOT_GROUPS, SOUND_IDS, sounds, type SoundDef } from '../sounds';
-import { FakeBufferSource, FakeContext, type FakeGain, FakeOscillator, FakePanner } from './fakeContext';
+import { FakeBufferSource, FakeContext, FakeDocument, type FakeGain, FakeOscillator, FakePanner } from './fakeContext';
 
 function make(o: WebAudioServiceOptions = {}): { svc: WebAudioService; ctx: FakeContext; warns: string[] } {
   const ctx = new FakeContext();
@@ -411,6 +411,32 @@ describe('WebAudioService', () => {
     expect(linesSaid(svc, ctx)).toHaveLength(1);
     expect(svc.announce('fight')).toBe(true);
     svc.dispose();
+  });
+
+  it('a hidden page ends the line being said at once, with no tail left to play on its return', async () => {
+    const doc = new FakeDocument();
+    vi.stubGlobal('document', doc);
+    try {
+      const { svc, ctx } = await unlocked({ announcer: ANNOUNCER, locale: () => 'en', fetchFile: () => Promise.resolve(new ArrayBuffer(8)) });
+      svc.warmAnnouncer('en', BATTLE_LINES);
+      await settle();
+      expect(svc.announce('three')).toBe(true);
+      ctx.advance(0.2);
+      doc.set('hidden');
+      await settle();
+      const three = linesSaid(svc, ctx)[0]!;
+      expect(three.stoppedAt).toBeCloseTo(ctx.currentTime, 6);
+      expect((three.outputs[0] as FakeGain).gain.events.at(-1)).toEqual({ kind: 'set', value: 0, time: ctx.currentTime });
+      expect(svc.announce('two')).toBe(false);
+      // back again: the next word is said as usual
+      doc.set('visible');
+      await settle();
+      expect(svc.announce('one')).toBe(true);
+      expect(linesSaid(svc, ctx)).toHaveLength(2);
+      svc.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('says nothing and fetches nothing while the release switch is off', async () => {

@@ -261,9 +261,14 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     });
     return req.mode === 'warPath' ? { ...built, warPath: { level: req.level, difficulty: req.difficulty } } : built;
   };
-  /** VS is up: the art the battle opens with starts loading now (review 1); a failure never blocks the match. */
+  /**
+   * VS is up: the art the battle opens with (review 1) and the announcer's lines start loading now; a failure never
+   * blocks the match.
+   */
   const warm = (req: MatchRequest, opponent: OpponentSpec): void => {
-    if (!o.warm || req.mode === 'tutorial') return;
+    if (req.mode === 'tutorial') return;
+    controller.warmAnnouncer();
+    if (!o.warm) return;
     try {
       const p = o.warm(setupFor(req, opponent));
       if (!p) return;

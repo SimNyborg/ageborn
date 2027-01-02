@@ -1,6 +1,6 @@
 /**
  * The announcer (P7, docs/requests/p7-announcer-hooks.md; AUDIO-ANNOUNCER), on for every player since 2027-01-01. A
- * Quick Battle's "3-2-1 Fight!" says each number as it appears, in the owner's voice B, and its result says "Victory!"
+ * battle's "3-2-1 Fight!" says each number as it appears, in the owner's voice B, and its result says "Victory!"
  * or "Defeat."; the very first tutorial battle is the narrator's alone; and with Settings › Voices off, neither voice is
  * fetched or heard.
  *
@@ -10,7 +10,7 @@
  * autoplay policy that needs no gesture, so the context starts at once.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fastForward, watchPage } from './helpers';
+import { fastForward, pastOnboarding, watchPage } from './helpers';
 
 // Chromium gets the project's launch options (playwright.config.ts) plus the autoplay policy; a file-level launchOptions
 // replaces them. Every other engine keeps its own: WebKit refuses to start on a Chromium flag (R7's CI run).
@@ -31,7 +31,7 @@ test.use({
   ],
 });
 
-/** The two tests of the lines time each word against the frame that shows its number (120 ms, a 700 ms grid). */
+/** The tests of the lines time each word against the frame that shows its number (120 ms, a 700 ms grid). */
 const TIMED = "times words to the frame; CI's WebKit draws in software and has no autoplay policy flag (the voices-off test runs there)";
 
 interface Said {
@@ -109,6 +109,33 @@ const said = (page: Page) => page.evaluate(() => (window as unknown as { __said:
 /** The voice files the page has fetched: the announcer's lines by name, the narrator's as `narrator:<key>`. */
 const fetched = (page: Page) => page.evaluate(() => (window as unknown as { __fetched: string[] }).__fetched);
 
+/** The countdown that just ended said its four words, each once, in order and with its own number (the narrator aside). */
+async function expectCountdownSaid(page: Page): Promise<void> {
+  const lines = (await said(page)).filter((l) => !l.line.includes(':'));
+  const counts = await page.evaluate(() => (window as unknown as { __counts: { count: string; at: number }[] }).__counts);
+  // every word once, in order
+  expect(lines.map((l) => l.line)).toEqual(['three', 'two', 'one', 'fight']);
+  // each word starts with its own number: the call is in the step that sets the number, and the screen shows it on
+  // the next render, a frame or two later (the number's DOM is behind the call, never ahead of it by a step)
+  const numberOf: Record<string, string> = { three: '3', two: '2', one: '1', fight: '0' };
+  const gaps: number[] = [];
+  for (const l of lines) {
+    const shown = counts.find((c) => c.count === numberOf[l.line]);
+    expect(shown, l.line).toBeDefined();
+    const gap = (shown?.at ?? 0) - l.at;
+    gaps.push(Math.round(gap));
+    expect(gap, l.line).toBeGreaterThanOrEqual(-5);
+    expect(gap, l.line).toBeLessThan(120);
+  }
+  // the words land on the countdown's 700 ms grid (COUNTDOWN_STEP_MS): no word waits for a load
+  for (let i = 1; i < lines.length; i++) {
+    const step = (lines[i]?.at ?? 0) - (lines[i - 1]?.at ?? 0);
+    expect(step, `${lines[i - 1]?.line} to ${lines[i]?.line}`).toBeGreaterThan(550);
+    expect(step, `${lines[i - 1]?.line} to ${lines[i]?.line}`).toBeLessThan(900);
+  }
+  test.info().annotations.push({ type: 'gaps (ms, number shown after the word started)', description: gaps.join(', ') });
+}
+
 test.describe('the announcer (P7)', () => {
   test('a Quick Battle says "Three!", "Two!", "One!", "Fight!" on their numbers', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', TIMED);
@@ -123,29 +150,26 @@ test.describe('the announcer (P7)', () => {
     await expect(page.getByTestId('countdown')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('countdown')).toHaveCount(0, { timeout: 10_000 });
     await expect(page.getByTestId('hud-clock')).toBeVisible();
-    const lines = (await said(page)).filter((l) => !l.line.startsWith('stinger:'));
-    const counts = await page.evaluate(() => (window as unknown as { __counts: { count: string; at: number }[] }).__counts);
-    // every word once, in order
-    expect(lines.map((l) => l.line).filter((l) => !l.startsWith('stinger:'))).toEqual(['three', 'two', 'one', 'fight']);
-    // each word starts with its own number: the call is in the step that sets the number, and the screen shows it on
-    // the next render, a frame or two later (the number's DOM is behind the call, never ahead of it by a step)
-    const numberOf: Record<string, string> = { three: '3', two: '2', one: '1', fight: '0' };
-    const gaps: number[] = [];
-    for (const l of lines) {
-      const shown = counts.find((c) => c.count === numberOf[l.line]);
-      expect(shown, l.line).toBeDefined();
-      const gap = (shown?.at ?? 0) - l.at;
-      gaps.push(Math.round(gap));
-      expect(gap, l.line).toBeGreaterThanOrEqual(-5);
-      expect(gap, l.line).toBeLessThan(120);
-    }
-    // the words land on the countdown's 700 ms grid (COUNTDOWN_STEP_MS): no word waits for a load
-    for (let i = 1; i < lines.length; i++) {
-      const step = (lines[i]?.at ?? 0) - (lines[i - 1]?.at ?? 0);
-      expect(step, `${lines[i - 1]?.line} to ${lines[i]?.line}`).toBeGreaterThan(550);
-      expect(step, `${lines[i - 1]?.line} to ${lines[i]?.line}`).toBeLessThan(900);
-    }
-    test.info().annotations.push({ type: 'gaps (ms, number shown after the word started)', description: gaps.join(', ') });
+    await expectCountdownSaid(page);
+    expect(problems.errors).toEqual([]);
+  });
+
+  test('the first battle after a page load, from Home\'s Battle button, says "Three!" too', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', TIMED);
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    const problems = watchPage(page);
+    await instrument(page);
+    await pastOnboarding(page);
+    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
+    // the page a returning player opens. VS has the art in, so the countdown follows the battle's start at once: the
+    // lines must have loaded while VS was up (`?quick=short` waits for its art first, which hides a late load)
+    await page.goto('./');
+    await expect(page.getByTestId('play')).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('play').click();
+    await expect(page.getByTestId('countdown')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('countdown')).toHaveCount(0, { timeout: 15_000 });
+    await expectCountdownSaid(page);
     expect(problems.errors).toEqual([]);
   });
 

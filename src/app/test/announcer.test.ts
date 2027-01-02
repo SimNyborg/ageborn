@@ -26,12 +26,17 @@ async function withAnnouncer(on: boolean, locale = 'en') {
   const said: string[] = [];
   const warmed: [string | undefined, readonly string[] | undefined][] = [];
   const held = new Map<string, number>();
+  /** How many lines were held as each warm was asked for (the service loads no line that is held). */
+  const heldAtWarm: number[] = [];
   const switched: boolean[] = [];
   Object.assign(services.audio, {
     setAnnouncer: (wanted: boolean) => switched.push(wanted),
     announcerOn: (line: string) => on && switched.at(-1) !== false && !held.has(line) && ['three', 'two', 'one', 'fight', 'victory', 'defeat', 'legendary'].includes(line),
     announce: (line: string) => (said.push(line), true),
-    warmAnnouncer: (l?: string, lines?: readonly string[]) => warmed.push([l, lines]),
+    warmAnnouncer: (l?: string, lines?: readonly string[]) => {
+      warmed.push([l, lines]);
+      heldAtWarm.push(held.size);
+    },
     holdAnnouncer: (line: string) => {
       held.set(line, (held.get(line) ?? 0) + 1);
       return () => {
@@ -41,7 +46,7 @@ async function withAnnouncer(on: boolean, locale = 'en') {
       };
     },
   });
-  return { services, said, warmed, held, switched };
+  return { services, said, warmed, held, heldAtWarm, switched };
 }
 
 /** Runs a Quick Battle's countdown to its end on timers (no view: the session is driven by hand). */
@@ -167,6 +172,18 @@ describe('one switch for both voices (Settings › Voices, `settings.narrator`)'
 });
 
 describe('the announcer in a tutorial battle (review r1 ruling 10)', () => {
+  it('lets go of its lines once the next battle is at VS, before the lines are asked for there', async () => {
+    const { services, warmed, held, heldAtWarm } = await withAnnouncer(true);
+    const c = new AppController(services, { save: null, countdown: true, delay: async () => undefined });
+    c.startSetup(tutorialMatch1(null, services.content, 'Old Grogg'));
+    expect(held.size).toBe(BATTLE_LINES.length);
+    c.warmAnnouncer();
+    expect(warmed).toEqual([['en', BATTLE_LINES]]);
+    expect(heldAtWarm).toEqual([0]);
+    expect(held.size).toBe(0);
+    c.dispose();
+  });
+
   it('stays silent: a tutorial battle warms nothing and holds its lines until the next battle starts', async () => {
     vi.useFakeTimers();
     try {

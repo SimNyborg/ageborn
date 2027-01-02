@@ -19,7 +19,7 @@
  *
  * One voice names a moment: the announcer stands down from a line while the narrator has a moment due on the same
  * beat (the first win, the first Legendary) and through a tutorial battle (the service's `holdAnnouncer`). A battle
- * warms only its own lines ({@link BATTLE_LINES}); "legendary" is the capsule show's.
+ * warms only its own lines ({@link BATTLE_LINES}), while its VS is up; "legendary" is the capsule show's.
  */
 import type { AnnouncerFile } from './eleven.gen';
 

@@ -18,18 +18,16 @@ export function revealsNewLegendary(record: ShowRecord): boolean {
   return record.kind === 'capsules' && record.reveals.some((x) => x.capsule.contents.stacks.some((s) => s.rarity === 'legendary' && s.isNew));
 }
 
-/**
- * The narrator will name this show's first Legendary (`NarrationDirector.capsule`, the `firstLegendary` moment). Like
- * {@link firstVictoryAhead} it does not ask whether the voices are on: one setting switches both voices, so with them off
- * the announcer is silent anyway, and with them switched on meanwhile the narrator still names the moment alone.
- */
+/** The narrator will name this show's first Legendary (`NarrationDirector.capsule`, the `firstLegendary` moment). */
 export function firstLegendaryDue(save: SaveDoc, content: CompiledContent, record: ShowRecord): boolean {
-  return save.flags['narrator.firstLegendary'] !== true && revealsNewLegendary(record) && firstLegendaryEver(save, content, record);
+  return save.settings.narrator !== false && save.flags['narrator.firstLegendary'] !== true && revealsNewLegendary(record) && firstLegendaryEver(save, content, record);
 }
 
 /**
  * The narrator will name the first win if this battle is won (the Result's `firstVictory` moment, `./index.ts`: a win
- * that makes `stats.wins` 1, once per profile).
+ * that makes `stats.wins` 1, once per profile). It does not ask whether the voices are on: one setting switches both, so
+ * with them off the announcer is silent anyway, and switched on in the middle of the battle the narrator still names the
+ * win alone.
  */
 export function firstVictoryAhead(save: SaveDoc): boolean {
   return save.stats.wins === 0 && save.flags['narrator.firstVictory'] !== true;

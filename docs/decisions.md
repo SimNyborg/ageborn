@@ -8439,9 +8439,17 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   tells the audio service (`setAnnouncer`, duck-typed). Holding every line from `app/narration` was the other way; it
   would have needed a second warm-up for a switch turned on in the middle of a battle. Off, a line being said is cut
   and nothing is fetched; lines asked for meanwhile are remembered and load when the switch goes on.
-- **The first win and the first Legendary are held for the narrator whatever the switch says** (`narration/moments.ts`):
-  with it off both are silent anyway, and turned on in mid-battle the two would otherwise have named the win together.
-  The narrator also joins a battle whose voices were off at its start.
+- **The first win is held for the narrator whatever the switch says** (`narration/moments.ts`): with it off both are
+  silent anyway, and turned on in mid-battle the two would otherwise have named the win together. The narrator also joins
+  a battle whose voices were off at its start. A first Legendary is held only with the voices on, as before: Settings
+  cannot be opened during a show.
+- **A battle's lines load while its VS is up** (review: in 17 of 17 first battles after a page load, started from Home,
+  "Three!" was not said). VS has the art in by the battle's start, so the countdown followed at once, and the view's
+  set-up kept the page busy until the "3" was up; lines asked for at the battle's start were decoded too late. VS now asks
+  the controller (`warmAnnouncer`), which first lets go of what a tutorial battle held, so that the first battle after
+  the tutorial is covered too. The battle's start still asks, for a Restart and the `?quick=` route.
+- **A hidden page ends the line at once**, as the narrator's. Before, its last half second played when the page came back.
+- **Ranked:** the announcer speaks there, the narrator does not. It is a referee's call, not a tip, and takes no input.
 - **Credits** name ElevenLabs for the announcer's voice. The paid plan asks for no attribution and no note had agreed on
   one; the line is there because the list names the narrator's model, and one switch now covers both voices.
 - **Loudness, measured in a production build** (the buses recorded at default volumes; 300 Hz to 3 kHz; a phone speaker

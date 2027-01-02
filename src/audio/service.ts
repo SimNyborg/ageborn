@@ -343,7 +343,7 @@ export class WebAudioService implements AudioService {
   private readonly announcerLive: boolean;
   /** The player's switch for the voices (Settings, `setAnnouncer`). */
   private announcerWanted = true;
-  /** The line said last, so that switching the voices off ends it. */
+  /** The line said last, so that switching the voices off or hiding the page ends it (`cutAnnouncer`). */
   private announcerVoice: VoiceHandle | null = null;
   /** The language the last `warmAnnouncer(locale)` named. */
   private announcerLocale: string | undefined = undefined;
@@ -581,7 +581,7 @@ export class WebAudioService implements AudioService {
     const cue = this.engine.cue;
     if (cue) this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
     const doc = typeof document !== 'undefined' ? document : null;
-    this.stopKeepAlive = keepAlive(ctx, this.o.gestureTarget !== undefined ? this.o.gestureTarget : doc, doc);
+    this.stopKeepAlive = keepAlive(ctx, this.o.gestureTarget !== undefined ? this.o.gestureTarget : doc, doc, () => this.cutAnnouncer(false));
     if (this.o.scheduler !== 'manual') this.timer = setInterval(() => this.tick(), SCHEDULER_MS);
   }
 
@@ -1063,8 +1063,30 @@ export class WebAudioService implements AudioService {
       return;
     }
     this.pendingResultLine = null;
-    if (this.announcerVoice && this.ctx) this.stopVoice(this.announcerVoice, this.ctx.currentTime);
+    this.cutAnnouncer(true);
+  }
+
+  /**
+   * Ends the line being said, or one that waits for its start time. `fade` false ends it at once instead of over a few
+   * ms: the page is hidden and its context suspended, and what is left of the line would play when the page comes back,
+   * as with the narrator's (`Narrator.stop`).
+   */
+  private cutAnnouncer(fade: boolean): void {
+    const v = this.announcerVoice;
     this.announcerVoice = null;
+    if (!v || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (fade) {
+      this.stopVoice(v, t);
+      return;
+    }
+    try {
+      v.gain.gain.cancelScheduledValues(t);
+      v.gain.gain.setValueAtTime(0, t);
+      v.src.stop(t);
+    } catch {
+      // already stopped
+    }
   }
 
   /**
