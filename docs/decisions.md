@@ -8601,3 +8601,9 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   at most, and the output peaks at 0.68 of full scale (0.65 before). "Defeat." is 3 dB louder than its file (orchestrator, at the
   merge): the owner could not hear a voice, and this one was only level with the falling base on headphones. It stays
   the let-down line the owner asked for. The other five keep their level, since they lead already.
+
+## BOARD-SLOTS-2, 2027-01-01: one answer for when leaderboard runs open (item 41)
+
+- `BoardService.runsOpen()` is the one answer (meta's `boardRunsOpen`); `chance()` says `slots` first. Before both slots are open the Daily card is today's card, and only the Leaderboard screen says "Leaderboard runs open at War Path Bronze 4 or 400 trophies."; no Join, no Today's army, no local placing.
+- The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
+- A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.

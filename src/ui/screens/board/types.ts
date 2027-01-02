@@ -52,6 +52,8 @@ export interface BoardViewState {
   fetchedAt: number | null;
   /** Why the last fetch failed (`offline`, `full`, ...), with the copy above still shown. */
   error: string | null;
+  /** The copy is out of date (a run of yours landed, you joined or left): an open screen loads it again. */
+  stale?: boolean;
   /** Season boards: frozen, and last season's top. */
   frozen?: boolean;
   last?: { month: string; top: BoardRowView[] } | null;
@@ -87,10 +89,13 @@ export type RunChance =
   | { kind: 'counts'; oneMore: boolean }
   /** This difficulty's leaderboard run today is done: practice. */
   | { kind: 'done'; record: BoardRunRecord }
-  /** Not joined, under 13, offline, full or an old version: practice, with the reason. */
+  /**
+   * Practice, with the reason: the Field and Fort slots are not both open yet (`slots`, checked first: leaderboard
+   * runs play both), not joined, under 13, offline, full or an old version.
+   */
   | {
       kind: 'practice';
-      why: 'notJoined' | 'under13' | 'offline' | 'full' | 'update';
+      why: 'slots' | 'notJoined' | 'under13' | 'offline' | 'full' | 'update';
     };
 
 export type BoardActionResult = { ok: true } | { ok: false; reason: string };
@@ -135,6 +140,11 @@ export interface BoardUi {
   load(key: BoardKey, o?: { force?: boolean }): void;
   /** What the next Daily at this difficulty would be. */
   chance(difficulty: BoardDifficulty): RunChance;
+  /**
+   * Whether Today's army and counted runs are open for this player: both the Field and the Fort slot are (meta's
+   * `boardRunsOpen`). The one answer Home, the match start and the Leaderboard screen read; `chance` says the same.
+   */
+  runsOpen(): boolean;
   /** Asks the server for a leaderboard run at this difficulty (the Daily's Play). */
   startRun(difficulty: BoardDifficulty): Promise<{ ok: true; ticket: BoardRunTicket } | { ok: false; reason: string }>;
   /** The age answer at Join: 13 or older, or not (the answer itself is not kept). */

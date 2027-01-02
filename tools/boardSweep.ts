@@ -14,7 +14,7 @@
  * window on which the board deals it, so the date's modifier is the one a player would meet), cycling through them;
  * the nonces (the run's dice) are fixed per seed index, so a rerun reproduces the table.
  *
- *   npx tsx tools/boardSweep.ts [--seeds 100] [--from 2027-01-01] [--days 730] [--workers N] [--pairs a>b,c>d]
+ *   npx tsx tools/boardSweep.ts [--seeds 100] [--from 2027-01-01] [--days 2190] [--workers N] [--pairs a>b,c>d]
  *                               [--out reports/board-sweep]
  *
  * Writes `<out>.md` (the table) and `<out>.json` (every cell) and prints the table. `nice -n 19` it on a shared
@@ -151,7 +151,6 @@ export function sweepRows(results: readonly BoardJobResult[], meta: ReadonlyMap<
 
 const pct = (e: Estimate): string => `${fmtNum(e.value, 0)}% (${fmtNum(e.lo, 0)}-${fmtNum(e.hi, 0)})`;
 
-/** The report: the verdict, the table (failing pairings first) and per-General summaries. */
 /** Per opponent, how many armies stay inside the bands (the ruling's floor: 4). */
 export function armiesPerOpponent(rows: readonly SweepRow[]): Record<string, number> {
   const out: Record<string, number> = {};
@@ -173,6 +172,7 @@ export function borderlineCells(rows: readonly SweepRow[]): { pair: string; diff
   return out;
 }
 
+/** The report: the verdict, the table (failing pairings first) and per-General summaries. */
 export function sweepMarkdown(rows: readonly SweepRow[], o: SweepOptions, extra: { seconds: number; workers: number; contentHash: string; replayed: string[] }): string {
   const inside = rows.filter((r) => r.inside).length;
   const all = allPairings().length;
@@ -235,7 +235,8 @@ export async function cli(argv: readonly string[]): Promise<number> {
   const o: SweepOptions = {
     seeds: Number(str('seeds', '100')),
     from: str('from', '2027-01-01'),
-    days: Number(str('days', '730')),
+    // six years: a pairing then has 40-120 dates, so the day's modifier no longer narrows a cell (BOARD-SLOTS review)
+    days: Number(str('days', '2190')),
     pairs: typeof flags['pairs'] === 'string' ? (flags['pairs'] as string).split(',') : null,
     replay: Number(str('replay', String(REPLAY_SEEDS))),
   };
@@ -258,8 +259,9 @@ export async function cli(argv: readonly string[]): Promise<number> {
   // estimate then decides (new dice: other nonces on the pairing's dates)
   const again = o.replay > 0 ? borderlineCells(rows) : [];
   const replayed = again.map((c) => `${c.pair} ${c.difficulty}`);
+  const replayJobs: BoardJob[] = [];
   if (again.length > 0) {
-    const extra: BoardJob[] = [];
+    const extra = replayJobs;
     for (const c of again) {
       const ds = dates.get(c.pair) ?? [];
       const tier = SWEEP_CELLS.find((x) => x.difficulty === c.difficulty)?.pilotTier ?? 8;
@@ -279,7 +281,13 @@ export async function cli(argv: readonly string[]): Promise<number> {
   const md = sweepMarkdown(rows, o, { seconds, workers, contentHash: gameContent.hash, replayed });
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(`${out}.md`, `${md}\n`);
-  writeFileSync(`${out}.json`, JSON.stringify({ options: o, contentHash: gameContent.hash, seconds, workers, rows }, null, 2));
+  const all = [...jobs, ...replayJobs];
+  const byId = new Map<number, BoardJob>(all.map((j) => [j.id, j]));
+  const raw = results.map((r) => {
+    const j = byId.get(r.id);
+    return { ...r, date: j?.date, difficulty: j?.difficulty, nonce: j?.nonce, pilotTier: j?.pilot.kind === 'bot' ? j.pilot.tier : null };
+  });
+  writeFileSync(`${out}.json`, JSON.stringify({ options: o, contentHash: gameContent.hash, seconds, workers, rows, runs: raw }, null, 1));
   console.log(md);
   return 0;
 }
