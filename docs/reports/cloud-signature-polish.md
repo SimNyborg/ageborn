@@ -123,3 +123,5 @@ READY FOR REVIEW 830fb0689d
   The plate lands about 10 below the shield's own panel in each channel, so it reads as the same steel a shade further from the light. Strip: `docs/reports/img/dt-4b-plate-colour-844.webp` (both teams, zoomed from the 844 frame).
 - **Blind look** (one 844x390 frame, no caption): on the blue side, a Mantlet behind one tall shield of two stacked steel plates. On the orange side, the same, a little coppery because the enemy team colour is orange. Neither reads as a sign or a panel any more, so I kept the effect.
 - Merged origin/main-ipy06f first, without conflicts. Lint is clean, and `signaturePolish`, `drop2TellsPlacement`, `signatures3`, `signaturesStaging`, visuals, sigfx and integrity pass (4,582 tests).
+
+READY FOR REVIEW 6b06786d
