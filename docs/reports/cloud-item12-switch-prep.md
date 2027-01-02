@@ -6,7 +6,7 @@ Branch `paths-pace`, started again from `main-ipy06f` at `d6415a34` on 2027-01-0
 
 ## Ejerens prøve (dansk)
 
-Link (på telefonen, på langs): **https://simnyborg.github.io/ageborn/preview/?dev=1&paths=1**
+Link (på telefonen, liggende): **https://simnyborg.github.io/ageborn/preview/?dev=1&paths=1**
 
 Tryk Battle: det er en almindelig kamp med dine egne kort, men med de nye opgraderinger, og dit eget spil røres ikke.
 I kampen vælger du opgraderinger til dine tropper med knappen Council, og når du har sat et tårn op, giver et tryk på
@@ -62,7 +62,10 @@ is fixed and merged** (built on this branch, §8). With the paths live the bots 
 the fuzz), which fails `src/ai/test/fuzz.test.ts`, the three `tierOrder.*` tests, `src/ai/test/lead.test.ts` and
 `signatures.matches.test.ts` (drop 1's fuzz). Those six tests are not pins and may not be moved.
 
-1. **Start from green.** A checkout with `main-ipy06f` merged, drop 1 live (R4 done): `npm ci`, `npm run typecheck`,
+1. **Start from green.** A checkout with `main-ipy06f` merged, drop 1 live with R4's own failures already repointed
+   (in rehearsal B six of them are still red with the paths off, and the paths commit must not be the one that moves
+   them: `src/render/test/signatures3.hash.test.ts` 2, `src/meta/test/levelStepOff.test.ts` 2,
+   `src/meta/test/levelStepOn.test.ts` 1, `src/render/test/signaturePolish.test.ts` 1): `npm ci`, `npm run typecheck`,
    `npm run lint`, `npx vitest run` all green with `LIVE_UPGRADE_PATHS` false.
 2. **The constant and the two places that apply it:**
    - `src/content/upgradePaths.ts`: `export const LIVE_UPGRADE_PATHS = true;`
@@ -74,9 +77,12 @@ the fuzz), which fails `src/ai/test/fuzz.test.ts`, the three `tierOrder.*` tests
      export const contentBeforePaths: Content = compiled;
      ```
    - `src/content/drops.ts` (`contentFor`): the same for every drop except item 15's merged tables (the overlay's age
-     tables describe ten ages):
-     `const c = LIVE_UPGRADE_PATHS && !merged ? withUpgradePaths(compiled) : compiled;` with the import next to the
-     others. Without it the signature previews and the tools' `--signatures n` play without the paths.
+     tables describe ten ages), with a way to ask for a drop without the paths by name:
+     `paths?: false` in `ContentBuild`, `paths=false` in the cache key (`cacheKey(...)` plus `opts.paths === false ?
+     '|np' : ''`), and
+     `const c = LIVE_UPGRADE_PATHS && !merged && opts.paths !== false ? withUpgradePaths(compiled) : compiled;` with
+     the import next to the others. Without it the signature previews and the tools' `--signatures n` play without
+     the paths.
    - The overlay's module is then part of the content chunk; `pathsPreview.ts` keeps working (`withUpgradePaths`
      returns content that already has the paths).
 3. **The version: no `SIM_VERSION` bump.** The sim's code does not change at the switch (every path rule shipped inert
@@ -87,18 +93,28 @@ the fuzz), which fails `src/ai/test/fuzz.test.ts`, the three `tierOrder.*` tests
    date with the switch on).
 4. **The strings and the visual ids** (two files that other packages own; ask them first or do it in the switch
    commit with their nod):
-   - Move the `research` block of `src/i18n/paths.en.json` (44 keys, the War Council III picks) into
-     `src/i18n/content.en.json`, in place of the old picks; delete `research.defences.arsenal.*` and
-     `research.defences.quick_loaders.*` there (they left the Council). `src/content/test/strings.test.ts` checks both.
-   - Add `turret.path.heavy` and `turret.path.tar` (the rank III parts, `COUNCIL_MARK_VISUALS` in
-     `src/visuals/councilMarks.ts`) to the visual manifest `src/visuals/manifest.ts`, or let `tests/integrity/ids.test.ts`
-     read the council marks' table; the content's `turretPaths.branches[].visualId` must resolve.
+   - **Merge, do not replace:** merge the `research` keys of `src/i18n/paths.en.json` (44 keys) into the `research`
+     block of `src/i18n/content.en.json`, the paths' text winning where both have a key (War Council III keeps picks
+     such as Granary, Forage, Market, Bounty Hunters, Watchtowers, Engineers and Weapons, whose strings exist only in
+     `content.en.json`; replacing the block would delete 52 strings still in use). Then delete
+     `research.defences.arsenal.*` and `research.defences.quick_loaders.*` (they left the Council), then take the
+     `research` block out of `paths.en.json`. `tests/integrity/strings`, `src/content/test/strings.test.ts` and the
+     overlay's "every string key exists" check it (the reviewer's run: all three green done this way).
+   - **The two visual ids (ruled):** `tests/integrity/ids.test.ts` reads the council marks' table
+     (`COUNCIL_MARK_VISUALS` in `src/visuals/councilMarks.ts`) as a visual manifest beside `src/visuals/manifest.ts`,
+     so `turret.path.heavy` and `turret.path.tar` (the content's `turretPaths.branches[].visualId`) live in one place.
+     Nothing is added to `manifest.ts`. The orchestrator gave the nod for `src/i18n` and the integrity test.
 5. **The tools' switch retires.** With the paths in the content, `withUpgradePaths(c, bot, pace)` returns `c` as it is
    and drops the bot option or pace step without a word, so `--upgrades 1`, `--upgrades-bot` and `--upgrades-pace`
    would silently measure the default overlay and `--upgrades 0` could no longer turn the paths off. In the switch
    commit: `withUpgradePaths` throws when asked for a bot option or pace step other than the one the content carries,
-   and `tools/lib/upgrades.ts` refuses `--upgrades` while `LIVE_UPGRADE_PATHS` is true ("the paths are live"). Then the
-   tools' tests: `tools/test/upgrades.switch.test.ts` (4), `exploits.test.ts` (2: the overlay rows now join by
+   and `tools/lib/upgrades.ts` refuses `--upgrades` in any form while `LIVE_UPGRADE_PATHS` is true ("the paths are
+   live"; ruled: nothing may measure the default overlay under another name). Then the tools' tests:
+   `tools/test/upgrades.switch.test.ts` fails 10 cases under this guard (the reviewer's count; 4 without it): its
+   subject, the switch, is gone, so it is **rewritten, not repointed**: it keeps the gate 5 pick-pair tally (with
+   `contentBeforePaths` as its `live`) and the phase 4 rows that read the overlay as content, and its switch cases
+   become three: `--upgrades 1`, `--upgrades 0` and `--upgrades-pace fullWar` are each refused with "the paths are
+   live", and `withUpgradePaths(content, 'calm')` throws. `exploits.test.ts` (2: the overlay rows now join by
    default), `change7.test.ts`, `lbs.test.ts` (the Full War rope moves 30 s: 17400/18600 → 16800/18000; Last Base
    Standing, kind `untimed`, does not move) and `tools/test/lead.test.ts` (the lead prototype's `lead_balanced` sends
    one `leadNoUnit` on the paths: the lead owner reads it, as the paths and lead prototypes read drop 1).
@@ -110,9 +126,16 @@ the fuzz), which fails `src/ai/test/fuzz.test.ts`, the three `tierOrder.*` tests
    `./helpers` becomes `import { contentBeforePaths as content } from '@/content'`; the helpers keep the live content,
    so the fuzz and the tier order play the real game), `src/ui/hud/test/council.test.ts`, `src/ui/hud/test/paths.test.ts`,
    `src/sim/test/paths.test.ts`, `src/sim/test/a18.test.ts` (their `live`). In `src/ai/test/paths.test.ts` the gate 2
-   whole-match test also reads `contentBeforePaths` for its `d0` (else the bot options collapse into the default, see
-   step 5), and `src/app/test/matchSetup.test.ts`'s item 58 Ladder-only test (a seed that no longer diverges) reads it
-   too, as its drop 1 note already does for drop 1.
+   whole-match test builds its `d0` with `contentFor({ signatures: 0 })`, which carries the paths after step 2, so the
+   bot options would collapse into the default (step 5) and, under step 5's guard, throw. **What it plays after the
+   switch:** drop 0 without the paths by name,
+   `const d0 = contentFor({ signatures: 0, paths: false }) as Content;` (step 2's option), and on it
+   `withUpgradePaths(d0)`, `withUpgradePaths(d0, 'calm')` and `withUpgradePaths(d0, 'gap')` exactly as today; its
+   sides and bots are built from that content in the test itself (`sideConfig(c)`, `botProfile(c, ...)`,
+   `createBot(..., c)`), so no helper changes. Not drop 1: the test's own note says the calm option ranks fewer turrets
+   there, so it stays a drop 0 test until its owner reads drop 1. This is reasoned from the code, not re-run.
+   And `src/app/test/matchSetup.test.ts`'s item 58 Ladder-only test (a seed that no longer diverges) reads
+   `contentBeforePaths`, as its drop 1 note already does for drop 1.
 7. **The pins that move** (each takes the value the failing test prints). The rule for the day, as R4's: a failing
    test may move only if it pins the live hash, a constant of the switch, or something recorded on live content (or a
    drop played by name, which now carries the paths); any other failure stops the commit. The list from rehearsal A:
@@ -213,4 +236,17 @@ fix the same test gives 11 rejected of 12,703 (checked by stashing the brain cha
 - `npm run typecheck`, `npm run lint`, `npm run build`: clean.
 
 
-READY FOR REVIEW bdbffb46
+## 10. Round 3: the review's five edits to the steps (text only)
+
+From `docs/feedback/paths-pace.md` (ITEM12-SWITCH-PREP PASS) and `docs/reviews/item12-switch-prep.md`:
+
+1. Step 4, the strings: merge the paths' `research` keys into `content.en.json` (the paths' text wins), then delete
+   Arsenal and Quick Loaders, then take the block out of `paths.en.json`; replacing the block deleted 52 strings in use.
+2. Steps 5 and 6: `upgrades.switch.test.ts` is rewritten, not repointed (10 cases under the guard); the gate 2
+   whole-match test plays drop 0 without the paths by name, `contentFor({ signatures: 0, paths: false })`, a new
+   `paths: false` option of `contentFor` in step 2; no helper changes.
+3. Step 4, the visual ids: `tests/integrity/ids.test.ts` reads `COUNCIL_MARK_VISUALS` (ruled).
+4. Step 1: "with R4's own failures already repointed", the six named.
+5. The owner's text: "på telefonen, liggende".
+
+No code changed in this round; the steps were not rehearsed again.
