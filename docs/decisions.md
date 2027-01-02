@@ -9227,4 +9227,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Part 3: three levels move in the live data** (orchestrator ruling 2 of 2027-01-02): `LEVEL_TIER_SHIFT` in
   `raw/warPath.ts` adds -1 to the role's offset on Gunpowder L3, Bronze L3 and Bronze L7. It lives in `buildLevels`, so
   every map built from it (live, the drops, the merged and the Samurai map) carries it.
+- **Part 3's siege-wave script** (`tools/signatures/siegeWave.ts`): the Balanced script with the age's siege troop
+  (the Gunpowder Age's artillery where it has none) saved for, holding at 800 until its army is worth 1.5 times the
+  enemy troops in their half and holds a siege troop, then charging until that wave is gone. Its stance rule is the
+  only change from the Balanced reference.
 

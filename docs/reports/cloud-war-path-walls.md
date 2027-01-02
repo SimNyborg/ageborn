@@ -1,6 +1,6 @@
 # WAR-PATH-WALLS: levels that stop a new player on today's map
 
-**Status:** parts 1 and 2 passed. Part 3 (below, first) moves three levels in the live data and tests the answer to Moss. Branch `d3-gates` (the orchestrator's correction to the
+**Status:** parts 1 and 2 passed. Part 3 (below, first) moves three levels in the live data (pushed as c9ca88d6) and tests the answer to Moss. Branch `d3-gates` (the orchestrator's correction to the
 brief), started from `main-ipy06f` 8dd2c20c. New files only: the map tool `tools/signatures/warPathMap.ts`, its test
 `tools/test/warPathMap.test.ts` and the proposals `tools/signatures/patches/war-path-walls.json` (off: read only by the
 tool's `--patch`).
@@ -22,6 +22,68 @@ Normal, and III for Gunpowder L3 on Hard. Role, ★★ goal and reward do not ch
 - **The part 2 patch file is gone,** since its three entries are now live data.
 - **Checks:** the whole suite (653 files passed and 1 skipped; 12,476 tests passed and 3 skipped) and `npm run build`
   pass. No golden changed.
+
+### Does the answer to Moss work? The siege-wave script
+
+`tools/signatures/siegeWave.ts` (tested in `tools/test/siegeWave.test.ts`) plays the Balanced script with one
+change. It puts the age's siege troop in the baseline plan's first empty slot and saves for it when picked. An age
+without a `siege` troop, the Gunpowder Age, takes its artillery, the Bronze Cannon. The script holds at the flag
+until its army is worth 1.5 times the enemy troops in their half and holds a siege troop, then charges until that
+wave is gone. It holds while enemies stand in its own half.
+
+- Its own stance rule replaces the script's. Training, research, turrets, evolving and powers stay the Balanced
+  script's.
+- Set-up: the level's General at the Normal tier, the player's cards at the live bot level, 40 seeds a side, live and
+  drop 1.
+- I took the two controls from outside Moss's levels: Gunpowder L2 (Ledger) and Industrial L4 (Kettle).
+
+| Level | Band | Siege wave, live / drop 1 | Stand-in, live / drop 1 | Charges a match (live) | Matches with no charge (live, of 80) |
+|---|---|---|---|---|---|
+| Medieval L3 (Moss II, mix) | 65-80 | **68.8 / 76.3** | 57.5 / 45.6 | 1.25 | 16 |
+| Gunpowder S2 (Moss IV, side) | none | **60.0 / 56.9** | 18.8 / 11.2 | 1.10 | 25 |
+| Gunpowder L4 (Moss III, feature) | 60-75 | 36.3 / 35.0 | 6.2 / 3.8 | 0.75 | 44 |
+| Industrial L3 (Moss IV, mix) | 65-80 | 35.6 / 40.0 | 10.0 / 13.8 | 2.13 | 22 |
+| Gunpowder L1 (Moss II, intro) | 85-95 | **23.8 / 26.3** | 8.1 / 5.0 | 0.57 | 44 |
+| Control: Gunpowder L2 (Ledger III, practice) | 65-80 | 65.6 / 73.8 | 58.8 / 48.1 | 1.81 | 9 |
+| Control: Industrial L4 (Kettle IV, feature) | 60-75 | 61.3 / 62.5 | 41.2 / 41.2 | 3.14 | 2 |
+
+- **The answer works against Moss, and more than against the others.** On the controls the script gains 7-26 points
+  over the stand-in; on Moss's levels 11-46.
+- **Medieval L3 is in its band** with the script, and Gunpowder S2 reads about 60%. Both levels stay, and teaching
+  the move is the change they need.
+- **Gunpowder L4 and Industrial L3 land between the two cases** the brief names: 35-40%, over 30% but more than 10
+  points under the band. The answer is right, but the levels stay harder than their role. In 44 of 80 matches on
+  Gunpowder L4 the wave never reaches the 1.5× edge: Moss keeps a big army in her half.
+- **Gunpowder L1 stays under 30%.** It plays the Gunpowder Age alone, which has no siege troop, so the script brings
+  artillery. That is the player's situation too: on that level there is nothing to charge with.
+
+**What the script did that the stand-in did not**, as a player would read it: *it kept its army at the flag until
+it was bigger than hers and had a siege troop in it, then sent everything at once instead of troop by troop.*
+
+**Gunpowder L1, what else I tried** (the "one more script" and her turrets):
+
+- **A lower edge:** the same script charging at 1.0× reads worse (13.1% live; Gunpowder L4 30.0%, Industrial L3
+  38.8%).
+- **Her turrets are not the cause.** With one turret card in her Gunpowder plan she still wins: the script reads 23.8%
+  and the stand-in 8.1 / 5.6. With no turret card at all the script reads 32.5% and the stand-in 5.0 / 9.4. So a
+  change to her turrets' count or timing on the level would not fix it.
+- **Level-side, with the script:** tier offset -1 → -2 reads 38.1% live and 44.4% on drop 1 (stand-in 16.3 /
+  12.5). Bot level 4 → 3 reads 38.8% and 40.6% (stand-in 16.9 / 13.1). Both stay far under an intro's band.
+- **Nothing I tried beats her on Gunpowder L1 at an intro's rate.** From part 1, another General does: Pip reads
+  42.5 / 38.8 for the stand-in on drop 1, and Ledger's brain 55 / 57. An intro that teaches the new age with the
+  General who holds a line, in the one window without a siege troop, is the mismatch.
+
+**My proposal for Gunpowder L1, for the lead:** give the intro a General whose level does not need the siege answer.
+Moss's line then comes first on Gunpowder L4, where a siege troop exists in the window (Medieval). This is a level
+change, not her personality. It is not in the live data. Part 2 ruled against General swaps that copy L2, and Pip
+on L1 does not copy any level.
+
+**For the UI package** (the brief's teaching route): the level sheet could show Moss's own line, which is already in
+the strings ("Early turrets, holds the line, pushes in Overdrive."), and the Result could give a loss tip for a held
+line in the sentence above.
+
+**Checks:** typecheck clean; eslint clean on my files; `tools/test/siegeWave.test.ts` (4 tests) and the map tool's
+tests pass; the whole suite (654 files passed and 1 skipped; 12,480 tests passed and 3 skipped) and `npm run build` pass.
 
 ## Part 2 (orchestrator, 2027-01-02): the map with the tier-matched player bot
 
@@ -419,4 +481,3 @@ personality is an AI rule in practice, so his walls get level changes.
 
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
-
