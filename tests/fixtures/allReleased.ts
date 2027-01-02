@@ -8,6 +8,7 @@ import { compileContent } from '@/content/compile';
 import { baseMetaTables, counterFile, metaTables, type Content } from '@/content';
 import { raw as baseRaw } from '@/content/raw';
 import { LIVE_OVERLAYS, LIVE_SIGNATURE_DROP, applyOverlays } from '@/content/raw/signatures';
+import { applyMerge15, MERGE15_LIVE } from '@/content/raw/merge15';
 import type { RawContent } from '@/content/raw/types';
 import { skinList } from '@/content/skins';
 
@@ -18,8 +19,12 @@ function open<T extends { released?: boolean }>(x: T): T {
 }
 
 /** The raw tables with every `released` flag removed. */
-/** The live raw tables: the drops the live game plays applied, as `src/content/index.ts` builds them (none at drop 0). */
-const raw: RawContent = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS).raw;
+/**
+ * The live raw tables: the drops the live game plays applied, then item 15's merge once it is live, as
+ * `src/content/index.ts` builds them (none of either at drop 0).
+ */
+const overlaid = applyOverlays(baseRaw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
+const raw: RawContent = (MERGE15_LIVE ? applyMerge15(overlaid.raw, overlaid.meta) : overlaid).raw;
 
 export const rawAllReleased: RawContent = {
   ...raw,

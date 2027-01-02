@@ -11,7 +11,8 @@ import { contentFor } from '@/content/drops';
  * The file runs for drop 0 (the game before the drops) and for the live drop: one entry while they are the same, two once
  * drop 1 is live (R4-PREP, review round 1 finding 4). A test that only holds for drop 0 names it.
  */
-const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d })] as const);
+// Eight ages by name (MERGE15 push 57): the Fort roster is A16.14.4's, the Cosmic Age's included.
+const DROPS = [...new Set([0, LIVE_SIGNATURE_DROP as number])].map((d) => [`drop ${d}`, d, contentFor({ signatures: d, unmerged: true })] as const);
 
 describe.each(DROPS)('%s', (_label, drop, content) => {
 void drop;

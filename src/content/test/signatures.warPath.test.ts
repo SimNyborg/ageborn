@@ -13,11 +13,14 @@ import { raw } from '../raw';
 import { applyOverlays, type SignatureOverlay } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
 
-/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
-const content = contentFor({ signatures: 0 });
+/**
+ * The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. Drops 0 and
+ * 1 are read without the merge by name (MERGE15 push 57): the test is about what drop 1 patches, not the merge.
+ */
+const content = contentFor({ signatures: 0, unmerged: true });
 
 const table = flattenStrings(warpathStrings);
-const d1 = contentFor({ signatures: 1 });
+const d1 = contentFor({ signatures: 1, unmerged: true });
 
 function withLevels(levels: NonNullable<NonNullable<SignatureOverlay['meta']>['warPathLevels']>): SignatureOverlay {
   return { ...drop1, meta: { ...drop1.meta, warPathLevels: levels } };

@@ -92,7 +92,7 @@ export function fakeSaveDoc(overrides: Partial<SaveDoc> = {}): SaveDoc {
   for (const id of [...Object.keys(fakeContent.units), ...Object.keys(fakeContent.turrets)]) {
     collection[id] = { level: 1, copies: 0, isNew: false, foil: 'none' };
   }
-  const loadouts = {} as Record<AgeId, SaveDoc['warPlans'][number]['loadouts'][AgeId]>;
+  const loadouts = {} as SaveDoc['warPlans'][number]['loadouts'];
   for (const age of Object.keys(fakeContent.ages) as AgeId[]) {
     // v11: every saved loadout carries its Fort slot (empty until the slot opens, A16.14.6).
     loadouts[age] = { ...clone(age === 'stone' ? fakeLoadouts.stone : fakeLoadouts.medieval), fort: null };

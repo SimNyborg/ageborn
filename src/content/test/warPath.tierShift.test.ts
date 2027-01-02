@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { CompiledContent } from '@/contracts';
 import { levelTier } from '@/meta/warPath';
 import { content, type Content } from '../index';
-import { contentFor } from '../drops';
+import { contentFor, unmergedContent } from '../drops';
 import { LEVEL_TIER_SHIFT } from '../raw/warPath';
 
 type Level = { id: string; role: string; tierOffset: number; region: string; reward: unknown; goal2: unknown };
@@ -37,8 +37,9 @@ describe('War Path levels moved a tier down', () => {
       expect(l, id).toBeDefined();
       expect(l?.tierOffset, id).toBe((ROLE_OFFSET[l?.role ?? ''] ?? 0) + shift);
     }
-    // the regions of the live table (no chapter shift) keep the sawtooth everywhere else
-    for (const l of Object.values(levelsOf(content))) {
+    // the regions of the live table (no chapter shift) keep the sawtooth everywhere else: the eight-age table by name,
+    // whose Cosmic region has no chapter shift (MERGE15 push 57)
+    for (const l of Object.values(levelsOf(unmergedContent()))) {
       if (l.role === 'side' || Object.hasOwn(LEVEL_TIER_SHIFT, l.id)) continue;
       expect(l.tierOffset, l.id).toBe(ROLE_OFFSET[l.role]);
     }

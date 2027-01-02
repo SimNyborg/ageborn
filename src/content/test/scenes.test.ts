@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { stringTables } from '@/i18n';
 import { sceneClassicNameKey } from '../keys';
 import { sceneItems } from '../raw/scenes';
-import { content } from '../index';
+import { unmergedContent } from '../drops';
+
+// Eight ages by name (MERGE15 push 57): this test reads the tables as DESIGN lists them, the Cosmic Age's included;
+// once the merge is live, `unmergedContent()` keeps them readable.
+const content = unmergedContent();
 
 const en = stringTables.en ?? {};
 const scenes = content.cosmetics.collections.items.filter((x) => x.collection === 'scene');

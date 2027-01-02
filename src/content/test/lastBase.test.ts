@@ -4,7 +4,7 @@
  * checks that keep a broken schedule out.
  */
 import { describe, expect, it } from 'vitest';
-import { AGE_ORDER, FORMAT_MODES } from '../index';
+import { FORMAT_MODES } from '../index';
 import { contentFor } from '../drops';
 import { content } from '../index';
 import { UNTIMED, formats } from '../raw/economy';
@@ -25,10 +25,11 @@ describe('Last Base Standing formats (A2.10.1)', () => {
     const last = content.formats['last'];
     // Retreat is open from the start (owner decision 2026-10-07; 1:00 before).
     expect(last).toMatchObject({ kind: 'untimed', overdriveMs: 12 * M, siegeMs: 14.5 * M, finalBellMs: null, retreatAfterMs: 0 });
-    expect(last?.ages).toEqual(AGE_ORDER.slice(0, 7));
+    expect(last?.ages).toEqual(content.order.ages.slice(0, 7));
     // The seven-age windows there are room for (push 57, ruling 3): from Stone always, from Bronze with eight ages.
-    const windows = AGE_ORDER.length >= 8 ? ['last', 'last.bronze'] : ['last'];
-    if (AGE_ORDER.length >= 8) expect(content.formats['last.bronze']?.ages).toEqual(AGE_ORDER.slice(1, 8));
+    const ages = content.order.ages;
+    const windows = ages.length >= 8 ? ['last', 'last.bronze'] : ['last'];
+    if (ages.length >= 8) expect(content.formats['last.bronze']?.ages).toEqual(ages.slice(1, 8));
     // The same XP thresholds as the Full War window it shares.
     expect(last?.xpToNextOverride).toEqual(content.formats['full']?.xpToNextOverride);
     // Only those 7-age windows exist.
