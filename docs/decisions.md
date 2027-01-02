@@ -8708,3 +8708,23 @@ Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pot
   10-point margin. The bot is stronger everywhere in the age (the hint, the rally, her contact check). Not tuned: the
   War Path levels are read last, on the final content (the verdict's next step 6).
 - **Parity:** 100 non-Samurai matches identical against push 44's tip.
+
+### Item 15: the verdict on pushes 42 and 43 (MERGE15, push 46, 2027-01-02)
+
+- **Tests restored.** Push 43 deleted three tests that had nothing to do with the bait train, with the file they stood
+  in: the strength command's AI rules, and the War Path rows' reference window (2). They are back in
+  `tools/test/shogunRows.test.ts`.
+- **The loss tip** was not filed in push 43, as its entry says. It is now: `docs/requests/shogun-bait-loss-tip.md`.
+- **The hint table of push 43** ran with the bot on the deck-5 plan, first seed 1, 400 matches a row. `balanced`, which
+  the table lacks, does not move (the review, deck 7): 7.8% to 7.3% at tier V, 4.4% to 5.1% at tier VII.
+- **The bait check's gain bar is judged, not reported,** since push 43.
+- **The merge keeps the drops' teaching nodes** (UI-3's finding). `applyMerge15` rebuilt the War Path from its rows,
+  so on every merged build drop 1's run-up on Stone L2 went back to the live `stance`, and drop 2's Firing Line and
+  Square on Gunpowder L2 and L8 taught nothing. `mergedWarPath` now keeps the base's lesson wherever the merge leaves a
+  level's lesson as the live tables have it; the Samurai build goes through it too. A test compares drops 1 and 2 with
+  their merged builds, node by node.
+- **The merge of main-ipy06f** (drop 2's Grenadier at 262 HP, drop 3's Future half): the merged matrix is main's
+  (`--check` current), the Samurai matrix is regenerated (shogun-sig2-d70dee81), main's pins with the two Samurai
+  builds re-pinned (sh2 3ce5751f, sh3 d8fbb6ad). G4's top six on it: Stirrup Spear × Lineage Reciter 0.917, Gate
+  Mallet × Lineage Reciter 0.913, Stirrup Spear × Banner Taker 0.912, Lineage Reciter × Banner Taker 0.907, Stirrup
+  Spear × Gate Mallet 0.901, Gate Mallet × Banner Taker 0.857.
