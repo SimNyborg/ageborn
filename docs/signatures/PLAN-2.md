@@ -995,7 +995,7 @@ none crashed.
 | 5 | **Drop 1's R4** (its switch-on). Drop 2's M19 and switch-on wait for it (sections 3 and 4) | drop 1's lead, the orchestrator | drop 1's R3 | as PLAN 9 | `LIVE_SIGNATURE_DROP` 1, `SIM_VERSION` 11.0.0 |
 | 6 | **M19: golden 19** on a drop-2 fixture copy (`tests/fixtures/signatures2.ts`): every drop-2 kind, the Firing Line and the Square | lead | 5 | 2-3 hours | golden 19 and its coverage test |
 | 7 | **The owner's video** (`docs/signatures/video-2.md`, written on `video-1.md`'s pattern). About 2 minutes 15 seconds of real battles at phone size, each drop-2 mechanic once: Burn, Focus, Backstep, Tunnel, Overrun, Rampage, Spotting, the Firing Line, the Square, and the drop-1 families on drop-2 cards. Recorded on the tree REVIEW passed, after the owner's list is answered | the lead (script); the orchestrator (recording, cut, Danish words) | 3, 4a-4c | script 1-2 hours; recording and cut about half a day | the owner says go, or the changes go back to steps 1-4 |
-| 8 | **The switch-on (R2)**, one commit by the lead, merged and deployed by the orchestrator. `LIVE_SIGNATURE_DROP` 2; `SIM_VERSION` 11.1.0 if goldens 01-18 keep their hashes, else 12.0.0; goldens re-recorded for the version string; the live hash pins. `counters.json` regenerated on drop 2, with `counters.sig2.json` and its lazy import gone and item 15's merged matrix (`counters.m15.sig2.json`) regenerated in the same commit. The AI's live regression re-recorded, `docs/signatures/release-2.md` with the owner's list, and the docs. Checks as PLAN 9's R4 (both `tsc`, `eslint`, the whole vitest suite, e2e, a build, and a smoke table on the switched content matching F2e's). Rollback: one revert | lead, orchestrator | 6, 7 | about half a day plus CI | drop 2 live |
+| 8 | **The switch-on (R2)**, one commit by the lead, merged and deployed by the orchestrator. `LIVE_SIGNATURE_DROP` 2; `SIM_VERSION` 11.1.0 if goldens 01-18 keep their hashes, else 12.0.0; goldens re-recorded for the version string; the live hash pins. `counters.json` regenerated on drop 2, with `counters.sig2.json` and its lazy import gone and item 15's merged matrix (`counters.m15.sig2.json`) regenerated in the same commit. The AI's live regression re-recorded, `docs/signatures/release-2.md` with the owner's list, and the docs. Checks as PLAN 9's R4 (both `tsc`, `eslint`, the whole vitest suite, e2e, a build, and a smoke table on the switched content matching F2e's). Rollback: one revert. The exact steps: section 9 (DROP2-SWITCH-PREP) | lead, orchestrator | 6, 7 | about half a day plus CI | drop 2 live |
 
 **Drop 1's numbers under drop 2.** Drop 2 sits on drop 1's numbers. A drop-1 number or rule that changes before drop
 2's switch-on regenerates X2 and re-reads the rows it moves (8.1 item 1), and that takes a cloud round. Drop 1's first
@@ -1204,3 +1204,90 @@ above, with the one question (ship the formations). Steps 4a-4c do not wait for 
 Strong and Weak lines, the Wall Gunner's reworded one included, and the copy-pass lines in the ruling's item 4. The
 first balance window after the switch-on takes, beside drop 1's list: the Hussar (first, with the Matriarch), the
 Dreadnought's crew, and the Wall Gunner against the heavies.
+
+## 9. The switch-on (R2) as steps
+
+Written by DROP2-SWITCH-PREP (2027-01-02, `docs/reports/cloud-drop2-switch-prep.md`) from a rehearsal on a scratch
+tree: drop 1's steps (PLAN section 9 R4) taken as written on 511548c7e, then these steps on top. This section is section
+3's R2 and 8.9's step 8 spelled out; where it and row 8 differ, this section is the newer reading. Everything the
+switch-on needs is on the tree behind the switch, so the commit changes two constants, the version, the generated files
+and the pins in step 5. On the rehearsal every other failure was a test that read the live content as an older drop or a
+tool fault; those are fixed on the tree and hold with the switch off and on.
+
+**Before.** Drop 1 is live (PLAN 9 R4 merged and deployed), REVIEW's step 4c has no S1 or S2 open, the owner has
+answered 8.9's list (the formations) and seen the video. The two raiders stay held back, as the owner ruled: Powder
+Monkey and Dispatch Rider (`HELD_BACK` in `src/content/raw/signatures/drop2.ts`, `released` stays as it is). Drop 2 adds
+no new cards (`newUnits: []`).
+
+1. **Start from green, and record the smoke table's first half.** A checkout of the tree REVIEW passed, with
+   `main-ipy06f` merged: `npm ci`, `npm run typecheck`, `npm run lint`, `npx vitest run`, all green with
+   `LIVE_SIGNATURE_DROP` 1. Every matrix fresh: `for a in "" "--signatures 0" "--signatures 2" "--merge15 --signatures
+   2" "--shogun --signatures 2"; do npx tsx tools/counters.ts $a --check; done` prints no stale file (a stale one is a
+   commit of its own before R2). Until the switch no command writes `counters.sig1.json`: if live content or the sim
+   changed since drop 1's switch-on, copy `counters.json` over it and prefix its `inputHash` with `sig1-`. Then the
+   smoke table's first half: `npx tsx tools/sim-cli.ts balance --signatures 2 --cards voltigeurs,highlander
+   --card-format w1.gunpowder --no-mirror --no-scenarios --matches 60 --out /tmp/pre --no-gate`.
+2. **The constants** (`src/content/raw/signatures/index.ts`):
+   - `export const LIVE_SIGNATURE_DROP = 2;`
+   - `export const LIVE_OVERLAYS: readonly SignatureOverlay[] = [drop1, drop2];` with `import { drop2 } from './drop2';`
+     next to drop 1's import. Both overlays, in that order: without `drop2` every test file fails at import.
+3. **The version** (`src/sim/replay.ts`): `export const SIM_VERSION = '11.1.0';`. On the rehearsal goldens 01-19 kept
+   their play (`src/sim/test/golden.test.ts` green at 11.1.0), so the minor step applies; if a golden moves on the day,
+   the version is `12.0.0` and the golden is re-recorded in the same commit. Stored replays read "Recorded on an older
+   build".
+4. **The generated files.** The counter input hash carries `SIM_VERSION`, so every matrix goes stale by its hash alone:
+   `for a in "" "--signatures 0" "--signatures 1" "--merge15 --signatures 2" "--shogun --signatures 2"; do npx tsx
+   tools/counters.ts $a & done; wait` (about 18 minutes on 4 cores on the rehearsal), then the same loop with `--check`
+   prints no stale file.
+   - `counters.json` becomes drop 2's matrix. `counters.sig0.json` and `counters.sig1.json` become drop 0's and drop 1's
+     own at 11.1.0; both are mandatory now (`counterFileFor` throws for a drop below the live one without its file, and
+     the tools measure drop 2 against drop 1, `referenceContent`).
+   - `counters.m15.sig2.json` and `counters.shogun.sig2.json` are regenerated (their hash carries the version too).
+   - `counters.sig2.json` stays, with its import and its `2:` entry in `SIGNATURE_COUNTERS` (`src/content/drops.ts`). No
+     build reads it while drop 2 is live, but once drop 3 is live drop 2 is below it and needs its own file again
+     (as `counters.sig1.json` does in this step). Row 8's removal would only have to be undone then.
+5. **The pins that move** (each takes the value the failing test prints). The rule is drop 1's: a failing test may move
+   only if it pins the live hash or something recorded on live content; any other failure stops the commit. The list on
+   the rehearsal (26 vitest failures before the fixes of step 6; these 14 remain, all of this kind):
+   - the live content hash, drop 1's → drop 2's (`effad0e1` on 511548c7e) in `src/content/test/signatures.test.ts`
+     ("keeps the live content hash" and "compiles the live content from the live tables": `LIVE_HASH`; "is off": the
+     constant, now expected at 2), `merge15.test.ts`, `shogun.test.ts`;
+   - `upgradePaths.test.ts`, the default overlay's hash (`a0f43f93` on 511548c7e);
+   - the live match recordings: `src/tutorial/test/ui3Inert.test.ts` (2) and `src/render/test/signatures3.hash.test.ts`
+     (live and liveReachOff);
+   - `src/meta/test/levelStepOff.test.ts` (2) and `levelStepOn.test.ts` (1), the opponents picked on live content;
+   - `src/app/test/boardRules.test.ts`: add the new pin its message asks for (`effad0e1.11.1.0.b2`), and do not raise
+     `BOARD_RULES_VERSION`.
+   The recorded drop-0 matches (`src/ai/test/signatures.live.test.ts`, the AI's live regression, and
+   `signatures3.identity.test.ts`) do not move: they play drop 0 by name on its own matrix, so row 8's "AI's live
+   regression re-recorded" is not needed.
+6. **Already done on the tree (DROP2-SWITCH-PREP), nothing to do on the day.** The tests that read the live content as
+   an older drop now name it, and the tools handle a merged drop above the live one: `signaturePolish.test.ts` (2),
+   `drop2Fix.test.ts`, `src/sim/test/a17.test.ts` (the Sapper), `targeting.test.ts` (the reviewer's trace),
+   `signatures.drop2.schema.test.ts`, `signatures.drop2.test.ts` (the matrix prefix), `tools/test/proxies.test.ts` (the
+   shield ball has no Shield Wall front in Gunpowder once the Highlander has Frenzy), `mint.switch.test.ts`,
+   `signatures.switch.test.ts` (drop 3 is always merged), and `matrixFreshness` in `tools/signatures/report.ts`, which
+   threw for a merged drop. In e2e: the budget's target check allows the keyword chip's 28 px pill (it carries a 48 px
+   target), the Card detail's control cap counts the rule chips apart (at most 2), and the album's place test brings a
+   row into view instead of trusting 1,400 px.
+7. **Checks before the commit:** `npm run typecheck`, `npm run lint`, `npx vitest run` (green after step 5),
+   `npm run build`, and the whole Chromium e2e suite (`npx playwright test --project chromium --trace off`, about 40
+   minutes; 808 tests, 17 skipped, on the rehearsal all green after step 6).
+8. **The smoke table's second half:** step 1's command without `--signatures 2`, into `/tmp/post`. The two
+   `balance.json` files hold the same results and differ only in `createdAt`, `durationMs`, `avgMatchMs`, `title`,
+   `params.cardFormat` and `params.signatures`.
+9. **The rows to read on the switched live content** (bars as drop 1's 8b): for each age, mono Anti-heavy against mono
+   Heavy at equal level and with the Heavy side a card level up (at least 70% each) and mono Heavy against tier VII (at
+   most 35%): `npx tsx docs/signatures/reports/drop1-modern-lane/laneRows.ts w1.<age> 60001 500 /tmp/lane-<age>.json`
+   (`LANE_DROP` unset reads the live drop) for the eight ages; Gunpowder and Industrial are the ones drop 2 changes, and
+   their pre-switch reading is in the report. Also mono Anti-heavy (the Bazooka Trooper) against tier VII in
+   `w1.modern`, at most 35%. A row that fails stops the switch-on until the lead reads it.
+10. **In the browser** (`npm run play`, 844 × 390 and 1280 × 720): a fresh save plays matches 1 to 3; a maxed save
+    (`?tester=1`, Everything unlocked) plays a Standard War through Gunpowder and Industrial and War Path Gunpowder L2
+    and L8; the card details and the album show Gunpowder's and Industrial's chips and Strong and Weak lines; Powder
+    Monkey and Dispatch Rider keep today's stats and text under their Raider chip; the drop's sounds play.
+11. **The docs:** DESIGN A18.17's status line for drop 2, PLAN-2 section 3's R2 row, `docs/PROGRESS.md`,
+    `docs/decisions.md`, the release notes `docs/signatures/release-2.md` with the owner's list (8.9) and A15.20's risk
+    note. Saves need nothing. The preview's storage (`ageborn.sig2/`) stays and nothing reads it.
+- Rollback: one revert commit (`LIVE_SIGNATURE_DROP` 1, `LIVE_OVERLAYS` [drop1], `SIM_VERSION` 11.0.0, the regenerated
+  matrices back).

@@ -6,14 +6,16 @@
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, FormatId, SimEvent } from '@/contracts';
 import { content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { createSim } from '../createSim';
 import { devPlaceTurret, devSetGold, devSetPower, devSetXp, devSpawn, simCtx, stepN, unitById } from '../debug';
 import { agesOf, L, matchConfig, ofKind, pLu, sideConfig, Stamper, stun } from './helpers';
 
-const real: CompiledContent = content;
+const live: CompiledContent = content;
 
-/** A no-clock lane on the live content; side 0 sits in `age` with that age's power (alternate on request). */
-function lane(o: { format?: FormatId; age?: string; altPower?: boolean } = {}) {
+/** A no-clock lane on the live content (or `content`); side 0 sits in `age` with that age's power (alternate on request). */
+function lane(o: { format?: FormatId; age?: string; altPower?: boolean; content?: CompiledContent } = {}) {
+  const real = o.content ?? live;
   const sides = [
     sideConfig(real, { plan: { altPower: o.altPower ?? false } }),
     sideConfig(real, { isBot: true, label: 'AI Test' }),
@@ -53,7 +55,7 @@ function cast(sim: ReturnType<typeof lane>, p?: number, slot: 'home' | 'field' =
 
 describe('A17 content runs on the sim', () => {
   it('the live content has 8 ages; Full War walks 7 of them and the Bronze window reaches Cosmic (A18.3.4)', () => {
-    expect(agesOf(real)).toEqual(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
+    expect(agesOf(live)).toEqual(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic']);
     const walk = (format: FormatId, evolves: number): ReturnType<typeof simCtx> => {
       const sim = lane({ format });
       for (let i = 0; i < evolves; i += 1) {
@@ -190,8 +192,9 @@ describe('A17.15 first-time combinations of existing kinds', () => {
     expect(boom.every((h) => h.damage === 35000)).toBe(true);
   });
 
-  it('Sapper: siegeOnly walks past to the base; its Short Fuse burst hits ground enemies and never the base', () => {
-    const sim = lane({ age: 'industrial' });
+  it("Sapper: siegeOnly walks past to the base; its Short Fuse burst hits ground enemies and never the base (drop 0's Sapper)", () => {
+    // drop 0 by name: drop 2's Sapper tunnels under the line instead of walking it (PLAN-2)
+    const sim = lane({ age: 'industrial', content: contentFor({ signatures: 0 }) });
     const s = devSpawn(sim, 0, 'sapper', { p: L - 40 });
     const ev = stepN(sim, 60);
     const base = ofKind(ev, 'baseDamaged').filter((b) => b.side === 1);
@@ -293,7 +296,7 @@ describe('A17.15 rule 4: the underdog bounty compares global age indices', () =>
     expect(killBounty('full', 'bronze', 'footman')).toBe(37500);
     // A window that starts in Bronze (A18.3.4): position 0 is index 1, so a Bronze side is no underdog
     // against a Bronze card, and a Medieval card still pays the bonus.
-    expect(killBounty('short.bronze', 'bronze', 'phalangite')).toBe(Math.trunc((((real.units.phalangite?.cost ?? 0) * 1000) / 2)));
+    expect(killBounty('short.bronze', 'bronze', 'phalangite')).toBe(Math.trunc((((live.units.phalangite?.cost ?? 0) * 1000) / 2)));
     expect(killBounty('short.bronze', 'bronze', 'footman')).toBe(37500);
   });
 });

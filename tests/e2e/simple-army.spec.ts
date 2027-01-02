@@ -64,12 +64,18 @@ for (const vp of VIEWPORTS) {
       for (const card of ['card-bonker', 'card-meteor_shower', 'card-pikeman']) {
         await open(page, vp, `${card}/mid`);
         const all = await controlsOf(page);
-        expect(all.chrome, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(4);
+        // A live signature drop adds the card's rule chips (its keyword, its formation): part of the card's text, one tap
+        // to its rule, not chrome to choose between. They are capped on their own.
+        const rules = all.chromeLabels.filter((l) => /: tap for the rule$/.test(l)).length;
+        expect(rules, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(2);
+        expect(all.chrome - rules, `${card}: ${all.chromeLabels.join(' | ')}`).toBeLessThanOrEqual(4);
         await expect(page.getByTestId('card-odds')).toHaveCount(0);
       }
       await open(page, vp, 'card-unowned/mid');
       const unowned = await controlsOf(page);
-      expect(unowned.chrome, unowned.chromeLabels.join(' | ')).toBeLessThanOrEqual(3);
+      const unownedRules = unowned.chromeLabels.filter((l) => /: tap for the rule$/.test(l)).length;
+      expect(unownedRules, unowned.chromeLabels.join(' | ')).toBeLessThanOrEqual(2);
+      expect(unowned.chrome - unownedRules, unowned.chromeLabels.join(' | ')).toBeLessThanOrEqual(3);
       await expect(page.getByTestId('card-craft')).toHaveAttribute('data-primary', '');
       await expect(page.getByTestId('card-source-bar')).toBeVisible();
     });

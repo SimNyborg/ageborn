@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
+import { DROPS_BEFORE_MERGE15 } from '../../src/content/drops';
 import { mintContentFor } from '../../src/content/mint';
 import { FORT_KINDS, fortKindsFor, fortRows, fortsDefaults, fortsSections } from '../forts';
 import { fortCardOf, playFortJob } from '../lib/fortMatch';
@@ -16,6 +17,9 @@ import { LIVE_SIGNATURE_DROP } from '../../src/content';
 
 /** The drop above the live one: drop 1 while the live game plays drop 0, drop 2 once drop 1 is live (R4-PREP). */
 const ABOVE = LIVE_SIGNATURE_DROP + 1;
+// The Mint plays on top of a drop that is not merged (tools/lib/patch.ts: `--mint` is off with item 15's merge, and
+// drop 3 and later are always merged): the drop above the live one while that is drop 1 or 2, else drop 0.
+const MINT_DROP = ABOVE <= DROPS_BEFORE_MERGE15 ? ABOVE : 0;
 
 
 const saved = { mint: process.env[MINT_ENV], sig: process.env[SIGNATURES_ENV], patch: process.env[PATCH_ENV] };
@@ -53,8 +57,8 @@ describe('the Mint setting', () => {
     expect(patchedGameContent().hash).not.toBe(content.hash);
     expect(mintReportDir('reports')).toBe('reports/mint');
     expect(mintTitle('Fort gates')).toBe('Fort gates, with the Mint');
-    process.env[SIGNATURES_ENV] = String(ABOVE);
-    expect(patchedGameContent()).toBe(mintContentFor({ signatures: ABOVE }));
+    process.env[SIGNATURES_ENV] = String(MINT_DROP);
+    expect(patchedGameContent()).toBe(mintContentFor({ signatures: MINT_DROP }));
     setMint(false);
     expect(isMintRun()).toBe(false);
   });

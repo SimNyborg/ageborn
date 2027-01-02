@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Loadout, Observation } from '../../src/contracts';
-import { contentFor } from '../../src/content/drops';
+import { contentFor, isMerged } from '../../src/content/drops';
 import { buildReplay, createSim } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
 import { SIGNATURES_ENV, setSignatureDrop } from '../lib/signatures';
@@ -485,6 +485,11 @@ describe('the gate table\'s matrix freshness (R4-PREP, review round 1 finding 6)
     const live = matrixFreshness(LIVE_SIGNATURE_DROP);
     expect(live.expected).not.toMatch(/^sig/);
     expect(live.stale).toBe(false);
-    expect(matrixFreshness(LIVE_SIGNATURE_DROP + 1).expected).toMatch(new RegExp(`^sig${LIVE_SIGNATURE_DROP + 1}-`));
+    const above = LIVE_SIGNATURE_DROP + 1;
+    // drop 3 and later are always merged: their matrix is the merged one (`m15-sig<n>-`)
+    expect(matrixFreshness(above).expected).toMatch(new RegExp(`^${isMerged({ signatures: above }) ? 'm15-' : ''}sig${above}-`));
+    // a merged build reads the merged tables and names the merged file (this threw for a drop above the merge)
+    expect(matrixFreshness(3).expected).toMatch(/^m15-sig3-/);
+    expect(matrixFreshness(2, { merge15: true }).expected).toMatch(/^m15-sig2-/);
   });
 });

@@ -11,7 +11,7 @@ import strings from '@/i18n/content.en.json';
 import tutorial from '@/i18n/tutorial.en.json';
 import { compileContent } from '../compile';
 import { albumFor, ageFlavourKeyFor, applySignatures, contentFor, counterFileFor, dropFlavourKeys, signatureStringKeys } from '../drops';
-import { baseMetaTables, counterFile, formationsIn, formationsOfRole, type SignatureOverlay } from '../index';
+import { baseMetaTables, counterFile, formationsIn, formationsOfRole, LIVE_SIGNATURE_DROP, type SignatureOverlay } from '../index';
 import { raw } from '../raw';
 import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
@@ -513,7 +513,8 @@ describe('drop 2 moves neither the live content nor drop 1 (A18.17.13, PLAN-2 ru
   it('compiles drop 2 as drop 1 plus drop 2, validated, with its own matrix (X2, PLAN-2 8.1 item 1)', () => {
     expect(validateContent(c)).toEqual([]);
     expect(c.hash).not.toBe(d1.hash);
-    expect(counterFileFor(2).inputHash).toMatch(/^sig2-/);
+    // drop 2's own file while it is above the live drop; counters.json (no prefix) once it is live
+    expect(counterFileFor(2).inputHash).toMatch(LIVE_SIGNATURE_DROP >= 2 ? /^[0-9a-f]+$/ : /^sig2-/);
     expect(counterFileFor(2).inputHash).not.toBe(counterFileFor(1).inputHash);
   });
 

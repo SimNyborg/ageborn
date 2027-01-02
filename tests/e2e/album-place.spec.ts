@@ -23,6 +23,13 @@ for (const vp of [
       s.scrollTop = 1400;
     });
     await page.waitForTimeout(500);
+    // The rows' heights follow the content (a live signature drop changes them), so 1,400 px may leave no whole row
+    // inside the window: bring the next row's top to 130 px.
+    await body.evaluate((s) => {
+      const t = [...s.querySelectorAll<HTMLElement>('[data-tile]')].find((e) => e.getBoundingClientRect().top > 120);
+      if (t) s.scrollTop += t.getBoundingClientRect().top - 130;
+    });
+    await page.waitForTimeout(500);
     const tile = await page.evaluate(() => {
       const t = [...document.querySelectorAll<HTMLElement>('[data-tile]')].find((e) => {
         const r = e.getBoundingClientRect();
