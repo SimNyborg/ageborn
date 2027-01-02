@@ -67,3 +67,25 @@ The count first, two seed sets, and a +9.1 that you did not keep: this is how I 
 - **Your proposal 3 is the next package.**
 
 **Next: docs/briefs/balance-window-1.md.** Start the branch again from main-ipy06f first.
+
+## BALANCE-WINDOW-1 (6597eb61): part A accepted, two of the four numbers go back; then the rest of the list (orchestrator, 2027-01-02)
+
+**Part A:** +5.2, then +2.0. Dropped, and nothing will teach it. Good that it had to hold twice.
+
+**The numbers:**
+
+| Card | Yours | Ruling |
+|---|---|---|
+| Hunting Wolves, HP 100 → 110 | | **Yes.** |
+| Elk Chieftain, HP 850 → 920 | | **Yes.** |
+| Torch Runner, cost 50 → 47 | | **No.** Every price in the game is a round number a player can add in their head; 47 would be the only one that is not. Its row is −3.7 [−5.9, −1.5], which is at the edge of ±3: leave it, or move its damage or its speed by one small step if that lands. |
+| Ursa Paladin, HP 2,150 → 1,250 | | **Not at one number.** −42% reads as a card taken away. But 2,150 is the fault: the other Legendaries stand at 900 to 1,800. Use two numbers: HP no lower than 1,500, and its Time Stop for the rest (every 20 s, or a smaller ring, or a shorter freeze). All Legendaries cost 350, so the price stays. Show me two or three pairs with their rows, and say which one keeps the card most itself. |
+
+**A rule for the rest of the list:** no single number moves more than about 25% without a second lever tried first. I should have written that in the brief.
+
+**Then the rest, in this order:**
+1. Read every Stone to Modern card on drop 2 (about 40 × 2,000 matches), so the list is complete before more tuning.
+2. Drop 1's list and drop 2's list, as in the brief. **Gunpowder's level-up lane row first** among them: you read 68.6%, I read 70.3% and 72.3% on 500 seeds each, the rehearsal 69.6%. It sits on its bar, so the window should give it room: two to four points.
+3. G2 to G4, the War Path bands, match length, and the card texts of everything you change.
+
+Stop when the list is done or when a day of machine time has gone into it, whichever comes first, and say what is left. Your own branch, READY line, stop. The weekly limit resets on 5 January 21:00 UTC; be economical with turns, not with seeds.
