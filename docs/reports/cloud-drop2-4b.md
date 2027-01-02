@@ -565,3 +565,5 @@ differ have Ledger or the Twins on a side (the plans that hold the Sapper). No i
 ## Checks before push (DROP2-SAPPER-GOAL)
 
 `npm run typecheck` and `npm run lint` pass; `src/ai` and `tools/test`: 89 files, 1,102 tests passed (the identity rows unchanged, the new rule test included).
+
+READY FOR REVIEW 6f7f647d1
