@@ -622,30 +622,6 @@
     padding-block: 0;
   }
 }
-/* The same on a wide, very short phone (844 x 340): the headline stands beside the chart. */
-@container ui-root (max-height: 350px) and (min-width: 700px) {
-  .result__left:has(.result-level) .story-card {
-    flex-direction: row;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .result__left:has(.result-level) .story-card__head {
-    display: contents;
-  }
-  .result__left:has(.result-level) .story-card__title {
-    flex: 0 1 auto;
-    align-self: center;
-    max-width: 40%;
-  }
-  .result__left:has(.result-level) .story-card .ledger-chart--card {
-    flex: 1 1 0;
-    order: 1;
-  }
-  .result__left:has(.result-level) .story-card__more {
-    align-self: center;
-    order: 2;
-  }
-}
 /* Tall screens: the page fills the recap beside the MVP (narrowed a little), the chart takes the height. */
 @container ui-root (min-height: 600px) {
   .result__recapBody .story-card {

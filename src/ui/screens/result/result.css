@@ -818,6 +818,11 @@
   .result__left:has(.result-level) .result__reason {
     padding-inline: 5px;
   }
+  /* room for "vs Sgt. Boomsworth AI" and the longest reason line beside the portrait */
+  .result__left:has(.result-level) .result__hero .ui-avatar {
+    width: 56px !important;
+    height: 56px !important;
+  }
 }
 /* narrow and low: the crest steps aside under a level badge, so the title, the rival's name and how the battle ended
    keep one line each (the longest, "Both bases fell together at 5:31", included) */

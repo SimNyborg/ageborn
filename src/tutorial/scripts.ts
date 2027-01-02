@@ -69,9 +69,10 @@ export type BeatTrigger =
   | { k: 'foeHeavy'; viewLu: number }
   /**
    * The player's stance has not been Charge for this long (MVP fix 2026-10-01: match 1 has no clock,
-   * so an army parked on Hold or Fall back would stall the training match forever).
+   * so an army parked on Hold or Fall back would stall the training match forever). `calm`: only while the base has
+   * half its health or more and Last Stand is not armed (match 2: below that, Hold and Back are right).
    */
-  | { k: 'offCharge'; ticks: number };
+  | { k: 'offCharge'; ticks: number; calm?: boolean };
 
 /** What ends a shown beat. */
 export type BeatDone =
@@ -112,6 +113,8 @@ export interface Beat {
    * re-arming beats last in a sequential script, so they never hold up a later beat.
    */
   rearm?: boolean;
+  /** A re-arming beat is over once it has been shown this many times (default: no limit). */
+  maxShows?: number;
 }
 
 /** Old Grogg's scripted sends (A7.4, A8): train commands through the normal command API (B10). */
@@ -357,9 +360,10 @@ const MATCH2_STANCE_BEATS: readonly Beat[] = [
   // says match 1's line, so the narrator reuses that line's voice files and nothing needs rendering for the flip
   // (docs/feedback/item61-p1.md round 2), as the stall guard reuses `tutorial.m1.charge`.
   { id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
-  // Unlike match 1's guard it waits its turn and lets go after 8 s (R11 delta review): a Short War has a clock, Hold is
-  // right when the base is low, and a guard that jumped the queue and never ended hid every later lesson, Last Stand's too.
-  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, timeoutTicks: sec(8), rearm: true },
+  // Unlike match 1's guard (R11 delta review, two rounds) it waits its turn, lets go after 8 s, shows once in the match
+  // and never at a low base: a Short War has a clock, Hold is right when the base is low, a player who gathers and then
+  // charges goes off Charge all match, and a guard that never ended hid every later lesson, Last Stand's too.
+  { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS, calm: true }, done: { k: 'stance', stance: 'charge' }, timeoutTicks: sec(8), rearm: true, maxShows: 1 },
 ];
 
 /** Match 2's beats, with the stance beats when the stance first appears in match 2. */

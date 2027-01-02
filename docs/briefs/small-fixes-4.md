@@ -20,3 +20,7 @@ For the R6-LEFTOVERS session, on its own branch `r6-leftovers`, started again fr
 4. **Widen what CI checks:** `result-warPathLossStory`, `customize-general` and `vs-general` into `PAGES`, and 568x320 and 844x340 into `SIZES`, if the run stays under two minutes more. Otherwise choose, and say what you left out.
 
 Typecheck (both configs), lint, the vitest files you touch, the e2e specs of the screens you touch. Report: a section in your report with the pictures' findings in words, ending with READY FOR REVIEW <commit>. Push and stop. Be economical: the weekly limit resets on 5 January 21:00 UTC.
+
+## Added 2027-01-02 (R11 delta review, round 2)
+
+6. **The wave tip counts troops that gather.** `TrickleDetector` (`src/app/trickle.ts`) counts every spawn 2 s apart, also while the player's army stands on Hold at the flag. In 5 of 57 measured losses it told a player who had gathered "units sent one by one fall one by one"; the in-battle hint "Save gold, then send them together." fires on the same count. Skip spawns while the player's stance is `hold` (the state it is fed needs `sides`), one unit test, and read `tools/heldLineTips.ts` before and after.

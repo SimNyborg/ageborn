@@ -229,7 +229,7 @@ describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
     { id: 'm1.charge', scriptId: 'match1' as const, guard: match1Script(1).beats.find((b) => b.id === 'm1.charge')! },
     { id: 'm2.charge', scriptId: 'match2' as const, guard: match2Script(2).beats.find((b) => b.id === 'm2.charge')! },
   ];
-  it.each(guards)('$id points at Charge after 10 s off Charge, ends on Charge, and re-arms', ({ id, scriptId, guard }) => {
+  it.each(guards)('$id points at Charge after 10 s off Charge, ends on Charge, and re-arms in match 1', ({ id, scriptId, guard }) => {
     const h = new Harness(config({ format: 'tutorial' }));
     const log: DirectorLogEntry[] = [];
     const d = new TutorialDirector({ id: scriptId, sequential: true, beats: [guard] }, { adaptive: false, onLog: (e) => log.push(e) });
@@ -253,14 +253,15 @@ describe('TutorialDirector: the stall guard (MVP fix 2026-10-01)', () => {
     d.update(h.input());
     expect(d.prompt).toBeNull();
     expect(d.finished).toBe(true);
-    // Fall back for another 10 s: the guard shows again.
+    // Fall back for another 10 s: match 1's guard shows again; match 2's has said it once, and a player who gathers and
+    // then charges is off Charge all match
     h.state.sides[0].stance = 'fallback';
     h.advance();
     d.update(h.input());
     h.advance(MATCH1_STALL_TICKS);
     d.update(h.input());
-    expect(d.prompt?.id).toBe(id);
-    expect(log.filter((e) => e.id === id && e.kind === 'beatShown')).toHaveLength(2);
+    expect(d.prompt?.id ?? null).toBe(id === 'm1.charge' ? id : null);
+    expect(log.filter((e) => e.id === id && e.kind === 'beatShown')).toHaveLength(id === 'm1.charge' ? 2 : 1);
   });
 
   it('match 2 (stance from match 2) rings the whole stance control at 0:30 for 6 s, in match 1\'s voiced line', () => {
@@ -325,6 +326,34 @@ describe('match 2: the stall guard waits its turn and lets go (R11 delta review)
     d.update(h.input());
     expect(d.prompt?.id).toBe('m2.lastStand');
     expect(log.filter((e) => e.id === 'm2.charge').map((e) => e.kind)).toEqual(['beatShown', 'beatTimeout']);
+  });
+
+  it('never says Charge at a low base or while Last Stand is armed, and gives way when that comes', () => {
+    const play = (o: { bp: number; lastStand?: 'armed' }): { h: Harness; d: TutorialDirector } => {
+      const h = new Harness();
+      const d = new TutorialDirector({ id: 'match2', sequential: false, beats: beats('m2.lastStand', 'm2.charge') }, { adaptive: false });
+      const me = h.state.sides[0];
+      me.baseHp = Math.round((me.baseMaxHp * o.bp) / 10000);
+      if (o.lastStand) me.lastStand = o.lastStand;
+      onHold(h, d);
+      h.advance(MATCH1_STALL_TICKS);
+      d.update(h.input());
+      return { h, d };
+    };
+    expect(play({ bp: 4900 }).d.prompt).toBeNull();
+    // (Last Stand's own line had its 8 s while the army was on Hold)
+    expect(play({ bp: 9000, lastStand: 'armed' }).d.prompt).toBeNull();
+    // on screen at half health: gone the tick the base falls under it, and the Last Stand line follows when it arms
+    const { h, d } = play({ bp: 5000 });
+    expect(d.prompt?.id).toBe('m2.charge');
+    h.state.sides[0].baseHp -= 1;
+    h.advance();
+    d.update(h.input());
+    expect(d.prompt).toBeNull();
+    h.state.sides[0].lastStand = 'armed';
+    h.advance();
+    d.update(h.input());
+    expect(d.prompt?.id).toBe('m2.lastStand');
   });
 });
 

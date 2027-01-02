@@ -580,7 +580,11 @@ const VARIANTS: Variant[] = [
       label: `Result: a War Path level with the match story, ${label}`,
       route: () => {
         const r = fixtureResult(content, 'warPath');
-        const input = { ...r.input, warPath: { level, difficulty: 'normal' as const }, outcome: { ...r.input.outcome, tick }, opponent: { ...r.input.opponent, format } };
+        // the level's own General (A18.7): the longest name of theirs beside the longest level name
+        const general = content.warPath.levels[level]!.general;
+        const displayName = content.generals.list[general as 'pip']?.nameKey ?? general;
+        const opponent = { ...r.input.opponent, format, generalId: general, displayName, side: { ...r.input.opponent.side, label: displayName } };
+        const input = { ...r.input, warPath: { level, difficulty: 'normal' as const }, outcome: { ...r.input.outcome, tick }, opponent };
         return [{ id: 'home' }, { id: 'result', info: { ...r, input, story: fixtureStory(true) } }];
       },
     }),

@@ -251,7 +251,7 @@ function Legend(p: { colors: LedgerColors }) {
 /** The whole ledger, in the shared Sheet. */
 export function LedgerSheet(p: { story: LedgerStory; colors: LedgerColors; onClose: () => void }) {
   const { t, locale } = useKit();
-  const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 4 }), [p.story]);
+  const v = useMemo(() => ledgerView(p.story, { pennantGapPct: 5 }), [p.story]);
   const tune = MATCH_STORY_TUNING;
   const n = v.numbers;
   const a = n.ageRace;
