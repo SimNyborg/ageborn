@@ -162,7 +162,7 @@ then on rehearsal A's tree (switch on, content `59f260e1`) it read that storage:
 - `npx vitest run src/content/test/upgradePaths.test.ts tools/test/upgrades.switch.test.ts src/ai/test/paths.test.ts
   src/ui/hud/test/paths.test.ts src/sim/test/paths.test.ts src/sim/test/signatures2b.overrun.test.ts
   src/render/test/councilMarks.test.ts tools/test/change7.test.ts`: green. `npm run typecheck`, `npm run lint`: clean.
-  The whole suite and `npm run build` before the READY push (§7).
+  The whole suite: 12392 passed | 3 skipped (12395); `npm run build`: passed.
 
 ## 6. Not done
 
