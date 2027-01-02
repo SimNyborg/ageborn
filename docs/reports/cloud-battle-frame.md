@@ -272,3 +272,5 @@ WebKit or Firefox. The real battles ran on a software renderer at a low frame ra
 
 **Checks**, with the patch in: `src/render`, `src/visuals` and `tests/integrity` 5,873 passed, 1 skipped; `camera`, `controls`, `live` and the framing tests of `hud` in
 Chromium 31 of 31. Without it, as pushed: `src/render` and the new tests again, typecheck, lint and build. No whole suite, no WebKit or Firefox, no real phone.
+
+READY FOR REVIEW c7c0fdf6
