@@ -26,12 +26,12 @@ scale and centre logged every frame. Then the Combat Medic's death at game scale
   60 fps. Nothing snaps (`r8-battle/camera-jump-to-base-and-back-844.webp`).
 - **Bigger cards:** they fit the tray at every size and never cover the lane.
 - **Motion nits:** the Combat Medic keeps his helmet on through the whole death and falls cleanly, both teams
-  (`r8-battle/combat-medic-death-844-both-teams.webp`). The other changed deaths I reviewed in R7 and the motion-nits
-  rounds play the same.
+  (`r8-battle/combat-medic-death-844-both-teams.webp`). I did not replay the other deaths changed in the motion-nits
+  rounds.
 - **Switches that stay off:** nothing from the signature drops (no Focus pips, formation glyphs, Shield Wall plate or
   War Cry rims), the Mint, the upgrade paths, the Samurai Age or the merged Future showed in any battle.
-- **Lite and Reduce motion:** both battles played to the end and look as they should (no particles in Lite; steady
-  camera and no shake in Reduce motion).
+- **Lite and Reduce motion:** both battles played to the end without a fault in the screenshots. I did not check
+  particle counts or camera shake in them frame by frame.
 - **AI tells pass (ai-tells.md Part 8) on what is new:** the roomier frame, the camera ease and the turret hint's words
   belong to the game's own HUD and camera rules. The announcer's battle look is only the existing banners and result
   screen. Nothing generic or placeholder-like showed.
