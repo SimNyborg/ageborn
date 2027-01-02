@@ -1,9 +1,27 @@
 # WAR-PATH-WALLS: levels that stop a new player on today's map
 
-**Status:** part 1 passed (50233fdd); part 2 below reads the map with the tier-matched player bot and proposes again. Nothing live changes. Branch `d3-gates` (the orchestrator's correction to the
+**Status:** parts 1 and 2 passed. Part 3 (below, first) moves three levels in the live data and tests the answer to Moss. Branch `d3-gates` (the orchestrator's correction to the
 brief), started from `main-ipy06f` 8dd2c20c. New files only: the map tool `tools/signatures/warPathMap.ts`, its test
 `tools/test/warPathMap.test.ts` and the proposals `tools/signatures/patches/war-path-walls.json` (off: read only by the
 tool's `--patch`).
+
+## Part 3 (orchestrator, 2027-01-02)
+
+### The three levels, live
+
+Gunpowder L3, Bronze L3 and Bronze L7 sit one tier below their role's offset in the live level data:
+`LEVEL_TIER_SHIFT` in `src/content/raw/warPath.ts`, added to the role's offset in `buildLevels`. Pinned by
+`src/content/test/warPath.tierShift.test.ts`: exactly these three, at role offset -1. Every other level of the live
+table stays at its role offset. The level sheet's tier (`levelTier`) reads II for Gunpowder L3 and 0 for Bronze L3 on
+Normal, and III for Gunpowder L3 on Hard. Role, ★★ goal and reward do not change.
+
+- **Maps:** live, drop 1, drop 2, the merged map and the Samurai map all carry the move. Every one of them builds its
+  levels with `buildLevels`, and the three ids exist in each.
+- **One thing to know on the Samurai map:** Gunpowder L3 plays `w2.shogun` there, where the brief measured Kettle at
+  52%. The tier move makes it easier there too. I did not measure it, because my tool plays live and drop 1 only.
+- **The part 2 patch file is gone,** since its three entries are now live data.
+- **Checks:** the whole suite (653 files passed and 1 skipped; 12,476 tests passed and 3 skipped) and `npm run build`
+  pass. No golden changed.
 
 ## Part 2 (orchestrator, 2027-01-02): the map with the tier-matched player bot
 
@@ -402,4 +420,3 @@ personality is an AI rule in practice, so his walls get level changes.
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
 
-READY FOR REVIEW e593d29e

@@ -9224,4 +9224,7 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Part 2's patch replaces part 1's:** Kettle's Medieval plan is left alone (Gunpowder L3 moves a tier down instead;
   L9 is in band with the tier-matched bot), Bronze L3 and L7 move a tier down, and no General swap is proposed where it
   would make a level the same match as its region's L2.
+- **Part 3: three levels move in the live data** (orchestrator ruling 2 of 2027-01-02): `LEVEL_TIER_SHIFT` in
+  `raw/warPath.ts` adds -1 to the role's offset on Gunpowder L3, Bronze L3 and Bronze L7. It lives in `buildLevels`, so
+  every map built from it (live, the drops, the merged and the Samurai map) carries it.
 
