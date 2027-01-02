@@ -691,6 +691,8 @@ are wall-clock on 4 cores.
    - `src/content/drops.ts` `buildTables`: apply the merge whenever `isMerged(opts)` (drop `&& !MERGE15_LIVE`), since
      `raw` stays the unmerged table set; without this, drop 0 and drop 1 builds would have eight ages.
 3. **The save** (10 min):
+   - `src/meta/rules.ts`: `SAVE_VERSION = 19`. Meta keeps its own copy (layering); if it is missed, every new save is
+     written as v18 and never stored, so a new player's progress is lost on reload (the rehearsal's 37 e2e failures).
    - `src/save/migrations/index.ts`: register `merge15Step` after v18 (save v19). Renumber first if the founder or the
      Conquest fold step is registered before it: all three are planned as 19 today.
    - `src/save/schema.ts` `WarPlanSchema`: `cosmic: v.optional(LoadoutSchema)` and `legacyCosmic:
