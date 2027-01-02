@@ -572,3 +572,17 @@ customize,warplan}` and `src/ui/components` (all pass). e2e, Chromium: `overlap`
 `ux`, `gallery`, `darkMode`, `matchStory`, `capsule-card-back` and `ui-budget` all pass. WebKit was not run here.
 
 READY FOR REVIEW ae4f6c7f (SMALL-FIXES-4)
+
+### SMALL-FIXES-4 item 7: the level badge's empty stars (added 2027-01-02)
+
+`origin/main-ipy06f` (c8083fdc) merged in first; `docs/decisions.md` had a conflict, resolved by keeping both sections.
+An empty star (`StarIcon` with `filled={false}`) was a slate fill with a darker slate outline on slate. It is now a
+dark well (#11151d) with a pale rim (#8a94aa, 1.6). That is one change in one place, so the map, the level sheet,
+Conquest and the meters draw the same star. The size is unchanged. Screenshots I looked at: the Result's badge on a loss
+with no stars (568x320 and 667x375, also at 3x) and on a win with one star (568x320, 667x375); the War Path map (667x375);
+the level sheet's goal rows (667x375); Conquest. In every picture three places to fill read at a glance, a filled star
+still stands out first, and the map's carried stars keep their gold outline (the CSS stroke overrides the rim).
+
+Checks: typecheck, lint on `icons.tsx`, vitest `src/ui/components`, `src/ui/screens/{test,warPath,result}` (1087 pass).
+
+READY FOR REVIEW 1f32aa3d (SMALL-FIXES-4 with item 7)
