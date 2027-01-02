@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import { setSignatureDrop } from '../../../../../tools/lib/signatures';
 
-setSignatureDrop(2);
+// LANE_DROP (default 2): the drop the rows play (0 = live content)
+setSignatureDrop(Number(process.env['LANE_DROP'] ?? 2));
 
 async function main(): Promise<void> {
   const { patchedGameContent } = await import('../../../../../tools/lib/patch');
@@ -25,9 +26,11 @@ async function main(): Promise<void> {
   const anti = STRATEGIES.mono_antiheavy.plan(content);
   const bal = STRATEGIES.balanced.plan(content);
   const jobs: Job[] = [];
+  // LANE_VARIANT: a content variant the rows play (`tools/signatures/variants.ts`), for a diagnosis
+  const variant = process.env['LANE_VARIANT'] ? { variant: process.env['LANE_VARIANT'] } : {};
   const pair = (tag: string, seed: number, a: Job['seats'][number], pa: Job['plans'][number], b: Job['seats'][number], pb: Job['plans'][number], la: number, lb: number): void => {
-    jobs.push({ id: jobs.length, tag, seed, format: format as Job['format'], level: 7, levels: [la, lb], plans: [pa, pb], seats: [a, b], subject: 0 });
-    jobs.push({ id: jobs.length, tag, seed, format: format as Job['format'], level: 7, levels: [lb, la], plans: [pb, pa], seats: [b, a], subject: 1 });
+    jobs.push({ id: jobs.length, tag, seed, format: format as Job['format'], level: 7, levels: [la, lb], plans: [pa, pb], seats: [a, b], subject: 0, ...variant });
+    jobs.push({ id: jobs.length, tag, seed, format: format as Job['format'], level: 7, levels: [lb, la], plans: [pb, pa], seats: [b, a], subject: 1, ...variant });
   };
   for (const start of starts.split(',').map(Number)) {
     for (let k = 0; k < per; k += 1) {

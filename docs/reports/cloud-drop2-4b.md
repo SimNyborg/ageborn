@@ -449,3 +449,73 @@ lifts the Sapper from 8 of 60 to 39 of 120 without touching the penalty.
 
 READY FOR REVIEW 186045b0
 
+
+# DROP2-LANES (2027-01-02)
+
+Brief: `docs/briefs/drop2-lanes.md` on `main-ipy06f`. Same branch, `main-ipy06f` merged first (one conflict in
+`docs/decisions.md`: both blocks kept, main's first). **No content or code change in this package:** the Grenadier is
+already at 262 HP in `drop2.ts` (DROP2-NUMBERS, merged), and Modern's row is not drop 2's. Only measurements, a tool
+flag and one request. Nothing live moves.
+
+## 1. The Grenadier at 262 HP, on two fresh seed blocks
+
+`tools/laneRows.ts`, `w1.gunpowder`, drop 2 `a6c6e5b2`, blocks 60001 and 70001 (500 seeds each; not used by the
+orchestrator, MERGE15 or DROP2-NUMBERS, which used 40001 and 50001), each seed on both sides, interval over seeds:
+
+| Row | Block 60001 | Block 70001 | Bar |
+|---|---|---|---|
+| Mono Anti-heavy vs mono Heavy, equal level | 73.8% [70.0, 77.6] | 75.8% [72.1, 79.5] | ≥ 70 |
+| The same, Heavy one card level up | 70.3% [66.3, 74.3] | 72.3% [68.4, 76.1] | ≥ 70 |
+| Mono Heavy vs tier VII | 3.3% | 4.0% | ≤ 35 |
+
+Both pass. Over the four fresh blocks now (40001, 50001, 60001, 70001) the level-up row reads 70.4, 70.0, 70.3 and 72.3:
+it passes every time, by a thin margin, as the reviewer's pooled 71.0% said. The rest of the request's list (G1 self
+probe −1.1 [−2.2, 0.1]; the five G2 rows; the three matrices with the re-duel proof; the pins) was measured in
+DROP2-NUMBERS on the same content and nothing has changed it since (DROP2-BOTS is AI only and leaves the mono lane rows
+identical, checked there).
+
+## 2. Modern's level-up row: it is drop 1's, through the sim, not a card
+
+Same tool, `w1.modern`, blocks 60001 and 70001:
+
+| Content | Equal level | Heavy one level up | Mono Heavy vs tier VII |
+|---|---|---|---|
+| live (ae96420f) | 100.0 / 100.0 | **100.0 / 100.0** | 2.6 / 3.2 |
+| drop 1 (d4973043) | 94.3 / 94.5 | **62.3 [58.1, 66.5] / 65.8 [61.7, 69.9]** | 2.5 / 3.2 |
+| drop 2 (a6c6e5b2) | 94.3 / 94.5 | **62.3 / 65.8** (identical to drop 1) | 2.5 / 3.2 |
+
+Drop 1 makes it, and drop 2 only carries it. No Modern card differs between live and drop 1 (all five troops, both
+turrets and both powers are identical except the derived `weakVs`), so it is not a hit-count breakpoint in a number: at
+L8 a Tankette needs 4 hits on an L7 Bazooka Trooper either way (133.65 against 471.9 HP). A content bisection on 60
+seeds × 2 sides found the switch: the live content with only drop 1's formation table, or with only drop 1's unit list,
+reads 59.2%, and drop 1 with its `links.off` variant still reads 60.0% (200 seeds). Both turn `rules.sigActive` on
+(`src/sim/rules.ts` 1582), and for these five cards that changes one path only, the signature content's two-pass
+de-phase of attack starts (`src/sim/systems/combat.ts` 41). The full `live` variant of drop 1 reads 100%.
+
+So the brief's two branches do not fit: drop 2 does not make it (no drop 2 number can be the fix) and live content
+passes. **Nothing is changed.** The cause and the two options (look at the de-phase's effect, or a live Modern number
+in the first balance round after drop 1's switch-on) are in `docs/requests/sig-modern-lane.md`, addressed to the sim's
+owner and the lead. The merged drop 2 build's 66.3% (the MERGE15 review) is the same effect.
+
+## 3. All eight ages' level-up rows on drop 2
+
+Block 60001 (Gunpowder and Modern: both blocks, above):
+
+| Age | Equal level | Heavy one level up | Mono Heavy vs tier VII |
+|---|---|---|---|
+| Stone | 94.6% | 94.2% [92.1, 96.3] | 1.3% |
+| Bronze | 94.2% | 100.0% | 0.0% |
+| Medieval | 100.0% | 100.0% | 0.0% |
+| Gunpowder | 73.8% / 75.8% | 70.3% / 72.3% | 3.3% / 4.0% |
+| Industrial | 100.0% | 100.0% | 0.2% |
+| Modern | 94.3% / 94.5% | **62.3% / 65.8%** | 2.5% / 3.2% |
+| Future | 100.0% | 94.7% [92.8, 96.6] | 0.7% |
+| Cosmic | 100.0% | 100.0% | 1.0% |
+
+Every row passes except Modern's level-up row (above). No match crashed.
+
+## Checks before push (DROP2-LANES)
+
+No `src/**` change. `npm run typecheck` and `npm run lint` pass on the merged tree.
+
+READY FOR REVIEW dc3169730
