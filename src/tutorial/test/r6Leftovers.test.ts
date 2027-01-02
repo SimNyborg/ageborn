@@ -50,6 +50,15 @@ describe('item 8: the turret hint names a ranged troop that outranges the turret
     h2.advance();
     expect(new AdaptiveHints().update(h2.input(by(h2, 'log_roller')))).toMatchObject({ target: 'card2', varKeys: { card: content.units['atlatl_thrower']!.nameKey } });
   });
+
+  it('never sends a support: a Friar (150) outranges the Pitch Cauldron (130), the Longbowman behind it is named', () => {
+    const cfg = config();
+    cfg.sides[0].loadouts.stone = { ...cfg.sides[0].loadouts.stone!, units: ['bonker', 'friar', 'longbowman', null, null] };
+    const h = new Harness(cfg);
+    h.advance();
+    const losses = [h.died('bonker', 'turret', 'pitch_cauldron'), h.died('bonker', 'turret', 'pitch_cauldron'), h.died('bonker', 'turret', 'pitch_cauldron')];
+    expect(new AdaptiveHints().update(h.input(losses))).toMatchObject({ target: 'card2', varKeys: { card: content.units['longbowman']!.nameKey } });
+  });
 });
 
 describe('item 7: the Economy beat by 1:15 at the latest (R7 flows review, finding 2)', () => {

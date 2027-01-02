@@ -143,12 +143,12 @@ export class AdaptiveHints {
         const shred = this.deaths.filter((d) => d.killerKind === 'turret' && units[d.card]?.tags.includes('melee'));
         if (shred.length < ADAPTIVE.deaths) return false;
         // the right advice is a ranged troop that outranges the turret doing it (the longest reach among the killers);
-        // with none in this age's tray the hint stays quiet
+        // with none in this age's tray the hint stays quiet (a support throws something too, but a Friar is no answer)
         const turrets = i.config.content.turrets;
         let reach = 0;
         for (const d of shred) reach = Math.max(reach, d.killerCard ? (turrets[d.killerCard]?.attack.range ?? 0) : 0);
         const range = (c: CardId): number => Math.max(0, ...(units[c]?.attacks ?? []).map((a) => a.range));
-        this.outranger = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true && range(c) > reach);
+        this.outranger = trayRoleSlot(i, (c) => units[c]?.tags.includes('ranged') === true && units[c]?.group !== 'support' && range(c) > reach);
         return this.outranger !== null;
       }
       case 'heaviesStopInfantry': {
