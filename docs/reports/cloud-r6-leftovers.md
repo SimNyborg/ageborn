@@ -325,3 +325,5 @@ Checks for push 5:
 - vitest `src/tutorial src/app/test src/audio src/i18n tests/integrity`: 1,105 passed, 2 skipped.
 - e2e Chromium: `overlap` (with the new Pause panel tests), `simple-hud`, `onboarding` and `tutorial-hand`, 83 passed.
 - The turret sim measurement was a throwaway vitest script in `src/sim/test`, removed afterwards; the numbers are above.
+
+READY FOR REVIEW bbfb279c (push 5)
