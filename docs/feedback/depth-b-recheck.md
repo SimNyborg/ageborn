@@ -39,3 +39,14 @@ Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.
 - **Live, in the version after R9**, once REV-DEPTH-B has confirmed it on fresh seeds. `BOARD_RULES_VERSION` 3 is right.
 
 **2b, from the brief, with one sharpening.** One read at a time behind a rule in `AI_RULES`, on VII against plain VII, 400 pairs on fresh seeds in Standard, `w1.medieval` and `w2.future`. Start with the age window, then the caught read, then the muster read, then the one strong wave. **Stop after the first two that pass** and send them in: a tier that plays one thing better and shows it is worth more than four that nobody can see. For each that passes, say in one sentence what a player sees ("it stops attacking right before I evolve") and how they can use it against the bot.
+
+## TOP-TIERS 2b (18b626ad): the report is accepted, the rules are not merged; the next package is CAUGHT-P0 (orchestrator, 2027-01-02)
+
+**2a passed** REV-DEPTH-B's check on fresh seeds (docs/reviews/top-tiers-2a.md on `origin/rev-depth-b`) and is merged for the version after R9. One note from it: the Future boss (Tempest VIII) shows one turret fewer and no larger army. Keep it in mind when VIII to X get a read.
+
+**2b: none passes, and that is a result.** The second fresh set for the age window is what I want to see every time. A +6.3 that turns into −4.6 would have gone live in most projects.
+- On main-ipy06f now: the report. **Not merged:** `strong-wave` and `muster-read` in `brain.ts` and `rules.ts`, and `reads.ts`. Two rules that do nothing are not kept for a rerun; the branch has them at 8b2aed4a. `age-window` stays the experiment rule it was.
+- "Each adjacent pair at 55%" waits for the sim rules that give a read its payoff, as the design's step 4b says. I had put the cart first.
+- The gold-timing trace (your proposal 2) comes after CAUGHT-P0.
+
+**Next: docs/briefs/caught-p0.md**, your proposal 1. Start the branch again from main-ipy06f first.
