@@ -8,6 +8,7 @@
  *                                          [--plan <general>] [--brain <general>] [--all] [--workers 4] [--json out.json]
  *
  * `--arms`: `live` (today's map) and `drop1` (signature drop 1, live next); both by default, on the same seeds.
+ * `--drop n` makes the `drop1` arm play signature drop n instead (default 1).
  * `--patch file.json` (the env `AGEBORN_PATCH`, `tools/lib/patch.ts`) deep-merges a content patch over the played
  * content of the `drop1` arm, or of the `live` arm when it is the only one (the bot's brain and the War Plans the jobs
  * play both come from it).
@@ -280,7 +281,9 @@ async function main(): Promise<void> {
   for (const a of arms) if (a !== 'live' && a !== 'drop1') throw new Error(`--arms: "${a}" is not live or drop1`);
   const patch = arg('--patch');
   if (patch) process.env[PATCH_ENV] = patch;
-  setSignatureDrop(arms.includes('drop1') ? 1 : 0);
+  // `--drop n`: the `drop1` arm plays signature drop n (BALANCE-WINDOW-1 reads drop 2's bands)
+  const drop = Number(arg('--drop') ?? 1);
+  setSignatureDrop(arms.includes('drop1') ? drop : 0);
   const o: MapOptions = {
     arms,
     seeds: Number(arg('--seeds') ?? 40),
