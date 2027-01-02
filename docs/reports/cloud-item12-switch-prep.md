@@ -250,3 +250,6 @@ From `docs/feedback/paths-pace.md` (ITEM12-SWITCH-PREP PASS) and `docs/reviews/i
 5. The owner's text: "på telefonen, liggende".
 
 No code changed in this round; the steps were not rehearsed again.
+
+
+READY FOR REVIEW 57a457d8
