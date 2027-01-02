@@ -35,6 +35,27 @@ class ProbeBot implements BotController {
 }
 
 describe('BattleSession loop (DESIGN B6)', () => {
+  it('a tick listener that throws stops neither the others nor the match; it is reported once (SMALL-FIXES-3 item 4)', () => {
+    const { s, sim } = fakeSession();
+    const seen: number[] = [];
+    const errors: unknown[] = [];
+    const real = console.error;
+    console.error = (...a: unknown[]) => void errors.push(a);
+    try {
+      s.onTick(() => {
+        throw new Error('a broken detector');
+      });
+      s.onTick((_e, live) => void seen.push(live.state.tick));
+      s.start();
+      s.advance(200);
+    } finally {
+      console.error = real;
+    }
+    expect(sim.state.tick).toBe(4);
+    expect(seen).toEqual([1, 2, 3, 4]);
+    expect(errors).toHaveLength(1);
+  });
+
   it('runs one tick per 50 ms of game time, scaled by speed, and renders every frame', () => {
     const { s, view, sim } = fakeSession();
     s.start();

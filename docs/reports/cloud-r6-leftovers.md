@@ -427,3 +427,30 @@ Checks for HELD-LINE-TIP:
 - `tools/lib/jobs.ts` exports `controller` for the measurement tool (no other change).
 
 READY FOR REVIEW 401ec3bf (HELD-LINE-TIP)
+
+## SMALL-FIXES-3 (brief docs/briefs/small-fixes-3.md, 2027-01-02)
+
+Branch `r6-leftovers`, started again from `origin/main-ipy06f` (dff85a1d).
+
+| # | Item | Done |
+|---|---|---|
+| 1 | Army band slots at 568x320 (30x40 px) | Each slot's card or empty button gets an invisible `::after` touch target of at least 44x44 px around its picture, which keeps its size (`warplan.css`). The target sits on the interactive element, where the tap handlers are. Probe at 568x320: a point 21 px left, above and below a slot's centre now lands in that slot (before: only below). A point 21 px right lands in the neighbour on its right, whose target overlaps; a tap between two slots is never on nothing. The locked Field and Fort slots at the band's right end still read "nnnn" at 568x320, because the Average level panel lies over them. I left that: it is the band's layout, not the touch target. 844x390 is unchanged (yyyy). |
+| 2 | The stage chip's notch at 568 px | It is Home's arena chip ("ARENA 1"). Under 640 px the arena's name is hidden, but its dark backdrop kept the padding of a number and a name: 8 px right, 4 px left, a 5 px gap (`lobby.css`'s narrow rule), and a gradient that fades at both ends. That left a lopsided dark tail beside the gold pill. Under 640 px the backdrop now hugs the pill with 3 px on every side and a solid tint (`hub.css`; its selector outranks `lobby.css`, which loads later). Seen at 4x: an even dark ring. |
+| 3 | Home's first-visit Amber bubble on "Opponent" at 568x320 | The wallet captions now sit beside their chip, in the top bar, with the arrow pointing right at the chip, instead of under it (`hub.css`). Under 700 px they wrap to three short lines (96 px wide), top-aligned with the chip. They hang over the open map, clear of the profile chip and of every panel. At 844 px and wider they are one line. |
+| 4 | Tick listeners in `session.ts` | Each listener is guarded: one that throws is reported once (`console.error`) and the others and the match go on. Test: a throwing listener beside a recording one. The match ran 4 ticks, the recorder saw all 4, and one error was logged. |
+| 5 | The drop-3 Dive lines | **Not word for word.** The brief's sentence after "Dive: a bomb hits the shadow 2 s later." makes a three-line bubble at 844x390 (the two-line rule in `sigCaptions3.test.ts`). The sentence alone breaks the drop-3 template ("Keyword: what it does. What stops it.") and drops the 2 s the data holds. Both lines now read "Dive: a bomb hits the shadow 2 s later. Shoot the plane down, or pull back troops not yet fighting." (the strafe line: "a strafe hits the strip"): one sentence, no semicolon, two lines at 844 and three at 1280. "Tap Back" became "pull back", since that is what fits. No voice line is recorded from either. |
+| 6 | The Stagger caption with drop 1 on | Already on `main-ipy06f` from push 4: a carried caption waits for its family's event or the first clash, with tests in `sigCaptions.test.ts`. Nothing new. |
+| 7 | `tools/exploits.ts` row label | `proxyChecks(p, tier)` names the tier played (`tierRoman`), and so do the report's title and the Gate sniper row. Test in `tools/test/exploits.test.ts`: tier V says "vs tier V". |
+| 8 | Close the request | `docs/requests/drop1-recheck-two-tutorial-lines.md` has a "Closed" line at its top, saying where items 1 and 2 went. |
+
+Pictures (scratch only), before and after at 568x320, 667x375 and 844x390: Home with the Amber caption, Army, and the
+arena chip at 4x.
+
+Checks for SMALL-FIXES-3:
+- typecheck (both configs) and lint on the touched files pass.
+- vitest `src/app/test/session.test.ts tools/test/exploits.test.ts src/tutorial src/i18n tests/integrity`: 373
+  passed, 1 skipped.
+- e2e Chromium: `simple-home`, `simple-army`, `short-phones` and `army`, 109 passed and 16 skipped (the spec's own
+  skips).
+
+READY FOR REVIEW ce498e6b (SMALL-FIXES-3)

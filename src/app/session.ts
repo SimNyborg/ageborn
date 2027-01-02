@@ -326,6 +326,8 @@ export class BattleSessionImpl implements BattleSession {
   private readonly visibility: VisibilitySource | null;
   private readonly endListeners: ((r: MatchResultInput, replay: ReplayDoc) => void)[] = [];
   private readonly tickListeners = new Set<(events: readonly SimEvent[], sim: Sim) => void>();
+  /** Tick listeners that threw once (reported once each; they keep being called). */
+  private readonly faultyListeners = new WeakSet<(events: readonly SimEvent[], sim: Sim) => void>();
   private ended: SessionResult | null = null;
   private pauseReasonValue: PauseReason | null = null;
   /**
@@ -865,7 +867,18 @@ export class BattleSessionImpl implements BattleSession {
     this.feats?.push(events);
     this.hudBuilder.afterStep?.();
     this.view?.onEvents(events);
-    for (const l of this.tickListeners) l(events, this.sim);
+    // One listener that throws (a detector, the tutorial, the story) must not stop the others or the match: each is
+    // guarded, and a failing one is reported once (as `GuardedStory` does for the story)
+    for (const l of this.tickListeners) {
+      try {
+        l(events, this.sim);
+      } catch (e) {
+        if (!this.faultyListeners.has(l)) {
+          this.faultyListeners.add(l);
+          console.error('[session] a tick listener threw; the match goes on', e);
+        }
+      }
+    }
     if (this.sim.state.outcome) this.finish();
   }
 

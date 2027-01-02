@@ -9279,3 +9279,11 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 - **The rule chips stay outside item 61's control cap,** at most two per card. They are words in the card's text that explain themselves when tapped, not choices a player has to weigh. A third chip on any card is a layout question, not a higher number in the test.
 - **Gunpowder's level-up lane row passes:** 70.3% and 72.3% on two blocks of 500 seeds (71.3% pooled, bar 70). Any change that weakens a Gunpowder Anti-heavy or strengthens a Heavy reads this row first.
+
+## SMALL-FIXES-3, 2027-01-02 (R6-LEFTOVERS session)
+
+- **Army band.** Its cards and empty buttons get 44 px invisible touch targets.
+- **Home.** The arena chip's backdrop hugs it under 640 px. The wallet captions sit beside their chip, not under it.
+- **Session.** Its tick listeners are guarded one by one.
+- **Dive lines.** They keep the drop-3 template and fit two lines at 844x390: "Shoot the plane down, or pull back troops not yet fighting."
+- **Exploit rows.** They name the tier played.

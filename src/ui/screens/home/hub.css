@@ -1405,4 +1405,50 @@
   .hub-arena {
     justify-content: center;
   }
+  /* The backdrop was cut for a number and a name: with the name gone, its uneven padding (8 px right, 4 px left, and a
+     gap) and the fading ends of its gradient left a lopsided dark tail, a notch beside the chip (SMALL-FIXES-3 item 2).
+     The parent in the selector outranks lobby.css's narrow rule, which loads after this file. */
+  .hub-stage__caption .hub-arena {
+    gap: 0;
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 3px;
+    background: rgba(6, 8, 12, 0.62);
+  }
+}
+
+/* The wallet's first-visit captions ("Amber: upgrades your cards") sit beside their chip, in the top bar, not under it:
+   under it they lay on the opponent panel's "Opponent" label at 568x320 (r9 screens review, finding 3). Beside the chip
+   they are clear of every panel at every size; a narrow screen wraps them to three short lines, which hang over the
+   open map below the bar, clear of the profile chip. */
+.hub .wp-top__right > .wp-chip > .wp-caption {
+  top: 50%;
+  right: calc(100% + 10px);
+  translate: 0 -50%;
+  width: max-content;
+  max-width: 300px;
+  white-space: normal;
+  text-align: right;
+}
+.hub .wp-top__right > .wp-chip > .wp-caption::before {
+  top: 50%;
+  right: -6px;
+  margin-top: -6px;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left-color: var(--ui-surface-1);
+}
+@container ui-root (max-width: 700px) {
+  .hub .wp-top__right > .wp-chip > .wp-caption {
+    top: 0;
+    translate: none;
+    max-width: 96px;
+    padding-block: 4px;
+    font-size: var(--ui-fs-caption);
+    line-height: var(--ui-lh-caption);
+  }
+  /* its top meets the chip's top (three lines would run off the top of the screen centred), the arrow at the chip */
+  .hub .wp-top__right > .wp-chip > .wp-caption::before {
+    top: 14px;
+  }
 }
