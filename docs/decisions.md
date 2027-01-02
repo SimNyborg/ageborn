@@ -9199,3 +9199,9 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Measured** (`w1.industrial`, Ledger's and the Twins' plans, 300 fresh matches a tier): the Sapper is fielded in 34% of matches without a saving goal (35%, 24%, 44% at III, V and VII) and in 36% with one (38%, 25%, 47%). The rule's side wins 50.2%, 48.7% and 54.2%; every interval holds 50%.
 - **Ruled: the rule is not merged.** The brief asked for 25% and the bots already do it, thanks to DROP2-BOTS' tunnel worth. The "8 of 60" that started this came from a baseline tray with the Sapper added as a sixth card, not from a General's plan. A rule that moves 1 to 9 matches in 300 costs more to keep than it gives, as the First Cut's Hold did.
 - The code stays on `drop2-play-review` at 6f7f647d, should a later card need it.
+
+## R9 candidate, 2027-01-02: Old Grogg keeps his script; the ledger card shows whole on the smallest phone
+
+- **A rule or lesson token is no script.** `teaches` (added for drop 3's lessons) put `rule:teach:basics` into the profile of War Path Stone L1's Old Grogg, and `ScriptedController` took any non-empty list for his script: he stood still. The R9 parity review caught it; the orchestrator's own test had compared two other levels. `ScriptedController` now falls back to `GROGG_SCRIPT` unless the profile holds at least one script line, and `teachLesson.test.ts` plays every live level that has a lesson. Checked against R8: all 96 levels at Normal and Hard play tick for tick the same (192 matches).
+- **The recap with the ledger shrinks again below 340 px** (`result.css`): merging two fixes had let it run 4-22 px under the action bar at 568 x 320. `matchStory.spec.ts` now asks that the whole recap shows in its column.
+

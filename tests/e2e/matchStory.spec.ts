@@ -80,6 +80,10 @@ async function expectCardFits(page: Page): Promise<void> {
   const recap = (await page.getByTestId('result-recap').boundingBox())!;
   const c = (await card.boundingBox())!;
   expect(inside(c, recap), 'the card stays inside the recap box').toBe(true);
+  // and the recap ends above the action bar: under 340 px tall the left column scrolls, without a bar to say so (R9
+  // screens review, finding 1)
+  const column = (await page.locator('.result__left').boundingBox())!;
+  expect(recap.y + recap.height, 'the whole recap shows in its column, above the action bar').toBeLessThanOrEqual(column.y + column.height + 1);
   const head = (await card.locator('.story-card__head').boundingBox())!;
   const plot = (await card.locator('.ledger-chart__field').boundingBox())!;
   const note = await card.getByTestId('ledger-note').boundingBox();

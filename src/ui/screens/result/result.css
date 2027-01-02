@@ -1187,4 +1187,11 @@
   .result__left > * {
     flex-shrink: 0;
   }
+  /* but the recap with the ledger keeps shrinking: its chart gives way, and nothing of it hides under the action bar
+     (R9 screens review, finding 1). The floor is the headline and the smallest chart. */
+  .result__left > .result__recap:has(.story-card) {
+    flex-shrink: 1;
+    min-height: 82px;
+    padding: 5px 10px 6px;
+  }
 }
