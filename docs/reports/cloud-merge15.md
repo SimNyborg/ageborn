@@ -4,7 +4,7 @@ Branch `merge15`, from `origin/main-ipy06f`. Plan: `docs/design-history/item15-m
 sections 2, 3, 5 and 6. Nothing here is live: `MERGE15_LIVE = false`, and only `contentFor({ ..., merge15: true })`,
 `sim-cli --merge15` and (later) `?dev=1&merge=1` build the merged age.
 
-READY FOR REVIEW: 3e431f26 (push 57 in progress, items 1-2 of 7: ruling 4 (**it can happen on the eight-age live game**; fixed, three live pins move, BOARD_RULES_VERSION 4) and ruling 1 (a save step's number is its place in the chain))
+READY FOR REVIEW: 59cd6da7 (push 57 in progress, items 1-3 of 7: ruling 4 (**it can happen on the eight-age live game**; fixed, three live pins move, BOARD_RULES_VERSION 4), ruling 1 (save numbers from the chain) and ruling 2 (the note for built decks only, and the "Your Cosmic deck" card))
 
 Earlier: fb4ace9c (push 56: MERGE15-SWITCH-PREP; PASS, merges after R11); 7d62c0c0 (push 55: War Path readings corrected; Gunpowder s1 and s2); 4ddf4ea2 (push 54: the control and the first War Path reading; PASS); aad56d56 (push 53: the Hold deleted; PASS, merged); de71cca3 (push 52: the Pots' reload; accepted); 154fde8d (push 51: the strength rows; in review); 8ba6c4bb (push 50: the Pots' price, no price passes; in review); d96c12aa (push 49: the rulings on pushes 47-48; ruled); 3be43659 (push 47, with push 48's reading; ruled); 9a559b9e (push 46: the verdict on pushes 42 and 43; in review); 54f0e97a (push 45: the hint at ×1.0 and Reed Beds as a rally; in review); 71267498 (push 44: push 41's verdict, text only; in review); 74c0b2b4 (push 43: the rulings on push 42; in review); bb988bc1 (push 42: A2.7's list items 7 and 8, measured; ruled); 78118ee3 (push 41: push 40's FIX and A2.7's list items 1-6; in review); b8e57df3 (push 40: ruling 3's counters and ruling 1's row; FIX on one copy item, answered in push 41); 08655c3a (push 39 part 2: 4e's second pass; PASS, merged with A2.7); 71f746da (push 39 part 1: push 38's review fixes (a)-(f); PASS, merged into main-ipy06f); ce062c97 (push 38: push 37's review rulings 0-8; FIX for tools and tests, answered in push 39 part 1); ee4cc9d7 (push 37: push 36's review rulings 1-6; PASS, merged as 3654db72); 3133b2f9 (push 36: push 35's review rulings; PASS, merged as 83ce7d50); e856b293 (push 35: push 34's seven rulings, rule 2a; PASS, merged as 01189a3e); 1a522984 (push 34: push 33's nits, 4e's second pass; PASS, merged as 3a8f22ee); e10e8a14 (push 33: push 32's FIX for SIM-C3; PASS, merged with pushes 29-31b as cb594c7b); 68ea55aa (push 32: push 30's FIX for SIM-C3; FIX, answered in push 33); 03e5c496 (push 31b: push 31's FIX 1 and nits; PASS); 8479af16 (push 31: push 29's FIX and nits; FIX, answered in push 31b); c719cd96 (push 30: SIM-C3; FIX, answered in push 32); 0a0c97c3 (push 29: FIX, answered in push 31; the rulings on push 28 and its six nits); c9c8e316 (push 28: phase 4e's first tuning pass, the copy pass, the SIM-C3 request; PASS, to be merged after R5); 003e282b (push 27: push 26's FIX 1 and nits; PASS, merged on main as 41b9c34b); acfc0a90 (push 26: push 25's FIX 1-3; FIX, answered in push 27); a04268e7 (push 25: phase 4c; FIX, answered in push 26); 20a797da (push 24: push 23's FIX 1 and nits; PASS, merged); 757649d5 (push 23: push 21's FIX 1 and nits; code PASS, text FIX answered in push 24, merged); ebfe6c66 (push 22: push 20's FIX 1 and nits; PASS, merged); 08a5bcb8 (push 21: push 19's FIX, answered; pushed before push 20's verdict came); 33d6bda6 (push 20: phase 4f, the AI's First Cut in the book and the counter sample; FIX, answered in push 22); 293c5293 (push 19: phase 4a-4b; FIX, answered in push 21); 338d6a1d (push 18: round 3's loss-moon nit and the plan for phase 4; PASS, merged); c6461e5f (push 17: phase 3 round 3, Lady Angler's long hair, the VS quote, the victory sun gate and the current boss tag; PASS, merged on main as 7759b57d); efcbdeb6 (push 16: phase 3 round 2, the FIX items F1 and F2 after merging main, the orchestrator's three rulings and the nits); 537a00b9 (push 15: phase 3c, the Samurai Age's visuals and UI tables, the `?dev=1&shogun=1` preview, "8 ages" and Lady Angler's quote); c8089acd (push 14: phase 3a round 1's FIX items and nits, on top of pushes 11-13); bc1cf349 (push 13: phase 3e, the Samurai save step, planned and not registered); be3c9dd1 (push 12: phase 3d, Lady Angler's AI rules); e9591bdb (push 11: phase 3b, the Samurai War Path region and Lady Angler); 7a19ab8e (push 10: phase 3a, the Samurai Age's content overlay behind its switch); 961dfc4e (push 9: phase 2 round 1's follow-ups; main bebb6b7e merged before it)
 
@@ -1922,6 +1922,29 @@ moves only `PLANNED_ORDER`. Meta's own `SAVE_VERSION` copy stays (layering) and 
 two equal. The merge test's v18 fixture keeps its own `v` (a frozen file). Save, preview and dev tests: 33 files, 503
 tests green; typecheck 0. Section 6.3a step 3 now says "append `merge15Step(n)`".
 
+**Item 3, ruling 2: the note and the card** (59cd6da7).
+
+- *The note:* the merge's step freezes the Cosmic starter loadout (`COSMIC_STARTER_LOADOUT`: the four starter troops,
+  two turrets, Starfall and Comet Run, the Void Rampart). A Cosmic loadout holding nothing beyond those cards, each in
+  its own kind of slot and in any order, was never built by the player and leaves no `legacyCosmic`: that covers new
+  saves, untouched ones and the older three-troop starter. One card the player chose makes it theirs. A test holds the
+  frozen loadout equal to the content's starter. The frozen post-merge fixture loses its second note (that preset is
+  the starter).
+- *The card:* the Army's Future tab, in a merged build only, for the deck that carries a note. One card above the band:
+  a small fan of the Cosmic troops, "Your Cosmic deck" with the approved body text, **Use** (primary) and **Keep mine**.
+  Use swaps the note's cards in (meta `useLegacyCosmic`: each slot the note fills takes its card, the Future's own
+  fill the rest, never twice; cards not owned or not Future cards are skipped; the Fort only while the slot is open),
+  and they land with the auto-fill motion; Keep mine keeps the deck. Either clears the note, and Undo puts the deck and
+  the note back. No badge anywhere else. On short phones (height up to 400 px) the fan goes and the title runs into
+  the body over two lines. Screens: `docs/reports/merge15-p57/` (568 x 320, 844 x 390, after Use, 1280 x 720).
+- *The plumbing:* `legacyCosmic` is an optional field of the save schema and the `SaveDoc` contract now (additive, no
+  version change: the step writes it); `Meta.cosmicDeck` and the UI service of the same name carry the choice. The
+  merge preview (`?dev=1&merge=1`) writes the step's notes once on its first load, so the card can be tried there;
+  checked in the browser on R9's maxed save: the card shows at the three sizes, Use swaps all seven troops, Undo brings
+  the card back, Keep mine clears it for good (gone after a reload).
+- *Tests:* meta (Use, Keep mine, no note), the step (starter, older starter, a built loadout, another power). UI, app,
+  meta, save and integrity tests: 265 files green.
+
 ## Summary
 
 **Done.** Phase 1 of item 15 behind the switch: the content overlay (`contentFor({ merge15: true })`, the Cosmic rows
@@ -1971,7 +1994,7 @@ with its breakpoint, and the review's findings 1-3.
 Push 41 takes push 40's copy FIX and A2.7's list items 1-6: the matrices, the lane rows with a level-up row, the G7
 diagnostics (Reed Beds brought back), the Bamboo Bearer for G4, G2 and G3.
 
-**Last commit:** 3e431f26 (push 57, items 1-2), plus this report.
+**Last commit:** 59cd6da7 (push 57, items 1-3), plus this report.
 
 **Behind the switch:** everything above. `MERGE15_LIVE = false` and `SHOGUN_LIVE = false`; live, drop-1 and drop-2 content hashes, goldens and
 `SIM_VERSION` are unchanged, and 100 non-Samurai matches with AI bots (Short, Standard, and Full War with the paradrop
@@ -2110,4 +2133,4 @@ order (push 19: no tuning before the cut); push 28's three G2 claims and the cop
 Earlier: The orchestrator kept the name Ride-Along and the flavour line "The future we
 were promised: dome cities, jetpacks and a base on the Moon."; the owner can still change either.
 
-READY FOR REVIEW: 3e431f26
+READY FOR REVIEW: 59cd6da7
