@@ -10,7 +10,12 @@ import { conquerorLevels, carriedStars, conquerorTrack } from '@/content/conques
 import type { SaveDoc } from '@/contracts';
 import { SAVE_VERSION, SAVE_VERSIONS, migrate } from '../migrations';
 import { validateSaveDoc } from '../schema';
-import { CONQUEROR_LEVEL_OF, CONQUEST_FOLD_SAVE_VERSION, conquestFoldStep } from '../conquestFold/step';
+import { CONQUEROR_LEVEL_OF } from '../conquestFold/step';
+import { nextStep, registeredStep } from '../migrations/planned';
+
+/** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
+const conquestFoldStep = nextStep('conquestFold');
+const CONQUEST_FOLD_SAVE_VERSION = conquestFoldStep.v;
 import pre from '../conquestFold/fixtures/pre-fold.v18.json';
 import post from '../conquestFold/fixtures/post-fold.json';
 import { SAVE_FIXTURES } from './helpers';
@@ -20,7 +25,7 @@ type Doc = Rec & { v: number; conquest: Rec; warPath: Rec & { stars: Record<stri
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const before = (): Doc => clone(pre) as unknown as Doc;
-const chain = [...SAVE_VERSIONS, conquestFoldStep];
+const chain = registeredStep('conquestFold') ? SAVE_VERSIONS : [...SAVE_VERSIONS, conquestFoldStep];
 
 function viaChain(doc: unknown): Doc {
   const r = migrate(clone(doc), { versions: chain });
@@ -30,10 +35,9 @@ function viaChain(doc: unknown): Doc {
 
 describe('the planned save step: Conquest folds into the War Path', () => {
   it('is not in the live chain: v18 is live, the step comes right after it', () => {
-    expect(SAVE_VERSION).toBe(18);
     expect(CONQUEST_FOLD_SAVE_VERSION).toBe(SAVE_VERSION + 1);
     expect(conquestFoldStep.v).toBe(CONQUEST_FOLD_SAVE_VERSION);
-    expect(SAVE_VERSIONS.some((s) => s === conquestFoldStep)).toBe(false);
+    expect(registeredStep('conquestFold')).toBeNull();
     expect(before().v).toBe(SAVE_VERSION);
     expect(validateSaveDoc(before()).ok).toBe(true);
   });

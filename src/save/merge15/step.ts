@@ -1,7 +1,7 @@
 /**
- * The save step of the Future and Cosmic merge, planned as version 19 (`MERGE15_SAVE_VERSION`, the one place the number
- * lives; the orchestrator assigns the real one at the switch-on, so renumbering is a one-line change) (queue item 15, design 5.9). **Not registered**: it joins
- * `migrations/index.ts` only in the switch-on commit, after v18 (the leaderboard client, live) and whatever else is
+ * The save step of the Future and Cosmic merge (queue item 15, design 5.9). Its number is its place in the chain
+ * (MERGE15 push 57, ruling 1): {@link merge15Step} builds the step for a number, and `migrations/planned.ts` gives the
+ * planned one. **Not registered**: it joins `migrations/index.ts` only in the switch-on commit, after whatever is
  * registered by then. Until then it is tested on frozen fixtures (`test/merge15Migration.test.ts`: `pre-merge.v18.json`
  * and `post-merge.json`); nothing in it depends on the number but `v`.
  *
@@ -28,9 +28,6 @@
  * Never edit this step once registered; a later change needs a new version.
  */
 import type { SaveVersion } from '../migrations/types';
-
-/** The planned version number (after v18, the leaderboard client's). */
-export const MERGE15_SAVE_VERSION = 19;
 
 /** The merged Future's troops in table order (the Future's rows, then the ex-Cosmic ones), frozen for the step. */
 export const MERGED_FUTURE_TROOP_ORDER: readonly string[] = Object.freeze([
@@ -132,9 +129,14 @@ function moveEquip(m: Rec): Rec {
   return rest;
 }
 
-export const merge15Step: SaveVersion = {
-  v: MERGE15_SAVE_VERSION,
-  summary: 'Future and Cosmic merge: one Future loadout per preset, Cosmic equips and capsules move to the Future',
+/** The step's one line; `planned.ts` finds the registered step by it. */
+export const MERGE15_SUMMARY = 'Future and Cosmic merge: one Future loadout per preset, Cosmic equips and capsules move to the Future';
+
+/** The merge's step at version `v` (its place in the chain). */
+export function merge15Step(v: number): SaveVersion {
+  return {
+  v,
+  summary: MERGE15_SUMMARY,
   up: (input) => {
     const doc = input as Rec & { v: number };
     if (Array.isArray(doc['warPlans'])) doc['warPlans'] = doc['warPlans'].map((p) => (isRecord(p) ? mergePreset(doc, p) : p));
@@ -165,6 +167,7 @@ export const merge15Step: SaveVersion = {
     if (isRecord(caps) && Array.isArray(caps['pending'])) {
       doc['capsules'] = { ...caps, pending: caps['pending'].map((c) => (isRecord(c) && c['age'] === 'cosmic' ? { ...c, age: 'future' } : c)) };
     }
-    return { ...doc, v: MERGE15_SAVE_VERSION };
+    return { ...doc, v };
   },
-};
+  };
+}

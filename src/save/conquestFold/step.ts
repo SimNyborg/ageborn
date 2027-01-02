@@ -1,7 +1,7 @@
 /**
- * The save step of the Conquest fold (item 55, audit 2, design-8; owner decision D5), planned as version 19
- * (`CONQUEST_FOLD_SAVE_VERSION`, the one place the number lives; the orchestrator assigns the real one when it
- * registers the step, so renumbering is a one-line change). **Not registered**: it joins `migrations/index.ts` at the
+ * The save step of the Conquest fold (item 55, audit 2, design-8; owner decision D5), its number is its place in the
+ * chain (MERGE15 push 57, ruling 1): {@link conquestFoldStep} builds the step for a number, and
+ * `migrations/planned.ts` gives the planned one. **Not registered**: it joins `migrations/index.ts` at the
  * merge. Until then it is tested on frozen v18 fixtures (`test/conquestFoldMigration.test.ts`); nothing in it depends
  * on the number but `v`.
  *
@@ -19,9 +19,6 @@
  * Never edit this step once registered; a later change needs a new version.
  */
 import type { SaveVersion } from '../migrations/types';
-
-/** The planned version number (after v18, the leaderboard client's). */
-export const CONQUEST_FOLD_SAVE_VERSION = 19;
 
 /** Each Conquest General's War Path node: the region boss they are, else their first Lieutenant node. Frozen. */
 export const CONQUEROR_LEVEL_OF: Readonly<Record<string, string>> = Object.freeze({
@@ -53,14 +50,20 @@ export function carriedFrom(conquest: unknown): Record<string, number> {
   return out;
 }
 
-export const conquestFoldStep: SaveVersion = {
-  v: CONQUEST_FOLD_SAVE_VERSION,
-  summary: 'Conquest folds into the War Path: each General’s Conquest stars are carried to their War Path node',
-  up: (input) => {
-    // Builds a new object, as the sibling steps do (round 3 nit 3); the input is left as it is.
-    const doc = input as Rec & { v: number };
-    const wp = doc['warPath'];
-    const warPath = isRecord(wp) && !isRecord(wp['carried']) ? { ...wp, carried: carriedFrom(doc['conquest']) } : wp;
-    return warPath === wp ? { ...doc, v: CONQUEST_FOLD_SAVE_VERSION } : { ...doc, warPath, v: CONQUEST_FOLD_SAVE_VERSION };
-  },
-};
+/** The step's one line; `planned.ts` finds the registered step by it. */
+export const CONQUEST_FOLD_SUMMARY = 'Conquest folds into the War Path: each General’s Conquest stars are carried to their War Path node';
+
+/** The Conquest fold's step at version `v` (its place in the chain). */
+export function conquestFoldStep(v: number): SaveVersion {
+  return {
+    v,
+    summary: CONQUEST_FOLD_SUMMARY,
+    up: (input) => {
+      // Builds a new object, as the sibling steps do (round 3 nit 3); the input is left as it is.
+      const doc = input as Rec & { v: number };
+      const wp = doc['warPath'];
+      const warPath = isRecord(wp) && !isRecord(wp['carried']) ? { ...wp, carried: carriedFrom(doc['conquest']) } : wp;
+      return warPath === wp ? { ...doc, v } : { ...doc, warPath, v };
+    },
+  };
+}

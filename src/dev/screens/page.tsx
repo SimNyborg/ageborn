@@ -11,7 +11,7 @@
  */
 import { content as liveContent, founderPreview, ranksPreview } from '@/content';
 import { SHOGUN } from '@/content/ages';
-import { shogunStep } from '@/save/shogun/step';
+import { plannedStep } from '@/save/migrations/planned';
 import { i18n } from '@/i18n';
 import { createRouter, type Route, type Router, type TabId } from '@/ui/router';
 import {
@@ -106,7 +106,7 @@ function withShogunKit(s: SaveDoc): SaveDoc {
     delete loadouts[SHOGUN];
     return { ...p, loadouts };
   });
-  const stepped = shogunStep.up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
+  const stepped = plannedStep('shogun').up!(structuredClone({ ...s, warPlans: plans })) as SaveDoc;
   return { ...stepped, v: s.v };
 }
 

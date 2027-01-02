@@ -693,8 +693,8 @@ are wall-clock on 4 cores.
 3. **The save** (10 min):
    - `src/meta/rules.ts`: `SAVE_VERSION = 19`. Meta keeps its own copy (layering); if it is missed, every new save is
      written as v18 and never stored, so a new player's progress is lost on reload (the rehearsal's 37 e2e failures).
-   - `src/save/migrations/index.ts`: register `merge15Step` after v18 (save v19). Renumber first if the founder or the
-     Conquest fold step is registered before it: all three are planned as 19 today.
+   - `src/save/migrations/index.ts`: append `merge15Step(n)`, n the chain's length plus one (push 57, ruling 1: a
+     step's number is its place; `migrations/planned.ts` holds the expected order and nothing spells a number).
    - `src/save/schema.ts` `WarPlanSchema`: `cosmic: v.optional(LoadoutSchema)` and `legacyCosmic:
      v.optional(LoadoutSchema)`;
    - `src/contracts/save.ts`: `loadouts: Record<Exclude<AgeId, 'cosmic'>, Loadout> & { cosmic?: Loadout }; legacyCosmic?:

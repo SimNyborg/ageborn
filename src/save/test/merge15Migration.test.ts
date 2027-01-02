@@ -7,7 +7,12 @@ import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { migrate, SAVE_VERSION } from '../migrations';
 import { validateSaveDoc } from '../schema';
-import { MERGE15_SAVE_VERSION, MERGED_FUTURE_TROOP_ORDER, merge15Step } from '../merge15/step';
+import { MERGED_FUTURE_TROOP_ORDER } from '../merge15/step';
+import { nextStep } from '../migrations/planned';
+
+/** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
+const merge15Step = nextStep('merge15');
+const MERGE15_SAVE_VERSION = merge15Step.v;
 import pre from '../merge15/fixtures/pre-merge.v18.json';
 import post from '../merge15/fixtures/post-merge.json';
 

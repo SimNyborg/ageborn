@@ -11,7 +11,7 @@ import type { CompiledContent, Loadout, SaveDoc, SaveStore } from '@/contracts';
 import { content } from '@/content';
 import { contentFor, SIGNATURE_DROP_IDS } from '@/content/drops';
 import { SHOGUN } from '@/content/raw/shogun';
-import { shogunStep } from '@/save/shogun/step';
+import { plannedStep } from '@/save/migrations/planned';
 import { createMeta } from '@/meta';
 import { browserStorage, createBrowserSaveStore, SAVE_KEYS } from '@/save';
 import type { Loaders } from './services';
@@ -119,7 +119,7 @@ export function shogunSaveShim(store: SaveStore, side: PreviewableStorage): Save
       const kept = read();
       if (kept !== null) return attach(doc, kept);
       // the first load: the planned step, once, with the doc's own version kept
-      const stepped = shogunStep.up!(structuredClone(doc)) as SaveDoc;
+      const stepped = plannedStep('shogun').up!(structuredClone(doc)) as SaveDoc;
       const out = { ...stepped, v: doc.v };
       keep(out);
       return out;

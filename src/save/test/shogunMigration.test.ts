@@ -9,20 +9,24 @@ import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { SHOGUN } from '@/content/raw/shogun';
 import { starterLoadout } from '@/meta/warplan';
-import { migrate, SAVE_VERSION } from '../migrations';
+import { migrate, SAVE_VERSION, SAVE_VERSIONS } from '../migrations';
 import { FORT_SLOT_FLAG } from '../migrations/v11';
-import { MERGE15_SAVE_VERSION, merge15Step } from '../merge15/step';
+import { nextStep } from '../migrations/planned';
 import {
   SHOGUN_ROAD_CATCH_UP,
   SHOGUN_SAVE_AGE,
-  SHOGUN_SAVE_VERSION,
   SHOGUN_STARTER_CARDS,
   SHOGUN_STARTER_LOADOUT,
   SHOGUN_STARTER_POWERS,
   SHOGUN_STARTER_WALL,
-  shogunStep,
 } from '../shogun/step';
 import pre from '../merge15/fixtures/pre-merge.v18.json';
+
+/** The merge's step and the Samurai step after it, each at its place (MERGE15 push 57, ruling 1). */
+const merge15Step = nextStep('merge15');
+const MERGE15_SAVE_VERSION = merge15Step.v;
+const shogunStep = nextStep('shogun', [...SAVE_VERSIONS, merge15Step]);
+const SHOGUN_SAVE_VERSION = shogunStep.v;
 
 type Rec = Record<string, unknown>;
 type Doc = Rec & {
