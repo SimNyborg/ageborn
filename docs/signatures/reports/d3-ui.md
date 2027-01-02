@@ -518,3 +518,5 @@ teaching nodes on merged builds.
 
 Round 5's text push: the Dive tip and captions name Back and say only what the sim does (fighting troops stay), the Clock
 Titan's line says dazed, the Hook Halberdier's drags, and the Sky Hermit's says the mortars and cannon behind him gain.
+
+READY FOR REVIEW 26c039d4
