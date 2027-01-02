@@ -145,7 +145,7 @@ const PINS: Record<string, { digest: number; runs: { hash: number; tick: number;
       { hash: 3673243944, tick: 5762, points: 262 },
       { hash: 2981976428, tick: 5027, points: 266 },
       { hash: 2512543533, tick: 7850, points: 0 },
-      { hash: 2011284457, tick: 13960, points: 1 },
+      { hash: 2667451534, tick: 14560, points: 10 }, // with the reload rate counted once in that wait (R12 review), before b4 was live
       { hash: 4013112938, tick: 10640, points: 429 },
       { hash: 2630831278, tick: 13800, points: 0 },
     ],
