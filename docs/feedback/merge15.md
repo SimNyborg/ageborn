@@ -2570,3 +2570,20 @@ The rehearsal does its job: seven real R9 saves cross with nothing lost, and fin
 **Board Bandit (−25.0) and Star Mortar (−16.5)** wait for drop 3, as you say.
 
 **Push 57, in this order:** ruling 4 first (it may concern the live game), then 1, 2 with the card, 3, the way-back step, the Long War's comparison, then the (b) tests of your table so that they hold with the switch off and on. Where a test needs eight ages to say anything, give it the unmerged content by name instead of rewriting what it says. The goal: on the day, only pins move. Push after each item; READY FOR REVIEW at the end.
+
+## Push 57: PASS, in the R12 line (2027-01-02, orchestrator)
+
+Three reviewers and a skeptic read all of it on the R12 line: **SHIP**, the merge is inert. The live content, the previews' content, the saves (every fixture byte for byte, both ways) and the War Plan and Army screens are unchanged. Your Q1: the bot fix ships in R12. Your Q2: the Conquest fold's step stays after the Samurai Age.
+
+I fixed one thing in the merge: `sinceCastMs` divided by the slot's rate, but the observed `reloadMs` already has it (`sim/observe.ts`), so under Power Hour the wait was twice as long (`src/ai/view.ts`, a case in `ownCast.test.ts`, three pins re-recorded). Merge `main-ipy06f` first.
+
+**Push 58, all before the switch-on day, in this order:**
+
+1. **Tie the save step to the switch** (T1). With the step registered as v19, both versions at 19 and `MERGE15_LIVE` still false, every save and switch test passes (407 of 407), and every live player would get a migrated seven-age save in an eight-age game. Add the test the founder step has: the step is registered exactly when `MERGE15_LIVE` is on, and the other way round.
+2. **The live rules must be tested on the live game after the switch** (T2). The meta rule tests now run on the eight-age content by name, so a rule broken only in the seven-age game passes (shown with `cosmic` hard-coded in `rewards.ts` and `titles.ts`). Run the rule tests that do not need eight ages on both contents, or on the live one. `saveSchema.test.ts` needs the live content too: with only the switch on, a new save is refused and it stays green.
+3. **A bad `legacyCosmic` must never cost a profile** (S1). `null` or `{units: []}` in that field makes a v18 save unreadable now. Let the field fall back to "no note", and let the merge step replace a note already there.
+4. **Two thin tests:** a case for the strike half of the bot's wait (T3: with it removed 46 of 46 pass), and `tester.test.ts:153` must fail when an age's loadout is missing (T4: `undefined` is not `null`).
+5. **The merge's tables out of the boot chunk, if it is cheap** (BP-3): `content/index.ts` imports them statically, 3.1 KB gzipped for every player today. A small file for the switch may be enough. If it costs more than an hour, say so and leave it; correct the comment in `raw/merge15/index.ts` either way.
+
+Nothing here is for R12. End with READY FOR REVIEW and the commit.
+

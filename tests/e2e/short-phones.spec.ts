@@ -167,7 +167,7 @@ test.describe('short phones: the first row of every list clears the tab bar', ()
             document.head.appendChild(s);
           });
         });
-        await page.goto(`./?dev=1#screens/${g.state}/fill`);
+        await page.goto(`./?dev=1&hold=1#screens/${g.state}/fill`);
         await page.waitForSelector('[data-testid="ui-root"] .army-pool', { timeout: 60_000 });
         await settle(page);
         const fit = await firstRow(page, '.army-pool .ui-card');
@@ -329,7 +329,7 @@ test.describe('the smallest phone: every control on the main screens can be reac
             document.head.appendChild(s);
           });
         });
-        await page.goto(`./?dev=1#screens/${spec.variant}/${spec.state ?? 'mid'}/fill`);
+        await page.goto(`./?dev=1&hold=1#screens/${spec.variant}/${spec.state ?? 'mid'}/fill`);
         await page.waitForSelector('[data-testid="ui-root"]', { timeout: 60_000 });
         await settle(page);
         const miss = await unreachable(page, { inset: size.notch ?? { l: 0, r: 0, b: 0 }, minH: spec.home ? 44 : 0 });

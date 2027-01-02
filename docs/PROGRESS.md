@@ -23,7 +23,7 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 **A fault stopped before release.** With the stance in battle 2, battle 1's stall guard ("Tap Charge to attack their base.") came along and stood there for the rest of the match for a player on Hold, over every later lesson, Last Stand's too. The delta review found it by replaying battle 2; the guard now shows once, for 8 s, and never at a low base.
 
-**Next version (R12):** the base's top clear of the panel on computers; seven small faults on small phones; a bot's rare power without a target (measured: 2,032 of 2,032 matches the same); the merge's switch-on prepared.
+**Next version (R12):** the base's top clear of the panel on computers; seven small faults on small phones; a bot's rare power without a target (Tempest alone plays differently, about 2 points weaker at most; an earlier "2,032 of 2,032 the same" was wrong); the merge's switch-on prepared.
 
 **In work:** BALANCE-WINDOW-1 (33 cards, in confirmation), MERGE15 push 57.
 
