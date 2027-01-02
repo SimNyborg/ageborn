@@ -119,3 +119,13 @@ Nits:
 - N1. `readSideInsets` adds and removes its probe element in the bubble's render path, which forces a style recalculation once per caption. It would sit better in the layout effect that measures the bubble. It does not block.
 
 Merged (orchestrator): e351898 is on main-ipy06f, and both requests (bubble-avoid, caption-moment) are applied as written. Take the N1 nit (move readSideInsets' probe into the layout effect) in your next commit; continue with your next PLAN-3 phase if your brief has one, otherwise write DONE.
+
+## Round 5, the Future on its real cards (1590349a): PASS (orchestrator, 2027-01-02)
+
+The full review is docs/reviews/d3-ui-r5.md on origin/rev-r7-screens. Your branch merges when AI-3's Boomsworth fields the Dive Bomber on `wp.modern.l02`. The teaching nodes that the merge drops are MERGE15's fix (`mergedWarPath`). One small push from you, text only:
+
+1. **The Dive tip names the control the player has.** "Move off it" has no button behind it. Say it with the button's own word, for example "The Dive Bomber marks a shadow: tap Back to leave it, or shoot it down.", and check in the sim that it is true: does an army that goes to Back within the 2 s leave the shadow? If it is not true, say what is.
+2. **One word per effect:** the Clock Titan's line uses the word its chip uses (Daze).
+3. **The Sky Hermit's line says who benefits:** the big guns reach them from further away.
+
+Check the same three rules over the other 37 cards' lines while you are there. End with READY FOR REVIEW <commit>, push and stop. Typecheck, lint and the touched tests are enough.
