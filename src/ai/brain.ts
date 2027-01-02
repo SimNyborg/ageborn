@@ -1190,7 +1190,7 @@ export class Brain {
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now)) : null;
         // Drop 3 (VII+, `empBallSpot`): no Hold whose ball stands behind own hardlight in an EMP's reach (null: none).
-        const lim = spot !== null && s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+        const lim = spot !== null && s3 && t.sig3Timing ? empBallSpot(v, spot, this.flagEcon(v), FLAG_NEAR, this.sig3Read) : spot;
         if (spot === null || lim !== null) add(lim !== null && lim * MILLI !== v.holdP && !this.flagReverses(v, lim) ? { kind: 'stance', stance: want, holdP: lim } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld && !lineHeld) {
         // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
@@ -1203,7 +1203,7 @@ export class Brain {
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege && taps?.busy !== true) {
       const spot = this.flagSpot(v, weak || facingBall || ballCharging || ageBehind, ropeSoon(obs, v.now));
       // Drop 3 (VII+, `empBallSpot`): the flag backs off from an EMP; where it cannot, the bot charges instead.
-      const lim = s3 && t.sig3Timing ? empBallSpot(v, spot, e, FLAG_NEAR, this.sig3Read) : spot;
+      const lim = s3 && t.sig3Timing ? empBallSpot(v, spot, this.flagEcon(v), FLAG_NEAR, this.sig3Read) : spot;
       if (lim === null) {
         if (v.stanceReady) add({ kind: 'stance', stance: 'charge' }, SCORE.stance);
       } else if (Math.abs(lim * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, lim)) add({ kind: 'flag', holdP: lim }, SCORE.flag);
@@ -1468,8 +1468,33 @@ export class Brain {
       const pick = book.content.research.picks.find((q) => q.id === id);
       for (const fx of pick?.effects ?? []) if (fx.kind === 'warHorns') p = Math.min(p, fx.flagMaxP * MILLI);
     }
-    p = clamp(p, e.flagMin, e.flagMax);
-    return Math.trunc(Math.trunc(p / e.flagSnap) * e.flagSnap / MILLI);
+    const near = this.flagNear(v);
+    p = clamp(p, near, e.flagMax);
+    let snapped = Math.trunc(p / e.flagSnap) * e.flagSnap;
+    // Sally Port's near end off the snap grid: the next step up, as the sim snaps (`clampHoldP`)
+    if (near > e.flagMin && snapped < near) snapped += e.flagSnap;
+    return Math.trunc(snapped / MILLI);
+  }
+
+  /** The economy facts the EMP back-off reads, with the side's own near end (the book's own object without Sally Port). */
+  flagEcon(v: View): CardBook['econ'] {
+    const e = this.cfg.book.econ;
+    const near = this.flagNear(v);
+    return near === e.flagMin ? e : { ...e, flagMin: near };
+  }
+
+  /**
+   * The side's Hold flag near end, mlu: the economy's, or Sally Port's when owned (item 12; the sim clamps a flag
+   * below it to it, `holdMinFor`, so an aim below it would be a command the sim refuses as `sameStance`).
+   */
+  flagNear(v: View): number {
+    const e = this.cfg.book.econ;
+    let near = e.flagMin;
+    for (const id of v.research.owned) {
+      const pick = this.cfg.book.content.research.picks.find((q) => q.id === id);
+      for (const fx of pick?.effects ?? []) if (fx.kind === 'sallyPort' && fx.holdMinLu * MILLI > near) near = fx.holdMinLu * MILLI;
+    }
+    return near;
   }
 
   /** A flag move to `holdP` (whole lu) would go the opposite way of the bot's last one within FLAG_REVERSE_TICKS. */

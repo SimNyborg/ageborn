@@ -138,12 +138,12 @@ export interface FuzzResult {
 }
 
 /** Runs fuzz cases [from, to). */
-export function fuzzMatches(from: number, to: number): FuzzResult {
+export function fuzzMatches(from: number, to: number, on: MatchConfig['content'] = content): FuzzResult {
   const out: FuzzResult = { matches: 0, commands: 0, rejected: [] };
   for (let i = from; i < to; i += 1) {
-    const c = fuzzCase(i);
+    const c = fuzzCase(i, on);
     const profiles = [0, 1].map((s) =>
-      botProfile(content, { generalId: c.generals[s] as string, tier: c.tiers[s] as number, mistakeBonusBp: c.bonus[s] as number }),
+      botProfile(on, { generalId: c.generals[s] as string, tier: c.tiers[s] as number, mistakeBonusBp: c.bonus[s] as number }),
     ) as [ReturnType<typeof botProfile>, ReturnType<typeof botProfile>];
     const r = botMatch(c.cfg, profiles);
     out.matches += 1;

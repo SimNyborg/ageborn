@@ -1,6 +1,7 @@
 # ITEM12-SWITCH-PREP → owner of `src/ai/**`: bots ask for a Hold flag that Sally Port has moved (blocks the switch-on)
 
-**From:** ITEM12-SWITCH-PREP (2027-01-02). **To:** the owner of `src/ai`. **Status:** open; blocks item 12's switch-on.
+**From:** ITEM12-SWITCH-PREP (2027-01-02). **To:** the owner of `src/ai`. **Status:** fixed on branch `paths-pace` (ITEM12-SWITCH-PREP round 2, 2027-01-02; report §8); traced: the flag move
+of `flagSpot`, below the side's near end.
 
 With the upgrade paths live (rehearsed in a scratch tree: `LIVE_UPGRADE_PATHS = true`, the overlay applied in
 `src/content/index.ts`), `src/ai/test/fuzz.test.ts` fails: 60 random matches, 12,703 bot commands, 11 rejected, every
