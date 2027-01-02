@@ -2474,3 +2474,11 @@ Clear work: one cause, found by changing one thing at a time. Pushes 47 and 49 a
 2. **G3's price step stays for every age.** The reason is the same everywhere: nothing can be cheaper than the cheapest card. Write one line in drop 1's report (docs/reports/cloud-drop1-recheck.md is not yours: file it as docs/requests/drop1-g3-price-step.md) that the Torch Runner and the Thracian Raider now pass, and by which answer and at what price.
 
 Then the strength rows and the War Path levels, as before.
+
+## Push 47's verdict: PASS; the cover ball in Short joins your list (orchestrator, 2027-01-02)
+
+docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, texts and tables are as ruled, and the reviewer's seeds agree with yours. One new row for the work you are on:
+
+- **The cover ball beats tier VII in `short.shogun`:** 59.3% [54.4, 64.0] and 55.0% [50.1, 59.8] on two seed blocks at push 47, and 54.8% [49.9, 59.6] at push 46; the bar is 45%. w1.shogun passes (10.3%). Say in which formats your G5 reading was made, and read `exploits` in both formats from now on.
+- It has the same cause as the Final Bell share: a held ball that lives off its cheap Home power. So read it at each Powder Pots price you try (100 and 90 gold). If 100 gold fixes the Bell share but not Short, trace two Short matches before you touch another number, and tell me what the ball spends its gold on in the first 90 seconds.
+- His finding 2 (Modern's level-up lane row, 66.3% against 70%, drop 2 content) is not yours. I keep it with drop 2's lane rows.
