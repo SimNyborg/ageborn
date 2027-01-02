@@ -9297,3 +9297,16 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 
 - **No Legendary muster.** Pushing while the foe's Legendary is locked for 30 s is worth +2.8 to +9.1 points over five sets (about +4 typically; target +5 on two sets), and the Ursa Paladin (+24.1 to +22.9) and the Elk Chieftain (+8.4 to +7.2) barely move (docs/reports/cloud-muster-p0.md). A new lock on a card needs to give more than that. The code stays on `depth-b-recheck` (871c4869).
 - **The outliers are fixed by numbers:** BALANCE-WINDOW-1 prepares one pass for both drops' lists and design 58 change 4, to merge right after drop 2's switch-on.
+
+## MERGE15-SWITCH-PREP, 2027-01-02: the merge's switch-on rehearsed
+
+- **`AgeId` keeps `cosmic` after the switch.** The raw Cosmic tables stay the merge's input and the art and sound
+  tables keep the Moon's looks under that key; removing it cost 371 type errors for no change a player sees. The live
+  content simply has no `cosmic` age. The save contract makes the Cosmic loadout optional instead.
+- **Meta's `SAVE_VERSION` moves with the save's.** Step 3 of the switch-on (item15 6.3a) bumps `src/meta/rules.ts`
+  too; missing it loses every new player's progress on reload.
+- **The way back is a fix-forward build,** never a revert of the save version: the v19 step stays, the content goes
+  back to eight ages, and a v20 step rebuilds the Cosmic loadout from `legacyCosmic` or the starter cards. A reverted
+  build reads the v19 save as too new and saves nothing.
+- **The UI reads a deck without a Cosmic loadout** (`Decks.tsx`, `WarPlanScreen.tsx`), on the branch now, so the
+  switch needs no UI edit there.
