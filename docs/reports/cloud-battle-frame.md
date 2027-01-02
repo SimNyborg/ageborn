@@ -216,9 +216,15 @@ the next release that takes this branch.** `FRAME_V2_DESKTOP_LIVE` is true in bo
   camera shows 1,200 lu instead of 1,400, and the Fort's kind badge moves 6 px in. At the eight phone and small window sizes: 0 boxes.
 - **Tests.** `framing.test.ts` expects both switches on. `hud.spec`'s framing test and `overlap.spec`'s battle scan run at
   1280 x 720 as players get it, so the scan's second run with `frame=2` is gone.
+- **Backdrops.** The far strip shrinks to stay under the war bar, as on phones: a default one by 3% at 1280 x 720, the tallest (Viaduct
+  Gorge, 477 lu) to 64%. Looked at before and after: Viaduct Gorge at 1280 x 720, the Modern default at 1440 x 900. `backdropFit.test.ts` checked phones
+  alone and now checks desktops too. One cover accepted by name: at the far right of the Modern default, the bridge's thin pylon
+  passes behind the water tower (new at 1,200 lu). Moving the tower is backdrop art, another track's.
 - **Two pinned tests moved with the view**, both at 1280 x 720. `geometry.test.ts` expects 1,200 lu. `signatures3.hash.test.ts` has new view
   digests in its three cases; its sim and effects digests are unchanged, and with the desktop switch off the old pins still pass.
 - **Requests.** `battle-frame-switch-ready.md` is closed; `battle-frame-design.md` now says every row is live.
 - **For the orchestrator:** PROGRESS.md still lists the desktop view as an open decision and as off.
 
-**Checks:** still running; not ready for review.
+**Checks:** the whole Chromium suite, 837 passed, 0 failed, 17 skipped. The whole vitest suite, 12,487 passed, 3 skipped, and one
+failure, the desktop line in `backdropFit.test.ts`; fixed and run again with `src/visuals`, `src/render` and `src/ui/hud`. Typecheck, lint
+and build clean. Not tried in WebKit, in Firefox or on a real computer's GPU; frame times were not measured again.
