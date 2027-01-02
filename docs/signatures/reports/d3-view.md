@@ -683,3 +683,5 @@ stage. 5-6, timing by the sim, things work: yes, and the spots now do. 7-12: no 
 - Nothing in `src/sim`, `src/content` or the art sheets changed.
 
 Screenshots: `d3-view-shots/r9-*.jpg`.
+
+READY FOR REVIEW f999eac1a
