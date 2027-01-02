@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
-import { PPM, seedSfc32 } from '@/core';
+import { PPM, effectiveReloadMs, seedSfc32 } from '@/core';
 import { cardBook } from '../book';
 import { Brain, type DecisionTrace } from '../brain';
 import { Ledger } from '../ledger';
@@ -16,16 +16,18 @@ import { content, observation, unit } from './helpers';
 const book = cardBook(content);
 const MILLI = 1000;
 
-function decide(sinceHomeCastMs: number, foes = 4, hp = 7000): DecisionTrace {
+function decide(sinceHomeCastMs: number, foes = 4, hp = 7000, rateBp = 10000): DecisionTrace {
   const brain = new Brain(
     { book, tier: { ...tierParams(10), mistakeBp: 0, researchFromTicks: 1_000_000_000 }, persona: personalityFor(content, 'echo'), weights: weightsBp(BALANCED_WEIGHTS), mistakeBonusBp: 0, openings: [] },
     seedSfc32('own-cast'),
   );
   const volley = content.powers.volley_fire!;
   const rockets = content.powers.rocket_volley!;
+  // as the sim observes it: the reload with the slot's rate already in it
+  const homeMs = effectiveReloadMs(volley.reloadMs, rateBp);
   const powers: Observation['me']['powers'] = {
-    home: { card: 'volley_fire', ppm: Math.min(PPM, Math.trunc((sinceHomeCastMs * PPM) / volley.reloadMs)), cost: volley.cost, reloadMs: volley.reloadMs, rateBp: 10000 },
-    field: { card: 'rocket_volley', ppm: PPM, cost: rockets.cost, reloadMs: rockets.reloadMs, rateBp: 10000 },
+    home: { card: 'volley_fire', ppm: Math.min(PPM, Math.trunc((sinceHomeCastMs * PPM) / homeMs)), cost: volley.cost, reloadMs: homeMs, rateBp },
+    field: { card: 'rocket_volley', ppm: PPM, cost: rockets.cost, reloadMs: effectiveReloadMs(rockets.reloadMs, rateBp), rateBp },
   };
   const units = Array.from({ length: foes }, (_, i) => unit(0, 'corsair', 900 + i * 30, { hp }));
   const obs = observation({ tick: 8000, ageIndex: 3, gold: 2000 * MILLI, powers, units, foe: { ageIndex: 3 } });
@@ -45,6 +47,10 @@ describe('an own cast still acting holds back a lane power (fuzz case 52)', () =
   });
   it('casts again once the sweep and the slack are over', () => {
     expect(fieldCast(decide(3500))).toBe(true);
+  });
+  it('holds it no longer when powers reload twice as fast (Power Hour)', () => {
+    expect(fieldCast(decide(3000, 4, 7000, 20000))).toBe(false);
+    expect(fieldCast(decide(3500, 4, 7000, 20000))).toBe(true);
   });
 });
 
