@@ -251,3 +251,5 @@ Room at rest, as phones have, would not have changed that picture, so I did not 
 **Checks:** `camera`, `controls`, `hud`, `simple-hud`, `live` and `homeLive` in Chromium, 73 of 73; the unit tests of `src/render`, `src/ui/hud`, `tests/integrity`
 and the backdrop's fit, 1,785 passed, 1 skipped; typecheck, lint and build clean. Neither whole suite was run for this push, and nothing in
 WebKit or Firefox. The real battles ran on a software renderer at a low frame rate, so how smooth the slide feels is shown by the test, not seen.
+
+READY FOR REVIEW 8e683c23
