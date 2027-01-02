@@ -310,8 +310,35 @@ button.prof-match__btn:active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.prof-match__opp > .ui-ai {
+.prof-match__opp > .ui-ai,
+.prof-match__oppAi {
+  display: flex;
   flex: none;
+}
+.prof-match__metaAi {
+  display: none;
+}
+/* The narrow lists (225 px at 568 x 320, 270 at 667 x 375): beside the AI chip the name had 48 and 94 px ("Capt...").
+   The chip moves to the start of the line under the name, the result pill is a little narrower, and the name has the
+   row's width (SMALL-FIXES-5 item 6). */
+@container prof-matches (max-width: 280px) {
+  .prof-match__oppAi {
+    display: none;
+  }
+  .prof-match__metaAi {
+    display: inline-flex;
+    margin-right: 4px;
+    vertical-align: -3px;
+  }
+  .prof-match__result {
+    min-width: 52px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .prof-match__btn {
+    gap: 6px;
+    padding-right: 4px;
+  }
 }
 .prof-match__meta {
   font-size: 12px;

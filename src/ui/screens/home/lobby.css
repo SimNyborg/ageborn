@@ -602,6 +602,15 @@
     font-size: 15px;
   }
 }
+/* The 88 px tile (under 800 px wide): "VS A FRIEND", the longest tag, was 75 px and ran past the tile's edges
+   (SMALL-FIXES-5 item 3). It packs tighter there; the other tags keep their size. */
+@container ui-root (max-width: 799.98px) {
+  .hub-switch__tag[data-mode='friend'] {
+    padding-inline: 4px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
 /* Queue item 50: one mode button. Where the row has room (800 px wide and up; the Friend Duel chip used to
    take that room) it reads as a picker: the mode's icon on the left, its name over its tag, the caret at the
    right; slate and lower than Battle in weight, so Battle stays the one obvious action. */

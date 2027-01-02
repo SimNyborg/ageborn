@@ -138,9 +138,19 @@ function MatchRowBody(p: { r: HistoryRow; name: string }) {
       <span class="prof-match__main">
         <span class="prof-match__opp">
           <span class="prof-match__name">{p.name}</span>
-          {r.isAI ? <AiBadge size="sm" /> : null}
+          {r.isAI ? (
+            <span class="prof-match__oppAi">
+              <AiBadge size="sm" />
+            </span>
+          ) : null}
         </span>
         <span class="prof-match__meta">
+          {/* the AI chip moves down here where the list is too narrow for it beside the name (SMALL-FIXES-5 item 6) */}
+          {r.isAI ? (
+            <span class="prof-match__metaAi">
+              <AiBadge size="sm" />
+            </span>
+          ) : null}
           {t(formatNameKey(r.format))} · {formatClock(r.durationMs)}
         </span>
       </span>

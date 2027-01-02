@@ -387,7 +387,7 @@ const FOUNDER_VARIANTS: Variant[] = [
   { id: 'founder-home', label: 'Founder: Home, looks worn', route: () => [{ id: 'home' }], save: founderSave(2, { wear: true }) },
 ];
 
-const VARIANTS: Variant[] = [
+const ALL_VARIANTS: Variant[] = [
   { id: 'home', label: 'Home', route: () => [{ id: 'home' }] },
   { id: 'home-first', label: 'Home: first launch', route: () => [{ id: 'home' }], save: firstLaunch },
   ...HOME_MODES,
@@ -717,6 +717,9 @@ const VARIANTS: Variant[] = [
   // Item 61, P2: the Ladder against the labelled AI (no search), selected in the Modes panel.
   { id: 'home-ladderAi', label: 'Home: Ladder vs AI selected', route: () => [{ id: 'home' }], save: homeAt(1020, { 'ui-homeMode.ladderAi': true }) },
 ];
+// The Samurai pages need the Samurai build (`&shogun=1` in a dev or owner preview build); anywhere else they cannot
+// load (`army-shogun` threw on an age the content has not got), so they are not listed (SMALL-FIXES-5 item 5).
+const VARIANTS: Variant[] = ALL_VARIANTS.filter((v) => SHOGUN_PREVIEW || !v.id.includes('shogun'));
 
 const VIEWPORTS = ['fill', '1280x720', '1920x1080', '844x390', '667x375', '1024x768', '390x844'] as const;
 

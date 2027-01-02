@@ -1640,8 +1640,9 @@
 }
 
 /* A small phone (667 px wide): the Fort slot is 38 px wide, too narrow for "War Path Bronze 4" at 12 px, so it
-   keeps the padlock and the trophy route; a tap says both routes in full (item 61 review, finding 3). */
-@container ui-root (max-width: 720px) {
+   keeps the padlock and the trophy route; a tap says both routes in full (item 61 review, finding 3). Up to 780 px
+   since SMALL-FIXES-5: at 740 and 770 px the 44 to 47 px slot cut the 4 of "War Path Bronze 4" and lost the "400". */
+@container ui-root (max-width: 780px) {
   .army-slot__route:first-child,
   .army-slot__or {
     display: none;
@@ -1802,6 +1803,24 @@
   }
 }
 
+/* Slots under 40 px (up to about 690 px wide): a card has no room for its cost and its corner glyph, so the glyph gives
+   way and the whole price shows (SMALL-FIXES-4 item 2 at 568 px; SMALL-FIXES-5: the Fort's "125" read "12" under its
+   wall badge at 640 px). The class is on the art and in the selection bar, the Fort's kind in its sheet. */
+@container ui-root (max-width: 690px) and (max-height: 480px) {
+  .army-slot .ui-card__class--spare,
+  .army-slot .ui-card__fortkind {
+    display: none;
+  }
+}
+
+/* With Auto-fill in the head too (empty slots), More ran 5 to 22 px past the right edge at 568 and 640 px (SMALL-FIXES-5
+   item 9, L4): up to 720 px the decks' card glyph gives way there (the Rush / Turtle / Air words say what they are). */
+@container ui-root (max-width: 720px) {
+  .army-head:has(.army-auto) .deck-switch--army .deck-switch__icon {
+    display: none;
+  }
+}
+
 /* The band's slots are 30 px wide on the smallest phones (568x320): the card or empty button in each gets an invisible
    touch target around its picture, which stays the size it is: 44 px tall at least, and to the middle of the gap on
    each side. (44 px wide, each slot's target lay over the right edge of the card before it, so a tap there opened the
@@ -1829,9 +1848,6 @@
   .army-bandgroup__label .army-sec-title {
     font-size: 0;
     gap: 0;
-  }
-  .army-slot .ui-card__class--spare {
-    display: none;
   }
   .army-slot__route--trophy {
     flex-direction: column;

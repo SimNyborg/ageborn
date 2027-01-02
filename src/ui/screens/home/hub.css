@@ -33,6 +33,20 @@
 /* The smallest phones (568 x 320; SMALL-FIXES-4 sweep): the longest play label, "Create room" (a friend duel), made the
    row 248 px in the 236 px column, so the column grew over the tab bar and the mode button covered Customize. Play keeps
    the 120 px it has with "Battle", and its label packs tighter to fit. */
+/* The friend duel's "Create room" beside the hero swords was 178 px at 640 and 207 at 720, wider than Battle's tile: the
+   column grew over the tab bar (SMALL-FIXES-5 item 9, L6). Under 820 px its tile is never wider than Battle's (`--minw`,
+   which follows the room the column has), the swords stay on Battle, and the label packs tighter. */
+@container ui-root (max-height: 480px) and (max-width: 819px) {
+  .hub .wp-dock:has(.hub-plate[data-state='friend']) .wp-play {
+    max-width: var(--minw);
+  }
+  .hub .wp-dock:has(.hub-plate[data-state='friend']) .wp-play .ui-btn__icon {
+    display: none;
+  }
+  .hub .wp-dock:has(.hub-plate[data-state='friend']) .wp-play .ui-btn__face {
+    letter-spacing: 0.02em;
+  }
+}
 @container ui-root (max-height: 480px) and (max-width: 620px) {
   .hub .wp-playRow .wp-play {
     max-width: 120px;
@@ -1061,9 +1075,12 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
+  /* its tip keeps two lines (one line lost the word that is the advice, "Tip: evolve when your army holds the…";
+     SMALL-FIXES-5 item 9, L7); none below 300 px */
   .hub .hub-plate[data-state='ranked-search'] .hub-plate__tip {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .hub .hub-plate__player {
     flex-wrap: nowrap;
@@ -1100,7 +1117,7 @@
   .hub .hub-plate[data-state] .hub-plate__line {
     min-height: 24px;
   }
-  /* the search's one-line tip is one line tall: at 24 px its second line showed half under the first (568 x 320,
+  /* the search's tip is as tall as its lines: at 24 px a second line showed half under the first (568 x 320,
      SMALL-FIXES-4 sweep) */
   .hub .hub-plate[data-state='ranked-search'] .hub-plate__tip {
     min-height: 0;
@@ -1413,8 +1430,9 @@
 /* The stage between the columns is 88 px wide at 568 px (short-phones push 4): the arena's name and the trophy bar's
    next reward ran under the plate, the reward art over the count. The arena keeps its number, and the trophy bar
    its count and bar; the cup, the reward and the arena's name are one tap away on the Trophy Road (and in the
-   bar's label for screen readers). */
-@container ui-root (max-width: 639.98px) {
+   bar's label for screen readers). Up to 660 px since SMALL-FIXES-5: at 640 x 360 the bar's column was 31 px and the
+   reward art stood on the count's last digit. */
+@container ui-root (max-width: 659.98px) {
   .hub-arena__name,
   .hub-road__cup,
   .hub-road__reward {

@@ -27,6 +27,28 @@ describe('backdrop parallax (A17.7)', () => {
     });
   }
 
+  it('still covers the view while the rubber band pulls it up to 60 lu past either end, holding still on screen (SMALL-FIXES-5 item 1)', () => {
+    for (const view of [923, 1178, 1400, 1750]) {
+      for (const kind of ['sky', 'far', 'mid'] as const) {
+        const atLeft = placeLayer(FRAME, PARALLAX[kind], WORLD.worldLeftLu, view);
+        const atRight = placeLayer(FRAME, PARALLAX[kind], WORLD.worldRightLu - view, view);
+        for (const past of [20, 60]) {
+          const l = WORLD.worldLeftLu - past;
+          const [a, b] = covers(placeLayer(FRAME, PARALLAX[kind], l, view));
+          expect(a).toBeLessThanOrEqual(l + 1e-6);
+          expect(b).toBeGreaterThanOrEqual(l + view - 1e-6);
+          // on screen (offset minus the camera's left) it stands where it stood at the end
+          expect(placeLayer(FRAME, PARALLAX[kind], l, view).offset - l).toBeCloseTo(atLeft.offset - WORLD.worldLeftLu);
+          const r = WORLD.worldRightLu - view + past;
+          const [c, d] = covers(placeLayer(FRAME, PARALLAX[kind], r, view));
+          expect(c).toBeLessThanOrEqual(r + 1e-6);
+          expect(d).toBeGreaterThanOrEqual(r + view - 1e-6);
+          expect(placeLayer(FRAME, PARALLAX[kind], r, view).offset - r).toBeCloseTo(atRight.offset - (WORLD.worldRightLu - view));
+        }
+      }
+    }
+  });
+
   it('moves at its factor of the camera movement (lower only when the art is too narrow)', () => {
     const a = placeLayer(FRAME, 0.25, 0, 923);
     const b = placeLayer(FRAME, 0.25, 100, 923);

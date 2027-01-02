@@ -543,16 +543,16 @@
      844 x 340 and 844 x 390 (SMALL-FIXES-4 item 5): it wraps to two balanced lines, no taller than the tier pill. */
   .vs__personality {
     flex-basis: auto;
-    max-width: 10em;
     font-size: 12px;
     line-height: 1.05;
-    text-wrap: balance;
+    text-align: left;
   }
   /* beside a level pill that also names the gap to the arena ("1 below the arena") the row is too wide for both: the
      pill slid under the VS emblem and the epithet onto the base, so the epithet takes its own line */
   .vs__card--foe .vs__row:has(.vs__level--gapped, .vs__gap) .vs__personality {
     flex-basis: 100%;
     max-width: none;
+    text-align: center;
   }
   .vs__level {
     font-size: 14px;
@@ -576,12 +576,21 @@
   }
 }
 
+/* ... two lines only where the one line would reach the base (under 900 px); wider, it stays one line, and either way it
+   starts at the level pill's side (SMALL-FIXES-5 item 9: at 932 x 430 the wrapped lines leaned away from the pill) */
+@container ui-root (max-height: 480px) and (max-width: 899.98px) {
+  .vs__personality {
+    max-width: 10em;
+    text-wrap: balance;
+  }
+}
 /* A narrow phone has no room beside the chips (the tier pill slid under the VS emblem at 667 and 568 px): the epithet
    takes its own line under them, one line wide (SMALL-FIXES-4 item 5). */
 @container ui-root (max-height: 480px) and (max-width: 759.98px) {
   .vs__personality {
     flex-basis: 100%;
     max-width: none;
+    text-align: center;
   }
 }
 
@@ -589,8 +598,9 @@
    clear of the screen's top and the strip in every VS (an AI General's card with its line and "same rules", a found
    player's with trophies, arena and plan level, and a modifier line in the strip): the cards pack tighter in steps,
    and below 300 px the flags stand beside the portrait, on the outer side, instead of under the card. Every line
-   stays; 340 px and taller are unchanged. */
-@container ui-root (max-height: 339px) {
+   stays. The narrow phones up to 380 px tall (640 to 740 x 360, 667 x 375) pack the same way (SMALL-FIXES-5 item 9):
+   there the epithet has its own line, and the Warden's portrait stood 4 px off the top and his flag under the strip. */
+@container ui-root (max-height: 339px) or ((max-height: 380px) and (max-width: 759.98px)) {
   .vs__half {
     padding: 4px 32px;
   }
@@ -664,6 +674,43 @@
     font-size: 12px;
   }
 }
+/* ... with the portraits a step larger where the 360 to 380 px leave the room (80 px, not the 68 px under 340 px) */
+@container ui-root (min-height: 340px) and (max-height: 380px) and (max-width: 759.98px) {
+  .vs__card .ui-avatar,
+  .vs__card .ui-general {
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 17px;
+  }
+  .vs__banner {
+    width: 106px;
+  }
+}
+
+/* 340 to 360 px tall and wide (844 x 340, SMALL-FIXES-5 item 4): an AI card with its line, its epithet and a strip with a
+   modifier line stood 5 to 13 px off the top and its flag ran under the strip. The portraits take the 80 px step and the
+   flags and gaps the packing of the screens under 340 px; the rest keeps its size. */
+@container ui-root (min-height: 340px) and (max-height: 360px) and (min-width: 760px) {
+  .vs__card {
+    gap: 2px;
+  }
+  .vs__card .ui-avatar,
+  .vs__card .ui-general {
+    width: 80px !important;
+    height: 80px !important;
+    border-radius: 17px;
+  }
+  .vs__banner {
+    width: 106px;
+  }
+  .vs__card .cos-flags--lg .cos-flags__flag {
+    width: 46px;
+  }
+  .vs__card .cos-flags--lg .cos-flags__flag--nation {
+    width: 38px;
+  }
+}
+
 @container ui-root (max-height: 299px) {
   .vs__card .ui-avatar,
   .vs__card .ui-general {

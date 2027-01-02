@@ -818,24 +818,40 @@
   .result__left:has(.result-level) .result__reason {
     padding-inline: 5px;
   }
-  /* the recap's two columns as wide as what they say: "Base damage 18,400" lost its last letters in an even half */
-  .result__left:has(.result-level) .result__stats {
+  /* the recap's two columns as wide as what they say: "Base damage 18,400" lost its last letters in an even half (and
+     without a level badge "Units trained" broke over two lines; SMALL-FIXES-5 item 8) */
+  .result__left .result__stats {
     grid-template-columns: auto auto;
     column-gap: 4px;
   }
-  .result__left:has(.result-level) .result__stats li {
+  .result__left .result__stats li {
     gap: 4px;
     padding-inline: 3px;
   }
-  .result__left:has(.result-level) .result__stats b {
+  .result__left .result__stats b {
     font-size: 12px;
   }
-  /* room for "vs Sgt. Boomsworth AI" and the longest reason line beside the portrait */
-  .result__left:has(.result-level) .result__hero .ui-avatar {
+  /* room for "vs Sgt. Boomsworth AI" and the longest reason line beside the portrait; without a badge too, where the
+     portrait stood on the last letter of "VICTORY" (SMALL-FIXES-5 item 8) */
+  .result__left .result__hero .ui-avatar {
     width: 56px !important;
     height: 56px !important;
   }
+  /* without a badge the recap's rows are a list beside the MVP, 118 px wide: each stays one line at 12 px, its label
+     without the little icon (the words say it) */
+  .result__left:not(:has(.result-level)) .result__stats li {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .result__left:not(:has(.result-level)) .result__statIcon {
+    display: none;
+  }
+  /* without a level badge the crest steps aside here too, as under one (below) */
+  .result__left .result__bannerIcon {
+    display: none;
+  }
 }
+
 /* narrow and low: the crest steps aside under a level badge, so the title, the rival's name and how the battle ended
    keep one line each (the longest, "Both bases fell together at 5:31", included) */
 @container ui-root (max-height: 380px) and (max-width: 699.98px) {

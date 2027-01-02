@@ -55,14 +55,6 @@ export const ALLOW: Allow[] = [
     reason: "the screens gallery's battle placeholder under the Pause overlay (the game draws the battle canvas there)",
     seen: 'pause-late 844x390',
   },
-  {
-    variant: /^profile$/,
-    size: /^(667|568)/,
-    check: 'ellipsis',
-    match: /prof-match__name/,
-    reason: "at 667 px and under a last match's long opponent name takes an ellipsis so its AI chip stays (overlap finding 8)",
-    seen: 'profile 667x375',
-  },
   // SMALL-FIXES-4: what the gallery's two added sizes and three added pages show that is so on purpose, or left for later
   {
     variant: /^vs-/,
@@ -80,10 +72,10 @@ export const ALLOW: Allow[] = [
   },
   {
     variant: /^(army|warPlan|leaderboard)/,
-    size: /^(568x320|844x340)$/,
+    size: /^(568x320|640x360|720x360|740x360|844x340)$/,
     check: 'offscreen',
     match: /army-head.*(deck-switch__opt|army-more|auto-fill)|board-tabs.*ui-tab/,
-    reason: 'under 341 px the header row is 40 px tall and its controls keep 44 px targets: their boxes reach 2 px past the top, the pills show whole',
+    reason: 'up to 370 px tall the header row is 40 px tall and its controls keep 44 px targets: their boxes reach 2 px past the top, the pills show whole',
     seen: 'army 568x320',
   },
   {

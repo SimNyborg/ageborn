@@ -71,6 +71,8 @@
 }
 .gen-stage__trying {
   position: absolute;
+  /* over the portrait's frame: its corner vine covered "Trying on" (SMALL-FIXES-5, seen with L5) */
+  z-index: 4;
   bottom: -6px;
   left: 50%;
   padding: 2px 10px;
@@ -545,6 +547,11 @@
   }
   .gen-stage__found {
     display: none;
+  }
+  /* while a try-on's card shows it stands where the name and title are: they step out (the card names the item; the
+     name comes back with the card's going), so no half-covered name shows under it (SMALL-FIXES-5 item 9, L5) */
+  .gen-stage:has(.gen-stage__source) .gen-stage__id {
+    visibility: hidden;
   }
   .gen-stage__source {
     position: absolute;

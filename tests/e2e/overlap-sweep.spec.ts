@@ -1,8 +1,8 @@
 /**
- * The overlap sweep: the collector of `overlap.spec.ts` over every page of the screens gallery at six sizes. A tool,
+ * The overlap sweep: the collector of `overlap.spec.ts` over every page of the screens gallery at nine sizes. A tool,
  * not a regression test, so it is off unless asked for (never in CI), and it fails on nothing: it prints one row per
  * finding that the accepted list ({@link ALLOW}) does not cover (size, page, finding), and writes the same rows to
- * `node_modules/.cache/overlap-sweep/<size>-<part>.tsv`. About 7 to 15 minutes on 4 workers:
+ * `node_modules/.cache/overlap-sweep/<size>-<part>.tsv`. About 25 minutes on 4 workers:
  *
  *   OVERLAP_SWEEP=1 npx playwright test tests/e2e/overlap-sweep.spec.ts --project=chromium --workers=4 --trace off
  *
@@ -19,7 +19,11 @@ import { ALLOW, allows, describe, scanGallery, type Size } from './overlap/share
 
 const SIZES: Size[] = [
   { name: '568x320', w: 568, h: 320 },
+  // SMALL-FIXES-5: most of the R12 screens review's findings sat between the sizes above
+  { name: '640x360', w: 640, h: 360 },
   { name: '667x375', w: 667, h: 375 },
+  { name: '720x360', w: 720, h: 360 },
+  { name: '740x360', w: 740, h: 360 },
   { name: '844x340', w: 844, h: 340 },
   { name: '844x390', w: 844, h: 390 },
   { name: '932x430', w: 932, h: 430 },

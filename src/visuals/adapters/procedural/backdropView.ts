@@ -143,7 +143,11 @@ export function placeLayer(frame: { x0: number; width: number }, factor: number,
   const f = travel > 0 ? Math.max(0, Math.min(factor, (w - view) / travel)) : 0;
   const slack = w - view - f * travel;
   const camLeft = Math.max(WORLD.worldLeftLu, Math.min(WORLD.worldRightLu - view, left));
-  const offset = WORLD.worldLeftLu - slack / 2 - frame.x0 * stretch + (1 - f) * (camLeft - WORLD.worldLeftLu);
+  // Past a world end (the camera's rubber band, up to 40 px) the layer moves with the camera, so it holds still on
+  // screen: a strip fitted to cover the world from end to end would otherwise show its cut edge and the sky beside it
+  // (SMALL-FIXES-5 item 1). The ground (factor 1) stretches with the band as before.
+  const past = left - camLeft;
+  const offset = WORLD.worldLeftLu - slack / 2 - frame.x0 * stretch + (1 - f) * (camLeft - WORLD.worldLeftLu) + past;
   return { offset, stretch, scaleY: k, oy: anchor * (1 - k), factor: f };
 }
 const STRIP_LU = 6;

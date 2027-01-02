@@ -190,3 +190,11 @@
     padding-block: 3px;
   }
 }
+/* The smallest phones (568 x 320; SMALL-FIXES-5 item 2): the portraits are 44 px apart by 4, and "Boomsworth" was 61 px
+   at 11 px, so it ran into "Ledger" beside it. The names keep their words at 10 px, packed a hair tighter. */
+@container ui-root (max-width: 620px) and (max-height: 480px) {
+  .skirmish__genname {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
+}
