@@ -1,0 +1,1027 @@
+{
+ "drop": 2,
+ "content": "a6c6e5b2",
+ "thinkUsPerDecision": 13.080334840681447,
+ "rows": [
+  {
+   "seed": 1,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 2142861893,
+   "ticks": 7200,
+   "commands": 129,
+   "thinkUs": 590985,
+   "decisions": 14400
+  },
+  {
+   "seed": 2,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 1408571507,
+   "ticks": 7200,
+   "commands": 154,
+   "thinkUs": 526522,
+   "decisions": 14400
+  },
+  {
+   "seed": 3,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 1434913620,
+   "ticks": 7200,
+   "commands": 154,
+   "thinkUs": 360748,
+   "decisions": 14400
+  },
+  {
+   "seed": 4,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 3676994391,
+   "ticks": 7200,
+   "commands": 134,
+   "thinkUs": 187146,
+   "decisions": 14400
+  },
+  {
+   "seed": 5,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 2897403972,
+   "ticks": 7200,
+   "commands": 122,
+   "thinkUs": 159614,
+   "decisions": 14400
+  },
+  {
+   "seed": 6,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 1149230846,
+   "ticks": 6712,
+   "commands": 120,
+   "thinkUs": 225329,
+   "decisions": 13424
+  },
+  {
+   "seed": 7,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 446865982,
+   "ticks": 7060,
+   "commands": 171,
+   "thinkUs": 196850,
+   "decisions": 14120
+  },
+  {
+   "seed": 8,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 237037380,
+   "ticks": 5460,
+   "commands": 88,
+   "thinkUs": 122245,
+   "decisions": 10920
+  },
+  {
+   "seed": 9,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 473236543,
+   "ticks": 7200,
+   "commands": 118,
+   "thinkUs": 158057,
+   "decisions": 14400
+  },
+  {
+   "seed": 10,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 2282654181,
+   "ticks": 6332,
+   "commands": 113,
+   "thinkUs": 123978,
+   "decisions": 12664
+  },
+  {
+   "seed": 11,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 2738023802,
+   "ticks": 7040,
+   "commands": 143,
+   "thinkUs": 175334,
+   "decisions": 14080
+  },
+  {
+   "seed": 12,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 367013758,
+   "ticks": 6300,
+   "commands": 114,
+   "thinkUs": 127722,
+   "decisions": 12600
+  },
+  {
+   "seed": 13,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 554616110,
+   "ticks": 6651,
+   "commands": 107,
+   "thinkUs": 106798,
+   "decisions": 13302
+  },
+  {
+   "seed": 14,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 1116754631,
+   "ticks": 5758,
+   "commands": 119,
+   "thinkUs": 133600,
+   "decisions": 11516
+  },
+  {
+   "seed": 15,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 3539705124,
+   "ticks": 7200,
+   "commands": 122,
+   "thinkUs": 173376,
+   "decisions": 14400
+  },
+  {
+   "seed": 16,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 2561184383,
+   "ticks": 6960,
+   "commands": 145,
+   "thinkUs": 168518,
+   "decisions": 13920
+  },
+  {
+   "seed": 17,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3508222637,
+   "ticks": 5660,
+   "commands": 85,
+   "thinkUs": 82627,
+   "decisions": 11320
+  },
+  {
+   "seed": 18,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 3223690863,
+   "ticks": 7200,
+   "commands": 172,
+   "thinkUs": 165695,
+   "decisions": 14400
+  },
+  {
+   "seed": 19,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 64469352,
+   "ticks": 7200,
+   "commands": 149,
+   "thinkUs": 350622,
+   "decisions": 14400
+  },
+  {
+   "seed": 20,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 710472648,
+   "ticks": 6821,
+   "commands": 114,
+   "thinkUs": 157190,
+   "decisions": 13642
+  },
+  {
+   "seed": 21,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3143334829,
+   "ticks": 7200,
+   "commands": 135,
+   "thinkUs": 126839,
+   "decisions": 14400
+  },
+  {
+   "seed": 22,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 2364097612,
+   "ticks": 4970,
+   "commands": 80,
+   "thinkUs": 191541,
+   "decisions": 9940
+  },
+  {
+   "seed": 23,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 195444218,
+   "ticks": 7200,
+   "commands": 162,
+   "thinkUs": 262053,
+   "decisions": 14400
+  },
+  {
+   "seed": 24,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 1861981794,
+   "ticks": 6600,
+   "commands": 113,
+   "thinkUs": 181082,
+   "decisions": 13200
+  },
+  {
+   "seed": 25,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3238948270,
+   "ticks": 6380,
+   "commands": 98,
+   "thinkUs": 118251,
+   "decisions": 12760
+  },
+  {
+   "seed": 26,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 2688535961,
+   "ticks": 7200,
+   "commands": 141,
+   "thinkUs": 166464,
+   "decisions": 14400
+  },
+  {
+   "seed": 27,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 619257921,
+   "ticks": 7200,
+   "commands": 169,
+   "thinkUs": 280246,
+   "decisions": 14400
+  },
+  {
+   "seed": 28,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 3148841760,
+   "ticks": 5545,
+   "commands": 100,
+   "thinkUs": 127207,
+   "decisions": 11090
+  },
+  {
+   "seed": 29,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3693804726,
+   "ticks": 7200,
+   "commands": 117,
+   "thinkUs": 120139,
+   "decisions": 14400
+  },
+  {
+   "seed": 30,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 2819862163,
+   "ticks": 7200,
+   "commands": 157,
+   "thinkUs": 142573,
+   "decisions": 14400
+  },
+  {
+   "seed": 31,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 1455135502,
+   "ticks": 7200,
+   "commands": 164,
+   "thinkUs": 202404,
+   "decisions": 14400
+  },
+  {
+   "seed": 32,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 3129574643,
+   "ticks": 7200,
+   "commands": 121,
+   "thinkUs": 162757,
+   "decisions": 14400
+  },
+  {
+   "seed": 33,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 4098430989,
+   "ticks": 7200,
+   "commands": 113,
+   "thinkUs": 162737,
+   "decisions": 14400
+  },
+  {
+   "seed": 34,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 35095664,
+   "ticks": 7200,
+   "commands": 142,
+   "thinkUs": 155923,
+   "decisions": 14400
+  },
+  {
+   "seed": 35,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 2526916229,
+   "ticks": 7200,
+   "commands": 156,
+   "thinkUs": 173819,
+   "decisions": 14400
+  },
+  {
+   "seed": 36,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 2960169959,
+   "ticks": 5516,
+   "commands": 87,
+   "thinkUs": 110989,
+   "decisions": 11032
+  },
+  {
+   "seed": 37,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 2134807364,
+   "ticks": 5664,
+   "commands": 86,
+   "thinkUs": 119149,
+   "decisions": 11328
+  },
+  {
+   "seed": 38,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 3449087767,
+   "ticks": 7200,
+   "commands": 124,
+   "thinkUs": 148570,
+   "decisions": 14400
+  },
+  {
+   "seed": 39,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 1396922053,
+   "ticks": 7000,
+   "commands": 170,
+   "thinkUs": 174485,
+   "decisions": 14000
+  },
+  {
+   "seed": 40,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 1368894053,
+   "ticks": 6471,
+   "commands": 104,
+   "thinkUs": 110320,
+   "decisions": 12942
+  },
+  {
+   "seed": 41,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 680665088,
+   "ticks": 6763,
+   "commands": 114,
+   "thinkUs": 175391,
+   "decisions": 13526
+  },
+  {
+   "seed": 42,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 606012002,
+   "ticks": 7200,
+   "commands": 165,
+   "thinkUs": 124047,
+   "decisions": 14400
+  },
+  {
+   "seed": 43,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 4033752965,
+   "ticks": 5251,
+   "commands": 99,
+   "thinkUs": 124670,
+   "decisions": 10502
+  },
+  {
+   "seed": 44,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 1200332169,
+   "ticks": 6180,
+   "commands": 130,
+   "thinkUs": 170908,
+   "decisions": 12360
+  },
+  {
+   "seed": 45,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 2111750913,
+   "ticks": 7152,
+   "commands": 105,
+   "thinkUs": 129707,
+   "decisions": 14304
+  },
+  {
+   "seed": 46,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 716040302,
+   "ticks": 7200,
+   "commands": 165,
+   "thinkUs": 141097,
+   "decisions": 14400
+  },
+  {
+   "seed": 47,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 1806137898,
+   "ticks": 6683,
+   "commands": 128,
+   "thinkUs": 154277,
+   "decisions": 13366
+  },
+  {
+   "seed": 48,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 3890054287,
+   "ticks": 7200,
+   "commands": 132,
+   "thinkUs": 191720,
+   "decisions": 14400
+  },
+  {
+   "seed": 49,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 4077557957,
+   "ticks": 7200,
+   "commands": 109,
+   "thinkUs": 147816,
+   "decisions": 14400
+  },
+  {
+   "seed": 50,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 648200798,
+   "ticks": 4277,
+   "commands": 74,
+   "thinkUs": 101523,
+   "decisions": 8554
+  },
+  {
+   "seed": 51,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 306724106,
+   "ticks": 7200,
+   "commands": 157,
+   "thinkUs": 189085,
+   "decisions": 14400
+  },
+  {
+   "seed": 52,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 1671130060,
+   "ticks": 7160,
+   "commands": 126,
+   "thinkUs": 117018,
+   "decisions": 14320
+  },
+  {
+   "seed": 53,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3747599795,
+   "ticks": 4639,
+   "commands": 56,
+   "thinkUs": 60985,
+   "decisions": 9278
+  },
+  {
+   "seed": 54,
+   "format": "w1.industrial",
+   "g": [
+    "moss",
+    "kettle"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 3317801874,
+   "ticks": 7200,
+   "commands": 141,
+   "thinkUs": 164416,
+   "decisions": 14400
+  },
+  {
+   "seed": 55,
+   "format": "w1.industrial",
+   "g": [
+    "pip",
+    "ledger"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 2917139919,
+   "ticks": 7200,
+   "commands": 129,
+   "thinkUs": 149986,
+   "decisions": 14400
+  },
+  {
+   "seed": 56,
+   "format": "w1.industrial",
+   "g": [
+    "boomsworth",
+    "rook"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 1912999877,
+   "ticks": 5740,
+   "commands": 115,
+   "thinkUs": 137522,
+   "decisions": 11480
+  },
+  {
+   "seed": 57,
+   "format": "w1.industrial",
+   "g": [
+    "kettle",
+    "twins"
+   ],
+   "t": [
+    3,
+    5
+   ],
+   "hash": 3192714126,
+   "ticks": 7200,
+   "commands": 113,
+   "thinkUs": 98071,
+   "decisions": 14400
+  },
+  {
+   "seed": 58,
+   "format": "w1.industrial",
+   "g": [
+    "ledger",
+    "moss"
+   ],
+   "t": [
+    5,
+    7
+   ],
+   "hash": 3004489230,
+   "ticks": 7200,
+   "commands": 168,
+   "thinkUs": 193126,
+   "decisions": 14400
+  },
+  {
+   "seed": 59,
+   "format": "w1.industrial",
+   "g": [
+    "rook",
+    "pip"
+   ],
+   "t": [
+    7,
+    9
+   ],
+   "hash": 4248118616,
+   "ticks": 6361,
+   "commands": 130,
+   "thinkUs": 218453,
+   "decisions": 12722
+  },
+  {
+   "seed": 60,
+   "format": "w1.industrial",
+   "g": [
+    "twins",
+    "boomsworth"
+   ],
+   "t": [
+    9,
+    3
+   ],
+   "hash": 2714257910,
+   "ticks": 6040,
+   "commands": 97,
+   "thinkUs": 173926,
+   "decisions": 12080
+  }
+ ]
+}
