@@ -4862,6 +4862,14 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **The vanguard skip stays in content** (lead, 2027-01-01): the sim does not widen its raider skip to overrunners.
 - **One loop for the two lane runners waits until drop 3 ships:** it needs an `onEvents` hook on F2's `runLane`
   (`tools/signatures/scenarios.ts`, not GATES-3's file), so it is not the small change the lead allowed.
+- **The EMP switch row is judged on what the switch does** (REVIEW-DEPTH-B round 6, S2-1): the damage the attackers
+  deal to the held side inside the switch's windows against the same ticks of the same seed with it off, at least 5%
+  more. The whole held side is watched, because the walls in a column cover each other and the troops behind them
+  take no damage. The Saboteur starts behind its shooters; it still pulses once, being faster than they are.
+- **"No signal"** (S2-1): a row whose kind fired and reads the same on and off is reported, not failed, so a set-up
+  that cannot see its kind is never booked to a card.
+- **Hits on marked troops are read from the target's status**, not from the hit's `modBp`: the mark raises the damage
+  after `modBp`, so the old count was always 0.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 

@@ -9,6 +9,46 @@ and item 15's merge overlay in).
 Brief: PLAN-3 section 6.10, only the parts that run now behind the switch (PLAN-3 section 4). Everything plays a
 drop-3-shaped fixture (`tools/test/drop3Fixture.ts`); none of it changes `src/`.
 
+## Round 6 (REVIEW-DEPTH-B, checked at 4a060bc9): FIX S2-1 answered
+
+**S2-1, the EMP switch row.** My round-5 reading booked it to T3 as the card's. That was wrong: the row could not see
+the switch, because the end score only moves when the switch flips who is left. Three changes in `tools/signatures`:
+
+1. **The switch is judged on what it does.** `runLane3` records the switch's windows (`hardlight` off events, from and
+   until) and, with `watch`, the damage enemy troops deal to chosen groups. The row compares the damage the attackers
+   deal to the held side inside the windows with the same ticks of the same seed with the switch off. I watch the
+   whole held side, not only the shooters behind the walls: the attackers fight the front, and in a column of three
+   walls they cover each other, so the troops behind took 0 damage on and off. Bar: at least 5% more (the existing
+   `SWITCH_GAIN_MIN_BP`). The end score is still shown in the note.
+2. **The Saboteur starts behind its shooters** (p 440 against 480). It still pulses once a run. I tried starts from
+   440 back to 0: it is faster than its shooters (85 against 65), so it always reaches the walls first, pulses at
+   its 120 lu trigger and dies before its 8 s cycle comes round (700 HP under three walls and three shooters). A second
+   pulse needs a change to the card or to the row's army, so I left it at one and say so.
+3. **"No signal" in `judged`:** a row whose kind fired and whose value equals its off value is reported (`pass: null`)
+   with the note "no signal: ... (a tool read, not the card)", never failed. Tested.
+
+Now it reads: **+28.4% damage to the held side in the 15 windows** (136,000 against 105,900, HP × 100), 5 pulses,
+glances 360 against 390, end score 41.1% either way. It passes. T3 judges the card on that number.
+
+**Other rows the mark catches, and what they read** (`--signatures 3`, every row rerun; only these three changed):
+
+| Row | Reads now | What it means |
+|---|---|---|
+| `splash_stagger` into a charge | no signal: 23 staggers, 0 spoiled on and off, the Tankette dies either way | a tool read: the two Assault Guns kill the charger before a stagger can cost it a swing. The C3a smoke rows listed it as a fail; it is the set-up's, not the card's |
+| `pulse_window` | 35.2% against 32.3% with the pulse off, 25 marks, **65 hits on marked troops** | a real signal. The "0 raised hits" in the C3b section was a bug in my counter: it read `modBp`, and the mark raises the damage after it. It now counts hits on a troop that is marked. The power inside and outside the pulse still waits |
+| `decoy_bait` (the Stand-Ins), reported rows with no off run | EMP 0 of 5 on decoys alone and 0 touched one; Time Stop 0 of 5 alone, 5 of 5 touched one; dive 0 of 13 alone, 13 of 13 touched one; pulse 10 of 10 | the mark does not apply (no off value). The decoys spawn and die (3-4 a run) and every Time Stop and dive catches one, but always beside a real troop, so "decoys alone" stays 0. The Saboteur's EMP never touches one. The note now gives both counts |
+
+**Nits.** 1: `dive_bait` strafe is marked in the C3b table as a 10-cycle read on the line. 2: G4's profile runs over
+every visible card of the group, supports included, as in `static.ts`; over fighters only the reviewer gets 16 pairs at
+or above 0.92 instead of 13 (pulse_trooper / ion_ranger 0.910 instead of 0.949). X3's G4 list depends on that choice.
+
+**Notes from the orchestrator taken:** the Sky Hermit and Bug Nanny are read again after DROP2-BOTS lands; the 13 G4
+pairs and the failing card rows are T3's list; drop 3's matrix is committed only when T3 asks.
+
+**Checks:** typecheck clean, eslint clean on my paths, `tools/test/signatures3*` and `tests/integrity` pass (32
+files, 273 tests); the whole suite (646 files passed and 1 skipped; 12,292 tests passed and 3 skipped) and `npm run
+build` pass.
+
 ## C3b is in (orchestrator, 2027-01-01): the smoke rows on the real Future
 
 Merged `main-ipy06f` 86d38206 (C3b and item 15's overlay). Everything below is a smoke read on `--signatures 3`, drop 3
@@ -25,7 +65,7 @@ power 5; `dive_bait` 10. A new test asks all five to lock on drop 3. Readings, b
 | `dive_aa` strafe, `pulse_trooper` ×4 | 34.4% | 60% | no |
 | `dive_aa` strafe, `rail_gunner` ×3 | 38.7% | 60% | no |
 | `dive_aa` strafe, a power on the diver | 100% spoiled, every one of 11 powers at once and late | 90% | yes |
-| `dive_bait` strafe, `photon_knight` ×2 at the flag | 5 of 10 cycles on the bait, 50.0% | 50% | yes |
+| `dive_bait` strafe, `photon_knight` ×2 at the flag | 5 of 10 cycles on the bait, 50.0% (a 10-cycle read on the line) | 50% | yes |
 
 **2. The Future's scenarios and events on the real content.**
 
@@ -33,7 +73,7 @@ power 5; `dive_bait` 10. A new test asks all five to lock on drop 3. Readings, b
 |---|---|---|---|
 | `hardlight_wall` arcs (`arc_lobber`) | 100% | yes | |
 | `hardlight_wall` Shatter (`needle_gunner`) | 45.1% | no | card, T3 (finding 3's G2 table: the Needle Gunner loses to the Barrier Trooper) |
-| `hardlight_wall` the EMP switch | 41.1%, the same with the switch off; 5 pulses | no | the pulses land but the score does not move; T3 reads it |
+| `hardlight_wall` the EMP switch | 41.1%, the same with the switch off; 5 pulses | no | **wrong, corrected in round 6:** a tool read, not the card (below) |
 | `heal_tags` mech and bio | each heals its own tag only | yes | |
 | `death_blast` melee squads, both named counters, mirror | 67.0%, 63.4%, 61.0%, 15 chain kills | yes | |
 | `death_blast` shooters, `pulse_trooper` | 15.0% | no | card, T3 |
@@ -41,7 +81,7 @@ power 5; `dive_bait` 10. A new test asks all five to lock on drop 3. Readings, b
 | `overrun` small, the Walker Mech behind a White Knight | 32.1%, 15 tramples | no | T3 |
 | `volley_row` a held column (the Night Light) | -10.7 points against one point | no | **T3 by name**: it contradicts its Strong line |
 | `volley_row` a Hardened front | -23.1 points | reported | |
-| `pulse_window` shooters | 35.2% against 32.3% off; 0 raised hits | yes | the power inside and outside the pulse still waits (below) |
+| `pulse_window` shooters | 35.2% against 32.3% off; 0 raised hits (**a tool bug, 65 in round 6**) | yes | the power inside and outside the pulse still waits (below) |
 | `charge` Hover Tank: slow, chaff, Brace | 17.6%, 8.3%, 73.3% | slow and chaff no | T3 |
 | `decoy_bait` the Stand-Ins | EMP 0 of 5, Time Stop 0 of 5, dive 0 of 13, pulse 10 of 10 | reported | the claim is weak; the scenario is fair |
 

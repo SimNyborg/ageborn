@@ -179,9 +179,15 @@ function seeded(content: CompiledContent, lane: (seed: number) => Lane3): Lane3R
 const total = (runs: readonly Lane3Run[], f: (c: Drop3Counts, r: Lane3Run) => number): number => runs.reduce((s, r) => s + f(r.counts, r), 0);
 
 /** The judged row, with lesson 19's rule applied: no firing fails whatever the number. */
+/** The note of a row whose kind fired but that reads the same on and off (see {@link judged}). */
+export const NO_SIGNAL = 'no signal: the kind fired but the row reads the same with it off (a tool read, not the card)';
+
 export function judged(r: Omit<Scenario3Row, 'pass'> & { ok: boolean | null }): Scenario3Row {
   const { ok, ...rest } = r;
   if (r.fired === 0) return { ...rest, pass: false, note: `the kind fired 0 times (lesson 19: fails). ${r.note}`.trim() };
+  // The kind fired, but the row reads the same with it switched off: the set-up cannot see it. A tool read, never a
+  // card fail (REVIEW-DEPTH-B round 6, S2-1), so it is reported (null), not passed or failed.
+  if (r.offValue !== undefined && r.value === r.offValue) return { ...rest, pass: null, note: `${NO_SIGNAL}. ${r.note}`.trim() };
   return { ...rest, pass: ok };
 }
 
@@ -338,9 +344,10 @@ function decoyRows(content: CompiledContent, summoner: UnitDef): Scenario3Row[] 
     }));
     const cycles = total(runs, (x) => x.cycles);
     const spent = total(runs, (x) => x.cyclesOnDecoys);
+    const touching = total(runs, (x) => x.cyclesTouchingDecoys);
     return judged({
       scenario: 'decoy_bait', sub: c.id, threat: c.id, answer: `${summoner.id} (${decoy})`, ok: null, value: cycles > 0 ? Math.trunc((spent * 10_000) / cycles) : 0,
-      target: 'reported: cycles spent on decoys alone', fired: cycles, note: `${spent} of ${cycles} cycles (${(spent / SCENARIO_SEEDS).toFixed(1)} a match)`,
+      target: 'reported: cycles spent on decoys alone', fired: cycles, note: `${spent} of ${cycles} cycles on decoys alone (${(spent / SCENARIO_SEEDS).toFixed(1)} a match); ${touching} touched a decoy`,
     });
   });
 }
@@ -377,16 +384,28 @@ function hardlightRows(content: CompiledContent, wall: UnitDef): Scenario3Row[] 
   if (!emp) rows.push(missing('hardlight_wall', 'the EMP switch', wall.id, 'EMP switch'));
   else {
     const n = Math.max(1, Math.round((gold - emp.cost) / Math.max(1, shooter.cost)));
-    const attacker = [G(emp.id, 1, 520), G(shooter.id, n, 480)];
-    const on = seeded(content, (seed) => held(seed, attacker));
-    const offRuns = seeded(off(content, 'hardlight', emp.id), (seed) => held(seed, attacker));
+    // The Saboteur walks in behind its shooters, as a player sends it, so it lives to pulse more than once; the row
+    // judges the switch on what it does (REVIEW-DEPTH-B round 6, S2-1): the damage the attackers deal to the held side
+    // inside the switch's windows, against the same ticks of the same seed with the switch off. The held side, not
+    // only its shooters: the attackers fight the front, and the walls in the column cover each other too.
+    // The end score only moves when the switch flips who is left, so it is shown, not judged.
+    const attacker = [G(emp.id, 1, 440), G(shooter.id, n, 480)];
+    const lane = (seed: number): Lane3 => ({ ...held(seed, attacker), watch: { side: 0, groups: [0, 1] } });
+    const on = seeded(content, lane);
+    const offRuns = seeded(off(content, 'hardlight', emp.id), lane);
+    const inWindows = (r: Lane3Run, windows: readonly [number, number][]): number =>
+      r.watchedDamage.reduce((sum, [tick, d]) => sum + (windows.some(([from, until]) => tick >= from && tick < until) ? d : 0), 0);
+    const dmgOn = on.reduce((sum, r) => sum + inWindows(r, r.switchWindows), 0);
+    const dmgOff = offRuns.reduce((sum, r, i) => sum + inWindows(r, (on[i] as Lane3Run).switchWindows), 0);
     const sOn = BP - mean(on.map((r) => r.scoreBp));
     const sOff = BP - mean(offRuns.map((r) => r.scoreBp));
+    const gainBp = dmgOff > 0 ? Math.trunc(((dmgOn - dmgOff) * BP) / dmgOff) : dmgOn > 0 ? BP : 0;
     rows.push(
       judged({
-        scenario: 'hardlight_wall', sub: 'the EMP switch', threat: wall.id, answer: `${emp.id} and ${shooter.id} ×${n}`, ok: sOn >= SCENARIO_PASS_BP || sOn - sOff >= SWITCH_GAIN_MIN_BP,
-        value: sOn, offValue: sOff, target: `≥ ${pct(SCENARIO_PASS_BP)}, or ≥ ${pct(SWITCH_GAIN_MIN_BP)} over the switch off`, fired: total(on, (c) => c.hardlightOff),
-        note: `${total(on, (c) => c.empPulses)} pulses`,
+        scenario: 'hardlight_wall', sub: 'the EMP switch', threat: wall.id, answer: `${emp.id} behind ${shooter.id} ×${n}`, ok: dmgOn > dmgOff && gainBp >= SWITCH_GAIN_MIN_BP,
+        value: dmgOn, offValue: dmgOff, target: `≥ ${pct(SWITCH_GAIN_MIN_BP)} more damage to the held side in the switch's windows than with it off (HP × 100)`,
+        fired: total(on, (c) => c.hardlightOff),
+        note: `${gainBp >= 0 ? '+' : ''}${pct(gainBp)} in ${on.reduce((k, r) => k + r.switchWindows.length, 0)} windows; ${total(on, (c) => c.empPulses)} pulses; glances ${total(on, (_c, r) => r.glanced)} (off ${total(offRuns, (_c, r) => r.glanced)}); end score ${pct(sOn)} (off ${pct(sOff)})`,
       }),
     );
   }

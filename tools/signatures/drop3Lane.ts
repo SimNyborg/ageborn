@@ -23,7 +23,7 @@
 import type { CardId, CompiledContent, Side, Tag, TimedCommand } from '../../src/contracts';
 import { BP, MILLI, PPM } from '../../src/core';
 import { createSim } from '../../src/sim';
-import { applyStatus } from '../../src/sim/damage';
+import { applyStatus, isMarked } from '../../src/sim/damage';
 import { devSetGold, devSetPower, devSpawn, simCtx } from '../../src/sim/debug';
 import { pOf } from '../../src/sim/geometry';
 import { baselinePlan, sideConfig } from '../lib/plans';
@@ -57,6 +57,8 @@ export interface Lane3 {
   castAt?: { side: Side; power: CardId; on: 'fuse' | 'dive'; late?: number };
   /** Stop when either side's counted units are all dead (default), or play the whole time. */
   until?: 'wiped' | 'time';
+  /** Record the damage enemy troops deal to these groups of `side` (the troops behind a wall), by tick. */
+  watch?: { side: Side; groups: readonly number[] };
 }
 
 export interface Lane3Run {
@@ -80,11 +82,18 @@ export interface Lane3Run {
   shells: Record<CardId, number>;
   /** Deaths per card. */
   deaths: Record<CardId, number>;
-  /** Hits that landed with a mark's raise (`modBp` above 10,000) per side hit. */
+  /**
+   * Hits on a marked troop per side hit (the mark raises the hit's damage after `modBp`, so `modBp` never shows it;
+   * the target is read after the step, so a hit on a mark's last tick can be missed).
+   */
   raisedHits: [number, number];
   /** `castAt`: casts accepted, and rejections by reason. */
   casts: number;
   castRejected: Record<string, number>;
+  /** `watch`: damage taken by the watched groups from enemy troops, as [tick, damage] (HP × 100). */
+  watchedDamage: [number, number][];
+  /** Hardlight walls switched off, as [from tick, until tick] (the EMP switch's windows). */
+  switchWindows: [number, number][];
 }
 
 /** Plays one drop-3 lane (see the module doc). */
@@ -108,6 +117,7 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
   const ctx = simCtx(sim);
   const tally = new Drop3Tally(content, s.decoys ?? []);
   const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
+  const watched = new Set<number>();
   const start: [number, number] = [0, 0];
   for (const side of [0, 1] as const) {
     const st = ctx.s.sides[side];
@@ -128,6 +138,7 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
           const m = rt ? ctx.rules.unitList[rt.ci]?.sig?.momentum : undefined;
           if (rt && m && rt.runUp !== undefined) rt.runUp = m.runUp;
         }
+        if (s.watch?.side === side && s.watch.groups.includes(gi)) watched.add(u.id);
         if (want === null || want.includes(gi)) {
           counted[side].add(u.id);
           start[side] += u.maxHp;
@@ -152,6 +163,8 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
     raisedHits: [0, 0],
     casts: 0,
     castRejected: {},
+    watchedDamage: [],
+    switchWindows: [],
   };
   /** `castAt`: the enemy sources to aim at, by the tick of the cast. */
   const aimAt = new Map<number, number[]>();
@@ -217,6 +230,9 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
             stuns.set(at, [...(stuns.get(at) ?? []), e.by]);
           }
           break;
+        case 'hardlight':
+          if (!e.on) run.switchWindows.push([e.tick, e.untilTick]);
+          break;
         case 'glanced':
           run.glanced += 1;
           break;
@@ -236,7 +252,11 @@ export function runLane3(content: CompiledContent, s: Lane3): Lane3Run {
         }
         case 'hit': {
           const side = sideOf.get(e.targetId);
-          if (side !== undefined && e.modBp > BP) run.raisedHits[side] += 1;
+          if (side !== undefined) {
+            const target = ctx.s.units.find((x) => x.id === e.targetId);
+            if (target && target.hp > 0 && isMarked(target) > 0) run.raisedHits[side] += 1;
+          }
+          if (watched.has(e.targetId) && e.sourceKind === 'unit' && sideOf.get(e.sourceId) !== side) run.watchedDamage.push([e.tick, e.damage]);
           break;
         }
         case 'died':
