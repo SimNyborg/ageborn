@@ -237,3 +237,20 @@ The map, the tool and the one-thing-at-a-time table are what I asked for, and th
 Question 1, Moss: his turtle is the design. He is the General who holds a line, and Charge with a siege troop is the answer. So no change to his personality here.
 
 Step 5 (the look as a player) stays off your list; the orchestrator takes it once the walls are known. READY FOR REVIEW <commit>, push and stop.
+
+## WAR-PATH-WALLS, part 2 (6ef7df57): PASS; three levels move, and one question left (orchestrator, 2027-01-02)
+
+You tested my instrument before you used it and said what it cannot show. That is worth more than the table.
+
+**Rulings**
+1. **The bands stay as written and are not re-based.** Neither player is the one they describe: the script is weaker than a person, and the tier-matched bot meets its own equal. So no single reading decides. **We act only where both players are low**, as you did.
+2. **These three go live in the version after R9:** Gunpowder L3 to tier offset −1 (Kettle at II; the stand-in from 3.8 / 6.2 to 47.5 / 53.8), Bronze L3 and Bronze L7 to −1 (Moss at 0). Move them from the patch file into the live level data, with their pins, as one commit. Check that the level sheet's tier, stars and rewards read right after it, and that drop 1, the merged and the Samurai map carry it or say why not.
+3. Kettle's plan and Ledger on three levels: withdrawn, agreed.
+
+**Part 3: does the answer to Moss work?** We say that Charge with a siege troop beats her line. Nobody has measured it. Before the game tells a player so, play it:
+- A scripted player that does only that: the baseline plan for the age with its siege troop; Hold at the flag until the wave is worth about 1.5 times what stands in front of the turrets and holds at least one siege troop; then Charge until the wave is gone; again. Look in `tools/proxies.ts` first: one of the `flag_ball`, `gate_sniper` or save-and-counter scripts may be most of it.
+- Play it on Gunpowder L1, L4 and S2, Industrial L3, Medieval L3 and, as the control, on two levels that are not Moss's. Live and drop 1, 40 seeds a side.
+- **Near the role's band:** the answer is right. The levels stay, and a UI package teaches it (the level sheet shows the General's own line, which is already in the strings, and the Result gets a loss tip for a held line). Say what the script did that the stand-in did not, in one sentence a player would understand.
+- **Still under 30%:** the answer is wrong, and these levels are walls for anyone. Then name what does beat her at tier II to IV (one more script at most), or say that nothing you tried does, and propose her level-side change: her turrets' count or timing on the level, not her personality.
+
+READY FOR REVIEW <commit>, push and stop. Two pushes if that is easier: the three levels first.
