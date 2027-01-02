@@ -15,6 +15,7 @@ import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
 import { DefeatCauseTracker } from './defeatCause';
 import { HeavyGapDetector } from './heavyGap';
+import { HeldLineDetector } from './heldLine';
 import { LeadHints, pageLeadOn, withLead } from './leadSwitch';
 import { GuardedStory, MatchStoryRecorder } from './matchStory';
 import { matchStoryHere } from './matchStorySwitch';
@@ -53,6 +54,8 @@ export interface BattleHandle {
   readonly trickle: TrickleDetector;
   /** A9.2: the enemy fielded Heavies while the player's age had no Anti-heavy card (a loss tip names it). */
   readonly heavyGap: HeavyGapDetector;
+  /** The held-line detector (HELD-LINE-TIP): its tip for the Result after a loss. */
+  readonly heldLine: HeldLineDetector;
   /** Queue item 58 change 2: the facts behind a defeat's real cause (the Siege rope, their Last Stand). */
   readonly cause: DefeatCauseTracker;
   /** Queue item 58 change 6: the match story's recorder (the Result's war ledger), or null while its switch is off. */
@@ -208,6 +211,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const liveMatch = live ? new LiveMatch({ session, config: setup.config, muted: o.save?.settings.mutedEmotes === true }) : null;
   const trickle = new TrickleDetector(content, 0);
   const heavyGap = new HeavyGapDetector(setup.config, 0);
+  const heldLine = new HeldLineDetector(setup.config, 0);
   const cause = new DefeatCauseTracker(0);
   const storyFault = (message: string): void => log.record('storyFault', `match${setup.matchNumber}`, { message });
   const story = (o.story ?? matchStoryHere()) ? new GuardedStory(new MatchStoryRecorder(content, 0), storyFault) : null;
@@ -234,6 +238,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
       if (lh.changed) showCaption(s.state.tick);
     }
     heavyGap.update(s.state);
+    heldLine.update(events, s.state);
     cause.update(events);
     story?.update(events, s);
     if (trickle.update(events, s.state)) {
@@ -259,6 +264,7 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
     countdown: signal(-1),
     trickle,
     heavyGap,
+    heldLine,
     cause,
     story,
     live: liveMatch,

@@ -86,7 +86,7 @@ const streams = (s: { seedSide?: Side; rules?: readonly string[] }): { seedSide?
   ...(s.rules === undefined || s.rules.length === 0 ? {} : { rules: s.rules }),
 });
 
-function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
+export function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const inner = seatController(bots, content, job, side);
   if (job.seats[side].noLead !== true) return inner;
   // A seat that never leads in a match that allows it (item 28's `value.lead` row): it does not see the lead block.

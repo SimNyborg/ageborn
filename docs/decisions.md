@@ -9234,3 +9234,9 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **Part 4: no further live change.** Pip on Gunpowder L1 reads 40-63% with the siege-wave script at tiers II, I
   and 0, under the 75-95% bar; a bot level lower on Gunpowder L4 and Industrial L3 reads 41-49%, under 50%. All three
   levels stay as they are.
+
+## HELD-LINE-TIP, 2027-01-02 (R6-LEFTOVERS session)
+
+- **Level sheet.** It shows the General's signature in the place of "Plays by the same rules as you", which the VS screen still says before every War Path battle.
+- **Signatures.** The Twins' and the Warden's are rewritten as how they fight. Boomsworth's stays his card list, a disclosure that a test enforces.
+- **The held-line loss tip.** It shows after a loss in which the enemy army stayed in its own half for 45% or more of the match, 6 or more of the player's troops died past 55% of the lane, and no siege troop was sent. It names a siege troop (or the age's artillery) in the plan, or one the player owns and its age. Otherwise there is no tip. It comes after the heavy gap and before the wave tip.

@@ -327,3 +327,103 @@ Checks for push 5:
 - The turret sim measurement was a throwaway vitest script in `src/sim/test`, removed afterwards; the numbers are above.
 
 READY FOR REVIEW bbfb279c (push 5)
+
+## HELD-LINE-TIP (brief docs/briefs/held-line-tip.md, 2027-01-02)
+
+Branch `r6-leftovers`, started again from `origin/main-ipy06f` (70058fe0). Live, no switch.
+
+**1. The level sheet shows how the General plays** (`src/ui/screens/warPath/LevelSheet.tsx`).
+- The tier line now reads "AI strength Rookie · Early turrets, holds the line, pushes in Overdrive." The General's
+  signature takes the place of "Plays by the same rules as you", so the sheet gains no line.
+- The honesty line stays where DESIGN A7.1 puts it, on the bot's profile card. Players also read it on the VS screen
+  before every War Path battle (`ui.ai.sameRules`, VsScreen) and on Conquest. The `warPath.ui.fairPlay` key is left
+  unused.
+- Two signatures are rewritten to say how the General fights, grounded in its AI settings (`src/content/generals.ts`,
+  `src/ai/personalities.ts`). **Boomsworth's stays the list of his cards.** It is a disclosure: DESIGN's General table
+  names his signature cards, and `src/content/test/strings.test.ts` ("General disclosures and signatures (A7.4)")
+  asserts that the signature names every one of them. My rewrite, "Builds turrets and towers early, then shells you
+  from long range.", failed that test. If you want it, the list needs another home first (his profile card or the
+  VS disclosure).
+  - The Twins: "Ada holds with turrets, Ivo pushes. They swap at every evolve." (ADA and IVO weights, the swap at each
+    evolve).
+  - The Warden: "Fights at full AI strength with all eight Legendaries." (tier 10 of 10, the disclosure).
+
+**2. The held-line tip** (`src/app/heldLine.ts`, wired like the heavy gap in `battle.ts` and `metaUi.ts`, ordered in
+`lossTip`).
+- The wording, with a siege troop in the plan: "{card} breaks a held line. Gather around it at your flag, then Charge."
+- With none in the plan but one owned: "Add {card} to {age}. It breaks a held line: gather around it, then Charge." The
+  card is a siege troop (role `siege`), or the age's artillery where it has none (Gunpowder: the Bronze Cannon, the
+  Rocket Cart). With none owned, no held-line tip.
+- The order: after the stakes causes and the heavy gap, before the wave tip. At most one tip.
+- **The pattern, as measured, is not the one the brief guessed.** Moss's stance reads Charge at almost every death of
+  the stand-in's troops. Her turrets kill few of them, and most die to her troops around 50-70% of the lane. So neither
+  "killed by a turret" nor "against a line on Hold" finds her.
+- The detector uses what does set her apart a little: her army stays in its own half (Moss losses: 40-66% of the match;
+  others: 4-70%), at least 6 of the player's troops die past 55% of the lane, and no siege troop was sent.
+
+**3. When it stays quiet** (`src/app/test/heldLine.test.ts`, 6 tests):
+- a rush: the enemy came to the player and the troops fell at home;
+- a defence that held (the troops fell at home, the enemy stayed back);
+- the Final Bell with the line swaying around the middle;
+- a player who sent a siege troop;
+- no siege card owned.
+
+Plus the case it is for (the card in the plan, and the "add" case with the Wooden Horse into Bronze), and the order in
+`lossTip`.
+
+**4. How often** (`tools/heldLineTips.ts`).
+- The stand-in is the Balanced script with the new player's plan (`newPlayerPlan`). It played every War Path level (5
+  seeds, the level's General, tier and bot level) and the Ladder (the eight commander Generals, tiers II-V, Short War, 4
+  seeds): 340 losses.
+- A: the stand-in owns only its plan. B: it also owns every siege troop of the war's ages.
+
+A (owns only its plan):
+
+| Losses | n | held line (in plan) | held line (add) | wave | heavy gap | none |
+|---|---|---|---|---|---|---|
+| War Path, Moss | 34 | 0 | 0 | 32 | 0 | 2 |
+| War Path, others | 227 | 0 | 0 | 219 | 0 | 8 |
+| Ladder, Moss | 14 | 0 | 0 | 14 | 0 | 0 |
+| Ladder, others | 65 | 0 | 0 | 63 | 0 | 2 |
+| All | 340 | 0 | 0 | 328 | 0 | 12 |
+
+B (also owns every siege troop of the war's ages):
+
+| Losses | n | held line (in plan) | held line (add) | wave | heavy gap | none |
+|---|---|---|---|---|---|---|
+| War Path, Moss | 34 | 0 | 20 | 13 | 0 | 1 |
+| War Path, others | 227 | 0 | 71 | 149 | 0 | 7 |
+| Ladder, Moss | 14 | 0 | 10 | 4 | 0 | 0 |
+| Ladder, others | 65 | 0 | 19 | 45 | 0 | 1 |
+| All | 340 | 0 | 120 | 211 | 0 | 9 |
+
+
+- **As the brief defines it, a new player never gets the tip.** Every siege troop and every artillery card is an Epic,
+  none is in the new player's plan, and the tip names only a card the player has, so the wave tip shows instead.
+- With the siege troops owned (B), it shows in 30 of 48 losses to Moss (63%). But it also shows in 90 of 292 other
+  losses (31%). Other Generals also keep their army at home against the stand-in, and I found no signal in the sim
+  that separates Moss better: turret kills, Hold, death depth and army position were all tried.
+- So the brief's target "at least half of the losses to Moss and few others" is met for Moss only when the player owns a
+  siege troop, and not for "few others".
+
+**5. Pictures** (scratch only, not committed):
+- the level sheet for Moss (level 7), Kettle (level 4) and Pip (level 2, a two-line signature) at 568x320, 844x390 and
+  1280x720;
+- the Result with either tip (new gallery pages `result-heldLine` and `result-heldLineAdd`).
+- At 568x320 the tip wraps into the narrow reward column, as the heavy-gap tip does. I shortened the brief's wording so
+  it takes two or three lines at 844x390.
+
+**Questions for the orchestrator:**
+1. Should the tip name the age's siege card even when the player does not own it? Then it would say what to get, not
+   what to use. As written, the brief keeps it from a new player.
+2. Should the detector key on the General, Moss (or `personality: 'turtle'` and its kind), instead of the pattern? The
+   pattern does not separate her from the others.
+
+Checks for HELD-LINE-TIP:
+- typecheck and lint pass.
+- vitest `src/app/test src/ui/screens src/i18n tests/integrity src/content tools/test`: 3,448 passed, 2 skipped (after
+  Boomsworth's list went back).
+- e2e Chromium: `simple-result`, `modes` and `ui-budget`, filtered to War Path, result and level: 72 passed.
+- `tools/lib/jobs.ts` exports `controller` for the measurement tool (no other change).
+
+READY FOR REVIEW 401ec3bf (HELD-LINE-TIP)

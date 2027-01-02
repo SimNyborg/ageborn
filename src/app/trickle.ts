@@ -83,19 +83,28 @@ export function lossTipKey(o: { won: boolean; draw: boolean; trickled: boolean }
  * With the stakes on (queue item 58 change 2, `stakesSwitch.ts`) the caller passes `cause` (a `DefeatCause` or
  * null) and the order is the design's: the defeat's real cause first (the Siege rope, their Last Stand; `atMs` is
  * the Last Stand's time), then the wave tip, then today's other tips. Without `cause` nothing changes.
+ *
+ * The held-line tip (HELD-LINE-TIP) sits after the stakes causes and the heavy gap and before the wave tip. With the
+ * stakes on, the heavy gap stays after the wave tip as before.
  */
 export function lossTip(o: {
   won: boolean;
   draw: boolean;
   trickled: boolean;
   heavyGap?: { card: string; age: string } | null;
+  /** The held-line tip (HELD-LINE-TIP, `heldLine.ts`): the siege card that breaks it, and its age. */
+  heldLine?: { key: string; card: string; age: string } | null;
   cause?: DefeatCause | null;
 }): { key: string; card?: string; age?: string; atMs?: number } | null {
   if (o.won || o.draw) return null;
+  // the held line comes before the wave tip, the vaguer form of the same advice
+  const held = o.heldLine ? { key: o.heldLine.key, card: o.heldLine.card, age: o.heldLine.age } : null;
   if (o.cause !== undefined) {
     if (o.cause) return { key: defeatCauseKey(o.cause), ...(o.cause.kind === 'lastStand' ? { atMs: o.cause.atMs } : {}) };
+    if (held) return held;
     if (o.trickled) return { key: TRICKLE_TIP_KEY };
   }
   if (o.heavyGap) return { key: 'app.tip.heavyGap', card: o.heavyGap.card, age: o.heavyGap.age };
+  if (held) return held;
   return o.trickled ? { key: TRICKLE_TIP_KEY } : null;
 }
