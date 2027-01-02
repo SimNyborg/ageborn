@@ -352,3 +352,5 @@ Checks for SMALL-FIXES-3:
   passed, 1 skipped.
 - e2e Chromium: `simple-home`, `simple-army`, `short-phones` and `army`, 109 passed and 16 skipped (the spec's own
   skips).
+
+READY FOR REVIEW ce498e6b (SMALL-FIXES-3)
