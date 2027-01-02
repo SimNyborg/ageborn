@@ -73,7 +73,8 @@ export const WarPlanSchema = v.object({
     cosmic: LoadoutSchema,
   }),
   /** The merge's one-time note (item 15): optional, written only by the merge's save step. */
-  legacyCosmic: v.optional(LoadoutSchema),
+  // A broken note (a hand-edited save, `null`, a half loadout) reads as no note: it must never cost a profile (push 58).
+  legacyCosmic: v.fallback(v.optional(LoadoutSchema), undefined),
 });
 
 const AVATAR_SLOT = v.picklist(['face', 'eyes', 'brows', 'nose', 'mouth', 'hair', 'facialHair', 'headwear', 'top', 'accessory', 'background']);

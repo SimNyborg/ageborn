@@ -12,7 +12,8 @@
  * - **The note:** when a preset's Cosmic loadout had a card that did not make it into the Future loadout, and the
  *   player built that loadout (it holds more than the frozen starter cards, push 57 ruling 2), the whole
  *   Cosmic loadout is kept once in the preset's optional `legacyCosmic` (the Army's "Your Cosmic deck" card offers
- *   Use and Keep mine; either clears it). A re-run never overwrites one.
+ *   Use and Keep mine; either clears it). A note already on a preset that still has its Cosmic loadout is replaced;
+ *   a re-run (no Cosmic loadout left) keeps the one it wrote.
  * - **Equips:** `cosmetics.equipped.scenes.cosmic` and `baseSkins.cosmic` move to the Future only where the Future
  *   wears its classic (no entry), else they are dropped and stay owned. A troop-system base skin on `base.cosmic` moves
  *   to `base.future` the same way. The v14 rule holds afterwards: when the Future wears a troop-system base skin
@@ -140,7 +141,10 @@ function mergePreset(doc: Rec, preset: Rec): Rec {
   next['loadouts'] = { ...rest, future };
   const kept = cardsOf(future);
   const left = [...cardsOf(cosmic)].some((id) => !kept.has(id));
-  if (left && !starterOnly(cosmic) && preset['legacyCosmic'] === undefined) next['legacyCosmic'] = cosmic;
+  // The step writes the note from the Cosmic loadout it folds; a note already there can only be a hand edit or a broken
+  // field (no save before this step has one), so it is replaced, or dropped when no note is due (push 58, S1).
+  if (left && !starterOnly(cosmic)) next['legacyCosmic'] = cosmic;
+  else delete next['legacyCosmic'];
   return next;
 }
 
