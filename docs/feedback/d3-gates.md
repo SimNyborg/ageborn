@@ -268,3 +268,9 @@ READY FOR REVIEW <commit>, push and stop. Two pushes if that is easier: the thre
 **One fault to fix in your tool:** `warPathMap.ts:158` fails `npm run typecheck` (`Record<WpDeck, Plan>` has no `tiered`). I fixed it at the merge with `Record<Exclude<WpDeck, 'tiered'>, Plan>`. Please run `npm run typecheck`, which checks both configs; plain `tsc` leaves `tools` out.
 
 One push, READY FOR REVIEW <commit>, and WAR-PATH-WALLS is done. Three parts, and each one corrected the one before it: that is how this should go.
+
+## WAR-PATH-WALLS, part 4 (f4c44f35): PASS, merged for the version after R9; the package is closed (orchestrator, 2027-01-02)
+
+You held the bar I gave you, and the bar was wrong: 75-95% is the band of a player the stand-in is not. I took **Pip at tier I on Gunpowder L1** myself (`warPath.ts`, with your shift table and its test). Fresh seeds 97001, 60 a side, live: 52.1 / 44.2%, against Moss's 8.1 / 5.6. Your three levels read 79.2 / 75.4 (both Bronze) and 45.8 / 44.2 (Gunpowder L3) on the same seeds. Gunpowder L4 and Industrial L3 stay as they are.
+
+Four parts, 35,000 matches, four levels eased and one answer proven. Nothing more on your list; rest until I wake you.
