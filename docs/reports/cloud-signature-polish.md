@@ -106,4 +106,20 @@ READY FOR REVIEW 830fb0689d
 - **Tests.** `drop2TellsPlacement.test.ts`: the plate stands on the front bearer's shield (position, facing), with its top under both HP bars. `signaturePolish.test.ts`: it rises, lands with the squash and the seam light, stands still with no glow, tips and falls with a spark; Lite has no spark; Reduce motion fades without falling; other formations keep their band.
 - The Focus pip is unchanged since round 2 (the orchestrator called it done). The previous READY line named the merge commit (830fb068, which does exist on the branch) rather than round 2's own commit f91f6de3. This one names this round's own commit.
 
-READY FOR REVIEW 2093e1fe
+## DROP2-TELLS Round 4 (the second plate's colour)
+
+- **The plate is steel in the team's colour now, not a pale panel.** Both sprites are tinted from the team:
+  - the face (panel, cog, rivets) with `mixRgb(team, 0x5a5a5a, 0.35)`;
+  - the body with that mixed 40% toward the sheet's frame grey.
+  The outline is the sheet's ink, with no rim light on body or panel. The white top highlight is removed. The vents are the shield's own dark slits in the ink colour. No pixel of the plate is brighter than the shield's lit rim; the brightest plate pixel on the blue side is (56, 102, 169).
+- **Measured at 844x390 (device scale 1, tick 20 of `r.mantlet`; mean colour, ink pixels left out):**
+
+| | real shield's panel | second plate's face | second plate's frame |
+|---|---|---|---|
+| Blue (my side, default preset) | (58, 98, 160) | (49, 89, 149) | (55, 83, 124) |
+| Blue (high-contrast preset) | (50, 82, 143) | (41, 73, 134) | |
+| Orange (enemy side, new scene `r.mantlet.foe`) | (166, 104, 39) | (149, 96, 40) | (126, 88, 50) |
+
+  The plate lands about 10 below the shield's own panel in each channel, so it reads as the same steel a shade further from the light. Strip: `docs/reports/img/dt-4b-plate-colour-844.webp` (both teams, zoomed from the 844 frame).
+- **Blind look** (one 844x390 frame, no caption): on the blue side, a Mantlet behind one tall shield of two stacked steel plates. On the orange side, the same, a little coppery because the enemy team colour is orange. Neither reads as a sign or a panel any more, so I kept the effect.
+- Merged origin/main-ipy06f first, without conflicts. Lint is clean, and `signaturePolish`, `drop2TellsPlacement`, `signatures3`, `signaturesStaging`, visuals, sigfx and integrity pass (4,582 tests).

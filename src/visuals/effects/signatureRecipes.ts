@@ -213,16 +213,16 @@ part('fx.sig.p.band', [
  * stand one behind the other, so a player only ever sees the front shield; while the wall stands, a second plate of
  * the same kind locks on top of it like a roof tile and the shield stands twice as high. Drawn after the Mantlet's own
  * sheet (its idle frame: a dark steel plate with an inked rim, a pale panel with a cog, a row of vents and corner
- * rivets), 19.5 x 26 lu, its origin at the middle of its bottom edge, facing +x. The body is drawn white and tinted with
- * the team (the sheet's plate shows the team underlay through its steel), the details over it in their own colours.
+ * rivets), 19.5 x 26 lu, its origin at the middle of its bottom edge, facing +x. Body and face are drawn light and both
+ * tinted with the team's steel (the sheet's plate shows the team underlay through it), in the sheet's ink, no rim light;
+ * the vents are the shield's dark slits.
  */
-part('fx.sig.p.mantletPlateBody', [{ d: rrect(-9.75, -26, 19.5, 26, 3), zone: 'white', line: 1.5 }]);
+part('fx.sig.p.mantletPlateBody', [{ d: rrect(-9.75, -26, 19.5, 26, 3), zone: 'white', line: 1.5, light: false }]);
 part('fx.sig.p.mantletPlate', [
-  { d: rect(-8.2, -25.2, 16.4, 1.2), zone: '#FFFFFF', alpha: 0.35, line: 0, shade: false, light: false },
-  { d: rrect(-7.95, -23.2, 15.9, 13.6, 1.6), zone: '#E6E6E2', line: 0.9 },
+  { d: rrect(-7.95, -23.2, 15.9, 13.6, 1.6), zone: '#E6E6E2', line: 0.9, light: false },
   { d: star(0, -16.4, 8, 3.3, 2.4), zone: '#8D9197', line: 0.6, shade: false, light: false },
   { d: circle(0, -16.4, 1.3), zone: '#E6E6E2', line: 0, shade: false, light: false },
-  { d: join(...[-6, -2.4, 1.2, 4.8].map((x) => rrect(x, -7.6, 2.6, 2.8, 0.6))), zone: '#C6C9CE', line: 0.5, shade: false, light: false },
+  { d: join(...[-6, -2.4, 1.2, 4.8].map((x) => rrect(x + 0.6, -7.9, 1.4, 3.4, 0.5))), zone: '#1F2226', line: 0, shade: false, light: false },
   { d: join(circle(-7.6, -24, 0.85), circle(7.6, -24, 0.85), circle(-7.6, -2.4, 0.85), circle(7.6, -2.4, 0.85)), zone: '#C6C9CE', line: 0.4, shade: false, light: false },
 ]);
 
@@ -1375,8 +1375,13 @@ class BandFx implements CustomFx {
       // the plate in the Mantlet's own colours: its steel body with the team under it, its panel, cog, vents and rivets;
       // and a thin light at the seam for the clank
       const body = ctx.sprite('fx.sig.p.mantletPlateBody');
-      body.tint = mixRgb(team, 0x2a2e34, 0.35);
+      // measured against the sheet's shield at 844x390 (review round 3): its team panel and its darker steel frame
+      const face = mixRgb(team, 0x5a5a5a, 0.35);
+      body.tint = mixRgb(face, 0x585758, 0.4);
       const sprite = ctx.sprite('fx.sig.p.mantletPlate');
+      // review round 3: the face takes the team's steel too, so the whole plate lands at the shield's own value (it read
+      // as a pale sign); its ink, cog and vent slits stay dark
+      sprite.tint = face;
       const seam = ctx.sprite('fx.p.flash');
       seam.blendMode = 'add';
       ctx.layer.addChild(body, sprite, seam);

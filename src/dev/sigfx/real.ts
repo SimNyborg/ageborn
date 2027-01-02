@@ -106,6 +106,12 @@ export const REAL_SCENES: Record<string, RealScene> = {
     placements: [...file(0, 0, 'iron_mantlet', 2, 880, 26), ...file(0, 0, 'carbineer', 2, 800), ...file(0, 1, 'carbineer', 2, 780), ...file(140, 1, 'riveter', 3, 900)],
     ticks: 700,
   },
+  'r.mantlet.foe': {
+    title: 'Real (drop 2): the same Shield Wall on the enemy side, in the enemy colour (the second plate against the foe team)',
+    format: 'w1.industrial',
+    placements: [...file(0, 1, 'iron_mantlet', 2, 880, 26), ...file(0, 1, 'carbineer', 2, 800), ...file(0, 0, 'carbineer', 2, 780)],
+    ticks: 400,
+  },
   'r.driller': {
     title: 'Real (drop 2): a Steam Driller runs a Focus on a Riveter, then a Steam Tractor comes in (the bit on the drill, the reset at the pip)',
     format: 'w1.industrial',
