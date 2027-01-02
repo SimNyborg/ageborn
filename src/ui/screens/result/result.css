@@ -637,12 +637,6 @@
   display: flex;
   filter: drop-shadow(0 1px 0 #0b0d12);
 }
-/* A star still to win: a dark well with a light rim, so the places left to fill read at a glance at 15 to 18 px. */
-.result-level__star:not(.is-on) path {
-  fill: #10141c;
-  stroke: #8490a8;
-  stroke-width: 1.7;
-}
 .result-level__star.is-new {
   animation: result-star-stamp 220ms var(--ui-ease-back) both;
 }

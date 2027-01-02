@@ -9359,6 +9359,7 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   every merged build, and the optional Cosmic loadout in the contract are on the tree and inert while the switch is
   off. What is left for the day: item 15 6.3a steps 2-5.
 
+
 ## SMALL-FIXES-4, 2027-01-02 (R6-LEFTOVERS session): what a sweep of every gallery page found
 
 - **The sweep is a tool of the repo** (`tests/e2e/overlap-sweep.spec.ts`, `OVERLAP_SWEEP=1`, never in CI): the collector of `overlap.spec.ts` over every page the gallery lists, at 568 x 320, 667 x 375, 844 x 340, 844 x 390, 932 x 430 and 1280 x 720, without the accepted findings and without pieces that move on their own (`ui-collect`, the map's birds, the banner bearer). It fails on nothing and writes one file per part under `node_modules/.cache/overlap-sweep/`. Its pages load with `&hold=1`, so a VS stays the VS (an AI's VS starts the match after 2 s). The gallery's `army-shogun` page does not load at all ("Cannot read properties of undefined (reading 'units')", with or without `&shogun=1`); the sweep lists it as an error.
@@ -9370,9 +9371,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **The wave tip skips units sent on Hold** (`TrickleDetector`, item 6): they gather at the flag, which is the wave the tip asks for. Fall back still counts (the brief: Hold only). `tools/heldLineTips.ts` gives the same table before and after (its stand-in never holds); a stand-in that holds 15 s and charges 5 s got the wave tip after 139 of 346 losses before and after none.
 - **CI's overlap test also runs the gallery at 568 x 320 and 844 x 340,** with the War Path loss's match story, Customize › General and the VS added (91 gallery tests, about 40 s more on two workers); the battle keeps its four sizes. Accepted there, with reasons in `ALLOW`: your name and trophies on your banner's cloth (VS, Customize), the 44 px header controls that reach 2 px past the top in a 40 px header row under 341 px (Army, Leaderboard), the profile's opponent names at 568 px (as at 667) and the "not listed" row's note at 568 px.
 
-## R12, 2027-01-02 (orchestrator): two marks on the Result, and the merges
+## R12, 2027-01-02 (orchestrator): the portrait's ring on the Result, and the merges
 
-- **A star still to win on the level badge is a dark well with a light rim** (`result.css`), on the badge only: the map's and the level sheet's stars stand on art with their own dark edge. At 15 to 18 px the old slate star on slate could not be counted at a glance.
 - **A scrolling left column keeps 3 px on each side** (Result under 340 px high): `overflow-y: auto` cut the gold ring of the rival's portrait on the right. The boxes inside keep their width.
 - **Battle framing push 7 is in with its `battleView` patch:** each base tells the camera its own height, so the tall ones show whole on phones.
 - **Merge prep (MERGE15 push 57) is in and off.** Its open questions: the bot's power fix ships in R12 on its own; the Conquest fold's save step stays after the Samurai Age in the planned order.
@@ -9382,3 +9382,5 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - **A base that grows under a resting finger** keeps the grabbed spot there (it slid up to 51 px and snapped back on the next move).
 - **The bot's wait after its own cast counted the reload rate twice** (`sinceCastMs`): under Power Hour it held a lane power 7 s in place of 3.5. Correction to docs/reviews/r12-bot-powers.md: "2,032 of 2,032 matches identical" does not hold for Tempest, the one General with a lane power in the Field slot of every age. Over 520 matches on Tempest's own levels its wins go from 16.9% to 15.0% and over 160 equal matches from 63.1% to 61.3%, together -1.9 points (95%: -4.8 to +1.0). BALANCE-WINDOW-1 reads `wp.modern.l05` and `wp.cosmic.l01` again with more seeds.
 
+
+- **An empty star is a dark well with a pale rim** (item 7, `StarIcon` in `icons.tsx`, so the Result's level badge, the map, the level sheet, Conquest and the meters share it): slate on slate, three places to fill were easy to miss at 15 to 18 px on small phones. The size is unchanged (R11 fitted the badge's row to the pixel); the map's carried stars keep their gold outline on the well.
