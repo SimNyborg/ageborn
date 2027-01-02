@@ -68,7 +68,8 @@ export function fingerprint(v: unknown): string {
 
 /**
  * The opponents of the modes the level step leaves alone (Daily, Conquest, Skirmish and Quick Battle, the tutorial,
- * the War Path), over 100 of the same saves.
+ * the War Path), over 100 of the same saves. Without `teaches`, the War Path level's lesson: it was added to the spec
+ * after the fingerprints were taken and is no part of who the opponent is.
  */
 export function otherModePicks(M: MetaRules, t: Content): OpponentSpec[] {
   const out: OpponentSpec[] = [];
@@ -83,5 +84,9 @@ export function otherModePicks(M: MetaRules, t: Content): OpponentSpec[] {
     const generalId = i % 5 === 0 ? 'echo' : (generals[i % generals.length] as string);
     out.push(M.pickOpponent(save, 'skirmish', t, clock, { skirmish: { generalId, tier: i % 11, format, standardLevels: i % 4 === 0 } }));
   }
-  return out;
+  return out.map((spec) => {
+    const rest = { ...spec };
+    delete rest.teaches;
+    return rest;
+  });
 }
