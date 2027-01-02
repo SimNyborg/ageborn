@@ -1,0 +1,9 @@
+# R9 release reviews: small, three of them
+
+Candidate `ca81c3c1` on `main-ipy06f` against live R8 (`main` at `545b4ed7`). CI run 53249479864. Every package in it has passed its own review; these three look at the sum. Verdict first line: `SHIP (ca81c3c1)` or `FIX`, findings ranked, and only what blocks is a FIX. Push to your own branch, then stop. Be economical: the weekly limit resets on 5 January 21:00 UTC.
+
+**What a player meets that R8 does not have:** every control reachable at 568x320 (Home's bottom row, Army, Capsules, Album, Result); larger cards in a new player's tray there; a calmer follow camera; Reduce motion cuts the zoom; the match story's turning point always belongs to the winner; each War Path level's lesson reaches its bot (`teaches`). All else is behind a switch: drop 1 (with the Bazooka Trooper at 69), drop 2's bots, the four packages of drop 3, the merged Future and the Samurai Age, the leaderboard, the upgrade paths, level marks, the desktop view.
+
+1. **Parity** (`rev-r7-parity` → docs/reviews/r9-parity.md). Live content plays as in R8: about 300 seeded matches over the formats and tiers, with identical commands and final hashes. Then the War Path: `teaches` is new in the bot's profile, so play every level once on both builds and say whether any level plays differently and whether that is right. `sortNearlySorted` and `flagNear` are the two other places where live code moved.
+2. **Code and deploy** (`rev-r7-code` → docs/reviews/r9-code.md). The diff of `src`, `public`, `.github` and the build between the two commits: switches off, saves v18 both ways, nothing new on the first load, no debug output, the story's fix.
+3. **Screens** (`rev-r7-screens` → docs/reviews/r9-screens.md). Production builds of both at 568x320, 667x375, 844x390 and 1280x720: Home, Army, Capsules, Album, Result with the story, a battle with the starter tray and with a full tray. New faults only. And the "AI tells" pass on whatever is new.
