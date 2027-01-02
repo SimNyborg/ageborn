@@ -288,7 +288,7 @@ describe('the clash lean-in (queue item 38 A6)', () => {
 });
 
 describe('two fingers, then one (A17.4)', () => {
-  it('the finger that stays after a pinch drags from where it is, not from where it first came down', () => {
+  const touch = (at: number): { camera: Camera; taps: number[]; send: (type: string, pointerId: number, x: number, ms?: number) => void } => {
     const on = new Map<string, (e: unknown) => void>();
     const el = {
       style: {},
@@ -297,10 +297,15 @@ describe('two fingers, then one (A17.4)', () => {
       getBoundingClientRect: () => ({ left: 0, top: 0 }),
     } as unknown as HTMLElement;
     const camera = phone();
-    camera.scrubTo(1000);
-    const input = new BattleInput(el, { camera, tap: () => false });
+    camera.scrubTo(at);
+    const taps: number[] = [];
+    void new BattleInput(el, { camera, tap: (p) => taps.push(p.x) > 0 });
     let t = 0;
-    const send = (type: string, pointerId: number, x: number): void => on.get(type)?.({ pointerId, pointerType: 'touch', button: 0, clientX: x, clientY: 200, timeStamp: (t += 16) });
+    return { camera, taps, send: (type, pointerId, x, ms = 16) => on.get(type)?.({ pointerId, pointerType: 'touch', button: 0, clientX: x, clientY: 200, timeStamp: (t += ms) }) };
+  };
+
+  it('the finger that stays after a pinch drags from where it is, not from where it first came down', () => {
+    const { camera, send } = touch(1000);
     send('pointerdown', 1, 300);
     send('pointerdown', 2, 500);
     for (let i = 1; i <= 10; i++) send('pointermove', 1, 300 - i * 10); // finger 1 spreads the pinch to 200
@@ -310,6 +315,39 @@ describe('two fingers, then one (A17.4)', () => {
     expect(Math.abs(camera.centerX - before) * camera.scale).toBeLessThan(3);
     send('pointermove', 1, 180);
     expect((camera.centerX - before) * camera.scale).toBeCloseTo(20, 0);
-    input.destroy();
+  });
+
+  it('two fingers that lift one after the other leave the view where it is', () => {
+    const { camera, send } = touch(1000);
+    send('pointerdown', 1, 300);
+    send('pointerdown', 2, 500);
+    for (let i = 1; i <= 10; i++) send('pointermove', 1, 300 - i * 5);
+    send('pointerup', 2, 500);
+    send('pointermove', 1, 245);
+    send('pointermove', 1, 240);
+    send('pointerup', 1, 240, 8);
+    const x = camera.centerX;
+    for (let t = 0; t < 600; t += 16) camera.update(16);
+    expect(Math.abs(camera.centerX - x)).toBeLessThan(1);
+  });
+
+  it('no finger of a pinch is a tap, a third one included', () => {
+    const { taps, send } = touch(1000);
+    for (const id of [1, 2, 3]) send('pointerdown', id, 200 + id * 100);
+    for (const id of [1, 2, 3]) send('pointerup', id, 200 + id * 100);
+    expect(taps).toEqual([]);
+    send('pointerdown', 4, 400);
+    send('pointerup', 4, 400);
+    expect(taps).toEqual([400]);
+  });
+
+  it('zoomed out and in again at the home base, the view still stands at the home base', () => {
+    const { camera } = touch(-5000);
+    const left = camera.viewRange().left;
+    for (let z = 1; z >= 0.8; z -= 0.02) camera.setZoom(z);
+    expect(camera.viewRange().left).toBeCloseTo(left, 6);
+    for (let z = 0.8; z <= 1; z += 0.02) camera.setZoom(z);
+    camera.setZoom(1);
+    expect(camera.viewRange().left).toBeCloseTo(left, 6);
   });
 });

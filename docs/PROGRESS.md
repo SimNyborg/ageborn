@@ -4,7 +4,7 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 ## 2027-01-02: R12 is live (whole bases on every screen, small phones, a steadier drag)
 
-**Released.** `main` was fast-forwarded from `5583ddaa` (R11) to `@@SHA@@` at @@TIME@@ UTC; Pages run @@RUN@@ deployed the live game and the owner preview. Seven local reviewers and three skeptics read it: six said SHIP, one FIX for two unsteady tests, both fixed before the push; an eighth read the camera's last change.
+**Released.** `main` was fast-forwarded from `5583ddaa` (R11) to `9bf2f8dc` at 16:18 UTC; Pages run 53323575733 deployed the live game and the owner preview. Seven local reviewers and three skeptics read it: six said SHIP, one FIX for two unsteady tests, both fixed before the push; an eighth read the camera's last change twice (SHIP both times; its two fix-soon findings are in).
 
 **What players get:**
 - **Bases show whole.** On phones each base gets the room its own height needs (Medieval, Industrial and seven skins stood up to 34 lu behind the corner panels); low bases are as before. On computers an evolve's close-up keeps the base's top in view.
@@ -16,11 +16,13 @@ Newest entry first. Each session appends what it finished, what is next, and any
 
 **Off behind switches (no change for players):** drop 1, drop 2, drop 3, the merged Future (MERGE15 pushes 57 and 58: its switch-on day is now short, one switch, the save step, the matrices, the pins), the Samurai Age, the leaderboard, level marks, the upgrade paths.
 
-**CI.** @@CI@@ The candidate before the camera's last fixes (`872fa394`, run 53314568978) was green too: 1,732 passed, 0 failed, 2 flaky.
+**CI.** Run 53319159770 on `9bf2f8dc`, eighteen machines, 36 minutes: 1,733 passed, 0 failed, 1 flaky (`customize.spec` in WebKit, passed on retry), 215 skipped. The candidate before the camera's last fixes (`872fa394`, run 53314568978) was green too: 1,732 passed, 0 failed, 2 flaky.
 
 **A crash that was not ours.** CI's WebKit lost the page in "reload keeps state". 0 of 40 on R11 against 3 of 40 on R12 looked like a fault of R12; 120 more tries each gave 6 and 6, every one with the same assertion in the WPE build's GL loader (`docs/decisions.md`). The test survives it now and still asks for the save.
 
-**In work:** SMALL-FIXES-5 (nine items, three new phone sizes in the sweep), BALANCE-WINDOW-1 (33 cards, in confirmation).
+**In the R13 line already:** the camera's last nits (a zoom keeps the home base at the edge; fingers lifting from a pinch neither tap nor swipe).
+
+**In work:** SMALL-FIXES-5 (twelve items, three new phone sizes in the sweep), BALANCE-WINDOW-1 (33 cards, in confirmation).
 
 **The owner must do:** nothing for R12. Open decisions: the unique troops of drop 1 (the critical path), drop 2's formations, level marks, the Samurai art sample, the Samurai music, and the lead-a-troop trial on a phone.
 
