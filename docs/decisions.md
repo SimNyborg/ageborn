@@ -8728,3 +8728,33 @@ Behind `SHOGUN_LIVE`; built without waiting for push 44's review. The Powder Pot
   builds re-pinned (sh2 3ce5751f, sh3 d8fbb6ad). G4's top six on it: Stirrup Spear × Lineage Reciter 0.917, Gate
   Mallet × Lineage Reciter 0.913, Stirrup Spear × Banner Taker 0.912, Lineage Reciter × Banner Taker 0.907, Stirrup
   Spear × Gate Mallet 0.901, Gate Mallet × Banner Taker 0.857.
+
+### Item 15: the Home starters (MERGE15, push 47, 2027-01-02)
+
+Built as the ruling on pushes 42-43 set it, on push 46: Powder Pots 75 gold, cap 4, 1.5 s fall (was 125, 3, 2.5 s;
+about 236 a unit); Flooded Paddies 25 s reload, AI value 5,500, 350 lu for 12 s, 4 a pulse, snare 50% (cost 75, cap 6
+kept); Pikes Down 75 gold, cap 3; Big Drum cap 6, 108 damage (75 gold, 35 s, the 2 s stun kept). Card texts, item15's
+tables and G7's starter bars (Field ≥ +15, Home ≥ +5 with the whole interval above 0, over an empty slot) follow. A
+test pins the four cards; sh2 3ce5751f → 68ce873c, sh3 d8fbb6ad → 389d370a (the powers only; the matrix is current).
+
+The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
+
+| Row | Block 1 | Block 9001 | Bar |
+|---|---|---|---|
+| Powder Pots over an empty slot (1,000 a block) | +10.9 [8.1, 13.8] | +9.4 [6.4, 12.4] | ≥ +5, interval above 0: pass |
+| mono Heavy vs tier VII (240) | 0.0% | 0.8% | ≤ 35%: pass |
+| mono Anti-heavy vs mono Heavy | 82.5% | 82.5% | ≥ 70%: pass |
+| the same, Heavy one level up | 76.7% | 83.3% | ≥ 70%: pass |
+| Flooded Paddies vs the Pots (1,000) | −0.7 [−3.7, +2.3] | −2.4 [−5.5, +0.7] | ±3, interval within ±6: pass |
+| Pikes Down vs the Pots (1,000) | −1.0 [−3.8, +1.9] | −1.9 [−4.8, +1.0] | the same: pass |
+| Big Drum vs the Pots (1,000) | −4.7 [−7.7, −1.7] | −5.1 [−8.1, −2.1] | reported, ±5: on the edge (an open G7 row, as ruled) |
+
+- **The Pots over an empty slot in short.shogun** (2,000, reported): −1.1 [−3.2, +1.0] for the Pots. Not below −3.
+- **G5 at 400 a row: one row fails.** Cover ball vs tier VII 8.5% (push 45: 1.3%), formation 28.3% (18.8%),
+  draw_hold 4.1% (0.5%), mono_draw 4.3%, mono_momentum 0.8%, raider_rush 0.0%: pass. **The cover ball's Final Bell
+  share against the Balanced script reads 16% against a bar of 4% + 2** (push 45: 1% against 1% + 2). The cheap,
+  fast Pots slow the held ball's loss into the Bell. The ruling's fallback covers the lane rows and Flooded Paddies
+  only, so nothing is changed: question 1 of push 47 brings it back.
+- **Not done:** the battle capture of the faster pot rain and the wider flood. The capture page builds live content
+  only (no Samurai build), so it needs a `shogun` option first; the mirrors' Final Bell and power shares (reported
+  rows) were not run either.
