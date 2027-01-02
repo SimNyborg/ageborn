@@ -632,6 +632,24 @@
   left: 29px;
 }
 
+/* From above (a target at the bottom edge; R6 leftovers review, finding 4): the hand points down, its tip at y 45. */
+.ab-hand--down.ab-hand--tap {
+  transform-origin: 19px 45px;
+  animation-name: ab-tap-down;
+}
+.ab-hand--down svg {
+  transform: scaleY(-1);
+}
+.ab-hand--down .ab-hand-ripple {
+  top: 45px;
+}
+.ab-hand--flip.ab-hand--down.ab-hand--tap {
+  transform-origin: 29px 45px;
+}
+.ab-hand--flip.ab-hand--down svg {
+  transform: scale(-1, -1);
+}
+
 .ab-hand-ripple {
   position: absolute;
   left: 19px;
@@ -758,6 +776,13 @@
   62% { transform: translate(2px, 3px) rotate(-8deg) scale(1.03); }
 }
 
+@keyframes ab-tap-down {
+  0%, 100% { transform: translate(10px, -14px) rotate(8deg); }
+  40% { transform: translate(2px, -4px) rotate(8deg) scale(1.02); }
+  50% { transform: translate(0, 0) rotate(8deg) scale(0.9, 0.86); }
+  62% { transform: translate(2px, -3px) rotate(8deg) scale(1.03); }
+}
+
 @keyframes ab-ripple {
   0%, 45% { transform: scale(0.3); opacity: 0; }
   52% { opacity: 0.95; }
@@ -786,9 +811,19 @@
 [data-reduce-motion] .ab-result-banner h2 {
   animation: none;
 }
+/* The tap hand rests on its target (R6 leftovers review round 2, finding 3): as specific as `.ab-hand--down.ab-hand--tap`. */
+[data-reduce-motion] .ab-hand.ab-hand--tap,
+[data-reduce-motion] .ab-hand--down.ab-hand--tap {
+  animation: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ab-logo, .ab-card, .ab-bubble, .ab-ring, .ab-panel, .ab-pause, .ab-pause-card, .ab-reward, .ab-result-rays, .ab-result-panel, .ab-result-banner h2 {
+    animation: none;
+  }
+  .ab-hand.ab-hand--tap,
+  .ab-hand--down.ab-hand--tap,
+  .ab-hand-ripple {
     animation: none;
   }
 }

@@ -15,9 +15,10 @@ import { botSeed, createBattle } from '../battle';
 import { MemoryKeyValueStore } from '../eventLog';
 import { buildServices, DEFAULT_CHOICE } from '../services';
 import { quickBattle } from '../matchSetup';
-import { armyLeadOf, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
+import { armyLeader, armyLeadOf, comebackTick, decisiveTick, evolveGap, MatchStoryRecorder, sampleFrame, unitValue, type MatchStory, type StoryFrame, type StorySimView } from '../matchStory';
 import { MATCH_STORY_RELEASED, matchStoryOn } from '../matchStorySwitch';
 import { DefeatCauseTracker } from '../defeatCause';
+import { ledgerView } from '@/ui/screens/result/story/model';
 
 const T = MATCH_STORY_TUNING;
 /** Two real Stone Age troop cards (one of them a squad if the content has one). */
@@ -41,6 +42,16 @@ function obs(o: { side?: Side; tick?: number; units?: ObsUnit[]; gold?: number; 
 const frame = (tick: number, a0: number, a1: number, b0 = 10_000, b1 = 10_000): StoryFrame => ({ tick, army: [a0, a1], baseBp: [b0, b1], gold: 0, behindFlag: true });
 
 describe('the match-story switch', () => {
+  it('covers both values of the release switch: on for every player when true, the dev flag still overriding', () => {
+    expect(matchStoryOn('', true)).toBe(true);
+    expect(matchStoryOn('', false)).toBe(false);
+    expect(matchStoryOn('?dev=1&story=0', true)).toBe(false);
+    expect(matchStoryOn('?dev=1&story=1', false)).toBe(true);
+    // the flag needs dev=1
+    expect(matchStoryOn('?story=0', true)).toBe(true);
+    expect(matchStoryOn('?story=1', false)).toBe(false);
+  });
+
   it('is off for players while unreleased, and the dev flag turns it on or off', () => {
     expect(MATCH_STORY_RELEASED).toBe(false);
     expect(matchStoryOn('')).toBe(false);
@@ -197,6 +208,45 @@ describe('the turning point and its moment', () => {
     expect(s.turningPoint).toMatchObject({ leader: 0, by: 'base', atMs: 200 * 50, decisiveMs: 200 * 50, moment: { kind: 'none' } });
   });
 
+  it('names a comeback: the winner was far behind on the base and turned it for good in the last third', () => {
+    const n = 1200;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 takes the army lead early and holds it; side 0's base falls to 20% from tick 300, side 1's base is worn
+    // down from 700 and falls below side 0's at tick 900 (the last third of the match); side 0 wins
+    const armies = (t: number): [number, number, number, number] => [6 * c, c, t < 300 ? 10_000 : 2_000, t < 700 ? 10_000 : t < 900 ? 4_000 : 1_000];
+    const s = story(Array.from({ length: n }, () => []), armies, { winner: 0, reason: 'baseDestroyed', tick: n, baseHpBp: [2_000, 0] });
+    // dated where it began: the last sample at the deepest deficit (20% against 100%, until side 1's base falls at 700)
+    expect(s.turningPoint).toMatchObject({ leader: 0, by: 'comeback', atMs: 680 * 50, levelMs: 900 * 50, lowBp: 2_000 });
+  });
+
+  it('keeps the army change when the base turn came early or the deficit was small', () => {
+    const f = (tick: number, b0: number, b1: number): StoryFrame => frame(tick, 0, 0, b0, b1);
+    // behind by 30% until a third of the way: too early for a comeback
+    expect(comebackTick([f(20, 7_000, 10_000), f(400, 7_000, 10_000), f(420, 9_000, 7_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
+    // behind by only 10% before a late turn: not a comeback
+    expect(comebackTick([f(20, 9_000, 10_000), f(1000, 9_000, 10_000), f(1020, 9_000, 8_000), f(1200, 9_000, 0)], 0, T)).toBeNull();
+    // behind by 30%, turned at 1020 of 1200: a comeback
+    expect(comebackTick([f(20, 7_000, 10_000), f(1000, 7_000, 10_000), f(1020, 7_000, 6_000), f(1200, 7_000, 0)], 0, T)).toEqual({ from: 1000, level: 1020, lowBp: 7_000 });
+    // the winner was never behind
+    expect(comebackTick([f(20, 10_000, 9_000), f(1200, 10_000, 0)], 0, T)).toBeNull();
+  });
+
+  it('draws the army line on the lane while neither army leads by the rule, and counts the time it spends on each side', () => {
+    const n = 600;
+    const c = content.units[UNIT_A]!.cost;
+    // side 0 slightly ahead (inside the even band) until 200, clearly ahead until 400, then side 1 clearly ahead
+    const armies = (t: number): [number, number, number, number] => (t < 200 ? [c + 50, c, 10_000, 10_000] : t < 400 ? [4 * c, c, 10_000, 10_000] : [c, 4 * c, 10_000, 10_000]);
+    const s = story(Array.from({ length: n }, () => []), armies, { winner: 1, reason: 'finalBell', tick: n, baseHpBp: [10_000, 9_000] });
+    // inside the band the drawn line lies on the lane although the raw lead is positive
+    expect(s.armyLead[3]).toBe(50);
+    expect(s.armyShown[3]).toBe(0);
+    expect(armyLeader({ army: [c + 50, c] }, T)).toBeNull();
+    // the time the drawn line spends on each side is what the ledger says
+    const onSide = (sign: number): number => s.armyShown.reduce((a, v, i) => a + (Math.sign(v) === sign ? s.frameMs[i]! - (s.frameMs[i - 1] ?? s.frameMs[i]!) : 0), 0);
+    expect(s.armyAheadMs).toEqual([onSide(1), onSide(-1)]);
+    expect(Math.abs(s.armyAheadMs[0] - 200 * 50)).toBeLessThanOrEqual(1000);
+  });
+
   it('has no turning point in a draw', () => {
     const s = story([[], []], () => [0, 0, 10_000, 10_000], { winner: null, reason: 'finalBell', tick: 2, baseHpBp: [10_000, 10_000] });
     expect(s.turningPoint).toBeNull();
@@ -344,6 +394,36 @@ describe('the match story on real AI matches (Short War)', () => {
       expect(Object.keys(s0)).not.toContain('cause');
     }
   }, 120_000);
+});
+
+/**
+ * The headline never favours the side whose ink is the smaller (review round 2): on every recorded match, from both
+ * seats, the side the headline names led (the time the drawn line spends on its side) at least as long as the other,
+ * or the headline says the war turned or that someone came back. 16 seeds here; `MATCH_STORY_PROPERTY=200` runs the
+ * review's 200 (the bar: 200 of 200, from both seats).
+ */
+describe('the Result headline against the ink (real AI matches)', () => {
+  it('never favours the side whose ink is the smaller, the comeback aside', () => {
+    const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+    const n = Number(env['MATCH_STORY_PROPERTY'] ?? 16);
+    const broken: string[] = [];
+    const seen: Record<string, number> = {};
+    for (let seed = 1; seed <= n; seed += 1) {
+      const { stories } = play(seed);
+      for (const st of stories) {
+        const v = ledgerView(st);
+        const key = v.head.key.replace(/\.(me|foe)(\.|$)/, '$2');
+        seen[key] = (seen[key] ?? 0) + 1;
+        if (v.head.favours === null || v.head.comeback || v.head.turned) continue;
+        const mine = v.numbers.armyAhead.mineMs;
+        const theirs = v.numbers.armyAhead.theirsMs;
+        const ok = v.head.favours === 'me' ? mine >= theirs : theirs >= mine;
+        if (!ok) broken.push(`seed ${seed} seat ${st.side} winner ${st.winner}: ${v.head.key} at ${v.head.atMs} with ink ${mine} (mine) vs ${theirs}`);
+      }
+    }
+    if (env['MATCH_STORY_PROPERTY']) console.log(JSON.stringify({ n, seen, broken }));
+    expect(broken).toEqual([]);
+  }, 600_000);
 });
 
 describe('the battle hook', () => {

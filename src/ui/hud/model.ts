@@ -484,6 +484,19 @@ export function ageIds(config: Readonly<MatchConfig>): AgeId[] {
     .map((a) => a.id);
 }
 
+/**
+ * Which of Ada & Ivo runs the foe's war in its current age (item 55, D2-04): `twins` is Ada (she builds and holds),
+ * `twins_b` is Ivo (he pushes); the ids of their looks. Read off the weight sets the AI itself swaps at every evolve
+ * (`generals.list.twins.ageWeights`), so the face and the play cannot drift apart: a set that values turrets over
+ * aggression is hers.
+ */
+export function twinInCharge(m: HudModel, config: Readonly<MatchConfig>): 'twins' | 'twins_b' {
+  const age = ageIds(config)[m.foe.ageIndex];
+  const list = (config.content.generals as { list?: Record<string, { ageWeights?: Partial<Record<AgeId, { aggr: number; turret: number }>> }> } | null | undefined)?.list;
+  const w = age ? list?.['twins']?.ageWeights?.[age] : undefined;
+  return w && w.aggr > w.turret ? 'twins_b' : 'twins';
+}
+
 /** The loadout turret cards (2 slots) of `side` for the HUD's current age. */
 export function turretSlots(m: HudModel, config: Readonly<MatchConfig>, side: Side): (CardId | null)[] {
   const age = ageIds(config)[m.me.ageIndex];

@@ -2317,7 +2317,11 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   volley: { has: 'a volley attack', ok: (u) => anyAttack(u, (a) => a.volley !== undefined) },
   reach: { has: 'a melee attack reaching ≥ 50 lu', ok: (u) => anyAttack(u, (a) => a.projectile === undefined && a.range >= 50) },
   snag: { has: 'an on-hit slow', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'slow' || s.kind === 'snare')) },
-  sunder: { has: 'an on-hit mark', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) },
+  // From hits, or from a pulse (drop 3's Sky Hermit, A18.17.18)
+  sunder: {
+    has: 'a mark, on hit or by a pulse',
+    ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) || u.abilities.some((a) => a.kind === 'timeStop' && (a.statuses ?? []).some((s) => s.kind === 'mark')),
+  },
   hook: { has: 'a pull', ok: (u) => anyAttack(u, (a) => a.pull !== undefined) || u.abilities.some((a) => a.kind === 'firstHitBonus' && a.knockback < 0) },
   barrier: { has: 'an innate shield', ok: (u) => hasAbility(u, 'innateShield') },
   frenzy: { has: 'a frenzy', ok: (u) => hasAbility(u, 'frenzy') },
@@ -2451,7 +2455,7 @@ function checkSignatures(issues: Issues, c: Content): void {
       }
       if (ab.kind === 'overrun') {
         const sizes = ['small', 'medium', 'large', 'huge'];
-        issues.check(sizes.indexOf(ab.maxSize) < sizes.indexOf(u.size), p, 'an overrunner walks through troops smaller than itself only (A18.17.17)');
+        issues.check(sizes.indexOf(ab.maxSize) < sizes.indexOf(u.size) || (ab.maxSize === 'small' && u.size === 'small'), p, 'an overrunner walks through troops smaller than itself only (A18.17.17), small over small aside (the Board Bandit, A18.17.18)');
         issues.check(ab.trampleBp > 0 && ab.everyMs >= TICK_MS, p, 'a trample deals damage, at most once a tick per troop (A18.17.17)');
       }
       if (ab.kind === 'rampage') {

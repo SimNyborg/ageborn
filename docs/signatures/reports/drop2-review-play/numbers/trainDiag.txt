@@ -1,0 +1,26 @@
+baseline Industrial tray: riveter, carbineer, steam_golem, harpoon_gunner, flare_spotter
+card | cost | pop | group | value | f_counter vs baseline army (bp) | sig
+riveter | 50 | 2 | infantry | 50 | 6105 | plunder plunderTicks hardened shatter
+carbineer | 75 | 3 | ranged | 75 | 5888 | plunder plunderTicks hardened role
+steam_golem | 150 | 6 | heavy | 150 | 6049 | plunder plunderTicks hardened momentum role
+harpoon_gunner | 100 | 4 | antiArmor | 100 | 5411 | 
+flare_spotter | 110 | 4 | support | 110 | 2086 | plunder plunderTicks hardened marker
+steam_driller | 100 | 4 | antiArmor | 100 | 5365 | plunder plunderTicks hardened role focus
+sapper | 200 | 8 | epic | 200 | 5000 | plunder plunderTicks hardened tunnel deathBlast
+steam_tractor | 150 | 6 | heavy | 150 | 5810 | plunder plunderTicks hardened shove role
+flare_spotter | 110 | 4 | support | 110 | 2086 | plunder plunderTicks hardened marker
+trench_mortar | 75 | 3 | ranged | 75 | 6461 | plunder plunderTicks hardened spotter
+iron_mantlet | 50 | 2 | infantry | 50 | 5927 | plunder plunderTicks cover hardened role
+
+cells (bp, row card vs column foe): riveter carbineer steam_golem harpoon_gunner flare_spotter
+riveter 5000 6846 2558 8199 9039
+carbineer 3154 5000 2529 8441 10000
+steam_golem 7442 7471 5000 2410 9186
+harpoon_gunner 1801 1559 7590 5000 7083
+flare_spotter 961 0 814 2917 5000
+steam_driller 2128 2092 6649 6067 6679
+sapper 5000 5000 5000 5000 5000
+steam_tractor 7277 7048 5254 1592 8892
+flare_spotter 961 0 814 2917 5000
+trench_mortar 3455 9279 1517 9375 10000
+iron_mantlet 3917 7370 1925 8485 8992

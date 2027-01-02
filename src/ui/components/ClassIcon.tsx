@@ -294,10 +294,20 @@ export function useCardTip(enabled: boolean) {
     if (!anchor) return undefined;
     const close = () => setAnchor(null);
     const id = setTimeout(close, 4000);
+    // An open tip takes the first Escape: it closes, and the screen under it does not also go back (R6 screens
+    // review, finding 7). Capture phase, ahead of the screen host's Escape.
+    const key = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
     window.addEventListener('scroll', close, true);
+    document.addEventListener('keydown', key, true);
     return () => {
       clearTimeout(id);
       window.removeEventListener('scroll', close, true);
+      document.removeEventListener('keydown', key, true);
     };
   }, [anchor]);
   const openFor = (el: Element) => {

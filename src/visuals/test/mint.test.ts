@@ -1,14 +1,15 @@
 /**
- * The Mint's art (queue item 42): the visual list matches the Mint content, every Mint is tagged placeholder (code
- * art that blocks a release while it stands), the manifest routes each to its age's code-drawn building, the
- * provider builds a Mint view for it, and the view lives through its whole life without a GPU: the scaffold, the
- * payouts (the tool winds up and strikes, a coin pops, the purse runs down), hits, the fall and the quiet close.
+ * The Mint's art (queue item 42; MINT-ART): the visual list matches the Mint content, only a Mint with its Blender sheet
+ * installed has lost the placeholder tag (code art blocks a release while it stands), the manifest routes each to its
+ * sheet or its age's code drawing, the provider builds a Mint view for it, and the view lives through its whole life
+ * without a GPU: the scaffold, the payouts (the tool winds up and strikes, a coin pops, the purse runs down), hits, the
+ * fall and the quiet close.
  */
 import { describe, expect, it } from 'vitest';
 import { mintContentFor } from '@/content/mint';
 import type { FortPose } from '@/contracts/art';
 import { AGES } from '../ages';
-import { MINT_VISUALS, mintSource } from '../forts';
+import { fortSheetSource, MINT_VISUALS, mintSheetOf, mintSource } from '../forts';
 import { heapStage, MINT_ART } from '../fortViews/mintArt';
 import { MINT_WINDUP_MS, MintFortView } from '../fortViews/mintFortView';
 import { MANIFEST } from '../manifest';
@@ -17,7 +18,7 @@ import { createArtProvider } from '../provider';
 const pose = (o: Partial<FortPose> = {}): FortPose => ({ x: 0, y: 0, hpBp: 10000, scaffoldBp: 10000, decayBp: 0, crumbleStage: 0, silenced: false, purseLeft: 10, purseMax: 10, ...o });
 
 describe('Mint visuals match the Mint content', () => {
-  it('lists every Mint with its age, one per age, all tagged placeholder', () => {
+  it('lists every Mint with its age, one per age; only a Mint with its sheet has lost the placeholder tag', () => {
     const c = mintContentFor();
     const want = Object.values(c.forts)
       .filter((f) => f.fortKind === 'mint')
@@ -25,17 +26,26 @@ describe('Mint visuals match the Mint content', () => {
       .sort();
     expect(MINT_VISUALS.map((m) => `${m.id}:${m.age}`).sort()).toEqual(want);
     expect(new Set(MINT_VISUALS.map((m) => m.age)).size).toBe(AGES.length);
-    for (const m of MINT_VISUALS) expect(m.placeholder, m.id).toBe(true);
+    for (const m of MINT_VISUALS) expect(m.placeholder, m.id).toBe(!m.sheet);
     for (const f of Object.values(c.forts)) if (f.fortKind === 'mint') expect(f.visualId).toBe(`fort.${f.id}`);
   });
 
   it('routes each Mint to its age drawing in the manifest, with art for every age', () => {
     for (const m of MINT_VISUALS) {
       const def = MANIFEST[`fort.${m.id}`];
-      expect(def?.kind, m.id).toBe('procedural');
-      expect(mintSource(def?.source ?? ''), m.id).toBe(m.age);
+      if (m.sheet) {
+        expect(def?.kind, m.id).toBe('atlas');
+        expect(def?.source, m.id).toBe(fortSheetSource(m.age, m.id));
+        expect(mintSheetOf(def?.source ?? ''), m.id).toEqual({ id: m.id, age: m.age });
+        expect(mintSource(def?.source ?? ''), m.id).toBeNull();
+      } else {
+        expect(def?.kind, m.id).toBe('procedural');
+        expect(mintSource(def?.source ?? ''), m.id).toBe(m.age);
+      }
+      // the code drawing stays as the stand-in while a sheet loads
       expect(MINT_ART[m.age], m.age).toBeDefined();
     }
+    expect(mintSheetOf('art/forts/stone/palisade.json')).toBeNull();
     expect(mintSource('mint:nowhere')).toBeNull();
     expect(mintSource('art/forts/stone/palisade.json')).toBeNull();
   });

@@ -50,7 +50,13 @@ export type BeatTrigger =
   /** The player's Age Power is fully charged. */
   | { k: 'powerReady' }
   | { k: 'ageUp'; age: AgeId }
-  | { k: 'treasuryAffordable'; afterTick: number }
+  /**
+   * The next Economy income research is affordable (from `afterTick`), or `latestTick` has come whether it is or not
+   * (R7 flows review, finding 2: a beginner who keeps spending never banked its price, and the beat came at 6:14).
+   * Shown unaffordable, the beat ends after `poorTicks` unless the player followed it to the pick (`follow`): then its
+   * own timeout applies and the bubble says `pickTextKey` (R6 leftovers review, findings 2 and 3).
+   */
+  | { k: 'treasuryAffordable'; afterTick: number; latestTick?: number; poorTicks?: number; pickTextKey?: string }
   /** A second mount is affordable and every owned mount is built on. */
   | { k: 'mountAffordable'; minAgeIndex: number }
   | { k: 'lastStandArmed' }
@@ -253,11 +259,9 @@ export const MATCH1_TRAYS: Partial<Record<AgeId, number[]>> = {
  * the stance (owner feedback 2026-09-28: "the stance is there from match 1"); 2 makes match 1 a pure Charge war (the
  * sim starts every side on Charge) and moves the stance hint and the stall guard to match 2.
  *
- * Setting it to 2 also needs (review round 1, nit 6): seven tests that pin today's match 1 updated
- * (`src/ui/hud/test/stage.test.tsx` "ships today's behaviour" and its value-1 case, two cases in
- * `src/tutorial/test/scripts.test.ts`, two in `src/tutorial/test/director.test.ts`, one in `src/app/test/onboarding.test.ts`)
- * and the narrator line `tutorial.m2.stance` rendered (`docs/requests/i61-p1-voice-lines.md`). The game itself needs
- * nothing else.
+ * Setting it to 2 is a one-line flip: the tests read this value or test both (SWITCH-READY), and match 2's stance hint
+ * says match 1's voiced line (`tutorial.m1.stance`), so no narrator line needs rendering. Two e2e specs
+ * (`tests/e2e/onboarding.spec.ts`, `simple-hud.spec.ts`) read `STAGES.stanceFromMatch` too.
  */
 export const STANCE_FROM_MATCH: 1 | 2 = 1;
 
@@ -327,10 +331,14 @@ export const MATCH1_TIMING_TOLERANCE = sec(3);
  * (a calm moment after the scroll beat, before a Short War's first age-up), and match 1's stall guard.
  */
 export const MATCH2_STANCE_TICK = sec(30);
+/** The latest the Economy beat waits for its price to be banked (R7 flows review, finding 2). */
+export const MATCH2_TREASURY_LATEST = sec(75);
 const MATCH2_STANCE_BEATS: readonly Beat[] = [
   // the ring frames the whole control, since the line names two of its choices and Charge is already the one chosen
-  // (review round 1, nit 6; the stall guard below still points at Charge, never Hold alone: MVP fix 2026-10-01)
-  { id: 'm2.stance', textKey: 'tutorial.m2.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
+  // (review round 1, nit 6; the stall guard below still points at Charge, never Hold alone: MVP fix 2026-10-01). It
+  // says match 1's line, so the narrator reuses that line's voice files and nothing needs rendering for the flip
+  // (docs/feedback/item61-p1.md round 2), as the stall guard reuses `tutorial.m1.charge`.
+  { id: 'm2.stance', textKey: 'tutorial.m1.stance', target: 'stance', trigger: { k: 'atTick', tick: MATCH2_STANCE_TICK }, done: { k: 'shownFor', ticks: sec(6) } },
   { id: 'm2.charge', textKey: 'tutorial.m1.charge', target: 'stanceCharge', trigger: { k: 'offCharge', ticks: MATCH1_STALL_TICKS }, done: { k: 'stance', stance: 'charge' }, jumpQueue: true, rearm: true },
 ];
 
@@ -344,8 +352,10 @@ const MATCH2_BEATS: readonly Beat[] = [
     { id: 'm2.scroll', textKey: 'tutorial.m2.scroll', target: 'minimap', trigger: { k: 'atTick', tick: sec(20) }, done: { k: 'shownFor', ticks: sec(5) } },
     // "Stone teaches Treasury" (A8), now the War Council's Economy track (A18.5.4). The ring follows the
     // player (MVP fix 2026-10-01: it stayed on the gold): the Council button, then the Economy track,
-    // then the first income pick, then "tap again". The beat ends when research starts.
-    { id: 'm2.treasury', textKey: 'tutorial.m2.treasury', target: 'council', trigger: { k: 'treasuryAffordable', afterTick: sec(15) }, done: { k: 'event', e: 'researchStarted' }, timeoutTicks: sec(30) },
+    // then the first income pick, then "tap again". The beat ends when research starts. It shows by 1:15 at the
+    // latest (R7 flows review, finding 2); a player who cannot pay yet and does not follow it is let go after 12 s; one who
+    // follows it to the pick gets the pick's own line and the full 30 s.
+    { id: 'm2.treasury', textKey: 'tutorial.m2.treasury', target: 'council', trigger: { k: 'treasuryAffordable', afterTick: sec(15), latestTick: MATCH2_TREASURY_LATEST, poorTicks: sec(12), pickTextKey: 'tutorial.m2.treasuryPick' }, done: { k: 'event', e: 'researchStarted' }, timeoutTicks: sec(30) },
     // "Medieval teaches the second mount" (A8).
     { id: 'm2.secondMount', textKey: 'tutorial.m2.secondMount', target: 'mountBuy', trigger: { k: 'mountAffordable', minAgeIndex: 1 }, done: { k: 'event', e: 'mountBought' }, timeoutTicks: sec(12) },
     // The manual Last Stand button arrives in match 2 (was match 5), shown when it is first armed.

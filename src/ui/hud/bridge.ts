@@ -209,6 +209,11 @@ export interface HudViewBridge {
    * is not standing. The HUD puts its drag grip there.
    */
   holdFlagScreen?(): { x: number; y: number; top: number } | null;
+  /**
+   * Drop 2 (docs/requests/drop2fix-hud-tells.md 3): whether a formation glyph of yours is drawn at your Hold flag now
+   * (within 40 lu), so the flag's pill steps back to show it. Absent or false on content without formations.
+   */
+  holdFlagCovered?(): boolean;
   /** Own-side p (lu, not clamped) under a client point, or null off the lane: the flag drag. */
   flagPAt?(clientX: number, clientY: number): number | null;
   /** Shows the flag drag's ghost at own-side p (lu), or hides it with null. */

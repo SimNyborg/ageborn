@@ -179,6 +179,8 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
   return (
     <ScreenFrame
       id="customize"
+      // A tab root (no Back) may fold its head band into the group row on short phones (customize.css, SHORT-PHONES).
+      class={router.showsBack.value ? undefined : 'cust-root'}
       title={t('ui.nav.customize')}
       onBack={router.showsBack.value ? () => router.back() : undefined}
       subtitle={
