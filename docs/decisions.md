@@ -8963,3 +8963,24 @@ The builder's rows (w1.shogun, tier V, L7; two seed blocks, 1 and 9001):
   Javelineer, 68.4, both at 75) now pass.
 - main-ipy06f merged first (decisions with main's block first); the Samurai build's hash and both matrices are
   unchanged by it.
+
+### Item 15: the strength rows, with and without the VII+ Hold (MERGE15, push 51, 2027-01-02)
+
+`strength --signatures 2 --shogun --formats w1.shogun --matches 160 --pairs 200`, and the same with `--ai-rules
+first-cut-off` (the VII+ Hold off), on push 50's content:
+
+| Row | With the Hold | Without it |
+|---|---|---|
+| mean AI win rate by tier 2 / 4 / 6 / 8 / 10 | 37 / 65 / 97 / 96 / 98% | 37 / 65 / 97 / 96 / 97% |
+| tier 4 vs tier 2 | 71.0% | 71.0% |
+| tier 6 vs tier 4 | 71.8% | 71.8% |
+| tier 8 vs tier 6 | **54.0% [47.1, 60.8]** | **51.3% [44.4, 58.1]** |
+| tier 10 vs tier 8 | **53.0% [46.1, 59.8]** | **55.5% [48.6, 62.2]** |
+
+- **Tier 10 is not weaker than tier 8** (98% against 96% on the mean; 53.0% head to head): push 42's 89 against 91%
+  at 40 a cell was noise. But the "rises with every tier" row fails on 6 → 8 (97 → 96%, both at the ceiling of the
+  proxies), and the two top adjacent pairs fail their 60% bar in both arms.
+- **The VII+ Hold shows no gain** (finding 7 of the pushes 42-43 verdict): every row is within its interval with and
+  without it. Reported for a ruling (question 1 of push 51).
+- **Not Samurai-specific:** live Medieval's one-age window on the same build reads the same shape (mean 33 / 64 / 92 /
+  90 / 91%; tier 8 vs 6 41.8%, tier 10 vs 8 56.0%, 200 pairs).
