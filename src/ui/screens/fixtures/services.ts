@@ -101,6 +101,16 @@ export function createPreviewServices(o: {
       log('autoFill');
       return { name: plan.name, loadouts };
     },
+    cosmicDeck(plan, choice) {
+      // The fixture's Use puts the note's troops first in the Future loadout; the real rules are `meta.useLegacyCosmic`.
+      log(`cosmicDeck:${choice}`);
+      const { legacyCosmic: note, ...rest } = plan;
+      const future = plan.loadouts.future;
+      if (!note || !future || choice === 'keep') return rest;
+      const mine = note.units.filter((id): id is string => id !== null && isOwned(save.value, id, content));
+      const units = [...mine, ...future.units.filter((id) => id !== null && !mine.includes(id))].slice(0, future.units.length);
+      return { ...rest, loadouts: { ...plan.loadouts, future: { ...future, units: Array.from({ length: future.units.length }, (_, i) => units[i] ?? null) } } };
+    },
     matchHistory() {
       return fixtureReplays(content, o.replays ?? Math.min(20, save.value.stats.matches));
     },

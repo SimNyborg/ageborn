@@ -9,7 +9,8 @@
  * - **Loadouts, per preset:** the Future loadout stays as the player built it; each empty Future slot (troop, turret,
  *   power or fort) is filled from the Cosmic loadout, troops by level (highest first, ties in the merged table order),
  *   never a card the Future loadout already holds; then `loadouts.cosmic` goes.
- * - **The note:** when a preset's Cosmic loadout had a card that did not make it into the Future loadout, the whole
+ * - **The note:** when a preset's Cosmic loadout had a card that did not make it into the Future loadout, and the
+ *   player built that loadout (it holds more than the frozen starter cards, push 57 ruling 2), the whole
  *   Cosmic loadout is kept once in the preset's optional `legacyCosmic` (the Army's "Your Cosmic deck" card offers
  *   Use and Keep mine; either clears it). A re-run never overwrites one.
  * - **Equips:** `cosmetics.equipped.scenes.cosmic` and `baseSkins.cosmic` move to the Future only where the Future
@@ -38,6 +39,18 @@ export const MERGED_FUTURE_TROOP_ORDER: readonly string[] = Object.freeze([
   'crystal_guard', 'void_skimmer', 'moonlings', 'nova_thrower', 'asteroid_golem', 'star_mortar', 'antimatter_rifler',
   'bio_weaver', 'void_whisperer', 'star_fighter', 'swarm_matron', 'gravity_sage', 'star_leviathan',
 ]);
+
+/**
+ * The Cosmic starter loadout (MERGE15 push 57, ruling 2), frozen as the troop order is: a Cosmic loadout that holds
+ * nothing beyond these cards (in any slot order, older starters with fewer cards included, the Fort slot empty or the
+ * starter wall) was never built by the player, so it leaves no note. A test holds it equal to the content's starter.
+ */
+export const COSMIC_STARTER_LOADOUT = Object.freeze({
+  units: Object.freeze(['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier']),
+  turrets: Object.freeze(['ion_turret', 'starburst_gun']),
+  powers: Object.freeze({ home: 'starfall', field: 'comet_run' }),
+  fort: 'void_rampart',
+});
 
 type Rec = Record<string, unknown>;
 
@@ -104,7 +117,17 @@ function mergeLoadouts(doc: Rec, future: Rec, cosmic: Rec): Rec {
   return out;
 }
 
-/** One preset: merged loadouts, no Cosmic loadout, and the note when a Cosmic card was left out. */
+/** A Cosmic loadout the player never built: nothing in it beyond the frozen starter cards, each in its own kind of slot. */
+function starterOnly(l: Rec): boolean {
+  const s = COSMIC_STARTER_LOADOUT;
+  const within = (xs: (string | null)[], allowed: readonly string[]): boolean => xs.every((id) => id === null || allowed.includes(id));
+  if (!within(ids(l['units']), s.units) || !within(ids(l['turrets']), s.turrets)) return false;
+  const p = isRecord(l['powers']) ? l['powers'] : {};
+  if ((isId(p['home']) && p['home'] !== s.powers.home) || (isId(p['field']) && p['field'] !== s.powers.field)) return false;
+  return !isId(l['fort']) || l['fort'] === s.fort;
+}
+
+/** One preset: merged loadouts, no Cosmic loadout, and the note when a Cosmic card the player chose was left out. */
 function mergePreset(doc: Rec, preset: Rec): Rec {
   const loadouts = preset['loadouts'];
   if (!isRecord(loadouts) || !isRecord(loadouts['cosmic'])) return preset;
@@ -117,7 +140,7 @@ function mergePreset(doc: Rec, preset: Rec): Rec {
   next['loadouts'] = { ...rest, future };
   const kept = cardsOf(future);
   const left = [...cardsOf(cosmic)].some((id) => !kept.has(id));
-  if (left && preset['legacyCosmic'] === undefined) next['legacyCosmic'] = cosmic;
+  if (left && !starterOnly(cosmic) && preset['legacyCosmic'] === undefined) next['legacyCosmic'] = cosmic;
   return next;
 }
 

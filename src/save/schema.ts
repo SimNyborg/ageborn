@@ -72,6 +72,8 @@ export const WarPlanSchema = v.object({
     future: LoadoutSchema,
     cosmic: LoadoutSchema,
   }),
+  /** The merge's one-time note (item 15): optional, written only by the merge's save step. */
+  legacyCosmic: v.optional(LoadoutSchema),
 });
 
 const AVATAR_SLOT = v.picklist(['face', 'eyes', 'brows', 'nose', 'mouth', 'hair', 'facialHair', 'headwear', 'top', 'accessory', 'background']);

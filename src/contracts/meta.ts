@@ -155,6 +155,11 @@ export interface Meta {
   craft(s: SaveDoc, id: string, c: CompiledContent): Result<SaveDoc>;
   validatePlan(plan: SaveDoc['warPlans'][number], s: SaveDoc, c: CompiledContent, format: FormatId): PlanIssue[];
   autoFill(s: SaveDoc, c: CompiledContent): SaveDoc['warPlans'][number];
+  /**
+   * The Army's "Your Cosmic deck" card (item 15, design 5.9): `use` swaps the plan's `legacyCosmic` cards into its
+   * Future loadout, `keep` keeps the loadout; either returns the plan without the note (unchanged without one).
+   */
+  cosmicDeck(s: SaveDoc, c: CompiledContent, plan: SaveDoc['warPlans'][number], choice: 'use' | 'keep'): SaveDoc['warPlans'][number];
   equipNow(s: SaveDoc, card: CardId, c: CompiledContent): SaveDoc;
   /** Trophy Road (DESIGN A6.3). */
   claimRoadNode(s: SaveDoc, trophies: number, c: CompiledContent, clock: Clock): Result<SaveDoc>;

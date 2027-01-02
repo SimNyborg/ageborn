@@ -45,11 +45,14 @@ export function previewLoaders(drop: PreviewLike, warn: (msg: string) => void, b
         const own = previewStorage(storage, drop);
         const store = createBrowserSaveStore({ storage: own });
         if (typeof drop === 'number' || !drop.merge15) return store;
-        return merge15SaveShim(drop.shogun === true ? shogunSaveShim(store, own) : store);
+        return merge15SaveShim(drop.shogun === true ? shogunSaveShim(store, own) : store, own);
       },
     },
   };
 }
+
+/** The merge preview's own key: set once its first load has written the step's notes. */
+export const MERGE15_NOTES_KEY = 'merge15.notes';
 
 /** An empty loadout: every slot open. */
 const EMPTY_LOADOUT: Loadout = { units: [null, null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null }, fort: null };
@@ -57,16 +60,31 @@ const EMPTY_LOADOUT: Loadout = { units: [null, null, null, null, null, null, nul
 /**
  * Item 15's merge preview writes saves the live schema still reads: the merged content has no Cosmic, so a new
  * preset has no Cosmic loadout, and the schema (eight ages until the switch-on) would refuse the save. Every preset
- * missing one is written with an empty Cosmic loadout, which the merged meta never reads. The preview's own save only
+ * missing one is written with an empty Cosmic loadout, which the merged meta never reads. The first load also writes
+ * the step's one-time notes (`legacyCosmic`, the Army's "Your Cosmic deck" card, push 57 ruling 2) onto the presets,
+ * once ({@link MERGE15_NOTES_KEY}), so the card can be seen and used in the preview. The preview's own save only
  * (`ageborn.m15/`); the real migration is the save step in `src/save/merge15/step.ts`, registered at the switch-on.
  */
-export function merge15SaveShim(store: SaveStore): SaveStore {
+export function merge15SaveShim(store: SaveStore, side?: PreviewableStorage): SaveStore {
   const fill = (doc: SaveDoc): SaveDoc => {
     if (doc.warPlans.every((p) => p.loadouts.cosmic !== undefined)) return doc;
     return { ...doc, warPlans: doc.warPlans.map((p) => (p.loadouts.cosmic !== undefined ? p : { ...p, loadouts: { ...p.loadouts, cosmic: structuredClone(EMPTY_LOADOUT) } })) };
   };
+  const noted = (doc: SaveDoc): SaveDoc => {
+    if (!side || side.getItem(MERGE15_NOTES_KEY) !== null) return doc;
+    try {
+      side.setItem(MERGE15_NOTES_KEY, '1');
+    } catch {
+      // storage blocked: the notes come again next time
+    }
+    const stepped = plannedStep('merge15').up!(structuredClone(doc)) as SaveDoc;
+    return { ...doc, warPlans: doc.warPlans.map((p, i) => (p.legacyCosmic === undefined && stepped.warPlans[i]?.legacyCosmic ? { ...p, legacyCosmic: stepped.warPlans[i]!.legacyCosmic } : p)) };
+  };
   return {
-    load: () => store.load(),
+    load: async () => {
+      const doc = await store.load();
+      return doc === null ? null : noted(doc);
+    },
     save: (doc, o) => store.save(fill(doc), o),
     exportCode: (doc) => store.exportCode(fill(doc)),
     importCode: (code) => store.importCode(code),

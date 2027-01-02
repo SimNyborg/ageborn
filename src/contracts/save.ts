@@ -324,8 +324,12 @@ export interface SaveDoc {
    * Customize yet: their cards wear a NEW pip until seen. Absent means none (a new save).
    */
   cosmetics: { owned: string[]; equipped: CosmeticLoadout; fresh?: string[] };
-  /** War Plans: one loadout per age (DESIGN A3). */
-  warPlans: { name: string; loadouts: Record<AgeId, Loadout> }[];
+  /**
+   * War Plans: one loadout per age (DESIGN A3). `legacyCosmic` is the Future and Cosmic merge's one-time note (item 15,
+   * design 5.9): a Cosmic loadout the player built that did not fit the merged Future; the Army's "Your Cosmic deck"
+   * card clears it. Absent in every save before the merge's step.
+   */
+  warPlans: { name: string; loadouts: Record<AgeId, Loadout>; legacyCosmic?: Loadout }[];
   activePlan: number;
   capsules: {
     pending: PendingCapsule[];

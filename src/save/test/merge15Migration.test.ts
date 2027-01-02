@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { migrate, SAVE_VERSION } from '../migrations';
 import { validateSaveDoc } from '../schema';
-import { MERGED_FUTURE_TROOP_ORDER } from '../merge15/step';
+import { content } from '@/content';
+import { starterLoadout } from '@/meta/warplan';
+import { COSMIC_STARTER_LOADOUT, MERGED_FUTURE_TROOP_ORDER } from '../merge15/step';
 import { nextStep } from '../migrations/planned';
 
 /** The step at its place: the version before it plus one (MERGE15 push 57, ruling 1). */
@@ -74,11 +76,39 @@ describe('the planned save step: the Future and Cosmic merge', () => {
     const after = up(before());
     const was = before().warPlans.map((p) => p.loadouts['cosmic']);
     expect(after.warPlans[0]!.legacyCosmic).toEqual(was[0]);
-    expect(after.warPlans[1]!.legacyCosmic).toEqual(was[1]);
+    // The second preset's Cosmic loadout is the starter: never built, so no note (push 57, ruling 2).
+    expect(after.warPlans[1]!.legacyCosmic).toBeUndefined();
+    expect(was[1]).toBeDefined();
     // Nothing left out: no note.
     const all = before();
     all.warPlans[0]!.loadouts['cosmic'] = { units: ['hover_tank', null, null, null, null, null, null], turrets: [null, null], powers: { home: null, field: null }, fort: null };
     expect(up(all).warPlans[0]!.legacyCosmic).toBeUndefined();
+  });
+
+  it('keeps no note for a Cosmic loadout the player never built (push 57, ruling 2)', () => {
+    // The frozen starter is the content's: its troops, turrets and powers, and the Cosmic wall for an open Fort slot.
+    const st = starterLoadout(content, 'cosmic');
+    expect([...COSMIC_STARTER_LOADOUT.units]).toEqual(st.units.filter((x) => x !== null));
+    expect([...COSMIC_STARTER_LOADOUT.turrets]).toEqual(st.turrets.filter((x) => x !== null));
+    expect({ ...COSMIC_STARTER_LOADOUT.powers }).toEqual(st.powers);
+    expect(content.forts[COSMIC_STARTER_LOADOUT.fort]).toMatchObject({ age: 'cosmic', fortKind: 'wall' });
+    expect(st.fort === null || st.fort === COSMIC_STARTER_LOADOUT.fort).toBe(true);
+    const full = before().warPlans[1]!.loadouts['future']!;
+    const withCosmic = (cosmic: Rec): Doc => {
+      const d = before();
+      d.warPlans[0]!.loadouts = { ...d.warPlans[0]!.loadouts, future: full, cosmic };
+      return d;
+    };
+    const starter: Rec = { units: ['hover_tank', 'star_legionnaire', 'ion_ranger', 'graviton_halberdier', null, null, null], turrets: ['starburst_gun', 'ion_turret'], powers: { home: 'starfall', field: 'comet_run' }, fort: 'void_rampart' };
+    expect(up(withCosmic(starter)).warPlans[0]!.legacyCosmic).toBeUndefined();
+    // An older starter (three troops, one power, no wall) is the starter too.
+    const old: Rec = { units: ['star_legionnaire', 'ion_ranger', 'hover_tank', null, null, null, null], turrets: ['ion_turret', 'starburst_gun'], powers: { home: 'starfall', field: null }, fort: null };
+    expect(up(withCosmic(old)).warPlans[0]!.legacyCosmic).toBeUndefined();
+    // One card the player chose makes it theirs.
+    const built: Rec = { ...starter, units: ['star_legionnaire', 'ion_ranger', 'hover_tank', 'graviton_halberdier', 'mothership', null, null] };
+    expect(up(withCosmic(built)).warPlans[0]!.legacyCosmic).toEqual(built);
+    const otherPower: Rec = { ...starter, powers: { home: 'starfall', field: 'warp_strike' } };
+    expect(up(withCosmic(otherPower)).warPlans[0]!.legacyCosmic).toEqual(otherPower);
   });
 
   it('moves the Cosmic scene to a Future in its classic scene, drops a Cosmic base skin where the Future wears one', () => {

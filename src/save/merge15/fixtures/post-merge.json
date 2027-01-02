@@ -760,26 +760,6 @@
           },
           "fort": "hardlight_barrier"
         }
-      },
-      "legacyCosmic": {
-        "units": [
-          "star_legionnaire",
-          "ion_ranger",
-          "hover_tank",
-          "graviton_halberdier",
-          null,
-          null,
-          null
-        ],
-        "turrets": [
-          "ion_turret",
-          "starburst_gun"
-        ],
-        "powers": {
-          "home": "starfall",
-          "field": "comet_run"
-        },
-        "fort": "void_rampart"
       }
     }
   ],

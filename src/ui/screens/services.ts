@@ -68,6 +68,8 @@ export interface UiServices {
   validatePlan(plan: WarPlan, format: FormatId): PlanIssue[];
   /** A suggested plan (A3 auto-fill; `meta.autoFill`). Not saved until `setWarPlan`. */
   autoFill(): WarPlan;
+  /** "Your Cosmic deck" (item 15): the plan with the note used or kept, and the note gone (`meta.cosmicDeck`). Not saved until `setWarPlan`. */
+  cosmicDeck(plan: WarPlan, choice: 'use' | 'keep'): WarPlan;
   /** The replay ring, newest first (A6.1 history: last 20 matches). */
   matchHistory(): ReplayDoc[];
 

@@ -43,7 +43,7 @@ import { closeFounderWelcome, pickFounderSkin, restoreFounder, type FounderMemor
 import { claimRoad } from './trophies';
 import { upgradeCard } from './upgrades';
 import { validatePlan, type WarPlan } from './advisor';
-import { autoFill, equipNow, equipSkin, setActivePlan, setWarPlan } from './warplan';
+import { autoFill, equipNow, equipSkin, keepLegacyFuture, setActivePlan, setWarPlan, useLegacyCosmic } from './warplan';
 
 /** The `Meta` contract plus the helpers the app and the meta screens need (WP9 `UiServices`). */
 export interface MetaRules extends Meta {
@@ -152,6 +152,7 @@ export function createMeta(bound: CompiledContent = gameContent): MetaRules {
     craft: (s, id, c) => craft(s, id, tables(c)),
     validatePlan: (plan, s, c, format: FormatId) => validatePlan(plan, s, tables(c), format),
     autoFill: (s, c) => autoFill(s, tables(c)),
+    cosmicDeck: (s, c, plan, choice) => (choice === 'use' ? useLegacyCosmic(s, tables(c), plan) : keepLegacyFuture(plan)),
     equipNow: (s, card, c) => equipNow(s, card, tables(c)),
     claimRoadNode: (s, trophies, c, clock) => {
       const r = claimRoad(s, trophies, tables(c), clock.now());
@@ -233,7 +234,7 @@ export { claimableRoadNodes, trophyDelta } from './trophies';
 export { expectedScoreBp, ladderTier, tierRating } from './mmr';
 export { codexLevelFor, codexPointsToNext } from './codex';
 export { bagCapsuleAverages, copiesToMax, expectedCopiesX10k } from './economy';
-export { planAverageLevelCenti, planHasLegendary, starterPlan } from './warplan';
+export { keepLegacyFuture, planAverageLevelCenti, planHasLegendary, starterPlan, useLegacyCosmic } from './warplan';
 export { DAILY_DIFFICULTIES, dailyDrawAt, dailyDrawOn, dailyInfoAt, dailyModifierOn, dailyRecord, defaultDailyDifficulty, type DailyDraw, type DailyInfo } from './daily';
 export { BOARD_DIFFICULTIES, BOARD_POINTS, SEASON_BEST_DAYS, boardBotSeed, boardDay, boardDayIndex, boardRunSetup, dayResult, placeFor, runSeed, seasonOf, seasonTotal, todaysArmy, type BoardBots, type BoardRunSetup, type DayResult } from './board';
 export { createFeatTracker, featFlag, featHintFlag, featList, grantFeats, showFeatHint, type FeatTracker, type FeatTrackerConfig } from './feats';

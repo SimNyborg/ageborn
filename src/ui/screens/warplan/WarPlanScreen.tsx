@@ -57,6 +57,7 @@ import { planIssueText } from '../model/match';
 import { POWER_SLOT_KEY, POWER_SLOT_LONG_KEY, POWER_WRONG_SLOT_KEY } from '../model/powerText';
 import { beatenCount, onboardingDone } from '../model/warPath';
 import { DeckHint, DeckSheet, DeckSwitch, deckHintDue, useDeckHint } from '../shared/Decks';
+import { COSMIC_DECK_KEYS } from '../model/merge15';
 import { AgeStepper } from './AgeStepper';
 import {
   AGE_SHORT_KEY,
@@ -1067,6 +1068,18 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
     ui.sound?.('card_place');
     toasts.show(t('ui.decks.copied', { name: w.name }), { tone: 'good' });
   }
+  // Item 15's one-time note (design 5.9, push 57 ruling 2): a Cosmic loadout the player built that did not fit the
+  // merged Future. Only in a merged build (no Cosmic age), on the Future tab, for the deck that carries it.
+  const cosmicNote = age === 'future' && !content.order.ages.includes('cosmic') ? (plan.legacyCosmic ?? null) : null;
+  /** "Your Cosmic deck": Use swaps the cards in (they land like an auto-fill), Keep mine keeps the deck; Undo puts both back. */
+  function cosmicDeck(choice: 'use' | 'keep') {
+    const next = services.cosmicDeck(plan, choice);
+    if (choice === 'use') {
+      fx.current = { land: changedSlots(loadout, normalizeLoadout(next.loadouts[age] ?? loadout)).map((x, k) => ({ key: slotKey(x), from: null, delay: k * MOTION_DUR.hold })), back: [] };
+      ui.sound?.('card_place');
+    } else ui.sound?.('ui_toggle');
+    commit(next);
+  }
   /** A choice in the More sheet: the sheet closes with its motion, then the choice opens what it names. */
   function fromMore(next: () => void) {
     after.current = next;
@@ -1105,6 +1118,37 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   return (
     <ScreenFrame id="warPlan" title={t('ui.army.title')} onBack={router.showsBack.value ? () => router.back() : undefined} right={header} class={`army-screen${bare ? ' is-bare' : ''}`}>
       <div class={`army${sel ? ' has-sel' : ''}`} ref={root}>
+        {cosmicNote ? (
+          <section class="army-note" data-army-col="" data-testid="cosmic-deck" aria-labelledby="cosmic-deck-title">
+            <span class="army-note__cards" aria-hidden="true">
+              {cosmicNote.units
+                .filter((id): id is string => id !== null)
+                .slice(0, 4)
+                .map((id, i) => {
+                  const tile = cardTile(s, content, id, t);
+                  return tile ? (
+                    <span key={id} class="army-note__card" style={{ '--frame': tile.rarity ? RARITY_COLOR[tile.rarity] : '#f2c14e', '--i': i }}>
+                      <CardArt card={id} age={tile.age} glyph={tile.glyph} size={44} />
+                    </span>
+                  ) : null;
+                })}
+            </span>
+            <span class="army-note__text">
+              <h2 id="cosmic-deck-title" class="army-note__title">
+                {t(COSMIC_DECK_KEYS.title)}
+              </h2>{' '}
+              <span class="army-note__body">{t(COSMIC_DECK_KEYS.body)}</span>
+            </span>
+            <span class="army-note__actions">
+              <Button kind="primary" size="s" testid="cosmic-deck-use" onClick={() => cosmicDeck('use')}>
+                {t(COSMIC_DECK_KEYS.use)}
+              </Button>
+              <Button kind="secondary" size="s" testid="cosmic-deck-keep" onClick={() => cosmicDeck('keep')}>
+                {t(COSMIC_DECK_KEYS.keep)}
+              </Button>
+            </span>
+          </section>
+        ) : null}
         {/* 1. In battle: the loadout of this age, always in view (owner request 2026-09-30, U4) */}
         <section class="army-battle" data-army-col="" aria-labelledby="army-deck-title" data-testid="army-battle">
           <div
