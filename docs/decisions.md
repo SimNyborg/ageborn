@@ -9274,3 +9274,8 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
 - A drop's own matrix file (`counters.sig<n>.json`) is never removed after its switch-on: once the next drop is live it
   is below the live drop and `counterFileFor` needs it again. This replaces PLAN 9 R4 step 4's cleanup of
   `counters.sig1.json` and PLAN-2 row 8's removal of `counters.sig2.json` (PLAN-2 section 9, step 4).
+
+## DROP2-SWITCH-PREP merged, 2027-01-02: the lead's two answers
+
+- **The rule chips stay outside item 61's control cap,** at most two per card. They are words in the card's text that explain themselves when tapped, not choices a player has to weigh. A third chip on any card is a layout question, not a higher number in the test.
+- **Gunpowder's level-up lane row passes:** 70.3% and 72.3% on two blocks of 500 seeds (71.3% pooled, bar 70). Any change that weakens a Gunpowder Anti-heavy or strengthens a Heavy reads this row first.

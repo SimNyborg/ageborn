@@ -2,6 +2,29 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2027-01-02: R9 is live (every button within reach on the smallest phones; a calmer battle camera; the match story credits the right side)
+
+**Released.** `main` was fast-forwarded from `545b4ed7` to `57e3e64c` at 08:03 UTC; Pages run 53269795347 deployed the live game and the owner preview. Three cloud release reviews said SHIP: code and deploy, and screens, on `ca81c3c1`; parity on `57e3e64c` (`docs/reviews/r9-*.md` on the reviewers' branches).
+
+**What players get in R9:**
+- **The smallest phones (568x320):** every control on Home, Army, Capsules, Album and Result can be reached; a new player's cards are 44 px wide or more; the match story shows whole.
+- **The battle camera** follows more calmly, and Reduce motion cuts the zoom.
+- **The match story** always gives the turning point to the winner (in 3-4% of R8's decided matches a loser could read the winner's line).
+
+**Balance:** no number moved; 240 of 240 matches and all 96 War Path levels play as in R8 (`SIM_VERSION` 10.1.0, `SAVE_VERSION` 18).
+
+**Off behind switches (no change for players):** drop 1 (now with the Bazooka Trooper at 69), drop 2 and its bots, all four packages of drop 3, the merged Future and the Samurai Age, the leaderboard, level marks, the upgrade paths, the desktop view.
+
+**A fault stopped before release.** The first candidate, `ca81c3c1`, left Old Grogg standing still on War Path Stone L1: the level's new lesson token hid his script. The parity review caught it; the orchestrator's own test had skipped that level and now plays every level with a lesson.
+
+**CI.** Run 53254344759 on `57e3e64c`: 1,583 passed, 121 skipped, 1 flaky (a WebKit page crash in the staged HUD test at 1280x720, passed on retry; the same crash R6 to R8 show).
+
+**Next version (R10, on the development line):** War Path walls lowered (four levels one tier down, Pip opens the Gunpowder Age), one base turret at tiers VIII to X, the level sheet says how the General plays, a loss tip that names a siege troop the player owns, the loss tip readable on the smallest phones, and drop 2's switch-on written as steps.
+
+**In work:** MUSTER-P0 (does a fallen Legendary open a window? count first), SMALL-FIXES-3 (eight small review findings). Item 58 change 8 (powers hit harder on committed troops) was measured and dropped (`docs/reports/cloud-caught-p0.md`).
+
+**The owner must do:** nothing for R9. Open decisions: the unique troops of drop 1 (the critical path), drop 2's formations, level marks, the stance buttons in battle 2 (PR #24), the desktop view, the Samurai art sample, the Samurai music, and the lead-a-troop trial on a phone.
+
 ## 2027-01-02: R8 is live (the announcer speaks; the story of the match after every battle; a closer battle view on phones)
 
 **Released.** `main` was fast-forwarded from `af76cfbe` to `545b4ed7` at 04:26 UTC; Pages run 53248079856 deployed the live game and the owner preview. Five cloud release reviews said SHIP (parity, battle look, code and deploy, screens, flows with saves and performance: `docs/reviews/r8-*.md` on the reviewers' branches).

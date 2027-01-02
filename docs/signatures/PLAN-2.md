@@ -1280,7 +1280,7 @@ no new cards (`newUnits: []`).
    Heavy at equal level and with the Heavy side a card level up (at least 70% each) and mono Heavy against tier VII (at
    most 35%): `npx tsx docs/signatures/reports/drop1-modern-lane/laneRows.ts w1.<age> 60001 500 /tmp/lane-<age>.json`
    (`LANE_DROP` unset reads the live drop) for the eight ages; Gunpowder and Industrial are the ones drop 2 changes, and
-   their pre-switch reading is in the report. Also mono Anti-heavy (the Bazooka Trooper) against tier VII in
+   their pre-switch reading is in the report. The report's one worry, Gunpowder with the Heavy side a level up (69.6% at 250 seeds), reads 70.3% and 72.3% on two blocks of 500 (60001, 70001): it passes, with little to spare. Also mono Anti-heavy (the Bazooka Trooper) against tier VII in
    `w1.modern`, at most 35%. A row that fails stops the switch-on until the lead reads it.
 10. **In the browser** (`npm run play`, 844 × 390 and 1280 × 720): a fresh save plays matches 1 to 3; a maxed save
     (`?tester=1`, Everything unlocked) plays a Standard War through Gunpowder and Industrial and War Path Gunpowder L2
