@@ -433,3 +433,5 @@ These are tool checks, not numbers to tune (PLAN-3: smoke rows before X3 find br
 
 - `docs/requests/sig3-gates-hooks.md` (to F2-GATES, then GATES-3): the five shared places that should call drop 3's
   tools.
+
+READY FOR REVIEW 6428e236
