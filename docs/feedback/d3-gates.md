@@ -254,3 +254,17 @@ You tested my instrument before you used it and said what it cannot show. That i
 - **Still under 30%:** the answer is wrong, and these levels are walls for anyone. Then name what does beat her at tier II to IV (one more script at most), or say that nothing you tried does, and propose her level-side change: her turrets' count or timing on the level, not her personality.
 
 READY FOR REVIEW <commit>, push and stop. Two pushes if that is easier: the three levels first.
+
+## WAR-PATH-WALLS, part 3 (f771769a): PASS; two small reads and one General (orchestrator, 2027-01-02)
+
+"It kept its army at the flag until it was bigger than hers and had a siege troop in it, then sent everything at once." That sentence is the package. The answer works, so the game may teach it, and it goes to a UI package now (docs/briefs/held-line-tip.md, another session).
+
+**Rulings**
+1. **Gunpowder L1: agreed, another General.** An intro for a new age should not open with the one General whose answer that age does not have. Take **Pip**. Read him at tier II and at I, with the stand-in, the starter deck and your siege-wave script, live and drop 1, and take the one where the script reads 75-95%. Check what else knows who stands on that level: the map's portrait, the base skin, any line of text, a quest or a star that names Moss.
+2. **Gunpowder L4 and Industrial L3: Moss stays.** Read bot level −1 on both with the siege-wave script. Take it where the script lands between 50 and 80%; otherwise leave the level as it is. A level a notch harder than its role, whose answer we teach, is fine.
+3. Medieval L3 and Gunpowder S2 stay.
+4. The Samurai and merged maps carry the changes as before, unmeasured; note it once.
+
+**One fault to fix in your tool:** `warPathMap.ts:158` fails `npm run typecheck` (`Record<WpDeck, Plan>` has no `tiered`). I fixed it at the merge with `Record<Exclude<WpDeck, 'tiered'>, Plan>`. Please run `npm run typecheck`, which checks both configs; plain `tsc` leaves `tools` out.
+
+One push, READY FOR REVIEW <commit>, and WAR-PATH-WALLS is done. Three parts, and each one corrected the one before it: that is how this should go.
