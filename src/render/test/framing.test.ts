@@ -183,6 +183,92 @@ describe('the new framing (item 38)', () => {
     });
   }
 
+  const PHONES: [number, number][] = [[568, 320], [667, 375], [750, 340], [844, 340], [844, 390], [932, 430]];
+  const framed = (w: number, h: number, left: number | null, right: number | null, zoom = 1): Camera => {
+    const cam = new Camera(1.25, true, true);
+    cam.resize(w, h);
+    cam.setInsets(h < 500 ? PHONE : DESKTOP);
+    cam.setZoom(zoom);
+    cam.setBaseTops(left, right);
+    cam.setHome(0);
+    return cam;
+  };
+  const scaleAt = (cam: Camera, x: number): number => {
+    cam.scrubTo(x);
+    return cam.scale;
+  };
+
+  it("a base taller than 335 lu eases the view out by its own height, on its own side; lower ones keep today's zoom", () => {
+    for (const [w, h] of [...PHONES, [800, 600] as [number, number]]) {
+      const at = `${w} x ${h}`;
+      const corner = h < 500 ? CORNER_PHONE_PX : CORNER_PX;
+      const plain = framed(w, h, null, null);
+      const low = framed(w, h, 331, 288);
+      const tall = framed(w, h, 369, 316);
+      const L = plain.layout;
+      const { lo, hi } = plain.bounds();
+      for (let x = lo; x <= hi; x += 7) expect(scaleAt(low, x), at).toBe(scaleAt(plain, x));
+      // over the tall base its top clears the panel, for 9.3% at most; over the other one and mid-lane nothing moves
+      const own = scaleAt(tall, -500);
+      expect(L.groundY - 369 * own, at).toBeGreaterThanOrEqual(corner - 1e-6);
+      expect(own / scaleAt(plain, -500), at).toBeGreaterThan(0.907);
+      expect(tall.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
+      for (let x = 1000; x <= hi; x += 7) expect(scaleAt(tall, x), at).toBeCloseTo(scaleAt(plain, x), 9);
+      // the mirror of it
+      const right = framed(w, h, 316, 369);
+      for (let x = lo; x <= hi; x += 7) expect(scaleAt(right, x), at).toBeCloseTo(scaleAt(tall, 2000 - x), 9);
+    }
+  });
+
+  it('a tall base zooms the view no faster along the lane, and a drag still follows the finger', () => {
+    for (const [w, h] of PHONES)
+      for (const zoom of [0.8, 1, 1.25]) {
+        const cam = framed(w, h, 369, 369, zoom);
+        const { lo, hi } = cam.bounds();
+        for (const px of [-w / 2, w / 2]) {
+          let last = -Infinity;
+          for (let x = lo; x <= hi; x += 1) {
+            const spot = x + px / scaleAt(cam, x);
+            expect(spot, `${w} x ${h}, zoom ${zoom}, pointer ${px}, x ${x}`).toBeGreaterThan(last);
+            last = spot;
+          }
+        }
+      }
+  });
+
+  it('a base that changes height (an evolve) moves the view softly and stays at its end; Reduce motion cuts once', () => {
+    for (const [w, h] of PHONES) {
+      const cam = framed(w, h, 288, 288);
+      const before = cam.scale;
+      cam.setBaseTops(369, 288);
+      let last = before;
+      for (let t = 0; t < 1000; t += 1000 / 60) {
+        cam.update(1000 / 60);
+        expect(Math.abs(cam.scale / last - 1), `${w} x ${h}`).toBeLessThan(0.006);
+        expect(cam.viewRange().left).toBeCloseTo(WORLD_LEFT_LU, 6);
+        last = cam.scale;
+      }
+      expect(cam.scale).toBeLessThan(before * 0.96);
+      cam.setBaseTops(288, 288);
+      for (let t = 0; t < 1000; t += 50) cam.update(50);
+      expect(cam.scale).toBeCloseTo(before, 9);
+      cam.reduceMotion = true;
+      cam.setBaseTops(369, 288);
+      const cut = cam.scale;
+      cam.update(1000 / 60);
+      expect(cam.scale).toBeCloseTo(cut, 9);
+      expect(cut).toBeLessThan(before * 0.96);
+    }
+  });
+
+  it('with the new framing off a tall base changes nothing', () => {
+    const cam = new Camera(1.25, false, false);
+    cam.resize(844, 390);
+    cam.setBaseTops(369, 369);
+    cam.setHome(0);
+    expect(cam.scale).toBe(cam.layout.scale);
+  });
+
   it("the old desktop view and phones keep their own push-in, with the ground never below its line", () => {
     for (const [w, h, i, d2] of [[1280, 720, DESKTOP, false], [844, 390, PHONE, true]] as const) {
       const cam = new Camera(1.25, true, d2);

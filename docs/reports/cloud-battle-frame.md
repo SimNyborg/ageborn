@@ -252,4 +252,23 @@ Room at rest, as phones have, would not have changed that picture, so I did not 
 and the backdrop's fit, 1,785 passed, 1 skipped; typecheck, lint and build clean. Neither whole suite was run for this push, and nothing in
 WebKit or Firefox. The real battles ran on a software renderer at a low frame rate, so how smooth the slide feels is shown by the test, not seen.
 
-READY FOR REVIEW 8e683c23
+## Push 7: each base's own height on phones
+
+**Apply `docs/requests/battle-frame-base-tops.patch` at the merge; without it nothing changes for players.** The camera must hear each base's height from
+`battleView.ts`, which my brief forbids me. It is one call and a small helper (`battle-frame-base-tops.md`).
+
+- **The height comes with the art:** `AtlasBaseView.topLu()` reads the trimmed top of the undamaged body in the base's own sheet, so a new skin
+  brings its own. It is within 3 lu of push 6's pixels for every base but two, which carry a moving part: the Lighthouse (331, its torch and glow
+  reach 350) and the windmill (293, its sails 317). `heightLu` was no use: it is one round number per age.
+- **Who eases out more:** Medieval 341, Arctic Radar Station 339, Snowy Keep 346, Wyrm Coil Keep 349, Rose Keep 354, Rail Depot 357, Copper Foundry 364,
+  Industrial 369, Clocktower Works 370: 1 to 9.3%. The Lighthouse and everything lower keep today's zoom exactly, as you asked.
+- **Each side its own**, and the middle of the lane is unchanged. A very tall base eases over a longer way, so a drag still follows the finger, also zoomed
+  out at 844 x 340. An evolve to a taller base moves the view over 0.7 s, under 0.6% a frame; Reduce motion cuts once.
+- **Desktops** use the same rule, but at the four sizes of push 6 no base needs it.
+- **Tests:** `framing.test.ts` (six phone sizes and 800 x 600, both sides, drag, change of height, old framing), `baseTops.test.ts` (every age and every released skin
+  has a height, at most 371 lu; five checked against the measured pixels).
+- **Looked at** in a battle with the patch in: Clocktower Works before and after, Industrial on the right, Medieval and the Lighthouse at 844 x 390, and
+  Clocktower Works at 568 x 320.
+
+**Checks**, with the patch in: `src/render`, `src/visuals` and `tests/integrity` 5,873 passed, 1 skipped; `camera`, `controls`, `live` and the framing tests of `hud` in
+Chromium 31 of 31. Without it, as pushed: `src/render` and the new tests again, typecheck, lint and build. No whole suite, no WebKit or Firefox, no real phone.

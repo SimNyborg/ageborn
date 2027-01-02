@@ -26,14 +26,14 @@
  * - **Reduce motion:** no momentum, no rubber band, no lean-in, 150 ms eases and a 200 ms spring half-life.
  *
  * - **Room over the bases** (item 38, off: `frameSwitch.ts`): where a base stands in view the scale eases down to the
- *   layout's `baseScale`, so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
+ *   layout's `baseScale` (lower for a base taller than `BASE_TOP_LU`), so its top shows under the HUD; `BASE_EASE_LU` along the lane it is back at full size. It
  *   depends on the centre alone, so every pan, jump and follow passes through it smoothly and the clamps hold still.
  *
  * Zoom keeps the ground line where it is (an evolve's push-in on a desktop lowers it, `CameraPush.keepTop`), so units grow upward and stay in the lane band.
  */
 import type { Pt } from '@/contracts';
 import { frameV2DesktopEnabled, frameV2Enabled } from './frameSwitch';
-import { BASE_FLAG_TOP_LU, CORNER_PX, GROUND_ABOVE_TRAY_PX, WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, screenLayout, type HudInsets, type ScreenLayout } from './layout';
+import { BASE_FLAG_TOP_LU, BASE_TOP_LU, CORNER_PX, GROUND_ABOVE_TRAY_PX, WORLD_LEFT_LU, WORLD_RIGHT_LU, WORLD_WIDTH_LU, baseScaleFor, screenLayout, type HudInsets, type ScreenLayout } from './layout';
 
 /** Camera numbers (A17.4). Times in ms, speeds in lu/s, distances in CSS px unless named lu. */
 export const CAMERA = {
@@ -79,6 +79,11 @@ export const LEAN_RELEASE_MS = 300;
 
 /** The new framing (item 38): the centre's way (lu) from an end of the lane until the view is back at full size. */
 export const BASE_EASE_LU = 300;
+/** A tall base that takes more than this share of the size (and more than the layout's own `baseScale`) eases over a longer way;
+ *  zoomed out, where a drag feels the ease more, from a smaller share on. */
+export const BASE_EASE_SHARE = 0.21;
+/** A base that changes height (an evolve, a skin's sheet that lands) takes this long (ms) to change the view. */
+export const BASE_TOP_MS = 700;
 
 /** The follow camera zooms at most this share per 60 fps frame on its way out of or into a base (item 38, review 3). */
 export const FOLLOW_ZOOM_PER_FRAME = 0.035;
@@ -266,19 +271,77 @@ export class Camera {
     return this.scaleAt(e && this.reduceMotion && e.kind !== 'rubber' ? e.to : this.centerX);
   }
 
-  /** The scale with the centre at `x`: the layout's, easing to its `baseScale` toward either end of the lane. */
-  private scaleAt(x: number): number {
+  /** Each side's base height (lu, without flags): eased from `from` to `to` over `BASE_TOP_MS`. */
+  private readonly tops = [0, 1].map(() => ({ from: BASE_TOP_LU, to: BASE_TOP_LU, t: BASE_TOP_MS }));
+  private topsSet = false;
+
+  /**
+   * How tall each side's base stands (lu above the ground, flags aside; null = unknown). The height comes with the art
+   * (the base view's `topLu`): a base taller than `BASE_TOP_LU` eases the view over its own end out a little more.
+   */
+  setBaseTops(left: number | null, right: number | null): void {
+    [left, right].forEach((lu, side) => {
+      const s = this.tops[side]!;
+      const to = Math.max(BASE_TOP_LU, lu ?? 0);
+      if (s.to === to) return;
+      s.from = this.topOf(side);
+      s.to = to;
+      s.t = 0;
+      if (!this.topsSet || this.reduceMotion) this.moveTops(BASE_TOP_MS);
+    });
+    this.topsSet = true;
+  }
+
+  private topOf(side: number): number {
+    const s = this.tops[side]!;
+    return s.from + (s.to - s.from) * easeInOut(s.t / BASE_TOP_MS);
+  }
+
+  /** Steps the heights; a view that stood at an end of the lane stays at that end as the end moves. */
+  private moveTops(dtMs: number): void {
+    if (this.tops.every((s) => s.t >= BASE_TOP_MS)) return;
+    const was = this.bounds();
+    for (const s of this.tops) s.t = Math.min(BASE_TOP_MS, s.t + dtMs);
+    const now = this.bounds();
+    const keep = (x: number): number => (x <= was.lo + 0.5 ? now.lo : x >= was.hi - 0.5 ? now.hi : Math.min(now.hi, Math.max(now.lo, x)));
+    // (a drag holds its own spot and may be past an end)
+    if (!this.dragging && this.ease?.kind !== 'rubber') this.centerX = keep(this.centerX);
+    if (this.ease) this.ease.to = keep(this.ease.to);
+    if (this.moment) this.moment.x = keep(this.moment.x);
+  }
+
+  /** The scale over a side's base: the layout's `baseScale`, or less for a taller base. */
+  private baseScaleOf(side: 0 | 1): number {
     const L = this.layout;
-    if (L.baseScale >= L.scale) return L.scale * this.zoom;
+    const on = L.device === 'desktop' ? this.desktop2 : this.frame2;
+    return on ? baseScaleFor(L, this.topOf(side)) : L.scale;
+  }
+
+  /** The smaller of the two base scales; below the layout's scale the view zooms along the lane. */
+  private get leastBaseScale(): number {
+    return Math.min(this.baseScaleOf(0), this.baseScaleOf(1));
+  }
+
+  private get zoomsAtBases(): boolean {
+    return this.leastBaseScale < this.layout.scale;
+  }
+
+  /** The scale with the centre at `x`: the layout's, easing to a base's own scale toward its end of the lane. */
+  private scaleAt(x: number): number {
+    const S = this.layout.scale;
+    if (!this.zoomsAtBases) return S * this.zoom;
     const { lo, hi } = this.ends();
-    const k = easeInOut(Math.min(x - lo, hi - x) / BASE_EASE_LU);
-    return (L.baseScale + (L.scale - L.baseScale) * k) * this.zoom;
+    const less = (side: 0 | 1, way: number): number => {
+      const d = S - this.baseScaleOf(side);
+      return d * (1 - easeInOut(way / (BASE_EASE_LU * Math.max(1, d / Math.max(S * BASE_EASE_SHARE * Math.min(1, this.zoom), S - this.layout.baseScale)))));
+    };
+    return (S - Math.max(less(0, x - lo), less(1, hi - x))) * this.zoom;
   }
 
   /** The centres that show the world's ends, at the scale used there (past each other when the whole world fits). */
   private ends(): { lo: number; hi: number } {
-    const half = this.layout.width / (this.layout.baseScale * this.zoom) / 2;
-    return { lo: WORLD_LEFT_LU + half, hi: WORLD_RIGHT_LU - half };
+    const half = (side: 0 | 1): number => this.layout.width / (this.baseScaleOf(side) * this.zoom) / 2;
+    return { lo: WORLD_LEFT_LU + half(0), hi: WORLD_RIGHT_LU - half(1) };
   }
 
   /** Visible world width V (lu). */
@@ -437,7 +500,7 @@ export class Camera {
   dragBy(dxPx: number): void {
     if (this.locked || !this.dragging) return;
     this.manual();
-    if (this.layout.baseScale < this.layout.scale) {
+    if (this.zoomsAtBases) {
       this.grabPx += dxPx;
       this.rawX = this.centreHolding(this.grabPx);
     } else this.rawX -= dxPx / this.scale;
@@ -446,11 +509,11 @@ export class Camera {
 
   /**
    * The centre that puts the grabbed spot `px` from the middle while the scale eases (new framing): it solves
-   * `x + px / scaleAt(x) = grabX`. The left side grows with x for every pointer on the screen (the scale gains at most
-   * 0.18 over 300 lu), so there is one answer and it depends on the pointer's place alone: no drift, no jump.
+   * `x + px / scaleAt(x) = grabX`. The left side grows with x for every pointer on the screen (`BASE_EASE_SHARE` keeps the
+   * zoom that gentle), so there is one answer and it depends on the pointer's place alone: no drift, no jump.
    */
   private centreHolding(px: number): number {
-    const a = this.grabX - px / (this.layout.baseScale * this.zoom);
+    const a = this.grabX - px / (this.leastBaseScale * this.zoom);
     const b = this.grabX - px / (this.layout.scale * this.zoom);
     let lo = Math.min(a, b);
     let hi = Math.max(a, b);
@@ -469,7 +532,7 @@ export class Camera {
     this.hold('pointer', false);
     this.idleMs = 0;
     // the swipe goes on at the speed the view had under the finger
-    const luPerPx = this.layout.baseScale < this.layout.scale ? this.centreHolding(this.grabPx + 0.5) - this.centreHolding(this.grabPx - 0.5) : -1 / this.scale;
+    const luPerPx = this.zoomsAtBases ? this.centreHolding(this.grabPx + 0.5) - this.centreHolding(this.grabPx - 0.5) : -1 / this.scale;
     const v = vPxPerSec * luPerPx;
     this.fling = this.reduceMotion ? 0 : Math.max(-CAMERA.flingMaxLuPerSec, Math.min(CAMERA.flingMaxLuPerSec, v));
     if (Math.abs(this.fling) < CAMERA.flingStopLuPerSec) this.fling = 0;
@@ -701,6 +764,7 @@ export class Camera {
       if (p.outMs > 0 && this.pushMs >= p.inMs + p.holdMs + p.outMs) this.push = null;
     }
     if (!this.push) this.leaning = false;
+    this.moveTops(dtRaw);
     if (this.moment) {
       const mo = this.moment;
       mo.t += dtRaw;
@@ -717,7 +781,7 @@ export class Camera {
       if (e.kind === 'resume') e.to = this.followTarget();
       const k = e.t / Math.max(1, e.ms);
       // Where a base zooms the view out (phones), a fast start would pass the whole zoom in 4-5 frames (review round 3).
-      const soft = e.kind === 'resume' || (e.kind !== 'rubber' && this.layout.baseScale < this.layout.scale);
+      const soft = e.kind === 'resume' || (e.kind !== 'rubber' && this.zoomsAtBases);
       this.centerX = e.from + (e.to - e.from) * (soft ? easeInOut(k) : easeOutCubic(k));
       if (k >= 1) {
         this.centerX = e.to;
@@ -774,7 +838,7 @@ export class Camera {
       const to = this.scaleAt(this.centerX + d);
       return Math.max(to / from, from / to) <= most;
     };
-    if (this.layout.baseScale >= this.layout.scale || fits(step)) return step;
+    if (!this.zoomsAtBases || fits(step)) return step;
     let lo = 0;
     let hi = 1;
     for (let i = 0; i < 12; i++) {

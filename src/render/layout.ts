@@ -72,6 +72,7 @@ export const GROUND_ABOVE_TRAY_PX = 12;
  * The new framing (item 38): the world height (lu) above the ground line that shows clear of the HUD's corner panels
  * where a base stands: the Colossus Lighthouse's torch with its aura (about 333 lu), the tallest signature a base has.
  * Only a flag's tip may reach higher. The minimap is no limit there: it hangs between the corners, beside the bases.
+ * A taller base brings its own height (`Camera.setBaseTops`); this is the least room a base gets.
  */
 export const BASE_TOP_LU = 335;
 /**
@@ -169,13 +170,13 @@ export function screenLayout(width: number, height: number, insets?: HudInsets |
     viewLu: w / scale,
   };
   const L = insets ? framed(base, insets) : base;
-  return frame2 ? { ...L, baseScale: baseScaleOf(L) } : L;
+  return frame2 ? { ...L, baseScale: baseScaleFor(L, BASE_TOP_LU) } : L;
 }
 
-/** The scale that keeps `BASE_TOP_LU` above the ground line clear of the corner panels; never above the layout's. */
-function baseScaleOf(L: ScreenLayout): number {
+/** The scale that keeps `topLu` above the ground line clear of the corner panels; never above the layout's. */
+export function baseScaleFor(L: Pick<ScreenLayout, 'device' | 'groundY' | 'scale'>, topLu: number): number {
   const corner = L.device === 'phone' ? CORNER_PHONE_PX : CORNER_PX;
-  return Math.max(0.01, Math.min(L.scale, (L.groundY - corner) / BASE_TOP_LU));
+  return Math.max(0.01, Math.min(L.scale, (L.groundY - corner) / topLu));
 }
 
 /** The layout fitted between the HUD's insets (see `screenLayout`). */

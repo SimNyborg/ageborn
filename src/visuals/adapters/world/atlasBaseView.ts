@@ -350,6 +350,13 @@ function auraTexture(): Texture {
   return auraTex;
 }
 
+/** The top (lu above the ground) of a base sheet's undamaged body, or null when the sheet has none. */
+export function bodyTopLu(sheet: Pick<WorldSheet, 'animations' | 'luPerUnit'>): number | null {
+  const body = sheet.animations['body']?.[0];
+  if (!body?.defaultAnchor) return null;
+  return (body.defaultAnchor.y * body.orig.height - (body.trim?.y ?? 0)) * sheet.luPerUnit;
+}
+
 export class AtlasBaseView implements BaseView {
   readonly root = new Container();
   private readonly body = new Container();
@@ -569,6 +576,14 @@ export class AtlasBaseView implements BaseView {
   setSkinTint(tint: number | null): void {
     this.skinTint = tint;
     this.bodyPair.base.tint = tint !== null && !this.sheet.meta.skin ? tint : 0xffffff;
+  }
+
+  /**
+   * Duck-typed for the battle camera (item 38): how tall (lu above the ground) the whole body stands, without its flags, from
+   * its sheet's own trimmed frame, so a new skin brings its height along.
+   */
+  topLu(): number | null {
+    return bodyTopLu(this.x1);
   }
 
   /** Duck-typed for the dressing (PLAN 2c): the skin whose model shows now, or null (a standard sheet). */
