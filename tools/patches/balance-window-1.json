@@ -1,19 +1,5 @@
 {
   "units": {
-    "sabertooth": {
-      "attacks": [
-        {
-          "damage": 32,
-          "intervalMs": 800,
-          "windupPct": 40,
-          "range": 12,
-          "hitsGround": true,
-          "hitsAir": false,
-          "dmgType": "slash",
-          "sfx": "swing_whoosh"
-        }
-      ]
-    },
     "atlatl_thrower": {
       "hp": 70
     },
@@ -84,9 +70,6 @@
     "kennel_master": {
       "hp": 185
     },
-    "mangonel_cart": {
-      "hp": 495
-    },
     "powder_monkey": {
       "hp": 290
     },
@@ -113,7 +96,25 @@
       ]
     },
     "blunderbuss": {
-      "hp": 205
+      "hp": 205,
+      "attacks": [
+        {
+          "damage": 57,
+          "intervalMs": 2600,
+          "windupPct": 50,
+          "range": 135,
+          "hitsGround": true,
+          "hitsAir": true,
+          "projectile": {
+            "instant": true,
+            "effectId": "fx.blunderbuss_spray"
+          },
+          "dmgType": "bullet",
+          "sfx": "shot_blunderbuss",
+          "followBehind": 60,
+          "maxTargets": 3
+        }
+      ]
     },
     "land_dreadnought": {
       "hp": 1350
@@ -130,14 +131,11 @@
     "trench_mortar": {
       "hp": 280
     },
-    "armoured_train": {
-      "hp": 1640
-    },
     "armoured_car": {
-      "hp": 1100,
+      "hp": 1050,
       "attacks": [
         {
-          "damage": 16,
+          "damage": 17,
           "intervalMs": 300,
           "windupPct": 50,
           "range": 150,
@@ -210,9 +208,6 @@
     },
     "sticky_bomber": {
       "hp": 725
-    },
-    "bulldog_sergeant": {
-      "hp": 400
     },
     "sky_fortress": {
       "hp": 950,
@@ -291,7 +286,7 @@
     "grenadier": {
       "attacks": [
         {
-          "damage": 55,
+          "damage": 56,
           "intervalMs": 1800,
           "windupPct": 50,
           "range": 150,
@@ -312,7 +307,7 @@
             },
             {
               "vs": "armored",
-              "bp": 26000
+              "bp": 25000
             },
             {
               "vs": "mech",
