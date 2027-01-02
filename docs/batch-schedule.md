@@ -31,7 +31,7 @@ Same posting rules as above. One Reel a day; where a Story is listed, post it ri
 (`post_item.sh story <key> devlog "batch2 story"`). After the last slot, tell the owner the batch is done and ask
 about the next one.
 
-**Daily runs while a batch is scheduled (through 2027-01-10):** do not make, render or schedule any extra Reels or
+**Daily runs while a batch is scheduled (through 2027-01-12):** do not make, render or schedule any extra Reels or
 Stories. Only snapshot analytics, update docs/PLAN.md, and check with list_triggers that every remaining slot below
 still has its wake; if one is missing, re-create it with send_later. If a slot wake arrives late, post at once unless
 state/posted.json shows the item already went out.

@@ -26,6 +26,7 @@ import os
 import statistics
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,11 +57,11 @@ def main():
     save = "--no-save" not in sys.argv
     now = datetime.now(timezone.utc)
     posts = json.load(open(POSTED))["posted"]
+    reels = [p for p in posts if p.get("kind", "reel") == "reel"]  # Stories have their own short-lived metrics
+    with ThreadPoolExecutor(max_workers=6) as pool:  # one request per post; a few at a time keeps this short
+        fetched = list(pool.map(lambda p: insights(p["id"]), reels))
     rows = []
-    for p in posts:
-        if p.get("kind", "reel") != "reel":
-            continue  # Stories have their own short-lived metrics
-        d = insights(p["id"])
+    for p, d in zip(reels, fetched):
         if d is None:
             print(f"! no insights for {p['name']}")
             continue
