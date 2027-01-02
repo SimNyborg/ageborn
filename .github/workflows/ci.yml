@@ -43,10 +43,29 @@ jobs:
         working-directory: server
         run: npm ci --no-audit --no-fund && npm run typecheck && npm test && npm run check:free
 
-  # DESIGN B13 / C4.1: the e2e specs against the production build, in Chromium and WebKit
-  # (docs/requests/wp12-ci.md; the balance jobs follow in Phase 3).
+  # DESIGN B13 / C4.1: the e2e specs against the production build, in Chromium, WebKit and (two specs) Firefox
+  # (docs/requests/wp12-ci.md; the balance jobs follow in Phase 3). One job took 2 h 15 min to 3 h 45 min (R9: 110
+  # minutes of Chromium and 143 of WebKit over two workers), so the suite is split over machines that run at once (free on a
+  # public repo), and it no longer waits for `check`:
+  # every project is named here, and `tests/integrity/ciShards.test.ts` checks that none is missing and no shard skipped.
   e2e:
-    needs: check
+    strategy:
+      # one failing part must not hide what the others find
+      fail-fast: false
+      matrix:
+        include:
+          - { part: chromium-1, browsers: chromium, args: '--project=chromium --shard=1/4' }
+          - { part: chromium-2, browsers: chromium, args: '--project=chromium --shard=2/4' }
+          - { part: chromium-3, browsers: chromium, args: '--project=chromium --shard=3/4' }
+          - { part: chromium-4, browsers: chromium, args: '--project=chromium --shard=4/4' }
+          - { part: webkit-1, browsers: webkit, args: '--project=webkit --shard=1/6' }
+          - { part: webkit-2, browsers: webkit, args: '--project=webkit --shard=2/6' }
+          - { part: webkit-3, browsers: webkit, args: '--project=webkit --shard=3/6' }
+          - { part: webkit-4, browsers: webkit, args: '--project=webkit --shard=4/6' }
+          - { part: webkit-5, browsers: webkit, args: '--project=webkit --shard=5/6' }
+          - { part: webkit-6, browsers: webkit, args: '--project=webkit --shard=6/6' }
+          - { part: phone-firefox, browsers: webkit firefox, args: '--project=webkit-phone --project=firefox' }
+    name: e2e (${{ matrix.part }})
     # 2026-11-17: ubuntu-latest became Ubuntu 26.04, where Playwright 1.56.1 cannot install its browsers ("does not
     # support chromium on ubuntu26.04-x64"); pinned to 24.04 until a Playwright upgrade supports the newer image
     runs-on: ubuntu-24.04
@@ -56,8 +75,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit firefox
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: npm run test:e2e -- ${{ matrix.args }}
       # One line per failed and flaky test at the end of the log (the annotations stop after ten errors).
       - name: E2E summary
         if: always()
@@ -66,6 +85,6 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
