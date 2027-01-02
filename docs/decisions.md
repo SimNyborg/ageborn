@@ -9231,4 +9231,7 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   (the Gunpowder Age's artillery where it has none) saved for, holding at 800 until its army is worth 1.5 times the
   enemy troops in their half and holds a siege troop, then charging until that wave is gone. Its stance rule is the
   only change from the Balanced reference.
+- **Part 4: no further live change.** Pip on Gunpowder L1 reads 40-63% with the siege-wave script at tiers II, I
+  and 0, under the 75-95% bar; a bot level lower on Gunpowder L4 and Industrial L3 reads 41-49%, under 50%. All three
+  levels stay as they are.
 

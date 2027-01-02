@@ -79,10 +79,10 @@ export class SiegeWaveDriver implements BotController {
   }
   private value(card: CardId): number {
     const u = this.content.units[card];
-    return u ? (u.cost > 0 ? u.cost : (u.threatValue ?? 0)) : 0;
+    return u ? (u.cost > 0 ? u.cost : (u.aiValue ?? 0)) : 0;
   }
   onTick(obs: Observation): Command[] {
-    const out = this.inner.onTick(obs).filter((c) => c.t !== 'stance');
+    const out: Command[] = this.inner.onTick(obs).filter((c) => c.t !== 'stance');
     const mine = obs.units.filter((u) => u.side === obs.side && u.fort === undefined && !u.summoned);
     const foes = obs.units.filter((u) => u.side !== obs.side && u.fort === undefined);
     for (const u of mine) if (this.siegeIds.has(u.card) && !this.seenSiege.has(u.id)) {
@@ -106,7 +106,8 @@ export class SiegeWaveDriver implements BotController {
     const stale = this.lastOrder === null || this.lastOrder.mode !== want || obs.tick - this.lastOrder.tick > 40;
     const shows = want === 'charge' ? obs.me.stance === 'charge' : obs.me.stance === 'hold' && obs.me.holdP === WAVE_FLAG;
     if (!shows && stale) {
-      out.push(want === 'charge' ? { t: 'stance', side: obs.side, mode: 'charge' } : { t: 'stance', side: obs.side, mode: 'hold', holdP: WAVE_FLAG });
+      const order: Command = want === 'charge' ? { t: 'stance', side: obs.side, mode: 'charge' } : { t: 'stance', side: obs.side, mode: 'hold', holdP: WAVE_FLAG };
+      out.push(order);
       this.lastOrder = { mode: want, tick: obs.tick };
     }
     return out;

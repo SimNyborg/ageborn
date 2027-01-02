@@ -1,9 +1,46 @@
 # WAR-PATH-WALLS: levels that stop a new player on today's map
 
-**Status:** parts 1 and 2 passed. Part 3 (below, first) moves three levels in the live data (pushed as c9ca88d6) and tests the answer to Moss. Branch `d3-gates` (the orchestrator's correction to the
+**Status:** parts 1-3 passed. Part 4 (below, first) reads the last three level changes: none meets its bar, so nothing more changes live. The three levels of part 3 stay live (c9ca88d6). Branch `d3-gates` (the orchestrator's correction to the
 brief), started from `main-ipy06f` 8dd2c20c. New files only: the map tool `tools/signatures/warPathMap.ts`, its test
 `tools/test/warPathMap.test.ts` and the proposals `tools/signatures/patches/war-path-walls.json` (off: read only by the
 tool's `--patch`).
+
+## Part 4 (orchestrator, 2027-01-02): the last reads
+
+40 seeds a side, live and drop 1. The siege-wave script is the judge here, with the stand-in and the starter deck
+beside it.
+
+| Change read | Siege wave, live / drop 1 | Stand-in / starter, live; drop 1 | Bar | Taken? |
+|---|---|---|---|---|
+| Gunpowder L1: Pip at tier II (offset -1) | 40.0 / 45.0 | 27.5 / 35.6; 42.5 / 38.8 | 75-95% | no |
+| Gunpowder L1: Pip at tier I (offset -2) | 58.8 / 62.5 | 45.0 / 43.8; 50.0 / 48.8 | 75-95% | no |
+| Gunpowder L1: Pip at tier 0 (offset -3, beyond the brief, to see the floor) | 51.3 / 52.5 | 46.3 / 52.5; 53.1 / 50.0 | 75-95% | no |
+| Gunpowder L4: Moss's bot level 4 → 3 | 48.8 / 46.3 | | 50-80% | no |
+| Industrial L3: Moss's bot level 5 → 4 | 43.8 / 40.6 | | 50-80% | no |
+| Today, for comparison: Gunpowder L1 with Moss | 23.8 / 26.3 | 8.1 / 5.6; 5.0 / 3.8 | | |
+
+- **Gunpowder L1 stays Moss's level for now.** Pip more than doubles the script's read (24% → 59-63% at tier I), but
+  no tier gets him into 75-95%. Tier 0 reads no better than tier I, because the low-tier bot's deliberate mistakes
+  stop helping the player there. So the intro's difficulty is not only Moss. It is also the Gunpowder-only window at
+  bot level 4 against a new player's cards. If you want the level eased anyway, Pip at tier I (offset -2) is the best
+  reading I have, and I have not put it into the live data.
+- **Who stands on the level:** nothing but the level's `general` field names Moss on Gunpowder L1. The portrait, the
+  name and the disclosures all come from that field, and no quest, star, string or base skin names the level or her
+  on it (`wp.gunpowder.l01` appears nowhere in `src` outside the level table). A General swap would be a one-field
+  change.
+- **Gunpowder L4 and Industrial L3 stay as they are:** a bot level lower leaves the script at 41-49%, under the 50%
+  bar. They stay a notch harder than their roles, with the answer the UI package teaches.
+- **The Samurai and merged maps** carry part 3's three level moves, built by the same `buildLevels`. They are not
+  measured.
+- **Tool fix:** `npm run typecheck`, which checks both configs (plain `tsc` leaves `tools` out), found three faults
+  in my tools, and all three are fixed:
+  - `warPathMap.ts:158`: the decks record now excludes `tiered`, as at your merge.
+  - `siegeWave.ts`: a cost-0 troop's value reads `aiValue`.
+  - `siegeWave.ts`: its stance orders are typed as `Command`.
+
+**Checks:** `npm run typecheck` clean (both configs); eslint clean on my files; the map tool's and the siege-wave
+tests pass; `npm run build` passes. Only `tools/` changed in this part, so the whole suite was not rerun. It passed
+at part 3 (12,480 tests).
 
 ## Part 3 (orchestrator, 2027-01-02)
 
@@ -482,4 +519,3 @@ personality is an AI rule in practice, so his walls get level changes.
 **Checks:** typecheck clean; eslint clean on the new files; `tools/test/warPathMap.test.ts` (5 tests) passes; the
 whole suite (650 files passed and 1 skipped; 12,400 tests passed and 3 skipped) and `npm run build` pass.
 
-READY FOR REVIEW 94a01117
