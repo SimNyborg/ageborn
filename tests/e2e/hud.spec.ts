@@ -482,13 +482,13 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     });
   }
 
-  // Item 38, as players get it below 1,280 px and by the dev page on a desktop: the tightest tray at every size the framing was drawn for, with the budget above.
+  // Item 38, as players get it: the tightest tray at every size the framing was drawn for, with the budget above.
   for (const [w, h] of [[844, 390], [844, 340], [750, 340], [736, 360], [667, 375], [568, 320], [720, 600], [800, 600], [900, 600], [1024, 600], [1280, 720]] as const) {
     test(`the new framing at ${w} x ${h}: cards of 44 px and room over the base`, async ({ page }) => {
       test.setTimeout(120_000);
       const problems = watchPage(page);
       await page.setViewportSize({ width: w, height: h });
-      await battle(page, true, undefined, w < 1280 ? '' : '&frame=2');
+      await battle(page, true);
       await fastForward(page, 400);
       await page.waitForTimeout(600);
       await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');

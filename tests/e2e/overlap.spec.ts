@@ -13,7 +13,7 @@
  * list.
  *
  * The battle itself runs through the same scan (R15): a Quick Battle's HUD a moment in, paused so nothing moves, in the
- * live framing and, on desktops, in the one that waits for the owner (item 38, `?dev=1&frame=2`; on phones it is live).
+ * live framing (item 38).
  * `?dev=1&frame=1`, the framing before item 38, is only for comparing: no player gets it and nothing here covers it.
  *
  * Item 60: the splash is centred and fits an upright phone, sideways it shows no turn-your-phone glyph and its lockup
@@ -238,38 +238,36 @@ test.describe("the card stage's still portrait (shown until the live art has loa
 });
 
 test.describe('overlaps and cut text in the battle (R15)', () => {
-  for (const frame of ['live', 'frame2'] as const) {
-    for (const size of SIZES.filter((z) => frame === 'live' || z.w >= 1280)) {
-      test(`the battle HUD, ${frame}, ${size.name}`, async ({ browser, browserName }) => {
-        test.skip(size.notch !== undefined && browserName !== 'chromium', 'the notch is a DevTools override (Chromium only)');
-        test.setTimeout(120_000);
-        const phone = size.w < 1000;
-        const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
-        await ctx.addInitScript({ path: COLLECT });
-        const page = await ctx.newPage();
-        if (size.notch) {
-          const cdp = await ctx.newCDPSession(page);
-          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: size.notch.l, right: size.notch.r, top: size.notch.t, bottom: size.notch.b } });
-        }
-        await pastOnboarding(page);
-        await page.goto(`./?dev=1&game=1&quick=short${frame === 'frame2' ? '&frame=2' : ''}`);
-        await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
-        await expect(page.getByTestId('hud')).toHaveAttribute('data-phase', /.+/);
-        await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
-        expect(await page.getByTestId('hud').getAttribute('data-frame-desktop')).toBe(frame === 'frame2' ? '2' : null);
-        expect(await fastForward(page, 400)).toBeGreaterThanOrEqual(0);
-        // the match stops, so neither a passing banner nor a wait that counts down changes the picture mid-scan
-        await page.evaluate(() => {
-          type Dev = { controller: { route: { peek(): { battle?: { session: { pause(): void } } } } } };
-          (window as unknown as { __agebornDev: Dev }).__agebornDev.controller.route.peek().battle?.session.pause();
-        });
-        await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        await settle(page);
-        const open = (await scan(page, '[data-testid="hud"]', size.notch ?? null)).filter((f) => !BATTLE_ALLOW.some((a) => allows(a, f, frame, size.name)));
-        await ctx.close();
-        expect(open.map(describe), `findings in the battle (${frame}) at ${size.name}`).toEqual([]);
+  for (const size of SIZES) {
+    test(`the battle HUD, ${size.name}`, async ({ browser, browserName }) => {
+      test.skip(size.notch !== undefined && browserName !== 'chromium', 'the notch is a DevTools override (Chromium only)');
+      test.setTimeout(120_000);
+      const phone = size.w < 1000;
+      const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
+      await ctx.addInitScript({ path: COLLECT });
+      const page = await ctx.newPage();
+      if (size.notch) {
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: size.notch.l, right: size.notch.r, top: size.notch.t, bottom: size.notch.b } });
+      }
+      await pastOnboarding(page);
+      await page.goto(`./?dev=1&game=1&quick=short`);
+      await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId('hud')).toHaveAttribute('data-phase', /.+/);
+      await expect(page.getByTestId('hud')).toHaveAttribute('data-frame', '2');
+      await expect(page.getByTestId('hud')).toHaveAttribute('data-frame-desktop', '2');
+      expect(await fastForward(page, 400)).toBeGreaterThanOrEqual(0);
+      // the match stops, so neither a passing banner nor a wait that counts down changes the picture mid-scan
+      await page.evaluate(() => {
+        type Dev = { controller: { route: { peek(): { battle?: { session: { pause(): void } } } } } };
+        (window as unknown as { __agebornDev: Dev }).__agebornDev.controller.route.peek().battle?.session.pause();
       });
-    }
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await settle(page);
+      const open = (await scan(page, '[data-testid="hud"]', size.notch ?? null)).filter((f) => !BATTLE_ALLOW.some((a) => allows(a, f, 'live', size.name)));
+      await ctx.close();
+      expect(open.map(describe), `findings in the battle at ${size.name}`).toEqual([]);
+    });
   }
 });
 

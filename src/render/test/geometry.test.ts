@@ -14,15 +14,15 @@ describe('layout (A17.7)', () => {
     expect(WORLD_RIGHT_LU).toBe(2180);
   });
 
-  it('desktop: 12 / 64 / 24 and about 1,400 lu across (infantry ~62 px at 1280 × 720)', () => {
+  it('desktop: 12 / 64 / 24 and 1,200 lu across (infantry ~73 px at 1280 × 720)', () => {
     const L = screenLayout(1280, 720);
     expect(L.device).toBe('desktop');
     expect(L.topBarH).toBeCloseTo(86.4);
     expect(L.bandH).toBeCloseTo(460.8);
     expect(L.trayH).toBeCloseTo(172.8);
-    expect(L.scale).toBeCloseTo(1280 / 1400);
-    expect(L.viewLu).toBeCloseTo(1400);
-    expect(68 * L.scale).toBeCloseTo(62.2, 0);
+    expect(L.scale).toBeCloseTo(1280 / 1200);
+    expect(L.viewLu).toBeCloseTo(1200);
+    expect(68 * L.scale).toBeCloseTo(72.5, 0);
   });
 
   it('phone: 10% (min 36 px) / 68% / 22%, 290 lu of height (infantry >= 60 px on 844 × 390)', () => {

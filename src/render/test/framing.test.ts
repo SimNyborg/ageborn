@@ -80,11 +80,11 @@ describe('world framing under the HUD (3.1)', () => {
   });
 });
 
-describe('the new framing (item 38, behind the frame switch)', () => {
+describe('the new framing (item 38)', () => {
   const DESKTOP = { top: 96, bottom: 128 };
 
-  it('is live on phones and waits on desktops; the dev page picks either; the HUD copy of the switches agrees', () => {
-    expect([FRAME_V2_LIVE, FRAME_V2_DESKTOP_LIVE]).toEqual([true, false]);
+  it('is live on phones and on desktops; the dev page picks either; the HUD copy of the switches agrees', () => {
+    expect([FRAME_V2_LIVE, FRAME_V2_DESKTOP_LIVE]).toEqual([true, true]);
     expect([HUD.FRAME_V2_LIVE, HUD.FRAME_V2_DESKTOP_LIVE]).toEqual([FRAME_V2_LIVE, FRAME_V2_DESKTOP_LIVE]);
     for (const [q, pick] of [['', null], ['?dev=1', null], ['?frame=2', null], ['?frame=1', null], ['?dev=1&frame=3', null], ['?dev=1&frame=1', false], ['?dev=1&frame=2', true], ['?dev=1&game=1&frame=2&quick=short', true]] as const)
       for (const live of [false, true]) {
@@ -95,9 +95,9 @@ describe('the new framing (item 38, behind the frame switch)', () => {
       }
   });
 
-  it('as released, a desktop keeps the framing before item 38 and smaller screens have the new one', () => {
+  it('as released, every screen has the new framing, and a desktop shows 1,200 lu', () => {
     for (const [w, h] of [[1280, 720], [1280, 600], [1440, 900], [1920, 1080]] as const) {
-      expect(screenLayout(w, h, DESKTOP), `${w} x ${h}`).toEqual(screenLayout(w, h, DESKTOP, false, false));
+      expect(screenLayout(w, h, DESKTOP), `${w} x ${h}`).toEqual(screenLayout(w, h, DESKTOP, true, true));
     }
     for (const [w, h, i] of [[568, 320, PHONE], [844, 390, PHONE], [800, 600, DESKTOP]] as const) {
       expect(screenLayout(w, h, i), `${w} x ${h}`).toEqual(screenLayout(w, h, i, true, false));

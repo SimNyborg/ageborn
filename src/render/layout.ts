@@ -16,7 +16,7 @@
  *
  * The camera shows a window of the world at that scale (times an optional zoom) and scrolls.
  *
- * The new framing (item 38, `frameSwitch.ts`: phones and tablets live, desktops off) gives the layout a second, smaller
+ * The new framing (item 38, `frameSwitch.ts`: live on every screen) gives the layout a second, smaller
  * scale for where a base stands (`baseScale`), so its top shows under the HUD's corners, and a desktop `FRAME2_DESKTOP_VIEW_LU`.
  */
 import type { Side } from '@/contracts';
@@ -53,7 +53,7 @@ export const MIN_WORLD_HEIGHT_LU = 330;
 export const TABLET_VIEW_LU = 1100;
 export const DESKTOP_VIEW_LU = 1400;
 
-/** The new framing's desktop part (item 38, off until the owner answers): troops 17% larger than at 1,400 lu. */
+/** The new framing's desktop part (item 38, the owner's answer of 2027-01-02): troops 17% larger than at 1,400 lu. */
 export const FRAME2_DESKTOP_VIEW_LU = 1200;
 
 /** The ground line sits this far down the lane band. */
