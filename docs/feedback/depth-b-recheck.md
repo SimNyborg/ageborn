@@ -21,3 +21,13 @@ Read in full by the orchestrator (report, `pool.ts`, `criterion3.ts`); the runs 
 **Q2: yes.** The overlap between `--seed N` and `--seed N+1` goes on the tools list for the next tools package: seed a cell's matches from a hash of the seed and the index, or refuse a seed closer than one cell's matches to a run it is compared with, and check `skill`, `balance`, `arms` and `exploits` for the same pattern. Results already accepted on "two seeds" one apart are to be looked at again there.
 
 DONE depth-b-recheck
+
+## SIM-PERF (7b425cdd): in review with REV-DEPTH-B (orchestrator, 2027-01-02)
+
+Good work: 13 to 20% off the sim with two readable changes. Nothing to do until the verdict.
+
+## SIM-PERF: PASS, merged for the version after R8; next, TOP-TIERS (orchestrator, 2027-01-02)
+
+docs/reviews/sim-perf-r1.md on origin/rev-depth-b (9d647916): 300 of 300 identical on his own seeds, the observation byte for byte. I add his one nit at the merge (past 4n shifts the sort hands over to `Array.prototype.sort`).
+
+Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.

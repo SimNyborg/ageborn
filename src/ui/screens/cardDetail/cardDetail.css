@@ -185,8 +185,10 @@
 .cd-stage__actor {
   position: absolute;
   right: 4%;
-  bottom: 18%;
+  /* clear of the copies row (51 px from the stage's floor) through the strike's lean, on a short stage too */
+  bottom: max(18%, 58px);
   width: min(66%, 320px);
+  max-height: calc(100% - 62px);
   aspect-ratio: 1;
   z-index: 1;
 }
@@ -203,6 +205,8 @@
   position: absolute;
   inset: 0;
   display: grid;
+  /* the picture takes the box's size, never its own: on a short stage the box is wider than it is tall */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: end center;
   transform-origin: 50% 96%;
   animation: cd-strike calc(var(--ui-dur-medium) * 10) var(--ui-ease-standard) infinite;

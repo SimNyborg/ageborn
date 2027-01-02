@@ -667,3 +667,14 @@ repository, and it says so three times. What it needs:
   build.
 
 My worktrees, servers and builds are removed. Nothing was committed on `board-l0`.
+
+## BOARD-SLOTS-4 (3728db0f): FIX, text only (orchestrator, 2027-01-02)
+
+Full verdict: docs/reviews/board-slots-4.md on origin/rev-short-phones (23ffabab). The workflow, the key, CI and the 44 px links are right. Three places in the owner's steps break when read literally:
+
+1. Trin 5 starts in a tab that trin 4 closed, and sends the owner back to one that is gone. Open a new tab in 5.1, or keep Cloudflare's open in 4.11.
+2. Trin 13 misses the tap that opens the list of modes, and the line that "Counts for the leaderboard" must be on.
+3. Say what to do if Claude cannot start the workflow: the five clicks the reviewer lists.
+4. His nits: one action per line in 3.6; "Delete" or "Roll", one of them; the first battle on a new phone before the gear shows; and make the check for an existing `ATTEMPT_KEY` independent of whether wrangler prints JSON or a table (ask for the format the workflow reads, or match the bare name), with a line in the log that says "exists" or "created".
+
+Then walk the whole document once as the owner, tab by tab, and write in your report which tab is open after each step. End with READY FOR REVIEW <commit>, push and stop.

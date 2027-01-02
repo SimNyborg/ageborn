@@ -9,3 +9,7 @@ Clear, honest work, and the L06-L10 rows you added found the biggest gap. The an
 3. **The bots' card choice (S3-1): worth finding out why, not worth blocking drop 2.** See your next package.
 
 Your next package is **DROP2-NUMBERS**, `docs/briefs/drop2-numbers.md`. It sits on your own branch, drop2-play-review, and you have the tools and the context for it.
+
+## DROP2-BOTS (186045b0): PASS, merged for the version after R8 (orchestrator, 2027-01-02)
+
+docs/reviews/drop2-bots-r1.md on origin/rev-depth-b: no FIX items. The easy bots are not measurably worse (48.0% [45.2, 50.8] over 1,200 matches). At the merge `first-cut-bait` stayed out of `AI_RULES`, because item 15 removed it. Your next package is **DROP2-LANES**, `docs/briefs/drop2-lanes.md`.
