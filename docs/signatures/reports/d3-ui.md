@@ -1,10 +1,41 @@
 # Signatures drop 3: UI-3's report (chips, glyphs, captions, card detail, showcase)
 
-**Status:** READY FOR REVIEW. This push answers the orchestrator's message after C3b landed (`main-ipy06f` 86d38206,
+**Status:** round 5 passed; this push is its text fixes (see "Round 5"). Earlier: This push answers the orchestrator's message after C3b landed (`main-ipy06f` 86d38206,
 merged as a fast-forward): drop 1's Stagger line, the Future on its real cards, the dev page's `sig` switch and the Dive
 node behind drop 3. Branch `d3-ui` from `main-ipy06f` at 6159b8b (M0), with `main-ipy06f` brought in eight times (the
 last 86d38206). Brief: PLAN-3 6.8, the "now, behind the switch" part (section 4). No save change: the save is untouched,
 so no migration and no save-version bump. Live play, drop 1's rules, every golden and SIM_VERSION are unchanged.
+
+## Round 5 (the Future on its real cards, PASS): the text push
+
+**1. The Dive tip names a control, and says only what is true.** Checked in the sim first (a scratch test, not kept):
+three troops holding under a locked bomb, with Back (Fall back) tapped 0, 0.5 or 1 s into the 2 s telegraph. Tankettes
+walked 62-125 lu off the point and took no hit. Riflemen and Bazooka Troopers did not move at all and took all three
+hits: a troop with a target in range stays engaged and never walks back (`movement.ts`, the engaged check before the
+stance line), and the plane itself flies into range of anything that hits air. So "move off it" was not true for a
+fighting troop, and "tap Back to leave it" would not be either. What is true: Back pulls out troops that are not
+fighting, and shooting the plane down spoils the dive. The texts now say that:
+
+- Level tip (`warpath.en.json`): "The Dive Bomber marks a shadow: shoot it down, or tap Back to pull out troops not yet
+  fighting." Two lines on the sheet at 844x390 (`d3-ui/warpath-dive-back-tip-844.webp`, `-1280.webp`; the new dev variant
+  `warPath-modern` opens it on `?dev=1&sig=3`).
+- Captions (`tutorial.en.json`), which had the same fault ("keep your troops moving", "spread out"): "Dive: a bomb hits
+  the shadow 2 s later. Shoot the plane down; Back saves troops not fighting." and "Dive: a strafe hits the strip 2 s
+  later. Shoot the plane down; Back saves troops not fighting." Both fit two lines at 844x390 (the bubble test with the
+  real font's metrics).
+
+**2. One word per effect.** The Clock Titan's line says "nearby enemies are dazed for 1.5 s" (its chip is Daze; it said
+"freeze"). Across the other cards' lines one more differed: the Hook Halberdier "pulls" where Hook's rule says "drags",
+now "drags". The rest use their chip's word or a word the rule itself uses (EMP "stuns mechs", Snag "slows", Dread
+"slower", Momentum's run).
+
+**3. Who benefits.** The Sky Hermit's line says "... take 20% more damage for 4 s, and the mortars and cannon behind him
+reach them from further away" (Spotting's own words: mortars and cannon). No other Future line has a mark or a boost
+without saying whose it is.
+
+Tests: `signatures.drop3.future.test.ts` pins the Titan's and the Hermit's new words; `sigCaptions3.test.ts` the Dive
+captions. Typecheck and lint are clean; `src/content`, `src/i18n`, `src/tutorial` and the War Path UI pass (1,195 tests).
+The two line files are CONTENT's; the change is text and their tests only.
 
 ## After C3b: the Future on its real cards
 
@@ -484,3 +515,6 @@ cards, checked at three sizes, with the Barrier Trooper's wall and Shield Wall t
 page follows `?sig=` and opens any card; the Dive node is in drop 3's Modern half and merges after AI-3. Remaining: the
 review of this push; the Future's EMP node after item 15's region rework; the lead's view on the lost drop-1 and drop-2
 teaching nodes on merged builds.
+
+Round 5's text push: the Dive tip and captions name Back and say only what the sim does (fighting troops stay), the Clock
+Titan's line says dazed, the Hook Halberdier's drags, and the Sky Hermit's says the mortars and cannon behind him gain.

@@ -421,6 +421,13 @@ const VARIANTS: Variant[] = [
     save: (s) => ({ ...s, warPath: { ...s.warPath, stars: Object.fromEntries(content.warPath.order.slice(0, 20).map((id) => [id, 2])) } }),
     prime: ceremony('wp.bronze.l10', 0),
   },
+  // Signatures drop 3 (with &sig=3): Modern L1 beaten, so Modern L2's sheet shows the Dive's teaching tip
+  {
+    id: 'warPath-modern',
+    label: 'War Path: Modern L2 next (with &sig=3: the Dive tip)',
+    route: () => [{ id: 'home' }, { id: 'warPath' }],
+    save: (s) => ({ ...s, warPath: { ...s.warPath, stars: starsThrough('wp.modern.l01') } }),
+  },
   // Queue item 15 (with &merge=1): the merged Future's two chapters on the map, and the City's boss opening the Moon
   {
     id: 'warPath-moon',

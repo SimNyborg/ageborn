@@ -75,7 +75,7 @@ describe('drop-3 captions: the strings', () => {
     // the stance button is "Charge": no Momentum line says it
     expect(i18n.t(SIG_DROP3_KEYS.momentum)).not.toMatch(/charge/i);
     // one phrasing for one act: both Dive lines say "Shoot the plane down"
-    for (const k of ['hint.sig.dive', SIG_DIVE_STRAFE_KEY]) expect(i18n.t(k), k).toContain('Shoot the plane down first');
+    for (const k of ['hint.sig.dive', SIG_DIVE_STRAFE_KEY]) expect(i18n.t(k), k).toContain('Shoot the plane down; Back saves troops not fighting');
     expect(i18n.t('hint.sig.primed')).toBe('A glinting enemy has its ability ready. Bait it with a cheap troop, then send your wave.');
     expect(SIG_DIVE_STRAFE_KEY).toBe('hint.sig.diveStrafe');
     // the strafe line never promises that walking clears it (A18.17.18: a strafe cannot be walked off)
