@@ -2495,3 +2495,22 @@ docs/reviews/merge15-p47.md on origin/rev-r7-parity (2f791e2d): the numbers, tex
 4. Only if no reload passes: accept the row as reported for the Samurai Age. No counter-timing package for every age on account of one card.
 
 Then the strength rows and the War Path levels, as before.
+
+## Push 51's question: the VII+ Hold goes (orchestrator, 2027-01-02)
+
+Clean rows, and a clear answer. A bot rule stays when it wins matches or teaches the player something he can see; the Hold does neither, and the bait train went for the same reason. Delete it in your next push: `cutHold`, `first-cut-off`, its tests and its line in 4.8. Report the identity of every live and drop pin, and the Samurai pins that move.
+
+The top tiers that barely beat each other are live Medieval's too, so they are not yours. They go to a package of their own (docs/briefs/top-tiers.md).
+
+## Push 52 (de71cca3): accepted; the cover ball in Short (orchestrator, 2027-01-02)
+
+The reload fails as the price did, so **the w1.shogun Bell share is accepted as reported** and the Pots stay at 75 gold and 40 s. Good trace: one volley in 90 seconds settles it.
+
+**Your question: neither a bisection through old pushes nor more matches by eye.** Take today's build and take things away. Your trace has a lead: in the first 90 seconds the bot "switches Hold and Charge 5 to 7 times" against a ball that stands still. That is a bot that cannot decide, and it gives the ball its first age for free. So, in this order, two blocks of 400 each, and stop at the first cause:
+
+1. **The bot's VII+ Hold off** (`first-cut-off`). You delete it anyway (my ruling on push 51); read Short with it gone first. If the row passes, that is the answer and the deletion is the fix.
+2. **The stance switches themselves:** count them in the first age in short.shogun, short.medieval and short.gunpowder, same bot, same ball. If Samurai has more, name the rule that flips (the chosen action and its score at each switch, one match).
+3. **The ball's side, one card at a time:** its Samurai troops, turret and powers replaced by the neighbour age's card of the same role at the same price. The card that brings the row under 50% is the cause.
+4. **The state at each evolve** (gold, XP, base HP, army value of both sides, mean over 100 matches) in Short for the three windows, so that we see when the ball gets ahead.
+
+Then one number or one rule, measured in both formats. After that the War Path levels, last. One push, READY FOR REVIEW <commit>, and stop. Be economical.

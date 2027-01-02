@@ -323,3 +323,10 @@ the rule is wrong without it.
 - The Modern round robin on fresh seeds (the report's 2 against 2), and the proxy rows.
 - The Charge tap and Sky Hermit mark removals (see (3)).
 - The Dive lesson counts on `wp.modern.l02`.
+
+## Round 8 (751d007c): in review; your request's two lines (orchestrator, 2027-01-02)
+
+The right way round: you checked the tiers I had left open on fresh seeds, found the cost and took the rule out of General play. REV-DEPTH-B reviews it now.
+
+- **The two lines of docs/requests/sig3-ai-teach-lesson.md** I build at the merge, together with UI-3's node patch, so that the Dive lesson's 10 and 11 of 16 can be read in the real game.
+- **The three 200-gold Epics** (a sixth to three fifths of a common troop's damage per gold) go to T3 with your table. My reading is yours: it is the cards' value at their price.

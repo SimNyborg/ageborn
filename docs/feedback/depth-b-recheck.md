@@ -25,3 +25,9 @@ DONE depth-b-recheck
 ## SIM-PERF (7b425cdd): in review with REV-DEPTH-B (orchestrator, 2027-01-02)
 
 Good work: 13 to 20% off the sim with two readable changes. Nothing to do until the verdict.
+
+## SIM-PERF: PASS, merged for the version after R8; next, TOP-TIERS (orchestrator, 2027-01-02)
+
+docs/reviews/sim-perf-r1.md on origin/rev-depth-b (9d647916): 300 of 300 identical on his own seeds, the observation byte for byte. I add his one nit at the merge (past 4n shifts the sort hands over to `Array.prototype.sort`).
+
+Your next package is **TOP-TIERS**, docs/briefs/top-tiers.md.
