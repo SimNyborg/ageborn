@@ -11,7 +11,7 @@ import strings from '@/i18n/content.en.json';
 import tutorial from '@/i18n/tutorial.en.json';
 import { compileContent } from '../compile';
 import { albumFor, ageFlavourKeyFor, applySignatures, contentFor, counterFileFor, dropFlavourKeys, signatureStringKeys } from '../drops';
-import { baseMetaTables, content, counterFile, formationsIn, formationsOfRole, metaTables, type SignatureOverlay } from '../index';
+import { baseMetaTables, counterFile, formationsIn, formationsOfRole, type SignatureOverlay } from '../index';
 import { raw } from '../raw';
 import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
@@ -19,6 +19,9 @@ import { drop2 } from '../raw/signatures/drop2';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';
 import { stripPresentation } from '../util';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const c = contentFor({ signatures: 2 });
 const d1 = contentFor({ signatures: 1 });
@@ -247,7 +250,7 @@ describe('the drop-2 mechanics (A18.17.3, A18.17.17)', () => {
   it('holds a raider back with one change: today\'s row and text under its Raider chip (A18.17.12)', () => {
     for (const id of ['powder_monkey', 'dispatch_rider']) {
       const held: SignatureOverlay = { ...drop2, units: { ...drop2.units, [id]: { signature: drop2.units[id]?.signature } } };
-      const t = applyOverlays(raw, metaTables, 2, [drop1, held]);
+      const t = applyOverlays(raw, baseMetaTables, 2, [drop1, held]);
       const hc = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFileFor(2) });
       expect(validateContent(hc), id).toEqual([]);
       expect(stripPresentation(hc.units[id]), id).toEqual(stripPresentation(before(id)));

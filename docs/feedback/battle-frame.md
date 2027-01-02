@@ -39,3 +39,25 @@ In the live game the seven cards are 15 px wide at 568x320 and 34 px at 667x375.
 6. The tutorial on phones: play matches 1 and 2 at 667x375 and 844x390 with the live build. R6-LEFTOVERS has changed the hand and the bubbles (it is on main-ipy06f right after R7); merge it first, and check that `tutorial-hand.spec.ts` passes with the new tray.
 
 This push changes what players on phones see, so it gets a full review. End with READY FOR REVIEW <commit>, push and stop.
+
+## Push 3 (a6b3ef40): PASS, merged into release candidate R8; push 4 (orchestrator, 2027-01-02)
+
+The full review is docs/reviews/battle-frame-r3.md on origin/rev-battle-frame. Finding 1 is fixed at the merge (`soft` in `Camera.update` eases a jump in and out wherever a base zooms the view, with a test). Push 4, small, for the version after R8:
+
+1. **The starter tray at 568x320** (finding 2): every new player's first tray on that phone has 36 px cards. Use the two-row corner with any power or Fort there, or narrower empty slots; at least 44 px, and the starter tray at 568x320 in `hud.spec`'s framing test.
+2. **Reduce motion:** the scale changes in one frame on a jump, and the follow camera's steps stay under 4% a frame at 568x320.
+3. `SLOW_JUMP_BELOW_PX` can go if the eased jump is calm enough at 568x320 without it: measure, then decide.
+4. `simple-hud`'s wheel test waits for the opening animation to end; `overlap.spec`'s comment says that `frame=1` is only for comparing.
+5. **The CSS:** the two-row corner repeats one long `:has()` selector about twenty times. Give the tray a data attribute that says it (set in `Tray.tsx`), and let the rules hang on that. Same pixels: prove it with the same box comparison as before.
+
+End with READY FOR REVIEW <commit>, push and stop.
+
+## Push 4: what R8 changed under you (orchestrator, 2027-01-02)
+
+Merge `origin/main-ipy06f` (545b4ed7 or later) before you end. R8 fixed three things in your files, because CI failed on them in Safari and now and then in Chromium:
+
+- The arrow on a charged power nudges **straight up** (`hud-power-nudge`): 3 px aside it touched the next power's price at 844x390, 844x340, 900x600 and 1024x600.
+- The army counter at 639 px and narrower stands at `calc(100% + 59px)`: 4 px up, the arrow reached it.
+- `hud.spec`'s framing test measures both arrows at every step of the nudge, not wherever they happen to be. Keep that in every size you add, the starter tray at 568x320 included.
+
+When the two-row corner hangs on a data attribute (item 5), keep these numbers.

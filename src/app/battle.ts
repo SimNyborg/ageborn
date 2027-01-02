@@ -16,7 +16,7 @@ import type { Services } from './services';
 import { DefeatCauseTracker } from './defeatCause';
 import { HeavyGapDetector } from './heavyGap';
 import { LeadHints, pageLeadOn, withLead } from './leadSwitch';
-import { MatchStoryRecorder } from './matchStory';
+import { GuardedStory, MatchStoryRecorder } from './matchStory';
 import { matchStoryHere } from './matchStorySwitch';
 import { isLiveMatch, LiveMatch, withoutEmotes } from './live/match';
 import { TrickleDetector } from './trickle';
@@ -37,7 +37,7 @@ export interface BattleOptions {
   captionCarry?: readonly WaitingCaption[];
   /** The "Lead a troop" prototype (queue item 28): default the page's `?dev=1&lead=1` switch. */
   lead?: boolean;
-  /** Record the match story (queue item 58 change 6): default the page's `?dev=1&story=1` switch (off for players). */
+  /** Record the match story (queue item 58 change 6): default on, and the page's `?dev=1&story=0` turns it off. */
   story?: boolean;
 }
 
@@ -56,7 +56,7 @@ export interface BattleHandle {
   /** Queue item 58 change 2: the facts behind a defeat's real cause (the Siege rope, their Last Stand). */
   readonly cause: DefeatCauseTracker;
   /** Queue item 58 change 6: the match story's recorder (the Result's war ledger), or null while its switch is off. */
-  readonly story: MatchStoryRecorder | null;
+  readonly story: GuardedStory | null;
   /** An online match's live layer (queue item 34: tempo proposals, the opponent's talk), or null offline. */
   readonly live: LiveMatch | null;
   /**
@@ -209,7 +209,8 @@ export function createBattle(services: Services, setupIn: MatchSetup, o: BattleO
   const trickle = new TrickleDetector(content, 0);
   const heavyGap = new HeavyGapDetector(setup.config, 0);
   const cause = new DefeatCauseTracker(0);
-  const story = (o.story ?? matchStoryHere()) ? new MatchStoryRecorder(content, 0) : null;
+  const storyFault = (message: string): void => log.record('storyFault', `match${setup.matchNumber}`, { message });
+  const story = (o.story ?? matchStoryHere()) ? new GuardedStory(new MatchStoryRecorder(content, 0), storyFault) : null;
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
     // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)

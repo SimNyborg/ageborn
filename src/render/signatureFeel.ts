@@ -185,8 +185,11 @@ export interface SignatureTuning {
    * over its point across the last `diveDrawShare` of the telegraph, back over `diveReturnMs` after the strike (view
    * only: the sim x, the minimap and the camera keep the plane where the sim has it). `sandCovers`: the Cover cards
    * whose glance is sand (it needs the drop-3 Cover on the card, so the live Sandbag Carrier glances as before).
+   * `overrunRigs`: what the drop-3 Overrun troops run a troop over with (the Mammoth's feet are drop 2's); for at
+   * least `rideMs` from each pass, and until it is clear of the body (`rideMaxMs` at most), such a troop is drawn over
+   * the ones it runs down, and they go down behind it.
    */
-  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[] };
+  drop3: { hardlightPanel: boolean; primedPx: number; diveTiltDeg: number; diveDrawShare: number; diveReturnMs: number; sandCovers: string[]; overrunRigs: Record<string, 'blade' | 'board'>; rideMs: number; rideMaxMs: number };
 }
 
 export const SIGNATURE_DEFAULTS: SignatureTuning = {
@@ -216,7 +219,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   clinkSound: 'armour_clink',
   clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1650, rampagePopMs: 360, tunnelTrailEveryMs: 170, spotFadeMs: 260, surfacePushLu: 48, surfaceReturnMs: 300, backstepEchelonPct: 75, backstepSpreadLu: 18 },
-  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'] },
+  drop3: { hardlightPanel: false, primedPx: 14, diveTiltDeg: 26, diveDrawShare: 0.6, diveReturnMs: 420, sandCovers: ['sandbag_carrier'], overrunRigs: { bulldozer: 'blade', void_skimmer: 'board' }, rideMs: 420, rideMaxMs: 2400 },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -398,6 +401,8 @@ export class SignatureState {
   readonly tunnels = new Map<number, { phase: TunnelPhase; tick: number }>();
   /** Troops an Overrun troop ran over: they tumble aside (view only), with the tick and the trampler. */
   readonly tumbles = new Map<number, { tick: number; by: number }>();
+  /** Overrun troops, with the tick of their last trample and whom it ran down (drop 3 draws its rigs over whom they run down). */
+  readonly rides = new Map<number, { tick: number; over: number }>();
   /** Rampage stacks by troop, with the tick of the last stack gained. */
   readonly rampage = new Map<number, { stacks: number; tick: number }>();
   /** Spotted shots in flight (Spotting). */
@@ -466,6 +471,7 @@ export class SignatureState {
 
   trampled(id: number, by: number, tick: number): void {
     this.tumbles.set(id, { tick, by });
+    this.rides.set(by, { tick, over: id });
     this.kicks.add(by);
   }
 
@@ -614,6 +620,7 @@ export class SignatureState {
     this.burning.delete(id);
     this.tunnels.delete(id);
     this.tumbles.delete(id);
+    this.rides.delete(id);
     this.rampage.delete(id);
     this.hops.delete(id);
     this.kicks.delete(id);
@@ -708,7 +715,18 @@ interface Shown {
   hi: number;
   front: number;
   on: boolean;
+  /** DROP2-TELLS: a plate Shield Wall, whose tell is its second shield locked on the front one (over the bodies). */
+  plate?: boolean;
 }
+
+/**
+ * DROP2-TELLS round 3: where the Iron Mantlet's shield is on its bearer (lu from the feet, facing +x, from its sheet's
+ * idle frame): the middle of the plate ahead of the body, and the top of the plate; the second plate sits on it with
+ * its bottom edge overlapping this much, like a roof tile.
+ */
+const MANTLET_SHIELD_MID_LU = 15;
+const MANTLET_SHIELD_TOP_LU = -30.5;
+const MANTLET_PLATE_OVERLAP_LU = 4;
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
 const BASE_AIM_Y = -44;
@@ -931,7 +949,8 @@ export class SignatureOverlay {
     // a quick shove out (the first third), then the slower recovery
     const k = v < 0.3 ? Math.sin((v / 0.3) * (Math.PI / 2)) : Math.cos(((v - 0.3) / 0.7) * (Math.PI / 2));
     const by = this.host.unit(tm.by);
-    const away = by && by.y > u.y + 0.5 ? -1 : 1;
+    // a drop-3 rig passes in front (`ridesOver`), so whom it runs down always goes away from the viewer
+    const away = by && (by.y > u.y + 0.5 || this.rigOf(by)) ? -1 : 1;
     const reduce = this.host.motion().reduce;
     if (!reduce) {
       const run = by ? facingOf(by.side) : -facingOf(u.side);
@@ -939,6 +958,27 @@ export class SignatureOverlay {
       this.tilted.add(u.id);
     }
     return { dy: away * d2.tumbleLu * k * (reduce ? 0.5 : 1), duck: k };
+  }
+
+  /** What a drop-3 Overrun troop runs troops over with (undefined: no Overrun, or the Mammoth's feet). */
+  private rigOf(u: SigUnit): 'blade' | 'board' | undefined {
+    const rig = u.def ? this.tuning.drop3.overrunRigs[u.def.id] : undefined;
+    return rig && abilityOf(u.def, 'overrun') ? rig : undefined;
+  }
+
+  /** Is this drop-3 Overrun troop running a troop down now (the view draws it in front of everyone it passes)? */
+  ridesOver(u: SigUnit): boolean {
+    const r = this.state.rides.get(u.id);
+    if (!r) return false;
+    if (this.rigOf(u) === undefined) return false;
+    const d3 = this.tuning.drop3;
+    const ms = (this.host.tick() - r.tick + this.host.alpha()) * 50;
+    if (ms < d3.rideMs) return true;
+    // a slow blade is still driving over its victim: it stays in front until it is clear of the body
+    const v = ms < d3.rideMaxMs ? this.host.unit(r.over) : undefined;
+    if (v && !v.dying && (u.x - v.x) * facingOf(u.side) < (u.sizeLu + v.sizeLu) * 0.7) return true;
+    this.state.rides.delete(u.id);
+    return false;
   }
 
   /** Is this unit charging now (the view leans or swaps its walk)? */
@@ -1404,7 +1444,8 @@ export class SignatureOverlay {
       s.endedAt ??= this.clockMs;
       const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
       // (a shell's glyph goes with its break: no linger)
-      if (s.kind !== 'testudo' && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+      // (a plate wall's second shield falls at once: its fall is the tell)
+      if (s.kind !== 'testudo' && !s.plate && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
         this.placeFormation(s, members, s.kind, gameDt);
         continue;
       }
@@ -1440,15 +1481,39 @@ export class SignatureOverlay {
   private showFormation(f: SigFormation): Shown {
     const reduce = this.host.motion().reduce;
     const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-    const band = this.host.art.createEffect('fx.formation_band', o);
+    // DROP2-TELLS (drop-2 play review S3-3): a Shield Wall whose shields are all plate (the Iron Mantlet's) shows its
+    // second shield locked on top of the front one in place of the ground band (a player sees only the front shield of
+    // two Mantlets one behind the other), so the shield stands twice as high; over the bodies
+    // (named plate in the feel config's shield table, as the Iron Mantlet is; an age's default metal or a hardlight or sand
+    // Cover keeps the band and glyph every other wall has)
+    const plate = f.kind === 'shieldWall' && f.ids.length > 0 && f.ids.every((id) => { const d = this.host.unit(id)?.def; return d !== undefined && this.tuning.shieldMats[d.id] === 'metal' && glanceMatOf(d, this.tuning) === SIG_MAT_CODE.metal; });
+    const band = this.host.art.createEffect('fx.formation_band', plate ? { ...o, plate: 1 } : o);
     const glyph = this.host.art.createEffect('fx.formation_glyph', o);
-    this.host.layers.ground.addChildAt(band.root, 0);
+    if (plate) this.host.layers.vfx.addChild(band.root);
+    else this.host.layers.ground.addChildAt(band.root, 0);
     this.host.layers.bars.addChild(glyph.root);
     band.playAt({ x: 0, y: 0 }, o);
     glyph.playAt({ x: 0, y: 0 }, o);
-    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false };
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false, ...(plate ? { plate: true } : {}) };
     this.shown.set(f.key, s);
     return s;
+  }
+
+  /**
+   * DROP2-TELLS round 3: a plate Shield Wall's second shield on the frontmost bearer's shield, facing with it and
+   * following its drawn body (walk bob, hops, hit shoves). With one bearer left it keeps its last place.
+   */
+  private placePlate(s: Shown, members: readonly SigUnit[]): void {
+    if (members.length < 2) return;
+    const dir = facingOf(s.side);
+    let lead = members[0] as SigUnit;
+    for (const m of members) if ((m.drawX - lead.drawX) * dir > 0) lead = m;
+    const r = lead.view.root;
+    const sx = Math.abs(r.scale.x || 1);
+    const sy = Math.abs(r.scale.y || 1);
+    s.band.root.position.set(r.x + dir * MANTLET_SHIELD_MID_LU * sx, r.y + (MANTLET_SHIELD_TOP_LU + MANTLET_PLATE_OVERLAP_LU) * sy);
+    s.band.root.rotation = 0;
+    s.band.root.scale.set(dir * sx, sy);
   }
 
   /** One band under the members and one glyph over the front member (a shell's over its middle), at a constant size. */
@@ -1473,7 +1538,8 @@ export class SignatureOverlay {
     if (!on) return;
     // the band lies on the ground under the members' rows (its sprite is 100 lu long)
     s.band.root.position.set(mid, ySum / members.length + 1.5);
-    s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    if (s.plate) this.placePlate(s, members);
+    else s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
     s.band.update(gameDt);
     const front = members[0] as SigUnit;
     s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);

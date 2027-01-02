@@ -18,7 +18,7 @@ import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import type { AgeId, ArtProvider, CosmeticKey, OpponentSpec, ReplayDoc, SaveDoc, SkinId } from '@/contracts';
 import { ageOrder, baseSkinsOf, cardVisual, sideAgeCards, type HeldVisual } from '@/render';
 import type { MetaRules } from '@/meta';
-import { boardRunsOpen, boardVersionId } from '@/meta/board';
+import { boardVersionId } from '@/meta/board';
 import { isFirstWin, persist, type SaveFile } from '@/save';
 import { createRouter, createToastStore, visibleEntries, type DailyDifficulty, type ToastStore, type MatchRequest, type PauseInfo, type Router, type UiServices } from '@/ui/screens';
 import type { BattleHandle } from './battle';
@@ -243,7 +243,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
   };
   /** The setup a request builds (the battle's own, and VS's warm-up). */
   const setupFor = (req: MatchRequest, opponent: OpponentSpec): MatchSetup => {
-    if (req.mode === 'daily' && board && boardRunsOpen(controller.save.peek())) {
+    if (req.mode === 'daily' && board && board.runsOpen()) {
       // With the leaderboard on, every Daily leads Today's army (design 4.2) once the Field and Fort slots are open (the
       // BOARD-SLOTS ruling; before that the Daily plays as it always has); a leaderboard run is the server's match
       const label = displayName(opponent.displayName, services.i18n);
@@ -263,9 +263,14 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     });
     return req.mode === 'warPath' ? { ...built, warPath: { level: req.level, difficulty: req.difficulty } } : built;
   };
-  /** VS is up: the art the battle opens with starts loading now (review 1); a failure never blocks the match. */
+  /**
+   * VS is up: the art the battle opens with (review 1) and the announcer's lines start loading now; a failure never
+   * blocks the match.
+   */
   const warm = (req: MatchRequest, opponent: OpponentSpec): void => {
-    if (!o.warm || req.mode === 'tutorial') return;
+    if (req.mode === 'tutorial') return;
+    controller.warmAnnouncer();
+    if (!o.warm) return;
     try {
       const p = o.warm(setupFor(req, opponent));
       if (!p) return;
@@ -407,11 +412,12 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       // only notes its points on the device, for the "You (not listed)" row
       const boardTicket = r.result.battle?.setup.board ?? null;
       if (board && boardTicket) board.endRun(boardTicket, r.result.replay);
-      else if (board && input.mode === 'daily')
+      else if (board && board.runsOpen() && input.mode === 'daily')
         board.noteLocal(dailyDateKey(now, challenge?.resetHour ?? 4), dailyDifficultyOf(request, input.opponent.tier, challenge?.difficulties), input.outcome);
       const modifier = input.mode === 'daily' ? meta.dailyModifier(services.content, services.clock) : null;
       const modName = modifier ? services.i18n.t(`modifier.${modifier}.name`) : '';
       router.reset({ id: 'home' });
+      const story = r.result.battle?.story?.finish(input.outcome) ?? null;
       router.go({
         id: 'result',
         info: {
@@ -432,8 +438,8 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
                 }
               : null,
           board: boardTicket ? { attempt: boardTicket.attempt } : null,
-          // Queue item 58 change 6: the war ledger, only while the match-story switch recorded it (null otherwise).
-          ...(r.result.battle?.story ? { story: r.result.battle.story.finish(input.outcome) } : {}),
+          // Queue item 58 change 6: the war ledger, when the battle has a story (off, or dropped by a fault: none).
+          ...(story ? { story } : {}),
         },
       });
     } else if (r.id === 'title') {
@@ -442,7 +448,7 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
     }
   });
 
-  // Settings apply at once (A9 #15): volumes and language now; graphics at the next battle view.
+  // Settings apply at once (A9 #15): volumes, the voice switch and language now; graphics at the next battle view.
   let appliedSettings: SaveDoc['settings'] | null = controller.save.peek()?.settings ?? null;
   const stopSettings = effect(() => {
     const st = controller.save.value?.settings;

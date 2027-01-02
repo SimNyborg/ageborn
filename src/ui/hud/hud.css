@@ -3278,6 +3278,7 @@
   height: 22px;
 }
 
+/* straight up, the way the arrow points and the power is dragged: sideways it touched the next power's price */
 @keyframes hud-power-nudge {
   0%,
   55%,
@@ -3285,10 +3286,10 @@
     translate: 0 0;
   }
   25% {
-    translate: 3px -4px;
+    translate: 0 -4px;
   }
   40% {
-    translate: -1px 1px;
+    translate: 0 1px;
   }
 }
 
@@ -4773,9 +4774,9 @@
   animation: none !important;
 }
 
-/* ------------------------------------------------- the new framing (item 38; off: frameSwitch.ts) */
+/* ------------------------------------------------- the new framing (item 38; frameSwitch.ts) */
 
-/* Every rule here hangs on the HUD root's `data-frame="2"` (Tray.tsx), so the live HUD is untouched until the switch. */
+/* Every rule here hangs on the HUD root's `data-frame="2"` (Tray.tsx), which `?dev=1&frame=1` leaves out to compare. */
 
 /* The narrowest phones (an iPhone SE or a 740 x 360 Android, up to 785 px): the tray's other groups give their slack to
    the seven cards, which reach the 44 px target width with every control on show (667 x 375: 34 px before). */
@@ -4853,15 +4854,64 @@
   }
 }
 
-/* the Fort's kind badge stays over its own button: 5 px out, it met the price of the power beside it */
-.hud[data-frame='2'] .hud-tray .hud-fort-kind {
+/* the Fort's kind badge stays over its own button (5 px out, it met the price of the power beside it), and the "drag me"
+   arrow sits at the upper right rim, across from the price it used to touch; desktops wait for their own switch */
+@container hud (max-width: 1279px) or (max-height: 499px) {
+  .hud[data-frame='2'] .hud-tray .hud-fort-kind {
+    right: 1px;
+  }
+
+  .hud[data-frame='2'] .hud-tray .hud-pw .hud-power-grab {
+    left: 82%;
+    top: -5px;
+  }
+}
+
+.hud[data-frame-desktop='2'] .hud-tray .hud-fort-kind {
   right: 1px;
 }
 
-/* and the "drag me" arrow sits at the upper right rim, across from the price it used to touch */
-.hud[data-frame='2'] .hud-tray .hud-pw .hud-power-grab {
+.hud[data-frame-desktop='2'] .hud-tray .hud-pw .hud-power-grab {
   left: 82%;
   top: -5px;
+}
+
+/* The cards stand 2 px apart on these phones, so what hung over a 4-5 px gap moves with it: the class gem keeps off the
+   next card, and a key on the card's edge keeps its 2 px from a two-digit wait. */
+@container hud (max-height: 499px) and (max-width: 785px) {
+  @container hudcards (max-width: 350px) {
+    .hud[data-frame='2'] .hud-card .hud-card-class {
+      right: -3px;
+    }
+  }
+
+  @container hudcards (min-width: 400.1px) {
+    .hud[data-frame='2'] .hud-card-slot > .hud-key {
+      left: -4px;
+    }
+  }
+}
+
+/* and the Fort's smaller button in a window leaves no room for its key beside the army size: under the button, as on
+   phones, or to the right where the stance stands under it */
+@container hud (min-height: 500px) and (max-width: 1099px) {
+  .hud[data-frame='2'] .hud-fort .hud-key {
+    top: calc(100% + 1px);
+    bottom: auto;
+  }
+}
+
+@container hud (min-height: 500px) and (max-width: 899px) {
+  .hud[data-frame='2'] .hud-fort .hud-key {
+    top: auto;
+    bottom: -9px;
+    left: 66%;
+  }
+
+  /* Council is 48 px here: the underdog's sale tag steps up, clear of Council's own key */
+  .hud[data-frame='2'] .hud-cbtn .hud-cbtn-sale {
+    top: -13px;
+  }
 }
 
 /* Two rows at the right of these trays, as soon as there is a Fort or a second power: the Fort and the powers above, the
@@ -5028,9 +5078,9 @@
     border-width: 0;
   }
 
-  /* clear of the kind badge */
+  /* clear of the kind badge and of a charged power's "drag me" arrow, with room for Safari's own rounding */
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-army-count {
-    bottom: calc(100% + 54px);
+    bottom: calc(100% + 59px);
   }
 
   .hud[data-frame='2'] .hud-tray:has(> .hud-stance-wrap):has(.hud-fort-slot, .hud-pw-slot:not(.is-gap) ~ .hud-pw-slot:not(.is-gap)) .hud-fort-kind svg {

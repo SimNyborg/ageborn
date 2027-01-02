@@ -23,7 +23,7 @@ interface Dev {
 }
 
 /** A Quick Battle for a returning player; `full`: the tightest tray (as hud.spec's `battle`). */
-async function battle(page: Page, full: boolean): Promise<void> {
+async function battle(page: Page, full: boolean, frame2 = false): Promise<void> {
   await page.goto('./?dev=1&game=1');
   await page.waitForFunction(() => (window as unknown as { __agebornDev?: unknown }).__agebornDev !== undefined, null, { timeout: 30_000 });
   await page.evaluate((full) => {
@@ -54,10 +54,17 @@ async function battle(page: Page, full: boolean): Promise<void> {
     localStorage.setItem('ageborn.hud.powerDragHint', '1');
     localStorage.setItem('ageborn.hud.fortHint', '1');
   }, full);
-  await page.goto('./?dev=1&game=1&quick=short');
+  await page.goto(`./?dev=1&game=1&quick=short${frame2 ? '&frame=2' : ''}`);
   await expect(page.getByTestId('hud-tray')).toBeVisible({ timeout: 30_000 });
   expect(await fastForward(page, 1)).toBeGreaterThanOrEqual(0);
 }
+
+/** The new battle frame (`?dev=1&frame=2`, round 1 finding 4): the tray sizes where its cards change. */
+const FRAME2_SIZES = [
+  [568, 320],
+  [667, 375],
+  [844, 390],
+] as const;
 
 const SIZES = [
   [844, 390],
@@ -72,13 +79,14 @@ const SIZES = [
 test.describe('Council pips on the tray cards (item 12 A.6)', () => {
   test.beforeEach(() => requireFlow('quickBattle'));
 
-  for (const [w, h] of SIZES) {
+  const cases = [...SIZES.map(([w, h]) => [w, h, false] as const), ...FRAME2_SIZES.map(([w, h]) => [w, h, true] as const)];
+  for (const [w, h, frame2] of cases) {
     for (const full of [false, true]) {
-      test(`clear the name, the cost and the class icon at ${w} x ${h}${full ? ' (the tightest tray)' : ''}`, async ({ page }) => {
+      test(`clear the name, the cost and the class icon at ${w} x ${h}${full ? ' (the tightest tray)' : ''}${frame2 ? ' with the new frame' : ''}`, async ({ page }) => {
         test.setTimeout(120_000);
         const problems = watchPage(page);
         await page.setViewportSize({ width: w, height: h });
-        await battle(page, full);
+        await battle(page, full, frame2);
         await page.waitForTimeout(600);
         const cards = await page.evaluate(() => {
           type Box = { left: number; top: number; right: number; bottom: number };
@@ -114,7 +122,8 @@ test.describe('Council pips on the tray cards (item 12 A.6)', () => {
               overCost: cut(pips, cost),
               overIcon: cut(pips, icon),
               outside: pips.left < card.left - 0.5 || pips.right > card.right + 0.5 || pips.top < card.top - 0.5 || pips.bottom > card.bottom + 0.5,
-              tiny: pips.width < 16 || pips.height < 8,
+              // a row on desktop and the smallest tray, a column on phone trays (N2): either way at least 16 x 7
+              tiny: Math.max(pips.width, pips.height) < 16 || Math.min(pips.width, pips.height) < 7,
             };
           });
           for (const p of document.querySelectorAll('[data-probe]')) p.remove();

@@ -365,14 +365,13 @@ export class AppController {
 
   /**
    * The announcer's part in a battle (P7, `audio/announcer.ts`; a no-op while it is off). A battle's lines load now, in
-   * the game's language, so "Three!" lands on the countdown's first number and the result can say "Victory!"; a
-   * tutorial battle stays silent (docs/requests/p7-announcer-hooks.md; review r1 ruling 10): it holds its lines until
-   * the next battle starts.
+   * the game's language, unless VS has loaded them already ({@link warmAnnouncer}); a tutorial battle stays silent
+   * (docs/requests/p7-announcer-hooks.md; review r1 ruling 10): it holds its lines until the next battle's VS or start.
    */
   private announcerBattle(battle: BattleHandle): void {
     this.releaseAnnouncer();
-    const a = this.announcer();
     if (battle.setup.mode === 'tutorial') {
+      const a = this.announcer();
       const holds = BATTLE_LINES.flatMap((line) => (a.holdAnnouncer ? [a.holdAnnouncer(line)] : []));
       this.releaseAnnouncer = () => {
         for (const release of holds) release();
@@ -380,7 +379,19 @@ export class AppController {
       };
       return;
     }
-    a.warmAnnouncer?.(this.services.i18n.locale, BATTLE_LINES);
+    this.warmAnnouncer();
+  }
+
+  /**
+   * A battle is next (not a tutorial one): its lines load now, in the game's language, so that "Three!" lands on the
+   * countdown's first number and the result can say "Victory!". VS asks for them (`createMetaUi`): with the art in, the
+   * countdown follows the battle's start at once, and the view's set-up keeps the page busy until the "3" is up, so
+   * lines asked for only then were decoded too late for the first battle after a page load. What a tutorial battle held
+   * is let go first, or its next battle would load nothing here.
+   */
+  warmAnnouncer(): void {
+    this.releaseAnnouncer();
+    this.announcer().warmAnnouncer?.(this.services.i18n.locale, BATTLE_LINES);
   }
 
   /** Releases the lines the last battle held (`announcerBattle`). */

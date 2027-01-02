@@ -4844,10 +4844,32 @@ PLAN-3 section 6.1 items 1-3; DESIGN B15.5 lists the contracts. Choices where th
 - **The power rows use a real cast.** `runLane3`'s `castAt` puts a power in one side's slot and sends a `power`
   command at each enemy planter as its charge sticks, or each diver as it locks, with gold, reload and lockout topped
   up, so the row reads K3a's catch, not the economy. Every harmful power of the age that can hit the source is tried
-  and the best judges the row (≥ 90%, and more than without); each is reported, so a power out of reach shows as a
-  true read rather than a failed row (REVIEW-D3S round 4).
+  and the best judges the row (≥ 90%, and more than without); each is reported, so one weak power does not fail
+  the row (REVIEW-D3S round 4).
 - **The chip-key check calls `kwChipKeys`** and checks the rule key as well as the name; the Flying exception comes
   from the helper, not from a list of our own.
+- **A power row tries each power at once and late** (`LATE_CAST_TICKS`, 0.5 s before the blast or the impact): the
+  catch is judged at the cast's start, so a cast on the lock tick can find a diver still over its own half; the late
+  try is the player's timing (REVIEW-D3S round 5).
+- **The battle test asks every drop-3 kind to fire** now that K3a and K3b are both on main (REVIEW-D3S round 5).
+- **The strafer's side is on Charge in its scenarios** (orchestrator 2027-01-01, from REVIEW-D3S's C3b finding 2): an
+  unescorted strafer with a 200 lu search never locks on a ball held 400 lu or more away, so the five strafe rows
+  (`dive_ball`, both `dive_aa` troops, the power, `dive_bait`) charge the diver's side as play does. Bomb rows keep
+  the held 900; the bars stay as they are.
+- **`--merge15` in `tools/signatures/drop3.ts`** is explicit and changes nothing: `--signatures 3` always carries item
+  15's merge (`contentFor`) and is read against drop 2 merged; the fixture predates the merge, so `--fixture
+  --merge15` is refused rather than silently unmerged. G4's merged Future is one age on drop 3 (40 cards).
+- **The vanguard skip stays in content** (lead, 2027-01-01): the sim does not widen its raider skip to overrunners.
+- **One loop for the two lane runners waits until drop 3 ships:** it needs an `onEvents` hook on F2's `runLane`
+  (`tools/signatures/scenarios.ts`, not GATES-3's file), so it is not the small change the lead allowed.
+- **The EMP switch row is judged on what the switch does** (REVIEW-DEPTH-B round 6, S2-1): the damage the attackers
+  deal to the held side inside the switch's windows against the same ticks of the same seed with it off, at least 5%
+  more. The whole held side is watched, because the walls in a column cover each other and the troops behind them
+  take no damage. The Saboteur starts behind its shooters; it still pulses once, being faster than they are.
+- **"No signal"** (S2-1): a row whose kind fired and reads the same on and off is reported, not failed, so a set-up
+  that cannot see its kind is never booked to a card.
+- **Hits on marked troops are read from the target's status**, not from the hit's `modBp`: the mark raises the damage
+  after `modBp`, so the old count was always 0.
 
 ## Signatures drop 3 (CONTENT-3): the Modern overlay, C3a (2026-12-25)
 
@@ -8390,6 +8412,8 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
 - **"Research complete" on phones** is a 44 px chip under your own panel, where your age banner hangs; it waits under the banner when both show.
 - **A drag holds the grabbed spot under the finger** while the view zooms (review 1, finding 2): the centre is solved from the pointer's place, so it neither slips nor drifts. Everything that is not a drag still zooms about the screen's middle. The price is that the view moves up to 1.9 times as fast as a finger near the far edge of the screen.
 - **R15.** `overlap.spec.ts` scans the battle HUD at its four sizes with the switch off and on. One allowed finding: Council beside the notch, which is how the tray was built (it clears the corners, not the housing).
+- **Push 3, two switches** (the orchestrator, after review 2): `FRAME_V2_LIVE` is true, because 15 px cards on small phones were a fault, not a taste; `FRAME_V2_DESKTOP_LIVE` (from 1,280 px wide and 500 px high) waits for the owner. `?dev=1&frame=2` shows both parts, `?dev=1&frame=1` neither. The Twins' face is live everywhere.
+- **Under 640 px of width a jump of the view takes longer with the zoom it carries** (about 480 ms instead of 350 at 568 x 320); larger phones keep 350 ms.
 
 ## DROP2-NUMBERS, 2027-01-01: the Grenadier at 262 HP, two War Path bot levels, two teaching nodes (drop 2, behind its switch)
 
@@ -8516,6 +8540,115 @@ on `contentFor({ signatures: 2, merge15: true, shogun: true })`, the matrix rege
   line at 667x375).
 - The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
   defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+- **Push 4.** The Card Album keeps its place (tab, section and offset, filters) per router entry, so Back from a Card detail finds it as left. The turret hint says "Send {card}." and names the first ranged card in this age's tray that outranges the killing turret; without one it stays quiet; one voice line per card it can name. A carried first-seen caption waits for its family's event or the match's first clash (drop 1 only).
+
+## PATHS-ART (item 12 P3, 2027-01-01): the upgrade paths' final art and marks, behind LIVE_UPGRADE_PATHS
+
+- **Pips stay one look in every age.** The Council pip is a UI vocabulary shared with the tray and the popover (A.6 "one
+  vocabulary"), so it does not change per age; its outline is now the team colour darkened 55% (A11: never black). The
+  age shows in what carries it: the mount plate (a field stone, a bronze tablet, a riveted plate, a dark plank with
+  brass studs, a panel with a light seam), whose empty sockets replace the ink rings.
+- **Turret bands are straps round the turret's foot,** not stickers on the barrel: one per rank, stacked upward, drawn
+  as a wrapping strap (ends in shadow, lit top) in the age's material: hide lashing (Stone), bronze hoops, iron straps
+  with rivets, bolted clamps, a light strip (Future, Cosmic). Their width is measured from the turret's art once it is
+  in (the narrower half about the mount, so an arm or barrel never stretches them), 18-40 lu.
+- **Rank III parts per age:** heavy shot is the age's ammunition (a big boulder, sandstone balls, trebuchet stones, iron
+  round shot, shells, a crate, a slug cell, a void orb), tar is its vessel (clay pot, cauldrons, tar barrel, pitch drum,
+  fuel drum, sealed gel canisters that do not smoke). Colours follow A11/A17.12; saturated bronze, brass, copper and
+  embers are accents only.
+- **Wall courses** run along the base's lane-facing foot (from 78 lu behind the gate to 20 lu past it), stopping short
+  of the doorway further back: Thick Walls a course on the ground, Keep Walls a second one on top with the age's crown
+  (stakes, merlons, gabions, sandbags, fins). They need one line in `battleView.syncBases` and a widened contract type
+  (`docs/requests/paths-art-battleview.md`, `paths-art-contract.md`); the sync method and the art are done and tested.
+- **Rank-up from state** (critic's conflict 4): `CouncilMarksSync` already plays the stamp when a rank it reads is
+  higher than the one drawn; P3 adds the band drop, a light ring and the rank III part's pop, and a rising wall course.
+  The sound cue is a request (`paths-art-sound-cue.md`), the prompts are in `docs/art-round/paths-sounds.md`.
+- **Draw calls:** every marks Graphics is forced into the sprite batch (`batchMode = 'batch'`); Pixi batches a
+  Graphics only under 200 vertices by default, and the bands and parts cost +22 draw calls for eight ranked turrets
+  without it. Measured in the paths preview at 844 x 390: 42 draw calls a frame with every mark (eight ranked turrets,
+  both walls, pipped troops) against 57 before P3 with unranked plates only.
+- **N2, tray pips:** no backing pill; each pip carries its own contrast (ink rim, drop shadow, see-through empty place),
+  and the row became a short column down the card's right edge under the icon, beside the face (a row there read as a
+  pair of goggles on desktop too). The tightest trays (cards container up to 400 px) keep the measured row beside the
+  icon, the 667 x 375 tray its row at the foot. `councilPips.spec.ts` passes at all 14 sizes (its `tiny` check now
+  accepts a column).
+
+## PATHS-ART round 2 (2027-01-01): the review's seven findings
+
+- Troop pips: one plate per line and side on the foremost living troop, 1.5x on a dark team pill, in the troops' layer
+  above every ground troop; it changes carrier only on death or a 40 lu lead, with a 160 ms fade. The carrier pick runs
+  from the plates' `onRender`, once a frame, so no battleView call is needed for it.
+- Wall runs start at the gate's outer edge (+5 to +46 lu; the Star Ark +10 to +48), so no door is covered.
+- Bands: curved ring segments (Bronze, Medieval) or stepped plinth collars under the foot (Gunpowder, Industrial,
+  Modern); Stone, Future and Cosmic unchanged.
+- Nothing at rank 0; the stamp's dust is behind the plate, 60 ms later, none in Lite; the ring twice as bright.
+- The drawing and the sync load on demand (their own chunks); live `provider` and `index` chunks are smaller than before.
+
+## PATHS-ART round 3 (2027-01-01): only the enemy's lines on the lane
+
+- The player's own ranked lines draw no plate on the lane (their ranks are on the tray cards); the enemy's lines show
+  one plate each on the leader's HP bar row, left of the bar and its state icon, 1.2x, same carrier rule. The tray
+  card's pip stamp grew to 2.2x with a team ring so your own rank-up is felt with the "Research complete" banner.
+
+## ANNOUNCER-ON, 2027-01-01: the announcer speaks, and one switch covers both voices
+
+- **Why:** on 2027-01-01 the owner wrote that they could not hear the narrator in the game. The narrator speaks only in
+  the tutorial, in a few hints up to match 5 and at three first-time moments, so a player past those hears no voice at
+  all; the announcer was built and reviewed (r2 PASS) but off. `ANNOUNCER_LIVE` is now true. What r1 and r2 settled
+  stays: English only, silent in a tutorial battle, and silent where the narrator names the moment.
+- **One switch.** Settings › Narrator is now **Voices** ("Announces battles and reads tips aloud"), with the Voice
+  volume under it. The save field stays `settings.narrator` and the test id `set-narrator`: no migration, and a player
+  who had the narrator off hears neither voice.
+- **The route** is `applySettings` (`src/app/boot.ts`), which already applies volumes at boot and at every change: it
+  tells the audio service (`setAnnouncer`, duck-typed). Holding every line from `app/narration` was the other way; it
+  would have needed a second warm-up for a switch turned on in the middle of a battle. Off, a line being said is cut
+  and nothing is fetched; lines asked for meanwhile are remembered and load when the switch goes on.
+- **The first win is held for the narrator whatever the switch says** (`narration/moments.ts`): with it off both are
+  silent anyway, and turned on in mid-battle the two would otherwise have named the win together. The narrator also joins
+  a battle whose voices were off at its start. A first Legendary is held only with the voices on, as before: Settings
+  cannot be opened during a show.
+- **A battle's lines load while its VS is up** (review: in 17 of 17 first battles after a page load, started from Home,
+  "Three!" was not said). VS has the art in by the battle's start, so the countdown followed at once, and the view's
+  set-up kept the page busy until the "3" was up; lines asked for at the battle's start were decoded too late. VS now asks
+  the controller (`warmAnnouncer`), which first lets go of what a tutorial battle held, so that the first battle after
+  the tutorial is covered too. The battle's start still asks, for a Restart and the `?quick=` route.
+- **A hidden page ends the line at once**, as the narrator's. Before, its last half second played when the page came back.
+- **Ranked:** the announcer speaks there, the narrator does not. It is a referee's call, not a tip, and takes no input.
+- **Credits** name ElevenLabs for the announcer's voice. The paid plan asks for no attribution and no note had agreed on
+  one; the line is there because the list names the narrator's model, and one switch now covers both voices.
+- **Loudness, measured in a production build** (the buses recorded at default volumes; 300 Hz to 3 kHz; a phone speaker
+  modelled as a 500 Hz high-pass). Countdown: 26-35 dB over the music, no effects yet, so very clear. "Victory!": 4-7 dB
+  over the music and the collapse together. "Defeat.": level with the collapse, about 7 dB over it on a phone speaker.
+  "Legendary!": 2 dB under the card's own fanfare on either, so it was the one line that is hard to hear. The 6 dB duck
+  lowers the music only, and it is the effects that cover these three.
+- **"Legendary!" is said 6 dB louder than its file** (`ANNOUNCER_LINE_GAIN_DB`; review). Recorded again the same way, it
+  is 6 dB over the fanfare, and on a phone speaker too. The limiter pulls 2 dB at the median while it is said and 4.5 dB
+  at most, and the output peaks at 0.68 of full scale (0.65 before). "Defeat." is 3 dB louder than its file (orchestrator, at the
+  merge): the owner could not hear a voice, and this one was only level with the falling base on headphones. It stays
+  the let-down line the owner asked for. The other five keep their level, since they lead already.
+
+## BOARD-SLOTS-2, 2027-01-01: one answer for when leaderboard runs open (item 41)
+
+- `BoardService.runsOpen()` is the one answer (meta's `boardRunsOpen`); `chance()` says `slots` first. Before both slots are open the Daily card is today's card, and only the Leaderboard screen says "Leaderboard runs open at War Path Bronze 4 or 400 trophies."; no Join, no Today's army, no local placing.
+- The rules pins are keyed by the game version id and cover a year of setups plus six runs over every General and modifier. The previous engine patches in `boardVersionId`; the server whitelist accepts `turretRank`.
+- A stale board copy keeps its time and reloads; a failed start no longer turns later Dailies into practice.
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+- **Push 4.** The Card Album keeps its place (tab, section and offset, filters) per router entry, so Back from a Card detail finds it as left. The turret hint says "Send {card}." and names the first ranged card in this age's tray that outranges the killing turret; without one it stays quiet; one voice line per card it can name. A carried first-seen caption waits for its family's event or the match's first clash (drop 1 only).
+- **Push 5.** The turret hint names the longest-reach ranged troop (no supports, by group or role) that outranges the killing turret. Without one, it says "Their turret shreds melee. Hold, then push together." with the arrow on Hold, but only against turrets that hit one troop a shot and only where Hold is on screen. In the sim, one push beat or matched a trickle against 18 of 19 such turrets and lost against 10 of the 29 that hit several. Voice lines follow the same filter; Coehorn, Cretan and Fusilier got respellings. The battle HUD is one isolated layer, so nothing of it can lie over the Pause panel or any screen drawn after it.
+
+## PATHS-ART round 4 (2027-01-01): follow-ups
+
+- With the new battle frame the tightest tray puts the pip row under the price pill; the battleView lines for the wall
+  courses and `mySide` are in; the enemy plate keeps 3 lu from a Heavy's chevron; a one-time hint explains the first
+  enemy plate ("Enemy upgrade: this line is rank II"), shown only on a quiet screen and stored like the Fort hint.
 ## DROP2-BOTS, 2027-01-02: the near-tie rule and the tunneler's worth in the AI (drop 2 only)
 
 - **Near-tie rule** (`src/ai/signatures2.ts` `nearTieOrder`, band `NEAR_TIE_BP` = 400): when a same-group card scores within 400 bp of the best train candidate and was trained less recently, it takes the train. Deterministic, integer, no random draw; only with drop 2's overlay in the content (`sig2Active`), so live and drop 1 bots are unchanged (100 live and 50 drop 1 matches hash for hash). 400, not 300: only 400 fields the Steam Tractor beside the Steam Golem in most matches (110 of 120, a spoiled swing in 63) while the Golem keeps 63% of the Heavy trains. Against the same bot without the rule: 47.4-53.5% at tiers III-IX on `w1.industrial` and in Standard War.

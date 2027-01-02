@@ -3,7 +3,7 @@
  * (the release switch, A18.17.13), that the UI's keys and role table mirror the content's, and that a chip opens its
  * one-line rule on a tap.
  */
-import { content, FORMATIONS_OF_ROLE, formationNameKey, formationRuleKey, formationsOfRole, kwNameKey, kwRuleKey } from '@/content';
+import { formationNameKey, formationRuleKey, FORMATIONS_OF_ROLE, formationsOfRole, kwNameKey, kwRuleKey } from '@/content';
 import { contentFor } from '@/content/drops';
 import type { FormationRole, SignatureFamily } from '@/contracts';
 import { i18n } from '@/i18n';
@@ -14,6 +14,9 @@ import { installDom, text, type FakeElement } from '../../screens/test/dom';
 import { cardKeywords, familiesIn, formationName, formationRule, kwName, kwRule, ROLE_FORMATIONS, unitKeywords } from '../keyword';
 import { FormationChip, KeywordChip, KeywordInline, KeywordRow } from '../KeywordChip';
 import { defaultKit, PortalContext, UiKitContext } from '../kit';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 const sig1 = contentFor({ signatures: 1 });
 const sig2 = contentFor({ signatures: 2 });

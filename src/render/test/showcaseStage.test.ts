@@ -6,11 +6,14 @@
  */
 import { Container } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { content } from '@/content';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import type { ShowcaseMove, ShowcaseRequest, VisualId } from '@/contracts';
 import { autoLoop, DUMMY, HERO } from '../showcase/script';
 import { ShowcaseStage, type StageApp } from '../showcase/stage';
+import { contentFor } from '@/content/drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 interface Lease {
   visuals: readonly { visualId: VisualId; skin?: string | null }[];

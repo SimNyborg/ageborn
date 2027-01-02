@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as liveContent } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import { DROP3_SCENARIOS, catchPowers, drop3Scenarios, judged, type Scenario3Row, scenariosWithoutRows } from '../signatures/drop3Scenarios';
+import { DROP3_SCENARIOS, NO_SIGNAL, catchPowers, drop3Scenarios, judged, type Scenario3Row, scenariosWithoutRows } from '../signatures/drop3Scenarios';
 import { type Lane3, runLane3 } from '../signatures/drop3Lane';
 import { drop3Fixture } from './drop3Fixture';
 
@@ -67,6 +67,36 @@ describe('judged (lesson 19)', () => {
       expect(r.note.startsWith('the kind fired 0 times')).toBe(true);
     }
   });
+});
+
+describe('drop-3 dive scenarios on drop 3 (the merged Future)', () => {
+  it('lock the strafer in every strafe row, with its side on Charge as in play (orchestrator 2027-01-01)', () => {
+    const rows = drop3Scenarios(contentFor({ signatures: 3 }), ['dive_ball', 'dive_aa', 'dive_bait']);
+    const strafe = rows.filter((r) => r.sub.startsWith('strafe'));
+    expect(strafe.length).toBe(5);
+    for (const r of strafe) expect(r.fired, `${r.scenario} ${r.sub}`).toBeGreaterThan(0);
+  }, 120_000);
+});
+
+describe('judged', () => {
+  const row = { scenario: 'pulse_window', sub: 's', threat: 't', answer: 'a', target: 'x', note: 'n' } as const;
+  it('reports a row that fired but reads the same on and off as no signal, never a card fail', () => {
+    const r = judged({ ...row, ok: false, value: 41, offValue: 41, fired: 5 });
+    expect(r.pass).toBeNull();
+    expect(r.note).toContain(NO_SIGNAL);
+    expect(judged({ ...row, ok: false, value: 41, offValue: 40, fired: 5 }).pass).toBe(false);
+    expect(judged({ ...row, ok: true, value: 41, offValue: 41, fired: 0 }).pass).toBe(false);
+  });
+});
+
+describe('the EMP switch row on drop 3', () => {
+  it('sees the switch: more damage to the held side in its windows than the same ticks with it off', () => {
+    const r = drop3Scenarios(contentFor({ signatures: 3 }), ['hardlight_wall']).find((x) => x.sub === 'the EMP switch');
+    expect(r).toBeDefined();
+    expect(r?.fired).toBeGreaterThan(0);
+    expect(r?.value).toBeGreaterThan(r?.offValue ?? 0);
+    expect(r?.note).not.toContain(NO_SIGNAL);
+  }, 120_000);
 });
 
 describe('drop-3 scenarios on content without drop 3', () => {

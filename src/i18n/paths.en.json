@@ -136,7 +136,8 @@
       "notYet": "Not open yet",
       "refitting": "Refitting",
       "maxed": "Fully ranked",
-      "cardRank": "{cls} rank {n} of 3"
+      "cardRank": "{cls} rank {n} of 3",
+      "enemyRank": "Dots mark upgrades. Their {cls} is rank {rank}."
     },
     "hint": {
       "fallBack": "Outnumbered? Fall back and fight under your turrets."

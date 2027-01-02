@@ -10,8 +10,11 @@ import type { AttackDef, DamageMod, PowerFamily, PowerSlot, PowerSource, UnitDef
 import { carriesStructureMod } from '@/core/forts';
 import type { AgeId, Rarity, Role, Tag } from '@/contracts/ids';
 import strings from '@/i18n/content.en.json';
-import { content } from '../index';
-import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
+import { contentAllReleasedBeforeDrops as full } from '../../../tests/fixtures/allReleased';
+import { contentFor } from '../drops';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const content = contentFor({ signatures: 0 });
 
 type Hits = 'G' | 'A' | 'GA' | '-';
 type Size = UnitDef['size'];

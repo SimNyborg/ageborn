@@ -7,7 +7,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Sim, SimEvent, TestudoPhase, UnitDef } from '@/contracts';
-import { content as live } from '@/content';
 import { contentFor } from '@/content/drops';
 import { BP } from '@/core';
 import { makeImpact, unitDamage, type UnitHit } from '../damage';
@@ -22,6 +21,9 @@ import { unitRules } from '../units';
 import { L, arena, fixture, ofKind, stun } from './helpers';
 import { LEGION, phase, shellOf, still } from './legionHelpers';
 import { rt, sigFixture } from './sigHelpers';
+
+/** The game before the signature drops (drop 0): the live game until drop 1 ships, then measurable by name. */
+const live = contentFor({ signatures: 0 });
 
 /** The Longbowman's arrow as an arc with a splash of `r` lu (a Cretan Archer's shot is an arc with r 35). */
 const arcSplash = (r: number) => (u: UnitDef): UnitDef => ({
