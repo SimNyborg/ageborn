@@ -46,9 +46,8 @@ export interface CounterSample {
   card: CardId;
   weight: number;
   formed?: boolean;
-  /** Drop 3 (A18.17.18, `sig3.ts`): the card dives (anti-air answers it) or holds a hardlight wall (the EMP switch does). */
+  /** Drop 3 (A18.17.18, `sig3.ts`): the card dives (anti-air answers it). */
   diver?: true;
-  hardlight?: true;
 }
 
 /** A fort counts as an enemy worth 2 × its price in the counter term (A16.14.7). */
@@ -95,8 +94,8 @@ export function counterScore(book: CardBook, card: CardId, sample: readonly Coun
     const weight = s.weight;
     let cell = counterCell(book, card, s.card);
     if (breaker && s.formed === true) cell = Math.min(BP, Math.trunc((cell * FORMATION_BREAK_BP) / BP));
-    // Drop 3 (III+, A18.17.18): anti-air against a scouted diver, the EMP switch against a hardlight wall, ×1.25 each.
-    if (sig3 && (s.diver === true || s.hardlight === true)) cell = sig3Cell(book, card, s, cell);
+    // Drop 3 (III+, A18.17.18): anti-air against a scouted diver ×1.25.
+    if (sig3 && s.diver === true) cell = sig3Cell(book, card, s, cell);
     num += cell * weight;
     den += weight;
   }
@@ -138,7 +137,7 @@ export interface CounterContext {
   next: CounterSample[] | null;
   /** Formation breakers score ×1.25 against formed enemies (A18.17.11, tiers V+). */
   breakFormations?: boolean;
-  /** Drop 3's answers (III+ on drop-3 content, `sig3.ts`): anti-air against divers, the EMP switch against hardlight. */
+  /** Drop 3's answers (III+ on drop-3 content, `sig3.ts`): anti-air against divers. */
   sig3?: boolean;
 }
 

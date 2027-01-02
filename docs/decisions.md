@@ -9063,3 +9063,44 @@ first-cut-off` (the VII+ Hold off), on push 50's content:
   (the sim's `holdMinFor`); off the snap grid the aim takes the next step up, as `clampHoldP` does. The EMP back-off
   reads the same near end. Without Sally Port the values are the economy's, so live play is unchanged. The fuzz also
   runs on the upgrade paths overlay (0 rejected of 60 matches; 11 `sameStance` before).
+
+## MATCH-STORY-CARD round 5, 2027-01-01: before the switch
+
+- A comeback's short line is the comeback side's lowest base share at the coin ("Your base was down to 20%"); the
+  ink draws the army and cannot show a base deficit. The age-glyph specks in the bands are dropped.
+- The Final Bell draw reads "Your army led to the Final Bell" (the longer "...; the Final Bell rang" did not fit one
+  line at 667x375).
+- The switch is the existing `MATCH_STORY_RELEASED` (src/app/matchStorySwitch.ts); `matchStoryOn` takes it as a
+  defaulted parameter so a test covers both values. The stakes view can stay off when the card goes on.
+
+## Signatures drop 3 (AI-3): round 7, the Future on the real sim (2027-01-02)
+
+`docs/signatures/reports/d3-ai.md` ("The Future on the real sim") holds the numbers.
+- **The Epic ask (III+, drop 3 only).** Once an age the bot saves for the first drop-3 signature Epic of its tray (it
+  dives, switches hardlight off or pulses) and trains it: A16.3's counter goal for 30 s at a time and +30,000 on that
+  train while the ask runs; not while all-in, urgent or with an enemy within 300 lu of the gate. The duel matrix
+  cannot measure a dive, an EMP or a pulse, and at 200 gold these Epics lost every train by 9,000 to 13,000 bp, far
+  outside DROP2-BOTS' 400 bp near-tie band. It leaves the same-group choice alone and costs no wins (pooled 17
+  against 20 flips on the Future, 3 against 2 on Modern).
+- **A planter with a pending charge counts ×1.5 in the strike ranking too** (V+; the lead's answer to question 2).
+- **Six rules are removed** for moving no outcome on C3b's Future: the EMP ×1.25 against hardlight, the Charge tap
+  into a switched-off wall, the hardlight flag limit, the cycle bait, the Sky Hermit's marks in a power's value and
+  the overrun base-threat read. Kept: living troops ahead of mechs, heal tags, the split against the Clock Titan and
+  the Moon Whale (the lead's ruling), and the Modern rules reviewed in rounds 4 to 6.
+- **The rules tests run on `contentFor({ signatures: 3 })`;** the fake drop-3 content is gone.
+
+- **Push 4.** The Card Album keeps its place (tab, section and offset, filters) per router entry, so Back from a Card detail finds it as left. The turret hint says "Send {card}." and names the first ranged card in this age's tray that outranges the killing turret; without one it stays quiet; one voice line per card it can name. A carried first-seen caption waits for its family's event or the match's first clash (drop 1 only).
+
+## Signatures drop 3 (AI-3): round 8, the Epic ask only where a match teaches its lesson (2027-01-02)
+
+`docs/signatures/reports/d3-ai.md` ("Round 8") holds the numbers, all on fresh seed blocks.
+- **The Epic ask is out of General play** (the orchestrator's ruling on round 7): it cost wins at VII (REV-DEPTH-B,
+  +39 / −64) and 5.8 points at III and IV each on 360 fresh `w1.future` matches, over the 3 points accepted. It runs
+  only in a match that teaches a lesson, at any tier, for that lesson's Epic: the bot's profile carries
+  `rule:teach:<lesson>` (`botProfile({ teaches })`; `dive`, `emp`, `pulse` pick the card by its facts). The session
+  and meta owners set it from a War Path level's `teaches` (requested, `docs/requests/sig3-ai-teach-lesson.md`).
+- **The ask lapses with its goal** (S2-1): dropped while all-in, urgent, with an enemy within 300 lu of the gate or
+  another counter goal; `fielded` is read on every decision.
+- **T3's per-gold finding:** per 100 gold the EMP Saboteur does about a quarter of a common Future troop's damage, the
+  Sky Hermit about three fifths, the Dive Bomber about a sixth of a Modern troop's; read as the cards' value at 200
+  gold, not the bot.

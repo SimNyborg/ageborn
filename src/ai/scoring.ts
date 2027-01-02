@@ -133,6 +133,11 @@ export interface PowerContext {
    * an enemy the own Sky Hermit's pulse marked); absent = ×1 for every target.
    */
   sig3Bp?: (u: SeenUnit) => number;
+  /**
+   * Drop 3 (A3 round 7, V+; `sig3.ts` `sig3StrikeWeight`): a strike candidate's weight in the strike ranking, bp (a
+   * planter with a pending charge ×1.5, so the strike stops the thrower); absent = the plain ranking.
+   */
+  sig3StrikeBp?: (u: SeenUnit) => number;
 }
 
 /** A target's weight in a power's value (A18.17.11): a shell ×`shellBp` (tiers V+), every other unit ×1; drop 3's weight on top. */
@@ -290,7 +295,7 @@ export function powerOption(v: View, slot: PowerSlot, info: PowerInfo, c: PowerC
       for (const u of hittables) {
         if (u.hpTotal * BP < u.maxHp * STRIKE_HEALTHY_BP) continue;
         byId.set(u.id, u);
-        cands.push({ id: u.id, p: u.p, cost: u.value, hp: u.hpTotal, epic: u.def?.epic === true, legendary: u.def?.legendary === true });
+        cands.push({ id: u.id, p: u.p, cost: c.sig3StrikeBp ? mulBp(u.value, c.sig3StrikeBp(u)) : u.value, hp: u.hpTotal, epic: u.def?.epic === true, legendary: u.def?.legendary === true });
       }
       const total = Math.trunc((info.perUnit * 100 * lvl) / BP);
       const ranked = strikeRank(cands, total, c.strikeEpicBp, c.legendaryPowerDamageBp);

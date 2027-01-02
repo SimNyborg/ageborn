@@ -44,3 +44,9 @@ fixture is my reading of the merge factor and A18.17.18's row, not C3b's numbers
    Bulldozer's `maxSize`.
 2. If the row still rushes after the content levers, tell me whether you want the stopper bonus above as an AI rule
    (III+, behind the switch). On this fixture it would not have been enough on its own.
+
+## Closed (2027-01-01)
+
+The lead ruled: no stopper bonus as an AI rule; the content change did it. On C3b's Future, GATES-3's `overrun_rush`
+reads 10.4% against Echo VII and 2.1% against Kettle (48 matches each, the proxy on alternating sides; the bar is
+25%). AI-3 also removed its overrun base-threat read, which moved no outcome (report, "The Future on the real sim").
