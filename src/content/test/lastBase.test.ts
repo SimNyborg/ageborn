@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { AGE_ORDER, FORMAT_MODES } from '../index';
+import { contentFor } from '../drops';
 import { content } from '../index';
 import { UNTIMED, formats } from '../raw/economy';
 import { escalationEndMs, validateContent } from '../schema';
@@ -25,13 +26,25 @@ describe('Last Base Standing formats (A2.10.1)', () => {
     // Retreat is open from the start (owner decision 2026-10-07; 1:00 before).
     expect(last).toMatchObject({ kind: 'untimed', overdriveMs: 12 * M, siegeMs: 14.5 * M, finalBellMs: null, retreatAfterMs: 0 });
     expect(last?.ages).toEqual(AGE_ORDER.slice(0, 7));
-    expect(content.formats['last.bronze']?.ages).toEqual(AGE_ORDER.slice(1, 8));
+    // The seven-age windows there are room for (push 57, ruling 3): from Stone always, from Bronze with eight ages.
+    const windows = AGE_ORDER.length >= 8 ? ['last', 'last.bronze'] : ['last'];
+    if (AGE_ORDER.length >= 8) expect(content.formats['last.bronze']?.ages).toEqual(AGE_ORDER.slice(1, 8));
     // The same XP thresholds as the Full War window it shares.
     expect(last?.xpToNextOverride).toEqual(content.formats['full']?.xpToNextOverride);
-    // Only the two 7-age windows exist.
-    expect(Object.values(content.formats).filter((f) => f.kind === 'untimed').map((f) => f.id).sort()).toEqual(['last', 'last.bronze']);
+    // Only those 7-age windows exist.
+    expect(Object.values(content.formats).filter((f) => f.kind === 'untimed').map((f) => f.id).sort()).toEqual(windows);
     // Siege steps: Last Base Standing and the Siege rope of every Short, Medium and Long War (A2.10.2).
-    expect(Object.values(content.formats).filter((f) => f.escalation && f.finalBellMs === null).map((f) => f.id).sort()).toEqual(['last', 'last.bronze']);
+    expect(Object.values(content.formats).filter((f) => f.escalation && f.finalBellMs === null).map((f) => f.id).sort()).toEqual(windows);
+  });
+
+  it('is one seven-age war from Stone on the merged content, with the same schedule (push 57, ruling 3)', () => {
+    const m = contentFor({ signatures: 0, merge15: true });
+    expect(m.order.ages).toHaveLength(7);
+    expect(Object.values(m.formats).filter((f) => f.kind === 'untimed').map((f) => f.id)).toEqual(['last']);
+    expect(m.formats['last']?.ages).toEqual(m.order.ages);
+    expect(m.formats['last']?.escalation).toEqual(content.formats['last']?.escalation);
+    expect(m.formats['last']?.endByMs).toBe(content.formats['last']?.endByMs);
+    expect(m.formats['last']?.xpToNextOverride).toEqual(m.formats['full']?.xpToNextOverride);
   });
 
   it('rises every 2:30 from Siege I at 14:30 and crumbles from 23:00 (the tuned table)', () => {

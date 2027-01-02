@@ -181,7 +181,11 @@ export const UNTIMED = {
   endByMs: 1544000,
 } as const;
 
-/** The Last Base Standing windows (A2.10.1): `last` from Stone and, for Skirmish, `last.bronze`. */
+/**
+ * The Last Base Standing windows (A2.10.1): `last` from Stone and, for Skirmish, `last.bronze`, each seven ages (the
+ * Long War's length with `full`). A window that would run past the last age is not made: on the merged seven-age
+ * content only `last` exists (MERGE15 push 57, ruling 3), and the Bronze window comes back with an eighth age.
+ */
 function untimedFormats(ageOrder: readonly AgeId[], full?: FullWindow): Record<FormatId, FormatDef> {
   const out: Record<FormatId, FormatDef> = {};
   const length = full ? full.fullXp.length + 1 : 7;

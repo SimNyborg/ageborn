@@ -7,7 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '@/content';
 import type { SaveDoc } from '@/contracts';
-import { formatKind, rewardFormat, windowOf } from '../formats';
+import { contentFor } from '@/content/drops';
+import { formatAges, formatKind, rewardFormat, windowOf } from '../formats';
+import { tables } from '../tables';
 import { ladderWinFor, trophyDelta } from '../trophies';
 import { updateMmr } from '../mmr';
 import { C, clock, M, matchInput, play, scripted } from './helpers';
@@ -26,16 +28,28 @@ function arena3(o: { trophies?: number; charges?: number } = {}): SaveDoc {
 }
 
 describe('Last Base Standing format family (A2.10.1)', () => {
-  it('is untimed, pays its own row, and has a Bronze window for Skirmish', () => {
+  it('is untimed, pays its own row, and has a Bronze window for Skirmish while there are eight ages', () => {
     expect(formatKind(C, 'last')).toBe('untimed');
     expect(formatKind(C, 'last.bronze')).toBe('untimed');
     expect(rewardFormat(C, 'last')).toBe('last');
     expect(rewardFormat(C, 'last.bronze')).toBe('last');
     expect(windowOf(C, 'last', 'stone')).toBe('last');
-    expect(windowOf(C, 'last', 'bronze')).toBe('last.bronze');
+    expect(windowOf(C, 'last', 'bronze')).toBe(C.order.ages.length >= 8 ? 'last.bronze' : null);
     expect(windowOf(C, 'last', 'medieval')).toBeNull();
     // The timed lengths are unchanged.
     expect(['short', 'standard', 'full', 'full.bronze', 'w2.stone'].map((f) => rewardFormat(C, f))).toEqual(['short', 'standard', 'full', 'full', 'short']);
+  });
+});
+
+describe('Last Base Standing on the merged seven ages (push 57, ruling 3)', () => {
+  it('has the one window from Stone, and the family still reads right for a Bronze key', () => {
+    const m = tables(contentFor({ signatures: 0, merge15: true }));
+    expect(windowOf(m, 'last', 'stone')).toBe('last');
+    expect(windowOf(m, 'last', 'bronze')).toBeNull();
+    expect(formatKind(m, 'last')).toBe('untimed');
+    expect(formatKind(m, 'last.bronze')).toBe('untimed');
+    expect(rewardFormat(m, 'last.bronze')).toBe('last');
+    expect(formatAges(m, 'last')).toHaveLength(7);
   });
 });
 

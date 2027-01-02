@@ -13,7 +13,9 @@ import type { Content, LadderWin } from './types';
 export function formatKind(t: Pick<Content, 'formats'>, format: FormatId): FormatKind {
   const f = t.formats[format];
   if (f?.kind) return f.kind;
-  if (format === 'last') return 'untimed';
+  // A Last Base Standing window reads as its family even where the content has no such window: the merged seven-age
+  // content keeps only `last` (MERGE15 push 57, ruling 3), and an old setting or replay may still name `last.bronze`.
+  if (format === 'last' || format.startsWith('last.')) return 'untimed';
   return format === 'tutorial' || format === 'short' || format === 'standard' || format === 'full' ? format : 'window';
 }
 
