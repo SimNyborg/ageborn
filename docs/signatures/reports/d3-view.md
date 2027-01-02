@@ -627,3 +627,5 @@ UI or copy changed.
 - Nothing in `src/sim`, `src/content` or the art sheets changed.
 
 Screenshots: `d3-view-shots/r8-*.jpg`.
+
+READY FOR REVIEW 9180b6eb9
