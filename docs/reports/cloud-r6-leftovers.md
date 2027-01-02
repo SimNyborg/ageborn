@@ -425,3 +425,5 @@ Checks for HELD-LINE-TIP:
   Boomsworth's list went back).
 - e2e Chromium: `simple-result`, `modes` and `ui-budget`, filtered to War Path, result and level: 72 passed.
 - `tools/lib/jobs.ts` exports `controller` for the measurement tool (no other change).
+
+READY FOR REVIEW 401ec3bf (HELD-LINE-TIP)
